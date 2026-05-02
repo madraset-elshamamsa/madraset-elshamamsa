@@ -1,0 +1,28 @@
+<?php
+/**
+ * E-Learning API Sub-Router
+ * Mounted at: /api/elearning/{sub-endpoint}
+ *
+ * Routes:
+ *   GET  /api/elearning/progress   → get_progress.php
+ *   POST /api/elearning/mark       → mark_progress.php
+ *   GET  /api/elearning/dashboard  → get_dashboard_stats.php
+ *
+ * $elearning_endpoint is set by api/index.php before requiring this file.
+ */
+
+switch ($elearning_endpoint) {
+    case 'progress':
+        require __DIR__ . '/get_progress.php';
+        break;
+    case 'mark':
+        require __DIR__ . '/mark_progress.php';
+        break;
+    case 'dashboard':
+        require __DIR__ . '/get_dashboard_stats.php';
+        break;
+    default:
+        http_response_code(404);
+        echo json_encode(['error' => 'Unknown elearning endpoint: ' . $elearning_endpoint]);
+        break;
+}

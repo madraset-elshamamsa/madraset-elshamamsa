@@ -1,0 +1,176 @@
+<!-- Alerts -->
+<!--
+<div data-mdb-alert-init id="alertLike" role="alert" data-mdb-color="info" data-mdb-position="top-right"
+    data-mdb-stacking="true" data-mdb-width="300px" data-mdb-append-to-body="true" data-mdb-hidden="true"
+    data-mdb-autohide="true" data-mdb-delay="5000" class="alert fade">
+    <i class="fas fa-check me-2"></i>
+    زودنا التأمل في
+    <a href="https://madraset-elshamamsa.com/myAccount.php" class="alert-link me-1">صفحة (حسابي)</a>
+</div>
+<div data-mdb-alert-init id="alertUnlike" role="alert" data-mdb-color="info" data-mdb-position="top-right"
+    data-mdb-stacking="true" data-mdb-width="300px" data-mdb-append-to-body="true" data-mdb-hidden="true"
+    data-mdb-autohide="true" data-mdb-delay="5000" class="alert fade">
+    <i class="fas fa-check me-2"></i>
+    شيلنا التأمل من
+    <a href="https://madraset-elshamamsa.com/myAccount.php" class="alert-link me-1">صفحة (حسابي)</a>
+</div>
+<div data-mdb-alert-init id="alertLogin" role="alert" data-mdb-color="info" data-mdb-position="top-right"
+    data-mdb-stacking="true" data-mdb-width="500px" data-mdb-append-to-body="true" data-mdb-hidden="true"
+    data-mdb-autohide="true" data-mdb-delay="5000" class="alert fade">
+    <i class="fas fa-check me-2"></i>
+    اعمل
+    <a href="https://madraset-elshamamsa.com/login.php" class="alert-link me-1">Log In</a>
+    عشان نقدر نحتفظ لك بالتأملات اللي بتحبها
+</div>
+-->
+<div class="modal fade" id="verses1" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <h4 class="text-success"> كسبت جايزة كتاب مقدّس مفتوح على طول</h4>
+            </div>
+            <div class="modal-body text-start">
+                <p class="font-weight-bold">
+                    "فتّشوا الكتب لأنكم تظنون أن لكم فيها حياة أبدية. وهي التي تشهد لي"
+                    (يوحنا 5 : 39)
+                </p>
+                <p>
+                    انت كده بدأت رحلتك مع كلمة الله ... الكتاب المقدس اللي ربنا أوصانا إننا مش بس نقراه، ده احنا لازم
+                    نفتّشه
+                </p>
+                <p class="text-info">
+                    خلّي كتابك المقدس على طول مفتوح
+                </p>
+                <?php if(!$isFromMyAccount) echo '<p>تقدر تشوف كل الجوايز اللي عندك من صفحة My Account</p>';?>
+            </div>
+            <div class="modal-footer">
+                <?php if(!$isFromMyAccount) echo '
+                <a class="btn btn-dark bg-dark-blue mx-2" href="http://madraset-elshamamsa.com/myAccount.php">My
+                    Account</a>
+                ';?>
+                <button type="button" class="btn btn-dark bg-dark-blue" data-mdb-dismiss="modal">Back</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="verses2" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <h4 class="text-success"> كسبت جايزة ودن منصتة لصوت ربنا</h4>
+            </div>
+            <div class="modal-body text-start">
+                <p class="font-weight-bold">
+                    "من له أذن فليسمع ما يقوله الروح للكنائس"
+                    (رؤيا 3 : 6)
+                </p>
+                <p>
+                    في الكتاب المقدس احنا مش بنقرأ كتاب عادي ... دي رسالة من ربنا لكل واحد فينا ... لازم نقرأ و احنا
+                    بنسأل: عايز تقول لي إيه يا رب؟ ... كأننا حاطّين سماعات عازلة عن العالم و بنسمع ربنا بس
+                </p>
+                <p class="text-info">
+                    خلّي ودنك منصتة لكلام و رسائل ربنا
+                </p>
+                <?php if(!$isFromMyAccount) echo '<p>تقدر تشوف كل الجوايز اللي عندك من صفحة My Account</p>';?>
+            </div>
+            <div class="modal-footer">
+                <?php if(!$isFromMyAccount) echo '
+                <a class="btn btn-dark bg-dark-blue mx-2" href="http://madraset-elshamamsa.com/myAccount.php">My
+                    Account</a>
+                ';?>
+                <button type="button" class="btn btn-dark bg-dark-blue" data-mdb-dismiss="modal">Back</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="verses3" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <h4 class="text-success"> كسبت جايزة فرح بكلمة ربنا</h4>
+            </div>
+            <div class="modal-body text-start">
+                <p class="font-weight-bold">
+                    "وُجد كلامك فأكلته، فكان كلامك لي للفرح ولبهجة قلبي"
+                    (إرميا 15 : 16)
+                </p>
+                <p>
+                    كلمة ربنا معزية جداً و جميلة جداً ... بتتعامل مع احتياجات الإنسان في كل مراحل حياته ... الكتاب غني
+                    جداً و مفرح جداً
+                </p>
+                <p class="text-info">
+                    خلّي كلمة ربنا تبقى مصدر فرح و نعزية ليك
+                </p>
+                <?php if(!$isFromMyAccount) echo '<p>تقدر تشوف كل الجوايز اللي عندك من صفحة My Account</p>';?>
+            </div>
+            <div class="modal-footer">
+                <?php if(!$isFromMyAccount) echo '
+                <a class="btn btn-dark bg-dark-blue mx-2" href="http://madraset-elshamamsa.com/myAccount.php">My
+                    Account</a>
+                ';?>
+                <button type="button" class="btn btn-dark bg-dark-blue" data-mdb-dismiss="modal">Back</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="verses4" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <h4 class="text-success"> كسبت جايزة حياة بكلمة ربنا</h4>
+            </div>
+            <div class="modal-body text-start">
+                <p class="font-weight-bold">
+                    "سراج لرجلي كلامك ونور لسبيلي"
+                    (مزمور 119 : 105)
+                </p>
+                <p>
+                    بعد ما سمعنا كلمة ربنا و فهمناها و فرحنا بها فاضل الحاجة الأهم: إننا نعمل بيها ... نمشي بيها في
+                    حياتنا و تبقى هي اللي بتقودنا
+                </p>
+                <p class="text-info">
+                    خلّي كلمة ربنا تنوّر لك طريق حياتك
+                </p>
+                <?php if(!$isFromMyAccount) echo '<p>تقدر تشوف كل الجوايز اللي عندك من صفحة My Account</p>';?>
+            </div>
+            <div class="modal-footer">
+                <?php if(!$isFromMyAccount) echo '
+                <a class="btn btn-dark bg-dark-blue mx-2" href="http://madraset-elshamamsa.com/myAccount.php">My
+                    Account</a>
+                ';?>
+                <button type="button" class="btn btn-dark bg-dark-blue" data-mdb-dismiss="modal">Back</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="verses5" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <h4 class="text-success"> كسبت جايزة ثمر بكلمة ربنا</h4>
+            </div>
+            <div class="modal-body text-start">
+                <p class="font-weight-bold">
+                    "وأما المزروع على الأرض الجيدة فهو الذي يسمع الكلمة ويفهم. وهو الذي يأتي بثمر، فيصنع بعض مئة وآخر
+                    ستين وآخر ثلاثين"
+                    (متى 13 : 23)
+                </p>
+                <p>
+                    بعد ما كلمة ربنا تقودني في حياتي بييجي وقت الثمر ... ثمر داخلي في تغيّر حقيقي و فضائل أكسبها ...
+                    يبان في سلوكي مع الناس ... أكون إنحيل معاش
+                </p>
+                <p class="text-info">
+                    خلّي كلمة ربنا تثمر جوّاك 30 و 60 و 100
+                </p>
+                <?php if(!$isFromMyAccount) echo '<p>تقدر تشوف كل الجوايز اللي عندك من صفحة My Account</p>';?>
+            </div>
+            <div class="modal-footer">
+                <?php if(!$isFromMyAccount) echo '
+                <a class="btn btn-dark bg-dark-blue mx-2" href="http://madraset-elshamamsa.com/myAccount.php">My
+                    Account</a>
+                ';?>
+                <button type="button" class="btn btn-dark bg-dark-blue" data-mdb-dismiss="modal">Back</button>
+            </div>
+        </div>
+    </div>
+</div>

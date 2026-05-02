@@ -1,0 +1,52 @@
+<?php
+$sefrId = 36;
+?>
+
+<?php include("SefrSummary/sefr-summary-start.php"); ?>
+<!-- Start scripts / includes -->
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<?php include("SefrSummary/sefr-summary-head.php"); ?>
+<!-- Head start, depends on its ID ;) -->
+
+<body onload="incrementViewsCounter();">
+    <!-- Body start -->
+
+    <header>
+        <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"); ?>
+    </header>
+
+    <main>
+        <!-- Start breadcrumb -->
+        <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"); ?>
+        <!-- End breadcrumb -->
+        <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/announcement.php"); ?>
+
+        <?php include("SefrSummary/sefr-summary-intro.php"); ?>
+
+        <?php include("SefrSummary/sefr-summary-disclaimer.php"); ?>
+
+        <?php include("SefrSummary/sefr-summary-tartib.php"); ?>
+
+        <?php include("SefrSummary/Isaiah/isaiah-3-body.php"); ?>
+
+        <?php include("SefrSummary/sefr-summary-references.php"); ?>
+
+        <?php //include("SefrSummary/sefr-summary-share.php"); ?>
+
+        <?php include("SefrSummary/sefr-summary-navigation.php"); ?>
+
+        <?php include("SefrSummary/sefr-summary-contact.php"); ?>
+    </main>
+
+    <div>
+        <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"); ?>
+    </div>
+
+    <?php include("SefrSummary/sefr-summary-scripts.php"); ?>
+    <!-- End scripts / includes -->
+
+</body> <!-- Body end -->
+
+</html>

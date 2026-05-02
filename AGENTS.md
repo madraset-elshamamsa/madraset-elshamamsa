@@ -1,0 +1,110 @@
+# AGENTS.md
+
+## First Read
+
+Use this file as the repo-local entry point for AI work in this project.
+
+For deeper guidance, also read:
+
+- `docs/Platform/devex-ai-environment.md`
+
+## Human-in-the-Loop Protocol (REQUIRED)
+
+**All non-trivial tasks require a plan-first, wait-for-approval workflow.**
+
+Before making any code, config, or content changes, the AI MUST:
+
+1. **Produce a written plan** that includes:
+   - What the task is and what area of the repo it affects
+   - A list of files it intends to create, edit, or delete
+   - Any risks, side effects, or uncertainties
+   - Any questions that need answering before proceeding
+2. **Stop and wait** for the user to respond with an approval keyword.
+3. **Only proceed** once the appropriate keyword is received.
+
+### Approval Keywords
+
+| Keyword | Meaning |
+| :--- | :--- |
+| `PLAN_APPROVED` | Proceed with the implementation as planned. |
+| `ARCHITECTURE_APPROVED` | Approved for structural, config, or cross-cutting changes. |
+| `MIGRATION_APPROVED` | Approved for R2, CDN, or path-rewrite operations. |
+| `SQL_APPROVED` | Approved to review or propose SQL changes (never auto-execute). |
+| `SKIP_PLAN` | Skip planning for trivial, low-risk tasks (e.g., typo fixes). |
+
+### When This Applies
+
+- Any feature addition, refactor, or multi-file change
+- Any task in a high-risk area (see section below)
+- Any task that is ambiguous or cross-cutting
+
+### When This Can Be Skipped (`SKIP_PLAN`)
+
+- Single-line typo or text fixes
+- Updating a single clearly-scoped value (e.g., a version number)
+- The user has explicitly said to proceed without a plan
+
+> **Default behavior: plan first, wait for approval, then implement.**
+
+## Repo Map
+
+- `madraset-elshamamsa.com/`: main site code and Vite-based asset workflow
+- `docs/`: architecture, platform, UI/UX, migration, and planning docs
+- `content/`: Markdown/content source material
+- `manhag/`: curriculum assets, PDFs, images, and lesson-related files
+- `others/`: legacy/supporting material; inspect carefully before editing
+- root `*.py` and `*.sql`: operational tooling and migration/update scripts
+- `.github/workflows/`: deployment automation and CI/CD behavior
+
+## High-Risk Areas
+
+Treat these as review-first areas:
+
+- `.github/workflows/`
+- `*.sql`
+- `upload_to_r2.py`
+- `download_from_r2.py`
+- bulk asset/path rewrites
+- large edits under `content/`, `manhag/`, and `others/`
+
+## Working Rules
+
+- **Follow the Human-in-the-Loop protocol** (see above) before any non-trivial edit.
+- Identify the owning subsystem before editing.
+- Keep changes scoped; avoid broad cleanup passes unless explicitly requested.
+- Do not mass-edit binary or media-heavy folders blindly.
+- Do not edit `node_modules/`.
+- Keep documentation aligned with migration, deployment, or structural changes.
+- Prefer diff/review mode before risky operational changes.
+
+## Skill Registry
+
+Repo-local skills live in `docs/Platform/ai/skills/`. Use the right skill for the task:
+
+| Skill                   | Use when                                          |
+| ----------------------- | ------------------------------------------------- |
+| `repo-onboarding`       | Start of session, or task scope is unclear        |
+| `php-site-maintainer`   | Editing anything under `madraset-elshamamsa.com/` |
+| `r2-migration-operator` | R2 scripts, CDN paths, asset URL rewrites         |
+| `sql-change-reviewer`   | Reviewing or proposing any `.sql` file            |
+| `docs-architect`        | Creating or updating docs under `docs/`           |
+| `content-ops`           | Editing `content/`, `manhag/`, or `others/`       |
+| `frontend-polish`       | Vite/UI work and visual cleanup                   |
+
+## Verification Recipes
+
+| Area              | Command                                                 |
+| ----------------- | ------------------------------------------------------- |
+| Frontend / assets | `cd madraset-elshamamsa.com && npm run build`           |
+| Local environment | `docker compose up`                                     |
+| R2 scripts        | `python upload_to_r2.py --dry-run`                      |
+| SQL changes       | Review via `sql-change-reviewer` skill; no auto-execute |
+| Docs / links      | Manual spot-check before merging                        |
+
+## AI Setup
+
+- `obra/superpowers` is the base Codex / Claude Code workflow for this repo
+- Repo-local skills: `docs/Platform/ai/skills/`
+- Root guidance: this file + `docs/Platform/devex-ai-environment.md`
+- Use multi-agent workflows only with clear file ownership
+- Use a reviewer pass for SQL, deployment, migration, or mass-edit tasks

@@ -1,0 +1,38 @@
+<?php require("monasba-page-start.php"); ?>
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<?php require("monasba-page-head.php"); ?>
+<!-- Head start for any la7n, depends on its ID ;) -->
+
+<body>
+    <!-- Body start for any la7n -->
+
+    <header>
+        <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"; ?>
+    </header>
+
+    <main>
+        <!-- Start breadcrumb -->
+        <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"; ?>
+        <!-- End breadcrumb -->
+        <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/announcement.php"; ?>
+
+        <?php require("monasba-intro.php"); ?>
+
+        <?php require("monasba-main.php"); ?>
+
+        <?php require("monasba-disclaimer.php"); ?>
+
+        <?php require("monasba-contact.php"); ?>
+    </main>
+
+    <div>
+        <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"; ?>
+    </div>
+
+    <?php require("monasba-scripts.php"); ?>
+    <!-- End scripts / includes -->
+
+</body>

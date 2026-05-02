@@ -1,0 +1,89 @@
+/**
+ * Dark Theme for Chatbot
+ * 
+ * Dark mode overrides for the chatbot component
+ */
+
+/* ============================================
+ * CHATBOT TOGGLE BUTTON
+ * ============================================ */
+
+[data-mdb-theme="dark"] .chatbot-toggler {
+  background: #5a8dd4;
+}
+
+[data-mdb-theme="dark"] .chatbot-toggler:hover {
+  background: #4a7dc4;
+}
+
+/* ============================================
+ * CHATBOT WINDOW
+ * ============================================ */
+
+[data-mdb-theme="dark"] .chatbot {
+  background: #2d2d2d;
+  box-shadow: 0 0 128px 0 rgba(0,0,0,0.5),
+              0 32px 64px -48px rgba(0,0,0,0.8);
+}
+
+[data-mdb-theme="dark"] .chatbot header {
+  background: #1e3a5f;
+  color: #fff;
+}
+
+/* ============================================
+ * CHATBOX MESSAGES
+ * ============================================ */
+
+[data-mdb-theme="dark"] .chatbot .chatbox {
+  background: #2d2d2d;
+}
+
+[data-mdb-theme="dark"] .chatbox .chat p {
+  background: #5a8dd4;
+  color: #fff;
+}
+
+[data-mdb-theme="dark"] .chatbox .incoming p {
+  background: #404040;
+  color: #e0e0e0;
+}
+
+[data-mdb-theme="dark"] .chatbox .chat p.error {
+  color: #ffcdd2;
+  background: #c62828;
+}
+
+/* ============================================
+ * SCROLLBAR
+ * ============================================ */
+
+[data-mdb-theme="dark"] .chatbot :where(.chatbox, textarea)::-webkit-scrollbar-track {
+  background: #2d2d2d;
+}
+
+[data-mdb-theme="dark"] .chatbot :where(.chatbox, textarea)::-webkit-scrollbar-thumb {
+  background: #505050;
+}
+
+/* ============================================
+ * INPUT AREA
+ * ============================================ */
+
+[data-mdb-theme="dark"] .chatbot .chat-input {
+  background: #353535;
+  border-top: 1px solid #505050;
+}
+
+[data-mdb-theme="dark"] .chat-input textarea {
+  background: #353535;
+  color: #e0e0e0;
+}
+
+[data-mdb-theme="dark"] .chat-input textarea::placeholder {
+  color: #9e9e9e;
+}
+
+[data-mdb-theme="dark"] .chat-input span {
+  color: #5a8dd4;
+}

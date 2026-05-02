@@ -1,0 +1,1307 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data-set xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <record>
+            <Question>ما هو أول وعد من
+الله للبشر؟</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="true">نسل المرأة يسحق رأس
+الحية</Answer>
+                <Answer correct="false">لا أعود ألعن الأرض</Answer>
+                <Answer correct="false">ها انا معكم كل
+الايام</Answer>
+                <Answer correct="false">ها انا اتى سريعا</Answer>
+            </Answers>
+            <Followup>أول وعد بالخلاص
+بعد سقوط آدم و حواء</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>عمن قيل: "ضربه ملاك
+الرب لأنه لم يعطي
+المجد لله فصار يأكله
+الدود و مات"؟</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">نبوخذنصر</Answer>
+                <Answer correct="false">بلشاصر</Answer>
+                <Answer correct="false">فرعون</Answer>
+                <Answer correct="true">هيرودس</Answer>
+            </Answers>
+            <Followup>أعمال الرسل 12 : 23
+... عندما قال له
+الشعب إن صوته صوت
+إله لا إنسان</Followup>
+            <Bonus>300</Bonus>
+            <Time>12</Time>
+      </record>
+      <record>
+            <Question>من قال؟ و عن من؟ "و
+أنت أيها الصبي نبي
+العلي تُدعى لأنك
+تتقدم أمام وجه الرب
+لتعد طرقه"</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">عالي عن صموئيل</Answer>
+                <Answer correct="true">زكريا عن يوحنا</Answer>
+                <Answer correct="false">صموئيل عن داود</Answer>
+                <Answer correct="false">سمعان الشيخ عن الرب
+يسوع</Answer>
+            </Answers>
+            <Followup>لوقا 1 : 76 ...
+قالها عندما وُلد
+يوحنا المعمدان</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>من المتكلم عن من"
+قد سمعت من كثيرين عن
+هذا الرجل، كم من
+الشرور فعل بقديسيك"؟</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">مردخاي عن هامان</Answer>
+                <Answer correct="false">دانيال عن بيلشاصر</Answer>
+                <Answer correct="false">بطرس عن هيرودس</Answer>
+                <Answer correct="true">حنانيا عن شاول</Answer>
+            </Answers>
+            <Followup>أعمال الرسل 9 : 13
+... عندما أمره الرب
+أن يقبل شاول</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>معنى اسمه: أب
+لجمهور من الأمم</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">متوشالح</Answer>
+                <Answer correct="false">أخنوخ</Answer>
+                <Answer correct="false">نوح</Answer>
+                <Answer correct="true">إبراهيم</Answer>
+            </Answers>
+            <Followup>تكوين 17 : 5</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>... هو ابن الضحك</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="true">اسحق</Answer>
+                <Answer correct="false">يعقوب</Answer>
+                <Answer correct="false">يوسف</Answer>
+                <Answer correct="false">موسى</Answer>
+            </Answers>
+            <Followup>تكوين 21 : 6</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>لمن قيل: "قم أصرخ
+إلى إلهك عسى أن
+يفتكر الإله فينا فلا
+نهلك"؟</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">موسى</Answer>
+                <Answer correct="false">دانيال</Answer>
+                <Answer correct="true">يونان</Answer>
+                <Answer correct="false">بولس</Answer>
+            </Answers>
+            <Followup>يونان 1 : 6 ... و
+القائل هو رئيس
+النوتية عندما هاج
+البحر</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>... و ... فقط هما
+من دخلا أرض الموعد
+من الجيل الذي خرج من
+أرض مصر</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">موسى و هارون</Answer>
+                <Answer correct="false">موسى و يشوع</Answer>
+                <Answer correct="true">يشوع و كالب</Answer>
+                <Answer correct="false">هارون و مريم</Answer>
+            </Answers>
+            <Followup>عدد 14</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>معنى اسمه:
+المُنتَشَل من الماء</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">نوح</Answer>
+                <Answer correct="false">يونان</Answer>
+                <Answer correct="true">موسى</Answer>
+                <Answer correct="false">يوسف</Answer>
+            </Answers>
+            <Followup>خروج 2 : 10 ... و
+هو الاسم الذي أطلقته
+عليه ابنة فرعون
+عندما وجدته في النهر</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>اشتهر ... بإصحاح
+المحبة</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">متى 5</Answer>
+                <Answer correct="true">كورنثوس الأولى 13</Answer>
+                <Answer correct="false">يوحنا الأولى 2</Answer>
+                <Answer correct="false">رؤيا 22</Answer>
+            </Answers>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>و قال الله: "هذه
+علامة الميثاق الذي
+أنا واضعه بيني و
+بينكم و بين كل ذوات
+الأنفس الحية".
+العلامة هي:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">الختان</Answer>
+                <Answer correct="false">الطوفان</Answer>
+                <Answer correct="true">قوس قزح</Answer>
+                <Answer correct="false">المطر</Answer>
+            </Answers>
+            <Followup>تكوين 9 : 12 ...
+عندما وعد الله نوح
+أن لا يغرق الأرض
+بالطوفان مرة أخرى</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>من قال عن نفسه:
+"أنا ثقيل الفم و
+اللسان"؟</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">إرميا</Answer>
+                <Answer correct="true">موسى</Answer>
+                <Answer correct="false">جدعون</Answer>
+                <Answer correct="false">يونان</Answer>
+            </Answers>
+            <Followup>خروج 4 : 10</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>المرأة نازفة الدم
+كان لها ... سنة
+تعاني قبل شفائها</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">11</Answer>
+                <Answer correct="true">12</Answer>
+                <Answer correct="false">13</Answer>
+                <Answer correct="false">14</Answer>
+            </Answers>
+            <Followup>لوقا 8 : 43</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>كل هذه رموز للسيدة
+العذراء ماعدا:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">عصا هارون</Answer>
+                <Answer correct="true">المن</Answer>
+                <Answer correct="false">تابوت العهد</Answer>
+                <Answer correct="false">العليقة</Answer>
+            </Answers>
+            <Followup>لأن المن يرمز للسيد
+المسيح نفسه .. أما
+العذراء فهي قسط المن</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>كل هذه ألقاب للروح
+القدس ماعدا:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">الملك السمائي</Answer>
+                <Answer correct="true">اللوغوس</Answer>
+                <Answer correct="false">المعزّي</Answer>
+                <Answer correct="false">معطي الحياة</Answer>
+            </Answers>
+            <Followup>اللوغوس هو لقب من
+ألقاب السيد المسيح =
+الكلمة</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>كل هذه ألقاب الرب
+يسوع المسيح ماعدا:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="true">المنبثق من الآب</Answer>
+                <Answer correct="false">المولود من الآب</Answer>
+                <Answer correct="false">الابن</Answer>
+                <Answer correct="false">الكلمة</Answer>
+            </Answers>
+            <Followup>الروح القدس هو
+المنبثق من الآب</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>"ثم جثا على ركبتيه
+و صرخ بصوت عظيم: يا
+رب لا تقم لهم هذه
+الخطية" .. من هو؟</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">بولس</Answer>
+                <Answer correct="false">بطرس</Answer>
+                <Answer correct="false">يعقوب</Answer>
+                <Answer correct="true">استفانوس</Answer>
+            </Answers>
+            <Followup>أعمال الرسل 7 : 60
+.. و بذلك غفر
+لراجميه قبل أن
+يستشهد</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>واضع القداس
+الكيرلسي هو:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="true">مارمرقس</Answer>
+                <Answer correct="false">القديس كيرلس الكبير</Answer>
+                <Answer correct="false">القديس أثناسيوس
+الرسولي</Answer>
+                <Answer correct="false">القديس إغريغوريوس</Answer>
+            </Answers>
+            <Followup>و أكمله القديس
+كيرلس</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>من الذي صارع مع
+الله و غلب؟</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">شمشون</Answer>
+                <Answer correct="false">داود</Answer>
+                <Answer correct="false">موسى</Answer>
+                <Answer correct="true">يعقوب</Answer>
+            </Answers>
+            <Followup>تكوين 28 : 32</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>"أمّا الصبي فكان
+ينمو و يتقوى بالروح
+و كان في البراري إلى
+يوم ظهوره لإسرائبل"
+... هو:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">الرب يسوع</Answer>
+                <Answer correct="false">إيليا النبي</Answer>
+                <Answer correct="true">يوحنا المعمدان</Answer>
+                <Answer correct="false">أليشع النبي</Answer>
+            </Answers>
+            <Followup>لوقا 1 : 80</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>"آمين تعالى أيها
+الرب يسوع" هي آخر
+آية في:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">إنجيل يوحنا</Answer>
+                <Answer correct="false">أعمال الرسل</Answer>
+                <Answer correct="false">رسالة يهوذا</Answer>
+                <Answer correct="true">سفر الرؤيا</Answer>
+            </Answers>
+            <Followup>رؤيا 22 : 20</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>كل هؤلاء كانوا
+واقفين تحت الصليب
+ماعدا:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">مريم العذراء</Answer>
+                <Answer correct="true">يوحنا المعمدان</Answer>
+                <Answer correct="false">يوحنا الحبيب</Answer>
+                <Answer correct="false">مريم المجدلية</Answer>
+            </Answers>
+            <Followup>يوحنا 19 : 25</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>لمن قيل: "يا أبانا،
+لو قال لك النبي
+أمراً عظيماً، أما
+كنت تعمله؟" ؟</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="true">نعمان السرياني</Answer>
+                <Answer correct="false">شاول الملك</Answer>
+                <Answer correct="false">حزقيا الملك</Answer>
+                <Answer correct="false">سليمان الملك</Answer>
+            </Answers>
+            <Followup>ملوك الثاني 5 : 13
+.. عندما قال له
+إليشع أن يغتسل في
+الأردن 7 مرات</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>و أحب الملك ...
+نساء غريبة كثيرة مع
+بنت فرعون فأمالت
+نساؤه قلبه</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">داود</Answer>
+                <Answer correct="true">سليمان</Answer>
+                <Answer correct="false">رحبعام</Answer>
+                <Answer correct="false">آخاب</Answer>
+            </Answers>
+            <Followup>ملوك الأول 11 : 1</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>لمن صار أمر الرب:
+"قم إنزل إلى بيت
+الفخاري و هناك
+أُسمعك كلامي"؟</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="true">إرميا</Answer>
+                <Answer correct="false">حزقيال</Answer>
+                <Answer correct="false">دانيال</Answer>
+                <Answer correct="false">هوشع</Answer>
+            </Answers>
+            <Followup>إرميا 18 : 2</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>كل هذه ألقاب الآب
+ما عدا:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="true">مولود غير مخلوق</Answer>
+                <Answer correct="false">الضابط الكل</Answer>
+                <Answer correct="false">صانع الخيرات</Answer>
+                <Answer correct="false">الكائن بذاته</Answer>
+            </Answers>
+            <Followup>(مولود) هو لقب الرب
+يسوع (مولود من الآب
+قبل كل الدهور)</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>كل هذه ألقاب القديس
+يوحنا المعمدان ما
+عدا:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">السابق</Answer>
+                <Answer correct="true">رئيس الكهنة</Answer>
+                <Answer correct="false">الصابغ</Answer>
+                <Answer correct="false">الشهيد</Answer>
+            </Answers>
+            <Followup>هو كاهن ابن كاهن
+لكن مش رئيس كهنة</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>كل هذه أسماء لعيد
+الغطاس ما عدا:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">الأنوار</Answer>
+                <Answer correct="false">الثيئوفانيا</Answer>
+                <Answer correct="true">المظال</Answer>
+                <Answer correct="false">الظهور الإلهي</Answer>
+            </Answers>
+            <Followup>عيد المظال هو عيد
+يهودي من العهد
+القديم</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>كل هؤلاء كانوا من
+التلاميذ ال12 ما
+عدا:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">برثلماوس</Answer>
+                <Answer correct="false">تداوس</Answer>
+                <Answer correct="true">لوقا</Answer>
+                <Answer correct="false">يعقوب</Answer>
+            </Answers>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>... هو من أسس مدرسة
+الإسكندرية اللاهوتية</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">حبيب جرجس</Answer>
+                <Answer correct="true">مار مرقس</Answer>
+                <Answer correct="false">أنبا أنطونيوس</Answer>
+                <Answer correct="false">البابا أثناسيوس</Answer>
+            </Answers>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>... تصدّى لبدعة
+نسطور</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">أثناسيوس</Answer>
+                <Answer correct="true">كيرلس</Answer>
+                <Answer correct="false">تيموثاوس</Answer>
+                <Answer correct="false">ديوسقوروس</Answer>
+            </Answers>
+            <Followup>و هو الملقب: عامود
+الدين</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>في اليوم الرابع خلق
+الله ...</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="true">الشمس و القمر</Answer>
+                <Answer correct="false">النباتات</Answer>
+                <Answer correct="false">الطيور</Answer>
+                <Answer correct="false">البهائم</Answer>
+            </Answers>
+            <Followup>تكوين 1 : 16</Followup>
+            <Bonus>300</Bonus>
+            <Time>12</Time>
+      </record>
+      <record>
+            <Question>... هو الملقَّب
+عامود الدين</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="true">البابا كيرلس الأول</Answer>
+                <Answer correct="false">البابا كيرلس الرابع</Answer>
+                <Answer correct="false">البابا كيرلس السادس</Answer>
+                <Answer correct="false">البابا أثناسيوس
+الرسولي</Answer>
+            </Answers>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>أدوم هو:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">آدم</Answer>
+                <Answer correct="false">قايين</Answer>
+                <Answer correct="true">عيسو</Answer>
+                <Answer correct="false">داود</Answer>
+            </Answers>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>كل هؤلاء قضوا وقتاً
+في أرض مصر ماعدا:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">إبراهيم</Answer>
+                <Answer correct="true">حزقيال</Answer>
+                <Answer correct="false">يوسف</Answer>
+                <Answer correct="false">موسى</Answer>
+            </Answers>
+            <Followup>إبراهيم أتى وقت
+المجاعة - يوسف بيع
+كعبد و أصبح رئيس
+وزراء - موسى وُلد و
+عاش في مصر</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>"هوذا يوجد إلهنا
+الذي نعبده يستطيع أن
+ينجينا" قالها:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">موسى و هارون</Answer>
+                <Answer correct="false">مردخاي و الشعب</Answer>
+                <Answer correct="true">ال3 فتية</Answer>
+                <Answer correct="false">داود و رجاله</Answer>
+            </Answers>
+            <Followup>دانيال 3 : 17</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>في التجربة على
+الجبل استخدم الرب
+يسوع آيات من سفر ...
+ليردّ على ال3 تجارب</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">مزامير</Answer>
+                <Answer correct="false">أمثال</Answer>
+                <Answer correct="false">عدد</Answer>
+                <Answer correct="true">تثنية</Answer>
+            </Answers>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>سأل الله ... : هل
+اغتظت بالصواب؟</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">إيليا</Answer>
+                <Answer correct="true">يونان</Answer>
+                <Answer correct="false">يعقوب</Answer>
+                <Answer correct="false">شاول</Answer>
+            </Answers>
+            <Followup>يونان 4 : 4 ...
+عندما غضب يونان
+لتوبة أهل نينوى</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>كل ما يلي صحيح ما
+عدا:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">الروح القدس من عند
+الآب ينبثق</Answer>
+                <Answer correct="false">الروح القدس يرسله
+الآب باسم الاين</Answer>
+                <Answer correct="true">الروح القدس منبثق
+من الآب و الابن</Answer>
+                <Answer correct="false">الروح القدس هو الله
+الملك السمائي
+المعزّي</Answer>
+            </Answers>
+            <Followup>الروح القدس منبثق
+من اللآب. قبل كل
+الدهور.</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>كان ... كاتباً و
+كاهناً</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="true">عزرا</Answer>
+                <Answer correct="false">يشوع</Answer>
+                <Answer correct="false">ناثان</Answer>
+                <Answer correct="false">نحميا</Answer>
+            </Answers>
+            <Followup>عزرا 7 : 11</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>كان ... هو من قدّم
+بولس الرسول للتلاميذ
+بعد أن آمن</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">يعقوب</Answer>
+                <Answer correct="false">بطرس</Answer>
+                <Answer correct="false">لوقا</Answer>
+                <Answer correct="true">برنابا</Answer>
+            </Answers>
+            <Followup>أعمال الرسل 9 : 27</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>كل ما يلي صحيح
+ماعدا:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">ربنا يسوع إنسان
+كامل و إله كامل</Answer>
+                <Answer correct="false">ربنا يسوع هو
+اللوغوس الذي تجسد</Answer>
+                <Answer correct="true">ربنا يسوع اتخذ
+جسداً إنسانياً بدون
+روح إنسانية</Answer>
+                <Answer correct="false">ربنا يسوع هو الله
+الظاهر في الجسد</Answer>
+            </Answers>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>بي نيشتي ... هو لقب
+القديس:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">أنبا كاراس</Answer>
+                <Answer correct="false">أنبا بولا</Answer>
+                <Answer correct="true">أنبا أنطونيوس</Answer>
+                <Answer correct="false">أنبا توماس</Answer>
+            </Answers>
+            <Followup>و معناها: العظيم</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>أول من اعترف بلاهوت
+الرب يسوع بعد قيامته
+...</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">مريم المجدلية</Answer>
+                <Answer correct="false">بطرس</Answer>
+                <Answer correct="true">توما</Answer>
+                <Answer correct="false">لونجينوس</Answer>
+            </Answers>
+            <Followup>يوحنا 20 : 28 ...
+حين صرخ: ربي و إلهي</Followup>
+            <Bonus>300</Bonus>
+            <Time>12</Time>
+      </record>
+      <record>
+            <Question>... و ... دخلا
+القبر الفارغ و شاهدا
+الأكفان موضوعة في
+مكانها</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">يوسف الرامي و
+نيقودينوس</Answer>
+                <Answer correct="false">مريم المجدلية و أم
+يوسي</Answer>
+                <Answer correct="true">بطرس و يوحنا</Answer>
+                <Answer correct="false">توما و بطرس</Answer>
+            </Answers>
+            <Followup>يوحنا 20</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>أشاع رؤساء الكهنة
+أن الرب يسوع:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">لم يمت على الصليب</Answer>
+                <Answer correct="true">سُرق جسده بواسطة
+تلاميذه</Answer>
+                <Answer correct="false">لم يُصلب</Answer>
+                <Answer correct="false">لم يوضع في القبر</Answer>
+            </Answers>
+            <Followup>متى 28 : 13</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>كل هذه العبارات
+صحيحة ما عدا:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">المسيح قام و الحجر
+باقٍ على باب القبر</Answer>
+                <Answer correct="false">دحرج الملاك الحجر
+بعد القيامة لإعلان
+القيامة للجميع</Answer>
+                <Answer correct="true">رأى الجنود لحظة
+قيامة الرب يسوع من
+الأموات</Answer>
+                <Answer correct="false">لم يعرف أحد بالضبط
+موعد القيامة</Answer>
+            </Answers>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>كل ما يلي خطأ ما
+عدا:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">وقت موت الرب يسوع
+انفصل لاهوته عن
+ناسوته</Answer>
+                <Answer correct="true">وقت موت الرب يسوع
+بقي اللاهوت متحداً
+بالجسد في القبر</Answer>
+                <Answer correct="false">لم يشعر الرب يسوع
+بالآلام على الصليب</Answer>
+                <Answer correct="false">أظلمت الشمس وقت
+الساعة 3 يوم صلب
+الرب يسوع</Answer>
+            </Answers>
+            <Bonus>300</Bonus>
+            <Time>12</Time>
+      </record>
+      <record>
+            <Question>تنبأ ... عن دخول
+الرب يسوع أورشليم
+راكباً على أتان و
+جحش ابن أتان</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">داود</Answer>
+                <Answer correct="false">حجي</Answer>
+                <Answer correct="true">زكريا</Answer>
+                <Answer correct="false">ملاخي</Answer>
+            </Answers>
+            <Followup>زكريا 9 : 9</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>"لماذا تزعجون
+المرأة لأنها قد عملت
+بي عملاً حسناً" ..
+المرأة هي:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">السامرية</Answer>
+                <Answer correct="false">الكنعانية</Answer>
+                <Answer correct="false">نازفة الدم</Answer>
+                <Answer correct="true">ساكبة الطيب</Answer>
+            </Answers>
+            <Followup>متى 26 : 10</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>"كثرة ال ... لا
+تخلو من معصية"</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">أفكار</Answer>
+                <Answer correct="true">كلام</Answer>
+                <Answer correct="false">أعمال</Answer>
+                <Answer correct="false">سؤال</Answer>
+            </Answers>
+            <Followup>أمثال 10 : 19</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>كل ما يأتي صحيح ما
+عدا:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">في المعمودية ننال
+البنوة لله</Answer>
+                <Answer correct="false">في الميرون ننال
+الروح القدس</Answer>
+                <Answer correct="false">في سر التوبة و
+الاعتراف ننال غفران
+الخطايا</Answer>
+                <Answer correct="true">في الإفخارستيا
+نتذكر حادثة يوم خميس
+العهد</Answer>
+            </Answers>
+            <Followup>في الإفخارستيا نأكل
+جسد حقيقي و نشرب دم
+حقيقي لربنا يسوع
+المسيح، فهو ليس
+حادثة تاريخية و
+انتهت</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>عبارة واحدة مما يلي
+تنطبق على هرطقة
+أريوس:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">الابن ليس له جسد
+بشري</Answer>
+                <Answer correct="true">الابن ليس مساوي
+للآب في الجوهر</Answer>
+                <Answer correct="false">الابن ليس له روح
+بشرية</Answer>
+                <Answer correct="false">الروح القدس لم يحل
+على الابن</Answer>
+            </Answers>
+            <Followup>أما إيماننا: الابن
+مساوي للآب في
+الجوهر، واحد معه في
+اللاهوت مع الروح
+القدس</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>"اليوم حصل خلاص
+لهذا البيت" قالها
+يسوع عن بيت:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">بطرس</Answer>
+                <Answer correct="false">متى</Answer>
+                <Answer correct="false">لعازر</Answer>
+                <Answer correct="true">زكا</Answer>
+            </Answers>
+            <Followup>لوقا 19 : 9</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>يُرمز للقديس
+مارمرقس بال ...</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">إنسان</Answer>
+                <Answer correct="true">أسد</Answer>
+                <Answer correct="false">ثور</Answer>
+                <Answer correct="false">نسر</Answer>
+            </Answers>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>مشكلة العذارى
+الجاهلات أنهن:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">لم يأخدن مصابيحهن</Answer>
+                <Answer correct="false">نعسن و نمن</Answer>
+                <Answer correct="false">لم يتوقعن مجيء
+العريس</Answer>
+                <Answer correct="true">لم يأخذن معهن زيت</Answer>
+            </Answers>
+            <Followup>متى 25 : 3</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>أمر الرب موسى عند
+البحر قائلاً: ارفع
+أنت ... و مد يدك على
+البحر و شُقّه</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">صلاتك</Answer>
+                <Answer correct="false">فكرك</Answer>
+                <Answer correct="true">عصاك</Answer>
+                <Answer correct="false">قلبك</Answer>
+            </Answers>
+            <Followup>خروج 14 : 16</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>كان إبراهيم ابن ...
+سنة حين وُلد له إسحق
+ابنه</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">70</Answer>
+                <Answer correct="false">80</Answer>
+                <Answer correct="false">90</Answer>
+                <Answer correct="true">100</Answer>
+            </Answers>
+            <Followup>تكوين 21 : 5</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>يرمز ... للقديس
+يوحنا الحبيب</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">الإنسان</Answer>
+                <Answer correct="false">الأسد</Answer>
+                <Answer correct="false">الثور</Answer>
+                <Answer correct="true">النسر</Answer>
+            </Answers>
+            <Bonus>300</Bonus>
+            <Time>12</Time>
+      </record>
+      <record>
+            <Question>الثيئولوغوس هو
+القديس:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">أرسانيوس</Answer>
+                <Answer correct="false">باسيليوس</Answer>
+                <Answer correct="true">إغريغوريوس</Answer>
+                <Answer correct="false">أثناسيوس</Answer>
+            </Answers>
+            <Followup>و معناها: الناطق
+بالإلهيات</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>"الله مخلّص" هو
+معنى كل هذه الأسماء
+ما عدا:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">إشعياء</Answer>
+                <Answer correct="false">هوشع</Answer>
+                <Answer correct="false">يشوع</Answer>
+                <Answer correct="true">ميشائيل</Answer>
+            </Answers>
+            <Followup>ميشائيل أو ميخائيل
+معناها: من مثل الله</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>قال عن نفسه أنه
+صديق العريس</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">يوحنا الحبيب</Answer>
+                <Answer correct="true">يوحنا المعمدان</Answer>
+                <Answer correct="false">لعازر</Answer>
+                <Answer correct="false">بولس الرسول</Answer>
+            </Answers>
+            <Followup>يوحنا 3 : 29</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>معنى اسمه: من مثل
+الله؟</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="true">ميخائيل</Answer>
+                <Answer correct="false">جبرائيل</Answer>
+                <Answer correct="false">رافائيل</Answer>
+                <Answer correct="false">سوريال</Answer>
+            </Answers>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>كان القديس ... يعمل
+طبيباً</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="true">لوقا</Answer>
+                <Answer correct="false">بولس</Answer>
+                <Answer correct="false">برنابا</Answer>
+                <Answer correct="false">تيموثاوس</Answer>
+            </Answers>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>كان ... من أشدّ
+الولاة الذين اضطهدوا
+المسيحيين و لكنه آمن
+و استشهد أخيراً</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">دقلديانوس</Answer>
+                <Answer correct="true">أريانوس</Answer>
+                <Answer correct="false">مكسيميانوس</Answer>
+                <Answer correct="false">أرمانيوس</Answer>
+            </Answers>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>كان ... يؤمنون أنه
+ليس قيامة ولا ملاك
+ولا روح</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">الفريسيون</Answer>
+                <Answer correct="true">الصدوقيون</Answer>
+                <Answer correct="false">الناموسيون</Answer>
+                <Answer correct="false">الغيورون</Answer>
+            </Answers>
+            <Followup>أعمال الرسل 23 : 8</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>البابا أثناسيوس
+الرسولي هو رقم ...
+في باباوات
+الإسكندرية</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="true">20</Answer>
+                <Answer correct="false">21</Answer>
+                <Answer correct="false">22</Answer>
+                <Answer correct="false">23</Answer>
+            </Answers>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>القديس مرقس الرسول
+هو ابن أخت القديس
+...</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">بولس</Answer>
+                <Answer correct="false">سيلا</Answer>
+                <Answer correct="false">برسابا</Answer>
+                <Answer correct="true">برنابا</Answer>
+            </Answers>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>عن من قيل: و أنت
+أيها الصبي نبي العلي
+تُدعى لأنك تتقدم
+أمام وجه الرب لتعدّ
+طرقه؟</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">داود النبي</Answer>
+                <Answer correct="false">صموئيل النبي</Answer>
+                <Answer correct="true">يوحنا المعمدان</Answer>
+                <Answer correct="false">دانيال</Answer>
+            </Answers>
+            <Followup>لوقا 1 : 76 ...
+نبوّة زكريا الكاهن
+هن ابنه بعدما عاد
+يتكلم</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>كان ... لا يؤمنون
+بالقيامة</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">الفريسيون</Answer>
+                <Answer correct="false">اليهود</Answer>
+                <Answer correct="false">الكتبة</Answer>
+                <Answer correct="true">الصدوقيون</Answer>
+            </Answers>
+            <Followup>متى 22 : 23</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>نتبأ ... بدخول الرب
+يسوع أورشليم راكباً
+على أتان و جحش بن
+أتان</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="true">زكريا</Answer>
+                <Answer correct="false">ميخا</Answer>
+                <Answer correct="false">يوئيل</Answer>
+                <Answer correct="false">ناحوم</Answer>
+            </Answers>
+            <Followup>زكريا 9 : 9</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>نضع الستائر السوداء
+في أسبوع الآلام:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">حزناً على السيد
+المسيح</Answer>
+                <Answer correct="false">علامة للخشوع</Answer>
+                <Answer correct="true">حزناً على خطايانا</Answer>
+                <Answer correct="false">كل ما سبق</Answer>
+            </Answers>
+            <Followup>السيد المسيح مَلَك
+على خشبة الصليب، و
+قال للباكيات: لا
+تبكين عليّ بل إبكين
+على أنفسكن</Followup>
+            <Bonus>200</Bonus>
+            <Time>10</Time>
+      </record>
+      <record>
+            <Question>الوصية الوحيدة التي
+أعطاها الله لآدم و
+حواء في الفردوس هي:</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="true">الصوم</Answer>
+                <Answer correct="false">الصلاة</Answer>
+                <Answer correct="false">الاحتمال</Answer>
+                <Answer correct="false">الغفران</Answer>
+            </Answers>
+            <Followup>تكوين 2 : 16 و 17
+... وصية ربنا لآدم:
+'عدم الأكل من شجرة
+معرفة الخير والشر'
+... و ده يعلّمنا
+أهمية الصوم</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>لما رأى البرابرة
+الوحش معلقا بيده،
+قالوا: 'لا بد أن هذا
+الإنسان قاتل، لم
+يدعه العدل يحيا'
+فنفض هو الوحش إلى
+النار ولم يتضرر بشيء
+ ... من هو؟</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="false">داود</Answer>
+                <Answer correct="false">شمشون</Answer>
+                <Answer correct="false">إيليا</Answer>
+                <Answer correct="true">بولس</Answer>
+            </Answers>
+            <Followup>أعمال الرسل 28 : 4
+و 5 ... في جزيرة
+مليطة</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>مؤسس الرهبنة هو</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="true">أنبا أنطونيوس</Answer>
+                <Answer correct="false">أنبا بولا</Answer>
+                <Answer correct="false">أنبا باخوميوس</Answer>
+                <Answer correct="false">أنبا باسيليوس</Answer>
+            </Answers>
+            <Followup>أنبا باخوميوس أسس
+الشركة لكن كان بعد
+أنبا أنطونيوس</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+      <record>
+            <Question>كل هؤلاء من تلاميذ
+الرب يسوع ال12 ماعدا</Question>
+            <Image></Image>
+            <Video></Video>
+            <Answers>
+                <Answer correct="true">مرقس</Answer>
+                <Answer correct="false">تداوس</Answer>
+                <Answer correct="false">برثلماوس</Answer>
+                <Answer correct="false">أندراوس</Answer>
+            </Answers>
+            <Followup>مارمرقس من ال70
+رسول لكن مش من ال12
+تلميذ</Followup>
+            <Bonus>100</Bonus>
+            <Time>8</Time>
+      </record>
+</data-set>

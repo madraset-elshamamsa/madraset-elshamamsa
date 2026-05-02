@@ -1,0 +1,93 @@
+<?php
+if (!isset($articleId))
+    echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/General.php"); </script>';
+?>
+<!-- Format:
+{
+  "PicturesData":
+  [
+    {
+      "Picture": "",
+      "Description": "BoulesRe7la3/بطاقة_الرحلة.txt"
+    },
+    {
+      "Picture": "",
+      "Description": "BoulesRe7la3/تفاصيل_الرحلة.txt"
+    },
+    {
+      "Picture": "",
+      "Description": "BoulesRe7la3/دروس_من_الرحلة.txt"
+    }
+  ]
+}
+-->
+
+<?php
+
+$cardObject = json_decode($articleData["ArticleBody"]);
+$picturesData = $cardObject->{'PicturesData'};
+$cdnContentPrefix = "https://assets.madraset-elshamamsa.com/content/articles/Ma3lomat/";
+
+if ($articleData["ArticleOutline"] != null) {
+    $cardObject = json_decode($articleData["ArticleOutline"]);
+    $outlineArticle = $cardObject->{'Outline'};
+}
+
+?>
+
+<div class="container card p-0">
+
+    <div class="accordion mb-3" id="bodySection">
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headingArticleBody">
+                <button data-mdb-collapse-init class="accordion-button bg-ma3loma-dark" type="button"
+                    data-mdb-toggle="collapse" data-mdb-target="#collapseArticleBody" aria-expanded="true"
+                    aria-controls="collapseArticleBody">
+                    <i class="fas fa-list-ul me-2"></i>
+                    <?php echo $articleData["Ma3lomaTitle"]; ?>
+                </button>
+            </h2>
+            <div id="collapseArticleBody" class="accordion-collapse collapse show" aria-labelledby="headingArticleBody"
+                data-mdb-parent="#bodySection">
+                <div class="accordion-body text-large">
+
+                    <?php
+                    for ($i = 0; $i < sizeof($picturesData); $i++) {
+                        $currentObj = $outlineArticle[$i];
+                        echo '
+                            <section id="section' . $i . '">';
+                        if ($articleData["ArticleOutline"] != null)
+                            echo '
+                                <h2 class="mb-5">' . $outlineArticle[$i]->{'Title'} . '</h2>';
+                        echo '
+                            <div class="clearfix my-5">';
+                        if ($picturesData[$i]->{"Picture"} != "")
+                            echo '
+                                <div class="float-lg-end col-12 text-center" id="col-img-' . $i . '">
+                                    <a href="' . $picturesData[$i]->{"Picture"} . '" aria-label="' . $outlineArticle[$i]->{'Title'} . '">
+                                        <img data-lazysrc="' . $picturesData[$i]->{"Picture"} . '" class="img-fluid mx-2 mb-3" alt="" id="img-' . $i . '">
+                                    </a>
+                                </div>';
+                        if ($picturesData[$i]->{"Description"} != "") {
+                            echo '
+                                <div class="text-large text-readable">';
+                            $description = file_get_contents(fix_url($cdnContentPrefix . $picturesData[$i]->{"Description"}));
+                            echo $description;
+                            echo '
+                                </div>';
+                        }
+                        echo '
+                            </div>
+
+                            </section>';
+                        if ($i < sizeof($picturesData) - 1)
+                            echo '
+                            <div class = "py-3 my-5 px-0 mx-0 bg-ma3loma-light"></div>
+                            ';
+                    }
+                    ?>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

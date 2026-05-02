@@ -1,0 +1,48 @@
+name: Deploy to Awardspace
+
+on:
+  push:
+    branches:
+      - master # Using master as initialized by git init
+
+jobs:
+  web-deploy:
+    name: 🎉 Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🚚 Get latest code
+        uses: actions/checkout@v4
+
+      - name: 🚀 Sync files
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: p24-preview.awardspace.net
+          username: ${{ secrets.SFTP_USERNAME }}
+          password: ${{ secrets.SFTP_PASSWORD }}
+          port: 221
+          protocol: sftp
+          local-dir: ./madraset-elshamamsa.com/
+          # remote-dir: / # Adjust if necessary
+          # EXCLUDE static assets as per .gitignore logic
+          exclude: |
+            **/*.jpg
+            **/*.jpeg
+            **/*.png
+            **/*.gif
+            **/*.mp4
+            **/*.mp3
+            **/*.pdf
+            **/*.zip
+            **/*.docx
+            **/*.xlsx
+            **/*.pptx
+            **/*.rar
+            **/__OLD/**
+            .git*
+            .github/**
+            docker-compose.yml
+            Dockerfile
+            DB Backup/**
+            2169291_shamamsa.sql
+            maintenance/**
+            manhag.madraset-elshamamsa.com/**

@@ -1,0 +1,70 @@
+<link rel="manifest" href="https://madraset-elshamamsa.com/manifest.json" />
+<!--<script src="https://cdn.onesignal.com/sdks/OneSignalSDK.js" async=""></script>
+<script>
+  var OneSignal = window.OneSignal || [];
+  OneSignal.push(function() {
+    OneSignal.init({
+      appId: "fb3f1bda-f05d-4f01-aad8-fd3a18f8816c",
+    });
+  });
+</script>
+-->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+
+    <!-- Icon, thanks to https://realfavicongenerator.net/-->
+    <link rel="apple-touch-icon" sizes="180x180" href="https://madraset-elshamamsa.com/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="https://madraset-elshamamsa.com/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="https://madraset-elshamamsa.com/favicon-16x16.png">
+    <link rel="manifest" href="https://madraset-elshamamsa.com/site.webmanifest">
+    <link rel="mask-icon" href="https://madraset-elshamamsa.com/safari-pinned-tab.svg" color="#2b5797">
+    <meta name="msapplication-TileColor" content="#2b5797">
+    <meta name="theme-color" content="#2b5797">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.11.2/css/all.css">
+    <!-- Bootstrap core CSS -->
+    <link href="https://madraset-elshamamsa.com/css/bootstrap.css" rel="stylesheet">
+    <!-- Material Design Bootstrap -->
+    <link href="https://madraset-elshamamsa.com/css/mdb.lite.css" rel="stylesheet">
+    <!-- Your custom styles (optional) -->
+    <link href="https://madraset-elshamamsa.com/css/style.min.css" rel="stylesheet">
+
+    <!--Brandflow code-->
+    <!--<script>
+        (function(){
+            var scripts = ["/static/general/bf-core.min.js", "/static/containers/SNF900.js"];
+            for(var i = 0; i < scripts.length; i++) {
+                var script   = document.createElement("script");
+                script.src   = "//brandflow.net" + scripts[i] + "?ts=" + Date.now() + "#";
+                script.async = false;
+                document.head.appendChild(script);
+            }
+        })();
+    </script>-->
+
+    <!-- Analytics -->
+    <script>
+        (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+        (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+        m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+        })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+  
+        ga('create', 'UA-84164834-1', 'auto');
+        ga('send', 'pageview');
+    </script>
+
+    <!--FB share-->
+    <script type="application/ld+json">
+{
+  "@context": "http://schema.org",
+  "@type": "School",
+  "name": "ÙØ¯Ø±Ø³Ø© Ø´ÙØ§ÙØ³Ø© ÙÙÙØ³Ø© Ø§ÙØ³ÙØ¯Ø© Ø§ÙØ¹Ø°Ø±Ø§Ø¡ Ø¨Ø§ÙØ¯ÙÙ",
+  "url": "https://madraset-elshamamsa.com",
+  "logo": "https://dl.dropbox.com/s/n2s2rkuqiq9hzfy/Logo%202%20copy.JPG",
+  "sameAs": [
+    "https://www.facebook.com/shamamsaMEF/"
+  ]
+}
+</script>

@@ -1,0 +1,50 @@
+<footer class="small pt-4 mt-3 text-white" id="commonPageFooter" style="background-color: #0a4275;">
+    <!-- Footer Elements -->
+    <div>
+        <!-- Social buttons -->
+        <ul class="list-unstyled list-inline text-center">
+            <li class="list-inline-item">
+                <a class="btn btn-primary btn-lg btn-floating lift-landkit" role="button"
+                    href="https://facebook.com/shamamsaMEF/" aria-label="Facebook">
+                    <i class="fab fa-lg fa-facebook-f"> </i>
+                </a>
+            </li>
+            <li class="list-inline-item">
+                <a class="btn btn-danger btn-lg btn-floating lift-landkit" role="button"
+                    href="https://www.youtube.com/c/MadrasetElShamamsa" aria-label="Youtube">
+                    <i class="fab fa-lg fa-youtube"> </i>
+                </a>
+            </li>
+            <li class="list-inline-item">
+                <a class="btn btn-info btn-lg btn-floating lift-landkit" role="button"
+                    href="mailto:contactus@madraset-elshamamsa.com" aria-label="Email">
+                    <i class="fas fa-lg fa-envelope"> </i>
+                </a>
+            </li>
+            <li class="list-inline-item">
+                <a class="btn btn-dark btn-lg btn-floating lift-landkit" role="button" href="https://x.com/shamamsaMEF"
+                    aria-label="X / Twitter">
+                    <i class="fab fa-lg fa-x-twitter"> </i>
+                </a>
+            </li>
+            <li class="list-inline-item">
+                <a class="btn btn-warning btn-lg btn-floating lift-landkit text-white" role="button" href="https://soundcloud.com/shamamsa-mef"
+                    aria-label="Soundcloud">
+                    <i class="fab fa-lg fa-soundcloud"> </i>
+                </a>
+            </li>
+        </ul>
+        <!-- Social buttons -->
+
+    </div>
+    <!-- Footer Elements -->
+
+    <!-- Copyright -->
+    <div class="text-center p-3" style="background-color: rgba(0, 0, 0, 0.2);">
+        <a class="text-white fw-bold" href="https://madraset-elshamamsa.com/">
+            مدرسة شمامسة مار أفرام السرياني
+        </a>
+        2026©
+    </div>
+    <!-- Copyright -->
+</footer>

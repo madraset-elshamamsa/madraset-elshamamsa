@@ -1,0 +1,12 @@
+- Core LMS Architecture
+  - ✅ Step 1: OK
+  - Step 2: pending review
+  - ✅ Step 3: OK
+  - Step 4
+    - ✅ Dashboard: OK
+    - ✅ School: OK
+    - 🚧 Course Page
+    - 🚧 Lesson Page
+- Enhancements
+  - Library Logo / Image
+  - CDN for CSS/JS

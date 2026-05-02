@@ -1,0 +1,141 @@
+<!-- Alerts -->
+ <!--
+<div data-mdb-alert-init id="alertLike" role="alert" data-mdb-color="info" data-mdb-position="top-right"
+    data-mdb-stacking="true" data-mdb-width="300px" data-mdb-append-to-body="true" data-mdb-hidden="true"
+    data-mdb-autohide="true" data-mdb-delay="5000" class="alert fade">
+    <i class="fas fa-check me-2"></i>
+    زودنا اللحن في
+    <a href="https://madraset-elshamamsa.com/myAccount.php" class="alert-link me-1">صفحة (حسابي)</a>
+</div>
+<div data-mdb-alert-init id="alertUnlike" role="alert" data-mdb-color="info" data-mdb-position="top-right"
+    data-mdb-stacking="true" data-mdb-width="300px" data-mdb-append-to-body="true" data-mdb-hidden="true"
+    data-mdb-autohide="true" data-mdb-delay="5000" class="alert fade">
+    <i class="fas fa-check me-2"></i>
+    شيلنا اللحن من
+    <a href="https://madraset-elshamamsa.com/myAccount.php" class="alert-link me-1">صفحة (حسابي)</a>
+</div>
+<div data-mdb-alert-init id="alertLogin" role="alert" data-mdb-color="info" data-mdb-position="top-right"
+    data-mdb-stacking="true" data-mdb-width="500px" data-mdb-append-to-body="true" data-mdb-hidden="true"
+    data-mdb-autohide="true" data-mdb-delay="5000" class="alert fade">
+    <i class="fas fa-check me-2"></i>
+    اعمل
+    <a href="https://madraset-elshamamsa.com/login.php" class="alert-link me-1">Log In</a>
+    عشان نقدر نحتفظ لك بالألحان اللي بتحبها
+</div>
+-->
+
+<div class="modal fade" id="al7an1" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <h4 class="text-success"> كسبت جايزة أول لحن</h4>
+            </div>
+            <div class="modal-body">
+                <p class="text-center"><i class="fas fa-7x fa-bookmark text-success"></i></p>
+                برافو عليك، أول لحن تحفظه
+                <p class="text-info">
+                    كده انت بدأت تتعلّم ألحان
+                </p>
+                <?php if(!$isFromMyAccount) echo '<p>تقدر تشوف كل الجوايز اللي عندك من صفحة My Account</p>';?>
+            </div>
+            <div class="modal-footer">
+                <?php if(!$isFromMyAccount) echo '
+                    <a class="btn btn-dark bg-dark-blue mx-2" href="http://madraset-elshamamsa.com/myAccount.php">My Account</a>
+                ';?>
+                <button type="button" class="btn btn-dark bg-dark-blue" data-mdb-dismiss="modal">Back</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="al7an2" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <h4 class="text-success"> كسبت جايزة 10 ألحان</h4>
+            </div>
+            <div class="modal-body">
+                <p class="text-center"><i class="fas fa-7x fa-medal text-muted"></i></p>
+                برافو عليك، حفظت 10 ألحان
+                <p class="text-info">
+                    أخدت الميدالية الفضية في الألحان
+                </p>
+                <?php if(!$isFromMyAccount) echo '<p>تقدر تشوف كل الجوايز اللي عندك من صفحة My Account</p>';?>
+            </div>
+            <div class="modal-footer">
+                <?php if(!$isFromMyAccount) echo '
+                    <a class="btn btn-dark bg-dark-blue mx-2" href="http://madraset-elshamamsa.com/myAccount.php">My Account</a>
+                ';?>
+                <button type="button" class="btn btn-dark bg-dark-blue" data-mdb-dismiss="modal">Back</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="al7an3" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <h4 class="text-success"> كسبت جايزة 50 لحن</h4>
+            </div>
+            <div class="modal-body">
+                <p class="text-center"><i class="fas fa-7x fa-star amber-text"></i></p>
+                برافو عليك، حفظت 50 لحن
+                <p class="text-info">
+                    أخدت النجمة الذهبية في الألحان
+                </p>
+                <?php if(!$isFromMyAccount) echo '<p>تقدر تشوف كل الجوايز اللي عندك من صفحة My Account</p>';?>
+            </div>
+            <div class="modal-footer">
+                <?php if(!$isFromMyAccount) echo '
+                    <a class="btn btn-dark bg-dark-blue mx-2" href="http://madraset-elshamamsa.com/myAccount.php">My Account</a>
+                ';?>
+                <button type="button" class="btn btn-dark bg-dark-blue" data-mdb-dismiss="modal">Back</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="al7an4" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <h4 class="text-success"> كسبت جايزة 100 لحن</h4>
+            </div>
+            <div class="modal-body">
+                <p class="text-center"><i class="fas fa-7x fa-trophy amber-text"></i></p>
+                برافو عليك، حفظت 100 لحن
+                <p class="text-info">
+                    أخدت كاس حفظ الألحان
+                </p>
+                <?php if(!$isFromMyAccount) echo '<p>تقدر تشوف كل الجوايز اللي عندك من صفحة My Account</p>';?>
+            </div>
+            <div class="modal-footer">
+                <?php if(!$isFromMyAccount) echo '
+                <a class="btn btn-dark bg-dark-blue mx-2" href="http://madraset-elshamamsa.com/myAccount.php">My Account</a>
+                ';?>
+                <button type="button" class="btn btn-dark bg-dark-blue" data-mdb-dismiss="modal">Back</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="al7an5" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <h4 class="text-success"> كسبت جايزة 500 لحن</h4>
+            </div>
+            <div class="modal-body">
+                <p class="text-center"><i class="fas fa-7x fa-graduation-cap"></i></p>
+                برافو عليك، حفظت 500 لحن
+                <p class="text-info">
+                    انت كده اتخرّجت من أكاديمية الألحان ... لكن كمّل حفظ برضه
+                </p>
+                <?php if(!$isFromMyAccount) echo '<p>تقدر تشوف كل الجوايز اللي عندك من صفحة My Account</p>';?>
+            </div>
+            <div class="modal-footer">
+                <?php if(!$isFromMyAccount) echo '
+                <a class="btn btn-dark bg-dark-blue mx-2" href="http://madraset-elshamamsa.com/myAccount.php">My Account</a>
+                ';?>
+                <button type="button" class="btn btn-dark bg-dark-blue" data-mdb-dismiss="modal">Back</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,373 @@
+<?php require ("php/general-start.php"); ?>
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <!-- Start Generic parts -->
+    <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/head-includes.php'; ?>
+    <!-- End Generic parts -->
+
+    <!-- Specific parts -->
+    <?php
+    $pageTitle = "معلومات عامة | مدرسة الشمامسة | كنيسة السيدة العذراء بالدقي";
+
+    // For breadcrumb
+    $libraryContainer = ""; // Nesting level 1
+    $pageShortTitle = "معلومات عامة"; // Nesting level 2
+    ?>
+
+    <title><?php echo $pageTitle; ?></title>
+    <meta property="og:title" content="<?php echo $pageTitle; ?>" />
+
+    <meta name="keywords"
+        content="مكتبة المعلومات العامة، معلومات مسيحية، معلومات من تاريخ الكنيسة، معلومات عن المسيحية، معلومات من الكتاب المقدس">
+
+    <?php $pageDescription = "معلومات جميلة عن كنيستنا و تاريخها و من كتابنا المقدس 📖 .. هاتفيدنا و تفهّمنا حاجات كتير ⭐";
+    echo '<meta name="description" content="' . $pageDescription . '">'; ?>
+    <meta property="og:description" content="<?php echo $pageDescription; ?> ">
+
+    <!-- URL -->
+    <meta property="og:url" content="https://madraset-elshamamsa.com/articles/html/General.php" />
+
+    <!-- Image -->
+    <meta property="og:image" content="https://assets.madraset-elshamamsa.com/images/GeneralInfo.jpg" />
+
+    <link href="http://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" rel="stylesheet">
+
+    <style>
+        /** Animations **/
+        .animation {
+            -webkit-animation-duration: 4s;
+            animation-duration: 4s;
+            -webkit-animation-fill-mode: both;
+            animation-fill-mode: both;
+        }
+
+        @media (prefers-reduced-motion) {
+            .animation {
+                -webkit-transition: none !important;
+                transition: none !important;
+                -webkit-animation: unset !important;
+                animation: unset !important
+            }
+        }
+
+        @-webkit-keyframes pulse {
+            0% {
+                -webkit-transform: scaleX(1);
+                transform: scaleX(1)
+            }
+
+            50% {
+                -webkit-transform: scale3d(1.1, 1.1, 1.1);
+                transform: scale3d(1.1, 1.1, 1.1)
+            }
+
+            to {
+                -webkit-transform: scaleX(1);
+                transform: scaleX(1)
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                -webkit-transform: scaleX(1);
+                transform: scaleX(1)
+            }
+
+            50% {
+                -webkit-transform: scale3d(1.1, 1.1, 1.1);
+                transform: scale3d(1.1, 1.1, 1.1)
+            }
+
+            to {
+                -webkit-transform: scaleX(1);
+                transform: scaleX(1)
+            }
+        }
+
+        .pulse {
+            -webkit-animation-name: pulse;
+            animation-name: pulse;
+            /* EAS */
+            animation-iteration-count: infinite;
+            animation-duration: 4s;
+        }
+
+        @keyframes rotateVertical {
+            0% {
+                transform: rotate(0);
+            }
+
+            80%, 100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .rotateVertical {
+            animation: rotateVertical 8s linear infinite;
+        }
+
+        .ma3loma-nav .nav-link:hover {
+            background-color: var(--yellow-light);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <?php require ($_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"); ?>
+    </header>
+
+    <main>
+        <!-- Start breadcrumb -->
+        <?php require ($_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"); ?>
+        <!-- End breadcrumb -->
+        <?php include ($_SERVER['DOCUMENT_ROOT'] . "/common/announcement.php"); ?>
+
+        <!-- Start title and description -->
+        <section class="container card mt-1 mb-2">
+            <div class="divider-new">
+                <h1 class="text-center mx-3 fw-light"><?php echo $pageShortTitle; ?></h1>
+            </div>
+            <div class="row">
+                <div class="col-12 col-lg-10 offset-lg-1">
+                    <p class="lead fw-normal text-center">
+                        <?php echo $pageDescription; ?>
+                    </p>
+                    <!-- Start Cartoons search -->
+                    <ul class="nav md-pills pills-primary d-flex justify-content-center text-center ma3loma-nav">
+                        <li class="nav-item">
+                            <a class="nav-link text-reset" onclick="searchTable('معلومة كتابية');">
+                                <div style="font-size:35px" class="pulse m-0 p-0">
+                                    📖
+                                </div>
+                                الكتاب
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-reset" onclick="searchTable('معلومة كنسية');">
+                                <span style="font-size:35px">
+                                    ⛪
+                                </span>
+                                <br> الكنيسة</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-reset" onclick="searchTable('معلومة تاريخية');">
+                                <div style="font-size:35px" class="rotateVertical">
+                                    ⌛
+                                </div>
+                                التاريخ
+                            </a>
+                        </li>
+                    </ul>
+                    <!-- End Cartoons search -->
+                </div>
+            </div>
+        </section>
+        <!-- End title and description -->
+
+        <!-- Start 'Recommended' -->
+        <section class="container bg-light py-3 my-3">
+            <h2 class="fw-light">معلومات لازم تقراها</h2>
+            <?php
+            echo '<div class="row row-cols-1 row-cols-md-3 gx-0 card-group">';
+            while ($rowEntry = $resultRecommended->fetch_assoc()) {
+                // Display vertical column
+                require ($_SERVER['DOCUMENT_ROOT'] . "/cards/general-nav-entry.php");
+                $i++;
+                if ($i == 3)
+                    break;
+            }
+            echo '</div>';
+            ?>
+        </section>
+        <!-- End 'Recommended' -->
+
+        <!-- Start Recent section -->
+        <?php
+        if ($showRecentArticle == true) {
+            echo '
+                <section class="container bg-light py-3 my-5">
+                    <h2 class="fw-light">معلومة جديدة</h2>
+                    <div class="card p-2 bg-white">';
+            $rowEntry = $rowRecentArticle;
+            include ($_SERVER['DOCUMENT_ROOT'] . "/cards/generalInfoEntry.php");
+            $showRecentArticle = false; // no need to show it again in the next section
+            echo '
+                    </div>
+                </section>';
+        }
+        ?>
+        <!-- End Recent section -->
+
+        <!-- Start Articles search -->
+        <section dir='ltr' class="container bg-light card py-5 mb-5">
+            <table dir='rtl' class='table-lg w-100' id='articleTable'>
+                <thead class="mb-5">
+                    <tr class='d-none'>
+                        <td>Shown text</td>
+                        <td>Tags</td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php
+                    while ($rowEntry = $resultMa3lomat->fetch_assoc()) {
+                        echo "<tr><td scope='row' class='border-top border-bottom py-5'>";
+                        include ($_SERVER['DOCUMENT_ROOT'] . "/cards/generalInfoEntry.php");
+                        echo "</td>
+                        <td class='d-none'>" . phpProcessSearchStr($rowEntry["Ma3lomaTitle"]) . phpProcessSearchStr($rowEntry["Summary"]) . phpProcessSearchStr($rowEntry["Tags"]) . "</td>
+                        </tr>";
+                    }
+                    ?>
+                </tbody>
+            </table>
+        </section>
+        <!-- End Articles search -->
+
+        <!-- Start Contact Us Section -->
+        <?php
+        $stringForContactUs = "إيه رأيك في فكرة و طريقة الصفحة دي؟ هل بتعلّم معلومات جديدة مفيدة بطريقة حلوة؟ ...";
+        require $_SERVER['DOCUMENT_ROOT'] . '/common/contact-us-form.php'; ?>
+        </div>
+        <!-- End Contact Us Section-->
+
+    </main>
+
+    <?php require ($_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"); ?>
+
+    <!-- SCRIPTS -->
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
+    <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
+    <script src="https://madraset-elshamamsa.com/js/search-engine.js"></script>
+
+    <!-- MDBootstrap Datatables  -->
+    <script src="http://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
+
+
+    <script>
+        var table;
+
+        $(document).ready(function () {
+            table = $('#articleTable').DataTable({
+                "language": {
+                    "info": "إظهار _START_ إلى _END_ من _TOTAL_ معلومة",
+                    "infoEmpty": "",
+                    "infoFiltered": "(متفلترين من _MAX_ معلومة)",
+                    "lengthMenu": " _MENU_ معلومة",
+                    "zeroRecords": "مافيش معلومة باللي انت بتدوّر عليه",
+                    "search": "_INPUT_",
+                    "searchPlaceholder": "بتدوّر على إيه؟",
+                    "paginate": {
+                        "previous": "السابق",
+                        "next": "التالي"
+                    }
+                },
+                "ordering": false,
+                autoFill: true,
+                "lengthChange": false
+            });
+            $('#articleTable_wrapper .dataTables_filter').find('input').each(function () {
+                $('input[type="search"]').on('input', scrollToDiv);
+            });
+
+            $('.dataTables_filter input').unbind().keyup(function () {
+                var e;
+                scrollToDiv(e);
+                var value = prepareSearchString($(this).val());
+                table.search(value).draw();
+            });
+
+            // Searchbox in navbar: user inputs something
+            $('#search-box').on('input', copySearchString);
+            // Searchbox of datatable: Keyup
+            $('.dataTables_filter input').unbind().keyup(function () {
+                triggerSearch();
+            });
+            // Searchbox of datatable: x
+            $('input').on('search', searchXClicked);
+
+        });
+
+        function searchLibrary() {
+            var e;
+            scrollToDiv(e);
+            $('.dataTables_filter').find('input').each(function () {
+                $('input[type="search"]').val($('#search-box').val());
+                $('input[type="search"]').focus();
+                $('#search-box').val("")
+            });
+        }
+
+        function copySearchString() {
+            $('.dataTables_filter').find('input').each(function () {
+                $('input[type="search"]').val($('#search-box').val());
+                $('input[type="search"]').focus();
+                $('#search-box').val("")
+            });
+            triggerSearch();
+        }
+
+        function searchXClicked(e) {
+            triggerSearch();
+        }
+
+        function triggerSearch() {
+            var e;
+            var value;
+
+            $('.dataTables_filter input').each(function () {
+                value = $(this).val();
+            });
+
+            value = prepareSearchString(value);
+            table.search(value).draw();
+            scrollToDiv(e);
+        }
+
+        function scrollToDiv(e) {
+            $('html, body').animate({
+                scrollTop: $(".dataTables_wrapper").offset().top - 100
+            }, 'fast');
+        }
+
+        $('#articleTable').on('page.dt', function () {
+            $('html, body').animate({
+                scrollTop: $(".dataTables_wrapper").offset().top
+            }, 'fast');
+        });
+
+        function searchTable(searchStr) {
+            table.search(searchStr).draw();
+            var e;
+            scrollToDiv(e);
+        }
+        // Reload images async
+        function ReLoadImages() {
+            $('img[data-lazysrc]').each(function () {
+                //* set the img src from data-src
+                $(this).attr('src', $(this).attr('data-lazysrc'));
+            });
+        }
+
+        document.addEventListener('readystatechange', event => {
+            if (event.target.readyState === "interactive") { //or at "complete" if you want it to execute in the most last state of window.
+                ReLoadImages();
+            }
+        });
+
+        window.addEventListener('load', (event) => {
+            if (<?php echo "'" . $queryParameter . "'"; ?> != "") {
+                window.setTimeout(() => {
+                    searchTable(<?php echo "'" . $queryParameter . "'"; ?>);
+                }, 500);
+            }
+        });
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,140 @@
+<!-- Alerts -->
+<!--
+<div data-mdb-alert-init id="alertLike" role="alert" data-mdb-color="info" data-mdb-position="top-right"
+    data-mdb-stacking="true" data-mdb-width="300px" data-mdb-append-to-body="true" data-mdb-hidden="true"
+    data-mdb-autohide="true" data-mdb-delay="5000" class="alert fade">
+    <i class="fas fa-check me-2"></i>
+    زودنا الكتاب في
+    <a href="https://madraset-elshamamsa.com/myAccount.php" class="alert-link me-1">صفحة (حسابي)</a>
+</div>
+<div data-mdb-alert-init id="alertUnlike" role="alert" data-mdb-color="info" data-mdb-position="top-right"
+    data-mdb-stacking="true" data-mdb-width="300px" data-mdb-append-to-body="true" data-mdb-hidden="true"
+    data-mdb-autohide="true" data-mdb-delay="5000" class="alert fade">
+    <i class="fas fa-check me-2"></i>
+    شيلنا الكتاب من
+    <a href="https://madraset-elshamamsa.com/myAccount.php" class="alert-link me-1">صفحة (حسابي)</a>
+</div>
+<div data-mdb-alert-init id="alertLogin" role="alert" data-mdb-color="info" data-mdb-position="top-right"
+    data-mdb-stacking="true" data-mdb-width="500px" data-mdb-append-to-body="true" data-mdb-hidden="true"
+    data-mdb-autohide="true" data-mdb-delay="5000" class="alert fade">
+    <i class="fas fa-check me-2"></i>
+    اعمل
+    <a href="https://madraset-elshamamsa.com/login.php" class="alert-link me-1">Log In</a>
+    عشان نقدر نحتفظ لك بالكتب اللي بتحبها
+</div>
+-->
+<div class="modal fade" id="mola5as1" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <h4 class="text-success"> كسبت جايزة أول كتاب</h4>
+            </div>
+            <div class="modal-body">
+                <p class="text-center"><i class="fas fa-7x fa-bookmark text-success"></i></p>
+                برافو عليك، أول كتاب تقرا ملخصه
+                <p class="text-info">
+                    كده انت بدأت تركز مع كلمة ربنا و تذاكرها
+                </p>
+                <?php if(!$isFromMyAccount) echo '<p>تقدر تشوف كل الجوايز اللي عندك من صفحة My Account</p>';?>
+            </div>
+            <div class="modal-footer">
+                <?php if(!$isFromMyAccount) echo '
+                <a class="btn btn-dark bg-dark-blue mx-2" href="http://madraset-elshamamsa.com/myAccount.php">My Account</a>
+                ';?>
+                <button type="button" class="btn btn-dark bg-dark-blue" data-mdb-dismiss="modal">Back</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="mola5as2" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <h4 class="text-success"> كسبت جايزة 10 كتب</h4>
+            </div>
+            <div class="modal-body">
+                <p class="text-center"><i class="fas fa-7x fa-medal text-muted"></i></p>
+                برافو عليك، قرأت 10 كتب
+                <p class="text-info">
+                    اتعلّم أكتر و ركّز على كلمة ربنا
+                </p>
+                <?php if(!$isFromMyAccount) echo '<p>تقدر تشوف كل الجوايز اللي عندك من صفحة My Account</p>';?>
+            </div>
+            <div class="modal-footer">
+                <?php if(!$isFromMyAccount) echo '
+                <a class="btn btn-dark bg-dark-blue mx-2" href="http://madraset-elshamamsa.com/myAccount.php">My Account</a>
+                ';?>
+                <button type="button" class="btn btn-dark bg-dark-blue" data-mdb-dismiss="modal">Back</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="mola5as3" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <h4 class="text-success"> كسبت جايزة 25 كتاب</h4>
+            </div>
+            <div class="modal-body">
+                <p class="text-center"><i class="fas fa-7x fa-star amber-text"></i></p>
+                برافو عليك، قرأت كتاب 25 كتاب
+                <p class="text-info">
+                    خلّيك مواظب و املا مخك بكلمة ربنا
+                </p>
+                <?php if(!$isFromMyAccount) echo '<p>تقدر تشوف كل الجوايز اللي عندك من صفحة My Account</p>';?>
+            </div>
+            <div class="modal-footer">
+                <?php if(!$isFromMyAccount) echo '
+                <a class="btn btn-dark bg-dark-blue mx-2" href="http://madraset-elshamamsa.com/myAccount.php">My Account</a>
+                ';?>
+                <button type="button" class="btn btn-dark bg-dark-blue" data-mdb-dismiss="modal">Back</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="mola5as4" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <h4 class="text-success"> كسبت جايزة 50 كتاب</h4>
+            </div>
+            <div class="modal-body">
+                <p class="text-center"><i class="fas fa-7x fa-trophy amber-text"></i></p>
+                برافو عليك، قرأت كتاب 50 كتاب
+                <p class="text-info">
+                    هايل! عمّال تتعمّق في كلمة ربنا أكتر و أكتر
+                </p>
+                <?php if(!$isFromMyAccount) echo '<p>تقدر تشوف كل الجوايز اللي عندك من صفحة My Account</p>';?>
+            </div>
+            <div class="modal-footer">
+                <?php if(!$isFromMyAccount) echo '
+                <a class="btn btn-dark bg-dark-blue mx-2" href="http://madraset-elshamamsa.com/myAccount.php">My Account</a>
+                ';?>
+                <button type="button" class="btn btn-dark bg-dark-blue" data-mdb-dismiss="modal">Back</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="mola5as5" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <h4 class="text-success"> كسبت جايزة 100 كتاب</h4>
+            </div>
+            <div class="modal-body">
+                <p class="text-center"><i class="fas fa-7x fa-graduation-cap"></i></p>
+                برافو عليك، قرأت 100 كتاب
+                <p class="text-info">
+                    كمّل في قرايتك ... و ابدأ لخّص انت كتب و ابعتها لنا عشان ننشرها 😉
+                </p>
+                <?php if(!$isFromMyAccount) echo '<p>تقدر تشوف كل الجوايز اللي عندك من صفحة My Account</p>';?>
+            </div>
+            <div class="modal-footer">
+                <?php if(!$isFromMyAccount) echo '
+                <a class="btn btn-dark bg-dark-blue mx-2" href="http://madraset-elshamamsa.com/myAccount.php">My Account</a>
+                ';?>
+                <button type="button" class="btn btn-dark bg-dark-blue" data-mdb-dismiss="modal">Back</button>
+            </div>
+        </div>
+    </div>
+</div>

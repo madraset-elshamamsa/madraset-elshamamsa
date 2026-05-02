@@ -1,0 +1,81 @@
+/**
+ * elearning.css
+ * Core design system for the E-Learning platform.
+ */
+
+:root {
+    --el-primary: #3d348b;
+    --el-secondary: #7678ed;
+    --el-accent: #f7b801;
+    --el-warning: #f18701;
+    --el-danger: #f35b04;
+    --el-bg-light: #f8f9fa;
+    --el-radius: 0.5rem;
+}
+
+/* Hero Section */
+.el-hero {
+    background: linear-gradient(135deg, var(--el-primary) 0%, var(--el-secondary) 100%);
+    color: white;
+    border-radius: var(--el-radius);
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(61, 52, 139, 0.2);
+}
+
+.el-hero__title {
+    font-weight: 300;
+}
+
+/* Progress Bars */
+.el-progress-wrap {
+    height: 0.6rem;
+    background-color: #e9ecef;
+    border-radius: 0.25rem;
+    overflow: hidden;
+    position: relative;
+}
+
+.el-progress__bar {
+    height: 100%;
+    background-color: var(--el-accent);
+    transition: width 0.6s ease;
+}
+
+/* Skeleton Loading Animation */
+.el-skeleton__bar {
+    height: 100%;
+    background: linear-gradient(90deg, #e9ecef 25%, #f8f9fa 50%, #e9ecef 75%);
+    background-size: 200% 100%;
+    animation: el-loading 1.5s infinite;
+}
+
+@keyframes el-loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* School Cards */
+.el-school-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+}
+
+.el-school-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+}
+
+.el-school-card__img {
+    height: 160px;
+    object-fit: cover;
+    border-top-left-radius: var(--el-radius);
+    border-top-right-radius: var(--el-radius);
+}
+
+/* Resume Section */
+.el-resume-card {
+    border-radius: var(--el-radius);
+    background-color: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}

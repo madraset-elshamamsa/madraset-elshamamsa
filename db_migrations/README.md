@@ -1,0 +1,4 @@
+- raw DB dumps are not migrations
+- migrations are reviewed manually
+- SQL is never auto-executed by AI
+- each migration needs purpose, rollback note, and date

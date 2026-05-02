@@ -1,0 +1,14 @@
+@import "../../css/mdb.rtl.min.css";
+@import url("https://assets.madraset-elshamamsa.com/third_party/font-awesome-6.5.1-all.min.css");
+@import "../../css/cairo-font.css";
+@import "../../css/toastify.min.css";
+
+@import "../../css/landkit.styles.reduced.css";
+@import "../../css/shamamsa-mef-common.css";
+@import "../../chatbot/chatbot.css";
+@import "../../css/shamamsa-dark-theme.css";
+@import "../../chatbot/chatbot-dark-theme.css";
+
+@view-transition {
+  navigation: auto;
+}

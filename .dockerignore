@@ -1,0 +1,40 @@
+# Git
+.git
+.gitignore
+.github
+
+# Docs / planning (not needed at runtime)
+docs/
+*.md
+
+# Python tooling
+*.py
+requirements.txt
+cdn/
+
+# SQL dumps (handled separately via docker-compose volume mount)
+*.sql
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node / frontend build tooling (not needed in PHP container)
+madraset-elshamamsa.com/node_modules/
+madraset-elshamamsa.com/frontend/
+madraset-elshamamsa.com/build/
+madraset-elshamamsa.com/package.json
+madraset-elshamamsa.com/package-lock.json
+madraset-elshamamsa.com/vite.config.js
+madraset-elshamamsa.com/postcss.config.js
+
+# Logs
+*.log
+madraset-elshamamsa.com/tmp/
+
+# Legacy / content not needed at runtime
+others/
+manhag/
+content/

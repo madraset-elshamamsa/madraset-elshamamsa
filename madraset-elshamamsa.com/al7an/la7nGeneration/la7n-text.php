@@ -1,0 +1,49 @@
+<!-- La7n text -->
+<?php
+// If the data of the la7n is not passed
+if (!isset($la7nData))
+    // Cannot proceed --> redirect to maktabet el al7an
+    echo '<script> location.replace("http://madraset-elshamamsa.com/al7an"); </script>';
+?>
+
+<section id="la7n-text-section" class="container bg-white mt-1 mb-2 px-0">
+    <div class="accordion mb-3" id="textSection">
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headingtextSection">
+                <button data-mdb-collapse-init class="accordion-button bg-al7an" type="button"
+                    data-mdb-toggle="collapse" data-mdb-target="#collapsetextSection" aria-expanded="true"
+                    aria-controls="collapsetextSection">
+                    <i class="fas fa-align-right me-2"></i>
+                    كلام اللحن
+                </button>
+            </h2>
+            <div id="collapsetextSection" class="accordion-collapse collapse show" aria-labelledby="headingtextSection"
+                data-mdb-parent="#textSection">
+                <div class="accordion-body">
+                    <?php
+
+                    require $_SERVER['DOCUMENT_ROOT'] . "/al7an/la7nGeneration/la7n-settings-menu.php";
+                    require $_SERVER['DOCUMENT_ROOT'] . "/al7an/la7nGeneration/la7n-text-only.php";
+                    // Hazzat
+                    $hazzatObject = json_decode($la7nData["hazzatAndComments"]);
+                    if ($hazzatObject != null) {
+                        echo '<section class="my-5">';
+                        $hazzat = $hazzatObject->{'Hazzat'};
+                        $comments = $hazzatObject->{'Comments'};
+                        for ($loopCounter = 0; $loopCounter < sizeof($hazzat); $loopCounter++) {
+                            echo '<div class="text-center">
+            <img class="img-rounded img-fluid my-2" src="' . $hazzat[$loopCounter] . '" alt=””>
+            </div>';
+                        }
+                        for ($loopCounter = 0; $loopCounter < sizeof($comments); $loopCounter++) {
+                            echo '<div class="text-secondary text-center">' . $comments[$loopCounter] . '</div>';
+                        }
+                        echo '</section>';
+                    }
+
+                    ?>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

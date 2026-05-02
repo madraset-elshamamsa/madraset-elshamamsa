@@ -1,0 +1,19 @@
+/cdn/*
+!cdn/scripts/
+!cdn/scripts/**
+!cdn/README.md
+
+madraset-elshamamsa.com/build/
+madraset-elshamamsa.com/node_modules/
+
+# Production/local-only PHP secrets
+madraset-elshamamsa.com/php/secrets.php
+
+manhag/
+others/
+plans/
+2169291_shamamsa.sql
+
+.env
+.env.*
+!.env.example
