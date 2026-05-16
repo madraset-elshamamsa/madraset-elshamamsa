@@ -2,7 +2,7 @@
 if ($rowEntry["toPublish"] > 0) {
     echo '
         <div class="row align-items-center">';
-    if (!$isFromGloablSearchLib) {
+    if (!isset($isFromGloablSearchLib) || !$isFromGloablSearchLib) {
         echo '
             <div class="col-md-4 mb-4">
                 <div class="rounded text-center">';

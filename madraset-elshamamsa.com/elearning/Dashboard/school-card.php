@@ -7,7 +7,9 @@
 $schoolSlug = htmlspecialchars($school['url']);
 $schoolId   = (int) $school['id'];
 ?>
-<article class="card h-100 el-school-card" data-school-id="<?php echo $schoolId; ?>">
+<article class="card h-100 el-school-card"
+         data-school-id="<?php echo $schoolId; ?>"
+         data-search-text="<?php echo htmlspecialchars(strtolower(trim(($school['name'] ?? '') . ' ' . ($school['description'] ?? '')))); ?>">
 
     <?php if ($school['image_url']): ?>
     <img src="<?php echo htmlspecialchars($school['image_url']); ?>"

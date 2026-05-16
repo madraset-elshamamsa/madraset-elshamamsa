@@ -109,7 +109,7 @@
             <div class="divider-new">
                 <h2 class="text-center mx-3 fw-light">المدارس</h2>
             </div>
-            
+           
             <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mt-2">
                 <?php foreach ($schools as $school): ?>
                     <div class="col">
@@ -134,92 +134,10 @@
     <!-- SCRIPTS -->
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
+    <script src="/elearning/js/elearning-api.js?v=1"></script>
 
-    <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        'use strict';
-
-        const hasCsrf = !!document.querySelector('meta[name="csrf-token"]');
-
-        function clearSkeletons() {
-            // Hide hero skeleton
-            const heroSkeleton = document.getElementById('el-hero-skeleton');
-            if (heroSkeleton) heroSkeleton.style.display = 'none';
-
-            // Clear skeletons from all individual school cards
-            document.querySelectorAll('.el-progress-wrap').forEach(function(wrap) {
-                if (wrap.querySelector('.el-skeleton__bar')) {
-                    wrap.innerHTML = '';
-                }
-            });
-        }
-
-        if (!hasCsrf) {
-            document.getElementById('el-hero-logged-out').style.display = 'block';
-            clearSkeletons();
-            return;
-        }
-
-        // Show skeleton while loading
-        document.getElementById('el-hero-logged-out').style.display = 'none';
-        document.getElementById('el-hero-skeleton').style.display = 'block';
-
-        fetch('/api/index.php/elearning/dashboard', {
-            method: 'GET',
-            credentials: 'include'
-        })
-        .then(res => res.ok ? res.json() : Promise.reject(res.status))
-        .then(data => {
-            clearSkeletons();
-            
-            if (!data.user_first_name) {
-                // If the dynamic API says no user, show logged-out view
-                document.getElementById('el-hero-logged-out').style.display = 'block';
-                return;
-            }
-
-            document.getElementById('el-hero-logged-in').style.display = 'block';
-            document.getElementById('el-user-name').textContent = data.user_first_name || '';
-
-            const completed = data.total_completed_lessons || 0;
-            const inProg = data.courses_in_progress || 0;
-            let summaryText = 'كمّلت ' + completed + ' درس';
-            if (inProg > 0) summaryText += ' • ' + inProg + ' كورس عندك';
-            document.getElementById('el-hero-summary').textContent = summaryText;
-
-            // Resume widget
-            if (data.resume_lesson) {
-                const rl = data.resume_lesson;
-                document.getElementById('el-resume-school').textContent = rl.school_name || '';
-                document.getElementById('el-resume-course').textContent = rl.course_name || '';
-                document.getElementById('el-resume-lesson').textContent = rl.lesson_name || '';
-                document.getElementById('el-resume-btn').setAttribute('href', rl.lesson_url || '#');
-                if (rl.image_url) {
-                    const imgEl = document.getElementById('el-resume-img');
-                    imgEl.src = rl.image_url;
-                    imgEl.alt = rl.lesson_name || '';
-                } else {
-                    document.getElementById('el-resume-img').style.display = 'none';
-                }
-                document.getElementById('el-resume-section').style.display = 'block';
-            }
-
-            // School progress bars
-            const schoolProgress = (data.progress || {}).schools || {};
-            Object.entries(schoolProgress).forEach(([schoolId, pct]) => {
-                const wrap = document.getElementById('el-school-progress-' + schoolId);
-                if (wrap) {
-                    wrap.innerHTML = '<div class="el-progress__bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" style="width: ' + pct + '%"></div>';
-                }
-            });
-        })
-        .catch(err => {
-            console.error('LMS Hydration failed:', err);
-            clearSkeletons();
-            document.getElementById('el-hero-logged-out').style.display = 'block';
-        });
-    });
-    </script>
+    <script src="/elearning/js/elearning-dashboard.js?v=1"></script>
 </body>
 
 </html>
+

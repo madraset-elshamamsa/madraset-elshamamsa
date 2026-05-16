@@ -11,13 +11,20 @@ if (isset($skipCookie) && $skipCookie) {
 }
 
 // Set Content Security Policy
-$csp = "default-src 'self'; ";
-$csp .= "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.datatables.net https://code.jquery.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.onesignal.com https://assets.madraset-elshamamsa.com; ";
-$csp .= "style-src 'self' 'unsafe-inline' https://cdn.datatables.net https://use.fontawesome.com https://cdn.jsdelivr.net https://fonts.googleapis.com https://assets.madraset-elshamamsa.com; ";
-$csp .= "img-src 'self' data: https://madraset-elshamamsa.com https://onesignal.com; ";
-$csp .= "font-src 'self' https://use.fontawesome.com https://fonts.gstatic.com https://assets.madraset-elshamamsa.com; ";
-$csp .= "connect-src 'self' https://madraset-elshamamsa.com https://onesignal.com; ";
+$isLocal = (isset($_SERVER['HTTP_HOST']) && strpos($_SERVER['HTTP_HOST'], 'localhost') !== false);
+
+// only allow resources from the same origin/domain
+$csp = "default-src 'self' https://assets.madraset-elshamamsa.com; ";
+
+// Allow inline scripts always; eval only on local environment
+$unsafeKeywords = "'unsafe-inline' " . ($isLocal ? "'unsafe-eval' " : "");
+$csp .= "script-src 'self' {$unsafeKeywords}https://cdn.datatables.net https://code.jquery.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.onesignal.com https://assets.madraset-elshamamsa.com https://madraset-elshamamsa.com http://localhost:5173 https://static.cloudflareinsights.com https://api.onesignal.com https://www.google-analytics.com https://connect.facebook.net https://www.googletagmanager.com; ";
+$csp .= "style-src 'self' 'unsafe-inline' https://cdn.datatables.net https://use.fontawesome.com https://cdn.jsdelivr.net https://fonts.googleapis.com https://assets.madraset-elshamamsa.com https://onesignal.com; ";
+$csp .= "img-src 'self' data: https://madraset-elshamamsa.com https://assets.madraset-elshamamsa.com https://onesignal.com; ";
+$csp .= "font-src 'self' https://use.fontawesome.com https://fonts.gstatic.com https://assets.madraset-elshamamsa.com https://madraset-elshamamsa.com; ";
+$csp .= "connect-src 'self' https://madraset-elshamamsa.com https://assets.madraset-elshamamsa.com https://onesignal.com http://localhost:5173 ws://localhost:5173 https://www.google-analytics.com https://api.onesignal.com; ";
 $csp .= "frame-src 'self' https://www.youtube.com; ";
+$csp .= "manifest-src 'self' https://madraset-elshamamsa.com; ";
 
 if (!headers_sent()) {
     header("Content-Security-Policy: " . $csp);

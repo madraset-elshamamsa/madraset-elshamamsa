@@ -34,7 +34,7 @@
     <meta property="og:image" content="https://assets.madraset-elshamamsa.com/images/Al7anMusic.jpg" />
 
     <!-- Specific CSS for al7an -->
-    <link href="https://assets.madraset-elshamamsa.com/static-js-css/la7nGeneration/la7nGeneration.min.css" rel="stylesheet">
+    <link href="https://assets.madraset-elshamamsa.com/static-js-css/la7nGeneration/la7nGeneration.min.css?v=2" rel="stylesheet">
     <link href="https://assets.madraset-elshamamsa.com/static-js-css/articles/pie-chart.css" rel="stylesheet">
 
     <style>

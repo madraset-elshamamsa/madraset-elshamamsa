@@ -114,6 +114,26 @@ mysqli_close($db);
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
 
     <script>
+        function getSafeRedirectUrl() {
+            var params = new URLSearchParams(window.location.search);
+            var redirect = params.get('redirect');
+
+            if (redirect && redirect.startsWith('/') && !redirect.startsWith('//')) {
+                return redirect;
+            }
+
+            if (
+                document.referrer.includes('madraset-elshamamsa.com') &&
+                !document.referrer.includes('login.php') &&
+                !document.referrer.includes('signup.php') &&
+                !document.referrer.includes('forgot-password.php') &&
+                !document.referrer.includes('reset-password.php')
+            ) {
+                return document.referrer;
+            }
+
+            return 'https://madraset-elshamamsa.com';
+        }
 
         function login(event) {
             if (event) {
@@ -174,10 +194,7 @@ mysqli_close($db);
                         accountFormToast.classList.add('alert-success');
                         accountFormToastMessage.innerHTML = '<span class="fw-bold text-large"><i class="fas fa-check me-3"></i>' + data.message + '<span>';
                         accountFormToast.classList.remove('d-none');
-                        if (document.referrer.includes("madraset-elshamamsa.com") && !document.referrer.includes("login.php") && !document.referrer.includes("signup.php") && !document.referrer.includes("forgot-password.php") && !document.referrer.includes("reset-password.php"))
-                            location.replace(document.referrer);
-                        else
-                            window.location.href = 'https://madraset-elshamamsa.com';
+                        location.replace(getSafeRedirectUrl());
                     } else {
                         //toastr.error(data.message);
                         accountFormToast.classList.add('d-none');

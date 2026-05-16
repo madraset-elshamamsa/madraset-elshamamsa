@@ -47,7 +47,7 @@
     <script src="https://assets.madraset-elshamamsa.com/static-js-css/articles/audio-player.js?v=1" defer></script>
 
     <!-- Specific CSS for al7an -->
-    <link href="https://assets.madraset-elshamamsa.com/static-js-css/la7nGeneration/la7nGeneration.min.css" rel="stylesheet">
+    <link href="https://assets.madraset-elshamamsa.com/static-js-css/la7nGeneration/la7nGeneration.min.css?v=2" rel="stylesheet">
     <style>
         .nav-pills .nav-link.active,
         .nav-pills .nav-link.active:hover,

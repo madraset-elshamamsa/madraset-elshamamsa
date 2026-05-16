@@ -3,7 +3,7 @@
  * Provides real-time fetching and updating of content statistics (likes, shares, views)
  */
 
-const API_BASE = 'https://madraset-elshamamsa.com/api/index.php';
+const API_BASE = '/api/index.php';
 
 /**
  * Fetches real-time stats for a content type and ID

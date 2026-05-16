@@ -61,7 +61,7 @@
                     } else if ($libraryContainer == "Elearning") {
                         $secondLevelIcon = "chalkboard-user";
                         $secondLevelStr = "Elearning";
-                        $secondLevelURL = "https://madraset-elshamamsa.com/manhag/";
+                        $secondLevelURL = "https://madraset-elshamamsa.com/elearning/";
                     }
                     echo '
                     <li class="breadcrumb-item">

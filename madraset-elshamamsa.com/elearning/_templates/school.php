@@ -77,32 +77,34 @@ $courses = $coursesStmt->fetchAll(PDO::FETCH_ASSOC);
         <?php include $_SERVER['DOCUMENT_ROOT'] . "/common/announcement.php"; ?>
 
         <!-- School Hero -->
-        <section class="container card mt-1 mb-4">
-            <div class="divider-new">
-                <h1 class="text-center mx-3 fw-light"><?php echo htmlspecialchars($schoolData['name']); ?></h1>
-            </div>
-            <div class="row">
-                <div class="col-12 col-lg-10 offset-lg-1 text-center">
-                    <?php if ($schoolData['description']): ?>
-                    <p class="lead fw-normal"><?php echo htmlspecialchars($schoolData['description']); ?></p>
-                    <?php endif; ?>
+        <section class="el-page-band mt-1 mb-4">
+            <div class="container">
+                <div class="divider-new">
+                    <h1 class="text-center mx-3 fw-light"><?php echo htmlspecialchars($schoolData['name']); ?></h1>
+                </div>
+                <div class="row">
+                    <div class="col-12 col-lg-10 offset-lg-1 text-center">
+                        <?php if ($schoolData['description']): ?>
+                        <p class="lead fw-normal"><?php echo htmlspecialchars($schoolData['description']); ?></p>
+                        <?php endif; ?>
 
-                    <!-- Overall school progress (logged-in only, AJAX-hydrated) -->
-                    <div id="el-school-progress-wrap" class="mb-3" style="display:none;">
-                        <p id="el-school-progress-text" class="mb-1 text-muted small"></p>
-                        <div class="el-progress-wrap mx-auto" style="max-width:400px;">
-                            <div id="el-school-progress-bar" class="el-progress__bar" style="width:0%"></div>
+                        <!-- Overall school progress (logged-in only, AJAX-hydrated) -->
+                        <div id="el-school-progress-wrap" class="mb-3" style="display:none;">
+                            <p id="el-school-progress-text" class="mb-1 text-muted small"></p>
+                            <div class="el-progress-wrap mx-auto" style="max-width:400px;">
+                                <div id="el-school-progress-bar" class="el-progress__bar" style="width:0%"></div>
+                            </div>
                         </div>
-                    </div>
 
-                    <?php if ($schoolData['library_url']): ?>
-                    <a href="<?php echo htmlspecialchars($schoolData['library_url']); ?>"
-                       class="btn btn-outline-secondary btn-sm"
-                       target="_blank" rel="noopener">
-                        <i class="fas fa-book-open ms-1"></i>
-                        المكتبة ذات الصلة
-                    </a>
-                    <?php endif; ?>
+                        <?php if ($schoolData['library_url']): ?>
+                        <a href="<?php echo htmlspecialchars($schoolData['library_url']); ?>"
+                           class="btn btn-outline-secondary btn-sm"
+                           target="_blank" rel="noopener">
+                            <i class="fas fa-book-open ms-1"></i>
+                            المكتبة ذات الصلة
+                        </a>
+                        <?php endif; ?>
+                    </div>
                 </div>
             </div>
         </section>
@@ -115,12 +117,26 @@ $courses = $coursesStmt->fetchAll(PDO::FETCH_ASSOC);
                 مفيش كورسات في المدرسة دي حالياً
             </div>
             <?php else: ?>
+            <div class="container mb-3 px-0">
+                <label class="visually-hidden" for="el-catalog-search">Search courses</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input id="el-catalog-search"
+                           class="form-control"
+                           type="search"
+                           placeholder="ابحث في كورسات المدرسة"
+                           autocomplete="off">
+                </div>
+            </div>
             <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
                 <?php foreach ($courses as $course): ?>
                 <div class="col">
                     <?php require __DIR__ . "/../Dashboard/course-card.php"; ?>
                 </div>
                 <?php endforeach; ?>
+            </div>
+            <div id="el-empty-search" class="alert alert-light border text-center mt-3" style="display:none;">
+                لا توجد نتائج مطابقة للبحث.
             </div>
             <?php endif; ?>
         </section>
@@ -133,56 +149,12 @@ $courses = $coursesStmt->fetchAll(PDO::FETCH_ASSOC);
 
     <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"; ?>
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
+    <script src="/elearning/js/elearning-api.js?v=1"></script>
 
     <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        'use strict';
-
-        const schoolId = <?php echo $schoolId; ?>;
-
-        function clearSkeletons() {
-            document.querySelectorAll('.el-progress-wrap').forEach(function(wrap) {
-                if (wrap.querySelector('.el-skeleton__bar')) wrap.innerHTML = '';
-            });
-        }
-
-        const hasCsrf = !!document.querySelector('meta[name="csrf-token"]');
-        if (!hasCsrf) { clearSkeletons(); return; }
-
-        fetch('/api/index.php/elearning/progress?school_id=' + schoolId, {
-            method: 'GET',
-            credentials: 'include'
-        })
-        .then(res => res.ok ? res.json() : Promise.reject(res.status))
-        .then(data => {
-            clearSkeletons();
-
-            const pct = data.course_progress_percentage || 0;
-            const completedCount = (data.completed_lessons || []).length;
-            const totalCount = data.total_lessons || 0;
-
-            const bar  = document.getElementById('el-school-progress-bar');
-            const txt  = document.getElementById('el-school-progress-text');
-            const wrap = document.getElementById('el-school-progress-wrap');
-            if (bar) bar.style.width = pct + '%';
-            if (txt) txt.textContent = 'أتممت ' + completedCount + ' من ' + totalCount + ' درس (' + pct + '%)';
-            if (wrap) wrap.style.display = 'block';
-
-            // Per-course progress bars
-            const courseProgress = (data.progress || {}).courses || {};
-            Object.entries(courseProgress).forEach(([cid, cpct]) => {
-                const courseWrap = document.getElementById('el-course-progress-' + cid);
-                if (courseWrap) courseWrap.innerHTML = '<div class="el-progress__bar" style="width:' + cpct + '%"></div>';
-                const label = document.getElementById('el-course-progress-label-' + cid);
-                if (label) label.textContent = cpct + '% مكتمل';
-            });
-        })
-        .catch(function(err) {
-            console.error('School progress hydration failed:', err);
-            clearSkeletons();
-        });
-    });
+    window.ElearningPage = <?php echo json_encode(['type' => 'school', 'schoolId' => $schoolId], JSON_UNESCAPED_SLASHES); ?>;
     </script>
+    <script src="/elearning/js/elearning-school.js?v=1"></script>
 
 </body>
 </html>

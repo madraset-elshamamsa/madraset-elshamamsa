@@ -19,6 +19,7 @@
 
 include_once $_SERVER['DOCUMENT_ROOT'] . '/api/config.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/csrf.php';
 
 header('Content-Type: application/json');
 
@@ -32,6 +33,14 @@ $session = SessionManager::validateSession();
 if (!$session || !isset($session['user_id'])) {
     http_response_code(401);
     echo json_encode(['error' => 'Unauthorized. Please log in to track progress.']);
+    exit;
+}
+
+// false = non-consuming token: one token covers both the automatic in_progress
+// write and the explicit completed write during the same reader visit.
+if (!csrf_validate('elearning-progress', false)) {
+    http_response_code(403);
+    echo json_encode(['error' => 'CSRF validation failed']);
     exit;
 }
 

@@ -1,11 +1,12 @@
 <?php
 
 function isViteDevMode() {
-    $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
-    // Matches localhost, 127.0.0.1, and Laragon-style custom domains (*.test)
-    return strpos($host, 'localhost') !== false
-        || strpos($host, '127.0.0.1') !== false
-        || substr($host, -5) === '.test';
+    $envFlag = getenv('VITE_DEV_SERVER');
+    if ($envFlag !== false && in_array(strtolower($envFlag), ['1', 'true', 'yes', 'on'], true)) {
+        return true;
+    }
+
+    return is_file($_SERVER['DOCUMENT_ROOT'] . '/.vite-dev');
 }
 
 function getViteManifest() {

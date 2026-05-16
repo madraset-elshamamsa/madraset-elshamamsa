@@ -1,10 +1,11 @@
 <?php
 // DB
-$secrets = require __DIR__ . '/../php/secrets.php';
-define('DB_HOST', $secrets['DB_HOST']);
-define('DB_NAME', $secrets['DB_NAME']);
-define('DB_USER', $secrets['DB_USER']);
-define('DB_PASS', $secrets['DB_PASS']);
+require_once __DIR__ . '/../php/secrets_loader.php';
+
+define('DB_HOST', site_secret('DB_HOST'));
+define('DB_NAME', site_secret('DB_NAME'));
+define('DB_USER', site_secret('DB_USER'));
+define('DB_PASS', site_secret('DB_PASS'));
 
 function connect()
 {

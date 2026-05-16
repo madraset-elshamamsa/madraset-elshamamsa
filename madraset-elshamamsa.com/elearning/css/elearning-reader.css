@@ -1,0 +1,333 @@
+/* ════════════════════════════════════════════════════════
+   elearning-reader.css  v2
+   Drawer-style sidebar — fixed overlay, never takes grid space.
+   Main content always uses full viewport width, matching the
+   container-based navbar + breadcrumb.
+   ════════════════════════════════════════════════════════ */
+
+/* ── Page wrapper ───────────────────────────────────────── */
+.el-reader-wrap {
+    position: relative;
+    min-height: calc(100vh - 120px);
+}
+
+/* ── Main Content Area ──────────────────────────────────── */
+.el-reader-main {
+    direction: rtl;
+    padding: 2rem 2.5rem 0;
+}
+
+/* ── Lesson Header / Content / CTA width cap ────────────── */
+.el-reader-main > header,
+.el-lesson-content,
+.el-reader-cta {
+    max-width: 960px;
+    margin-inline: auto;
+}
+
+/* ── Lesson Header ──────────────────────────────────────── */
+.el-reader-main > header h1 {
+    color: var(--madrasa-dark, #243a51);
+    font-weight: 300;
+}
+
+/* ── Lesson Content Typography ──────────────────────────── */
+.el-lesson-content {
+    max-width: 78ch;
+    font-size: 1.075rem;
+    line-height: 1.9;
+    color: var(--el-ink, #1f2a32);
+}
+.el-lesson-content h2 {
+    font-size: 1.35rem;
+    margin-top: 2rem;
+    color: var(--madrasa-dark, #243a51);
+    border-bottom: 2px solid var(--el-accent, #f7b801);
+    padding-bottom: .35rem;
+}
+.el-lesson-content h3 {
+    font-size: 1.15rem;
+    margin-top: 1.5rem;
+    color: var(--madrasa-light, #4673a2);
+}
+.el-lesson-content p { margin-bottom: 1.25rem; }
+
+/* RTL blockquote: accent bar on the RIGHT */
+.el-lesson-content blockquote {
+    border-right: 4px solid var(--el-secondary, #7678ed);
+    border-left: none;
+    padding: .75rem 1.25rem .75rem 1rem;
+    background: var(--el-bg-light);
+    border-radius: 0 6px 6px 0;
+    color: var(--madrasa-dark, #243a51);
+}
+
+/* ── Outline / References cards ─────────────────────────── */
+.el-lesson-content .card.bg-light {
+    background: var(--el-bg-light) !important;
+    border: 1px solid var(--el-border) !important;
+}
+.el-lesson-content .card.bg-light h2 {
+    color: var(--madrasa-dark, #243a51);
+    border-bottom: none;
+    padding-bottom: 0;
+    font-size: 1rem;
+}
+
+/* ════════════════════════════════════════════════════════
+   DRAWER SIDEBAR — fixed overlay, slides in from the right.
+   Works identically on desktop and mobile; never displaces content.
+   ════════════════════════════════════════════════════════ */
+
+/* The drawer panel */
+.el-reader-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 300px;
+    height: 100vh;
+    z-index: 1050;
+    direction: rtl;
+    background: var(--el-surface-soft);
+    border-left: 1px solid var(--el-border);
+    overflow-y: auto;
+    overflow-x: hidden;
+    /* Start off-screen to the right */
+    transform: translateX(100%);
+    transition: transform .3s cubic-bezier(.4,0,.2,1), box-shadow .3s;
+    box-shadow: none;
+}
+
+/* Open state */
+.el-reader-wrap.sidebar-open .el-reader-sidebar {
+    transform: translateX(0);
+    box-shadow: -6px 0 32px rgba(0, 0, 0, .18);
+}
+
+/* Sidebar dark header */
+.el-reader-sidebar .el-sidebar-header {
+    background: var(--madrasa-dark, #243a51);
+    color: white;
+    padding: .85rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+.el-reader-sidebar .el-sidebar-header h2 {
+    color: white !important;
+    font-size: .95rem;
+    margin: 0;
+    flex: 1;
+}
+.el-sidebar-close-btn {
+    background: rgba(255,255,255,.12);
+    border: none;
+    color: white;
+    border-radius: .35rem;
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background .15s;
+}
+.el-sidebar-close-btn:hover { background: rgba(255,255,255,.22); }
+
+/* Progress area inside dark header */
+.el-reader-sidebar .el-sidebar-meta {
+    background: var(--madrasa-dark, #243a51);
+    padding: 0 1rem .85rem;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+}
+.el-reader-sidebar .el-progress-wrap {
+    background: rgba(255,255,255,.2);
+}
+.el-reader-sidebar .el-progress__bar {
+    background: var(--el-accent, #f7b801);
+}
+.el-reader-sidebar .el-sidebar-progress-text {
+    color: rgba(255,255,255,.7);
+    font-size: .78rem;
+    display: block;
+    margin-top: .35rem;
+}
+
+/* ── Sidebar Lesson List ─────────────────────────────────── */
+.el-sidebar-lesson {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .6rem 1rem;
+    text-decoration: none;
+    color: var(--el-ink);
+    border-bottom: 1px solid var(--el-border);
+    font-size: .875rem;
+    transition: background .15s, color .15s;
+}
+.el-sidebar-lesson:hover {
+    background: var(--el-bg-light);
+    color: var(--madrasa-dark, #243a51);
+}
+.el-sidebar-lesson.active {
+    background: linear-gradient(90deg, var(--el-bg-light) 0%, var(--el-surface-soft) 100%);
+    color: var(--madrasa-dark, #243a51);
+    font-weight: 600;
+    border-right: 3px solid var(--el-primary, #3d348b);
+}
+.el-sidebar-lesson.completed { color: #1a7a4a; }
+
+.el-sidebar-section {
+    padding: .4rem 1rem;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--madrasa-light, #4673a2);
+    background: var(--el-surface-soft);
+    border-bottom: 1px solid var(--el-border);
+    border-top: 1px solid var(--el-border);
+}
+
+/* Back-to-course link at sidebar bottom */
+.el-reader-sidebar .el-sidebar-footer {
+    padding: .75rem 1rem;
+    border-top: 1px solid var(--el-border);
+    background: var(--el-surface-soft);
+    position: sticky;
+    bottom: 0;
+}
+
+/* ════════════════════════════════════════════════════════
+   TOGGLE TAB
+   A slim pill anchored to the right edge of the viewport.
+   Always visible; clicking it opens/closes the drawer.
+   ════════════════════════════════════════════════════════ */
+.el-sidebar-toggle-tab {
+    position: fixed;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    z-index: 1055;  /* above the drawer */
+    background: var(--madrasa-dark, #243a51);
+    color: white;
+    border: none;
+    /* Pill rounds on the left (exposed) side */
+    border-radius: 6px 0 0 6px;
+    width: 1.6rem;
+    height: 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: -3px 0 10px rgba(0,0,0,.22);
+    transition: background .2s, width .2s;
+    writing-mode: horizontal-tb;
+}
+.el-sidebar-toggle-tab:hover {
+    background: var(--madrasa-light, #4673a2);
+    width: 2rem;
+}
+.el-sidebar-toggle-tab i {
+    font-size: .75rem;
+    transition: transform .3s;
+}
+/* When drawer is open, shift the tab so it peeks at the drawer's left edge */
+.el-reader-wrap.sidebar-open .el-sidebar-toggle-tab {
+    right: 300px;
+}
+
+/* ── Backdrop ────────────────────────────────────────────── */
+.el-sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.42);
+    z-index: 1045;  /* between page and drawer */
+    backdrop-filter: blur(1px);
+}
+.el-reader-wrap.sidebar-open .el-sidebar-overlay {
+    display: block;
+    animation: el-fade-in .25s ease;
+}
+@keyframes el-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+/* ── Footer CTA Bar ─────────────────────────────────────── */
+.el-reader-cta {
+    position: sticky;
+    bottom: 0;
+    background: var(--el-surface);
+    border-top: 3px solid var(--el-primary, #3d348b);
+    padding: .85rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    z-index: 100;
+    box-shadow: 0 -4px 16px rgba(61, 52, 139, .1);
+}
+
+/* ── Status badge ────────────────────────────────────────── */
+#el-reader-status-label { font-size: .8rem; }
+
+/* ── Quiz Panel ─────────────────────────────────────────── */
+.el-quiz-panel {
+    border-top: 1px solid var(--el-border, #dfe5df);
+    margin-top: 3rem;
+    padding-top: 2rem;
+}
+.el-quiz-answer {
+    transition: all .2s ease;
+    border: 2px solid transparent !important;
+    background: var(--el-surface-soft);
+}
+.el-quiz-answer:hover {
+    background: var(--el-bg-light);
+    border-color: var(--el-border) !important;
+}
+.el-quiz-answer:has(input:checked) {
+    background: #e7f1ff;
+    border-color: #0d6efd !important;
+    box-shadow: 0 2px 4px rgba(13, 110, 253, 0.1);
+}
+.el-quiz-answer input:checked + span {
+    font-weight: 600;
+    color: #0d6efd;
+}
+#el-quiz-result .alert {
+    animation: slideUp .4s ease-out;
+}
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .el-reader-main { padding: 1.25rem 1rem 0; }
+
+    /* Narrower drawer on small screens */
+    .el-reader-sidebar {
+        width: min(300px, 85vw);
+    }
+    /* Tab shifts to match narrower drawer */
+    .el-reader-wrap.sidebar-open .el-sidebar-toggle-tab {
+        right: min(300px, 85vw);
+    }
+}
+
+@media (max-width: 480px) {
+    /* Even on tiny phones the tab stays usable */
+    .el-sidebar-toggle-tab {
+        height: 3.5rem;
+        width: 1.4rem;
+    }
+}

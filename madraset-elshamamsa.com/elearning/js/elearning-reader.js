@@ -1,0 +1,321 @@
+(function () {
+    'use strict';
+
+    const page = window.ElearningPage || {};
+    const lessonId = page.lessonId;
+    const courseId = page.courseId;
+
+    if (!lessonId || !courseId || !window.ElearningApi) return;
+
+    const wrap = document.getElementById('el-reader-wrap');
+    const toggleBtn = document.getElementById('el-sidebar-toggle');
+    const toggleIcon = document.getElementById('el-sidebar-toggle-icon');
+    const closeBtn = document.getElementById('el-sidebar-close');
+    const overlay = document.getElementById('el-sidebar-overlay');
+    const markBtn = document.getElementById('el-mark-complete-btn');
+    const loginPrompt = document.getElementById('el-login-prompt');
+    const content = document.getElementById('el-lesson-content');
+    const statusLabel = document.getElementById('el-reader-status-label');
+
+    const LS_KEY = 'el-sidebar-open';
+    let inProgressFired = false;
+
+    /* Update the toggle-tab chevron to reflect the current state */
+    function syncToggleIcon() {
+        if (!toggleIcon || !wrap) return;
+        var isOpen = wrap.classList.contains('sidebar-open');
+        /* RTL layout: sidebar slides in from the right.
+           Closed → left-pointing chevron (← pull open)
+           Open   → right-pointing chevron (→ push closed) */
+        toggleIcon.className = 'fas fa-chevron-' + (isOpen ? 'right' : 'left');
+    }
+
+    function openSidebar() {
+        if (!wrap) return;
+        wrap.classList.add('sidebar-open');
+        try { localStorage.setItem(LS_KEY, '1'); } catch (e) { }
+        syncToggleIcon();
+    }
+
+    function closeSidebar() {
+        if (!wrap) return;
+        wrap.classList.remove('sidebar-open');
+        try { localStorage.removeItem(LS_KEY); } catch (e) { }
+        syncToggleIcon();
+    }
+
+    function toggleSidebar() {
+        if (wrap && wrap.classList.contains('sidebar-open')) {
+            closeSidebar();
+        } else {
+            openSidebar();
+        }
+    }
+
+    /* Restore sidebar state from localStorage on load */
+    (function restoreState() {
+        try {
+            if (localStorage.getItem(LS_KEY) === '1') {
+                if (wrap) wrap.classList.add('sidebar-open');
+            }
+        } catch (e) { }
+        syncToggleIcon();
+    }());
+
+    function clearSkeletons() {
+        const progress = document.getElementById('el-sidebar-progress-wrap');
+        if (progress && progress.querySelector('.el-skeleton__bar')) progress.innerHTML = '';
+    }
+
+    function showLoginPrompt() {
+        clearSkeletons();
+        if (markBtn) markBtn.style.display = 'none';
+        if (loginPrompt) {
+            loginPrompt.href = page.loginUrl || loginPrompt.href;
+            loginPrompt.style.display = 'inline-flex';
+        }
+    }
+
+    function setCompletedUi() {
+        if (statusLabel) {
+            statusLabel.className = 'badge bg-success';
+            statusLabel.textContent = 'Completed';
+        }
+        if (markBtn) {
+            markBtn.disabled = true;
+            markBtn.classList.remove('btn-success');
+            markBtn.classList.add('btn-secondary');
+            markBtn.innerHTML = '<i class="fas fa-check-circle ms-2"></i> Lesson completed';
+        }
+        const icon = document.getElementById('el-sidebar-icon-' + lessonId);
+        if (icon) icon.innerHTML = '<i class="fas fa-check-circle text-success"></i>';
+        const item = document.getElementById('el-sidebar-item-' + lessonId);
+        if (item) item.classList.add('completed');
+    }
+
+    function hydrateProgress(data) {
+        clearSkeletons();
+
+        const completed = new Set(data.completed_lessons || []);
+        const inProgress = new Set(data.in_progress_lessons || []);
+        const total = data.total_lessons || 0;
+        const completedCount = completed.size;
+        const pct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+
+        const progress = document.getElementById('el-sidebar-progress-wrap');
+        if (progress) progress.innerHTML = '<div class="el-progress__bar" style="width:' + pct + '%"></div>';
+
+        const text = document.getElementById('el-sidebar-progress-text');
+        if (text) text.textContent = completedCount + ' / ' + total + ' lessons (' + pct + '%)';
+
+        document.querySelectorAll('.el-sidebar-lesson').forEach(function (item) {
+            const id = parseInt(item.dataset.lessonId, 10);
+            const icon = document.getElementById('el-sidebar-icon-' + id);
+            if (!icon) return;
+
+            if (completed.has(id)) {
+                icon.innerHTML = '<i class="fas fa-check-circle text-success"></i>';
+                item.classList.add('completed');
+            } else if (inProgress.has(id)) {
+                icon.innerHTML = '<i class="fas fa-circle-half-stroke text-warning"></i>';
+            }
+        });
+
+        const activeItem = document.getElementById('el-sidebar-item-' + lessonId);
+        const sidebar = document.getElementById('el-reader-sidebar');
+        if (activeItem && sidebar) sidebar.scrollTop = activeItem.offsetTop - 100;
+
+        if (completed.has(lessonId)) {
+            setCompletedUi();
+        } else if (inProgress.has(lessonId) && statusLabel) {
+            statusLabel.className = 'badge bg-warning text-dark';
+            statusLabel.textContent = 'In progress';
+        }
+    }
+
+    function markProgress(status) {
+        return window.ElearningApi.postJson('/api/index.php/elearning/mark', {
+            lesson_id: lessonId,
+            status: status,
+        });
+    }
+
+    function checkScrollProgress() {
+        if (inProgressFired || !content) return;
+
+        const rect = content.getBoundingClientRect();
+        const total = content.offsetHeight || 1;
+        const scrolled = Math.max(0, -rect.top + window.innerHeight);
+
+        if (scrolled / total >= 0.7) {
+            inProgressFired = true;
+            markProgress('in_progress').catch(function (error) {
+                console.warn('IN_PROGRESS save failed:', error);
+            });
+        }
+    }
+
+    if (toggleBtn) toggleBtn.addEventListener('click', toggleSidebar);
+    if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+    if (overlay) overlay.addEventListener('click', closeSidebar);
+
+    window.ElearningApi.loadSession().then(function (session) {
+        if (!session.authenticated) {
+            showLoginPrompt();
+            return;
+        }
+
+        if (markBtn) markBtn.style.display = 'inline-flex';
+        if (loginPrompt) loginPrompt.style.display = 'none';
+
+        window.ElearningApi.getJson('/api/index.php/elearning/progress?course_id=' + courseId)
+            .then(hydrateProgress)
+            .catch(function (error) {
+                console.error('Reader progress hydration failed:', error);
+                clearSkeletons();
+            });
+
+        loadQuiz();
+        window.addEventListener('scroll', checkScrollProgress, { passive: true });
+    });
+
+    function loadQuiz() {
+        window.ElearningApi.getJson('/api/index.php/elearning/quiz?lesson_id=' + lessonId)
+            .then(function (data) {
+                if (!data.quiz) {
+                    const panel = document.getElementById('el-quiz-panel');
+                    if (panel) panel.style.display = 'none';
+                    return;
+                }
+                renderQuiz(data.quiz);
+            })
+            .catch(function (error) {
+                console.warn('Quiz load failed:', error);
+            });
+    }
+
+    function renderQuiz(quiz) {
+        const panel = document.getElementById('el-quiz-panel');
+        const content = document.getElementById('el-quiz-content');
+        if (!panel || !content) return;
+
+        const html = [
+            '<form id="el-quiz-form" data-quiz-id="' + quiz.id + '">',
+            quiz.questions.map(function (question, index) {
+                return [
+                    '<fieldset class="el-quiz-question mb-4 border-0 p-0">',
+                    '<legend class="h6 fw-bold mb-3">' + (index + 1) + '. ' + escapeHtml(question.prompt) + '</legend>',
+                    '<div class="d-flex flex-column gap-2">',
+                    question.answers.map(function (answer) {
+                        return [
+                            '<label class="el-quiz-answer d-flex align-items-center gap-3 p-3 rounded border cursor-pointer">',
+                            '<input type="radio" name="q_' + question.id + '" value="' + answer.id + '" required class="form-check-input mt-0"> ',
+                            '<span>' + escapeHtml(answer.answer_text) + '</span>',
+                            '</label>'
+                        ].join('');
+                    }).join(''),
+                    '</div>',
+                    '</fieldset>'
+                ].join('');
+            }).join(''),
+            '<div class="d-grid mt-4">',
+            '<button class="btn btn-primary btn-lg" type="submit">إرسال الإجابات</button>',
+            '</div>',
+            '<div id="el-quiz-result" class="mt-4" style="display:none;"></div>',
+            '</form>'
+        ].join('');
+
+        content.innerHTML = html;
+        panel.style.display = 'block';
+
+        document.getElementById('el-quiz-form').addEventListener('submit', submitQuiz);
+    }
+
+    function submitQuiz(event) {
+        event.preventDefault();
+
+        const form = event.currentTarget;
+        const quizId = parseInt(form.dataset.quizId, 10);
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const resultEl = document.getElementById('el-quiz-result');
+        const answers = {};
+
+        form.querySelectorAll('input[type="radio"]:checked').forEach(function (input) {
+            answers[input.name.replace('q_', '')] = parseInt(input.value, 10);
+        });
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm ms-2"></span> جاري الإرسال...';
+        }
+
+        window.ElearningApi.postJson('/api/index.php/elearning/submit_quiz', {
+            quiz_id: quizId,
+            answers: answers,
+        }).then(function (result) {
+            if (resultEl) {
+                resultEl.style.display = 'block';
+                resultEl.className = 'alert ' + (result.passed ? 'alert-success' : 'alert-warning') + ' border-0 shadow-sm';
+                resultEl.innerHTML = [
+                    '<div class="d-flex align-items-center gap-3">',
+                    '<i class="fas ' + (result.passed ? 'fa-check-circle' : 'fa-exclamation-circle') + ' fa-2x"></i>',
+                    '<div>',
+                    '<div class="fw-bold fs-5">النتيجة: ' + result.score_percentage + '%</div>',
+                    '<div>' + (result.passed ? 'أحسنت! لقد اجتزت الاختبار بنجاح.' : 'للأسف لم تجتز الاختبار هذه المرة. حاول مراجعة الدرس مرة أخرى.') + '</div>',
+                    '</div>',
+                    '</div>'
+                ].join('');
+                resultEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'إعادة إرسال الإجابات';
+            }
+        }).catch(function (error) {
+            console.error('Quiz submit failed:', error);
+            if (resultEl) {
+                resultEl.style.display = 'block';
+                resultEl.className = 'alert alert-danger border-0 shadow-sm';
+                resultEl.textContent = 'حدث خطأ أثناء إرسال الإجابات. يرجى المحاولة مرة أخرى.';
+            }
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'إرسال الإجابات';
+            }
+        });
+    }
+
+    function escapeHtml(value) {
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    if (markBtn) {
+        markBtn.addEventListener('click', function () {
+            markBtn.disabled = true;
+            markBtn.innerHTML = '<span class="spinner-border spinner-border-sm ms-2"></span> Saving...';
+
+            markProgress('completed')
+                .then(function () {
+                    setCompletedUi();
+                    if (page.nextUrl) {
+                        setTimeout(function () {
+                            window.location.href = page.nextUrl;
+                        }, 900);
+                    }
+                })
+                .catch(function (error) {
+                    console.error('Mark complete failed:', error);
+                    markBtn.disabled = false;
+                    markBtn.classList.add('btn-success');
+                    markBtn.classList.remove('btn-secondary');
+                    markBtn.innerHTML = '<i class="fas fa-check-circle ms-2"></i> Complete lesson and continue';
+                    alert('Could not save progress. Check your connection and try again.');
+                });
+        });
+    }
+})();

@@ -30,7 +30,7 @@
         </a>
 
         <?php
-        if ($searchBoxInNav == 1)
+        if (isset($searchBoxInNav) && $searchBoxInNav == 1)
             echo '
                     <div class="input-group rounded w-auto align-items-center">
                         <label for="search-box" class="d-none" id="search-addon">

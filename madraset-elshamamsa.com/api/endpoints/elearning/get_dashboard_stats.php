@@ -94,6 +94,10 @@ try {
     $resumeStmt->execute([':uid' => $userId]);
     $resumeLesson = $resumeStmt->fetch(PDO::FETCH_ASSOC) ?: null;
 
+    if ($resumeLesson) {
+        $resumeLesson['lesson_url'] = '/elearning/Lessons/reader.php?id=' . (int) $resumeLesson['lesson_id'];
+    }
+
     // --- 4. Per-school completion percentages ---
     // For each school: (completed lessons / total published lessons) * 100
     $schoolProgressStmt = $db->prepare(

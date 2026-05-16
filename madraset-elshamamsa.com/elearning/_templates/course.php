@@ -40,9 +40,9 @@ if (!$courseData) {
 
 // --- Fetch all lessons for this course (ordered) ---
 $lessonsStmt = $db_pdo->prepare(
-    'SELECT id, name, url, section_id, sort_order
+    'SELECT id, name, url, section_id, sort_order, media_url, estimated_minutes
      FROM el_lessons
-     WHERE course_id = :cid
+     WHERE course_id = :cid AND to_publish = 1
      ORDER BY sort_order ASC, id ASC'
 );
 $lessonsStmt->execute([':cid' => $courseId]);
@@ -92,38 +92,40 @@ $level = (int) ($courseData['level'] ?? 0);
         <?php include $_SERVER['DOCUMENT_ROOT'] . "/common/announcement.php"; ?>
 
         <!-- Course Hero Card -->
-        <section class="container card mt-1 mb-4">
-            <div class="divider-new">
-                <h1 class="text-center mx-3 fw-light">
-                    <?php echo htmlspecialchars($courseData['name']); ?>
-                    <?php if ($level && isset($levelLabels[$level])): ?>
-                    <span class="badge bg-<?php echo $levelColors[$level]; ?> fs-6 ms-2 align-middle">
-                        <?php echo $levelLabels[$level]; ?>
-                    </span>
-                    <?php endif; ?>
-                </h1>
-            </div>
+        <section class="el-page-band mt-1 mb-4">
+            <div class="container">
+                <div class="divider-new">
+                    <h1 class="text-center mx-3 fw-light">
+                        <?php echo htmlspecialchars($courseData['name']); ?>
+                        <?php if ($level && isset($levelLabels[$level])): ?>
+                        <span class="badge bg-<?php echo $levelColors[$level]; ?> fs-6 ms-2 align-middle">
+                            <?php echo $levelLabels[$level]; ?>
+                        </span>
+                        <?php endif; ?>
+                    </h1>
+                </div>
 
-            <div class="row">
-                <div class="col-12 col-lg-8 offset-lg-2 text-center">
-                    <?php if ($courseData['description']): ?>
-                    <p class="lead fw-normal"><?php echo htmlspecialchars($courseData['description']); ?></p>
-                    <?php endif; ?>
+                <div class="row">
+                    <div class="col-12 col-lg-8 offset-lg-2 text-center">
+                        <?php if ($courseData['description']): ?>
+                        <p class="lead fw-normal"><?php echo htmlspecialchars($courseData['description']); ?></p>
+                        <?php endif; ?>
 
-                    <!-- Back to school link -->
-                    <?php if ($courseData['school_url']): ?>
-                    <a href="https://madraset-elshamamsa.com/elearning/<?php echo htmlspecialchars($courseData['school_url']); ?>/"
-                       class="btn btn-outline-secondary btn-sm mb-3">
-                        <i class="fas fa-arrow-right ms-1"></i>
-                        عودة لـ <?php echo htmlspecialchars($courseData['school_name']); ?>
-                    </a>
-                    <?php endif; ?>
+                        <!-- Back to school link -->
+                        <?php if ($courseData['school_url']): ?>
+                        <a href="https://madraset-elshamamsa.com/elearning/<?php echo htmlspecialchars($courseData['school_url']); ?>/"
+                           class="btn btn-outline-secondary btn-sm mb-3">
+                            <i class="fas fa-arrow-right ms-1"></i>
+                            عودة لـ <?php echo htmlspecialchars($courseData['school_name']); ?>
+                        </a>
+                        <?php endif; ?>
 
-                    <!-- Overall course progress (logged-in only, AJAX-hydrated) -->
-                    <div id="el-course-progress-wrap" class="mb-3" style="display:none;">
-                        <p id="el-course-progress-text" class="mb-1 text-muted small"></p>
-                        <div class="el-progress-wrap mx-auto" style="max-width:400px;">
-                            <div id="el-course-progress-bar" class="el-progress__bar" style="width:0%"></div>
+                        <!-- Overall course progress (logged-in only, AJAX-hydrated) -->
+                        <div id="el-course-progress-wrap" class="mb-3" style="display:none;">
+                            <p id="el-course-progress-text" class="mb-1 text-muted small"></p>
+                            <div class="el-progress-wrap mx-auto" style="max-width:400px;">
+                                <div id="el-course-progress-bar" class="el-progress__bar" style="width:0%"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -209,57 +211,12 @@ $level = (int) ($courseData['level'] ?? 0);
 
     <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"; ?>
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
+    <script src="/elearning/js/elearning-api.js?v=1"></script>
 
     <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        'use strict';
-
-        const courseId = <?php echo $courseId; ?>;
-
-        const hasCsrf = !!document.querySelector('meta[name="csrf-token"]');
-        if (!hasCsrf) return; // Guest: leave default numbered circles as-is
-
-        fetch('/api/index.php/elearning/progress?course_id=' + courseId, {
-            method: 'GET',
-            credentials: 'include'
-        })
-        .then(res => res.ok ? res.json() : Promise.reject(res.status))
-        .then(data => {
-            // Overall progress bar
-            const pct = data.course_progress_percentage || 0;
-            const completedCount = (data.completed_lessons || []).length;
-            const totalCount = data.total_lessons || 0;
-
-            const bar  = document.getElementById('el-course-progress-bar');
-            const txt  = document.getElementById('el-course-progress-text');
-            const wrap = document.getElementById('el-course-progress-wrap');
-            if (bar) bar.style.width = pct + '%';
-            if (txt) txt.textContent = 'أتممت ' + completedCount + ' من ' + totalCount + ' درس (' + pct + '%)';
-            if (wrap) wrap.style.display = 'block';
-
-            // Per-lesson status icons
-            const completedSet = new Set(data.completed_lessons || []);
-            const inProgressSet = new Set(data.in_progress_lessons || []);
-
-            document.querySelectorAll('.el-lesson-item').forEach(function(item) {
-                const lid = parseInt(item.dataset.lessonId, 10);
-                const statusEl = document.getElementById('el-lesson-status-' + lid);
-                if (!statusEl) return;
-
-                if (completedSet.has(lid)) {
-                    statusEl.innerHTML = '<span class="badge rounded-circle bg-success text-white" style="width:2rem;height:2rem;line-height:1.4rem;"><i class="fas fa-check"></i></span>';
-                    item.classList.add('el-lesson--completed');
-                } else if (inProgressSet.has(lid)) {
-                    statusEl.innerHTML = '<span class="badge rounded-circle bg-warning text-dark" style="width:2rem;height:2rem;line-height:1.4rem;"><i class="fas fa-circle-half-stroke"></i></span>';
-                }
-                // else: keep the numbered circle (NOT_STARTED)
-            });
-        })
-        .catch(function(err) {
-            console.error('Lesson progress hydration failed:', err);
-        });
-    });
+    window.ElearningPage = <?php echo json_encode(['type' => 'course', 'courseId' => $courseId], JSON_UNESCAPED_SLASHES); ?>;
     </script>
+    <script src="/elearning/js/elearning-course.js?v=1"></script>
 
 </body>
 </html>

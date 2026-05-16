@@ -15,12 +15,28 @@ switch ($elearning_endpoint) {
     case 'progress':
         require __DIR__ . '/get_progress.php';
         break;
+
     case 'mark':
+    case 'mark_progress':
         require __DIR__ . '/mark_progress.php';
         break;
+
     case 'dashboard':
         require __DIR__ . '/get_dashboard_stats.php';
         break;
+
+    case 'session':
+        require __DIR__ . '/get_session.php';
+        break;
+
+    case 'quiz':
+        require __DIR__ . '/get_quiz.php';
+        break;
+
+    case 'submit_quiz':
+        require __DIR__ . '/submit_quiz.php';
+        break;
+
     default:
         http_response_code(404);
         echo json_encode(['error' => 'Unknown elearning endpoint: ' . $elearning_endpoint]);

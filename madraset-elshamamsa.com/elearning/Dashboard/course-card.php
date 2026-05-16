@@ -12,7 +12,9 @@ $levelLabels = [1 => 'مبتدئ', 2 => 'متوسط', 3 => 'متقدّم'];
 $levelColors = [1 => 'success',  2 => 'warning',  3 => 'danger'];
 $level     = (int) ($course['level'] ?? 0);
 ?>
-<article class="card h-100 el-course-card" data-course-id="<?php echo $courseId; ?>">
+<article class="card h-100 el-course-card"
+         data-course-id="<?php echo $courseId; ?>"
+         data-search-text="<?php echo htmlspecialchars(strtolower(trim(($course['name'] ?? '') . ' ' . ($course['description'] ?? '')))); ?>">
 
     <?php if ($course['image_url']): ?>
     <img src="<?php echo htmlspecialchars($course['image_url']); ?>"

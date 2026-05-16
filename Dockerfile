@@ -11,8 +11,16 @@ RUN apt-get update && apt-get install -y \
     && docker-php-ext-install -j$(nproc) gd mysqli pdo pdo_mysql \
     && rm -rf /var/lib/apt/lists/*
 
-# Enable Apache mod_rewrite
-RUN a2enmod rewrite
+# Enable Apache modules used by the site's .htaccess and local dev response rewriting.
+COPY docker/apache/local-url-rewrite.conf /etc/apache2/conf-available/local-url-rewrite.conf
+
+RUN a2enmod rewrite headers deflate expires substitute \
+    && printf '%s\n' \
+    '<Directory /var/www/html>' \
+    '    AllowOverride All' \
+    '</Directory>' \
+    > /etc/apache2/conf-available/local-dev.conf \
+    && a2enconf local-dev local-url-rewrite
 
 # Set working directory
 WORKDIR /var/www/html
