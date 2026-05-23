@@ -1,4 +1,4 @@
-<div class="d-flex flex-column justify-content-center align-items-center">
+<div id="la7n-text-section" class="d-flex flex-column justify-content-center align-items-center">
     <?php
     while ($rowEntry = $resultAl7an2->fetch_assoc()) {
         echo "<div class='col-12 container bg-white my-5 anchor-offset' id='la7n" . $rowEntry['La7nID'] . "'>";

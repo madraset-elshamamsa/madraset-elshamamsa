@@ -145,4 +145,22 @@
             });
         });
     });
+
+    function toggleFocusMode() {
+        const body = document.body;
+        const btn = document.getElementById('focusModeBtn');
+        const icon = btn.querySelector('i');
+        const isFocus = body.classList.toggle('focus-mode');
+
+        if (isFocus) {
+            btn.classList.replace('btn-outline-secondary', 'btn-secondary');
+            icon.classList.replace('fa-expand', 'fa-compress');
+            // Smoothly scroll to the text section when entering focus mode
+            document.getElementById('la7n-text-section').scrollIntoView({ behavior: 'smooth' });
+        } else {
+            btn.classList.replace('btn-secondary', 'btn-outline-secondary');
+            icon.classList.replace('fa-compress', 'fa-expand');
+        }
+    }
+
 </script>
