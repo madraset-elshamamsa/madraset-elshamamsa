@@ -5,7 +5,7 @@
 
     <!-- Specific parts -->
     <!-- Link custom player CSS & JS -->
-    <link href="https://assets.madraset-elshamamsa.com/static-js-css/articles/audio-player.css?v=1" rel="stylesheet">
+    <link href="https://assets.madraset-elshamamsa.com/static-js-css/articles/audio-player.css?v=2" rel="stylesheet">
     <script src="https://assets.madraset-elshamamsa.com/static-js-css/articles/audio-player.js?v=1" defer></script>
 
     <?php
@@ -153,9 +153,11 @@
         .accordion-button:not(.collapsed) {
             color: white;
         }
+
         .accordion-button {
             color: white;
         }
+
         .accordion-button:after {
             background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23ffffff'><path fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/></svg>") !important;
         }
@@ -177,7 +179,7 @@
             color: #0ba354 !important
         }
     </style>
-    
+
     <link rel="stylesheet" href="http://assets.madraset-elshamamsa.com/content/articles/embeddable-bootstrap.css" />
     <script src="http://assets.madraset-elshamamsa.com/content/articles/embeddable-bootstrap.js" defer></script>
 </head>

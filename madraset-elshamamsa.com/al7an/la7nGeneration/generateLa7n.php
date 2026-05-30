@@ -6,7 +6,7 @@
 <?php require("la7n-page-head.php"); ?>
 <!-- Head start for any la7n, depends on its ID ;) -->
 
-<body onload="initializePage();">
+<body>
     <!-- Body start for any la7n -->
 
     <header>

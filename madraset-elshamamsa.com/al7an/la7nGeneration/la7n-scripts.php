@@ -133,20 +133,13 @@
     document.addEventListener('readystatechange', event => {
         if (event.target.readyState === "interactive") { //or at "complete" if you want it to execute in the most last state of window.
             ReLoadImages();
+            initializePage();
         }
     });
 
     /** Share **/
     var la7nId = <?php echo $la7nId; ?>;
     var toLike = 1; // Default, will be updated by hydration
-
-    // Social counters placeholders
-    var nbLikes = 0, nbFb = 0, nbTwitter = 0, nbWhatsapp = 0, nbDownload = 0, nbViews = 0;
-
-    function initializePage() {
-        initializeSettingsGUI();
-        applySettings();
-    }
 
     // Like
     async function likeArticle() {
@@ -379,7 +372,7 @@
 
 <script type="module">
     import { hydrateStats, performStatsAction } from 'https://madraset-elshamamsa.com/js/api/stats_v3.js';
-    
+
     // Expose to window for legacy onclick handlers
     window.hydrateStats = hydrateStats;
     window.performStatsAction = performStatsAction;

@@ -104,20 +104,20 @@ if (!isset($la7nData))
 
                     <?php
                     $audioObject = json_decode($la7nData["Audio"]);
-                    $la7nTitle   = $la7nData["La7nTitle"] ?? '';
-                    $btnCounter  = 0; // global index for la7nPlayerLoad()
-
+                    $la7nTitle = $la7nData["La7nTitle"] ?? '';
+                    $btnCounter = 0; // global index for la7nPlayerLoad()
+                    
                     if (sizeof($audioObject->{'AudioMemebers'}) > 0) {
                         for ($loopCounter = 0; $loopCounter < sizeof($audioObject->{'AudioMemebers'}); $loopCounter++) {
-                            $desc       = $audioObject->{'AudioMemebers'}[$loopCounter]->{'Description'};
+                            $desc = $audioObject->{'AudioMemebers'}[$loopCounter]->{'Description'};
                             $serverFile = $audioObject->{'AudioMemebers'}[$loopCounter]->{'ServerFile'};
-                            $renameStr  = $audioObject->{'AudioMemebers'}[$loopCounter]->{'RenameString'};
-                            $fileExt    = strtolower(pathinfo($renameStr, PATHINFO_EXTENSION));
-                            $mimeType   = ($fileExt === 'm4a') ? 'audio/mp4' : 'audio/mpeg';
-                            $urlExt     = ($fileExt === 'm4a') ? 'mp4' : $fileExt;
-                            $audioSrc   = 'https://assets.madraset-elshamamsa.com/audio/al7an/' . $serverFile . '?t=.' . $urlExt;
+                            $renameStr = $audioObject->{'AudioMemebers'}[$loopCounter]->{'RenameString'};
+                            $fileExt = strtolower(pathinfo($renameStr, PATHINFO_EXTENSION));
+                            $mimeType = ($fileExt === 'm4a') ? 'audio/mp4' : 'audio/mpeg';
+                            $urlExt = ($fileExt === 'm4a') ? 'mp4' : $fileExt;
+                            $audioSrc = 'https://assets.madraset-elshamamsa.com/audio/al7an/' . $serverFile . '?t=.' . $urlExt;
                             $downloadHref = '/php/download-audio.php?file=' . urlencode($serverFile) . '&rename=' . urlencode($renameStr);
-                            $subtitle   = ($desc ? $desc . ' — ' : '') . 'تسجيل ' . $la7nData["Tasgil"];
+                            $subtitle = ($desc ? $desc . ' — ' : '') . 'تسجيل ' . $la7nData["Tasgil"];
 
                             // Full-width recording row: label (right in RTL) | actions (left in RTL)
                             echo '
@@ -179,7 +179,7 @@ if (!isset($la7nData))
                     <!-- End Promo Section -->
                     ';
 
-                    if (sizeof($audioObject->{'VideoMembers'}) > 0) {
+                    if ($audioObject->{'VideoMembers'} && sizeof($audioObject->{'VideoMembers'}) > 0) {
                         for ($loopCounter = 0; $loopCounter < sizeof($audioObject->{'VideoMembers'}); $loopCounter++) {
                             echo
                                 '<p class="my-1"><i class="fas fa-video me-2 text-secondary small"></i>' . $audioObject->{'VideoMembers'}[$loopCounter]->{'Description'} . ' - 
@@ -237,8 +237,8 @@ if (!isset($la7nData))
             <!-- Progress -->
             <div class="la7n-player-progress-row">
                 <span class="la7n-time" id="la7n-current-time">0:00</span>
-                <input type="range" class="la7n-progress-range" id="la7n-progress"
-                       min="0" max="100" value="0" step="0.1" aria-label="شريط التقدم">
+                <input type="range" class="la7n-progress-range" id="la7n-progress" min="0" max="100" value="0"
+                    step="0.1" aria-label="شريط التقدم">
                 <span class="la7n-time" id="la7n-duration">0:00</span>
             </div>
         </div>
