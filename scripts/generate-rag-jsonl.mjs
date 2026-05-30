@@ -131,7 +131,11 @@ function mdxToPlainText(input) {
   text = text.replace(/\r\n/g, "\n");
   text = text.replace(/^import\s+.*$/gm, "");
   text = text.replace(/^export\s+.*$/gm, "");
-  text = text.replace(/<\/?FancyQuote[^>]*>/g, "\n");
+  text = text.replace(
+    /<FancyQuote[^>]*\bfooter=["']([^"']*)["'][^>]*>/gi,
+    (_, footer) => `\n${footer}\n`,
+  );
+  text = text.replace(/<\/?FancyQuote[^>]*>/gi, "\n");
   text = text.replace(/<\/?[A-Z][A-Za-z0-9_.:-]*(?:\s[^>]*)?>/g, "\n");
   text = text.replace(/<br\s*\/?>/gi, "\n");
   text = stripHtmlTags(text);
@@ -142,14 +146,27 @@ function mdxToPlainText(input) {
   text = text.replace(/[*_]{1,3}/g, "");
   text = text.replace(/`([^`]+)`/g, "$1");
   text = text.replace(/^---+\s*$/gm, "\n");
-  // Intentionally NOT stripping ### / #### / ##### markers here so that
-  // splitLongText can use them as semantic split points when a section is
-  // too long to fit in a single chunk.
+  // Heading markers (# through #####) are intentionally preserved so that
+  // splitLongText can use them as semantic split points at every heading level.
   return normalizeWhitespace(text);
 }
 
+/**
+ * Converts HTML to plain text while replacing <h1>–<h5> tags with their
+ * markdown equivalents (#–#####). This lets the unified heading-level cascade
+ * in splitLongText work identically for both MDX and HTML sources.
+ */
 function htmlToPlainText(input) {
-  return normalizeWhitespace(stripHtmlTags(input.replace(/\r\n/g, "\n")));
+  let html = input.replace(/\r\n/g, "\n");
+  // Convert heading tags to markdown markers before stripping remaining tags.
+  for (let level = 1; level <= 5; level++) {
+    const hashes = "#".repeat(level);
+    html = html.replace(
+      new RegExp(`<h${level}[^>]*>([\\s\\S]*?)<\\/h${level}>`, "gi"),
+      (_, inner) => `\n${hashes} ${stripHtmlTags(inner).trim()}\n`,
+    );
+  }
+  return normalizeWhitespace(stripHtmlTags(html));
 }
 
 function normalizeWhitespace(input) {
@@ -231,6 +248,10 @@ function findHtmlSource(htmlDir, slug) {
   return null;
 }
 
+/**
+ * Load the full article text as a single unit. Splitting into chunks happens
+ * later in splitLongText, driven by actual length rather than by structure.
+ */
 function loadSource(args, slug) {
   const mdxPath = findMdxSource(args.mdxDir, slug);
   if (mdxPath) {
@@ -238,7 +259,7 @@ function loadSource(args, slug) {
     return {
       sourceKind: "mdx",
       sourceRef: path.basename(mdxPath),
-      sections: splitMdxSections(body),
+      fullText: mdxToPlainText(body),
     };
   }
 
@@ -246,121 +267,37 @@ function loadSource(args, slug) {
   if (htmlPath) {
     return {
       sourceKind: "html",
-      // Relative to htmlDir so the ref is machine-independent.
       sourceRef: path.relative(args.htmlDir, htmlPath),
-      sections: splitHtmlSections(readText(htmlPath)),
+      fullText: htmlToPlainText(readText(htmlPath)),
     };
   }
 
   return null;
 }
 
-// ─── Section splitting ────────────────────────────────────────────────────────
-
-/**
- * Splits on ## (h2) only. ### / #### / ##### sub-headings are kept inside
- * their parent section so the chunk carries full context. splitLongText will
- * use those sub-headings as the first split point if the section is too large.
- */
-function splitMdxSections(body) {
-  const lines = body.replace(/\r\n/g, "\n").split("\n");
-  const sections = [];
-  let current = { heading: "المحتوى", body: [] };
-
-  for (const line of lines) {
-    if (/^##\s+/.test(line.trim())) {
-      pushSection(sections, current, "mdx");
-      current = { heading: cleanHeading(line), body: [] };
-    } else {
-      current.body.push(line);
-    }
-  }
-  pushSection(sections, current, "mdx");
-  return sections;
-}
-
-/**
- * Splits on <h2> only (matching the MDX strategy).
- * <h3>–<h5> tags are left inside the body for context.
- */
-function splitHtmlSections(html) {
-  const parts = html
-    .replace(/\r\n/g, "\n")
-    .split(/(<h2[^>]*>[\s\S]*?<\/h2>)/gi);
-  const sections = [];
-  let current = { heading: "المحتوى", body: [] };
-
-  for (const part of parts) {
-    if (/^<h2/i.test(part.trim())) {
-      pushSection(sections, current, "html");
-      current = { heading: cleanHeading(part), body: [] };
-    } else {
-      current.body.push(part);
-    }
-  }
-  pushSection(sections, current, "html");
-  return sections;
-}
-
-function pushSection(sections, section, kind) {
-  const body =
-    kind === "html"
-      ? htmlToPlainText(section.body.join("\n"))
-      : mdxToPlainText(section.body.join("\n"));
-  const heading = normalizeWhitespace(section.heading || "المحتوى");
-  if (!body && heading === "المحتوى") return;
-  const text =
-    heading && heading !== "المحتوى" && body
-      ? `${heading}\n\n${body}`
-      : body || heading;
-  if (text) {
-    sections.push({ heading, text });
-  }
-}
-
 // ─── Chunk splitting ──────────────────────────────────────────────────────────
 
 /**
- * Splits a section text into sub-chunks using a three-stage cascade:
+ * Splits `text` on lines that begin with exactly `level` hash signs followed
+ * by a space (e.g. level=2 matches "## Heading" but not "### Sub").
  *
- *  Stage 1 — Sub-headings (### / #### / #####)
- *    MDX plain text preserves these markers. Split on them first so that
- *    each named sub-topic stays coherent.
- *
- *  Stage 2 — Paragraphs (\n\n boundaries)
- *    Used when no sub-headings exist or when a sub-heading chunk is still
- *    over maxChars.
- *
- *  Stage 3 — Sentences (Arabic + Latin punctuation)
- *    Last resort for single dense paragraphs.
+ * Returns the original single-element array when no headings at this level
+ * are found, so the caller can detect a no-op and try the next level.
  */
-function splitLongText(text, maxChars) {
-  if (text.length <= maxChars) return [text];
+function splitOnHeadingLevel(text, level) {
+  const hashes = "#".repeat(level);
+  // Anchor to start-of-line; the negative lookahead (?!#) ensures we match
+  // exactly `level` hashes and not a deeper heading.
+  const pattern = new RegExp(`^${hashes}(?!#)\\s+`, "m");
+  if (!pattern.test(text)) return [text]; // no headings at this level
 
-  // Stage 1: sub-headings
-  const bySubheading = splitOnSubheadings(text);
-  if (bySubheading.length > 1) {
-    return bySubheading.flatMap((chunk) =>
-      chunk.length <= maxChars ? [chunk] : splitByParagraphs(chunk, maxChars),
-    );
-  }
-
-  // Stage 2 + 3: paragraphs → sentences
-  return splitByParagraphs(text, maxChars);
-}
-
-/**
- * Splits on ### / #### / ##### heading markers that mdxToPlainText preserves.
- * Returns the original single-element array when no sub-headings are found,
- * so callers can detect a no-op split.
- */
-function splitOnSubheadings(text) {
+  const linePattern = new RegExp(`^${hashes}(?!#)\\s+`);
   const lines = text.split("\n");
   const chunks = [];
   let current = [];
 
   for (const line of lines) {
-    if (/^#{3,5}\s+/.test(line) && current.length > 0) {
+    if (linePattern.test(line) && current.length > 0) {
       const chunk = current.join("\n").trim();
       if (chunk) chunks.push(chunk);
       current = [line];
@@ -376,6 +313,45 @@ function splitOnSubheadings(text) {
   return chunks.length > 1 ? chunks : [text];
 }
 
+/**
+ * Main public entry point. Tries to keep the article whole; splits only when
+ * necessary, cascading from coarsest to finest boundary:
+ *
+ *   Whole article → h1 → h2 → h3 → h4 → h5 → paragraphs → sentences
+ *
+ * Each level is tried only on chunks that still exceed maxChars, so the
+ * splitting is as coarse as the content allows.
+ */
+function splitLongText(text, maxChars) {
+  return splitFromLevel(text, maxChars, 1);
+}
+
+/**
+ * Recursive helper. Attempts splitting at `level` first; if the text has no
+ * headings at that level, advances to the next level without producing any
+ * sub-chunks. Falls through to paragraph/sentence splitting after h5.
+ */
+function splitFromLevel(text, maxChars, level) {
+  if (text.length <= maxChars) return [text];
+
+  if (level <= 5) {
+    const chunks = splitOnHeadingLevel(text, level);
+    if (chunks.length > 1) {
+      // Split succeeded — recurse on each piece that is still over the limit.
+      return chunks.flatMap((chunk) =>
+        chunk.length <= maxChars
+          ? [chunk]
+          : splitFromLevel(chunk, maxChars, level + 1),
+      );
+    }
+    // No headings at this level — try the next one.
+    return splitFromLevel(text, maxChars, level + 1);
+  }
+
+  // All heading levels exhausted — fall back to paragraphs then sentences.
+  return splitByParagraphs(text, maxChars);
+}
+
 /** Stage 2 + 3: paragraph then sentence splitting. */
 function splitByParagraphs(text, maxChars) {
   const paragraphs = text.split(/\n{2,}/);
@@ -384,9 +360,7 @@ function splitByParagraphs(text, maxChars) {
 
   for (const paragraph of paragraphs) {
     if (!paragraph.trim()) continue;
-    const candidate = current
-      ? `${current}\n\n${paragraph}`
-      : paragraph;
+    const candidate = current ? `${current}\n\n${paragraph}` : paragraph;
 
     if (candidate.trim().length <= maxChars) {
       current = candidate.trim();
@@ -424,44 +398,53 @@ function categoryToArray(value) {
   return [String(value)];
 }
 
+/**
+ * Returns the cleaned text of the first heading marker found in the chunk,
+ * or the fallback label when the chunk starts with body text.
+ */
+function extractChunkHeading(text) {
+  const firstLine = text.split("\n")[0].trim();
+  if (/^#{1,5}\s+/.test(firstLine)) {
+    return cleanHeading(firstLine);
+  }
+  return "المحتوى";
+}
+
 function buildChunks(record, source, args) {
   const slug = slugFromUrl(record.URL);
   const chunks = [];
-  let sectionIndex = 0;
 
-  for (const section of source.sections) {
-    const parts = splitLongText(section.text, args.maxChars);
-    let partIndex = 0;
-    for (const part of parts) {
-      if (part.length < args.minChars) continue;
-      const chunkId = `${args.library}:${slug}:${sectionIndex}:${partIndex}`;
-      chunks.push({
-        doc_id: `${args.library}:${slug}`,
-        chunk_id: chunkId,
-        url: record.URL,
-        title: record.Title || slug,
-        library: record.Library || "وعظات",
-        content_type: CONTENT_TYPE_BY_LIBRARY[args.library] || "article",
-        section: section.heading,
-        language: "ar",
-        source_kind: source.sourceKind,
-        source_ref: source.sourceRef,
-        categories: categoryToArray(record.Category),
-        authors: categoryToArray(record.Authors),
-        summary: record.Summary || "",
-        keywords: categoryToArray(record.Keywords),
-        // `text` is the original Arabic (with tashkeel, Coptic preserved).
-        // It is never altered — this is what the LLM reads and citations show.
-        text: part,
-        // `search_text` is the normalized form used for embedding and lexical
-        // search. Normalization operates on the chunk text only (not title or
-        // summary) to stay faithful to the spec. Non-Arabic scripts become
-        // whitespace; the raw `text` field preserves them intact.
-        search_text: normalizeArabicForSearch(part),
-      });
-      partIndex += 1;
-    }
-    sectionIndex += 1;
+  const parts = splitLongText(source.fullText, args.maxChars);
+  let chunkIndex = 0;
+
+  for (const part of parts) {
+    if (part.length < args.minChars) continue;
+    const chunkId = `${args.library}:${slug}:${chunkIndex}`;
+    chunks.push({
+      doc_id: `${args.library}:${slug}`,
+      chunk_id: chunkId,
+      url: record.URL,
+      title: record.Title || slug,
+      library: record.Library || "وعظات",
+      content_type: CONTENT_TYPE_BY_LIBRARY[args.library] || "article",
+      section: extractChunkHeading(part),
+      language: "ar",
+      source_kind: source.sourceKind,
+      source_ref: source.sourceRef,
+      categories: categoryToArray(record.Category),
+      authors: categoryToArray(record.Authors),
+      summary: record.Summary || "",
+      keywords: categoryToArray(record.Keywords),
+      // `text` is the original Arabic (with tashkeel, Coptic preserved).
+      // It is never altered — this is what the LLM reads and citations show.
+      text: part,
+      // `search_text` is the normalized form used for embedding and lexical
+      // search. Normalization operates on the chunk text only (not title or
+      // summary) to stay faithful to the spec. Non-Arabic scripts become
+      // whitespace; the raw `text` field preserves them intact.
+      search_text: normalizeArabicForSearch(part),
+    });
+    chunkIndex += 1;
   }
   return chunks;
 }

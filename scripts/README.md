@@ -52,28 +52,28 @@ flowchart TD
   D -->|HTML found| F
   D -->|not found| MISS["Add to missing[ ]"]
 
-  E["parseFrontmatter<br/>extract body"] --> H
-  F["findHtmlSource<br/>directory walker<br/>(.txt / .html / .md)"] --> I
+  E["parseFrontmatter<br/>extract body<br/>mdxToPlainText<br/>(all # levels preserved)"] --> K
+  F["findHtmlSource<br/>directory walker<br/>(.txt / .html / .md)<br/>htmlToPlainText<br/>(h1–h5 → # markers)"] --> K
 
-  H["splitMdxSections<br/>split on ##<br/>### kept inside"] --> J
-  I["splitHtmlSections<br/>split on h2<br/>h3–h5 kept inside"] --> J
+  K["buildChunks<br/>splitLongText on fullText"] --> L
 
-  J["pushSection<br/>mdxToPlainText / htmlToPlainText"] --> K
+  L{"splitFromLevel<br/>whole article ≤ maxChars?"}
+  L -->|yes| N
+  L -->|no, try h1| L1{"h1 splits?"}
+  L1 -->|yes| L1C["h1 chunks<br/>(recurse on each)"]
+  L1 -->|no, try h2| L2{"h2 splits?"}
+  L2 -->|yes| L2C["h2 chunks<br/>(recurse on each)"]
+  L2 -->|no, try h3–h5| L3["h3 / h4 / h5<br/>(same pattern)"]
+  L3 --> L4["splitByParagraphs<br/>then sentences"]
 
-  K["buildChunks<br/>for each section"] --> L
+  L1C --> N
+  L2C --> N
+  L3 --> N
+  L4 --> N
 
-  L{"splitLongText"} -->|"stage 1<br/>sub-headings ### #### #####"| M1["sub-heading chunks"]
-  L -->|"stage 2<br/>paragraphs"| M2["paragraph chunks"]
-  L -->|"stage 3<br/>sentences"| M3["sentence chunks"]
+  N["Build chunk object<br/>extractChunkHeading · text<br/>search_text · metadata"] --> O
 
-  M1 --> N
-  M2 --> N
-  M3 --> N
-
-  N["Build chunk object<br/>text · search_text · metadata"] --> O
-
-  O["Collect chunks[ ]"] --> P
-  O --> Q
+  O["Collect chunks[ ]"] --> P & Q
 
   P["writeJsonl<br/>library.jsonl"]
   Q["writeReport<br/>library-report.md"]
