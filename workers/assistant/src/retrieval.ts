@@ -18,6 +18,7 @@ const DEFAULT_TOP_K = 5;
 const DEFAULT_CANDIDATE_K = 30;
 const RRF_K = 60;
 const LEXICAL_SCORE_WEIGHT = 0.001;
+const BROAD_TITLE_INTRO_PRIOR = 15;
 const LEXICAL_CORPUS_KEY = "lexical:wa3zat";
 
 export async function retrieveChunks(
@@ -231,7 +232,43 @@ function scoreLexicalChunk(chunk: StoredChunk, normalizedQuery: string): number 
     }
   }
 
+  if (isBroadTitleQuery(chunk, normalizedQuery, tokens)) {
+    score += BROAD_TITLE_INTRO_PRIOR / (chunkOrdinal(chunk.chunk_id) + 1);
+  }
+
   return score;
+}
+
+function isBroadTitleQuery(
+  chunk: StoredChunk,
+  normalizedQuery: string,
+  queryTokens: string[],
+): boolean {
+  const title = chunk.title ?? "";
+  const titleTokens = tokenize(title);
+  if (!titleTokens.length) {
+    return false;
+  }
+
+  const titleMatches =
+    normalizedQuery.includes(title) ||
+    titleTokens.every((token) => queryTokens.includes(token));
+  if (!titleMatches) {
+    return false;
+  }
+
+  const sectionTokens = tokenize(chunk.section ?? "");
+  return !sectionTokens.some((token) => queryTokens.includes(token));
+}
+
+function tokenize(value: string): string[] {
+  return value.split(/\s+/).filter((token) => token.length > 1);
+}
+
+function chunkOrdinal(chunkId: string): number {
+  const rawOrdinal = chunkId.split(":").at(-1);
+  const ordinal = Number(rawOrdinal);
+  return Number.isInteger(ordinal) && ordinal >= 0 ? ordinal : 0;
 }
 
 function fuseCandidates(candidates: RetrievalCandidate[]): RetrievalCandidate[] {

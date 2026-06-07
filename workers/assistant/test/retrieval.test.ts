@@ -170,4 +170,84 @@ describe("retrieveChunks", () => {
       "wa3zat:ElTariqElDa5ely:11",
     ]);
   });
+
+  test("ranks the intro chunk first for broad title queries", async () => {
+    const env = createLexicalOnlyEnv([
+      {
+        doc_id: "doc:internal-path",
+        chunk_id: "doc:internal-path:11",
+        title: "internal path",
+        url: "https://example.test/internal-path",
+        text: "Repentance changes the internal path by returning the heart to God.",
+        search_text: "repentance internal path internal heart path change",
+        section: "repentance",
+        language: "en",
+      },
+      {
+        doc_id: "doc:internal-path",
+        chunk_id: "doc:internal-path:0",
+        title: "internal path",
+        url: "https://example.test/internal-path",
+        text: "The internal path starts with the heart, not only external behavior.",
+        search_text: "internal path heart external behavior",
+        section: "intro",
+        language: "en",
+      },
+    ]);
+
+    const chunks = await retrieveChunks(env, "internal path");
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual([
+      "doc:internal-path:0",
+      "doc:internal-path:11",
+    ]);
+  });
+
+  test("keeps the specific section first when the query names that section", async () => {
+    const env = createLexicalOnlyEnv([
+      {
+        doc_id: "doc:internal-path",
+        chunk_id: "doc:internal-path:0",
+        title: "internal path",
+        url: "https://example.test/internal-path",
+        text: "The internal path starts with the heart, not only external behavior.",
+        search_text: "internal path heart external behavior",
+        section: "intro",
+        language: "en",
+      },
+      {
+        doc_id: "doc:internal-path",
+        chunk_id: "doc:internal-path:11",
+        title: "internal path",
+        url: "https://example.test/internal-path",
+        text: "Repentance changes the internal path by returning the heart to God.",
+        search_text: "repentance internal path internal heart path change",
+        section: "repentance",
+        language: "en",
+      },
+    ]);
+
+    const chunks = await retrieveChunks(env, "repentance internal path");
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual([
+      "doc:internal-path:11",
+      "doc:internal-path:0",
+    ]);
+  });
 });
+
+function createLexicalOnlyEnv(chunks: StoredChunk[]): Env {
+  return {
+    RETRIEVAL_TOP_K: "2",
+    RETRIEVAL_CANDIDATE_K: "10",
+    ASSISTANT_CHUNKS: {
+      get: async (key) => {
+        if (key === "lexical:wa3zat") {
+          return chunks;
+        }
+
+        return chunks.find((chunk) => chunk.chunk_id === key) ?? null;
+      },
+    },
+  };
+}

@@ -57,10 +57,22 @@ Type-check:
 npm run typecheck
 ```
 
-Run the Worker locally:
+Run the Worker with remote bindings. This is required for Vectorize; otherwise
+Wrangler can fail with `Binding ASSISTANT_VECTORIZE needs to be run remotely`.
 
 ```powershell
+cd C:\Users\Yoga\OneDrive\Desktop\MadrasetElShamamsa-2021\workers\assistant
 npm run dev
+```
+
+With the Worker running, run the P0.3 retrieval eval from the repo root:
+
+```powershell
+node scripts\run-assistant-worker-retrieval-eval.mjs `
+  --endpoint http://localhost:8787/api/assistant/message `
+  --token <BETA_ACCESS_TOKEN> `
+  --tier core `
+  --top 5
 ```
 
 ## Cloudflare Configuration

@@ -1,6 +1,6 @@
 # Agentic Chatbot AI Search Postmortem
 
-> Last updated: 2026-06-05 | Status: Draft
+> Last updated: 2026-06-07 | Status: Draft
 
 ## Summary
 
@@ -39,6 +39,16 @@ retrieval stack:
    author, and liturgical terms.
 4. Fusion and reranking measured against the same eval set.
 
+Follow-up result:
+
+- The controlled Worker retrieval stack passed P0.3 on the 40-question Wa3zat
+  core eval.
+- Expected source in top 5: `39/40` (`98%`).
+- Expected source at rank 1: `33/40` (`83%`).
+- Invariant failures: `0`.
+- Report:
+  `analysis/assistant-ingest/wa3zat-assistant-worker-retrieval-eval-results.md`.
+
 ## P0 Retrieval Requirements
 
 This assistant is not a generic chat-over-docs demo. It is a religious education
@@ -46,28 +56,28 @@ assistant where citation correctness is load-bearing.
 
 The retrieval backend must preserve these invariants:
 
-| Requirement             | Why It Matters                                                                 |
-| ----------------------- | ------------------------------------------------------------------------------ |
-| Stable `chunk_id`       | Enables hydration, citation tracking, and D1 feedback joins.                   |
+| Requirement             | Why It Matters                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| Stable `chunk_id`       | Enables hydration, citation tracking, and D1 feedback joins.                    |
 | Dual text surfaces      | `search_text` is normalized for retrieval; `text` is original user-facing text. |
 | Original text hydration | The model must not answer from normalized retrieval text.                       |
-| Low empty-response rate | Empty retrieval leads directly to refusals or hallucination risk.              |
+| Low empty-response rate | Empty retrieval leads directly to refusals or hallucination risk.               |
 | Arabic dialect support  | Egyptian dialect, spelling variants, morphology, and religious vocabulary vary. |
-| Eval-first selection    | Backend choice must be based on our Wa3zat eval, not vendor defaults.          |
+| Eval-first selection    | Backend choice must be based on our Wa3zat eval, not vendor defaults.           |
 
 ## Experiments
 
 All Cloudflare AI Search runs used the same 40-question core Wa3zat eval set.
 The P0 retrieval gate is expected source in top 5 at 80% or better.
 
-| Variant                           | Input Shape / Mode                              | Result                    | Status |
-| --------------------------------- | ----------------------------------------------- | ------------------------- | ------ |
-| Local lexical baseline            | Local JSONL over generated `search_text`        | Top-5 `37/40`, rank-1 `33/40` | Pass   |
-| AI Search A                       | One large `wa3zat.json` array                   | Top-5 `6/40`, empty `25/40`   | Fail   |
-| AI Search per-chunk JSON          | One JSON file per generated chunk               | Split `text` and `search_text` into separate Cloudflare chunks | Fail   |
-| AI Search B, hybrid               | One Markdown file per chunk, `retrieval_type=hybrid`, top 10 | Top-10 `15/40`, rank-1 `14/40`, empty `24/40` | Fail   |
-| AI Search B, keyword              | Same Markdown files, `retrieval_type=keyword`, top 10 | Top-10 `0/40`, empty `40/40` | Fail   |
-| AI Search B, vector               | Same Markdown files, `retrieval_type=vector`, top 10 | Top-10 `15/40`, rank-1 `15/40`, empty `25/40` | Fail   |
+| Variant                  | Input Shape / Mode                                           | Result                                                         | Status |
+| ------------------------ | ------------------------------------------------------------ | -------------------------------------------------------------- | ------ |
+| Local lexical baseline   | Local JSONL over generated `search_text`                     | Top-5 `37/40`, rank-1 `33/40`                                  | Pass   |
+| AI Search A              | One large `wa3zat.json` array                                | Top-5 `6/40`, empty `25/40`                                    | Fail   |
+| AI Search per-chunk JSON | One JSON file per generated chunk                            | Split `text` and `search_text` into separate Cloudflare chunks | Fail   |
+| AI Search B, hybrid      | One Markdown file per chunk, `retrieval_type=hybrid`, top 10 | Top-10 `15/40`, rank-1 `14/40`, empty `24/40`                  | Fail   |
+| AI Search B, keyword     | Same Markdown files, `retrieval_type=keyword`, top 10        | Top-10 `0/40`, empty `40/40`                                   | Fail   |
+| AI Search B, vector      | Same Markdown files, `retrieval_type=vector`, top 10         | Top-10 `15/40`, rank-1 `15/40`, empty `25/40`                  | Fail   |
 
 The move from top 5 to top 10 did not improve recall. That ruled out the simple
 explanation that correct chunks were just below the cutoff.
@@ -219,10 +229,10 @@ The raw responses made the failure obvious:
 
 Without raw response capture, we could have wasted time tuning settings.
 
-## Recommended Next Architecture
+## Implemented Follow-Up Architecture
 
-The next P0.3 direction should be a measured bake-off over controlled retrieval
-components.
+P0.3 proceeded with the controlled retrieval stack recommended by this
+postmortem.
 
 ```mermaid
 flowchart TD
@@ -236,7 +246,7 @@ flowchart TD
     R --> A["Answer with citations"]
 ```
 
-Minimum controlled version:
+Implemented controlled version:
 
 1. Embed `search_text`.
 2. Store vector ID as `chunk_id`.
@@ -244,12 +254,14 @@ Minimum controlled version:
 4. Retrieve lexical candidates from normalized text.
 5. Merge by `chunk_id` using reciprocal rank fusion or weighted scores.
 6. Hydrate original `text`.
-7. Rerank the merged candidate set.
+7. Rerank the merged candidate set, including deterministic title/section
+   handling for the Wa3zat pivot corpus.
 8. Evaluate against the same 40-question set.
 
-## Evaluation Plan For The Next Attempt
+## Evaluation Result For The Next Attempt
 
-Do not commit to Direct Vectorize alone as the final retrieval design. Test:
+Direct Vectorize alone was not treated as the final retrieval design. The P0.3
+Worker uses a controlled hybrid stack:
 
 | Variant            | Purpose                                      |
 | ------------------ | -------------------------------------------- |
@@ -258,13 +270,14 @@ Do not commit to Direct Vectorize alone as the final retrieval design. Test:
 | Hybrid fusion      | Measures combined recall.                    |
 | Hybrid + reranking | Measures final top-5 precision and ordering. |
 
-Promotion criteria:
+Promotion criteria and result:
 
-- Top-5 expected source at or above 80%.
-- Low empty-response rate.
-- Every hit has stable `chunk_id`.
-- Returned answer context is original `text`.
-- Misses are explainable and actionable.
+- Top-5 expected source at or above 80%: **met, 39/40**.
+- Low empty-response rate: **met for the eval set**.
+- Every hit has stable `chunk_id`: **met**.
+- Returned answer context is original `text`: **met**.
+- Misses are explainable and actionable: **one miss remains for review before
+  expanding beyond Wa3zat**.
 
 ## Shareable Lessons
 
@@ -289,6 +302,7 @@ Promotion criteria:
 - `analysis/assistant-ingest/wa3zat-cloudflare-ai-search-raw-hybrid.json`
 - `analysis/assistant-ingest/wa3zat-cloudflare-ai-search-raw-keyword.json`
 - `analysis/assistant-ingest/wa3zat-cloudflare-ai-search-raw-vector.json`
+- `analysis/assistant-ingest/wa3zat-assistant-worker-retrieval-eval-results.md`
 
 ## References
 

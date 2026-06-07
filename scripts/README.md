@@ -264,10 +264,53 @@ The eval runner uses the same intentionally simple lexical scoring as
 catch obvious extraction, chunking, and metadata failures before moving to
 semantic vector retrieval.
 
+## Assistant Worker Retrieval Eval
+
+Run the same Wa3zat eval set against the actual P0.3 Worker endpoint. Start the
+Worker with remote bindings first:
+
+```powershell
+cd C:\Users\Yoga\OneDrive\Desktop\MadrasetElShamamsa-2021\workers\assistant
+npm run dev
+```
+
+Then run the eval from the repo root:
+
+```powershell
+node scripts\run-assistant-worker-retrieval-eval.mjs `
+  --endpoint http://localhost:8787/api/assistant/message `
+  --token <BETA_ACCESS_TOKEN> `
+  --tier core `
+  --top 5
+```
+
+Default output:
+
+- `analysis/assistant-ingest/wa3zat-assistant-worker-retrieval-eval-results.md`
+
+Optional raw response output:
+
+```powershell
+node scripts\run-assistant-worker-retrieval-eval.mjs `
+  --endpoint http://localhost:8787/api/assistant/message `
+  --token <BETA_ACCESS_TOKEN> `
+  --tier core `
+  --top 5 `
+  --rawOut analysis\assistant-ingest\wa3zat-assistant-worker-retrieval-raw.json
+```
+
+The Worker eval checks the same P0 retrieval gate as the local eval:
+
+- expected source appears in top 5 at or above 80%
+- every returned chunk has stable `chunk_id`, `doc_id`, URL, and original `text`
+- `search_text` does not leak into the API response
+
 ## Cloudflare AI Search Eval
 
 Cloudflare AI Search evals are now historical diagnostics, not the primary P0.3
-path. The [post-mortem](../docs/features/agentic-chatbot-ai-search-postmortem.md)records why AI Search failed the P0 gate: opaque IDs, weak recall, keyword returning zero results, and no reliable first-class`chunk_id` hydration.
+path. The [post-mortem](../docs/features/agentic-chatbot-ai-search-postmortem.md)
+records why AI Search failed the P0 gate: opaque IDs, weak recall, keyword
+returning zero results, and no reliable first-class `chunk_id` hydration.
 
 Run the same Wa3zat retrieval eval set against the Cloudflare AI Search public
 `/search` endpoint only when reproducing or extending those diagnostics:

@@ -1,13 +1,13 @@
 # Agentic Chatbot Cloudflare AI Search Settings
 
-> Last updated: 2026-06-04 | Status: Draft
+> Last updated: 2026-06-07 | Status: Historical diagnostic
 
 ## Summary
 
-This document records the recommended Cloudflare AI Search settings for the P0
-assistant retrieval proof of concept. The goal is high-recall Arabic retrieval
-with citations, while keeping model generation and beta access controlled by the
-assistant Worker.
+This document records the Cloudflare AI Search settings and failure analysis
+from the P0 assistant retrieval proof of concept. AI Search is no longer the
+primary P0.3 retrieval backend; it is retained as historical diagnostic evidence
+for why the project moved to controlled Worker retrieval.
 
 Cloudflare AI Search is still changing quickly. Re-check the linked Cloudflare
 docs before changing production settings.
@@ -21,11 +21,12 @@ The P0 assistant flow uses:
   AI Search upload.
 - `workers/assistant/` as the public API boundary.
 
-The Worker should call AI Search for retrieval. The beta UI should not call the
-AI Search public endpoint directly during P0, because the Worker owns beta token
-validation, response shape, and later model guardrails.
+The Worker should not use AI Search as the P0.3 primary retriever. The beta UI
+should not call any AI Search public endpoint directly during P0, because the
+Worker owns beta token validation, response shape, retrieval hydration, and
+later model guardrails.
 
-## Recommended Settings
+## Historical Settings Tested
 
 | Area             | Setting                   | Recommendation                                                              | Justification                                                                                                                                                                               |
 | ---------------- | ------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -52,21 +53,22 @@ validation, response shape, and later model guardrails.
 | General          | Sync interval             | Keep `6 hours` for website/R2 sources; irrelevant for built-in upload       | Cloudflare docs state built-in storage is indexed immediately, while external sources sync on jobs.                                                                                         |
 | General          | Namespace                 | Keep `default`                                                              | One namespace is enough for the Wa3zat P0 pivot corpus.                                                                                                                                     |
 
-## Retrieval Bake-Off
+## Retrieval Bake-Off Result
 
-AI Search remains a candidate, not a final decision. The P0 retrieval gate must
-compare:
+AI Search was rejected as the primary P0.3 retrieval backend. The controlled
+Worker retrieval stack using Direct Vectorize, lexical fallback, fusion/rerank,
+and lookup hydration passed the P0 gate.
 
 | Variant            | Input Shape                                                                        | What It Tests                                                                            | Status                                        |
 | ------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------- |
 | AI Search A        | One large `wa3zat.json` array                                                      | Whether uploaded JSON arrays preserve usable chunk identity                              | Failed: `6/40` Top-5, `25/40` empty responses |
-| AI Search B        | One retrieval-oriented `.md` file per original chunk via Items or built-in storage | Whether atomic files preserve stable `chunk_id` while keeping AI Search hybrid retrieval | Next experiment                               |
-| Direct Vectorize C | `chunk_id` as vector ID, embedding generated from `search_text`                    | Whether explicit vector IDs plus hydration outperform AI Search control issues           | Control path                                  |
+| AI Search B        | One retrieval-oriented `.md` file per original chunk via Items or built-in storage | Whether atomic files preserve stable `chunk_id` while keeping AI Search hybrid retrieval | Deferred; no longer required for P0.3         |
+| Direct Vectorize C | `chunk_id` as vector ID, embedding generated from `search_text`                    | Whether explicit vector IDs plus hydration outperform AI Search control issues           | Selected control path                         |
 
-Do not reject AI Search until AI Search B has been tested. AI Search's hybrid
-retrieval may be valuable for exact Coptic terms, transliterated hymn titles,
-and liturgical keywords. Do not accept AI Search unless returned hits can be
-mapped reliably to original `chunk_id` values.
+P0.3 accepted the controlled Worker path after the 40-question Wa3zat eval
+returned top-5 `39/40`, rank-1 `33/40`, and invariant failures `0`. AI Search
+can be revisited later only if it can preserve stable original `chunk_id`
+semantics and beat the controlled retriever on the same eval set.
 
 ## Upload Shape
 
@@ -74,9 +76,9 @@ Do not upload JSONL to AI Search. Cloudflare recognizes JSON as
 `application/json`, while JSONL may fail with
 `unable_to_determine_file_content_type`.
 
-Prefer this order:
+Historical AI Search upload guidance:
 
-1. Prefer retrieval-oriented Markdown files from
+1. Retrieval-oriented Markdown files from
    `analysis/assistant-ingest/cloudflare-search-docs/wa3zat/` for AI Search B.
    These files contain stable IDs and normalized retrieval text only.
 2. Keep `analysis/assistant-ingest/chunk-lookup/wa3zat.json` as the source of
@@ -125,11 +127,11 @@ then hydrates:
 4. Return hydrated original `text`, `title`, `url`, `section`, and
    `content_type`.
 
-If Direct Vectorize wins the bake-off, add a keyword fallback because Vectorize
-is vector-only. The likely P0/P1 shape is semantic Vectorize hits plus lexical
-Algolia/local hits, merged with reciprocal rank fusion in the Worker.
+The selected P0.3 Worker path implements this requirement with semantic
+Vectorize hits plus local lexical hits, merged and reranked in the Worker by
+stable `chunk_id`, then hydrated from the chunk lookup.
 
-## P0 Eval Checklist
+## Historical AI Search Eval Checklist
 
 After any Cloudflare setting or upload-shape change:
 

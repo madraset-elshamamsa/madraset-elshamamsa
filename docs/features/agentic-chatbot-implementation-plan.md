@@ -1,6 +1,6 @@
 # Agentic Chatbot Implementation Plan
 
-> Last updated: 2026-05-19 | Status: Draft
+> Last updated: 2026-06-07 | Status: Draft
 
 ## Summary
 
@@ -164,64 +164,74 @@ Purpose:
 - Decide the retrieval backend with evidence, then stand up the smallest
   deployed backend that can retrieve and return hydrated citation chunks.
 
-Likely files:
+Status:
 
-- A new Worker project under `workers/assistant/` or `cloudflare/assistant/`.
-- `wrangler.jsonc`
-- `src/index.ts`
+- Completed for the Wa3zat pivot corpus.
+- Cloudflare AI Search was rejected as the primary P0 retrieval backend after
+  failing the P0 gate.
+- Controlled Worker retrieval passed the 40-question Wa3zat eval.
 
-Implementation:
+Implemented files:
 
-- Use TypeScript, Wrangler, and Hono.
-- Add only `POST /api/assistant/message` and a health endpoint.
-- Validate request JSON and the beta access token on every request.
-- Use the final response envelope from day one, even while returning raw
-  retrieval results during development. This avoids breaking the beta UI later.
-- Treat Cloudflare AI Search as a candidate, not the final retrieval choice.
-  Test three retrieval variants:
-  - AI Search A: one large `wa3zat.json` array upload. This has already failed
-    the P0 gate and is kept only as a documented negative result.
-  - AI Search B: one retrieval-oriented Markdown file per generated chunk,
-    uploaded through AI Search Items or built-in storage. The file key and body
-    must include `chunk_id`, and the Worker must hydrate original text from a
-    separate lookup.
-  - Direct Vectorize C: vector ID is `chunk_id`, embeddings are generated from
-    `search_text`, and the Worker hydrates original text from a lookup store.
-- Configure the AI Search instance using the P0 guidance in
-  `docs/features/agentic-chatbot-cloudflare-ai-search-settings.md`. Keep public
-  AI Search endpoints disabled for beta traffic; the Worker remains the
-  access-control and response-contract boundary.
-- For all variants, retrieval results must be mappable to stable `chunk_id`
-  values. The Worker must return hydrated original `text`, not normalized
-  `search_text`.
-- If Direct Vectorize wins, add an explicit lexical fallback plan, likely
-  Algolia or a small local lexical index plus Worker-side RRF fusion, because
-  vector-only retrieval may miss exact Coptic, transliterated, and liturgical
-  terms.
-- Retrieve top chunks for an Arabic query using query normalization on the
-  query side where the backend requires it.
-- Return raw retrieved chunks inside the final response shape first, then fill
-  the `answer` field once model answering is added.
-- Keep PHP out of model calls. The PHP page should only render the shell; the
-  browser JS should call the Worker endpoint directly.
+- `workers/assistant/`
+- `workers/assistant/src/index.ts`
+- `workers/assistant/src/retrieval.ts`
+- `workers/assistant/src/response.ts`
+- `workers/assistant/src/types.ts`
+- `scripts/prepare-assistant-kv-bulk.mjs`
+- `scripts/prepare-vectorize-embeddings.mjs`
+- `scripts/run-assistant-worker-retrieval-eval.mjs`
+
+Implemented architecture:
+
+- TypeScript Cloudflare Worker with Hono.
+- `GET /health`.
+- `POST /api/assistant/message`.
+- Beta token validation on message requests.
+- Arabic query normalization before retrieval.
+- Direct Vectorize semantic retrieval where vector ID equals `chunk_id`.
+- KV/lookup hydration from stable chunk records using original `text`.
+- Lexical fallback over normalized `search_text`.
+- Fusion/reranking by stable `chunk_id`.
+- Final response envelope preserved for P0.4, with empty `answer` during
+  retrieval-only mode.
+- PHP remains out of model and retrieval calls.
+
+Eval result:
+
+| Metric                    |                   Result |
+| ------------------------- | -----------------------: |
+| Eval set                  | 40 Wa3zat core questions |
+| Expected source in top 5  |              39/40 (98%) |
+| Expected source at rank 1 |              33/40 (83%) |
+| Invariant failures        |                        0 |
+| P0.3 status               |                     PASS |
+
+Evidence:
+
+- `analysis/assistant-ingest/wa3zat-assistant-worker-retrieval-eval-results.md`
+- `scripts/run-assistant-worker-retrieval-eval.mjs`
+- `docs/features/agentic-chatbot-ai-search-postmortem.md`
 
 Acceptance criteria:
 
 - One retrieval variant meets the P0 retrieval gate against the 40-question
-  Wa3zat eval set, or the phase stops for retrieval redesign.
-- Worker can return relevant chunks from the selected retrieval backend.
-- Retrieved chunks surface `text`, not `search_text`, in the response.
+  Wa3zat eval set. **Met: controlled Worker retrieval reached 39/40 top 5.**
+- Worker can return relevant chunks from the selected retrieval backend. **Met.**
+- Retrieved chunks surface `text`, not `search_text`, in the response. **Met.**
 - Retrieved chunks have stable `chunk_id` values suitable for citation
-  hydration and later D1 feedback joins.
-- Secrets stay in Worker configuration, not browser or PHP.
-- The JSON contract is stable before the PHP/JS beta UI is built.
-- No feedback endpoint or tool execution is required yet.
+  hydration and later D1 feedback joins. **Met.**
+- Secrets stay in Worker configuration, not browser or PHP. **Met for P0.3.**
+- The JSON contract is stable before the PHP/JS beta UI is built. **Met for
+  retrieval-only response.**
+- No feedback endpoint or tool execution is required yet. **Still deferred.**
 
 Verification:
 
-- Local Worker dev request.
-- Deployed private request with sample Arabic queries.
-- Manual comparison against flat-file retrieval results.
+- `npx.cmd wrangler dev --remote`.
+- `node scripts\run-assistant-worker-retrieval-eval.mjs --endpoint http://localhost:8787/api/assistant/message --token <BETA_ACCESS_TOKEN> --tier core --top 5`.
+- `npm.cmd test`, `npm.cmd run typecheck`, and `npm.cmd run build` under
+  `workers/assistant/`.
 
 ## P0.4 One-Model Grounded Answer
 
@@ -424,20 +434,22 @@ Each P3 feature should get its own plan and approval before implementation.
    `search_text` fields.
 2. Produce JSONL chunks and inspect them manually.
 3. Test retrieval against the flat-file corpus using `search_text`.
-4. Stand up Worker + Cloudflare AI Search retrieval.
-5. Add one-model grounded answer generation, passing `text` to the LLM.
-6. Run 30 to 40 manual Arabic questions including liturgical refusal cases.
-7. Add private beta UI.
-8. Collect trusted-user feedback in D1.
-9. Add Braintrust, feedback endpoint, escalation, and richer tools only after
-   beta signal.
+4. Stand up controlled Worker retrieval with Vectorize, lexical fallback,
+   `chunk_id` fusion, and lookup hydration.
+5. Run the 40-question Wa3zat Worker retrieval eval.
+6. Add one-model grounded answer generation, passing `text` to the LLM.
+7. Run 30 to 40 manual Arabic answer-quality questions including liturgical
+   refusal cases.
+8. Add private beta UI.
+9. Collect trusted-user feedback in D1.
+10. Add Braintrust, feedback endpoint, escalation, and richer tools only after
+    beta signal.
 
 ## Open Questions / Risks
 
-- Decide the exact Worker project location before implementation.
-- Confirm whether Cloudflare AI Search is sufficient or whether direct
-  Vectorize control is needed. Test both against the same Arabic eval set
-  before committing.
+- P0.3 retrieval for the Wa3zat pivot corpus passed. The next retrieval risk is
+  whether the same controlled stack generalizes to hymns, lessons, Coptic, and
+  transliterated terms.
 - Inspect hymn page source structure before writing the hymn chunker. If
   Coptic, Arabic, and transliteration are interleaved line by line, paragraph-
   based chunking will produce incoherent chunks.
