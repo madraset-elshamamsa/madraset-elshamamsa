@@ -71,7 +71,7 @@
                                 <i class="fa fa-check"></i>
                             </span>
                             ادخل على حسابك على الموقع من
-                            <a href="https://madraset-elshamamsa.com/login.php">هنا</a>
+                            <a href="https://madraset-elshamamsa.com/myAccount.php">هنا</a>
                             و شوف الصفحات اللي عجبتك ⭐ و دولاب بطولاتك 🏆
                         </li>
                         ';

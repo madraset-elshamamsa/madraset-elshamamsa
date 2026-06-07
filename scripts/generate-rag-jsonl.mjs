@@ -459,6 +459,101 @@ function writeJsonl(filePath, rows) {
   );
 }
 
+function writeJson(filePath, rows) {
+  fs.writeFileSync(filePath, JSON.stringify(rows, null, 2) + "\n", "utf8");
+}
+
+function safeFileName(input) {
+  return input.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+function ensureGeneratedChildDir(parentDir, childDir) {
+  const parent = path.resolve(parentDir);
+  const child = path.resolve(childDir);
+  if (child !== parent && !child.startsWith(`${parent}${path.sep}`)) {
+    throw new Error(`Refusing to write outside output directory: ${child}`);
+  }
+  fs.rmSync(child, { recursive: true, force: true });
+  ensureDir(child);
+}
+
+function writeChunkJsonDirectory(dirPath, chunks) {
+  const cloudflareJsonRoot = path.dirname(dirPath);
+  ensureGeneratedChildDir(path.dirname(cloudflareJsonRoot), dirPath);
+
+  const files = [];
+  for (const chunk of chunks) {
+    const fileName = `${safeFileName(chunk.chunk_id.replace(/:/g, "-"))}.json`;
+    const filePath = path.join(dirPath, fileName);
+    fs.writeFileSync(filePath, JSON.stringify(chunk, null, 2) + "\n", "utf8");
+    files.push(fileName);
+  }
+
+  fs.writeFileSync(
+    path.join(cloudflareJsonRoot, `${path.basename(dirPath)}-manifest.json`),
+    JSON.stringify(
+      {
+        generated_at: new Date().toISOString(),
+        chunk_count: chunks.length,
+        files,
+      },
+      null,
+      2,
+    ) + "\n",
+    "utf8",
+  );
+}
+
+function writeCloudflareSearchDocs(dirPath, chunks) {
+  const cloudflareDocsRoot = path.dirname(dirPath);
+  ensureGeneratedChildDir(path.dirname(cloudflareDocsRoot), dirPath);
+
+  const files = [];
+  for (const chunk of chunks) {
+    const fileName = `${safeFileName(chunk.chunk_id.replace(/:/g, "-"))}.md`;
+    const filePath = path.join(dirPath, fileName);
+    const body = [
+      `chunk_id: ${chunk.chunk_id}`,
+      `doc_id: ${chunk.doc_id}`,
+      `title: ${chunk.title}`,
+      `url: ${chunk.url}`,
+      `content_type: ${chunk.content_type}`,
+      `library: ${chunk.library}`,
+      `section: ${chunk.section}`,
+      `source_ref: ${chunk.source_ref}`,
+      "",
+      "search_text:",
+      chunk.search_text,
+      "",
+    ].join("\n");
+    fs.writeFileSync(filePath, body, "utf8");
+    files.push(fileName);
+  }
+
+  fs.writeFileSync(
+    path.join(cloudflareDocsRoot, `${path.basename(dirPath)}-manifest.json`),
+    JSON.stringify(
+      {
+        generated_at: new Date().toISOString(),
+        chunk_count: chunks.length,
+        files,
+      },
+      null,
+      2,
+    ) + "\n",
+    "utf8",
+  );
+}
+
+function writeChunkLookup(filePath, chunks) {
+  ensureDir(path.dirname(filePath));
+  const lookup = {};
+  for (const chunk of chunks) {
+    lookup[chunk.chunk_id] = chunk;
+  }
+  fs.writeFileSync(filePath, JSON.stringify(lookup, null, 2) + "\n", "utf8");
+}
+
 function writeReport(filePath, report) {
   const lines = [];
   lines.push(`# Assistant Ingestion Report: ${report.library}`);
@@ -528,8 +623,20 @@ function main() {
   }
 
   const jsonlPath = path.join(args.outDir, `${args.library}.jsonl`);
+  const jsonPath = path.join(args.outDir, `${args.library}.json`);
+  const chunkJsonDir = path.join(args.outDir, "cloudflare-json", args.library);
+  const searchDocsDir = path.join(
+    args.outDir,
+    "cloudflare-search-docs",
+    args.library,
+  );
+  const chunkLookupPath = path.join(args.outDir, "chunk-lookup", `${args.library}.json`);
   const reportPath = path.join(args.outDir, `${args.library}-report.md`);
   writeJsonl(jsonlPath, chunks);
+  writeJson(jsonPath, chunks);
+  writeChunkJsonDirectory(chunkJsonDir, chunks);
+  writeCloudflareSearchDocs(searchDocsDir, chunks);
+  writeChunkLookup(chunkLookupPath, chunks);
   writeReport(reportPath, {
     library: args.library,
     records: metadata.length,
@@ -541,6 +648,10 @@ function main() {
   });
 
   console.log(`Wrote ${chunks.length} chunks to ${jsonlPath}`);
+  console.log(`Wrote ${chunks.length} chunks to ${jsonPath}`);
+  console.log(`Wrote ${chunks.length} chunk JSON files to ${chunkJsonDir}`);
+  console.log(`Wrote ${chunks.length} AI Search markdown files to ${searchDocsDir}`);
+  console.log(`Wrote chunk lookup to ${chunkLookupPath}`);
   console.log(`Wrote report to ${reportPath}`);
   if (missing.length) {
     console.log(`Missing ${missing.length} source documents`);

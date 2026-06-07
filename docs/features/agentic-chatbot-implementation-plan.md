@@ -157,11 +157,12 @@ Verification:
 
 - Manual retrieval report with query, expected source, top results, and notes.
 
-## P0.3 Cloudflare Worker And Vectorize POC
+## P0.3 Retrieval Backend Bake-Off And Worker POC
 
 Purpose:
 
-- Stand up the smallest deployed backend that can retrieve and answer.
+- Decide the retrieval backend with evidence, then stand up the smallest
+  deployed backend that can retrieve and return hydrated citation chunks.
 
 Likely files:
 
@@ -176,10 +177,29 @@ Implementation:
 - Validate request JSON and the beta access token on every request.
 - Use the final response envelope from day one, even while returning raw
   retrieval results during development. This avoids breaking the beta UI later.
-- Upload the P0 JSONL chunks to Cloudflare AI Search. Index `search_text` for
-  retrieval; store `text` as a metadata field returned with results.
-- Retrieve top chunks for an Arabic query using `search_text` normalization on
-  the query side.
+- Treat Cloudflare AI Search as a candidate, not the final retrieval choice.
+  Test three retrieval variants:
+  - AI Search A: one large `wa3zat.json` array upload. This has already failed
+    the P0 gate and is kept only as a documented negative result.
+  - AI Search B: one retrieval-oriented Markdown file per generated chunk,
+    uploaded through AI Search Items or built-in storage. The file key and body
+    must include `chunk_id`, and the Worker must hydrate original text from a
+    separate lookup.
+  - Direct Vectorize C: vector ID is `chunk_id`, embeddings are generated from
+    `search_text`, and the Worker hydrates original text from a lookup store.
+- Configure the AI Search instance using the P0 guidance in
+  `docs/features/agentic-chatbot-cloudflare-ai-search-settings.md`. Keep public
+  AI Search endpoints disabled for beta traffic; the Worker remains the
+  access-control and response-contract boundary.
+- For all variants, retrieval results must be mappable to stable `chunk_id`
+  values. The Worker must return hydrated original `text`, not normalized
+  `search_text`.
+- If Direct Vectorize wins, add an explicit lexical fallback plan, likely
+  Algolia or a small local lexical index plus Worker-side RRF fusion, because
+  vector-only retrieval may miss exact Coptic, transliterated, and liturgical
+  terms.
+- Retrieve top chunks for an Arabic query using query normalization on the
+  query side where the backend requires it.
 - Return raw retrieved chunks inside the final response shape first, then fill
   the `answer` field once model answering is added.
 - Keep PHP out of model calls. The PHP page should only render the shell; the
@@ -187,8 +207,12 @@ Implementation:
 
 Acceptance criteria:
 
-- Worker can return relevant chunks from Cloudflare retrieval.
+- One retrieval variant meets the P0 retrieval gate against the 40-question
+  Wa3zat eval set, or the phase stops for retrieval redesign.
+- Worker can return relevant chunks from the selected retrieval backend.
 - Retrieved chunks surface `text`, not `search_text`, in the response.
+- Retrieved chunks have stable `chunk_id` values suitable for citation
+  hydration and later D1 feedback joins.
 - Secrets stay in Worker configuration, not browser or PHP.
 - The JSON contract is stable before the PHP/JS beta UI is built.
 - No feedback endpoint or tool execution is required yet.

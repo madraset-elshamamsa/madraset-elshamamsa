@@ -206,10 +206,10 @@ function getAnnouncement($db)
             }
         } else {
             /* Default one at the moment */
-            $socialDbName = "KotobWTa2amolat";
-            $socialBgName = "ketab";
-            $socialBadgeText = "كتاب";
-            $socialMessage = '<a href="https://madraset-elshamamsa.com/articles/Ketab/Afra75amasin.php">أفراح القيامة و الخماسين</a>';
+            $socialDbName = "Taqs";
+            $socialBgName = "taqs";
+            $socialBadgeText = "طقس";
+            $socialMessage = '<a href="https://madraset-elshamamsa.com/articles/Ma3lomat/SomRosol.php">صوم الرسل</a>';
         }
         echo json_encode(
             [

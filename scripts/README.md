@@ -2,7 +2,8 @@
 
 ## RAG JSONL Generation
 
-Generate a local JSONL corpus for the assistant RAG pipeline:
+Generate a local JSONL corpus and Cloudflare-compatible JSON export for the
+assistant RAG pipeline:
 
 ```powershell
 node scripts\generate-rag-jsonl.mjs --library wa3zat
@@ -11,10 +12,34 @@ node scripts\generate-rag-jsonl.mjs --library wa3zat
 Default output goes to:
 
 - `analysis/assistant-ingest/wa3zat.jsonl`
+- `analysis/assistant-ingest/wa3zat.json`
+- `analysis/assistant-ingest/cloudflare-json/wa3zat/*.json`
+- `analysis/assistant-ingest/cloudflare-json/wa3zat-manifest.json`
+- `analysis/assistant-ingest/cloudflare-search-docs/wa3zat/*.md`
+- `analysis/assistant-ingest/cloudflare-search-docs/wa3zat-manifest.json`
+- `analysis/assistant-ingest/chunk-lookup/wa3zat.json`
 - `analysis/assistant-ingest/wa3zat-report.md`
 
 The `analysis/` directory is ignored by Git, so generated corpus files stay
 local unless intentionally moved elsewhere.
+
+Use the `.jsonl` file for local retrieval checks and eval scripts. Use the
+retrieval-oriented Markdown files under `cloudflare-search-docs/<library>/` for
+the next Cloudflare AI Search bake-off. These files include stable `chunk_id`
+headers and normalized `search_text`, while original citation text stays in
+`chunk-lookup/<library>.json` for Worker hydration.
+
+The per-chunk `.json` files under `cloudflare-json/<library>/` are retained for
+inspection and fallback experiments, but they are not the preferred AI Search
+upload shape. Cloudflare treats JSON fields as document content and may split
+one generated chunk into separate returned chunks for `text` and `search_text`.
+The single `.json` array is retained as a fallback/debug artifact, but early
+Cloudflare evals showed weak retrieval when the full corpus was uploaded as one
+large JSON file. Cloudflare recognizes `.json` as `application/json` but may
+reject `.jsonl` with `unable_to_determine_file_content_type`.
+
+Do not upload manifest files; they are audit files, not assistant source
+content.
 
 The generator currently defaults to the Wa3zat pivot corpus:
 
@@ -38,6 +63,96 @@ Each emitted chunk includes:
 - `search_text`: normalized Arabic text for matching/search
 - metadata from Algolia such as title, URL, category, authors, and summary
 - `content_type`, `section`, `source_kind`, and `source_ref`
+
+## Assistant KV Bulk Preparation
+
+Prepare the generated chunk lookup for Cloudflare Workers KV:
+
+```powershell
+node scripts\prepare-assistant-kv-bulk.mjs
+```
+
+Default input:
+
+- `analysis/assistant-ingest/chunk-lookup/wa3zat.json`
+
+Default output:
+
+- `analysis/assistant-ingest/kv/wa3zat-kv-bulk.json`
+
+The script writes one KV entry per `chunk_id` and one lexical fallback entry:
+
+- `wa3zat:<source>:<index>` -> full original chunk JSON
+- `lexical:wa3zat` -> compact array of searchable chunk records
+
+Upload the generated file to the configured Worker KV binding:
+
+```powershell
+cd workers\assistant
+npx wrangler kv bulk put ..\..\analysis\assistant-ingest\kv\wa3zat-kv-bulk.json --binding ASSISTANT_CHUNKS
+```
+
+If the binding is not configured yet, upload by namespace ID:
+
+```powershell
+npx wrangler kv bulk put ..\..\analysis\assistant-ingest\kv\wa3zat-kv-bulk.json --namespace-id <KV_NAMESPACE_ID>
+```
+
+Verify a chunk and the lexical fallback key:
+
+```powershell
+npx wrangler kv key get "wa3zat:ElTariqElDa5ely:0" --binding ASSISTANT_CHUNKS
+npx wrangler kv key get "lexical:wa3zat" --binding ASSISTANT_CHUNKS
+```
+
+## Vectorize Embedding Preparation
+
+Prepare Vectorize embeddings from the generated chunk lookup:
+
+```powershell
+$env:CLOUDFLARE_ACCOUNT_ID="your-account-id"
+$env:CLOUDFLARE_API_TOKEN="your-api-token"
+node scripts\prepare-vectorize-embeddings.mjs --batchSize 2 --maxRetries 4 --retryDelayMs 1000
+```
+
+Default input:
+
+- `analysis/assistant-ingest/chunk-lookup/wa3zat.json`
+
+Default output:
+
+- `analysis/assistant-ingest/vectorize/wa3zat-embeddings.ndjson`
+
+The script sends each chunk's normalized `search_text` to Workers AI using
+`@cf/baai/bge-m3`. It writes Vectorize NDJSON where each vector `id` is the
+original `chunk_id`. Do not embed original `text`; original text is hydrated
+from KV after retrieval.
+
+Workers AI can occasionally return transient `408`, `429`, or `5xx` responses.
+The script retries those responses with linear backoff. If timeouts continue,
+lower the batch size:
+
+```powershell
+node scripts\prepare-vectorize-embeddings.mjs --batchSize 1 --maxRetries 6 --retryDelayMs 1500
+```
+
+Upload the generated vectors:
+
+```powershell
+npx wrangler vectorize insert madraset-assistant-wa3zat --file=analysis\assistant-ingest\vectorize\wa3zat-embeddings.ndjson
+```
+
+If you are already inside `workers/assistant`, use:
+
+```powershell
+npx wrangler vectorize insert madraset-assistant-wa3zat --file=..\..\analysis\assistant-ingest\vectorize\wa3zat-embeddings.ndjson
+```
+
+Verify the index after upload:
+
+```powershell
+npx wrangler vectorize info madraset-assistant-wa3zat
+```
 
 ```mermaid
 flowchart TD
@@ -148,6 +263,83 @@ The eval runner uses the same intentionally simple lexical scoring as
 `search-rag-jsonl.mjs`. It is not the production RAG retriever. Its job is to
 catch obvious extraction, chunking, and metadata failures before moving to
 semantic vector retrieval.
+
+## Cloudflare AI Search Eval
+
+Cloudflare AI Search evals are now historical diagnostics, not the primary P0.3
+path. The [post-mortem](../docs/features/agentic-chatbot-ai-search-postmortem.md)records why AI Search failed the P0 gate: opaque IDs, weak recall, keyword returning zero results, and no reliable first-class`chunk_id` hydration.
+
+Run the same Wa3zat retrieval eval set against the Cloudflare AI Search public
+`/search` endpoint only when reproducing or extending those diagnostics:
+
+```powershell
+node scripts\run-cloudflare-ai-search-eval.mjs `
+  --endpoint https://<INSTANCE_ID>.search.ai.cloudflare.com/search `
+  --tier core `
+  --top 5 `
+  --retrievalType hybrid
+```
+
+Default output:
+
+- `analysis/assistant-ingest/wa3zat-cloudflare-ai-search-eval-results.md`
+- Optional raw response output with `--rawOut <path>`
+
+The script sends OpenAI-style `messages` requests to `/search`, disables query
+rewrite by default, and records whether the expected source appears in the top
+results. Use `--retrievalType hybrid|keyword|vector` to isolate whether misses
+come from hybrid fusion, lexical matching, or vector matching.
+
+For P0.3 implementation, prefer the controlled Worker retrieval boundary under
+`workers/assistant/`: Vectorize IDs must equal `chunk_id`, lexical fallback must
+return stable chunk IDs, fusion happens by `chunk_id`, and final citations are
+hydrated from the chunk lookup store using original `text`.
+
+Final AI Search diagnostic commands:
+
+```powershell
+node scripts\run-cloudflare-ai-search-eval.mjs `
+  --endpoint https://<INSTANCE_ID>.search.ai.cloudflare.com/search `
+  --tier core `
+  --top 10 `
+  --retrievalType hybrid `
+  --out analysis\assistant-ingest\wa3zat-cloudflare-ai-search-eval-hybrid.md `
+  --rawOut analysis\assistant-ingest\wa3zat-cloudflare-ai-search-raw-hybrid.json
+
+node scripts\run-cloudflare-ai-search-eval.mjs `
+  --endpoint https://<INSTANCE_ID>.search.ai.cloudflare.com/search `
+  --tier core `
+  --top 10 `
+  --retrievalType keyword `
+  --out analysis\assistant-ingest\wa3zat-cloudflare-ai-search-eval-keyword.md `
+  --rawOut analysis\assistant-ingest\wa3zat-cloudflare-ai-search-raw-keyword.json
+
+node scripts\run-cloudflare-ai-search-eval.mjs `
+  --endpoint https://<INSTANCE_ID>.search.ai.cloudflare.com/search `
+  --tier core `
+  --top 10 `
+  --retrievalType vector `
+  --out analysis\assistant-ingest\wa3zat-cloudflare-ai-search-eval-vector.md `
+  --rawOut analysis\assistant-ingest\wa3zat-cloudflare-ai-search-raw-vector.json
+```
+
+Current P0 result for the single-file `wa3zat.json` upload:
+
+- Top-5: `6/40`
+- Empty responses: `25/40`
+- Status: `FAIL`
+- Report: `analysis/assistant-ingest/wa3zat-cloudflare-ai-search-eval-results.md`
+
+Final AI Search diagnostic result for the retrieval-oriented Markdown upload:
+
+- Hybrid top-10: `15/40`
+- Keyword top-10: `0/40`
+- Vector top-10: `15/40`
+- Status: `FAIL`
+- Reports:
+  - `analysis/assistant-ingest/wa3zat-cloudflare-ai-search-eval-hybrid.md`
+  - `analysis/assistant-ingest/wa3zat-cloudflare-ai-search-eval-keyword.md`
+  - `analysis/assistant-ingest/wa3zat-cloudflare-ai-search-eval-vector.md`
 
 ```mermaid
 flowchart TD

@@ -95,7 +95,6 @@
             font-family: 'CopticFont';
             direction: ltr;
         }
-
     </style>
 
 </head>
@@ -735,7 +734,7 @@
 
     <!-- SCRIPTS -->
     <script type="module" src="https://madraset-elshamamsa.com/js/api/post-of-the-day.js"></script>
-    <script type="module" src="https://madraset-elshamamsa.com/js/api/new-articles-v1.6.js"></script>
+    <script type="module" src="https://madraset-elshamamsa.com/js/api/new-articles-summary.js"></script>
     <?php include 'common/script-includes.php'; ?>
     <!--<script type="module">
         import { userLoggedIn } from 'https://madraset-elshamamsa.com/js/api/users.js';

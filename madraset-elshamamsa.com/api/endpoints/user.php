@@ -36,8 +36,10 @@ function getUser($db)
             if ($data) {
                 // Include CSRF tokens for hydration
                 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/csrf.php';
+                CSRF::init();
                 $data['csrfTokens'] = [
                     'default' => CSRF::getToken('default'),
+                    'login' => CSRF::getToken('login'),
                     'contact_us' => CSRF::getToken('contact_us')
                 ];
                 $data['isLoggedIn'] = true;
@@ -48,10 +50,12 @@ function getUser($db)
 
         // Even if not logged in, we might need CSRF for contact form
         require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/csrf.php';
+        CSRF::init();
         echo json_encode([
             "isLoggedIn" => false,
             "csrfTokens" => [
                 'default' => CSRF::getToken('default'),
+                'login' => CSRF::getToken('login'),
                 'contact_us' => CSRF::getToken('contact_us')
             ]
         ]);

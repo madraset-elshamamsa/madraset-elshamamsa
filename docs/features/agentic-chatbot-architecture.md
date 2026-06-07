@@ -87,20 +87,19 @@ Recommended runtime:
 
 - Cloudflare Worker for `POST /api/assistant/message`.
 - Private beta route, such as `/chatbot/ai-beta`.
-- Cloudflare AI Search as the primary retrieval layer. AI Search runs hybrid
-  search — semantic vector lookups and BM25 keyword matching fused via
-  Reciprocal Rank Fusion — which is important for a corpus that contains
-  specific Coptic terms, transliterated hymn titles, and unique liturgical
-  keywords that pure vector search will miss.
+- Run a P0 retrieval bake-off before locking the retrieval layer. Cloudflare AI
+  Search remains a candidate because it provides hybrid semantic and keyword
+  retrieval. Direct Vectorize remains a candidate because it gives explicit
+  `chunk_id` control for citation hydration and feedback joins.
 - OpenRouter for a configurable low-cost model in P0, with escalation deferred
   until real beta traces show where it is needed.
 - Manual evals first, then Braintrust for offline evals, online scoring, and
   feedback-driven datasets after the thin loop is proven.
 
-Upstash Vector remains a fallback option if Cloudflare retrieval quality,
+Upstash Vector remains a contingency if Cloudflare retrieval quality,
 metadata filtering, or ingestion ergonomics are not good enough. Algolia remains
-the metadata/search spine, but Algolia summaries alone are probably too shallow
-for reliable cite-bound answers.
+the metadata/search spine and likely lexical fallback, but Algolia summaries
+alone are probably too shallow for reliable cite-bound answers.
 
 ## Knowledge Sources
 
@@ -290,8 +289,8 @@ quality is proven.
 | ----------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Worker runtime                | Cloudflare Workers with TypeScript and Wrangler     | Generate runtime/binding types with `wrangler types` so Vectorize, AI, and future bindings stay typed against the actual Worker configuration.                                                                                                             |
 | Worker routing                | Hono                                                | Small Worker-native router. Use it for `/api/assistant/message`, health checks, and later feedback/scheduled ingestion hooks.                                                                                                                              |
-| Retrieval                     | Cloudflare AI Search primary                        | AI Search provides hybrid semantic and BM25 search fused via RRF. Important for liturgical and Coptic terms that pure vector search misses. Fall back to direct Vectorize only if AI Search metadata filtering or ingestion ergonomics prove insufficient. |
-| Vector fallback               | Upstash Vector                                      | Keep as a contingency if Cloudflare retrieval quality, metadata filtering, or ingestion ergonomics are not good enough. Do not build both paths before the first bake-off.                                                                                 |
+| Retrieval                     | P0 bake-off: AI Search vs direct Vectorize          | AI Search provides hybrid retrieval, but uploaded content is still chunked by Cloudflare and may not preserve app-level `chunk_id` semantics. Direct Vectorize gives explicit vector IDs but needs a lexical fallback/fusion plan for exact terms. |
+| Vector fallback               | Direct Cloudflare Vectorize first; Upstash as contingency | Direct Vectorize keeps the stack on Cloudflare and lets the Worker hydrate by `chunk_id`. Upstash remains a contingency if Cloudflare retrieval quality or operations are not good enough. |
 | LLM routing                   | OpenRouter                                          | Use OpenRouter's OpenAI-compatible API or SDK. Configure provider routing and data-policy settings; keep all keys server-side.                                                                                                                             |
 | Streaming / structured output | Defer Vercel AI SDK decision                        | It may simplify streaming, structured outputs, and Braintrust tracing, but should be proven inside Cloudflare Workers with OpenRouter before becoming a hard dependency.                                                                                   |
 | Observability and evals       | Manual eval first, then Braintrust TypeScript SDK   | Start with 30 to 40 manual Arabic questions. Add Braintrust for offline evals, trace logging, online scoring, and feedback-driven dataset growth after the thin loop works.                                                                                |
@@ -302,7 +301,10 @@ Useful ready-made options:
 
 - Cloudflare Workers and Wrangler provide the deployment/runtime base.
 - Hono provides routing without a large framework.
-- Cloudflare AI Search provides hybrid retrieval without manual fusion code.
+- Cloudflare AI Search provides hybrid retrieval without manual fusion code if
+  atomic per-chunk uploads preserve stable chunk identity.
+- Direct Vectorize gives stable IDs but requires separate lexical retrieval or
+  manual fusion for exact Coptic, transliterated, and liturgical terms.
 - OpenRouter provides multi-model routing behind one API.
 - Braintrust provides the eval and trace loop.
 - `assistant-ui` is a good React chat component library, but it is not the
@@ -407,10 +409,11 @@ Phase 4: Added-value features
 
 ## Open Questions / Risks
 
-- Cloudflare AI Search should be tested against the same Arabic eval set before
-  the vector-store decision is final. If AI Search metadata filtering or
-  ingestion ergonomics prove insufficient, Upstash Vector is the fallback; do
-  not build both paths before the bake-off.
+- Cloudflare AI Search and direct Vectorize should be tested against the same
+  Arabic eval set before the retrieval decision is final. AI Search must prove
+  stable `chunk_id` hydration through atomic per-chunk uploads; Vectorize must
+  prove that vector-only retrieval plus a lexical fallback can handle exact
+  Coptic, transliterated, and liturgical keywords.
 - Full-content extraction needs careful HTML cleanup so chunks do not include
   navigation, footer, scripts, or unrelated page chrome.
 - PHP should not own model calls. The Worker handles all model, retrieval, and

@@ -4,7 +4,7 @@ import {
     get3idCard, getLa7nCard, getTa2amolCard, getTaqsCard, getCopticCard,
     getTari5Card, getCartoonCard, getWa3zaCard, getMola5asCard, getGeneralCard,
     getVerseCard, getBibleCard, getSeneksarCard
-} from './helpers/cards.js';
+} from './helpers/library-cards.js';
 
 async function initializeNewArticles() {
     // Read from the network

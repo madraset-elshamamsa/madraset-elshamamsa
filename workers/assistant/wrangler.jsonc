@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "madraset-elshamamsa-assistant",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-05-31",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "vars": {
+    "ASSISTANT_ENV": "development",
+    "RETRIEVAL_TOP_K": "5",
+    "RETRIEVAL_CANDIDATE_K": "30",
+    "ASSISTANT_EMBEDDING_MODEL": "@cf/baai/bge-m3"
+  },
+  "ai": {
+    "binding": "ASSISTANT_AI"
+  },
+  "vectorize": [
+    {
+      "binding": "ASSISTANT_VECTORIZE",
+      "index_name": "madraset-assistant-wa3zat",
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "ASSISTANT_CHUNKS",
+      "id": "2eb67d62385547e6a2ed8b16802268f3",
+    }
+  ]
+  // P0.3 controlled retrieval requires these bindings before deployment:
+  // - ASSISTANT_AI: Cloudflare Workers AI binding for query embeddings.
+  // - ASSISTANT_VECTORIZE: Vectorize index where vector IDs equal chunk_id.
+  // - ASSISTANT_CHUNKS: JSON lookup store keyed by chunk_id plus lexical:wa3zat.
+}

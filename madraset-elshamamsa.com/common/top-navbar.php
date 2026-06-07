@@ -50,11 +50,12 @@
             </li>
             <!-- Theme Toggle -->
             <li class="px-1">
-                <a href="#" onclick="toggleTheme(); return false;" 
-                   aria-label="Light / Dark Mode Switch"
-                   title="Light / Dark Mode Switch">
-                    <i id="theme-icon-moon" class="fas fa-moon fa-xl my-0 py-0" style="color: #6c757d; display: none;"></i>
-                    <i id="theme-icon-sun" class="fas fa-sun fa-xl my-0 py-0" style="color: #ffc107; display: none;"></i>
+                <a href="#" onclick="toggleTheme(); return false;" aria-label="Light / Dark Mode Switch"
+                    title="Light / Dark Mode Switch">
+                    <i id="theme-icon-moon" class="fas fa-moon fa-xl my-0 py-0"
+                        style="color: #6c757d; display: none;"></i>
+                    <i id="theme-icon-sun" class="fas fa-sun fa-xl my-0 py-0"
+                        style="color: #ffc107; display: none;"></i>
                 </a>
             </li>
 
@@ -186,17 +187,18 @@
             const form = document.createElement('form');
             form.method = 'POST';
             form.action = 'https://madraset-elshamamsa.com/api/auth/logout.php';
-            
+
             const csrfInput = document.createElement('input');
             csrfInput.type = 'hidden';
             csrfInput.name = 'csrf_token';
-            
+
             // Try to get hydrated token from meta tag first (for cached pages)
             const metaToken = document.querySelector('meta[name="csrf-token"]');
-            const phpToken = '<?php require_once $_SERVER["DOCUMENT_ROOT"] . "/php/security_helpers/csrf.php"; echo csrf_token("logout"); ?>';
-            
+            const phpToken = '<?php require_once $_SERVER["DOCUMENT_ROOT"] . "/php/security_helpers/csrf.php";
+            echo csrf_token("logout"); ?>';
+
             csrfInput.value = (metaToken && metaToken.content) ? metaToken.content : phpToken;
-            
+
             form.appendChild(csrfInput);
             document.body.appendChild(form);
             form.submit();
