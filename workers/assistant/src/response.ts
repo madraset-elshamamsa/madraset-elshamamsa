@@ -1,10 +1,12 @@
-import type { AssistantMessageResponse, RetrievedChunk } from "./types";
+import type { AssistantAnswerDebug, AssistantMessageResponse, RetrievedChunk } from "./types";
+import type { ValidatedGroundedAnswer } from "./answer";
 
 type RetrievalOnlyResponseInput = {
   conversationId?: string;
   query: string;
   normalizedQuery: string;
   chunks: RetrievedChunk[];
+  answerDebug?: AssistantAnswerDebug;
 };
 
 export function createRetrievalOnlyResponse(
@@ -30,6 +32,37 @@ export function createRetrievalOnlyResponse(
       query: input.query,
       normalized_query: input.normalizedQuery,
       retrieval_mode: "controlled_hybrid",
+      answer: input.answerDebug,
+    },
+  };
+}
+
+export function createGroundedAnswerResponse(
+  input: RetrievalOnlyResponseInput & {
+    groundedAnswer: ValidatedGroundedAnswer;
+  },
+): AssistantMessageResponse {
+  return {
+    message_id: crypto.randomUUID(),
+    conversation_id: input.conversationId,
+    answer: input.groundedAnswer.answer,
+    citations: input.groundedAnswer.citations,
+    suggested_actions: uniqueByUrl(
+      input.chunks.filter((chunk) =>
+        input.groundedAnswer.cited_chunk_ids.includes(chunk.chunk_id),
+      ),
+    ).map((chunk) => ({
+      type: "navigate_to_url",
+      label: chunk.title,
+      url: chunk.url,
+    })),
+    confidence: input.groundedAnswer.confidence,
+    retrieved_chunks: input.chunks,
+    debug: {
+      query: input.query,
+      normalized_query: input.normalizedQuery,
+      retrieval_mode: "controlled_hybrid",
+      answer: input.answerDebug,
     },
   };
 }

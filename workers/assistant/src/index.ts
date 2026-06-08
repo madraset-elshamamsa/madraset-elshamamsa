@@ -1,9 +1,10 @@
 import { Hono } from "hono";
 import { normalizeArabicForSearch } from "./arabic";
+import { createGroundedAnswer, createHandoffAnswer } from "./answer";
 import { assertBetaAccess } from "./auth";
 import { parseAssistantMessageRequest } from "./request";
 import { debugRetrieveChunks, retrieveChunks } from "./retrieval";
-import { createRetrievalOnlyResponse } from "./response";
+import { createGroundedAnswerResponse } from "./response";
 import type { Env } from "./types";
 
 const app = new Hono<{ Bindings: Env }>();
@@ -35,13 +36,20 @@ app.post("/api/assistant/message", async (c) => {
 
   const normalizedQuery = normalizeArabicForSearch(request.message);
   const chunks = await retrieveChunks(c.env, normalizedQuery);
+  const answerResult = await createGroundedAnswer(c.env, {
+    query: request.message,
+    chunks,
+  });
+  const groundedAnswer = answerResult.ok ? answerResult.answer : createHandoffAnswer();
 
   return c.json(
-    createRetrievalOnlyResponse({
+    createGroundedAnswerResponse({
       conversationId: request.conversation_id,
       query: request.message,
       normalizedQuery,
       chunks,
+      groundedAnswer,
+      answerDebug: answerResult.debug,
     }),
   );
 });

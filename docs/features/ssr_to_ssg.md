@@ -73,5 +73,5 @@
   - ✅ About page
   - ✅ Books page
 
-✅ = already good, no need for SSG now :)
+[x] = implemented, ✅ = already good, no need for SSG now :)
 Extend to everything in https://docs.google.com/spreadsheets/d/1E4Qtvvc2iKcXKSGNuhCC9NMYd9iKPHdAOrct6SnnNSs/edit?gid=1736029538#gid=1736029538

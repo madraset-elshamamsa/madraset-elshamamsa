@@ -2,3 +2,7 @@ BETA_ACCESS_TOKEN=replace-with-strong-random-beta-token
 ASSISTANT_EMBEDDING_MODEL=@cf/baai/bge-m3
 RETRIEVAL_TOP_K=5
 RETRIEVAL_CANDIDATE_K=30
+
+ASSISTANT_LLM_API_KEY=your-ai-api-key
+ASSISTANT_CHAT_MODEL=google/gemini-2.5-flash-lite
+ASSISTANT_LLM_BASE_URL=https://openrouter.ai/api/v1

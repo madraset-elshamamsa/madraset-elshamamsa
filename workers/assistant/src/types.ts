@@ -55,11 +55,47 @@ export type AssistantMessageResponse = {
     query: string;
     normalized_query: string;
     retrieval_mode: RetrievalMode;
+    answer?: AssistantAnswerDebug;
   };
 };
 
+export type AssistantAnswerFailureReason =
+  | "weak_retrieval"
+  | "missing_config"
+  | "llm_http_error"
+  | "llm_fetch_error"
+  | "empty_content"
+  | "invalid_json"
+  | "no_valid_citations";
+
+export type AssistantAnswerDebug =
+  | {
+    mode: "grounded";
+    attempts?: number;
+  }
+  | {
+    mode: "handoff";
+    reason: AssistantAnswerFailureReason;
+    status?: number;
+    attempts?: number;
+  };
+
 export type BetaAccessEnv = {
   BETA_ACCESS_TOKEN?: string;
+};
+
+export type AssistantLlmFetch = (
+  input: RequestInfo | URL,
+  init?: RequestInit,
+) => Promise<Response>;
+
+export type AssistantLlmEnv = {
+  ASSISTANT_CHAT_MODEL?: string;
+  ASSISTANT_LLM_API_KEY?: string;
+  ASSISTANT_LLM_BASE_URL?: string;
+  ASSISTANT_LLM_PROVIDER_SORT?: "price" | "throughput" | "latency";
+  OPENROUTER_API_KEY?: string;
+  ASSISTANT_LLM_FETCH?: AssistantLlmFetch;
 };
 
 export type AssistantAiBinding = {
@@ -113,15 +149,16 @@ export type RetrievalDebugReport = {
   };
 };
 
-export type Env = BetaAccessEnv & {
-  ASSISTANT_ENV?: string;
-  ASSISTANT_EMBEDDING_MODEL?: string;
-  RETRIEVAL_TOP_K?: string;
-  RETRIEVAL_CANDIDATE_K?: string;
-  ASSISTANT_AI?: AssistantAiBinding;
-  ASSISTANT_VECTORIZE?: VectorizeBinding;
-  ASSISTANT_CHUNKS?: ChunkLookupBinding;
-};
+export type Env = BetaAccessEnv &
+  AssistantLlmEnv & {
+    ASSISTANT_ENV?: string;
+    ASSISTANT_EMBEDDING_MODEL?: string;
+    RETRIEVAL_TOP_K?: string;
+    RETRIEVAL_CANDIDATE_K?: string;
+    ASSISTANT_AI?: AssistantAiBinding;
+    ASSISTANT_VECTORIZE?: VectorizeBinding;
+    ASSISTANT_CHUNKS?: ChunkLookupBinding;
+  };
 
 export type BetaAccessResult =
   | {

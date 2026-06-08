@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import app from "../src/index";
 import type { AssistantMessageResponse, Env, StoredChunk } from "../src/types";
 
-function createEnv(chunks: StoredChunk[]): Env {
+function createEnv(chunks: StoredChunk[], overrides: Partial<Env> = {}): Env {
   return {
     BETA_ACCESS_TOKEN: "secret-token",
     RETRIEVAL_TOP_K: "3",
@@ -15,6 +15,7 @@ function createEnv(chunks: StoredChunk[]): Env {
         return chunks.find((chunk) => chunk.chunk_id === key) ?? null;
       },
     },
+    ...overrides,
   };
 }
 
@@ -65,7 +66,8 @@ describe("assistant worker", () => {
     });
   });
 
-  test("returns hydrated chunks in the final response shape", async () => {
+  test("returns a grounded answer with citations in the final response shape", async () => {
+    const llmCalls: Record<string, unknown>[] = [];
     const response = await app.request(
       "/api/assistant/message",
       {
@@ -94,18 +96,111 @@ describe("assistant worker", () => {
           section: "الحاجة للدخول إلى الأعماق",
           language: "ar",
         },
-      ]),
+      ], {
+        ASSISTANT_CHAT_MODEL: "test/model",
+        ASSISTANT_LLM_API_KEY: "test-key",
+        ASSISTANT_LLM_FETCH: async (_url, init) => {
+          llmCalls.push(JSON.parse(String(init?.body)));
+          return new Response(
+            JSON.stringify({
+              choices: [
+                {
+                  message: {
+                    content: JSON.stringify({
+                      answer: "حلّ مشاكل الحياة بيبدأ من الداخل بحسب المصدر.",
+                      confidence: "high",
+                      cited_chunk_ids: ["wa3zat:ElTariqElDa5ely:0"],
+                    }),
+                  },
+                },
+              ],
+            }),
+          );
+        },
+      }),
     );
 
     expect(response.status).toBe(200);
     const body = (await response.json()) as AssistantMessageResponse;
-    expect(body.answer).toBe("");
+    expect(body.answer).toBe("حلّ مشاكل الحياة بيبدأ من الداخل بحسب المصدر.");
+    expect(body.confidence).toBe("high");
     expect(body.citations).toHaveLength(1);
     expect(body.citations[0].snippet).toContain("حلّ مشاكل الحياة");
+    expect(body.suggested_actions).toEqual([
+      {
+        type: "navigate_to_url",
+        label: "الطريق الداخلي",
+        url: "https://madraset-elshamamsa.com/articles/wa3zat/ElTariqElDa5ely.php",
+      },
+    ]);
     expect(body.retrieved_chunks[0].text).toContain("حلّ مشاكل الحياة");
     expect(body.retrieved_chunks[0]).not.toHaveProperty("search_text");
     expect(body.debug?.normalized_query).toBe("ايه معني الطريق الداخلي");
     expect(body.debug?.retrieval_mode).toBe("controlled_hybrid");
+    expect(body.debug?.answer).toEqual({
+      mode: "grounded",
+    });
+    expect(JSON.stringify(llmCalls[0])).toContain("حلّ مشاكل الحياة");
+    expect(JSON.stringify(llmCalls[0])).not.toContain("search_text");
+  });
+
+  test("returns answer debug reason when model citation validation fails", async () => {
+    const response = await app.request(
+      "/api/assistant/message",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-beta-token": "secret-token",
+        },
+        body: JSON.stringify({
+          message: "إيه معنى الطريق الداخلي؟",
+          locale: "ar",
+        }),
+      },
+      createEnv([
+        {
+          doc_id: "wa3zat:ElTariqElDa5ely",
+          chunk_id: "wa3zat:ElTariqElDa5ely:0",
+          title: "الطريق الداخلي",
+          url: "https://madraset-elshamamsa.com/articles/wa3zat/ElTariqElDa5ely.php",
+          text: "حلّ مشاكل الحياة بالنسبة للإنسان بيكون من الداخل، والطريق الداخلي يبدأ من القلب.",
+          search_text: "الطريق الداخلي حل مشاكل الحياه من الداخل القلب",
+          content_type: "article",
+          library: "وعظات",
+          section: "الحاجة للدخول إلى الأعماق",
+          language: "ar",
+        },
+      ], {
+        ASSISTANT_CHAT_MODEL: "test/model",
+        ASSISTANT_LLM_API_KEY: "test-key",
+        ASSISTANT_LLM_FETCH: async () =>
+          new Response(
+            JSON.stringify({
+              choices: [
+                {
+                  message: {
+                    content: JSON.stringify({
+                      answer: "إجابة بدون citation صحيح.",
+                      confidence: "medium",
+                      cited_chunk_ids: ["wrong"],
+                    }),
+                  },
+                },
+              ],
+            }),
+          ),
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as AssistantMessageResponse;
+    expect(body.confidence).toBe("low");
+    expect(body.citations).toEqual([]);
+    expect(body.debug?.answer).toEqual({
+      mode: "handoff",
+      reason: "no_valid_citations",
+    });
   });
 
   test("returns protected retrieval debug counts", async () => {
