@@ -70,16 +70,16 @@ OR
                     $audioObject = json_decode($articleData["Media"]);
                     if ($audioObject->{'Type'} == "audio") {
                         for ($loopCounter = 0; $loopCounter < sizeof($audioObject->{'Members'}); $loopCounter++) {
-                            $desc       = $audioObject->{'Members'}[$loopCounter]->{'Description'};
+                            $desc = $audioObject->{'Members'}[$loopCounter]->{'Description'};
                             $serverFile = $audioObject->{'Members'}[$loopCounter]->{'ServerFile'};
-                            $renameStr  = $audioObject->{'Members'}[$loopCounter]->{'RenameString'};
-                            $fileExt    = strtolower(pathinfo($renameStr, PATHINFO_EXTENSION));
-                            $mimeType   = ($fileExt === 'm4a') ? 'audio/mp4' : 'audio/mpeg';
-                            $urlExt     = ($fileExt === 'm4a') ? 'mp4' : $fileExt;
-                            $audioSrc   = 'https://assets.madraset-elshamamsa.com/audio/wa3zat/' . $serverFile . '?t=.' . $urlExt;
+                            $renameStr = $audioObject->{'Members'}[$loopCounter]->{'RenameString'};
+                            $fileExt = strtolower(pathinfo($renameStr, PATHINFO_EXTENSION));
+                            $mimeType = ($fileExt === 'm4a') ? 'audio/mp4' : 'audio/mpeg';
+                            $urlExt = ($fileExt === 'm4a') ? 'mp4' : $fileExt;
+                            $audioSrc = 'https://assets.madraset-elshamamsa.com/audio/wa3zat/' . $serverFile . '?t=.' . $urlExt;
                             $downloadHref = '/php/download-audio.php?file=' . urlencode($serverFile) . '&rename=' . urlencode($renameStr) . '&folder=wa3zat';
 
-                            $title    = $articleData["Wa3zaTitle"] ?? '';
+                            $title = $articleData["Wa3zaTitle"] ?? '';
                             $subtitle = "وعظة";
 
                             // Full-width recording row: label | actions
@@ -121,7 +121,7 @@ OR
                             </div>
                             ';
 
-                            if ($audioObject->{'Members'}[$loopCounter]->{'SoundCloud'} == "Yes") {
+                            if (($audioObject->{'Members'}[$loopCounter]->{'SoundCloud'} ?? '') == "Yes") {
                                 $catFileName = basename($_SERVER['REQUEST_URI'], '?' . $_SERVER['QUERY_STRING']);
                                 $ext = pathinfo($catFileName, PATHINFO_EXTENSION);
                                 $catName = strtolower(basename($catFileName, "." . $ext));
@@ -173,7 +173,7 @@ OR
                     <div id="videoMask" class="mask waves-effect waves-light rgba-white-slight" onclick="incrementListenCounterAndHide();"></div>
                 </div>';
 
-                            if ($audioObject->{'Members'}[$loopCounter]->{'SoundCloud'} == "Yes") {
+                            if (($audioObject->{'Members'}[$loopCounter]->{'SoundCloud'} ?? '') == "Yes") {
                                 $catFileName = basename($_SERVER['REQUEST_URI'], '?' . $_SERVER['QUERY_STRING']);
                                 $ext = pathinfo($catFileName, PATHINFO_EXTENSION);
                                 $catName = basename($catFileName, "." . $ext);
@@ -236,8 +236,8 @@ OR
             <!-- Progress -->
             <div class="la7n-player-progress-row">
                 <span class="la7n-time" id="la7n-current-time">0:00</span>
-                <input type="range" class="la7n-progress-range" id="la7n-progress"
-                       min="0" max="100" value="0" step="0.1" aria-label="شريط التقدم">
+                <input type="range" class="la7n-progress-range" id="la7n-progress" min="0" max="100" value="0"
+                    step="0.1" aria-label="شريط التقدم">
                 <span class="la7n-time" id="la7n-duration">0:00</span>
             </div>
         </div>

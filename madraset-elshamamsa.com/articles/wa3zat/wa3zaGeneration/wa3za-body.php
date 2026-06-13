@@ -24,14 +24,16 @@ if (!isset($wa3zaId))
 
 <?php
 
-$cardObject = json_decode($articleData["ArticleBody"]);
-$picturesData = $cardObject->{'PicturesData'};
+$cardObject = !empty($articleData["ArticleBody"]) ? json_decode($articleData["ArticleBody"]) : null;
+$picturesData = is_object($cardObject) ? ($cardObject->{'PicturesData'} ?? []) : [];
 
 $cdnContentPrefix = "https://assets.madraset-elshamamsa.com/content/articles/wa3zat/";
 
-if ($articleData["ArticleOutline"] != null) {
+$outlineArticle = [];
+$hasArticleOutline = !empty($articleData["ArticleOutline"]);
+if ($hasArticleOutline) {
     $cardObject = json_decode($articleData["ArticleOutline"]);
-    $outlineArticle = $cardObject->{'Outline'};
+    $outlineArticle = is_object($cardObject) ? ($cardObject->{'Outline'} ?? []) : [];
 }
 
 ?>
@@ -41,12 +43,15 @@ if ($articleData["ArticleOutline"] != null) {
     <div class="accordion mb-3" id="bodySection">
         <div class="accordion-item">
             <h2 class="accordion-header" id="headingArticleBody">
-                <button data-mdb-collapse-init class="accordion-button bg-danger" type="button" data-mdb-toggle="collapse" data-mdb-target="#collapseArticleBody" aria-expanded="true" aria-controls="collapseArticleBody">
+                <button data-mdb-collapse-init class="accordion-button bg-danger" type="button"
+                    data-mdb-toggle="collapse" data-mdb-target="#collapseArticleBody" aria-expanded="true"
+                    aria-controls="collapseArticleBody">
                     <i class="fas fa-pen me-2"></i>
                     ملخص الوعظة
                 </button>
             </h2>
-            <div id="collapseArticleBody" class="accordion-collapse collapse show" aria-labelledby="headingArticleBody" data-mdb-parent="#bodySection">
+            <div id="collapseArticleBody" class="accordion-collapse collapse show" aria-labelledby="headingArticleBody"
+                data-mdb-parent="#bodySection">
                 <div class="accordion-body text-large">
 
                     <?php
@@ -59,16 +64,14 @@ if ($articleData["ArticleOutline"] != null) {
                                 </div>
                             </div>
                         </div>';
-                    } 
-                    else
-                    {
+                    } else {
                         for ($i = 0; $i < sizeof($picturesData); $i++) {
-                            $currentObj = $outlineArticle[$i];
+                            $currentOutline = $outlineArticle[$i] ?? null;
                             echo '
                             <section id="section' . $i . '">';
-                            if ($articleData["ArticleOutline"] != null)
+                            if ($hasArticleOutline && $currentOutline)
                                 echo '
-                                <h2 class="indigo-text mb-5">' . $outlineArticle[$i]->{'Title'} . '</h2>';
+                                <h2 class="indigo-text mb-5">' . ($currentOutline->{'Title'} ?? '') . '</h2>';
                             echo '
                             <div class="clearfix mb-5">';
                             if ($picturesData[$i]->{"Picture"} != "")
