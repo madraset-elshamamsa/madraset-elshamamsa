@@ -1,4 +1,5 @@
-FROM php:8.1-apache
+ARG PHP_VERSION=8.4.22
+FROM php:${PHP_VERSION}-apache
 
 # Install system dependencies and PHP extensions in one layer to reduce image size
 RUN apt-get update && apt-get install -y \

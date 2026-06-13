@@ -187,6 +187,144 @@ describe("createGroundedAnswer", () => {
     });
   });
 
+  test("retries once when the model returns an incomplete answer and keeps the repaired answer", async () => {
+    const prompts: string[] = [];
+    let calls = 0;
+    const result = await createGroundedAnswer(
+      {
+        ASSISTANT_CHAT_MODEL: "test/model",
+        ASSISTANT_LLM_API_KEY: "test-key",
+        ASSISTANT_LLM_FETCH: async (_url, init) => {
+          calls += 1;
+          const request = JSON.parse(String(init?.body)) as {
+            messages: Array<{ role: string; content: string }>;
+          };
+          prompts.push(String(request.messages[0]?.content ?? ""));
+          return new Response(
+            JSON.stringify({
+              choices: [
+                {
+                  message: {
+                    content: JSON.stringify({
+                      answer:
+                        calls === 1
+                          ? "Peter passed through stages in his love. At first, he was"
+                          : "Peter passed through stages in his love. At first, his love was emotional, then it matured through repentance and service.",
+                      confidence: "high",
+                      cited_chunk_ids: ["doc:internal-path:0"],
+                    }),
+                  },
+                },
+              ],
+            }),
+            { status: 200 },
+          );
+        },
+      },
+      {
+        query: "Question?",
+        chunks,
+      },
+    );
+
+    expect(calls).toBe(2);
+    expect(prompts[1]).toContain("Previous answer was incomplete");
+    expect(result).toMatchObject({
+      ok: true,
+      answer: {
+        answer:
+          "Peter passed through stages in his love. At first, his love was emotional, then it matured through repentance and service.",
+      },
+      debug: {
+        mode: "grounded",
+        attempts: 2,
+      },
+    });
+  });
+
+  test("returns incomplete_answer after one failed retry", async () => {
+    let calls = 0;
+    const result = await createGroundedAnswer(
+      {
+        ASSISTANT_CHAT_MODEL: "test/model",
+        ASSISTANT_LLM_API_KEY: "test-key",
+        ASSISTANT_LLM_FETCH: async () => {
+          calls += 1;
+          return new Response(
+            JSON.stringify({
+              choices: [
+                {
+                  message: {
+                    content: JSON.stringify({
+                      answer: "At first, he was",
+                      confidence: "high",
+                      cited_chunk_ids: ["doc:internal-path:0"],
+                    }),
+                  },
+                },
+              ],
+            }),
+            { status: 200 },
+          );
+        },
+      },
+      {
+        query: "Question?",
+        chunks,
+      },
+    );
+
+    expect(calls).toBe(2);
+    expect(result).toMatchObject({
+      ok: false,
+      reason: "incomplete_answer",
+      debug: {
+        mode: "handoff",
+        reason: "incomplete_answer",
+        attempts: 2,
+      },
+    });
+  });
+
+  test("prompt allows constrained markdown and warns about conflicting chunks and remedies", async () => {
+    const requests: Record<string, unknown>[] = [];
+    await createGroundedAnswer(
+      {
+        ASSISTANT_CHAT_MODEL: "test/model",
+        ASSISTANT_LLM_API_KEY: "test-key",
+        ASSISTANT_LLM_FETCH: async (_url, init) => {
+          requests.push(JSON.parse(String(init?.body)));
+          return new Response(
+            JSON.stringify({
+              choices: [
+                {
+                  message: {
+                    content: JSON.stringify({
+                      answer: "**Answer:** supported by the source.",
+                      confidence: "high",
+                      cited_chunk_ids: ["doc:internal-path:0"],
+                    }),
+                  },
+                },
+              ],
+            }),
+            { status: 200 },
+          );
+        },
+      },
+      {
+        query: "Question?",
+        chunks,
+      },
+    );
+
+    const systemPrompt = JSON.stringify(requests[0]);
+    expect(systemPrompt).toContain("Markdown");
+    expect(systemPrompt).toContain("prefer chunks whose title or section best matches");
+    expect(systemPrompt).toContain("Do not confuse remedies, protections, or safeguards");
+    expect(systemPrompt).toContain("Do not include raw HTML");
+  });
+
   test("returns invalid_json after one failed retry", async () => {
     let calls = 0;
     const result = await createGroundedAnswer(

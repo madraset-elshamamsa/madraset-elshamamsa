@@ -13,23 +13,27 @@ if (!isset($sefrId))
 <?php
 
 $cdnContentPrefix = "https://assets.madraset-elshamamsa.com/content/articles/Ketab/SefrSummary/";
+$readOptionalContent = static function ($url) {
+    $content = @file_get_contents($url);
+    return $content === false ? "" : $content;
+};
 
-$cardObject = json_decode($sefrData["sefrCard"]);
+$cardObject = !empty($sefrData["sefrCard"]) ? json_decode($sefrData["sefrCard"]) : null;
 if (!is_null($cardObject)) {
-    $pictureSefr = $cardObject->{'Picture'};
-    $aboutSefr = $cardObject->{'About'};
+    $pictureSefr = $cardObject->{'Picture'} ?? "";
+    $aboutSefr = $cardObject->{'About'} ?? "";
 }
 
-$katebObject = json_decode($sefrData["katebCard"]);
+$katebObject = !empty($sefrData["katebCard"]) ? json_decode($sefrData["katebCard"]) : null;
 if (!is_null($katebObject)) {
-    $pictureAuthor = $katebObject->{'Picture'};
-    $aboutAuthor = $katebObject->{'About'};
+    $pictureAuthor = $katebObject->{'Picture'} ?? "";
+    $aboutAuthor = $katebObject->{'About'} ?? "";
 }
 
 if (!is_null($cardObject)) {
 
     $figCaption = "";
-    if ($cardObject->{"PictureCaption"} != null)
+    if (($cardObject->{"PictureCaption"} ?? null) != null)
         $figCaption = $cardObject->{"PictureCaption"};
 
     echo '
@@ -61,12 +65,12 @@ if (!is_null($cardObject)) {
                                     <span class="font-weight-bold">
                                     عن الكاتب:
                                     </span>';
-        $aboutAuthor = file_get_contents($cdnContentPrefix . $aboutAuthor);
+        $aboutAuthor = $readOptionalContent($cdnContentPrefix . $aboutAuthor);
         $aboutAuthor = str_replace("text-success", "text-primary", $aboutAuthor);
         $aboutAuthor = str_replace("indigo-text", "text-primary", $aboutAuthor);
         echo $aboutAuthor;
     }
-    $aboutSefr = file_get_contents($cdnContentPrefix . $aboutSefr);
+    $aboutSefr = $readOptionalContent($cdnContentPrefix . $aboutSefr);
     $aboutSefr = str_replace("text-success", "text-primary", $aboutSefr);
     $aboutSefr = str_replace("indigo-text", "text-primary", $aboutSefr);
     echo $aboutSefr;

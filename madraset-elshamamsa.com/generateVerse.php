@@ -136,23 +136,6 @@
             </div>
             </section>';
         ?>
-        <!--<section class="container my-2 py-3 mb-5 bg-transparent">
-            <div class="row d-print-none">
-                <div class="col-6">
-                    <?php if ($verseId > 1)
-                        echo '
-                <a class="btn btn-lg btn-secondary btn-rounded" onclick="goToPrevVerse();"><i class="mx-1 fas fa-angle-double-right"></i> Prev</a>
-                '; ?>
-                </div>
-                <div class="col-6 text-end">
-                    <?php if ($verseId < $maxNumberVerses)
-                        echo '
-                <a class="btn btn-lg btn-secondary btn-rounded" onclick="goToNextVerse();">Next <i class="mx-1 fas fa-angle-double-left"></i></a>
-                '; ?>
-                </div>
-            </div>
-        </section>-->
-        <!-- End Verse of the day section -->
 
         <!-- Start Contact Us Section -->
         <?php

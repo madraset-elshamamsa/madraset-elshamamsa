@@ -24,13 +24,13 @@ Before making any code, config, or content changes, the AI MUST:
 
 ### Approval Keywords
 
-| Keyword | Meaning |
-| :--- | :--- |
-| `PLAN_APPROVED` | Proceed with the implementation as planned. |
-| `ARCHITECTURE_APPROVED` | Approved for structural, config, or cross-cutting changes. |
-| `MIGRATION_APPROVED` | Approved for R2, CDN, or path-rewrite operations. |
-| `SQL_APPROVED` | Approved to review or propose SQL changes (never auto-execute). |
-| `SKIP_PLAN` | Skip planning for trivial, low-risk tasks (e.g., typo fixes). |
+| Keyword                 | Meaning                                                         |
+| :---------------------- | :-------------------------------------------------------------- |
+| `PLAN_APPROVED`         | Proceed with the implementation as planned.                     |
+| `ARCHITECTURE_APPROVED` | Approved for structural, config, or cross-cutting changes.      |
+| `MIGRATION_APPROVED`    | Approved for R2, CDN, or path-rewrite operations.               |
+| `SQL_APPROVED`          | Approved to review or propose SQL changes (never auto-execute). |
+| `SKIP_PLAN`             | Skip planning for trivial, low-risk tasks (e.g., typo fixes).   |
 
 ### When This Applies
 
@@ -90,6 +90,8 @@ Repo-local skills live in `docs/Platform/ai/skills/`. Use the right skill for th
 | `docs-architect`        | Creating or updating docs under `docs/`           |
 | `content-ops`           | Editing `content/`, `manhag/`, or `others/`       |
 | `frontend-polish`       | Vite/UI work and visual cleanup                   |
+| `rag-ingestion`         | Regenerating assistant RAG corpus, KV, Vectorize  |
+| `rag-eval`              | Running assistant retrieval/answer evals          |
 
 ## Verification Recipes
 

@@ -1,4 +1,6 @@
 <?php
+$showLibBadge = $showLibBadge ?? false;
+
         echo '
         <div class="col col-md-4 p-0">
         <div class="py-3 px-3 card">';

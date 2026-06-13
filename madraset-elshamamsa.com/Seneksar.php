@@ -26,7 +26,7 @@
     <meta property="og:description" content="<?php echo $pageDescription; ?> ">
 
     <!-- URL -->
-    <meta property="og:url" content=" <?php echo $articleData["URL"]; ?>" />
+    <meta property="og:url" content="<?php echo $shareURL; ?>" />
 
     <meta property="og:image" content="<?php echo $pictureURL; ?> ">
 
@@ -149,10 +149,11 @@
                 <p class="note note-info my-5">
                     لا يُقرأ السنكسار في أسبوع الآلام لأن الكنيسة بتركّز على أحداث البسخة
                 </p>
-                -->
                 <p class="note note-info my-5">
-                    لا يُقرأ السنكسار في الخمسين المقدسة بل يُستَبدَل بدورة القيامة لأن الكنيسة تحتفل بقيامة السيد المسيح
+                    لا يُقرأ السنكسار في الخمسين المقدسة بل يُستَبدَل بدورة القيامة لأن الكنيسة تحتفل بقيامة السيد
+                    المسيح
                 </p>
+                -->
                 <div class="seneksar-div text-readable text-large mx-auto my-3" id="textSeneksar">
                     <?php
                     echo '
@@ -357,14 +358,14 @@
     </script>
     <script type="module">
         import { hydrateStats, performStatsAction } from './js/api/stats_v3.js';
-        
+
         // Expose to window for legacy onclick handlers
         window.hydrateStats = hydrateStats;
         window.performStatsAction = performStatsAction;
 
         // Hydrate stats immediately
         hydrateStats('seneksar', seneksarId);
-        
+
         // Record view
         performStatsAction('seneksar', seneksarId, 'view');
     </script>
@@ -433,7 +434,7 @@
 
         async function likeSeneksar() {
             const data = await performStatsAction('seneksar', seneksarId, 'like', { toLike: toLike });
-            
+
             if (!data) return;
 
             if (data.status === 'unauthorized') {

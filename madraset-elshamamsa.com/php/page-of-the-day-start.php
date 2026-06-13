@@ -163,13 +163,18 @@ if ($userLoggedIn == 1) {
     }
 }
 
-$Question = file_get_contents('./txt/QuestionOfTheDay/Question.txt', true);
-$Answer1 = file_get_contents('./txt/QuestionOfTheDay/Answer1.txt', true);
-$Answer2 = file_get_contents('./txt/QuestionOfTheDay/Answer2.txt', true);
-$Answer3 = file_get_contents('./txt/QuestionOfTheDay/Answer3.txt', true);
-$Answer4 = file_get_contents('./txt/QuestionOfTheDay/Answer4.txt', true);
-$CorrectAnswer = file_get_contents('./txt/QuestionOfTheDay/CorrectAnswer.txt', true);
-$Illustration = file_get_contents('./txt/QuestionOfTheDay/Illustration.txt', true);
+$readQuestionFile = static function ($fileName) {
+    $filePath = $_SERVER['DOCUMENT_ROOT'] . '/txt/QuestionOfTheDay/' . $fileName;
+    return is_file($filePath) ? file_get_contents($filePath) : '';
+};
+
+$Question = $readQuestionFile('Question.txt');
+$Answer1 = $readQuestionFile('Answer1.txt');
+$Answer2 = $readQuestionFile('Answer2.txt');
+$Answer3 = $readQuestionFile('Answer3.txt');
+$Answer4 = $readQuestionFile('Answer4.txt');
+$CorrectAnswer = $readQuestionFile('CorrectAnswer.txt');
+$Illustration = $readQuestionFile('Illustration.txt');
 
 // Close connection to DB
 mysqli_close($db);

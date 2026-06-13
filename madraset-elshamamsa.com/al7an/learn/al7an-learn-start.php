@@ -94,11 +94,11 @@ $todayDate = date('Y-m');
 $sql = "SELECT * FROM La7nElShahr WHERE DateMilady LIKE '" . $todayDate . "-__'";
 $resultLa7nShahr = mysqli_query($db, $sql);
 $rowLa7nShahr = mysqli_fetch_array($resultLa7nShahr, MYSQLI_ASSOC);
-$la7nElShahrId = $rowLa7nShahr['La7nID'];
+$la7nElShahrId = (int) $rowLa7nShahr['La7nID'];
 //$la7nElShahrId = 80;
 $sql = "SELECT * FROM Al7an WHERE La7nId = $la7nElShahrId";
 $resultLa7nElShahr = mysqli_query($db, $sql);
-$rowLa7nElShahr = $resultLa7nElShahr->fetch_assoc();
+$rowLa7nElShahr = $resultLa7nElShahr ? $resultLa7nElShahr->fetch_assoc() : null;
 
 // Close connection to DB
 mysqli_close($db);

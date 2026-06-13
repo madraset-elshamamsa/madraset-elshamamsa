@@ -5,26 +5,35 @@ if (!isset($sefrId))
 
 <?php
 
-$socialObject = json_decode($sefrData["Social"]);
-$nbLikes = $socialObject->{'nbLikes'};
-$nbWhatsapp = $socialObject->{'nbWhatsapp'};
-$nbFb = $socialObject->{'nbFb'};
-$nbTwitter = $socialObject->{'nbTwitter'};
-$nbDownload = $socialObject->{'nbDownload'};
+$decodeJsonObject = static function ($json) {
+    if (!is_string($json) || trim($json) === '') {
+        return new stdClass();
+    }
 
-$fullPath = $sefrData["pdfPath"];
+    $decoded = json_decode($json);
+    return is_object($decoded) ? $decoded : new stdClass();
+};
 
-$socialObject = json_decode($sefrData["Counters"]);
-$nbViews = $socialObject->{'nbViews'};
+$socialObject = $decodeJsonObject($sefrData["Social"] ?? null);
+$nbLikes = $socialObject->{'nbLikes'} ?? 0;
+$nbWhatsapp = $socialObject->{'nbWhatsapp'} ?? 0;
+$nbFb = $socialObject->{'nbFb'} ?? 0;
+$nbTwitter = $socialObject->{'nbTwitter'} ?? 0;
+$nbDownload = $socialObject->{'nbDownload'} ?? 0;
+
+$fullPath = $sefrData["pdfPath"] ?? "";
+
+$socialObject = $decodeJsonObject($sefrData["Counters"] ?? null);
+$nbViews = $socialObject->{'nbViews'} ?? 0;
 
 ?>
 
 <?php
-$socialObject = json_decode($sefrData["Summary"]);
-$she3ar = $socialObject->{'She3ar'};
-$mola5as = $socialObject->{'Mola5as'};
-$coverImage = $socialObject->{'coverImagePath'};
-$originalVideo = $socialObject->{'videoPath'};
+$socialObject = $decodeJsonObject($sefrData["Summary"] ?? null);
+$she3ar = $socialObject->{'She3ar'} ?? "";
+$mola5as = $socialObject->{'Mola5as'} ?? "";
+$coverImage = $socialObject->{'coverImagePath'} ?? "";
+$originalVideo = $socialObject->{'videoPath'} ?? "";
 ?>
 
 <!-- Start intro section -->

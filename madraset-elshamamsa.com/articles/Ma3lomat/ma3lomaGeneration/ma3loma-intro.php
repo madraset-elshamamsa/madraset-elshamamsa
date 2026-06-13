@@ -5,17 +5,26 @@ if (!isset($articleId))
 
 <?php
 
-$socialObject = json_decode($articleData["ma3lomaSocial"]);
-$nbLikes = $socialObject->{'nbLikes'};
-$nbWhatsapp = $socialObject->{'nbWhatsapp'};
-$nbFb = $socialObject->{'nbFb'};
-$nbTwitter = $socialObject->{'nbTwitter'};
-$nbDownload = $socialObject->{'nbDownload'};
+$decodeJsonObject = static function ($json) {
+    if (!is_string($json) || trim($json) === '') {
+        return new stdClass();
+    }
 
-$fullPath = $articleData["PdfPath"];
+    $decoded = json_decode($json);
+    return is_object($decoded) ? $decoded : new stdClass();
+};
 
-$socialObject = json_decode($articleData["ma3lomaCounters"]);
-$nbViews = $socialObject->{'nbViews'};
+$socialObject = $decodeJsonObject($articleData["ma3lomaSocial"] ?? null);
+$nbLikes = $socialObject->{'nbLikes'} ?? 0;
+$nbWhatsapp = $socialObject->{'nbWhatsapp'} ?? 0;
+$nbFb = $socialObject->{'nbFb'} ?? 0;
+$nbTwitter = $socialObject->{'nbTwitter'} ?? 0;
+$nbDownload = $socialObject->{'nbDownload'} ?? 0;
+
+$fullPath = $articleData["PdfPath"] ?? "";
+
+$socialObject = $decodeJsonObject($articleData["ma3lomaCounters"] ?? null);
+$nbViews = $socialObject->{'nbViews'} ?? 0;
 
 ?>
 

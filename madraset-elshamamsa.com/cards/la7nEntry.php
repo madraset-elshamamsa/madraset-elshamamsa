@@ -1,4 +1,7 @@
 <?php
+$comingFromTaqsLib = $comingFromTaqsLib ?? false;
+$learntDorosResult = $learntDorosResult ?? null;
+
 if ($rowEntry["toPublish"] > 0) {
     echo '
         <div class="row align-items-center">';
@@ -59,11 +62,11 @@ if ($rowEntry["toPublish"] > 0) {
     echo '
 				<h4 class="mb-3">' . $rowEntry["La7nTitle"] . '</h4>';
     $la7nObject = json_decode($rowEntry["la7nText"]);
-    $copticText = $la7nObject->{'la7nCoptic'};
-    $arabicText = $la7nObject->{'la7nArabic'};
-    echo '<p>' . mb_substr($arabicText[0], 0, 50) . ' ...  </p>';
+    $copticText = $la7nObject->{'la7nCoptic'} ?? [];
+    $arabicText = $la7nObject->{'la7nArabic'} ?? [];
+    echo '<p>' . mb_substr($arabicText[0] ?? '', 0, 50) . ' ...  </p>';
     if ($copticText != "") {
-        echo '<p class="coptic-text text-start">' . mb_substr($copticText[0], 0, 50) . '  ...  </p>';
+        echo '<p class="coptic-text text-start">' . mb_substr($copticText[0] ?? '', 0, 50) . '  ...  </p>';
     }
 
     echo '

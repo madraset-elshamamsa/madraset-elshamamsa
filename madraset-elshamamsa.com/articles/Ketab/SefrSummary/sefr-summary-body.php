@@ -37,15 +37,15 @@ if (!isset($sefrId))
 
 <?php
 
-$cardObject = json_decode($sefrData["SefrText"]);
-$picturesData = $cardObject->{'PicturesData'};
+$cardObject = !empty($sefrData["SefrText"]) ? json_decode($sefrData["SefrText"]) : null;
+$picturesData = is_object($cardObject) ? ($cardObject->{'PicturesData'} ?? []) : [];
 
 $cdnContentPrefix = "https://assets.madraset-elshamamsa.com/content/articles/Ketab/SefrSummary/";
 
-$impVerseObject = json_decode($sefrData["importantVerses"]);
-$importantData = $impVerseObject->{'tafsirData'};
-$tafsirVerseObject = json_decode($sefrData["tafsirVerses"]);
-$tafsirData = $tafsirVerseObject->{'tafsirData'};
+$impVerseObject = !empty($sefrData["importantVerses"]) ? json_decode($sefrData["importantVerses"]) : null;
+$importantData = is_object($impVerseObject) ? ($impVerseObject->{'tafsirData'} ?? []) : [];
+$tafsirVerseObject = !empty($sefrData["tafsirVerses"]) ? json_decode($sefrData["tafsirVerses"]) : null;
+$tafsirData = is_object($tafsirVerseObject) ? ($tafsirVerseObject->{'tafsirData'} ?? []) : [];
 
 
 ?>
@@ -69,7 +69,7 @@ $tafsirData = $tafsirVerseObject->{'tafsirData'};
                     for ($i = 0; $i < sizeof($picturesData); $i++) {
                         $currentObj = $outlineSefr[$i];
                         $figCaption = "";
-                        if ($picturesData[$i]->{"PictureCaption"} != null)
+                        if (($picturesData[$i]->{"PictureCaption"} ?? null) != null)
                             $figCaption = $picturesData[$i]->{"PictureCaption"};
 
                         echo '

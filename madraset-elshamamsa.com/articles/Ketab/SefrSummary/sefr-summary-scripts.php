@@ -1,4 +1,5 @@
 <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
+<?php $picturesData = $picturesData ?? []; ?>
 <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
 
 <script>
@@ -173,7 +174,7 @@
 
 <script type="module">
     import { hydrateStats, performStatsAction } from 'https://madraset-elshamamsa.com/js/api/stats_v3.js';
-    
+
     // Expose to window for legacy onclick handlers
     window.hydrateStats = hydrateStats;
     window.performStatsAction = performStatsAction;

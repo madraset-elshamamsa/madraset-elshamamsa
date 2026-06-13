@@ -170,6 +170,7 @@
             <h2 class="fw-light">وعظات لازم تسمعها</h2>
             <?php
             echo '<div class="row row-cols-1 row-cols-md-3 gx-0 card-group">';
+            $i = 0;
             while ($rowEntry = $resultRecommended->fetch_assoc()) {
                 // Display vertical column
                 require($_SERVER['DOCUMENT_ROOT'] . "/cards/wa3za-nav-entry.php");

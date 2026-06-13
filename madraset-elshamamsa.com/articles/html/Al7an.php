@@ -20,7 +20,8 @@
     <title><?php echo $pageTitle; ?></title>
     <meta property="og:title" content="<?php echo $pageTitle; ?>" />
 
-    <meta name="keywords" content="تأملات على ألحان الكنيسة، ألحان الكنيسة الأرثوذكسية، تأمل على الألحان، تأمل على كلمات الألحان">
+    <meta name="keywords"
+        content="تأملات على ألحان الكنيسة، ألحان الكنيسة الأرثوذكسية، تأمل على الألحان، تأمل على كلمات الألحان">
 
     <?php $pageDescription = "هدفنا و إحنا بنقول أو نسمع ألحان 🎯 نستمتع و نسبّح بالروح و الذهن عن فهم لكلام و موسيقى اللحن 😄 ";
     echo '<meta name="description" content="' . $pageDescription . '">'; ?>
@@ -78,7 +79,8 @@
                     </p>
                     <div class="row text-center my-3">
                         <div class="col-12 col-md-4 mb-4 mb-md-0">
-                            <div class="shadow-3-strong d-flex align-items-center justify-content-center mx-auto rounded-circle bg-al7an" style="width: 60px; height: 60px;">
+                            <div class="shadow-3-strong d-flex align-items-center justify-content-center mx-auto rounded-circle bg-al7an"
+                                style="width: 60px; height: 60px;">
                                 <i class="fas fa-lightbulb fa-lg text-white"></i>
                             </div>
                             <h5 class="mt-3">كلام اللحن</h5>
@@ -88,7 +90,8 @@
                         </div>
 
                         <div class="col-12 col-md-4 mb-4 mb-md-0">
-                            <div class="shadow-3-strong d-flex align-items-center justify-content-center mx-auto rounded-circle bg-al7an" style="width: 60px; height: 60px;">
+                            <div class="shadow-3-strong d-flex align-items-center justify-content-center mx-auto rounded-circle bg-al7an"
+                                style="width: 60px; height: 60px;">
                                 <i class="fas fa-bible fa-lg text-white"></i>
                             </div>
                             <h5 class="mt-3">مرجعية اللحن</h5>
@@ -98,7 +101,8 @@
                         </div>
 
                         <div class="col-12 col-md-4 mb-4 mb-md-0">
-                            <div class="shadow-3-strong d-flex align-items-center justify-content-center mx-auto rounded-circle bg-al7an" style="width: 60px; height: 60px;">
+                            <div class="shadow-3-strong d-flex align-items-center justify-content-center mx-auto rounded-circle bg-al7an"
+                                style="width: 60px; height: 60px;">
                                 <i class="fas fa-key fa-lg text-white"></i>
                             </div>
                             <h5 class="mt-3">عقيدة اللحن</h5>
@@ -141,11 +145,13 @@
             <h2 class="fw-light">تأملات لازم تقراها</h2>
             <?php
             echo '<div class="row row-cols-1 row-cols-md-3 gx-0 card-group">';
+            $i = 0;
             while ($rowEntry = $resultRecommended->fetch_assoc()) {
                 // Display vertical column
                 require($_SERVER['DOCUMENT_ROOT'] . "/cards/ta2amol-nav-entry.php");
                 $i++;
-                if ($i == 3) break;
+                if ($i == 3)
+                    break;
             }
             echo '</div>';
             ?>
@@ -216,7 +222,7 @@
     <script>
         var table;
 
-        $(document).ready(function() {
+        $(document).ready(function () {
             table = $('#articleTable').DataTable({
                 "language": {
                     "info": "إظهار _START_ إلى _END_ من _TOTAL_ تأمل",
@@ -236,11 +242,11 @@
                 "lengthChange": false
             });
 
-            $('#articleTable_wrapper .dataTables_filter').find('input').each(function() {
+            $('#articleTable_wrapper .dataTables_filter').find('input').each(function () {
                 $('input[type="search"]').on('input', scrollToDiv);
             });
 
-            $('.dataTables_filter input').unbind().keyup(function() {
+            $('.dataTables_filter input').unbind().keyup(function () {
                 var e;
                 scrollToDiv(e);
                 var value = prepareSearchString($(this).val());
@@ -250,7 +256,7 @@
             // Searchbox in navbar: user inputs something
             $('#search-box').on('input', copySearchString);
             // Searchbox of datatable: Keyup
-            $('.dataTables_filter input').unbind().keyup(function() {
+            $('.dataTables_filter input').unbind().keyup(function () {
                 triggerSearch();
             });
             // Searchbox of datatable: x
@@ -258,7 +264,7 @@
         });
 
         function copySearchString() {
-            $('.dataTables_filter').find('input').each(function() {
+            $('.dataTables_filter').find('input').each(function () {
                 $('input[type="search"]').val($('#search-box').val());
                 $('input[type="search"]').focus();
                 $('#search-box').val("")
@@ -274,7 +280,7 @@
             var e;
             var value;
 
-            $('.dataTables_filter input').each(function() {
+            $('.dataTables_filter input').each(function () {
                 value = $(this).val();
             });
 
@@ -289,7 +295,7 @@
             }, 'fast');
         }
 
-        $('#articleTable').on('page.dt', function() {
+        $('#articleTable').on('page.dt', function () {
             $('html, body').animate({
                 scrollTop: $(".dataTables_wrapper").offset().top
             }, 'fast');
@@ -302,7 +308,7 @@
         }
         // Reload images async
         function ReLoadImages() {
-            $('img[data-lazysrc]').each(function() {
+            $('img[data-lazysrc]').each(function () {
                 //* set the img src from data-src
                 $(this).attr('src', $(this).attr('data-lazysrc'));
             });

@@ -34,7 +34,8 @@
     <meta property="og:image" content="https://assets.madraset-elshamamsa.com/images/Al7anMusic.jpg" />
 
     <!-- Specific CSS for al7an -->
-    <link href="https://assets.madraset-elshamamsa.com/static-js-css/la7nGeneration/la7nGeneration.min.css?v=2" rel="stylesheet">
+    <link href="https://assets.madraset-elshamamsa.com/static-js-css/la7nGeneration/la7nGeneration.min.css?v=2"
+        rel="stylesheet">
     <link href="https://assets.madraset-elshamamsa.com/static-js-css/articles/pie-chart.css" rel="stylesheet">
 
     <style>
@@ -105,25 +106,27 @@
         <!-- End title and description -->
 
         <!-- Start La7n el shahr -->
-        <div class="container bg-light py-3 my-3">
-            <h2 class="fw-light">لحن الشهر</h2>
-            <ul class="list-unstyled text-large px-2">
-                <li>
-                    <i class="me-2 fas fa-calendar text-la7n"></i>
-                    <?php echo $rowLa7nShahr['SeasonDescription']; ?>
-                </li>
-                <li>
-                    <i class="me-2 fas fa-gift text-la7n"></i>
-                    <?php echo $rowLa7nShahr['La7nDescription']; ?>
-                </li>
-            </ul>
-            <div class="card py-5 px-2 bg-white">
-                <?php
-                $rowEntry = $rowLa7nElShahr;
-                require $_SERVER['DOCUMENT_ROOT'] . "/cards/la7nEntry.php";
-                ?>
+        <?php if ($rowLa7nShahr && $rowLa7nElShahr) { ?>
+            <div class="container bg-light py-3 my-3">
+                <h2 class="fw-light">لحن الشهر</h2>
+                <ul class="list-unstyled text-large px-2">
+                    <li>
+                        <i class="me-2 fas fa-calendar text-la7n"></i>
+                        <?php echo $rowLa7nShahr['SeasonDescription']; ?>
+                    </li>
+                    <li>
+                        <i class="me-2 fas fa-gift text-la7n"></i>
+                        <?php echo $rowLa7nShahr['La7nDescription']; ?>
+                    </li>
+                </ul>
+                <div class="card py-5 px-2 bg-white">
+                    <?php
+                    $rowEntry = $rowLa7nElShahr;
+                    require $_SERVER['DOCUMENT_ROOT'] . "/cards/la7nEntry.php";
+                    ?>
+                </div>
             </div>
-        </div>
+        <?php } ?>
         <!-- End La7n el shahr -->
 
 
@@ -396,8 +399,10 @@
 
                         // Anyway, insert the la7n card
                         $la7nObject = json_decode($row["la7nText"]);
-                        $copticText = $la7nObject->{'la7nCoptic'};
-                        $arabicText = $la7nObject->{'la7nArabic'};
+                        $copticText = $la7nObject->{'la7nCoptic'} ?? [];
+                        $arabicText = $la7nObject->{'la7nArabic'} ?? [];
+                        $arabicPreview = $arabicText[0] ?? '';
+                        $copticPreview = $copticText[0] ?? '';
 
                         echo '
                         <div class="d-flex align-items-center py-3">';
@@ -429,11 +434,11 @@
                         echo '
                                     <div class="ms-3">
                                         <h4 class="mt-0"><a href="' . $row["URL"] . '">' . $row["La7nTitle"] . '</a></h4>
-                                        ' . mb_substr($arabicText[0], 0, 50) . ' ...
+                                        ' . mb_substr($arabicPreview, 0, 50) . ' ...
                                         <br>';
-                        if ($copticText != "") {
+                        if ($copticPreview != "") {
                             echo '
-                                            <span class="coptic-text" dir="ltr"> ' . mb_substr($copticText[0], 0, 50) . '  ...    </span>';
+                                            <span class="coptic-text" dir="ltr"> ' . mb_substr($copticPreview, 0, 50) . '  ...    </span>';
                         }
                         echo '
                                     </div>

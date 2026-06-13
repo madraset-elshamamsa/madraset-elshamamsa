@@ -8,6 +8,7 @@ include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 $dayParameter = 0;
 $monthParameter = 0;
 $yearParameter = date("Y");
+$seneksarId = null;
 
 // #1: Is a date parameter passed or not?
 if (isset($_GET['q']) && $_GET['q'] > 0 && $_GET['q'] <= 366) {
@@ -74,7 +75,7 @@ $siteArray = $siteObject->{'Saints'};
 /* Picture to be Saint of the day (if available) */
 $pictureURL = "https://assets.madraset-elshamamsa.com/images/articles/Taqs/Magma3.jpg";
 for ($loopCounter = 0; $loopCounter < sizeof($saintsArray); $loopCounter++) {
-    $currentEntry = $saintsObject[$loopCounter];
+    $currentEntry = $saintsArray[$loopCounter];
     if ($currentEntry->{'PictureURL'} != "") {
         $pictureURL = $currentEntry->{'PictureURL'};
         break;
@@ -83,15 +84,15 @@ for ($loopCounter = 0; $loopCounter < sizeof($saintsArray); $loopCounter++) {
 
 $shareURL = "https://madraset-elshamamsa.com/Seneksar.php?m=" . $neededMonth . "&d=" . $neededDay;
 
-$socialObject = json_decode($rowSeneksar["seneksarSocial"]);
-$nbLikes = $socialObject->{'nbLikes'};
-$nbWhatsapp = $socialObject->{'nbWhatsapp'};
-$nbFb = $socialObject->{'nbFb'};
-$nbTwitter = $socialObject->{'nbTwitter'};
-$nbDownload = $socialObject->{'nbDownload'};
+$socialObject = json_decode($rowSeneksar["seneksarSocial"] ?? '');
+$nbLikes = $socialObject->{'nbLikes'} ?? 0;
+$nbWhatsapp = $socialObject->{'nbWhatsapp'} ?? 0;
+$nbFb = $socialObject->{'nbFb'} ?? 0;
+$nbTwitter = $socialObject->{'nbTwitter'} ?? 0;
+$nbDownload = $socialObject->{'nbDownload'} ?? 0;
 
-$socialObject = json_decode($rowSeneksar["seneksarCounters"]);
-$nbViews = $socialObject->{'nbViews'};
+$socialObject = json_decode($rowSeneksar["seneksarCounters"] ?? '');
+$nbViews = $socialObject->{'nbViews'} ?? 0;
 
 $showSeneksarImage = true;
 
@@ -100,8 +101,8 @@ $seneksarId = $rowSeneksar["ID"];
 $sql = "SELECT Author, SeneksarSaintOrderInDay FROM AqwalAba2 WHERE SeneksarID = $seneksarId";
 $resultQuotes = mysqli_query($db, $sql);
 $rowQuotes = mysqli_fetch_array($resultQuotes, MYSQLI_ASSOC);
-$quoteSaint = $rowQuotes["Author"];
-$quoteSaintOrder = $rowQuotes["SeneksarSaintOrderInDay"];
+$quoteSaint = $rowQuotes["Author"] ?? "";
+$quoteSaintOrder = $rowQuotes["SeneksarSaintOrderInDay"] ?? "";
 
 // Check if user liked this Seneksar
 $didUserLike = 0;

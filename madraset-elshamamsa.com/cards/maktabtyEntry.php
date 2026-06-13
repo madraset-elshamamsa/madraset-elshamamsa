@@ -1,4 +1,7 @@
 <?php
+$isFromGloablSearchLib = $isFromGloablSearchLib ?? false;
+$comingFromArticlesLib = $comingFromArticlesLib ?? false;
+
 if ($rowEntry["toPublish"] > 0) {
     echo '
         <div class="row align-items-center">';

@@ -1,4 +1,6 @@
 <?php
+$showLibBadge = $showLibBadge ?? false;
+
 // Display vertical column
 echo '
         <div class="col py-3 px-3 card" style="max-width: 400px;">';

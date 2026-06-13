@@ -1,3 +1,4 @@
+<?php $isFromMyAccount = $isFromMyAccount ?? false; ?>
 <div class="modal fade" id="questions1" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -8,7 +9,7 @@
                 <p class="text-center"><i class="fas fa-7x fa-check text-success"></i></p>
                 برافو عليك، أول إحابة صحيحة
                 <p class="text-info">
-                أول علامة صح ليك
+                    أول علامة صح ليك
                 </p>
                 <?php if(!$isFromMyAccount) echo '<p>تقدر تشوف كل الجوايز اللي عندك من صفحة My Account</p>';?>
             </div>
@@ -88,7 +89,7 @@
             <div class="modal-header text-center">
                 <h4 class="text-success"> كسبت جايزة 1000 إجابة صحيحة</h4>
             </div>
-                <div class="modal-body">
+            <div class="modal-body">
                 <p class="text-center"><i class="fas fa-7x fa-crown amber-text"></i></p>
                 برافو عليك، 1000 إجابة صحيحة
                 <p class="text-info">

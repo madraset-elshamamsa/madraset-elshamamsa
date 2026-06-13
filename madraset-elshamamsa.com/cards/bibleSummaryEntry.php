@@ -1,4 +1,6 @@
 <?php
+$comingFromArticlesLib = $comingFromArticlesLib ?? false;
+
 if ($rowEntry["toPublish"] > 0) {
     if ($rowEntry["thumbnailURL"] == "") {
         $cardObject = json_decode($rowEntry["sefrCard"]);

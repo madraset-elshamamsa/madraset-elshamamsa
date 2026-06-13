@@ -1,4 +1,6 @@
 <?php
+$seneksarLinkByIdId = $seneksarLinkByIdId ?? null;
+$showSeneksarImage = $showSeneksarImage ?? false;
 $qedisinObject = json_decode($rowSeneksar["Qedisin"]);
 $saintsObject = $qedisinObject->{'Saints'};
 

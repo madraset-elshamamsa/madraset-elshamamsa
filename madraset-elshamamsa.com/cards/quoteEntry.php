@@ -1,4 +1,15 @@
 <?php
+$isFromGloablSearchLib = $isFromGloablSearchLib ?? false;
+$comingFromArticlesLib = $comingFromArticlesLib ?? false;
+$decodeCounterJson = static function ($json) {
+    if (!is_string($json) || trim($json) === '') {
+        return new stdClass();
+    }
+
+    $decoded = json_decode($json);
+    return is_object($decoded) ? $decoded : new stdClass();
+};
+
 if ($rowEntry["toPublish"] > 0) {
     echo '
         <div class="row align-items-center">';
@@ -50,24 +61,24 @@ if ($rowEntry["toPublish"] > 0) {
         <p><i class="fas fa-lightbulb text-warning me-2"></i>' . mb_substr(strip_tags(trim(preg_replace('/\s\s+/', ' ', $rowEntry['Ta2amol']))), 0, 150) . '... </p>';
 
     echo '<p class="fw-light text-end small">';
-    $socialObjectC = json_decode($rowEntry["Social"]);
-    $nbLikesC = $socialObjectC->{'nbLikes'};
+    $socialObjectC = $decodeCounterJson($rowEntry["Social"] ?? null);
+    $nbLikesC = $socialObjectC->{'nbLikes'} ?? 0;
     if ($nbLikesC > 0)
         echo '<span class="text-warning"><i class="fas fa-star me-1 ms-2"></i>' . $nbLikesC . '</span>';
-    $nbWhatsappC = $socialObjectC->{'nbWhatsapp'};
+    $nbWhatsappC = $socialObjectC->{'nbWhatsapp'} ?? 0;
     if ($nbWhatsappC > 0)
         echo '<span class="text-success"><i class="fab fa-whatsapp me-1 ms-2"></i>' . $nbWhatsappC . '</span>';
-    $nbFbC = $socialObjectC->{'nbFb'};
+    $nbFbC = $socialObjectC->{'nbFb'} ?? 0;
     if ($nbFbC > 0)
         echo '<span class="text-primary"><i class="fab fa-facebook me-1 ms-2"></i>' . $nbFbC . '</span>';
-    $nbTwitterC = $socialObjectC->{'nbTwitter'};
+    $nbTwitterC = $socialObjectC->{'nbTwitter'} ?? 0;
     if ($nbTwitterC > 0)
         echo '<span class="text-dark"><i class="fab fa-x-twitter me-1 ms-2"></i>' . $nbTwitterC . '</span>';
-    $nbDownloadC = $socialObjectC->{'nbDownload'};
+    $nbDownloadC = $socialObjectC->{'nbDownload'} ?? 0;
     if ($nbDownloadC > 0)
         echo '<span class="text-info"><i class="fas fa-download me-1 ms-2"></i>' . $nbDownloadC . '</span>';
-    $socialObjectC = json_decode($rowEntry["Counters"]);
-    $nbViewsC = $socialObjectC->{'nbViews'};
+    $socialObjectC = $decodeCounterJson($rowEntry["Counters"] ?? null);
+    $nbViewsC = $socialObjectC->{'nbViews'} ?? 0;
     if ($nbViewsC > 0)
         echo '<span class="text-secondary"><i class="fas fa-book-reader me-1 ms-2"></i>' . $nbViewsC . '</span>';
     echo '</p>

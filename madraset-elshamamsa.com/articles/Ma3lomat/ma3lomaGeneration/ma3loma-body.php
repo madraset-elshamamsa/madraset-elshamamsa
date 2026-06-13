@@ -24,13 +24,19 @@ if (!isset($articleId))
 
 <?php
 
-$cardObject = json_decode($articleData["ArticleBody"]);
-$picturesData = $cardObject->{'PicturesData'};
+$cardObject = !empty($articleData["ArticleBody"]) ? json_decode($articleData["ArticleBody"]) : null;
+$picturesData = is_object($cardObject) ? ($cardObject->{'PicturesData'} ?? []) : [];
 $cdnContentPrefix = "https://assets.madraset-elshamamsa.com/content/articles/Ma3lomat/";
+$readOptionalContent = static function ($url) {
+    $content = @file_get_contents(fix_url($url));
+    return $content === false ? "" : $content;
+};
 
-if ($articleData["ArticleOutline"] != null) {
+$outlineArticle = [];
+$hasArticleOutline = !empty($articleData["ArticleOutline"]);
+if ($hasArticleOutline) {
     $cardObject = json_decode($articleData["ArticleOutline"]);
-    $outlineArticle = $cardObject->{'Outline'};
+    $outlineArticle = is_object($cardObject) ? ($cardObject->{'Outline'} ?? []) : [];
 }
 
 ?>
@@ -53,25 +59,26 @@ if ($articleData["ArticleOutline"] != null) {
 
                     <?php
                     for ($i = 0; $i < sizeof($picturesData); $i++) {
-                        $currentObj = $outlineArticle[$i];
+                        $currentOutline = $outlineArticle[$i] ?? null;
+                        $currentTitle = $currentOutline ? ($currentOutline->{'Title'} ?? '') : '';
                         echo '
                             <section id="section' . $i . '">';
-                        if ($articleData["ArticleOutline"] != null)
+                        if ($hasArticleOutline && $currentOutline)
                             echo '
-                                <h2 class="mb-5">' . $outlineArticle[$i]->{'Title'} . '</h2>';
+                                <h2 class="mb-5">' . $currentTitle . '</h2>';
                         echo '
                             <div class="clearfix my-5">';
                         if ($picturesData[$i]->{"Picture"} != "")
                             echo '
                                 <div class="float-lg-end col-12 text-center" id="col-img-' . $i . '">
-                                    <a href="' . $picturesData[$i]->{"Picture"} . '" aria-label="' . $outlineArticle[$i]->{'Title'} . '">
+                                    <a href="' . $picturesData[$i]->{"Picture"} . '" aria-label="' . $currentTitle . '">
                                         <img data-lazysrc="' . $picturesData[$i]->{"Picture"} . '" class="img-fluid mx-2 mb-3" alt="" id="img-' . $i . '">
                                     </a>
                                 </div>';
                         if ($picturesData[$i]->{"Description"} != "") {
                             echo '
                                 <div class="text-large text-readable">';
-                            $description = file_get_contents(fix_url($cdnContentPrefix . $picturesData[$i]->{"Description"}));
+                            $description = $readOptionalContent($cdnContentPrefix . $picturesData[$i]->{"Description"});
                             echo $description;
                             echo '
                                 </div>';

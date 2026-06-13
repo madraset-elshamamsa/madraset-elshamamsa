@@ -21,8 +21,8 @@ const DEFAULTS = {
     "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/wa3zat",
   htmlDir: path.join(repoRoot, "cdn", "content", "articles", "wa3zat"),
   outDir: path.join(repoRoot, "analysis", "assistant-ingest"),
-  // Increased from 3200 to 4000
-  maxChars: 4000,
+  // Increased from 3200 to 4000 then 7000
+  maxChars: 7000,
   // Decreased from 120 to 60
   minChars: 60,
 };

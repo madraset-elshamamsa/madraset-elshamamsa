@@ -32,7 +32,8 @@
     <meta property="og:url" content="https://madraset-elshamamsa.com/articles/html/Tari5Kenisa.php" />
 
     <!-- Image -->
-    <meta property="og:image" content="https://assets.madraset-elshamamsa.com/images/articles/Tari5Kenisa/Kenisty.jpg" />
+    <meta property="og:image"
+        content="https://assets.madraset-elshamamsa.com/images/articles/Tari5Kenisa/Kenisty.jpg" />
 
     <link href="http://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" rel="stylesheet">
 
@@ -211,6 +212,7 @@
             <h2 class="fw-light">معلومات لازم تقراها</h2>
             <?php
             echo '<div class="row row-cols-1 row-cols-md-3 gx-0 card-group">';
+            $i = 0;
             while ($rowEntry = $resultRecommended->fetch_assoc()) {
                 // Display vertical column
                 require($_SERVER['DOCUMENT_ROOT'] . "/cards/tari5-nav-entry.php");

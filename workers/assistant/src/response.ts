@@ -46,7 +46,7 @@ export function createGroundedAnswerResponse(
     message_id: crypto.randomUUID(),
     conversation_id: input.conversationId,
     answer: input.groundedAnswer.answer,
-    citations: input.groundedAnswer.citations,
+    citations: uniqueCitationsByUrl(input.groundedAnswer.citations),
     suggested_actions: uniqueByUrl(
       input.chunks.filter((chunk) =>
         input.groundedAnswer.cited_chunk_ids.includes(chunk.chunk_id),
@@ -79,6 +79,22 @@ function uniqueByUrl(chunks: RetrievedChunk[]): RetrievedChunk[] {
     if (!seen.has(chunk.url)) {
       seen.add(chunk.url);
       unique.push(chunk);
+    }
+  }
+
+  return unique;
+}
+
+function uniqueCitationsByUrl(
+  citations: ValidatedGroundedAnswer["citations"],
+): ValidatedGroundedAnswer["citations"] {
+  const seen = new Set<string>();
+  const unique: ValidatedGroundedAnswer["citations"] = [];
+
+  for (const citation of citations) {
+    if (!seen.has(citation.url)) {
+      seen.add(citation.url);
+      unique.push(citation);
     }
   }
 

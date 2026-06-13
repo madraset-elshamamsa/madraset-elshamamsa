@@ -1,20 +1,6 @@
 <script>
     var currentVerse = <?php echo $verseId; ?>;
 
-    function goToPrevVerse() {
-        if (currentVerse > 1) {
-            currentVerse--;
-            window.location.href = 'generateVerse.php?id=' + currentVerse;
-        }
-    }
-
-    function goToNextVerse() {
-        if (currentVerse < <?php echo $maxNumberVerses; ?>) {
-            currentVerse++;
-            window.location.href = 'generateVerse.php?id=' + currentVerse;
-        }
-    }
-
     var toLike = 1; // Default, will be updated by hydration
     // Social counters placeholders
     var nbLikes = 0, nbFb = 0, nbTwitter = 0, nbWhatsapp = 0;
@@ -165,7 +151,7 @@
 
 <script type="module">
     import { hydrateStats, performStatsAction } from 'https://madraset-elshamamsa.com/js/api/stats_v3.js';
-    
+
     // Expose to window for legacy onclick handlers
     window.hydrateStats = hydrateStats;
     window.performStatsAction = performStatsAction;

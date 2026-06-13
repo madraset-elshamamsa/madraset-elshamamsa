@@ -28,15 +28,21 @@ if (!isset($articleId))
 
 <?php
 
-$cardObject = json_decode($articleData["ArticleBody"]);
-$picturesData = $cardObject->{'PicturesData'};
+$cardObject = !empty($articleData["ArticleBody"]) ? json_decode($articleData["ArticleBody"]) : null;
+$picturesData = is_object($cardObject) ? ($cardObject->{'PicturesData'} ?? []) : [];
 
-if ($articleData["ArticleOutline"] != null) {
+$outlineArticle = [];
+$hasArticleOutline = !empty($articleData["ArticleOutline"]);
+if ($hasArticleOutline) {
     $cardObject = json_decode($articleData["ArticleOutline"]);
-    $outlineArticle = $cardObject->{'Outline'};
+    $outlineArticle = is_object($cardObject) ? ($cardObject->{'Outline'} ?? []) : [];
 }
 
 $cdnContentPrefix = "https://assets.madraset-elshamamsa.com/content/articles/Taqs/";
+$readOptionalContent = static function ($url) {
+    $content = @file_get_contents(fix_url($url));
+    return $content === false ? "" : $content;
+};
 
 ?>
 
@@ -58,12 +64,12 @@ $cdnContentPrefix = "https://assets.madraset-elshamamsa.com/content/articles/Taq
 
                     <?php
                     for ($i = 0; $i < sizeof($picturesData); $i++) {
-                        $currentObj = $outlineArticle[$i];
+                        $currentOutline = $outlineArticle[$i] ?? null;
                         echo '
                             <section id="section' . $i . '">';
-                        if ($articleData["ArticleOutline"] != null)
+                        if ($hasArticleOutline && $currentOutline)
                             echo '
-                                <h2 class="mb-5">' . $outlineArticle[$i]->{'Title'} . '</h2>';
+                                <h2 class="mb-5">' . ($currentOutline->{'Title'} ?? '') . '</h2>';
                         echo '
                             <div class="clearfix my-5">';
                         if ($picturesData[$i]->{"Picture"} != "")
@@ -76,7 +82,7 @@ $cdnContentPrefix = "https://assets.madraset-elshamamsa.com/content/articles/Taq
                         if ($picturesData[$i]->{"Description"} != "") {
                             echo '
                                 <div class="text-large text-readable">';
-                            $description = file_get_contents(fix_url($cdnContentPrefix . $picturesData[$i]->{"Description"}));
+                            $description = $readOptionalContent($cdnContentPrefix . $picturesData[$i]->{"Description"});
                             echo $description;
                             echo '
                                 </div>';

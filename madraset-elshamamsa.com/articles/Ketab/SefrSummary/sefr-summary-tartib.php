@@ -24,9 +24,9 @@ if (!isset($sefrId))
 
 <?php
 
-$cardObject = json_decode($sefrData["Mola5as"]);
-$summarySefr = $cardObject->{'Summary'};
-$outlineSefr = $cardObject->{'Outline'};
+$cardObject = !empty($sefrData["Mola5as"]) ? json_decode($sefrData["Mola5as"]) : null;
+$summarySefr = is_object($cardObject) ? ($cardObject->{'Summary'} ?? "") : "";
+$outlineSefr = is_object($cardObject) ? ($cardObject->{'Outline'} ?? []) : [];
 
 ?>
 
@@ -62,9 +62,9 @@ $outlineSefr = $cardObject->{'Outline'};
                                 </a>
                             </div>
                             <div>
-                                <span class="badge badge-primary">' . $currentObj->{'Verses'} . '</span>
-                                <p class="fw-bold mb-1">' . $currentObj->{'Title'} . '</p>
-                                <p class="text-large">' . $currentObj->{'Description'} . '</p>
+                                <span class="badge badge-primary">' . ($currentObj->{'Verses'} ?? '') . '</span>
+                                <p class="fw-bold mb-1">' . ($currentObj->{'Title'} ?? '') . '</p>
+                                <p class="text-large">' . ($currentObj->{'Description'} ?? '') . '</p>
                             </div>
                         </div>
                         ';

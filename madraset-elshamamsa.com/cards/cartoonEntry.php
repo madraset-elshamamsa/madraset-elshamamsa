@@ -1,4 +1,16 @@
 <?php
+$isFromGloablSearchLib = $isFromGloablSearchLib ?? false;
+$comingFromArticlesLib = $comingFromArticlesLib ?? false;
+$showRecentCartoon = $showRecentCartoon ?? false;
+$decodeCounterJson = static function ($json) {
+    if (!is_string($json) || trim($json) === '') {
+        return new stdClass();
+    }
+
+    $decoded = json_decode($json);
+    return is_object($decoded) ? $decoded : new stdClass();
+};
+
 if ($rowEntry["toPublish"] > 0) {
     if ($rowEntry["gifVideoURL"] != "")
         $gifVideoPath = "https://assets.madraset-elshamamsa.com/videos/articles/Cartoon/" . $rowEntry["gifVideoURL"];
@@ -65,25 +77,24 @@ if ($rowEntry["toPublish"] > 0) {
                 </div>
                 <p class="lead">' . $rowEntry["CartoonSummary"] . '</p>';
     echo '<p class="fw-light text-end small">';
-    $socialObjectC = json_decode($rowEntry["SocialCounters"]);
-    $nbLikesC = $socialObjectC->{'nbLikes'};
-    $nbLikesC = $socialObjectC->{'nbLikes'};
+    $socialObjectC = $decodeCounterJson($rowEntry["SocialCounters"] ?? null);
+    $nbLikesC = $socialObjectC->{'nbLikes'} ?? 0;
     if ($nbLikesC > 0)
         echo '<span class="text-warning"><i class="fas fa-star me-1 ms-2"></i>' . $nbLikesC . '</span>';
-    $nbWhatsappC = $socialObjectC->{'nbWhatsapp'};
+    $nbWhatsappC = $socialObjectC->{'nbWhatsapp'} ?? 0;
     if ($nbWhatsappC > 0)
         echo '<span class="text-success"><i class="fab fa-whatsapp me-1 ms-2"></i>' . $nbWhatsappC . '</span>';
-    $nbFbC = $socialObjectC->{'nbFb'};
+    $nbFbC = $socialObjectC->{'nbFb'} ?? 0;
     if ($nbFbC > 0)
         echo '<span class="text-primary"><i class="fab fa-facebook me-1 ms-2"></i>' . $nbFbC . '</span>';
-    $nbTwitterC = $socialObjectC->{'nbTwitter'};
+    $nbTwitterC = $socialObjectC->{'nbTwitter'} ?? 0;
     if ($nbTwitterC > 0)
         echo '<span class="text-dark"><i class="fab fa-x-twitter me-1 ms-2"></i>' . $nbTwitterC . '</span>';
-    $nbDownloadC = $socialObjectC->{'nbDownload'};
+    $nbDownloadC = $socialObjectC->{'nbDownload'} ?? 0;
     if ($nbDownloadC > 0)
         echo '<span class="text-info"><i class="fas fa-download me-1 ms-2"></i>' . $nbDownloadC . '</span>';
-    $socialObjectC = json_decode($rowEntry["cartoonCounters"]);
-    $nbViewsC = $socialObjectC->{'nbViews'};
+    $socialObjectC = $decodeCounterJson($rowEntry["cartoonCounters"] ?? null);
+    $nbViewsC = $socialObjectC->{'nbViews'} ?? 0;
     if ($nbViewsC > 0)
         echo '<span class="text-secondary"><i class="fas fa-book-reader me-1 ms-2"></i>' . $nbViewsC . '</span>';
     echo '</p>

@@ -38,8 +38,8 @@ P0.4 uses one configurable low-cost model. The default configuration targets an
 OpenRouter-compatible endpoint, but the code is intentionally generic enough for
 another OpenAI-compatible gateway.
 
-The answer call is deterministic (`temperature: 0`) and retries once only when
-the model response is not parseable JSON.
+The answer call is deterministic (`temperature: 0`) and retries once when the
+model response is not parseable JSON or when the answer appears cut off.
 
 Non-secret settings:
 
@@ -65,6 +65,13 @@ The prompt requires the model to:
   sacramental details, and church practice;
 - preserve Coptic terms, hymn titles, and transliterated text exactly;
 - answer in concise, friendly, respectful Egyptian Arabic;
+- use only a constrained Markdown subset in `answer`: paragraphs, bullet lists,
+  and bold text. Raw HTML, tables, headings, images, and model-generated source
+  links are not allowed;
+- prefer chunks whose title or section best matches the user's requested topic
+  when retrieved chunks discuss nearby but different events;
+- avoid confusing remedies, protections, or safeguards with the thing the user
+  asks to identify;
 - return only retrieved `chunk_id` values in `cited_chunk_ids`, with no model
   generated citation objects.
 
@@ -212,6 +219,9 @@ content-type: application/json
   }
 }
 ```
+
+`answer` may contain constrained Markdown. Render citations from the structured
+`citations` array rather than links embedded by the model.
 
 If citation validation fails, the response uses `confidence: "low"` with no
 citations or suggested actions and asks the user to review source pages or ask a

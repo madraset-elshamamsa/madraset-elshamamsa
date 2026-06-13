@@ -24,9 +24,8 @@ else
     $showRecentCartoon = false;
 
 // Check asfar
-$sql = "SELECT DISTINCT TRIM(SUBSTRING_INDEX(Shahed, ' ', 1))
-AS BibleAsfar
-FROM BibleCartoon WHERE toPublish = 1 ORDER BY bibleOrder ASC
+$sql = "SELECT TRIM(SUBSTRING_INDEX(Shahed, ' ', 1)) AS BibleAsfar
+FROM BibleCartoon WHERE toPublish = 1 GROUP BY BibleAsfar ORDER BY MIN(bibleOrder) ASC
 ";
 $resultAsfar = mysqli_query($db, $sql);
 

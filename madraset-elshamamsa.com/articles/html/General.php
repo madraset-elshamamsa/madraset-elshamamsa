@@ -1,4 +1,4 @@
-<?php require ("php/general-start.php"); ?>
+<?php require("php/general-start.php"); ?>
 
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -100,7 +100,8 @@
                 transform: rotate(0);
             }
 
-            80%, 100% {
+            80%,
+            100% {
                 transform: rotate(360deg);
             }
         }
@@ -118,14 +119,14 @@
 <body>
 
     <header>
-        <?php require ($_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"); ?>
+        <?php require($_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"); ?>
     </header>
 
     <main>
         <!-- Start breadcrumb -->
-        <?php require ($_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"); ?>
+        <?php require($_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"); ?>
         <!-- End breadcrumb -->
-        <?php include ($_SERVER['DOCUMENT_ROOT'] . "/common/announcement.php"); ?>
+        <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/announcement.php"); ?>
 
         <!-- Start title and description -->
         <section class="container card mt-1 mb-2">
@@ -174,9 +175,10 @@
             <h2 class="fw-light">معلومات لازم تقراها</h2>
             <?php
             echo '<div class="row row-cols-1 row-cols-md-3 gx-0 card-group">';
+            $i = 0;
             while ($rowEntry = $resultRecommended->fetch_assoc()) {
                 // Display vertical column
-                require ($_SERVER['DOCUMENT_ROOT'] . "/cards/general-nav-entry.php");
+                require($_SERVER['DOCUMENT_ROOT'] . "/cards/general-nav-entry.php");
                 $i++;
                 if ($i == 3)
                     break;
@@ -194,7 +196,7 @@
                     <h2 class="fw-light">معلومة جديدة</h2>
                     <div class="card p-2 bg-white">';
             $rowEntry = $rowRecentArticle;
-            include ($_SERVER['DOCUMENT_ROOT'] . "/cards/generalInfoEntry.php");
+            include($_SERVER['DOCUMENT_ROOT'] . "/cards/generalInfoEntry.php");
             $showRecentArticle = false; // no need to show it again in the next section
             echo '
                     </div>
@@ -216,7 +218,7 @@
                     <?php
                     while ($rowEntry = $resultMa3lomat->fetch_assoc()) {
                         echo "<tr><td scope='row' class='border-top border-bottom py-5'>";
-                        include ($_SERVER['DOCUMENT_ROOT'] . "/cards/generalInfoEntry.php");
+                        include($_SERVER['DOCUMENT_ROOT'] . "/cards/generalInfoEntry.php");
                         echo "</td>
                         <td class='d-none'>" . phpProcessSearchStr($rowEntry["Ma3lomaTitle"]) . phpProcessSearchStr($rowEntry["Summary"]) . phpProcessSearchStr($rowEntry["Tags"]) . "</td>
                         </tr>";
@@ -236,7 +238,7 @@
 
     </main>
 
-    <?php require ($_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"); ?>
+    <?php require($_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"); ?>
 
     <!-- SCRIPTS -->
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>

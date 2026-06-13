@@ -66,6 +66,7 @@ export type AssistantAnswerFailureReason =
   | "llm_fetch_error"
   | "empty_content"
   | "invalid_json"
+  | "incomplete_answer"
   | "no_valid_citations";
 
 export type AssistantAnswerDebug =

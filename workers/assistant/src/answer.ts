@@ -11,6 +11,66 @@ const DEFAULT_LLM_BASE_URL = "https://openrouter.ai/api/v1";
 const DEFAULT_CONFIDENCE: Confidence = "medium";
 const MIN_CHUNK_TEXT_LENGTH = 40;
 const MAX_MODEL_ATTEMPTS = 2;
+const INCOMPLETE_ANSWER_ENDINGS = new Set([
+  "a",
+  "an",
+  "and",
+  "as",
+  "at",
+  "because",
+  "but",
+  "by",
+  "for",
+  "from",
+  "he",
+  "in",
+  "is",
+  "of",
+  "on",
+  "or",
+  "she",
+  "that",
+  "the",
+  "then",
+  "to",
+  "was",
+  "were",
+  "with",
+  "أن",
+  "إن",
+  "إلى",
+  "او",
+  "أو",
+  "اللي",
+  "ان",
+  "الى",
+  "إذ",
+  "اذا",
+  "إذا",
+  "ب",
+  "بعد",
+  "بسبب",
+  "بس",
+  "ثم",
+  "حتى",
+  "على",
+  "عن",
+  "في",
+  "قبل",
+  "كان",
+  "كانت",
+  "كما",
+  "لكن",
+  "لأن",
+  "لان",
+  "لما",
+  "لو",
+  "ما",
+  "مع",
+  "من",
+  "و",
+]);
+const INCOMPLETE_ANSWER_TRAILING_PATTERN = /(?:[,;:،؛:]|\.\.\.|…|\-)$/;
 const HANDOFF_MESSAGE =
   "مش لاقي في المصادر المتاحة إجابة مؤكدة على السؤال ده. الأفضل تراجع صفحة المصدر أو تسأل خادم مختص عشان المعلومة تكون دقيقة.";
 
@@ -65,6 +125,7 @@ export async function createGroundedAnswer(
 
   const baseUrl = (env.ASSISTANT_LLM_BASE_URL ?? DEFAULT_LLM_BASE_URL).replace(/\/$/, "");
   const llmFetch = env.ASSISTANT_LLM_FETCH ?? fetch;
+  let retryReason: AssistantAnswerFailureReason | null = null;
 
   for (let attempt = 1; attempt <= MAX_MODEL_ATTEMPTS; attempt += 1) {
     let response: Response;
@@ -75,7 +136,9 @@ export async function createGroundedAnswer(
           authorization: `Bearer ${apiKey}`,
           "content-type": "application/json",
         },
-        body: JSON.stringify(createChatCompletionRequest(env, model, input, attempt > 1)),
+        body: JSON.stringify(
+          createChatCompletionRequest(env, model, input, retryReason),
+        ),
       });
     } catch {
       return failure("llm_fetch_error", undefined, attempt);
@@ -98,6 +161,7 @@ export async function createGroundedAnswer(
     const parsed = parseModelAnswer(content);
     if (!parsed) {
       if (attempt < MAX_MODEL_ATTEMPTS) {
+        retryReason = "invalid_json";
         continue;
       }
       return failure("invalid_json", undefined, attempt);
@@ -106,6 +170,14 @@ export async function createGroundedAnswer(
     const answer = validateModelAnswer(parsed, input.chunks);
     if (!answer) {
       return failure("no_valid_citations", undefined, attempt);
+    }
+
+    if (isIncompleteAnswer(answer.answer)) {
+      if (attempt < MAX_MODEL_ATTEMPTS) {
+        retryReason = "incomplete_answer";
+        continue;
+      }
+      return failure("incomplete_answer", undefined, attempt);
     }
 
     return {
@@ -187,14 +259,14 @@ function createChatCompletionRequest(
   env: Env,
   model: string,
   input: GroundedAnswerInput,
-  isRetry = false,
+  retryReason: AssistantAnswerFailureReason | null = null,
 ): Record<string, unknown> {
   const request: Record<string, unknown> = {
     model,
     messages: [
       {
         role: "system",
-        content: createSystemPrompt(isRetry),
+        content: createSystemPrompt(retryReason),
       },
       {
         role: "user",
@@ -244,22 +316,32 @@ function createChatCompletionRequest(
   return request;
 }
 
-function createSystemPrompt(isRetry: boolean): string {
+function createSystemPrompt(retryReason: AssistantAnswerFailureReason | null): string {
   const lines = [
     "You are the private beta assistant for madraset-elshamamsa.com.",
     "Answer only from the provided chunks. If the chunks do not explicitly support the answer, return the handoff message instead of using general knowledge.",
     "For religious and liturgical questions about rites, fast dates, hymn timing, sacramental details, or church practice, refusal is better than speculation unless the provided chunks explicitly answer the question.",
     "Preserve Coptic terms, hymn titles, and transliterated text exactly as they appear in the source.",
     "Voice and tone contract: answer in Egyptian Arabic, friendly and respectful, concise and conversational, not overly formal MSA unless quoting sources, and do not invent slang.",
-    "Return cited_chunk_ids only. Do not return citation objects, titles, URLs, snippets, markdown, or prose outside the JSON object.",
+    "The answer field may use a constrained Markdown subset: paragraphs, bullet lists, and bold text only.",
+    "Do not include raw HTML, tables, headings, images, or source links in the answer field.",
+    "When retrieved chunks conflict or cover nearby but different events, prefer chunks whose title or section best matches the user's requested topic.",
+    "Do not confuse remedies, protections, or safeguards with the thing the user asks to identify. For questions like 'what are X?', answer what X are first, then mention remedies only if directly asked or needed.",
+    "Return cited_chunk_ids only. Do not return citation objects, titles, URLs, snippets, or prose outside the JSON object.",
     "Every cited_chunk_ids value must exactly match a chunk_id from the provided chunks and must directly support the answer.",
     `Handoff message: ${HANDOFF_MESSAGE}`,
     "Return only JSON matching the requested schema.",
   ];
 
-  if (isRetry) {
+  if (retryReason === "invalid_json") {
     lines.push(
       "Previous output was not valid parseable JSON. Repair the response by returning exactly one JSON object matching the schema.",
+    );
+  }
+
+  if (retryReason === "incomplete_answer") {
+    lines.push(
+      "Previous answer was incomplete or cut off. Return a complete concise answer with a finished final sentence.",
     );
   }
 
@@ -301,6 +383,25 @@ function parseConfidence(value: unknown): Confidence {
   return value === "low" || value === "medium" || value === "high"
     ? value
     : DEFAULT_CONFIDENCE;
+}
+
+function isIncompleteAnswer(answer: string): boolean {
+  const trimmed = answer
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/[*_`#>]+$/g, "")
+    .trim();
+  if (!trimmed) {
+    return true;
+  }
+
+  if (INCOMPLETE_ANSWER_TRAILING_PATTERN.test(trimmed)) {
+    return true;
+  }
+
+  const words = trimmed.match(/[\p{L}\p{M}]+/gu);
+  const lastWord = words?.at(-1)?.toLowerCase();
+  return lastWord ? INCOMPLETE_ANSWER_ENDINGS.has(lastWord) : false;
 }
 
 function failure(

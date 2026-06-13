@@ -31,7 +31,8 @@
     <meta property="og:url" content="https://madraset-elshamamsa.com/articles/html/AqwalAba2.php" />
 
     <!-- Image -->
-    <meta property="og:image" content="https://assets.madraset-elshamamsa.com/images/articles/AqwalAba2/QuotesLibrary.webp" />
+    <meta property="og:image"
+        content="https://assets.madraset-elshamamsa.com/images/articles/AqwalAba2/QuotesLibrary.webp" />
 
     <link href="http://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" rel="stylesheet">
 
@@ -193,6 +194,7 @@
             <h2 class="fw-light">أقوال لازم تقراها</h2>
             <?php
             echo '<div class="row row-cols-1 row-cols-md-3 gx-0 card-group">';
+            $i = 0;
             while ($rowEntry = $resultRecommended->fetch_assoc()) {
                 // Display vertical column
                 require($_SERVER['DOCUMENT_ROOT'] . "/cards/quote-nav-entry.php");
@@ -252,7 +254,7 @@
     <script>
         var table;
 
-        $(document).ready(function() {
+        $(document).ready(function () {
             table = $('#articleTable').DataTable({
                 "language": {
                     "info": "إظهار _START_ إلى _END_ من _TOTAL_ قول",
@@ -272,11 +274,11 @@
                 "lengthChange": false
             });
 
-            $('#articleTable_wrapper .dataTables_filter').find('input').each(function() {
+            $('#articleTable_wrapper .dataTables_filter').find('input').each(function () {
                 $('input[type="search"]').on('input', scrollToDiv);
             });
 
-            $('.dataTables_filter input').unbind().keyup(function() {
+            $('.dataTables_filter input').unbind().keyup(function () {
                 var e;
                 scrollToDiv(e);
                 var value = prepareSearchString($(this).val());
@@ -286,7 +288,7 @@
             // Searchbox in navbar: user inputs something
             $('#search-box').on('input', copySearchString);
             // Searchbox of datatable: Keyup
-            $('.dataTables_filter input').unbind().keyup(function() {
+            $('.dataTables_filter input').unbind().keyup(function () {
                 triggerSearch();
             });
             // Searchbox of datatable: x
@@ -294,7 +296,7 @@
         });
 
         function copySearchString() {
-            $('.dataTables_filter').find('input').each(function() {
+            $('.dataTables_filter').find('input').each(function () {
                 $('input[type="search"]').val($('#search-box').val());
                 $('input[type="search"]').focus();
                 $('#search-box').val("")
@@ -310,7 +312,7 @@
             var e;
             var value;
 
-            $('.dataTables_filter input').each(function() {
+            $('.dataTables_filter input').each(function () {
                 value = $(this).val();
             });
 
@@ -325,7 +327,7 @@
             }, 'fast');
         }
 
-        $('#articleTable').on('page.dt', function() {
+        $('#articleTable').on('page.dt', function () {
             $('html, body').animate({
                 scrollTop: $(".dataTables_wrapper").offset().top
             }, 'fast');
@@ -338,7 +340,7 @@
         }
         // Reload images async
         function ReLoadImages() {
-            $('img[data-lazysrc]').each(function() {
+            $('img[data-lazysrc]').each(function () {
                 //* set the img src from data-src
                 $(this).attr('src', $(this).attr('data-lazysrc'));
             });
