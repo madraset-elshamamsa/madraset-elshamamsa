@@ -6,6 +6,8 @@
 madraset-elshamamsa.com/build/
 madraset-elshamamsa.com/node_modules/
 madraset-elshamamsa.com/.vite-dev
+madraset-elshamamsa.com/playwright-report/
+madraset-elshamamsa.com/test-results/
 workers/assistant/node_modules/
 workers/assistant/.wrangler/
 workers/assistant/.dev.vars

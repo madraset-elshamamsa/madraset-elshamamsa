@@ -31,7 +31,7 @@ if (!window.__chatbotInitialized &&
     const generateResponse = (chatElement) => {
 
         $.ajax({
-            url: "https://madraset-elshamamsa.com/chatbot/chatbot.php",
+            url: "/chatbot/chatbot.php",
             type: "POST",
             data: { userMessage: userMessage, userChoiceId: userChoiceId, currentState: currentState },
             cache: false,

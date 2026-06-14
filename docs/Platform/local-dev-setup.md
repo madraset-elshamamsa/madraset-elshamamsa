@@ -5,8 +5,8 @@
 ## Summary
 
 Use Docker Compose as the default local development environment. It runs PHP,
-Apache, MySQL, and phpMyAdmin locally while continuing to load production CDN
-assets by default.
+Apache, MySQL, phpMyAdmin, the Vite dev server, and the assistant Worker dev
+server locally.
 
 This keeps setup small:
 
@@ -15,7 +15,8 @@ Browser
   -> http://localhost:8080
   -> Docker Apache + PHP
   -> Docker MySQL seeded from 2169291_shamamsa.sql
-  -> assets.madraset-elshamamsa.com for images, CSS, and JS by default
+  -> Docker Vite at http://localhost:5173 for frontend assets
+  -> Docker Wrangler at http://localhost:8787 for assistant API calls
 ```
 
 Laragon can still work, but it is no longer the recommended first path because
@@ -24,8 +25,10 @@ Docker avoids host-level PHP, Apache, MySQL, virtual-host, and module setup.
 ## Prerequisites
 
 - Docker Desktop
-- Node.js only if you plan to work on Vite-managed CSS or JavaScript
+- Node.js only if you plan to run npm commands directly on the host
 - A local SQL dump at the repo root: `2169291_shamamsa.sql`
+- A Cloudflare API token in the ignored root `.env` file if you plan to run the
+  assistant Worker through Docker with remote bindings
 
 The SQL dump is ignored by Git. Refresh it manually from production when you
 need current data.
@@ -43,14 +46,26 @@ Open:
 - Site: `http://localhost:8080`
 - phpMyAdmin: `http://localhost:8081`
 - MySQL from host tools: `localhost:3307`
+- Vite dev server: `http://localhost:5173`
+- Assistant Worker: `http://localhost:8787/health`
 
 The Compose stack creates:
 
-| Service      | Purpose                | Local endpoint          |
-| ------------ | ---------------------- | ----------------------- |
-| `web`        | Apache + PHP site      | `http://localhost:8080` |
-| `db`         | MySQL 8 local database | `localhost:3307`        |
-| `phpmyadmin` | Database inspection    | `http://localhost:8081` |
+| Service            | Purpose                       | Local endpoint          |
+| ------------------ | ----------------------------- | ----------------------- |
+| `web`              | Apache + PHP site             | `http://localhost:8080` |
+| `db`               | MySQL 8 local database        | `localhost:3307`        |
+| `phpmyadmin`       | Database inspection           | `http://localhost:8081` |
+| `vite`             | Vite-managed frontend assets  | `http://localhost:5173` |
+| `assistant-worker` | Assistant Worker via Wrangler | `http://localhost:8787` |
+
+The Node services use Docker-managed `node_modules` volumes so native packages
+such as Wrangler's `workerd` and esbuild are installed for Linux inside the
+container, not reused from Windows host installs. They use Debian-based Node
+images because Wrangler's `workerd` binary does not run reliably in Alpine/musl
+containers. The assistant Worker dev image also installs `ca-certificates` so
+local `workerd` can verify HTTPS connections for remote bindings and model API
+calls.
 
 ## Database Defaults
 
@@ -91,6 +106,55 @@ Docker sets `SECRETS_ENV_PRECEDENCE=1`, so the environment variables in
 `docker-compose.yml` win even if a local `secrets.php` exists. You do not need to
 move your production/manual `secrets.php` out of the way to run the Docker stack.
 
+For the private beta assistant page, create a root `.env` file from
+`.env.example` and set:
+
+```text
+ASSISTANT_WORKER_BASE_URL=http://localhost:8787
+ASSISTANT_BETA_ACCESS_TOKEN=<same value as workers/assistant/.dev.vars BETA_ACCESS_TOKEN>
+```
+
+The root `.env` file is ignored by Git.
+
+The Worker also needs its own ignored local secrets file:
+
+```powershell
+Copy-Item workers\assistant\.dev.vars.example workers\assistant\.dev.vars
+```
+
+Then set:
+
+```text
+BETA_ACCESS_TOKEN=<strong random beta token>
+ASSISTANT_LLM_API_KEY=<OpenRouter or compatible API key>
+```
+
+Keep the PHP `ASSISTANT_BETA_ACCESS_TOKEN` and Worker `BETA_ACCESS_TOKEN`
+values identical so browser requests from `/chatbot/ai-beta.php` are accepted by
+the Worker.
+
+Because the Docker `assistant-worker` service runs Wrangler inside a container,
+host `wrangler login` credentials are not available inside that container by
+default. For Docker-based Worker dev, set these ignored root `.env` values:
+
+```text
+CLOUDFLARE_ACCOUNT_ID=<your account id>
+CLOUDFLARE_API_TOKEN=<worker/vectorize/kv/d1 capable dev token>
+```
+
+If you run `npm run dev` directly from `workers/assistant` on the host instead,
+normal `npx wrangler login` is enough.
+
+The Worker uses Wrangler remote bindings for local development. The Worker code
+still runs locally, but the bindings marked `remote: true` in
+`workers/assistant/wrangler.jsonc` connect to real Cloudflare resources for AI,
+Vectorize, KV, and D1. Writes to those bindings affect the configured remote
+resources.
+
+The legacy floating chatbot posts to same-origin `/chatbot/chatbot.php`. This
+keeps local Docker pages on `http://localhost:8080` from calling the production
+PHP endpoint and triggering browser CORS preflight failures.
+
 For production or a manual local setup, copy:
 
 ```powershell
@@ -101,17 +165,27 @@ Then edit `secrets.php` locally. Never commit it.
 
 ## CDN And Frontend Assets
 
-Local PHP pages use production CDN assets by default:
+The Docker stack opts the PHP site into local Vite assets by setting
+`VITE_DEV_SERVER=1` for the `web` container. Local PHP pages load:
+
+- `http://localhost:5173/@vite/client`
+- `http://localhost:5173/frontend/app.js`
+
+Set `VITE_DEV_SERVER=0` in the root `.env` file if you want Docker PHP to use
+production CDN assets instead.
+
+Without Docker, local PHP pages use production CDN assets by default:
 
 - `https://assets.madraset-elshamamsa.com/static-js-css/...`
 - `https://assets.madraset-elshamamsa.com/images/...`
 - `https://assets.madraset-elshamamsa.com/videos/...`
 
-That means normal PHP work does not require `npm run dev`.
+That means normal PHP work outside Docker does not require `npm run dev`.
 
 ## Optional Vite Dev Server
 
-Use Vite only when editing `madraset-elshamamsa.com/frontend/` assets.
+The Compose stack already runs Vite. Use this host workflow only when you are not
+using Docker Compose for frontend assets.
 
 In one terminal:
 
@@ -155,6 +229,48 @@ Using the production database directly is possible but should be explicit:
 
 The safer default is a local database seeded from a production export.
 
+## Assistant Worker Deployment
+
+`docker compose up` starts a local Wrangler dev server only. It does not deploy
+the Worker to Cloudflare.
+
+To deploy the Worker:
+
+```powershell
+cd workers\assistant
+npm install
+npm run build
+npx wrangler login
+npx wrangler secret put BETA_ACCESS_TOKEN
+npx wrangler secret put ASSISTANT_LLM_API_KEY
+npx wrangler deploy
+```
+
+Apply the feedback D1 migration only when you are ready to create/use the remote
+D1 database:
+
+```powershell
+npx wrangler d1 migrations apply madraset-assistant-feedback --remote
+```
+
+After deploy, Wrangler prints the Worker URL. With the current
+`workers/assistant/wrangler.jsonc` name, the workers.dev URL has this shape:
+
+```text
+https://madraset-elshamamsa-assistant.<your-cloudflare-subdomain>.workers.dev
+```
+
+You can also find it in Cloudflare Dashboard under Workers & Pages,
+`madraset-elshamamsa-assistant`, then Settings, Domains & Routes.
+
+For AwardSpace/PHP deployment, set these values in
+`madraset-elshamamsa.com/php/secrets.php`:
+
+```php
+'ASSISTANT_WORKER_BASE_URL' => 'https://madraset-elshamamsa-assistant.<your-cloudflare-subdomain>.workers.dev',
+'ASSISTANT_BETA_ACCESS_TOKEN' => '<same value as the Worker BETA_ACCESS_TOKEN secret>',
+```
+
 ## Refreshing The Local Dump
 
 Export from production phpMyAdmin when you need current data:
@@ -191,21 +307,39 @@ Later sessions:
 
 Frontend sessions:
 
-- [ ] Run `npm run dev` from `madraset-elshamamsa.com`.
-- [ ] Create `madraset-elshamamsa.com/.vite-dev`.
+- [ ] Run `docker compose up`; the `vite` service starts automatically.
+- [ ] If running without Docker, run `npm run dev` from
+      `madraset-elshamamsa.com`.
+- [ ] If running without Docker, create `madraset-elshamamsa.com/.vite-dev`.
 - [ ] Remove `.vite-dev` when done.
+
+Assistant beta sessions:
+
+- [ ] Copy `.env.example` to `.env` and set `ASSISTANT_BETA_ACCESS_TOKEN`.
+- [ ] Copy `workers\assistant\.dev.vars.example` to
+      `workers\assistant\.dev.vars`.
+- [ ] Set the same beta token in both files.
+- [ ] Run `docker compose up`.
+- [ ] Open `http://localhost:8080/chatbot/ai-beta.php`.
 
 ## Troubleshooting
 
-| Symptom                                      | Likely cause                                                               | Fix                                                                                       |
-| -------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `http://localhost:8080` does not load        | Containers are stopped                                                     | Run `docker compose up --build`                                                           |
-| Database connection error                    | DB container is still starting, dump import failed, or credentials changed | Check `docker compose logs db`; confirm `docker-compose.yml` DB values match PHP env vars |
-| Production data not updated locally          | MySQL volume already exists                                                | Run `docker compose down -v`, then `docker compose up --build`                            |
-| MySQL port conflict                          | Another local MySQL uses `3307`                                            | Change `3307:3306` in `docker-compose.yml`                                                |
-| CSS/JS points to localhost:5173 unexpectedly | `.vite-dev` marker exists                                                  | Remove `madraset-elshamamsa.com/.vite-dev`                                                |
-| CSS/JS points to CDN during frontend work    | Vite marker missing                                                        | Create `madraset-elshamamsa.com/.vite-dev`                                                |
-| `.htaccess` rules fail                       | Apache config/module issue                                                 | Rebuild with `docker compose up --build`                                                  |
+| Symptom                                                    | Likely cause                                                                     | Fix                                                                                                                 |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `http://localhost:8080` does not load                      | Containers are stopped                                                           | Run `docker compose up --build`                                                                                     |
+| Database connection error                                  | DB container is still starting, dump import failed, or credentials changed       | Check `docker compose logs db`; confirm `docker-compose.yml` DB values match PHP env vars                           |
+| Production data not updated locally                        | MySQL volume already exists                                                      | Run `docker compose down -v`, then `docker compose up --build`                                                      |
+| MySQL port conflict                                        | Another local MySQL uses `3307`                                                  | Change `3307:3306` in `docker-compose.yml`                                                                          |
+| CSS/JS points to localhost:5173 unexpectedly               | `.vite-dev` marker exists                                                        | Remove `madraset-elshamamsa.com/.vite-dev`                                                                          |
+| CSS/JS points to CDN during frontend work                  | Vite marker missing                                                              | Create `madraset-elshamamsa.com/.vite-dev`                                                                          |
+| Vite errors during Docker startup                          | Node dependencies are still installing or port `5173` is in use                  | Wait for install to finish, or stop the other Vite process                                                          |
+| Assistant says beta settings are missing                   | Root `.env` token is missing for PHP                                             | Set `ASSISTANT_BETA_ACCESS_TOKEN` in `.env`, then restart `web`                                                     |
+| Assistant Worker rejects requests                          | Worker `BETA_ACCESS_TOKEN` does not match PHP token                              | Match `.env` and `workers/assistant/.dev.vars`, then restart Compose                                                |
+| Assistant Worker cannot start in Docker                    | Wrangler is not authenticated inside the container                               | Provide `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` through ignored root `.env`                              |
+| Worker or Vite reports missing native binaries             | Docker `node_modules` volume is stale or was created before dependency isolation | Run `docker compose down`, remove the affected `*_node_modules` Docker volume, then run `docker compose up --build` |
+| Worker logs `workerd: not found` or spawn `workerd ENOENT` | The Worker is running in an Alpine/musl image or an old dependency volume        | Use the Debian-based Compose image, then recreate `assistant_worker_node_modules`                                   |
+| Worker logs TLS certificate trust errors                   | Assistant Worker image is missing the system CA bundle or needs rebuilding       | Run `docker compose build assistant-worker`, then restart the service                                               |
+| `.htaccess` rules fail                                     | Apache config/module issue                                                       | Rebuild with `docker compose up --build`                                                                            |
 
 ## Optional Laragon Setup
 

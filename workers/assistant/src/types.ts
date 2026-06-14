@@ -59,6 +59,28 @@ export type AssistantMessageResponse = {
   };
 };
 
+export type AssistantFeedbackRating = "up" | "down";
+
+export type AssistantFeedbackRequest = {
+  session_id: string;
+  message_id: string;
+  rating: AssistantFeedbackRating;
+  created_at: string;
+  conversation_id?: string;
+  confidence?: Confidence;
+  doc_ids?: string[];
+  chunk_ids?: string[];
+  citation_urls?: string[];
+};
+
+export type AssistantFeedbackResponse =
+  | {
+    ok: true;
+  }
+  | {
+    error: "invalid_request" | "feedback_not_configured" | "feedback_write_failed";
+  };
+
 export type AssistantAnswerFailureReason =
   | "weak_retrieval"
   | "missing_config"
@@ -125,6 +147,14 @@ export type ChunkLookupBinding = {
   get: (key: string, options?: { type: "json" }) => Promise<unknown | null>;
 };
 
+export type D1FeedbackBinding = {
+  prepare: (query: string) => {
+    bind: (...values: unknown[]) => {
+      run: () => Promise<{ success?: boolean }>;
+    };
+  };
+};
+
 export type RetrievalDebugReport = {
   normalized_query: string;
   kv: {
@@ -159,6 +189,7 @@ export type Env = BetaAccessEnv &
     ASSISTANT_AI?: AssistantAiBinding;
     ASSISTANT_VECTORIZE?: VectorizeBinding;
     ASSISTANT_CHUNKS?: ChunkLookupBinding;
+    ASSISTANT_FEEDBACK_DB?: D1FeedbackBinding;
   };
 
 export type BetaAccessResult =

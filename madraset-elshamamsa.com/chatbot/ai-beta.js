@@ -1,0 +1,446 @@
+(function () {
+  const config = window.MadrasetAssistantBeta || {};
+  const workerBaseUrl = String(config.workerBaseUrl || "").replace(/\/$/, "");
+  const betaAccessToken = String(config.betaAccessToken || "");
+  const thread = document.getElementById("aiBetaThread");
+  const form = document.getElementById("aiBetaForm");
+  const input = document.getElementById("aiBetaInput");
+
+  if (!thread || !form || !input) {
+    return;
+  }
+
+  const sessionId = getOrCreateSessionId();
+  const conversationId = getOrCreateConversationId();
+  let lastResponse = null;
+  let isSending = false;
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    void submitMessage();
+  });
+
+  input.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" && !event.shiftKey && window.innerWidth >= 760) {
+      event.preventDefault();
+      void submitMessage();
+    }
+  });
+
+  async function submitMessage() {
+    const message = input.value.trim();
+    if (!message || isSending) {
+      return;
+    }
+
+    if (!workerBaseUrl || !betaAccessToken) {
+      appendAssistantError("إعدادات النسخة التجريبية ناقصة. راجع مسؤول الموقع.");
+      return;
+    }
+
+    isSending = true;
+    setFormDisabled(true);
+    appendUserMessage(message);
+    input.value = "";
+    const loadingMessage = appendLoadingMessage();
+
+    try {
+      const response = await fetch(workerBaseUrl + "/api/assistant/message", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-beta-token": betaAccessToken,
+        },
+        body: JSON.stringify({
+          conversation_id: conversationId,
+          message: message,
+          page_context: {
+            url: window.location.href,
+            title: document.title,
+          },
+          locale: "ar",
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("message_request_failed");
+      }
+
+      const data = await response.json();
+      lastResponse = data;
+      loadingMessage.remove();
+      await appendAssistantResponse(data);
+    } catch (_error) {
+      loadingMessage.remove();
+      appendAssistantError("حصلت مشكلة في الاتصال بالمساعد. جرّب تاني بعد لحظات.");
+    } finally {
+      isSending = false;
+      setFormDisabled(false);
+      input.focus();
+    }
+  }
+
+  function appendUserMessage(message) {
+    const article = createElement("article", "ai-beta-message ai-beta-message-user");
+    const body = createElement("div", "ai-beta-message-body");
+    body.textContent = message;
+    article.appendChild(body);
+    appendToThread(article);
+  }
+
+  function appendLoadingMessage() {
+    const article = createElement("article", "ai-beta-message ai-beta-message-assistant ai-beta-loading");
+    const body = createElement("div", "ai-beta-message-body");
+    body.innerHTML = "<span></span><span></span><span></span>";
+    article.appendChild(body);
+    appendToThread(article);
+    return article;
+  }
+
+  async function appendAssistantResponse(data) {
+    const article = createElement("article", "ai-beta-message ai-beta-message-assistant");
+    const body = createElement("div", "ai-beta-message-body");
+    const answerContainer = createElement("div", "ai-beta-typed-answer");
+    const answer = typeof data.answer === "string" && data.answer.trim()
+      ? data.answer
+      : "مش لاقي في المصادر المتاحة إجابة مؤكدة على السؤال ده. الأفضل تراجع صفحة المصدر أو تسأل خادم مختص عشان المعلومة تكون دقيقة.";
+
+    body.appendChild(answerContainer);
+    article.appendChild(body);
+    appendToThread(article);
+    await typeAssistantAnswer(answerContainer, answer);
+
+    if (Array.isArray(data.citations) && data.citations.length > 0) {
+      body.appendChild(renderCitations(data.citations));
+    }
+
+    if (Array.isArray(data.suggested_actions) && data.suggested_actions.length > 0) {
+      body.appendChild(renderSuggestedActions(data.suggested_actions));
+    }
+
+    body.appendChild(renderFeedbackControls(data));
+    scrollThreadToBottom();
+  }
+
+  function appendAssistantError(message) {
+    const article = createElement("article", "ai-beta-message ai-beta-message-assistant ai-beta-message-error");
+    const body = createElement("div", "ai-beta-message-body");
+    body.textContent = message;
+    article.appendChild(body);
+    appendToThread(article);
+  }
+
+  function renderMarkdown(markdown) {
+    const fragment = document.createDocumentFragment();
+    const lines = markdown.split(/\r?\n/);
+    let list = null;
+
+    lines.forEach(function (rawLine) {
+      const line = rawLine.trim();
+      if (!line) {
+        list = null;
+        return;
+      }
+
+      if (/^[-*]\s+/.test(line)) {
+        if (!list) {
+          list = document.createElement("ul");
+          list.className = "ai-beta-answer-list";
+          fragment.appendChild(list);
+        }
+        const item = document.createElement("li");
+        item.innerHTML = formatInlineMarkdown(line.replace(/^[-*]\s+/, ""));
+        list.appendChild(item);
+        return;
+      }
+
+      list = null;
+      const paragraph = document.createElement("p");
+      paragraph.innerHTML = formatInlineMarkdown(line);
+      fragment.appendChild(paragraph);
+    });
+
+    return fragment;
+  }
+
+  function renderCitations(citations) {
+    const section = createElement("section", "ai-beta-citations");
+    const title = createElement("h2", "");
+    title.textContent = "المصادر";
+    section.appendChild(title);
+
+    citations.slice(0, 4).forEach(function (citation) {
+      if (!citation || !citation.url) {
+        return;
+      }
+
+      const link = createElement("a", "ai-beta-citation");
+      link.href = citation.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+
+      const label = createElement("strong", "");
+      label.textContent = citation.title || "مصدر";
+      link.appendChild(label);
+
+      if (citation.snippet) {
+        const snippet = createElement("span", "");
+        snippet.textContent = citation.snippet;
+        link.appendChild(snippet);
+      }
+
+      section.appendChild(link);
+    });
+
+    return section;
+  }
+
+  function renderSuggestedActions(actions) {
+    const section = createElement("section", "ai-beta-suggested");
+    actions.slice(0, 3).forEach(function (action) {
+      if (!action || action.type !== "navigate_to_url" || !action.url) {
+        return;
+      }
+
+      const link = createElement("a", "ai-beta-suggested-link");
+      link.href = action.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = action.label || "افتح المصدر";
+      section.appendChild(link);
+    });
+    return section;
+  }
+
+  function renderFeedbackControls(data) {
+    const controls = createElement("div", "ai-beta-feedback");
+    controls.setAttribute("aria-label", "تقييم الإجابة");
+
+    const up = createFeedbackButton("up", "إجابة مفيدة", "fas fa-thumbs-up", data);
+    const down = createFeedbackButton("down", "إجابة غير مفيدة", "fas fa-thumbs-down", data);
+    controls.appendChild(up);
+    controls.appendChild(down);
+    return controls;
+  }
+
+  function createFeedbackButton(rating, label, iconClass, data) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ai-beta-feedback-button";
+    button.setAttribute("aria-label", label);
+    button.innerHTML = '<i class="' + iconClass + '" aria-hidden="true"></i>';
+    button.addEventListener("click", function () {
+      void sendFeedback(button, rating, data);
+    });
+    return button;
+  }
+
+  async function sendFeedback(button, rating, data) {
+    if (!lastResponse || button.disabled) {
+      return;
+    }
+
+    const controls = button.closest(".ai-beta-feedback");
+    const buttons = controls ? Array.from(controls.querySelectorAll("button")) : [button];
+    buttons.forEach(function (item) {
+      item.disabled = true;
+      item.classList.toggle("is-selected", item === button);
+    });
+
+    try {
+      const chunks = Array.isArray(data.retrieved_chunks) ? data.retrieved_chunks : [];
+      const citations = Array.isArray(data.citations) ? data.citations : [];
+      const response = await fetch(workerBaseUrl + "/api/assistant/feedback", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-beta-token": betaAccessToken,
+        },
+        body: JSON.stringify({
+          session_id: sessionId,
+          message_id: data.message_id,
+          conversation_id: data.conversation_id || conversationId,
+          rating: rating,
+          confidence: data.confidence,
+          doc_ids: uniqueStrings(chunks.map(function (chunk) { return chunk.doc_id; })),
+          chunk_ids: uniqueStrings(chunks.map(function (chunk) { return chunk.chunk_id; })),
+          citation_urls: uniqueStrings(citations.map(function (citation) { return citation.url; })),
+          created_at: new Date().toISOString(),
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("feedback_failed");
+      }
+
+      const saved = createElement("span", "ai-beta-feedback-status");
+      saved.textContent = "اتسجل التقييم";
+      controls.appendChild(saved);
+    } catch (_error) {
+      buttons.forEach(function (item) {
+        item.disabled = false;
+        item.classList.remove("is-selected");
+      });
+      const failed = createElement("span", "ai-beta-feedback-status is-error");
+      failed.textContent = "التقييم متسجلش";
+      controls.appendChild(failed);
+    }
+  }
+
+  async function typeAssistantAnswer(container, markdown) {
+    if (prefersReducedMotion() || markdown.length > 4500) {
+      container.appendChild(renderMarkdown(markdown));
+      return;
+    }
+
+    container.classList.add("is-typing");
+    const lines = markdown.split(/\r?\n/);
+    let list = null;
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) {
+        list = null;
+        continue;
+      }
+
+      if (/^[-*]\s+/.test(line)) {
+        if (!list) {
+          list = document.createElement("ul");
+          list.className = "ai-beta-answer-list";
+          container.appendChild(list);
+        }
+        const item = document.createElement("li");
+        list.appendChild(item);
+        await typeTextInto(item, line.replace(/^[-*]\s+/, ""));
+        continue;
+      }
+
+      list = null;
+      const paragraph = document.createElement("p");
+      container.appendChild(paragraph);
+      await typeTextInto(paragraph, line);
+    }
+
+    container.classList.remove("is-typing");
+    container.replaceChildren(renderMarkdown(markdown));
+  }
+
+  async function typeTextInto(element, text) {
+    const tokens = text.match(/\S+\s*/g) || [text];
+    let rendered = "";
+
+    for (let index = 0; index < tokens.length;) {
+      const groupSize = pickTypingGroupSize(tokens, index);
+      const group = tokens.slice(index, index + groupSize).join("");
+      rendered += group;
+      element.textContent = rendered;
+      index += groupSize;
+      scrollThreadToBottom();
+      await sleep(getTypingDelay(group, index >= tokens.length));
+    }
+  }
+
+  function pickTypingGroupSize(tokens, index) {
+    const remaining = tokens.length - index;
+    const current = tokens[index] || "";
+
+    if (remaining <= 1 || /[.!?؟،:؛]\s*$/.test(current)) {
+      return 1;
+    }
+
+    return Math.min(remaining, current.length <= 3 ? 2 : 1);
+  }
+
+  function getTypingDelay(chunk, isLastChunk) {
+    if (isLastChunk) {
+      return 0;
+    }
+
+    if (/[.!?؟]\s*$/.test(chunk)) {
+      return 150;
+    }
+
+    if (/[،:؛]\s*$/.test(chunk)) {
+      return 95;
+    }
+
+    return chunk.length <= 8 ? 48 : 62;
+  }
+
+  function formatInlineMarkdown(value) {
+    return escapeHtml(value).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function createElement(tag, className) {
+    const element = document.createElement(tag);
+    if (className) {
+      element.className = className;
+    }
+    return element;
+  }
+
+  function appendToThread(element) {
+    thread.appendChild(element);
+    scrollThreadToBottom();
+  }
+
+  function scrollThreadToBottom() {
+    thread.scrollTo({ top: thread.scrollHeight, behavior: "smooth" });
+  }
+
+  function sleep(milliseconds) {
+    return new Promise(function (resolve) {
+      window.setTimeout(resolve, milliseconds);
+    });
+  }
+
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function setFormDisabled(disabled) {
+    input.disabled = disabled;
+    const button = form.querySelector("button");
+    if (button) {
+      button.disabled = disabled;
+    }
+  }
+
+  function getOrCreateSessionId() {
+    return getOrCreateStoredId("madraset-assistant-session-id");
+  }
+
+  function getOrCreateConversationId() {
+    return getOrCreateStoredId("madraset-assistant-conversation-id");
+  }
+
+  function getOrCreateStoredId(key) {
+    try {
+      const existing = localStorage.getItem(key);
+      if (existing) {
+        return existing;
+      }
+      const value = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+      localStorage.setItem(key, value);
+      return value;
+    } catch (_error) {
+      return crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+    }
+  }
+
+  function uniqueStrings(values) {
+    return Array.from(new Set(values.filter(function (value) {
+      return typeof value === "string" && value.trim();
+    })));
+  }
+}());

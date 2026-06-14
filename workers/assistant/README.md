@@ -108,12 +108,25 @@ Type-check:
 npm run typecheck
 ```
 
-Run the Worker with remote bindings. This is required for Vectorize; otherwise
-Wrangler can fail with `Binding ASSISTANT_VECTORIZE needs to be run remotely`.
+Run the Worker locally with remote bindings. The Worker code runs locally, while
+the bindings marked `remote: true` in `wrangler.jsonc` connect to the configured
+Cloudflare AI, Vectorize, KV, and D1 resources.
 
 ```powershell
 cd C:\Users\Yoga\OneDrive\Desktop\MadrasetElShamamsa-2021\workers\assistant
 npm run dev
+```
+
+When running through the repo root Docker Compose stack, use the Docker-oriented
+script instead. It binds Wrangler to all container interfaces so the PHP
+container and your browser can reach `http://localhost:8787`.
+
+The Docker container does not automatically share host `wrangler login`
+credentials. Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in the
+ignored repo root `.env` file when using this path.
+
+```powershell
+docker compose up assistant-worker
 ```
 
 With the Worker running, run the P0.3 retrieval eval from the repo root:
@@ -170,8 +183,21 @@ npx wrangler secret put ASSISTANT_LLM_API_KEY
 Deploy when bindings are configured:
 
 ```powershell
+npm run build
 npx wrangler deploy
 ```
+
+Wrangler prints the deployed Worker URL after a successful deploy. With the
+current Worker name, the default workers.dev URL has this shape:
+
+```text
+https://madraset-elshamamsa-assistant.<your-cloudflare-subdomain>.workers.dev
+```
+
+You can also find it in the Cloudflare dashboard under Workers & Pages,
+`madraset-elshamamsa-assistant`, then Settings, Domains & Routes. Use that URL
+as `ASSISTANT_WORKER_BASE_URL` in the PHP site's ignored `secrets.php` on
+AwardSpace.
 
 ## Request
 

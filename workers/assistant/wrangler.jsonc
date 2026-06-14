@@ -14,18 +14,30 @@
     "ASSISTANT_CHAT_MODEL": "google/gemini-2.5-flash-lite"
   },
   "ai": {
-    "binding": "ASSISTANT_AI"
+    "binding": "ASSISTANT_AI",
+    "remote": true
   },
   "vectorize": [
     {
       "binding": "ASSISTANT_VECTORIZE",
       "index_name": "madraset-assistant-wa3zat",
+      "remote": true,
     }
   ],
   "kv_namespaces": [
     {
       "binding": "ASSISTANT_CHUNKS",
       "id": "2eb67d62385547e6a2ed8b16802268f3",
+      "remote": true,
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "ASSISTANT_FEEDBACK_DB",
+      "database_name": "madraset-assistant-feedback",
+      "database_id": "31caa3ab-267f-47f8-a20a-ec1db61bf590",
+      "migrations_dir": "migrations",
+      "remote": true,
     }
   ]
   // P0.3 controlled retrieval requires these bindings before deployment:
@@ -33,4 +45,5 @@
   // - ASSISTANT_VECTORIZE: Vectorize index where vector IDs equal chunk_id.
   // - ASSISTANT_CHUNKS: JSON lookup store keyed by chunk_id plus lexical:wa3zat.
   // - ASSISTANT_LLM_API_KEY or OPENROUTER_API_KEY: OpenAI-compatible chat API secret.
+  // - ASSISTANT_FEEDBACK_DB: D1 database for P0.5 thumbs feedback.
 }

@@ -11,4 +11,6 @@ return [
     'ONESIGNAL_APP_ID' => 'public-onesignal-app-id',
     'ONESIGNAL_REST_API_KEY' => 'private-onesignal-rest-api-key',
     'RESEND_API_KEY' => 'private-resend-api-key',
+    'ASSISTANT_WORKER_BASE_URL' => 'http://localhost:8787',
+    'ASSISTANT_BETA_ACCESS_TOKEN' => 'private-beta-token',
 ];
