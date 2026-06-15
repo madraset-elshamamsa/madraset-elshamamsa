@@ -1,0 +1,12 @@
+{"id":"mixed-core-001","tier":"core","query":"ما ملخص سفر التكوين عن الخلقة والسقوط؟","expected_title":"تكوين","expected_source_ref":"Genesis.mdx","tests":"Bible domain broad book query"}
+{"id":"mixed-core-002","tier":"core","query":"ما معنى العهد مع إبراهيم في سفر التكوين؟","expected_title":"تكوين","expected_source_ref":"Genesis.mdx","tests":"Bible domain section query"}
+{"id":"mixed-core-003","tier":"core","query":"عندك وعظة عن عيد الميلاد والتجسد؟","expected_title":"نور تجسده الطاهر","expected_source_ref":"NoorTagassodoh.md","tests":"Broad feast query should find teaching sermon"}
+{"id":"mixed-core-004","tier":"core","query":"ما ترتيب آحاد الصوم الكبير ومعنى كل أحد؟","expected_title":"آحاد الصوم الكبير","expected_source_ref":"A7adElSomElKebir.md","tests":"Taqs-related Wa3zat category query"}
+{"id":"mixed-core-005","tier":"core","query":"ما معنى الإفخارستيا في مزمور 111 والذكرى في القداس؟","expected_title":"الإفخارستيا في مزمور 111","expected_source_ref":"Ef5arestia.md","tests":"Sacramental query in teaching corpus"}
+{"id":"mixed-core-006","tier":"core","query":"ما مراحل المحبة في حياة بطرس الرسول؟","expected_title":"المحبة في حياة بطرس الرسول","expected_source_ref":"PetersLove.md","tests":"Teaching query about apostle"}
+{"id":"mixed-core-007","tier":"core","query":"ما هو ملخص سفر الخروج عن موسى والعبور والفصح؟","expected_title":"خروج","expected_source_ref":"Exodus.mdx","tests":"Bible domain query with liturgical overlap"}
+{"id":"mixed-core-008","tier":"core","query":"ماذا نتعلم من المرأة الشونمية في سفر الملوك الثاني؟","expected_title":"المرأة الشونمية","expected_source_ref":"Mar2aShonameya.md","tests":"Bible character in Wa3zat corpus"}
+{"id":"mixed-core-009","tier":"core","query":"ما معنى مثل الزارع ولماذا تختلف الأرض؟","expected_title":"مثل الزارع","expected_source_ref":"Zare3.md","tests":"Gospel parable in teaching corpus"}
+{"id":"mixed-core-010","tier":"core","query":"ما هو ملخص سفر إشعياء عن النبوات والمسيح؟","expected_title":"إشعياء","expected_source_ref":"Isaiah-1.mdx","tests":"Bible multi-part book query"}
+{"id":"mixed-core-011","tier":"core","query":"كيف نستعد للقاء المسيح من مثل العذارى؟","expected_title":"مثل العذارى","expected_source_ref":"MathalEl3azara.md","tests":"Teaching parable query"}
+{"id":"mixed-core-012","tier":"core","query":"ما هو ملخص سفر رؤيا يوحنا اللاهوتي؟","expected_title":"رؤيا","expected_source_ref":"Revelation.mdx","tests":"Bible New Testament apocalyptic book query"}

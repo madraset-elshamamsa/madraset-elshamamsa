@@ -1,0 +1,47 @@
+import { describe, expect, test } from "vitest";
+import { routeRetrievalDomains } from "../src/domain-router";
+
+describe("routeRetrievalDomains", () => {
+  test("routes Bible book and verse questions to bible", () => {
+    expect(routeRetrievalDomains("what does genesis say about creation").domains).toContain(
+      "bible",
+    );
+    expect(routeRetrievalDomains("تأملات على الآيات").domains).toContain("bible");
+  });
+
+  test("routes hymn and tune questions to al7an", () => {
+    expect(routeRetrievalDomains("teach me the hymn tune").domains).toContain("al7an");
+    expect(routeRetrievalDomains("لحن ختام الصلاة").domains).toContain("al7an");
+  });
+
+  test("routes ritual questions to taqs", () => {
+    expect(routeRetrievalDomains("طقس القداس ورفع بخور").domains).toContain("taqs");
+  });
+
+  test("routes saint and seneksar questions to saints", () => {
+    expect(routeRetrievalDomains("سنكسار اليوم وسيرة القديس").domains).toContain("saints");
+  });
+
+  test("routes doctrine and history questions to tari5", () => {
+    expect(routeRetrievalDomains("المجامع والعقيدة في تاريخ الكنيسة").domains).toContain(
+      "tari5",
+    );
+  });
+
+  test("routes Coptic grammar questions to coptic", () => {
+    expect(routeRetrievalDomains("قواعد قبطي للمبتدئين").domains).toContain("coptic");
+  });
+
+  test("keeps broad feast questions multi-domain", () => {
+    const domains = routeRetrievalDomains("عيد الميلاد والتجسد").domains;
+    expect(domains).toContain("taqs");
+    expect(domains).toContain("bible");
+    expect(domains).toContain("ta3lim");
+  });
+
+  test("keeps eucharist questions in ritual and doctrine domains", () => {
+    const domains = routeRetrievalDomains("ما معنى الإفخارستيا في مزمور 111 والقداس؟").domains;
+    expect(domains).toContain("taqs");
+    expect(domains).toContain("tari5");
+  });
+});

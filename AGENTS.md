@@ -81,17 +81,18 @@ Treat these as review-first areas:
 
 Repo-local skills live in `docs/Platform/ai/skills/`. Use the right skill for the task:
 
-| Skill                   | Use when                                          |
-| ----------------------- | ------------------------------------------------- |
-| `repo-onboarding`       | Start of session, or task scope is unclear        |
-| `php-site-maintainer`   | Editing anything under `madraset-elshamamsa.com/` |
-| `r2-migration-operator` | R2 scripts, CDN paths, asset URL rewrites         |
-| `sql-change-reviewer`   | Reviewing or proposing any `.sql` file            |
-| `docs-architect`        | Creating or updating docs under `docs/`           |
-| `content-ops`           | Editing `content/`, `manhag/`, or `others/`       |
-| `frontend-polish`       | Vite/UI work and visual cleanup                   |
-| `rag-ingestion`         | Regenerating assistant RAG corpus, KV, Vectorize  |
-| `rag-eval`              | Running assistant retrieval/answer evals          |
+| Skill                    | Use when                                          |
+| ------------------------ | ------------------------------------------------- |
+| `repo-onboarding`        | Start of session, or task scope is unclear        |
+| `php-site-maintainer`    | Editing anything under `madraset-elshamamsa.com/` |
+| `r2-migration-operator`  | R2 scripts, CDN paths, asset URL rewrites         |
+| `sql-change-reviewer`    | Reviewing or proposing any `.sql` file            |
+| `docs-architect`         | Creating or updating docs under `docs/`           |
+| `content-ops`            | Editing `content/`, `manhag/`, or `others/`       |
+| `frontend-polish`        | Vite/UI work and visual cleanup                   |
+| `rag-library-onboarding` | Creating durable MDX for a new assistant library  |
+| `rag-ingestion`          | Regenerating assistant RAG corpus, KV, Vectorize  |
+| `rag-eval`               | Running assistant retrieval/answer evals          |
 
 ## Verification Recipes
 

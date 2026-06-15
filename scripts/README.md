@@ -41,11 +41,44 @@ reject `.jsonl` with `unable_to_determine_file_content_type`.
 Do not upload manifest files; they are audit files, not assistant source
 content.
 
+Run local retrieval sanity checks:
+
+```powershell
+node scripts\run-rag-retrieval-eval.mjs `
+  --corpus analysis\assistant-ingest\wa3zat.jsonl `
+  --eval scripts\evals\wa3zat-retrieval-eval.jsonl `
+  --out analysis\assistant-ingest\wa3zat-retrieval-eval-results.md `
+  --tier core --top 5
+```
+
+For mixed-domain corpora, enable the same semantic-domain routing shape used by
+the Worker before scoring:
+
+```powershell
+node scripts\run-rag-retrieval-eval.mjs `
+  --corpus analysis\assistant-ingest\assistant-combined.jsonl `
+  --eval scripts\evals\assistant-mixed-domain-retrieval-eval.jsonl `
+  --out analysis\assistant-ingest\assistant-mixed-domain-retrieval-eval-results.md `
+  --tier core --top 5 --routeDomains true
+```
+
 The generator currently defaults to the Wa3zat pivot corpus:
 
 - metadata: `madraset-elshamamsa.com/php/algolia/wa3zat_records.json`
 - source MDX: `C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/wa3zat`
 - fallback HTML: `cdn/content/articles/wa3zat`
+
+Bible summaries have built-in defaults as the second P0.6 corpus:
+
+```powershell
+node scripts\generate-rag-jsonl.mjs --library bible-summary --maxChars 7000
+```
+
+Default Bible output uses:
+
+- metadata: `madraset-elshamamsa.com/php/algolia/bible_records.json`
+- source MDX: `C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/bible-summary`
+- output prefix: `analysis/assistant-ingest/bible-summary.*`
 
 Override paths when adding another library:
 
@@ -80,29 +113,47 @@ Default output:
 
 - `analysis/assistant-ingest/kv/wa3zat-kv-bulk.json`
 
-The script writes one KV entry per `chunk_id` and one lexical fallback entry:
+The script writes one KV entry per `chunk_id` and lean lexical fallback shards:
 
 - `wa3zat:<source>:<index>` -> full original chunk JSON
-- `lexical:wa3zat` -> compact array of searchable chunk records
+- `lexical:domain:<semanticDomain>` -> compact metadata-only searchable records
+
+Prepare combined Wa3zat + Bible Summary KV artifacts without uploading. Use a
+combined file when multiple libraries share a semantic domain; otherwise later
+uploads can overwrite the same `lexical:domain:<domain>` shard.
+
+```powershell
+node scripts\prepare-assistant-kv-bulk.mjs `
+  --input analysis\assistant-ingest\chunk-lookup\wa3zat.json,analysis\assistant-ingest\chunk-lookup\bible-summary.json `
+  --out analysis\assistant-ingest\kv\assistant-kv-bulk.json `
+  --lexicalKey lexical:domain
+```
+
+When domain lexical shards are present in KV, configure the Worker to route by
+domain:
+
+```text
+ASSISTANT_LEXICAL_KEYS=lexical:domain
+```
 
 Upload the generated file to the configured Worker KV binding:
 
 ```powershell
 cd workers\assistant
-npx wrangler kv bulk put ..\..\analysis\assistant-ingest\kv\wa3zat-kv-bulk.json --binding ASSISTANT_CHUNKS
+npx wrangler kv bulk put ..\..\analysis\assistant-ingest\kv\assistant-kv-bulk.json --binding ASSISTANT_CHUNKS
 ```
 
 If the binding is not configured yet, upload by namespace ID:
 
 ```powershell
-npx wrangler kv bulk put ..\..\analysis\assistant-ingest\kv\wa3zat-kv-bulk.json --namespace-id <KV_NAMESPACE_ID>
+npx wrangler kv bulk put ..\..\analysis\assistant-ingest\kv\assistant-kv-bulk.json --namespace-id <KV_NAMESPACE_ID>
 ```
 
 Verify a chunk and the lexical fallback key:
 
 ```powershell
 npx wrangler kv key get "wa3zat:ElTariqElDa5ely:0" --binding ASSISTANT_CHUNKS
-npx wrangler kv key get "lexical:wa3zat" --binding ASSISTANT_CHUNKS
+npx wrangler kv key get "lexical:domain:ta3lim" --binding ASSISTANT_CHUNKS
 ```
 
 ## Vectorize Embedding Preparation
@@ -126,7 +177,21 @@ Default output:
 The script sends each chunk's normalized `search_text` to Workers AI using
 `@cf/baai/bge-m3`. It writes Vectorize NDJSON where each vector `id` is the
 original `chunk_id`. Do not embed original `text`; original text is hydrated
-from KV after retrieval.
+from KV after retrieval. Vector metadata includes `semanticDomain` and compact
+comma-separated `facets` for future filtering.
+
+Prepare Bible summary vectors without uploading:
+
+```powershell
+node --env-file=.env scripts\prepare-vectorize-embeddings.mjs `
+  --input analysis\assistant-ingest\chunk-lookup\bible-summary.json `
+  --out analysis\assistant-ingest\vectorize\bible-summary-embeddings.ndjson `
+  --batchSize 1 --maxRetries 6 --retryDelayMs 1500
+```
+
+Remote KV upload, Vectorize insertion, index replacement, or index deletion are
+separate operational migration steps and should not be run as part of local
+corpus generation.
 
 Workers AI can occasionally return transient `408`, `429`, or `5xx` responses.
 The script retries those responses with linear backoff. If timeouts continue,

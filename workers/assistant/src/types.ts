@@ -22,12 +22,18 @@ export type RetrievedChunk = {
   library?: string;
   section?: string;
   language?: string;
+  semanticDomain?: string;
+  facets?: string[];
 };
 
 export type StoredChunk = Omit<RetrievedChunk, "score"> & {
   score?: number;
   search_text?: string;
   source_ref?: string;
+  summary?: string;
+  categories?: string[];
+  authors?: string[];
+  keywords?: string[];
 };
 
 export type Citation = {
@@ -137,6 +143,7 @@ export type VectorizeBinding = {
     options?: {
       topK?: number;
       returnMetadata?: boolean;
+      filter?: Record<string, unknown>;
     },
   ) => Promise<{
     matches?: VectorizeMatch[];
@@ -184,6 +191,7 @@ export type Env = BetaAccessEnv &
   AssistantLlmEnv & {
     ASSISTANT_ENV?: string;
     ASSISTANT_EMBEDDING_MODEL?: string;
+    ASSISTANT_LEXICAL_KEYS?: string;
     RETRIEVAL_TOP_K?: string;
     RETRIEVAL_CANDIDATE_K?: string;
     ASSISTANT_AI?: AssistantAiBinding;

@@ -164,3 +164,55 @@ test("retries transient Workers AI embedding timeouts", async () => {
   const rows = fs.readFileSync(outPath, "utf8").trim().split("\n").map(JSON.parse);
   assert.deepEqual(rows[0].values, [0.7, 0.8, 0.9]);
 });
+
+test("writes semantic domain metadata for Vectorize filtering", async () => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "assistant-vectorize-domain-"));
+  const lookupPath = path.join(fixtureRoot, "domain.json");
+  const outPath = path.join(fixtureRoot, "domain-embeddings.ndjson");
+
+  fs.writeFileSync(
+    lookupPath,
+    JSON.stringify(
+      {
+        "bible:Genesis:0": {
+          doc_id: "bible:Genesis",
+          chunk_id: "bible:Genesis:0",
+          search_text: "genesis creation covenant",
+          content_type: "bible_summary",
+          library: "Bible Summary",
+          language: "en",
+          source_ref: "Genesis.md",
+          semanticDomain: "bible",
+          facets: ["bible", "book"],
+        },
+      },
+      null,
+      2,
+    ),
+    "utf8",
+  );
+
+  const { prepareVectorizeEmbeddings } = await import(pathToFileURL(scriptPath).href);
+  await prepareVectorizeEmbeddings({
+    input: lookupPath,
+    out: outPath,
+    accountId: "account-id",
+    apiToken: "token",
+    model: "@cf/baai/bge-m3",
+    batchSize: 1,
+    fetchImpl: async () =>
+      new Response(
+        JSON.stringify({
+          success: true,
+          result: {
+            data: [[0.1, 0.2, 0.3]],
+          },
+        }),
+        { status: 200 },
+      ),
+  });
+
+  const [row] = fs.readFileSync(outPath, "utf8").trim().split("\n").map(JSON.parse);
+  assert.equal(row.metadata.semanticDomain, "bible");
+  assert.equal(row.metadata.facets, "bible,book");
+});

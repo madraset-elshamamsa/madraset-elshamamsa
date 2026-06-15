@@ -23,7 +23,7 @@ const DEFAULTS = {
     "kv",
     "wa3zat-kv-bulk.json",
   ),
-  lexicalKey: "lexical:wa3zat",
+  lexicalKey: "lexical:domain",
 };
 
 const LEXICAL_FIELDS = [
@@ -35,9 +35,13 @@ const LEXICAL_FIELDS = [
   "content_type",
   "section",
   "language",
-  "text",
-  "search_text",
   "source_ref",
+  "summary",
+  "categories",
+  "authors",
+  "keywords",
+  "semanticDomain",
+  "facets",
 ];
 
 function parseArgs(argv) {
@@ -68,6 +72,13 @@ function parseArgs(argv) {
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, "utf8").replace(/^\uFEFF/, ""));
+}
+
+function inputPaths(input) {
+  return String(input)
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
 
 function ensureDir(dir) {
@@ -104,38 +115,59 @@ function compactLexicalChunk(chunk) {
   for (const field of LEXICAL_FIELDS) {
     if (typeof chunk[field] === "string") {
       compact[field] = chunk[field];
+    } else if (
+      Array.isArray(chunk[field]) &&
+      chunk[field].every((item) => typeof item === "string")
+    ) {
+      compact[field] = chunk[field];
     }
   }
   return compact;
 }
 
+function lexicalKeyForChunk(baseKey, chunk) {
+  if (baseKey === "lexical:domain") {
+    const domain = typeof chunk.semanticDomain === "string" ? chunk.semanticDomain : "ta3lim";
+    return `${baseKey}:${domain}`;
+  }
+  return baseKey;
+}
+
 export function prepareKvBulk(options = {}) {
   const args = { ...DEFAULTS, ...options };
-  const lookup = readJson(args.input);
-
-  if (!lookup || typeof lookup !== "object" || Array.isArray(lookup)) {
-    throw new Error(`Expected lookup JSON object at ${args.input}`);
-  }
+  const lookups = inputPaths(args.input).map((input) => {
+    const lookup = readJson(input);
+    if (!lookup || typeof lookup !== "object" || Array.isArray(lookup)) {
+      throw new Error(`Expected lookup JSON object at ${input}`);
+    }
+    return lookup;
+  });
 
   const entries = [];
-  const lexicalChunks = [];
-  const keys = Object.keys(lookup).sort();
+  const lexicalByKey = new Map();
+  const mergedLookup = Object.assign({}, ...lookups);
+  const keys = Object.keys(mergedLookup).sort();
 
   for (const key of keys) {
-    const chunk = lookup[key];
+    const chunk = mergedLookup[key];
     validateChunk(key, chunk);
 
     entries.push({
       key,
       value: JSON.stringify(chunk),
     });
+    const lexicalKey = lexicalKeyForChunk(args.lexicalKey, chunk);
+    const lexicalChunks = lexicalByKey.get(lexicalKey) ?? [];
     lexicalChunks.push(compactLexicalChunk(chunk));
+    lexicalByKey.set(lexicalKey, lexicalChunks);
   }
 
-  entries.push({
-    key: args.lexicalKey,
-    value: JSON.stringify(lexicalChunks),
-  });
+  for (const [key, lexicalChunks] of [...lexicalByKey.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    entries.push({
+      key,
+      value: JSON.stringify(lexicalChunks),
+    });
+  }
 
   ensureDir(path.dirname(args.out));
   fs.writeFileSync(args.out, `${JSON.stringify(entries, null, 2)}\n`, "utf8");

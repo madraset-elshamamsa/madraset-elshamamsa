@@ -1,6 +1,6 @@
 # Agentic Chatbot Architecture
 
-> Last updated: 2026-06-07 | Status: Draft
+> Last updated: 2026-06-15 | Status: Draft
 
 ## Summary
 
@@ -83,16 +83,17 @@ P0 request flow:
 6. Minimal guardrails check source coverage and citation validity.
 7. API returns the answer, citations, suggested links, and confidence.
 
-Later phases add intent routing, full feedback logging, Braintrust traces,
-model escalation, and tool-specific workflows.
+Later phases add full feedback logging, Braintrust traces, model escalation,
+and tool-specific workflows.
 
 Recommended runtime:
 
 - Cloudflare Worker for `POST /api/assistant/message`.
 - Private beta route, such as `/chatbot/ai-beta`.
-- Use the controlled retrieval stack selected in P0.3: Direct Vectorize for
-  semantic candidates, a lexical fallback for exact terms, fusion/reranking by
-  stable `chunk_id`, and lookup-store hydration from original `text`.
+- Use the controlled retrieval stack selected in P0.3 and expanded in P0.6:
+  Direct Vectorize for semantic candidates, internal semantic-domain routing, a
+  lean lexical fallback for exact terms, fusion/reranking by stable `chunk_id`,
+  and lookup-store hydration from original `text`.
 - Cloudflare AI Search is retained only as rejected P0 evidence, not as the
   primary retrieval layer.
 - OpenRouter for a configurable low-cost model in P0, with escalation deferred
@@ -103,14 +104,32 @@ Recommended runtime:
 Upstash Vector remains a contingency if Cloudflare Vectorize quality,
 metadata filtering, or ingestion ergonomics regress on broader corpora. Algolia
 remains the metadata/search spine and a possible future lexical source, but the
-P0.3 Worker currently uses its own generated lexical lookup for the Wa3zat
-pivot corpus.
+Worker currently uses generated lean KV lexical shards grouped by semantic
+domain.
+
+Current deployed retrieval shape after P0.6:
+
+- One shared Cloudflare Vectorize index for Wa3zat and Bible Summary.
+- Vector IDs equal stable `chunk_id` values.
+- Vector metadata includes `semanticDomain`.
+- Worker query routing selects one or more internal domains before retrieval.
+- Vectorize is queried with `semanticDomain` filtering, with a fallback to
+  unfiltered vector search if the binding rejects the filter.
+- KV stores full hydrated chunks by `chunk_id`.
+- KV also stores lean lexical shards as `lexical:domain:<semanticDomain>`.
+- Lexical records contain metadata and `chunk_id`, not full `text` or full
+  `search_text`.
+- Source libraries remain ingestion/provenance labels, not user-facing required
+  filters.
+- The active domain taxonomy is documented in
+  `docs/features/assistant-semantic-domain-taxonomy.md`.
 
 ## Knowledge Sources
 
 MVP source scope:
 
 - Public article pages.
+- Bible Summary pages.
 - [Optionally] Public e-learning lesson pages.
 - Public search metadata from existing Algolia export files.
 - Public page titles, URLs, libraries, sections, summaries, and extracted body
@@ -132,7 +151,9 @@ Indexing should start with a hybrid approach:
 3. Chunk text by article section where possible.
 4. Add `content_type` metadata such as `hymn`, `article`, `lesson`, `quote`,
    or `bible_summary`.
-5. Store both a `text` field (original, formatted Arabic with tashkeel intact)
+5. Add `semanticDomain` and optional `facets` according to
+   `docs/features/assistant-semantic-domain-taxonomy.md`.
+6. Store both a `text` field (original, formatted Arabic with tashkeel intact)
    and a `search_text` field (normalized: tashkeel stripped, alef/ya/ta marbuta
    variants standardized). Feed `search_text` to the embedding model and search
    index for high recall. Feed `text` to the LLM and surface it in citation
@@ -290,17 +311,17 @@ quality is proven.
 
 ## Recommended Components
 
-| Area                          | Recommendation                                      | Notes                                                                                                                                                                                                           |
-| ----------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Worker runtime                | Cloudflare Workers with TypeScript and Wrangler     | Generate runtime/binding types with `wrangler types` so Vectorize, AI, and future bindings stay typed against the actual Worker configuration.                                                                  |
-| Worker routing                | Hono                                                | Small Worker-native router. Use it for `/api/assistant/message`, health checks, and later feedback/scheduled ingestion hooks.                                                                                   |
-| Retrieval                     | Controlled Worker retrieval                         | P0.3 selected Direct Vectorize + lexical fallback + fusion/reranking by `chunk_id` + lookup hydration from original `text`. Wa3zat Worker eval passed at top-5 `39/40`, rank-1 `33/40`, invariant failures `0`. |
-| Vector contingency            | Upstash as contingency                              | Direct Vectorize keeps the stack on Cloudflare and lets the Worker hydrate by `chunk_id`. Upstash remains a contingency if Cloudflare Vectorize quality or operations are not good enough on broader corpora.   |
-| LLM routing                   | OpenRouter                                          | Use OpenRouter's OpenAI-compatible API or SDK. Configure provider routing and data-policy settings; keep all keys server-side.                                                                                  |
-| Streaming / structured output | Defer Vercel AI SDK decision                        | It may simplify streaming, structured outputs, and Braintrust tracing, but should be proven inside Cloudflare Workers with OpenRouter before becoming a hard dependency.                                        |
-| Observability and evals       | Manual eval first, then Braintrust TypeScript SDK   | Start with 30 to 40 manual Arabic questions. Add Braintrust for offline evals, trace logging, online scoring, and feedback-driven dataset growth after the thin loop works.                                     |
-| UI                            | Custom lightweight PHP/MDB/vanilla JS beta UI first | Fits the current site and avoids introducing React for a private beta. Reconsider `assistant-ui` only if the chatbot becomes a rich standalone React surface.                                                   |
-| HTML extraction               | Node script with an HTML parser                     | Prefer structured parsing over regex. Extract article body, headings, title, URL, library, and summary while dropping nav/footer/scripts. Produce both `text` and `search_text` fields during extraction.       |
+| Area                          | Recommendation                                      | Notes                                                                                                                                                                                                                                                                              |
+| ----------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Worker runtime                | Cloudflare Workers with TypeScript and Wrangler     | Generate runtime/binding types with `wrangler types` so Vectorize, AI, and future bindings stay typed against the actual Worker configuration.                                                                                                                                     |
+| Worker routing                | Hono                                                | Small Worker-native router. Use it for `/api/assistant/message`, health checks, and later feedback/scheduled ingestion hooks.                                                                                                                                                      |
+| Retrieval                     | Controlled Worker retrieval                         | P0.6 uses Direct Vectorize + semantic-domain routing/filtering + lean lexical domain shards + fusion/reranking by `chunk_id` + lookup hydration from original `text`. Remote evals passed: Bible `31/38`, Wa3zat regression `34/40`, mixed-domain `12/12`, invariant failures `0`. |
+| Vector contingency            | Upstash as contingency                              | Direct Vectorize keeps the stack on Cloudflare and lets the Worker hydrate by `chunk_id`. Upstash remains a contingency if Cloudflare Vectorize quality or operations are not good enough on broader corpora.                                                                      |
+| LLM routing                   | OpenRouter                                          | Use OpenRouter's OpenAI-compatible API or SDK. Configure provider routing and data-policy settings; keep all keys server-side.                                                                                                                                                     |
+| Streaming / structured output | Defer Vercel AI SDK decision                        | It may simplify streaming, structured outputs, and Braintrust tracing, but should be proven inside Cloudflare Workers with OpenRouter before becoming a hard dependency.                                                                                                           |
+| Observability and evals       | Manual eval first, then Braintrust TypeScript SDK   | Start with 30 to 40 manual Arabic questions. Add Braintrust for offline evals, trace logging, online scoring, and feedback-driven dataset growth after the thin loop works.                                                                                                        |
+| UI                            | Custom lightweight PHP/MDB/vanilla JS beta UI first | Fits the current site and avoids introducing React for a private beta. Reconsider `assistant-ui` only if the chatbot becomes a rich standalone React surface.                                                                                                                      |
+| HTML extraction               | Node script with an HTML parser                     | Prefer structured parsing over regex. Extract article body, headings, title, URL, library, and summary while dropping nav/footer/scripts. Produce both `text` and `search_text` fields during extraction.                                                                          |
 
 Useful ready-made options:
 
@@ -308,8 +329,9 @@ Useful ready-made options:
 - Hono provides routing without a large framework.
 - Cloudflare AI Search was tested and rejected for P0 because it did not meet
   the retrieval gate or preserve application chunk identity well enough.
-- Direct Vectorize gives stable IDs; P0.3 adds lexical retrieval and fusion for
-  exact Arabic, title, Coptic, transliterated, and liturgical terms.
+- Direct Vectorize gives stable IDs; P0.6 adds semantic-domain routing and lean
+  lexical shards for exact Arabic titles, metadata, Coptic, transliterated, and
+  liturgical terms.
 - OpenRouter provides multi-model routing behind one API.
 - Braintrust provides the eval and trace loop.
 - `assistant-ui` is a good React chat component library, but it is not the
@@ -414,9 +436,10 @@ Phase 4: Added-value features
 
 ## Open Questions / Risks
 
-- P0.3 retrieval passed on Wa3zat. The next risk is broader corpus coverage:
-  hymns, lessons, Coptic text, transliterated text, and liturgical keywords may
-  need additional chunking and lexical handling.
+- P0.6 retrieval passed on Wa3zat + Bible Summary with semantic-domain routing.
+  The next risk is broader corpus coverage: hymns, lessons, Coptic text,
+  transliterated text, rites, and liturgical keywords may need additional
+  chunking and lexical handling.
 - Full-content extraction needs careful HTML cleanup so chunks do not include
   navigation, footer, scripts, or unrelated page chrome.
 - PHP should not own model calls. The Worker handles all model, retrieval, and

@@ -5,6 +5,8 @@ import type {
   StoredChunk,
   VectorizeMatch,
 } from "./types";
+import { routeRetrievalDomains } from "./domain-router";
+import { normalizeArabicForSearch } from "./arabic";
 
 type RetrievalCandidate = {
   chunk_id: string;
@@ -14,12 +16,19 @@ type RetrievalCandidate = {
   chunk?: StoredChunk;
 };
 
+type LexicalRecord = Partial<StoredChunk> & {
+  doc_id: string;
+  chunk_id: string;
+  title: string;
+  url: string;
+};
+
 const DEFAULT_TOP_K = 5;
 const DEFAULT_CANDIDATE_K = 30;
 const RRF_K = 60;
 const LEXICAL_SCORE_WEIGHT = 0.001;
 const BROAD_TITLE_INTRO_PRIOR = 15;
-const LEXICAL_CORPUS_KEY = "lexical:wa3zat";
+const DEFAULT_LEXICAL_CORPUS_KEYS = ["lexical:wa3zat"];
 
 export async function retrieveChunks(
   env: Env,
@@ -32,9 +41,10 @@ export async function retrieveChunks(
     100,
   );
 
+  const routedDomains = routeRetrievalDomains(normalizedQuery).domains;
   const [vectorCandidates, lexicalCandidates] = await Promise.all([
-    retrieveVectorCandidates(env, normalizedQuery, candidateK),
-    retrieveLexicalCandidates(env, normalizedQuery, candidateK),
+    retrieveVectorCandidates(env, normalizedQuery, candidateK, routedDomains),
+    retrieveLexicalCandidates(env, normalizedQuery, candidateK, routedDomains),
   ]);
 
   const fused = fuseCandidates([...vectorCandidates, ...lexicalCandidates]);
@@ -54,14 +64,14 @@ export async function debugRetrieveChunks(
     100,
   );
   const sampleKey = "wa3zat:ElTariqElDa5ely:0";
-  const lexicalCorpus = await env.ASSISTANT_CHUNKS?.get(LEXICAL_CORPUS_KEY, {
-    type: "json",
-  });
+  const routedDomains = routeRetrievalDomains(normalizedQuery).domains;
+  const lexicalCorpora = await loadLexicalCorpora(env, routedDomains);
   const sampleChunk = await env.ASSISTANT_CHUNKS?.get(sampleKey, { type: "json" });
   const lexicalCandidates = await retrieveLexicalCandidates(
     env,
     normalizedQuery,
     candidateK,
+    routedDomains,
   );
 
   let vectorCandidates: RetrievalCandidate[] = [];
@@ -72,6 +82,7 @@ export async function debugRetrieveChunks(
       env,
       normalizedQuery,
       candidateK,
+      routedDomains,
     );
     vectorCandidates = vectorDebug.candidates;
     embeddingLength = vectorDebug.embeddingLength;
@@ -87,8 +98,8 @@ export async function debugRetrieveChunks(
   return {
     normalized_query: normalizedQuery,
     kv: {
-      lexical_type: valueKind(lexicalCorpus),
-      lexical_count: Array.isArray(lexicalCorpus) ? lexicalCorpus.length : 0,
+      lexical_type: lexicalCorpora.every(Array.isArray) ? "array" : "other",
+      lexical_count: lexicalCorpora.reduce((sum, corpus) => sum + corpus.length, 0),
       sample_key: sampleKey,
       sample_type: valueKind(sampleChunk),
     },
@@ -127,14 +138,17 @@ async function retrieveVectorCandidates(
   env: Env,
   normalizedQuery: string,
   candidateK: number,
+  routedDomains: string[],
 ): Promise<RetrievalCandidate[]> {
-  return (await retrieveVectorCandidatesWithDebug(env, normalizedQuery, candidateK)).candidates;
+  return (await retrieveVectorCandidatesWithDebug(env, normalizedQuery, candidateK, routedDomains))
+    .candidates;
 }
 
 async function retrieveVectorCandidatesWithDebug(
   env: Env,
   normalizedQuery: string,
   candidateK: number,
+  routedDomains: string[] = routeRetrievalDomains(normalizedQuery).domains,
 ): Promise<{ candidates: RetrievalCandidate[]; embeddingLength: number }> {
   if (!env.ASSISTANT_AI || !env.ASSISTANT_VECTORIZE || !env.ASSISTANT_EMBEDDING_MODEL) {
     return { candidates: [], embeddingLength: 0 };
@@ -150,10 +164,20 @@ async function retrieveVectorCandidatesWithDebug(
     return { candidates: [], embeddingLength: 0 };
   }
 
-  const result = await env.ASSISTANT_VECTORIZE.query(vector, {
+  const queryOptions = {
     topK: candidateK,
     returnMetadata: true,
-  });
+    filter: vectorDomainFilter(routedDomains),
+  };
+  let result;
+  try {
+    result = await env.ASSISTANT_VECTORIZE.query(vector, queryOptions);
+  } catch (error) {
+    result = await env.ASSISTANT_VECTORIZE.query(vector, {
+      topK: candidateK,
+      returnMetadata: true,
+    });
+  }
 
   return {
     candidates: (result.matches ?? [])
@@ -166,6 +190,11 @@ async function retrieveVectorCandidatesWithDebug(
       })),
     embeddingLength: vector.length,
   };
+}
+
+function vectorDomainFilter(routedDomains: string[]): Record<string, unknown> | undefined {
+  if (!routedDomains.length) return undefined;
+  return { semanticDomain: { $in: routedDomains } };
 }
 
 function extractEmbedding(response: unknown): number[] {
@@ -186,14 +215,14 @@ async function retrieveLexicalCandidates(
   env: Env,
   normalizedQuery: string,
   candidateK: number,
+  routedDomains = routeRetrievalDomains(normalizedQuery).domains,
 ): Promise<RetrievalCandidate[]> {
-  const corpus = await env.ASSISTANT_CHUNKS?.get(LEXICAL_CORPUS_KEY, { type: "json" });
-  if (!Array.isArray(corpus)) {
+  const corpus = (await loadLexicalCorpora(env, routedDomains)).flat();
+  if (!corpus.length) {
     return [];
   }
 
   return corpus
-    .filter(isStoredChunk)
     .map((chunk) => ({
       chunk,
       score: scoreLexicalChunk(chunk, normalizedQuery),
@@ -206,22 +235,51 @@ async function retrieveLexicalCandidates(
       rank: index + 1,
       source: "lexical",
       score: entry.score,
-      chunk: entry.chunk,
+      chunk: isStoredChunk(entry.chunk) ? entry.chunk : undefined,
     }));
 }
 
-function scoreLexicalChunk(chunk: StoredChunk, normalizedQuery: string): number {
+async function loadLexicalCorpora(env: Env, routedDomains: string[]): Promise<LexicalRecord[][]> {
+  const keys = lexicalCorpusKeys(env, routedDomains);
+  const corpora = await Promise.all(
+    keys.map((key) => env.ASSISTANT_CHUNKS?.get(key, { type: "json" })),
+  );
+
+  return corpora.map((corpus) => (Array.isArray(corpus) ? corpus.filter(isLexicalRecord) : []));
+}
+
+function lexicalCorpusKeys(env: Env, routedDomains: string[]): string[] {
+  const configured = env.ASSISTANT_LEXICAL_KEYS?.split(",")
+    .map((key) => key.trim())
+    .filter(Boolean);
+
+  const baseKeys = configured?.length ? configured : DEFAULT_LEXICAL_CORPUS_KEYS;
+  return baseKeys.flatMap((key) => {
+    if (key === "lexical:domain") {
+      return routedDomains.map((domain) => `${key}:${domain}`);
+    }
+    return key;
+  });
+}
+
+function scoreLexicalChunk(chunk: LexicalRecord, normalizedQuery: string): number {
   const haystacks = [
     { value: chunk.title, weight: 20 },
     { value: chunk.section, weight: 10 },
     { value: chunk.search_text, weight: 12 },
+    { value: chunk.summary, weight: 8 },
+    { value: joinedField(chunk.categories), weight: 8 },
+    { value: joinedField(chunk.keywords), weight: 8 },
+    { value: chunk.semanticDomain, weight: 8 },
+    { value: joinedField(chunk.facets), weight: 8 },
+    { value: joinedField(chunk.authors), weight: 6 },
     { value: chunk.text, weight: 4 },
   ];
-  const tokens = normalizedQuery.split(/\s+/).filter((token) => token.length > 1);
+  const tokens = tokenize(normalizedQuery);
   let score = 0;
 
   for (const haystack of haystacks) {
-    const value = haystack.value ?? "";
+    const value = normalizeLexicalValue(haystack.value);
     if (value.includes(normalizedQuery)) {
       score += haystack.weight;
     }
@@ -240,11 +298,11 @@ function scoreLexicalChunk(chunk: StoredChunk, normalizedQuery: string): number 
 }
 
 function isBroadTitleQuery(
-  chunk: StoredChunk,
+  chunk: LexicalRecord,
   normalizedQuery: string,
   queryTokens: string[],
 ): boolean {
-  const title = chunk.title ?? "";
+  const title = normalizeLexicalValue(chunk.title);
   const titleTokens = tokenize(title);
   if (!titleTokens.length) {
     return false;
@@ -257,12 +315,30 @@ function isBroadTitleQuery(
     return false;
   }
 
-  const sectionTokens = tokenize(chunk.section ?? "");
+  const sectionTokens = tokenize(normalizeLexicalValue(chunk.section));
   return !sectionTokens.some((token) => queryTokens.includes(token));
 }
 
+function normalizeLexicalValue(value: string | undefined): string {
+  return normalizeArabicForSearch(value ?? "");
+}
+
 function tokenize(value: string): string[] {
-  return value.split(/\s+/).filter((token) => token.length > 1);
+  const tokens = value.split(/\s+/).filter((token) => token.length > 1);
+  return [...new Set(tokens.flatMap((token) => [token, stripArabicArticle(token)]))].filter(
+    (token) => token.length > 1,
+  );
+}
+
+function stripArabicArticle(token: string): string {
+  if (token.startsWith("ال") && token.length > 3) {
+    return token.slice(2);
+  }
+  return token;
+}
+
+function joinedField(value: string[] | undefined): string {
+  return Array.isArray(value) ? value.join(" ") : "";
 }
 
 function chunkOrdinal(chunkId: string): number {
@@ -343,6 +419,8 @@ function toRetrievedChunk(value: unknown, score: number): RetrievedChunk | null 
     library: stringField(record, "library"),
     section: stringField(record, "section"),
     language: stringField(record, "language"),
+    semanticDomain: stringField(record, "semanticDomain"),
+    facets: stringArrayField(record, "facets"),
   };
 }
 
@@ -358,6 +436,17 @@ function isStoredChunk(value: unknown): value is StoredChunk {
   );
 }
 
+function isLexicalRecord(value: unknown): value is LexicalRecord {
+  const record = asRecord(value);
+  return Boolean(
+    record &&
+    stringField(record, "doc_id") &&
+    stringField(record, "chunk_id") &&
+    stringField(record, "title") &&
+    stringField(record, "url"),
+  );
+}
+
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" ? (value as Record<string, unknown>) : null;
 }
@@ -365,6 +454,13 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 function stringField(source: Record<string, unknown>, key: string): string | undefined {
   const value = source[key];
   return typeof value === "string" ? value : undefined;
+}
+
+function stringArrayField(source: Record<string, unknown>, key: string): string[] | undefined {
+  const value = source[key];
+  return Array.isArray(value) && value.every((item) => typeof item === "string")
+    ? value
+    : undefined;
 }
 
 function isFiniteNumber(value: unknown): value is number {

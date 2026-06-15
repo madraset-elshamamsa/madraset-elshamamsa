@@ -22,7 +22,14 @@ const DEFAULTS = {
   retryDelayMs: 1000,
 };
 
-const METADATA_FIELDS = ["doc_id", "content_type", "library", "language", "source_ref"];
+const METADATA_FIELDS = [
+  "doc_id",
+  "content_type",
+  "library",
+  "language",
+  "source_ref",
+  "semanticDomain",
+];
 
 function parseArgs(argv) {
   const args = {
@@ -129,6 +136,9 @@ function metadataFor(chunk) {
     if (typeof chunk[field] === "string") {
       metadata[field] = chunk[field];
     }
+  }
+  if (Array.isArray(chunk.facets) && chunk.facets.every((facet) => typeof facet === "string")) {
+    metadata.facets = chunk.facets.join(",");
   }
   return metadata;
 }

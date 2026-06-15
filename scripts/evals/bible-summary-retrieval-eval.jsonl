@@ -1,0 +1,38 @@
+{"id":"bible-summary-core-001","tier":"core","query":"ما هو ملخص سفر التكوين عن الخلقة والسقوط وخطة الخلاص؟","expected_title":"تكوين","expected_source_ref":"Genesis.mdx","tests":"Broad Old Testament book summary"}
+{"id":"bible-summary-core-002","tier":"core","query":"في سفر التكوين ما معنى العهد مع إبراهيم ونسله؟","expected_title":"تكوين","expected_source_ref":"Genesis.mdx","tests":"Genesis covenant section"}
+{"id":"bible-summary-core-003","tier":"core","query":"ما هو ملخص سفر الخروج عن موسى والعبور والفصح؟","expected_title":"خروج","expected_source_ref":"Exodus.mdx","tests":"Exodus broad retrieval"}
+{"id":"bible-summary-core-004","tier":"core","query":"ما الذي يشرحه سفر اللاويين عن الذبائح والقداسة؟","expected_title":"لاويين","expected_source_ref":"Leviticus.mdx","tests":"Leviticus theme retrieval"}
+{"id":"bible-summary-core-005","tier":"core","query":"ما هو ملخص سفر العدد عن البرية وتذمر الشعب؟","expected_title":"عدد","expected_source_ref":"Numbers.mdx","tests":"Numbers wilderness theme"}
+{"id":"bible-summary-core-006","tier":"core","query":"ما فكرة سفر التثنية عن الوصية والعهد قبل دخول أرض الموعد؟","expected_title":"تثنية","expected_source_ref":"Deuteronomy.mdx","tests":"Deuteronomy covenant theme"}
+{"id":"bible-summary-core-007","tier":"core","query":"ما هو ملخص سفر يشوع عن دخول أرض الموعد؟","expected_title":"يشوع","expected_source_ref":"Joshua.mdx","tests":"Joshua broad retrieval"}
+{"id":"bible-summary-core-008","tier":"core","query":"ما هي دائرة السقوط والرجوع في سفر القضاة؟","expected_title":"القضاة","expected_source_ref":"Judges.mdx","tests":"Judges cycle retrieval"}
+{"id":"bible-summary-core-009","tier":"core","query":"ما معنى الأمانة في قصة راعوث؟","expected_title":"راعوث","expected_source_ref":"Ruth.mdx","tests":"Ruth character/theme retrieval"}
+{"id":"bible-summary-core-010","tier":"core","query":"ماذا نتعلم من شاول وداود في صموئيل الأول؟","expected_title":"صموئيل الأول","expected_source_ref":"Samuel1.mdx","tests":"Samuel first retrieval"}
+{"id":"bible-summary-core-011","tier":"core","query":"ما هو ملخص سفر صموئيل الثاني عن داود والملكوت؟","expected_title":"صموئيل الثاني","expected_source_ref":"Samuel2.mdx","tests":"Samuel second retrieval"}
+{"id":"bible-summary-core-012","tier":"core","query":"ما الذي يشرحه سفر الملوك الأول عن سليمان وانقسام المملكة؟","expected_title":"ملوك الأول","expected_source_ref":"Kings-1.mdx","tests":"Kings first retrieval"}
+{"id":"bible-summary-core-013","tier":"core","query":"ما هو ملخص سفر الملوك الثاني عن السبي وسقوط المملكة؟","expected_title":"ملوك الثاني","expected_source_ref":"Kings-2.mdx","tests":"Kings second retrieval"}
+{"id":"bible-summary-core-014","tier":"core","query":"ما معنى الرجوع وبناء الهيكل في سفر عزرا؟","expected_title":"عزرا","expected_source_ref":"Ezra.mdx","tests":"Ezra restoration retrieval"}
+{"id":"bible-summary-core-015","tier":"core","query":"ما الذي نتعلمه من نحميا عن بناء السور والصلاة؟","expected_title":"نحميا","expected_source_ref":"Nehemiah.mdx","tests":"Nehemiah broad retrieval"}
+{"id":"bible-summary-core-016","tier":"core","query":"ما هو ملخص سفر أستير عن إنقاذ الشعب؟","expected_title":"أستير","expected_source_ref":"Esther.mdx","tests":"Esther broad retrieval"}
+{"id":"bible-summary-core-017","tier":"core","query":"ما معنى الألم والصبر في سفر أيوب؟","expected_title":"أيوب","expected_source_ref":"Job.mdx","tests":"Job suffering retrieval"}
+{"id":"bible-summary-core-018","tier":"core","query":"ما الذي يقوله سفر المزامير الجزء الأول عن طوبى للرجل ولماذا ارتجت الأمم؟","expected_title":"مزامير - الجزء الأول","expected_source_ref":"Psalms-1.mdx","tests":"Psalms multi-part first segment"}
+{"id":"bible-summary-core-019","tier":"core","query":"ما هو ملخص أمثال عن الحكمة ومخافة الرب؟","expected_title":"أمثال","expected_source_ref":"Proverbs.mdx","tests":"Proverbs wisdom retrieval"}
+{"id":"bible-summary-core-020","tier":"core","query":"ما معنى باطل الأباطيل في سفر الجامعة؟","expected_title":"جامعة","expected_source_ref":"Ecclesiastes.mdx","tests":"Ecclesiastes retrieval"}
+{"id":"bible-summary-core-021","tier":"core","query":"ما هو ملخص نشيد الأنشاد عن المحبة؟","expected_title":"نشيد الأنشاد","expected_source_ref":"SongOfSongs.mdx","tests":"Song of Songs retrieval"}
+{"id":"bible-summary-core-022","tier":"core","query":"ما الذي يشرحه إشعياء الجزء الأول عن القضاء والرجاء وعمانوئيل؟","expected_title":"إشعياء - الجزء الأول","expected_source_ref":"Isaiah-1.mdx","tests":"Isaiah multi-part first segment"}
+{"id":"bible-summary-core-023","tier":"core","query":"في إشعياء الجزء السادس ما معنى العبد المتألم والرجاء؟","expected_title":"إشعياء - الجزء السادس","expected_source_ref":"Isaiah-6.mdx","tests":"Isaiah multi-part later segment"}
+{"id":"bible-summary-core-024","tier":"core","query":"ما هو ملخص إرميا عن التوبة والعهد الجديد؟","expected_title":"إرميا","expected_source_ref":"Jeremiah.mdx","tests":"Jeremiah retrieval"}
+{"id":"bible-summary-core-025","tier":"core","query":"ما معنى الرجاء وسط الحزن في مراثي إرميا؟","expected_title":"مراثي إرميا","expected_source_ref":"Lamentations.mdx","tests":"Lamentations retrieval"}
+{"id":"bible-summary-core-026","tier":"core","query":"ما الذي يشرحه سفر دانيال عن الأمانة في الغربة؟","expected_title":"دانيال","expected_source_ref":"DanielSefr.mdx","tests":"Daniel retrieval"}
+{"id":"bible-summary-core-027","tier":"core","query":"ما هو ملخص يونان عن توبة نينوى ورحمة ربنا؟","expected_title":"يونان","expected_source_ref":"Jonah.mdx","tests":"Jonah retrieval"}
+{"id":"bible-summary-core-028","tier":"core","query":"ما معنى رتب أولوياتك صح في سفر حجي؟","expected_title":"حجي","expected_source_ref":"Haggai.mdx","tests":"Haggai retrieval"}
+{"id":"bible-summary-core-029","tier":"core","query":"ما هو ملخص طوبيا عن الضيقة والملاك رافائيل؟","expected_title":"طوبيا","expected_source_ref":"Tobia.mdx","tests":"Deuterocanonical Tobit retrieval"}
+{"id":"bible-summary-core-030","tier":"core","query":"ما الذي يشرحه سفر الحكمة عن البار والأشرار؟","expected_title":"الحكمة","expected_source_ref":"Wisdom.mdx","tests":"Deuterocanonical Wisdom retrieval"}
+{"id":"bible-summary-core-031","tier":"core","query":"ما هو ملخص إنجيل متى عن الملكوت وتحقيق النبوات؟","expected_title":"متى","expected_source_ref":"Matthew.mdx","tests":"Matthew retrieval"}
+{"id":"bible-summary-core-032","tier":"core","query":"ما هو ملخص إنجيل مرقس عن يسوع الخادم المتألم؟","expected_title":"مرقس","expected_source_ref":"Mark.mdx","tests":"Mark retrieval"}
+{"id":"bible-summary-core-033","tier":"core","query":"ما هو ملخص إنجيل لوقا عن الخلاص لكل الناس؟","expected_title":"لوقا","expected_source_ref":"Luke.mdx","tests":"Luke retrieval"}
+{"id":"bible-summary-core-034","tier":"core","query":"ما الذي يشرحه إنجيل يوحنا عن الكلمة والحياة والنور؟","expected_title":"يوحنا","expected_source_ref":"John.mdx","tests":"John Gospel retrieval"}
+{"id":"bible-summary-core-035","tier":"core","query":"ما معنى التبرير بالإيمان في رسالة رومية؟","expected_title":"رومية","expected_source_ref":"Roma.mdx","tests":"Romans retrieval"}
+{"id":"bible-summary-core-036","tier":"core","query":"ما هو ملخص كورنثوس الأولى عن الكنيسة والجسد الواحد؟","expected_title":"كورنثوس الأولى","expected_source_ref":"Corinth1.mdx","tests":"First Corinthians retrieval"}
+{"id":"bible-summary-core-037","tier":"core","query":"ما معنى الله نور والله محبة في رسالة يوحنا الأولى؟","expected_title":"يوحنا الأولى","expected_source_ref":"John1.mdx","tests":"First John retrieval"}
+{"id":"bible-summary-core-038","tier":"core","query":"ما هو ملخص سفر الرؤيا عن الرجاء والكنيسة المجاهدة؟","expected_title":"رؤيا","expected_source_ref":"Revelation.mdx","tests":"Revelation retrieval"}

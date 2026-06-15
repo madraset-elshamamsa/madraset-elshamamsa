@@ -10,6 +10,7 @@
     "ASSISTANT_ENV": "development",
     "RETRIEVAL_TOP_K": "5",
     "RETRIEVAL_CANDIDATE_K": "30",
+    "ASSISTANT_LEXICAL_KEYS": "lexical:domain",
     "ASSISTANT_EMBEDDING_MODEL": "@cf/baai/bge-m3",
     "ASSISTANT_CHAT_MODEL": "google/gemini-2.5-flash-lite"
   },
@@ -43,7 +44,7 @@
   // P0.3 controlled retrieval requires these bindings before deployment:
   // - ASSISTANT_AI: Cloudflare Workers AI binding for query embeddings.
   // - ASSISTANT_VECTORIZE: Vectorize index where vector IDs equal chunk_id.
-  // - ASSISTANT_CHUNKS: JSON lookup store keyed by chunk_id plus lexical:wa3zat.
+  // - ASSISTANT_CHUNKS: JSON lookup store keyed by chunk_id plus lexical:domain:<semanticDomain>.
   // - ASSISTANT_LLM_API_KEY or OPENROUTER_API_KEY: OpenAI-compatible chat API secret.
   // - ASSISTANT_FEEDBACK_DB: D1 database for P0.5 thumbs feedback.
 }

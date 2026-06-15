@@ -27,12 +27,109 @@ const DEFAULTS = {
   minChars: 60,
 };
 
+const LIBRARY_DEFAULTS = {
+  "bible-summary": {
+    metadata: path.join(
+      repoRoot,
+      "madraset-elshamamsa.com",
+      "php",
+      "algolia",
+      "bible_records.json",
+    ),
+    mdxDir:
+      "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/bible-summary",
+    htmlDir: path.join(repoRoot, "cdn", "content", "articles", "bible-summary"),
+  },
+};
+
 const CONTENT_TYPE_BY_LIBRARY = {
   wa3zat: "article",
   taqs: "article",
   lessons: "lesson",
   al7an: "hymn",
+  "bible-summary": "bible_summary",
 };
+
+const AR = {
+  bibleLesson: "\u062f\u0631\u0633 \u0643\u062a\u0627\u0628",
+  church: "\u0643\u0646\u0633\u064a\u0627\u062a",
+  doctrine: "\u0639\u0642\u064a\u062f\u0629",
+  historyInfo: "\u0645\u0639\u0644\u0648\u0645\u0629 \u062a\u0627\u0631\u064a\u062e\u064a\u0629",
+  churchInfo: "\u0645\u0639\u0644\u0648\u0645\u0629 \u0643\u0646\u0633\u064a\u0629",
+  bibleInfo: "\u0645\u0639\u0644\u0648\u0645\u0629 \u0643\u062a\u0627\u0628\u064a\u0629",
+  saints: "\u0642\u062f\u064a\u0633\u064a\u0646",
+};
+
+function normalizeMetadataValue(value) {
+  return String(value ?? "").trim().toLowerCase();
+}
+
+function hasCategory(record, expected) {
+  return categoryToArray(record.Category).some(
+    (category) => normalizeMetadataValue(category) === normalizeMetadataValue(expected),
+  );
+}
+
+function semanticDomainForRecord(record, sourceLibrary) {
+  if (sourceLibrary === "bible-summary" || sourceLibrary === "verse" || sourceLibrary === "cartoon") {
+    return "bible";
+  }
+  if (sourceLibrary === "al7an" || sourceLibrary === "ta2amolat") {
+    return "al7an";
+  }
+  if (sourceLibrary === "taqs") {
+    return "taqs";
+  }
+  if (sourceLibrary === "coptic") {
+    return "coptic";
+  }
+  if (sourceLibrary === "seneksar") {
+    return "saints";
+  }
+  if (sourceLibrary === "tari5") {
+    return hasCategory(record, AR.saints) ? "saints" : "tari5";
+  }
+  if (sourceLibrary === "ma3lomat") {
+    if (hasCategory(record, AR.bibleInfo)) return "bible";
+    if (hasCategory(record, AR.historyInfo)) return "tari5";
+    return "ta3lim";
+  }
+  if (sourceLibrary === "kotob" || sourceLibrary === "quotes") {
+    return "ta3lim";
+  }
+  if (sourceLibrary === "wa3zat") {
+    if (hasCategory(record, AR.bibleLesson)) return "bible";
+    if (hasCategory(record, AR.church)) return "taqs";
+    if (hasCategory(record, AR.doctrine)) return "tari5";
+    return "ta3lim";
+  }
+  if (sourceLibrary === "school") {
+    return "school";
+  }
+  return "ta3lim";
+}
+
+function facetsForRecord(record, sourceLibrary, semanticDomain) {
+  const facets = new Set([semanticDomain]);
+  if (sourceLibrary === "wa3zat") facets.add("sermon");
+  if (sourceLibrary === "al7an") facets.add("hymn");
+  if (sourceLibrary === "ta2amolat") facets.add("hymn");
+  if (sourceLibrary === "taqs") facets.add("ritual");
+  if (sourceLibrary === "tari5") facets.add("history");
+  if (sourceLibrary === "seneksar" || semanticDomain === "saints") facets.add("saints");
+  if (sourceLibrary === "coptic") facets.add("coptic");
+  if (sourceLibrary === "verse") facets.add("verse");
+  if (sourceLibrary === "cartoon") facets.add("cartoon");
+  if (sourceLibrary === "kotob") facets.add("book");
+  if (sourceLibrary === "quotes") facets.add("fathers");
+  if (hasCategory(record, AR.doctrine)) facets.add("doctrine");
+  if (hasCategory(record, AR.church)) facets.add("ritual");
+  if (hasCategory(record, AR.churchInfo)) facets.add("church");
+  if (hasCategory(record, AR.bibleLesson) || hasCategory(record, AR.bibleInfo)) {
+    facets.add("bible");
+  }
+  return [...facets].sort();
+}
 
 // Extensions accepted when walking an HTML source directory.
 const HTML_SOURCE_EXTENSIONS = new Set([".txt", ".html", ".htm", ".md"]);
@@ -41,6 +138,7 @@ const HTML_SOURCE_EXTENSIONS = new Set([".txt", ".html", ".htm", ".md"]);
 
 function parseArgs(argv) {
   const args = { ...DEFAULTS };
+  const provided = new Set();
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (!arg.startsWith("--")) {
@@ -59,9 +157,22 @@ function parseArgs(argv) {
     } else {
       args[key] = next;
     }
+    provided.add(key);
     i += 1;
   }
+  applyLibraryDefaults(args, provided);
   return args;
+}
+
+function applyLibraryDefaults(args, provided) {
+  const defaults = LIBRARY_DEFAULTS[args.library];
+  if (!defaults) return;
+
+  for (const [key, value] of Object.entries(defaults)) {
+    if (!provided.has(key)) {
+      args[key] = value;
+    }
+  }
 }
 
 // ─── File helpers ─────────────────────────────────────────────────────────────
@@ -335,14 +446,9 @@ function splitFromLevel(text, maxChars, level) {
   if (text.length <= maxChars) return [text];
 
   if (level <= 5) {
-    const chunks = splitOnHeadingLevel(text, level);
-    if (chunks.length > 1) {
-      // Split succeeded — recurse on each piece that is still over the limit.
-      return chunks.flatMap((chunk) =>
-        chunk.length <= maxChars
-          ? [chunk]
-          : splitFromLevel(chunk, maxChars, level + 1),
-      );
+    const blocks = splitOnHeadingLevel(text, level);
+    if (blocks.length > 1) {
+      return packSemanticBlocks(blocks, maxChars, level);
     }
     // No headings at this level — try the next one.
     return splitFromLevel(text, maxChars, level + 1);
@@ -350,6 +456,30 @@ function splitFromLevel(text, maxChars, level) {
 
   // All heading levels exhausted — fall back to paragraphs then sentences.
   return splitByParagraphs(text, maxChars);
+}
+
+function packSemanticBlocks(blocks, maxChars, level) {
+  const chunks = [];
+  let current = "";
+
+  for (const block of blocks) {
+    const parts =
+      block.length <= maxChars ? [block] : splitFromLevel(block, maxChars, level + 1);
+
+    for (const part of parts) {
+      const candidate = current ? `${current}\n\n${part}` : part;
+      if (candidate.length <= maxChars) {
+        current = candidate;
+        continue;
+      }
+
+      if (current) chunks.push(current);
+      current = part;
+    }
+  }
+
+  if (current) chunks.push(current);
+  return chunks.length ? chunks : blocks;
 }
 
 /** Stage 2 + 3: paragraph then sentence splitting. */
@@ -398,6 +528,34 @@ function categoryToArray(value) {
   return [String(value)];
 }
 
+function metadataSummaryText(record) {
+  const value = record.Summary;
+  if (!value) return "";
+  if (typeof value !== "string") return String(value);
+  try {
+    const parsed = JSON.parse(value);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return [parsed.She3ar, parsed.Mola5as].filter(Boolean).join("\n");
+    }
+  } catch {
+    // Plain-text summaries are the normal Wa3zat shape.
+  }
+  return value;
+}
+
+function metadataSearchText(record, slug) {
+  return [
+    record.Title || slug,
+    record.Library,
+    ...categoryToArray(record.Category),
+    ...categoryToArray(record.Authors),
+    metadataSummaryText(record),
+    ...categoryToArray(record.Keywords),
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
 /**
  * Returns the cleaned text of the first heading marker found in the chunk,
  * or the fallback label when the chunk starts with body text.
@@ -413,6 +571,9 @@ function extractChunkHeading(text) {
 function buildChunks(record, source, args) {
   const slug = slugFromUrl(record.URL);
   const chunks = [];
+  const metadataText = metadataSearchText(record, slug);
+  const semanticDomain = semanticDomainForRecord(record, args.library);
+  const facets = facetsForRecord(record, args.library, semanticDomain);
 
   const parts = splitLongText(source.fullText, args.maxChars);
   let chunkIndex = 0;
@@ -435,14 +596,15 @@ function buildChunks(record, source, args) {
       authors: categoryToArray(record.Authors),
       summary: record.Summary || "",
       keywords: categoryToArray(record.Keywords),
+      semanticDomain,
+      facets,
       // `text` is the original Arabic (with tashkeel, Coptic preserved).
       // It is never altered — this is what the LLM reads and citations show.
       text: part,
       // `search_text` is the normalized form used for embedding and lexical
-      // search. Normalization operates on the chunk text only (not title or
-      // summary) to stay faithful to the spec. Non-Arabic scripts become
-      // whitespace; the raw `text` field preserves them intact.
-      search_text: normalizeArabicForSearch(part),
+      // search. It includes metadata so users can ask by author, occasion,
+      // category, and tags without polluting the text shown to the LLM.
+      search_text: normalizeArabicForSearch(`${metadataText}\n${part}`),
     });
     chunkIndex += 1;
   }

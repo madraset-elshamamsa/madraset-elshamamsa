@@ -1,6 +1,6 @@
 # Agentic Chatbot Implementation Plan
 
-> Last updated: 2026-06-07 | Status: Draft
+> Last updated: 2026-06-15 | Status: Draft
 
 ## Summary
 
@@ -11,6 +11,11 @@ P0 is intentionally thin: prove that public Arabic content can be extracted,
 retrieved, and used to answer questions with citations. P1 adds the operational
 platform pieces after private beta feedback. P2 adds translation and broader
 agentic capabilities.
+
+After the Wa3zat beta is working, the next product-risk milestone is not a new
+chat feature. It is proving that the same extraction, retrieval, and grounded
+answer loop works across the other public libraries. Treat this as P0.6: a
+controlled corpus expansion and eval phase before wider productization.
 
 ## P0: Thin Private Beta
 
@@ -328,9 +333,110 @@ Verification:
 - `cd madraset-elshamamsa.com && npm run build` if Vite-managed assets are
   touched.
 
+## P0.6 Multi-Library Corpus Expansion And Eval
+
+Purpose:
+
+- Expand beyond the Wa3zat pivot corpus without losing the retrieval and answer
+  quality proven in P0.3 through P0.5.
+- Validate the real product risk: whether the controlled Worker retrieval stack
+  generalizes to lessons, other article libraries, hymns, Coptic,
+  transliteration, and liturgical content.
+
+Status:
+
+- Bible Summary completed as the first P0.6 expansion library.
+- The deployed assistant now runs Wa3zat and Bible Summary together through the
+  same Worker retrieval stack.
+- Source libraries remain ingestion/provenance units. Retrieval routing uses
+  internal semantic domains documented in
+  `docs/features/assistant-semantic-domain-taxonomy.md`.
+- The current physical retrieval shape is one shared Vectorize index plus
+  `semanticDomain` metadata filtering, lean KV lexical shards keyed as
+  `lexical:domain:<semanticDomain>`, and KV hydration by stable `chunk_id`.
+
+P0.6 Bible Summary outcome:
+
+| Metric                         | Result |
+| ------------------------------ | -----: |
+| Published Bible records parsed |     83 |
+| Bible Summary chunks           |    236 |
+| Wa3zat chunks in combined KV   |     51 |
+| Shared Vectorize vectors       |    299 |
+| Bible remote top-5 eval        |  31/38 |
+| Wa3zat remote regression       |  34/40 |
+| Mixed-domain remote eval       |  12/12 |
+| Remote invariant failures      |      0 |
+| Worker resource-limit failures |      0 |
+
+Scope:
+
+- Add new libraries incrementally, not as one site-wide indexing pass.
+- Prefer cleaner article and lesson-style libraries first.
+- Add hymns, rites, Coptic, and transliterated content only after inspecting the
+  source structure and defining chunking rules that keep related lines and notes
+  together.
+- Keep Wa3zat in the eval set as a regression guard while expanding the corpus.
+
+Completed Bible Summary implementation notes:
+
+- Durable Bible Summary MDX files were generated in the content repo from the
+  SQL dump, Algolia metadata, and legacy `SefrSummary` body fragments.
+- The repo RAG generator supports `--library bible-summary` and emits
+  `content_type: "bible_summary"`.
+- Assistant KV bulk preparation supports combined multi-library inputs so
+  libraries sharing a semantic domain do not overwrite each other's lexical
+  shards.
+- Vectorize embedding preparation includes `semanticDomain` metadata for
+  filtering.
+- Worker retrieval routes queries to one or more semantic domains, loads only
+  selected lean lexical shards, queries Vectorize with domain metadata filtering
+  where available, and hydrates final chunks from KV.
+- Remote deployment used the existing `madraset-assistant-wa3zat` Vectorize
+  index. No remote index deletion or recreation was performed.
+
+Implementation:
+
+- For each new library, repeat the P0 extraction discipline:
+  - Generate JSONL chunks with both `text` and `search_text`.
+  - Inspect sample chunks manually for readability, noise, mojibake, metadata,
+    and citation URLs.
+  - Run local retrieval checks before indexing.
+  - Index only after extraction quality is acceptable.
+  - Run Worker retrieval evals against both the new library and the existing
+    Wa3zat core set.
+  - Run grounded answer evals before exposing the new library in beta.
+- Build per-library eval sets instead of relying only on broad manual testing.
+- Record failure categories by library so content cleanup, chunking, or
+  retrieval tuning can be targeted.
+- Do not add a separate translated corpus during this phase.
+
+Acceptance criteria:
+
+- New libraries can be added one at a time without breaking Wa3zat retrieval
+  quality.
+- Each added library has a documented extraction sample report and retrieval
+  eval result.
+- The assistant answers from the expanded corpus with citations that point to
+  the actual supporting chunks.
+- Hymn, Coptic, and transliterated content is preserved and chunked coherently
+  before it is allowed into beta.
+
+Verification:
+
+- Run the Wa3zat regression eval after each new library is added.
+- Run a focused retrieval eval for each newly added library.
+- Run mixed-domain retrieval evals whenever a new library overlaps existing
+  user intent or semantic domains.
+- Manually inspect answer quality for representative questions from each
+  library before beta exposure.
+- Include liturgical refusal and weak-retrieval cases when the expanded corpus
+  includes rites, hymn timing, fast dates, or sacramental details.
+
 ## P1: Productize After Beta Signal
 
-Goal: add operational discipline after the thin loop proves useful.
+Goal: add operational discipline after the thin loop proves useful and the
+multi-library corpus expansion shows the approach can generalize.
 
 P1 components:
 
@@ -340,6 +446,12 @@ P1 components:
 - Model escalation for known failure categories.
 - Contact prefill tool.
 - Better search-style answers for broad discovery queries.
+- Small beta UI enhancements that reduce friction without replacing the
+  lightweight PHP/MDB beta page.
+- Follow-up or re-prompt support if traces show users need clarification or
+  corrected phrasing after an answer.
+- FAQ-style answer caching only after real traces show stable repeated
+  questions with stable answers.
 - Cloudflare rate limits, budget alerts, and rollout checklist.
 - Hardened beta auth if the endpoint gains wider exposure.
 
@@ -366,6 +478,25 @@ Feedback plan:
 - Use D1 aggregate queries on `doc_id` to identify chunks that consistently
   produce downvoted answers.
 
+FAQ/cache plan:
+
+- Do not cache generative answers during early beta just because a question
+  looks common.
+- Use traces and feedback to identify genuinely repeated, stable questions.
+- Cache only answers that are grounded, reviewed, and safe to reuse.
+- Keep cache invalidation tied to source corpus versioning or chunk IDs so stale
+  answers do not survive content changes.
+
+Follow-up/re-prompt plan:
+
+- Start with lightweight follow-up support before building full chat memory.
+- Send the previous user question, assistant answer, and cited chunk IDs when
+  the user asks a clarification.
+- Keep retrieval active for every follow-up; do not answer from conversation
+  history alone.
+- Defer long-term saved history until account-aware or privacy-aware product
+  decisions are made.
+
 Acceptance criteria:
 
 - Braintrust or equivalent evals run before wider public placement.
@@ -376,6 +507,10 @@ Acceptance criteria:
 
 Goal: support users who ask in English or other languages while keeping Arabic
 content as the source of truth.
+
+Translation should wait until the Arabic canonical corpus is broader than
+Wa3zat and has passed retrieval and answer-quality checks. It depends on strong
+Arabic retrieval; it should not hide corpus gaps behind translated phrasing.
 
 Design:
 
@@ -421,6 +556,10 @@ Candidate features:
 - Seasonal guide for feasts, fasts, hymns, rites, articles, and lessons.
 - Confirmed email sending.
 - Logged-in lesson-progress-aware help.
+- Saved chat history, if the product has a clear privacy model and a reason for
+  users to return to prior conversations.
+- Richer follow-up flows, including editable re-prompts and regenerated answers,
+  once groundedness and citation behavior are stable.
 - Quiz practice.
 - Maintainer reports for unanswered questions and content gaps.
 - Rich React chat surface, possibly using `assistant-ui`, only if the UI needs
@@ -442,17 +581,27 @@ Each P3 feature should get its own plan and approval before implementation.
    refusal cases.
 8. Add private beta UI.
 9. Collect trusted-user feedback in D1.
-10. Add Braintrust, feedback endpoint, escalation, and richer tools only after
+10. Expand the corpus beyond Wa3zat one library at a time, with extraction
+    inspection, retrieval evals, grounded answer evals, and Wa3zat regression
+    checks for each library.
+11. Add Braintrust, feedback endpoint, escalation, and richer tools only after
     beta signal.
 
 ## Open Questions / Risks
 
-- P0.3 retrieval for the Wa3zat pivot corpus passed. The next retrieval risk is
-  whether the same controlled stack generalizes to hymns, lessons, Coptic, and
-  transliterated terms.
+- P0.6 Bible Summary passed, including Wa3zat regression and mixed-domain
+  remote evals. The next retrieval risk is whether the same controlled stack
+  generalizes to hymns, lessons, Coptic, rites, and transliterated terms.
+- Expanding the corpus too broadly at once could make retrieval failures harder
+  to diagnose. Add libraries incrementally and keep per-library evals.
 - Inspect hymn page source structure before writing the hymn chunker. If
   Coptic, Arabic, and transliteration are interleaved line by line, paragraph-
   based chunking will produce incoherent chunks.
+- Translation, saved history, answer caching, and richer UI are useful product
+  features, but they should not precede the corpus-generalization milestone
+  unless beta feedback shows a blocking need.
+- FAQ caching can preserve wrong answers if added before evals, trace data, and
+  corpus versioning exist.
 - Budget real time for content cleanup; bad chunks are the highest-risk blocker.
 - Keep pricing assumptions out of the plan until implementation time because
   Cloudflare, OpenRouter, and model pricing can change.
