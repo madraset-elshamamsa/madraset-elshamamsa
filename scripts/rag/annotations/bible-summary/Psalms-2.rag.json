@@ -1,0 +1,30 @@
+{
+  "_schema": "rag-annotations-v1",
+  "_library": "bible-summary",
+  "_slug": "Psalms-2",
+  "_title": "مزامير - الجزء التاني (مزمور 3 ل 41)",
+  "_reviewStatus": "candidate",
+  "_notes": "Human-editable retrieval annotations. Add only source-backed entities, events, places, aliases, symbols, themes, or enriched_terms.",
+  "sections": {},
+  "_candidateGeneratedAt": "2026-06-18T16:08:08.926Z",
+  "_candidateNotes": "Review before trusting. Move useful values from _candidates into sections/top-level annotation fields, then set _reviewStatus to reviewed.",
+  "_candidates": {
+    "sections": {
+      "17. السماوات تحدّث بمجد الله": {
+        "events": [
+          "17. السماوات تحدّث بمجد الله"
+        ]
+      },
+      "25. الرب نوري و خلاصي، ممن أخاف؟": {
+        "events": [
+          "25. الرب نوري و خلاصي، ممن أخاف؟"
+        ]
+      },
+      "37. قلتُ: أتحفّظ لسبيلي من الخطأ بلساني": {
+        "events": [
+          "37. قلتُ: أتحفّظ لسبيلي من الخطأ بلساني"
+        ]
+      }
+    }
+  }
+}

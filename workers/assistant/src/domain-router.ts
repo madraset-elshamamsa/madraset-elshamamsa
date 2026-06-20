@@ -36,18 +36,71 @@ const DOMAIN_TERMS: Record<SemanticDomain, string[]> = {
     "verse",
     "verses",
     "كتاب",
-    "ايه",
     "ايات",
     "سفر",
     "اصحاح",
     "تكوين",
     "خروج",
+    "لاويين",
+    "عدد",
+    "تثنيه",
+    "يشوع",
+    "قضاه",
+    "راعوث",
+    "صموئيل",
+    "ملوك",
+    "اخبار الايام",
+    "عزرا",
+    "نحميا",
+    "استير",
+    "ايوب",
+    "مزامير",
     "مزمور",
+    "امثال",
+    "جامعه",
+    "نشيد الانشاد",
+    "اشعياء",
+    "ارميا",
+    "مراثي ارميا",
+    "حزقيال",
+    "دانيال",
+    "هوشع",
+    "يوئيل",
+    "عاموس",
+    "عوبديا",
+    "يونان",
+    "ميخا",
+    "ناحوم",
+    "حبقوق",
+    "صفنيا",
+    "حجي",
+    "زكريا",
+    "ملاخي",
+    "متى",
+    "مرقس",
+    "لوقا",
+    "يوحنا",
+    "اعمال الرسل",
+    "روميه",
+    "كورنثوس",
+    "غلاطيه",
+    "افسس",
+    "فيلبي",
+    "كولوسي",
+    "تسالونيكي",
+    "تيموثاوس",
+    "تيطس",
+    "فليمون",
+    "عبرانيين",
+    "يعقوب",
+    "بطرس",
+    "يهوذا",
+    "رؤيا",
     "انجيل",
     "بولس",
     "رساله",
   ],
-  ta3lim: ["وعظه", "تعليم", "تامل", "توبه", "خدمه", "محبه", "فضيله", "اباء"],
+  ta3lim: ["وعظه", "تعليم", "تامل", "توبه", "خدمه", "محبه", "فضيله", "اباء", "نتعلم", "دروس"],
   school: ["school", "مدرسه", "مدارس", "منهج", "درس"],
 };
 
@@ -82,12 +135,24 @@ export function routeRetrievalDomains(query: string): DomainRoute {
     return { domains: ["ta3lim", "bible", "taqs"], scores };
   }
 
-  const domains = ALL_DOMAINS.filter((domain) =>
-    hasBroadFeastTerm
-      ? scores[domain] >= 3
-      : scores[domain] >= Math.max(2, maxScore - 1),
+  const domains = new Set(
+    ALL_DOMAINS.filter((domain) =>
+      hasBroadFeastTerm
+        ? scores[domain] >= 3
+        : scores[domain] >= Math.max(2, maxScore - 1),
+    ),
   );
-  return { domains, scores };
+
+  if (scores.bible > 0 && scores.ta3lim > 0) {
+    domains.add("bible");
+    domains.add("ta3lim");
+  }
+
+  if (scores.bible > 0 && scores.ta3lim === 0 && scores.bible <= 3) {
+    domains.add("ta3lim");
+  }
+
+  return { domains: [...domains], scores };
 }
 
 function normalizeQuery(value: string): string {

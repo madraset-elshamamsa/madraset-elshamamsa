@@ -69,3 +69,111 @@ test("routeDomains filters local retrieval by semantic domain", async () => {
   assert.match(stdout, /Status: PASS/);
   assert.match(fs.readFileSync(outPath, "utf8"), /Domain routing: enabled/);
 });
+
+test("routeDomains keeps Bible book titles in the Bible domain", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rag-eval-"));
+  const corpusPath = path.join(tmp, "combined.jsonl");
+  const evalPath = path.join(tmp, "eval.jsonl");
+  const outPath = path.join(tmp, "report.md");
+
+  fs.writeFileSync(
+    corpusPath,
+    [
+      JSON.stringify({
+        chunk_id: "ta3lim:love:0",
+        source_ref: "Love.md",
+        title: "Love teaching",
+        section: "Love",
+        semanticDomain: "ta3lim",
+        search_text: "\u0645\u062d\u0628\u0647 \u0645\u062d\u0628\u0647 \u0645\u062d\u0628\u0647 \u062a\u0639\u0644\u064a\u0645",
+      }),
+      JSON.stringify({
+        chunk_id: "bible:SongOfSongs:0",
+        source_ref: "SongOfSongs.mdx",
+        title: "\u0646\u0634\u064a\u062f \u0627\u0644\u0623\u0646\u0634\u0627\u062f",
+        section: "Summary",
+        semanticDomain: "bible",
+        search_text: "\u0646\u0634\u064a\u062f \u0627\u0644\u0627\u0646\u0634\u0627\u062f \u0645\u062d\u0628\u0647",
+      }),
+    ].join("\n"),
+    "utf8",
+  );
+  fs.writeFileSync(
+    evalPath,
+    `${JSON.stringify({
+      id: "route-book-001",
+      tier: "core",
+      query: "\u0645\u0627 \u0647\u0648 \u0645\u0644\u062e\u0635 \u0646\u0634\u064a\u062f \u0627\u0644\u0623\u0646\u0634\u0627\u062f \u0639\u0646 \u0627\u0644\u0645\u062d\u0628\u0629\u061f",
+      expected_title: "\u0646\u0634\u064a\u062f \u0627\u0644\u0623\u0646\u0634\u0627\u062f",
+      expected_source_ref: "SongOfSongs.mdx",
+    })}\n`,
+    "utf8",
+  );
+
+  const { stdout } = await execFileAsync("node", [
+    scriptPath,
+    "--corpus",
+    corpusPath,
+    "--eval",
+    evalPath,
+    "--out",
+    outPath,
+    "--tier",
+    "core",
+    "--top",
+    "1",
+    "--routeDomains",
+    "true",
+  ]);
+
+  assert.match(stdout, /Status: PASS/);
+});
+
+test("accepts multiple expected sources in local retrieval eval", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rag-eval-"));
+  const corpusPath = path.join(tmp, "combined.jsonl");
+  const evalPath = path.join(tmp, "eval.jsonl");
+  const outPath = path.join(tmp, "report.md");
+
+  fs.writeFileSync(
+    corpusPath,
+    [
+      JSON.stringify({
+        chunk_id: "bible:Hebrews:0",
+        source_ref: "Hebrews.mdx",
+        title: "Hebrews",
+        section: "Melchizedek",
+        semanticDomain: "bible",
+        search_text: "melchizedek priest king hebrews",
+      }),
+    ].join("\n"),
+    "utf8",
+  );
+  fs.writeFileSync(
+    evalPath,
+    `${JSON.stringify({
+      id: "multi-001",
+      tier: "core",
+      query: "melchizedek",
+      expected_title: "Genesis or Hebrews",
+      expected_source_refs: ["Genesis.mdx", "Hebrews.mdx"],
+    })}\n`,
+    "utf8",
+  );
+
+  const { stdout } = await execFileAsync("node", [
+    scriptPath,
+    "--corpus",
+    corpusPath,
+    "--eval",
+    evalPath,
+    "--out",
+    outPath,
+    "--tier",
+    "core",
+    "--top",
+    "1",
+  ]);
+
+  assert.match(stdout, /Status: PASS/);
+});

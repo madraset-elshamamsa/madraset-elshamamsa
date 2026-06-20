@@ -1,0 +1,16 @@
+{"id":"bible-cross-001","tier":"core","query":"كام إصحاح في سفر الخروج؟","expected_title":"خروج","expected_source_ref":"Exodus.mdx","tests":"chapter count outside Genesis"}
+{"id":"bible-cross-002","tier":"core","query":"مين كتب رسالة رومية؟","expected_title":"رومية","expected_source_ref":"Roma.mdx","tests":"author lookup in a New Testament epistle"}
+{"id":"bible-cross-003","tier":"core","query":"إيه الفكرة الأساسية في إنجيل يوحنا؟","expected_title":"يوحنا","expected_source_ref":"John.mdx","tests":"main idea in a Gospel"}
+{"id":"bible-cross-004","tier":"core","query":"إيه هدف سفر الخروج أو نتعلم إيه منه؟","expected_title":"خروج","expected_source_ref":"Exodus.mdx","tests":"purpose and application outside Genesis"}
+{"id":"bible-cross-005","tier":"core","query":"إيه ترتيب الأحداث في سفر متى؟","expected_title":"متى","expected_source_ref":"Matthew.mdx","tests":"event ordering in a Gospel"}
+{"id":"bible-cross-006","tier":"core","query":"إيه اللي حصل في خروج إصحاح 12؟","expected_title":"خروج","expected_source_ref":"Exodus.mdx","tests":"specific chapter event"}
+{"id":"bible-cross-007","tier":"core","query":"إيه الأحداث المذكورة عن موسى النبي في الكتاب المقدس؟","expected_title":"موسى في الخروج أو التثنية","expected_source_refs":["Exodus.mdx","Deuteronomy.mdx"],"tests":"broad person lookup outside Genesis with multiple valid sources"}
+{"id":"bible-cross-008","tier":"core","query":"إيه اللي ذُكِر عن عبور البحر الأحمر في الكتاب المقدس؟","expected_title":"خروج","expected_source_ref":"Exodus.mdx","tests":"specific event without naming the book"}
+{"id":"bible-cross-009","tier":"core","query":"مين هو فرعون في سفر الخروج؟","expected_title":"خروج","expected_source_ref":"Exodus.mdx","tests":"person lookup with named book"}
+{"id":"bible-cross-010","tier":"core","query":"إيه النبوات عن عمانوئيل في إشعياء؟","expected_title":"إشعياء - الجزء الأول","expected_source_ref":"Isaiah-1.mdx","tests":"section lookup in a multi-part prophetic book"}
+{"id":"bible-cross-011","tier":"core","query":"إيه معنى مزمور 1 عن طريق الأبرار وطريق الأشرار؟","expected_title":"مزامير - الجزء الأول","expected_source_ref":"Psalms-1.mdx","tests":"Psalm part page and theme lookup"}
+{"id":"bible-cross-012","tier":"core","query":"إزاي رومية بتشرح التبرير بالإيمان؟","expected_title":"رومية","expected_source_ref":"Roma.mdx","tests":"doctrine in epistle summary"}
+{"id":"bible-cross-013","tier":"core","query":"إيه علاقة الفصح والخروف بالخلاص في سفر الخروج؟","expected_title":"خروج","expected_source_ref":"Exodus.mdx","tests":"Old Testament symbol and salvation connection"}
+{"id":"bible-cross-014","tier":"core","query":"إيه معنى آية في البدء كان الكلمة والكلمة كان عند الله؟","expected_title":"يوحنا","expected_source_ref":"John.mdx","tests":"verse phrase lookup in a Gospel"}
+{"id":"bible-cross-015","tier":"core","query":"مين الشخصيات المهمة في قصة الخروج من مصر؟","expected_title":"خروج","expected_source_ref":"Exodus.mdx","tests":"table/list style person lookup"}
+{"id":"bible-cross-016","tier":"core","query":"إيه الدروس المستفادة من إرسال التلاميذ في إنجيل متى؟","expected_title":"متى","expected_source_ref":"Matthew.mdx","tests":"applied lesson from Gospel summary"}

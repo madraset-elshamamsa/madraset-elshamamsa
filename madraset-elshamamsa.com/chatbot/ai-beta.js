@@ -2,6 +2,7 @@
   const config = window.MadrasetAssistantBeta || {};
   const workerBaseUrl = String(config.workerBaseUrl || "").replace(/\/$/, "");
   const betaAccessToken = String(config.betaAccessToken || "");
+  const userId = config.userId === null || config.userId === undefined ? null : String(config.userId);
   const thread = document.getElementById("aiBetaThread");
   const form = document.getElementById("aiBetaForm");
   const input = document.getElementById("aiBetaInput");
@@ -52,7 +53,9 @@
           "x-assistant-beta-token": betaAccessToken,
         },
         body: JSON.stringify({
+          session_id: sessionId,
           conversation_id: conversationId,
+          user_id: userId,
           message: message,
           page_context: {
             url: window.location.href,

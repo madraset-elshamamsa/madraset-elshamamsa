@@ -38,35 +38,44 @@ $currentColor = $colorArray[$articleData["DifficultyLevel"] - 1];
     <div class="bg-light text-center py-3 d-print-none">
         <ul class="list-unstyled list-inline mb-0">
             <li class="list-inline-item">
-                <span id="likeCounter" class="badge rounded-pill badge-notification bg-danger" style="display:none; z-index: 100;"></span>
-                <a id="likeBtn" onclick="likeArticle();" class="btn btn-warning btn-md btn-floating lift-landkit" role="button">
+                <span id="likeCounter" class="badge rounded-pill badge-notification bg-danger"
+                    style="display:none; z-index: 100;"></span>
+                <a id="likeBtn" onclick="likeArticle();" class="btn btn-warning btn-md btn-floating lift-landkit"
+                    role="button">
                     <i id="likeFa" class="far fa-star fa-lg"></i>
                 </a>
             </li>
             <li class="list-inline-item">
-                <span id="whCounter" class="badge rounded-pill badge-notification bg-danger" style="display:none; z-index: 100;"></span>
-                <a onclick="shareArticleWhatsapp();" class="btn btn-success btn-md btn-floating lift-landkit" role="button">
+                <span id="whCounter" class="badge rounded-pill badge-notification bg-danger"
+                    style="display:none; z-index: 100;"></span>
+                <a onclick="shareArticleWhatsapp();" class="btn btn-success btn-md btn-floating lift-landkit"
+                    role="button">
                     <i class="fab fa-whatsapp fa-lg"> </i>
                 </a>
             </li>
             <li class="list-inline-item">
-                <span id="fbCounter" class="badge rounded-pill badge-notification bg-danger" style="display:none; z-index: 100;"></span>
+                <span id="fbCounter" class="badge rounded-pill badge-notification bg-danger"
+                    style="display:none; z-index: 100;"></span>
                 <a onclick="shareArticleFb();" class="btn btn-primary btn-md btn-floating lift-landkit" role="button">
                     <i class="fab fa-facebook fa-lg"> </i>
                 </a>
             </li>
             <li class="list-inline-item">
-                <span id="twCounter" class="badge rounded-pill badge-notification bg-danger" style="display:none; z-index: 100;"></span>
+                <span id="twCounter" class="badge rounded-pill badge-notification bg-danger"
+                    style="display:none; z-index: 100;"></span>
                 <a onclick="shareArticleTwitter();" class="btn btn-dark btn-md btn-floating lift-landkit" role="button">
                     <i class="fab fa-x-twitter fa-lg"> </i>
                 </a>
             </li>
             <li class="list-inline-item">
-                <span id="downloadCounter" class="badge rounded-pill badge-notification bg-danger" style="display:none; z-index: 100;"></span>
-                <a class="btn btn-info btn-md btn-floating lift-landkit" role="button" onclick="downloadArticle();"><i class="fas fa-download fa-lg"></i></a>
+                <span id="downloadCounter" class="badge rounded-pill badge-notification bg-danger"
+                    style="display:none; z-index: 100;"></span>
+                <a class="btn btn-info btn-md btn-floating lift-landkit" role="button" onclick="downloadArticle();"><i
+                        class="fas fa-download fa-lg"></i></a>
             </li>
             <li class="list-inline-item">
-                <span id="viewCounter" class="badge rounded-pill badge-notification bg-danger" style="display:none; z-index: 100;"></span>
+                <span id="viewCounter" class="badge rounded-pill badge-notification bg-danger"
+                    style="display:none; z-index: 100;"></span>
                 <a class="btn btn-secondary btn-md btn-floating">
                     <i class="fas fa-glasses fa-lg"> </i>
                 </a>
@@ -97,8 +106,9 @@ $currentColor = $colorArray[$articleData["DifficultyLevel"] - 1];
             </div>
             <?php
             $Prerequisites = $articleData["DarsPrerequisites"];
-            $PreReqObject = json_decode($Prerequisites);
             if ($Prerequisites != NULL) {
+                $PreReqObject = json_decode($Prerequisites);
+                $preReqEntries = is_object($PreReqObject) ? ($PreReqObject->{'Prerequisites'} ?? []) : [];
                 echo '
                 <div class="d-print-none">
                 <hr>
@@ -106,11 +116,11 @@ $currentColor = $colorArray[$articleData["DifficultyLevel"] - 1];
                     قبل الدرس ده لازم تكون عارف
                 </p>
                 <ul class="list-unstyled">';
-                for ($loopCounter = 0; $loopCounter < sizeof($PreReqObject->{'Prerequisites'}); $loopCounter++) {
+                for ($loopCounter = 0; $loopCounter < sizeof($preReqEntries); $loopCounter++) {
                     $knowsDars = 0;
                     if ($userLoggedIn == 1) {
                         foreach ($learntDorosResult as $id) {
-                            if ($id == $PreReqObject->{'Prerequisites'}[$loopCounter]->{'DarsID'}) {
+                            if ($id == $preReqEntries[$loopCounter]->{'DarsID'}) {
                                 $knowsDars = 1;
                                 break;
                             }
@@ -118,11 +128,13 @@ $currentColor = $colorArray[$articleData["DifficultyLevel"] - 1];
                     }
                     echo '
                     <li>';
-                    if ($knowsDars == 0) echo '<i class="fa fa-times-circle text-danger mx-2"></i>';
-                    else echo '<i class="fa fa-check-circle text-success mx-2"></i>';
+                    if ($knowsDars == 0)
+                        echo '<i class="fa fa-times-circle text-danger mx-2"></i>';
+                    else
+                        echo '<i class="fa fa-check-circle text-success mx-2"></i>';
 
-                    echo '<a href = "' . $PreReqObject->{'Prerequisites'}[$loopCounter]->{'DarsURL'} . '">'
-                        . $PreReqObject->{'Prerequisites'}[$loopCounter]->{'DarsTitle'} . '</a>';
+                    echo '<a href = "' . $preReqEntries[$loopCounter]->{'DarsURL'} . '">'
+                        . $preReqEntries[$loopCounter]->{'DarsTitle'} . '</a>';
 
                     echo '
                     </li>';
@@ -130,8 +142,10 @@ $currentColor = $colorArray[$articleData["DifficultyLevel"] - 1];
                 echo '
                 </ul>
                 ';
-                if ($knowsDars == 0) echo '<p class="text-danger">يكون أحسن لو عرفت الدروس دي الأول قبل الدرس ده</p>';
-                else echo '<p class="text-success">انت جاهز للدرس ده</p>';
+                if ($knowsDars == 0)
+                    echo '<p class="text-danger">يكون أحسن لو عرفت الدروس دي الأول قبل الدرس ده</p>';
+                else
+                    echo '<p class="text-success">انت جاهز للدرس ده</p>';
 
                 echo '</div>';
             }

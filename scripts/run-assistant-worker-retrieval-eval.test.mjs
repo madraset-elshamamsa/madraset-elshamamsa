@@ -69,6 +69,33 @@ test("flags missing text and search_text leakage", async () => {
   ]);
 });
 
+test("accepts multiple expected sources for cross-book questions", async () => {
+  const { evaluateResponseForItem } = await import(scriptUrl);
+
+  const item = {
+    id: "bible-deep-003",
+    query: "مين هو ملشيصادق؟ و أين ذُكِر في الكتاب المقدس؟",
+    expected_title: "تكوين أو العبرانيين",
+    expected_source_refs: ["Genesis.mdx", "Hebrews.mdx"],
+  };
+  const response = {
+    retrieved_chunks: [
+      {
+        doc_id: "bible-summary:Hebrews",
+        chunk_id: "bible-summary:Hebrews:0",
+        title: "العبرانيين",
+        url: "https://madraset-elshamamsa.com/articles/Ketab/Hebrews.php",
+        text: "نص أصلي",
+      },
+    ],
+  };
+
+  const result = evaluateResponseForItem({ item, response, top: 5 });
+
+  assert.equal(result.pass, true);
+  assert.equal(result.rank, 1);
+});
+
 test("renders a markdown report with pass rate and invariant failures", async () => {
   const { renderReport } = await import(scriptUrl);
 

@@ -1,0 +1,75 @@
+{
+  "_schema": "rag-annotations-v1",
+  "_library": "bible-summary",
+  "_slug": "Luke",
+  "_title": "لوقا",
+  "_reviewStatus": "candidate",
+  "_notes": "Human-editable retrieval annotations. Add only source-backed entities, events, places, aliases, symbols, themes, or enriched_terms.",
+  "sections": {},
+  "_candidateGeneratedAt": "2026-06-18T16:08:08.703Z",
+  "_candidateNotes": "Review before trusting. Move useful values from _candidates into sections/top-level annotation fields, then set _reviewStatus to reviewed.",
+  "_candidates": {
+    "sections": {
+      "1. الميلاد": {
+        "events": [
+          "1. الميلاد"
+        ]
+      },
+      "البشارة": {
+        "entities": [
+          "أليصابات",
+          "جبرائيل",
+          "زكريا",
+          "يوحنا"
+        ]
+      },
+      "الميلاد": {
+        "entities": [
+          "الرعاة",
+          "سمعان",
+          "حنّة"
+        ]
+      },
+      "المعمودية": {
+        "entities": [
+          "التوبة",
+          "عمل الرحمة"
+        ],
+        "aliases": [
+          "عمل",
+          "عملالرحمه"
+        ]
+      },
+      "دعوة بطرس": {
+        "events": [
+          "دعوة بطرس"
+        ]
+      },
+      "الموعظة على الجبل": {
+        "entities": [
+          "الوعظة دي"
+        ],
+        "aliases": [
+          "الوعظه",
+          "الوعظهدي"
+        ]
+      },
+      "معجزات و سلطان": {
+        "entities": [
+          "التلاميذ",
+          "يايرس",
+          "نازفة الدم"
+        ],
+        "aliases": [
+          "نازفه",
+          "نازفهالدم"
+        ]
+      },
+      "القيامة والصعود": {
+        "events": [
+          "القيامة والصعود"
+        ]
+      }
+    }
+  }
+}

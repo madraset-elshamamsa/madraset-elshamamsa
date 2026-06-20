@@ -1,3 +1,4 @@
+import { mirrorAssistantFeedbackRating } from "./observability";
 import type { AssistantFeedbackRequest, Env } from "./types";
 
 const VALID_RATINGS = new Set(["up", "down"]);
@@ -77,7 +78,17 @@ export async function storeAssistantFeedback(
       )
       .run();
 
-    return result.success === false ? "write_failed" : "ok";
+    if (result.success === false) {
+      return "write_failed";
+    }
+
+    await mirrorAssistantFeedbackRating(env, {
+      messageId: feedback.message_id,
+      rating: feedback.rating,
+      createdAt: feedback.created_at,
+    });
+
+    return "ok";
   } catch {
     return "write_failed";
   }

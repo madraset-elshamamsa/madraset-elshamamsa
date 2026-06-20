@@ -144,6 +144,46 @@ describe("assistant worker", () => {
     expect(JSON.stringify(llmCalls[0])).not.toContain("search_text");
   });
 
+  test("returns retrieval-only response without calling the LLM", async () => {
+    const response = await app.request(
+      "/api/assistant/message",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-beta-token": "secret-token",
+        },
+        body: JSON.stringify({
+          conversation_id: "retrieval-eval-1",
+          message: "internal path",
+          retrieval_only: true,
+        }),
+      },
+      createEnv([
+        {
+          doc_id: "wa3zat:ElTariqElDa5ely",
+          chunk_id: "wa3zat:ElTariqElDa5ely:0",
+          title: "Internal Path",
+          url: "https://madraset-elshamamsa.com/articles/wa3zat/ElTariqElDa5ely.php",
+          text: "The internal path starts in the heart.",
+          search_text: "internal path heart",
+          content_type: "article",
+          library: "Wa3zat",
+          section: "Content",
+          language: "en",
+        },
+      ]),
+    );
+
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as AssistantMessageResponse;
+    expect(body.conversation_id).toBe("retrieval-eval-1");
+    expect(body.answer).toBe("");
+    expect(body.confidence).toBe("retrieval_only");
+    expect(body.retrieved_chunks).toHaveLength(1);
+    expect(body.debug?.answer).toBeUndefined();
+  });
+
   test("returns answer debug reason when model citation validation fails", async () => {
     const response = await app.request(
       "/api/assistant/message",

@@ -46,5 +46,6 @@
   // - ASSISTANT_VECTORIZE: Vectorize index where vector IDs equal chunk_id.
   // - ASSISTANT_CHUNKS: JSON lookup store keyed by chunk_id plus lexical:domain:<semanticDomain>.
   // - ASSISTANT_LLM_API_KEY or OPENROUTER_API_KEY: OpenAI-compatible chat API secret.
-  // - ASSISTANT_FEEDBACK_DB: D1 database for P0.5 thumbs feedback.
+  // - ASSISTANT_FEEDBACK_DB: D1 database for P0.5 thumbs feedback and P1 observability.
+  // - ASSISTANT_ADMIN_TOKEN: secret token for observability dashboard/API access.
 }

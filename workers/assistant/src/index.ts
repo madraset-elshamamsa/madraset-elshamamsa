@@ -7,9 +7,15 @@ import {
   parseAssistantFeedbackRequest,
   storeAssistantFeedback,
 } from "./feedback";
+import {
+  assertAdminAccess,
+  getAssistantObservabilitySummary,
+  renderAssistantObservabilityDashboard,
+  storeAssistantQueryEvent,
+} from "./observability";
 import { parseAssistantMessageRequest } from "./request";
 import { debugRetrieveChunks, retrieveChunks } from "./retrieval";
-import { createGroundedAnswerResponse } from "./response";
+import { createGroundedAnswerResponse, createRetrievalOnlyResponse } from "./response";
 import type { Env } from "./types";
 
 const app = new Hono<{ Bindings: Env }>();
@@ -18,8 +24,8 @@ app.use(
   "/api/assistant/*",
   cors({
     origin: "*",
-    allowHeaders: ["content-type", "x-assistant-beta-token"],
-    allowMethods: ["POST", "OPTIONS"],
+    allowHeaders: ["content-type", "x-assistant-beta-token", "x-assistant-admin-token"],
+    allowMethods: ["GET", "POST", "OPTIONS"],
     maxAge: 86400,
   }),
 );
@@ -37,6 +43,7 @@ app.post("/api/assistant/message", async (c) => {
     return c.json({ error: access.error }, access.status);
   }
 
+  const startedAt = Date.now();
   let body: unknown;
   try {
     body = await c.req.json();
@@ -51,22 +58,49 @@ app.post("/api/assistant/message", async (c) => {
 
   const normalizedQuery = normalizeArabicForSearch(request.message);
   const chunks = await retrieveChunks(c.env, normalizedQuery);
+  if (request.retrieval_only) {
+    const response = createRetrievalOnlyResponse({
+      conversationId: request.conversation_id,
+      query: request.message,
+      normalizedQuery,
+      chunks,
+    });
+
+    await storeAssistantQueryEvent(c.env, {
+      request,
+      response,
+      normalizedQuery,
+      chunks,
+      startedAt,
+    });
+
+    return c.json(response);
+  }
+
   const answerResult = await createGroundedAnswer(c.env, {
     query: request.message,
     chunks,
   });
   const groundedAnswer = answerResult.ok ? answerResult.answer : createHandoffAnswer();
 
-  return c.json(
-    createGroundedAnswerResponse({
-      conversationId: request.conversation_id,
-      query: request.message,
-      normalizedQuery,
-      chunks,
-      groundedAnswer,
-      answerDebug: answerResult.debug,
-    }),
-  );
+  const response = createGroundedAnswerResponse({
+    conversationId: request.conversation_id,
+    query: request.message,
+    normalizedQuery,
+    chunks,
+    groundedAnswer,
+    answerDebug: answerResult.debug,
+  });
+
+  await storeAssistantQueryEvent(c.env, {
+    request,
+    response,
+    normalizedQuery,
+    chunks,
+    startedAt,
+  });
+
+  return c.json(response);
 });
 
 app.post("/api/assistant/feedback", async (c) => {
@@ -96,6 +130,40 @@ app.post("/api/assistant/feedback", async (c) => {
   }
 
   return c.json({ ok: true });
+});
+
+app.get("/api/assistant/observability/summary", async (c) => {
+  const access = assertAdminAccess(c.req.raw, c.env);
+  if (!access.ok) {
+    return c.json({ error: access.error }, access.status);
+  }
+
+  const summary = await getAssistantObservabilitySummary(
+    c.env,
+    c.req.query("range") ?? null,
+  );
+  if (!summary) {
+    return c.json({ error: "observability_not_configured" }, 500);
+  }
+
+  return c.json(summary);
+});
+
+app.get("/admin/assistant/observability", async (c) => {
+  const access = assertAdminAccess(c.req.raw, c.env);
+  if (!access.ok) {
+    return c.html("Missing or invalid assistant admin token.", access.status);
+  }
+
+  const summary = await getAssistantObservabilitySummary(
+    c.env,
+    c.req.query("range") ?? null,
+  );
+  if (!summary) {
+    return c.html("Assistant observability is not configured.", 500);
+  }
+
+  return c.html(renderAssistantObservabilityDashboard(summary));
 });
 
 app.post("/debug/retrieval", async (c) => {

@@ -35,6 +35,9 @@ Use `--env-file .env` for Wrangler commands run from repo root.
 ## Current Parameters
 
 - Supported libraries include `wa3zat` and `bible-summary`
+- Planned Bible-domain libraries include `verse` and `cartoon`, but do not
+  generate or upload those corpora unless the user explicitly asks for that
+  library onboarding step.
 - Chunk target: `--maxChars 7000`
 - Embedding model: `@cf/baai/bge-m3`
 - Current Vectorize index: `madraset-assistant-wa3zat`
@@ -66,6 +69,13 @@ recall and make the assistant feel like a menu instead of a question-answering
 system. Prefer a small set of semantic domains, with one or more source
 libraries inside each domain. `Other` is a fallback state, not an indexed
 domain.
+
+`cartoon` belongs to the internal `bible` semantic domain. When it is onboarded
+later, use `madraset-elshamamsa.com/php/algolia/cartoon_records.json` as the
+canonical metadata source, preserve stable `chunk_id`s, and add the `cartoon`
+facet. Treat cartoon records as Bible-story/navigation metadata unless a
+separate durable body/transcript source is identified; do not infer full Bible
+text or a video transcript from title/category/image metadata alone.
 
 ## Workflow
 
@@ -111,6 +121,23 @@ Check that:
 - `search_text` is normalized/enriched for retrieval and is never returned to users.
 - Metadata useful for questions is present, such as title, category, author,
   occasion, tags, summary, book, testament, or semantic domain.
+- Bible-domain chunks may include source-backed enrichment fields such as
+  `entities`, `events`, `symbols`, `themes`, `aliases`, and `enriched_terms`.
+  These fields must be derived from the source text or metadata, not from
+  expected eval answers or target source shortcuts.
+  Human-reviewed Bible Summary annotations live under
+  `scripts/rag/annotations/bible-summary/`. Files marked `needs_review` are
+  stubs only; they should not be treated as curated retrieval facts until a
+  human adds source-backed terms. Use
+  `node scripts\generate-rag-annotation-candidates.mjs` to populate
+  `_candidates` for review; candidate values are review scaffolding, not trusted
+  ingestion data.
+  Use `aliases` only for compact canonical-name variants that normalization
+  cannot recover, such as a maintained alternate Arabic spelling for a name
+  actually present in the source. Do not add spacing-only variants, common
+  typos, broad character dictionaries, or eval-specific query expansions.
+  `enriched_terms` should add compact residual concepts only; do not duplicate
+  terms already stored in `entities`, `events`, `symbols`, or `themes`.
 - Generated chunks are large enough to be meaningful and small enough for the
   embedding/model budget.
 
@@ -126,6 +153,23 @@ keys such as `lexical:domain:bible`. KV is good for hydrating chunks by
 not store full chunk text or full `search_text` inside lexical arrays. Use a
 combined KV bulk file when multiple libraries share a semantic domain, otherwise
 separate uploads can overwrite the same lexical shard key.
+
+For repeated uploads, also write a manifest and delta file:
+
+```bat
+node scripts\prepare-assistant-kv-bulk.mjs --input analysis\assistant-ingest\chunk-lookup\wa3zat.json,analysis\assistant-ingest\chunk-lookup\bible-summary.json --out analysis\assistant-ingest\kv\assistant-kv-bulk.json --lexicalKey lexical:domain --previousManifest analysis\assistant-ingest\kv\assistant-kv-manifest.json --manifestOut analysis\assistant-ingest\kv\assistant-kv-manifest.next.json --deltaOut analysis\assistant-ingest\kv\assistant-kv-delta.json --deletedOut analysis\assistant-ingest\kv\assistant-kv-deleted-keys.json
+```
+
+Upload the delta payload when only a few keys changed. The full bulk file remains
+the fallback. The delta process uploads changed chunk keys plus affected lexical
+shards. Removed keys are reported separately and must not be deleted remotely
+without explicit migration approval.
+
+When generating `lexical:domain` shards, sermon chunks are also copied to
+`lexical:facet:sermon`. Keep the domain shards lean; the sermon overlay may keep
+`search_text` because it is much smaller than the full mixed corpus and protects
+Wa3zat-style teaching recall without forcing the Worker to load the whole Bible
+domain shard for non-Bible teaching questions.
 
 5. Prepare Vectorize embeddings.
 
@@ -176,7 +220,9 @@ Preferred direction:
 
 - Use Vectorize as the primary scalable retrieval path.
 - Use KV to hydrate selected chunks by `chunk_id`.
-- Keep lexical fallback lean, sharded, or query-gated.
+- Keep lexical fallback lean, sharded, and query-gated. Prefer Vectorize-first
+  retrieval and load lexical shards only for weak vector results or exact lookup
+  queries.
 - Route retrieval by broad semantic domain, not by requiring users to choose a
   library.
 - If one shared index causes cross-domain contamination, add metadata filtering

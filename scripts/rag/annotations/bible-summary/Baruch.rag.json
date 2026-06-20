@@ -1,0 +1,41 @@
+{
+  "sections": {
+    "ِAll": {
+      "entities": [
+        "باروخ",
+        "إرميا النبي",
+        "يهوياكين"
+      ],
+      "events": [
+        "سبي بابل",
+        "توبة الشعب في بابل",
+        "رسالة إرميا"
+      ],
+      "places": [
+        "أورشليم",
+        "بابل",
+        "صهيون"
+      ],
+      "aliases": [
+        "باروخ بن نيريا"
+      ],
+      "symbols": [
+        "الأوثان"
+      ],
+      "themes": [
+        "التوبة",
+        "السبي",
+        "الرجاء"
+      ],
+      "enriched_terms": [
+        "رسالة إرميا",
+        "توبة جماعية"
+      ]
+    }
+  },
+  "_schema": "rag-annotations-v1",
+  "_library": "bible-summary",
+  "_slug": "Baruch",
+  "_title": "باروخ",
+  "_reviewStatus": "reviewed"
+}

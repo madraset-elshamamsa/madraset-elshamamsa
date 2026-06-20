@@ -16,6 +16,7 @@
 - Eval datasets such as:
   - `scripts/evals/wa3zat-retrieval-eval.jsonl`
   - `scripts/evals/bible-summary-retrieval-eval.jsonl`
+  - `scripts/evals/bible-summary-deep-retrieval-eval.jsonl`
 
 ## Baselines
 
@@ -36,6 +37,10 @@ Recent local retrieval gates after P0.6 Bible work:
 - Wa3zat local retrieval: expected to remain near the established top-5
   baseline and should not materially regress.
 - Bible Summary local retrieval: target at least 80% top-5 before remote upload.
+- Bible Summary deep local retrieval tracks harder broad person, event, verse,
+  and cross-book questions. It is a regression set for natural Bible questions,
+  not a license to inject expected book names, per-character routing terms, or
+  story-specific shortcuts into retrieval.
 - Mixed-domain local retrieval should use `--routeDomains true` so the check
   matches Worker semantic-domain routing. Current routed mixed baseline:
   `11/12` top-5 and `11/12` rank-1.
@@ -121,6 +126,37 @@ node -e "const fs=require('fs');const rows=JSON.parse(fs.readFileSync('analysis/
 - Citation failures with expected source retrieved usually mean answer selection
   or prompt issues.
 - Good counts do not replace manual review for theological/source fidelity.
+
+## Eval-Driven Improvement Loop
+
+Use failed natural questions to improve the RAG system, but fix the most general
+layer that explains the failure.
+
+For each failure:
+
+- First confirm whether the answer exists in the corpus at all.
+- If the source text is missing or poorly represented, fix library parsing,
+  MDX structure, frontmatter, or source-backed enrichment.
+- If the answer exists but is hidden by tiny fragments, fix chunking or semantic
+  packing.
+- If the right chunk is retrieved but not used, fix answer selection, prompt
+  instructions, or citation handling.
+- If the right chunk is not retrieved, inspect routing, Vectorize rank, lexical
+  shard selection, and metadata/enrichment signals.
+- If a broad query needs several sources, allow multi-source expected results
+  and route to multiple semantic domains when justified.
+
+Do not add per-eval shortcuts such as expected book names, one-off character
+routes, or query expansions that inject the answer source. Acceptable retrieval
+improvements are reusable rules derived from source text, metadata, morphology,
+aliases, chunk structure, or broad domain routing.
+
+After a fix, rerun:
+
+- The new failing-question eval.
+- The library eval for the affected source.
+- Wa3zat regression when assistant retrieval changes.
+- Mixed-domain eval when routing, domains, or lexical scoring changes.
 
 ## Multi-Library Evaluation Rules
 

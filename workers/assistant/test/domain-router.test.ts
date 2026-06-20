@@ -39,6 +39,12 @@ describe("routeRetrievalDomains", () => {
     expect(domains).toContain("ta3lim");
   });
 
+  test("keeps Bible application questions in teaching and Bible domains", () => {
+    const domains = routeRetrievalDomains("ماذا نتعلم من المرأة الشونمية في سفر الملوك الثاني؟").domains;
+    expect(domains).toContain("bible");
+    expect(domains).toContain("ta3lim");
+  });
+
   test("keeps eucharist questions in ritual and doctrine domains", () => {
     const domains = routeRetrievalDomains("ما معنى الإفخارستيا في مزمور 111 والقداس؟").domains;
     expect(domains).toContain("taqs");

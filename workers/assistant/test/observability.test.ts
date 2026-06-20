@@ -1,0 +1,273 @@
+import { describe, expect, test } from "vitest";
+import app from "../src/index";
+import type { Env, StoredChunk } from "../src/types";
+
+type RecordedQuery = {
+  query: string;
+  values: unknown[];
+};
+
+type TestEnv = Env & {
+  __TEST_RECORDED_QUERIES: RecordedQuery[];
+  __TEST_OBSERVABILITY_ROWS: Record<string, unknown>[];
+};
+
+function createEnv(chunks: StoredChunk[], overrides: Partial<TestEnv> = {}): TestEnv {
+  const rows = overrides.__TEST_OBSERVABILITY_ROWS ?? [];
+  const queries: RecordedQuery[] = [];
+  const env: TestEnv = {
+    BETA_ACCESS_TOKEN: "secret-token",
+    ASSISTANT_ADMIN_TOKEN: "admin-token",
+    RETRIEVAL_TOP_K: "3",
+    ASSISTANT_CHUNKS: {
+      get: async (key) => {
+        if (key === "lexical:wa3zat") {
+          return chunks;
+        }
+
+        return chunks.find((chunk) => chunk.chunk_id === key) ?? null;
+      },
+    },
+    ASSISTANT_FEEDBACK_DB: {
+      prepare: (query) => ({
+        bind: (...values) => ({
+          run: async () => {
+            queries.push({ query, values });
+            return { success: true };
+          },
+          all: async <T = Record<string, unknown>>() => {
+            queries.push({ query, values });
+            return { success: true, results: rows as T[] };
+          },
+        }),
+      }),
+    },
+    __TEST_RECORDED_QUERIES: queries,
+    __TEST_OBSERVABILITY_ROWS: rows,
+    ...overrides,
+  };
+
+  return env;
+}
+
+const chunk: StoredChunk = {
+  doc_id: "wa3zat:ElTariqElDa5ely",
+  chunk_id: "wa3zat:ElTariqElDa5ely:0",
+  title: "Ø§Ù„Ø·Ø±ÙŠÙ‚ Ø§Ù„Ø¯Ø§Ø®Ù„ÙŠ",
+  url: "https://madraset-elshamamsa.com/articles/wa3zat/ElTariqElDa5ely.php",
+  text: "Ø­Ù„Ù‘ Ù…Ø´Ø§ÙƒÙ„ Ø§Ù„Ø­ÙŠØ§Ø© Ø¨Ø§Ù„Ù†Ø³Ø¨Ø© Ù„Ù„Ø¥Ù†Ø³Ø§Ù† Ø¨ÙŠÙƒÙˆÙ† Ù…Ù† Ø§Ù„Ø¯Ø§Ø®Ù„ØŒ ÙˆØ§Ù„Ø·Ø±ÙŠÙ‚ Ø§Ù„Ø¯Ø§Ø®Ù„ÙŠ ÙŠØ¨Ø¯Ø£ Ù…Ù† Ø§Ù„Ù‚Ù„Ø¨.",
+  search_text: "Ø§Ù„Ø·Ø±ÙŠÙ‚ Ø§Ù„Ø¯Ø§Ø®Ù„ÙŠ Ø­Ù„ Ù…Ø´Ø§ÙƒÙ„ Ø§Ù„Ø­ÙŠØ§Ù‡ Ù…Ù† Ø§Ù„Ø¯Ø§Ø®Ù„ Ø§Ù„Ù‚Ù„Ø¨",
+  content_type: "article",
+  library: "ÙˆØ¹Ø¸Ø§Øª",
+  section: "Ø§Ù„Ø­Ø§Ø¬Ø© Ù„Ù„Ø¯Ø®ÙˆÙ„ Ø¥Ù„Ù‰ Ø§Ù„Ø£Ø¹Ù…Ø§Ù‚",
+  language: "ar",
+  semanticDomain: "ta3lim",
+};
+
+describe("assistant observability", () => {
+  test("logs grounded message events with query, user, source metadata, and booleans", async () => {
+    const env = createEnv([chunk], {
+      ASSISTANT_CHAT_MODEL: "test/model",
+      ASSISTANT_LLM_API_KEY: "test-key",
+      ASSISTANT_LLM_FETCH: async () =>
+        new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    answer: "Ø­Ù„Ù‘ Ù…Ø´Ø§ÙƒÙ„ Ø§Ù„Ø­ÙŠØ§Ø© Ø¨ÙŠØ¨Ø¯Ø£ Ù…Ù† Ø§Ù„Ø¯Ø§Ø®Ù„ Ø¨Ø­Ø³Ø¨ Ø§Ù„Ù…ØµØ¯Ø±.",
+                    confidence: "high",
+                    cited_chunk_ids: ["wa3zat:ElTariqElDa5ely:0"],
+                  }),
+                },
+              },
+            ],
+          }),
+        ),
+    });
+
+    const response = await app.request(
+      "/api/assistant/message",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-beta-token": "secret-token",
+        },
+        body: JSON.stringify({
+          session_id: "session-1",
+          conversation_id: "conversation-1",
+          user_id: "42",
+          message: "ÙŠØ¹Ù†ÙŠ Ø¥ÙŠÙ‡ Ø§Ù„Ø·Ø±ÙŠÙ‚ Ø§Ù„Ø¯Ø§Ø®Ù„ÙŠØŸ",
+          page_context: {
+            url: "https://madraset-elshamamsa.com/chatbot/ai-beta.php",
+            title: "Chatbot",
+          },
+          locale: "ar",
+        }),
+      },
+      env,
+    );
+
+    expect(response.status).toBe(200);
+    const recorded = env.__TEST_RECORDED_QUERIES ?? [];
+    const insert = recorded.find((item) =>
+      item.query.includes("INSERT INTO assistant_query_events"),
+    );
+    expect(insert).toBeDefined();
+    expect(insert?.values).toEqual(
+      expect.arrayContaining([
+        "session-1",
+        "conversation-1",
+        "42",
+        "ÙŠØ¹Ù†ÙŠ Ø¥ÙŠÙ‡ Ø§Ù„Ø·Ø±ÙŠÙ‚ Ø§Ù„Ø¯Ø§Ø®Ù„ÙŠØŸ",
+        "https://madraset-elshamamsa.com/chatbot/ai-beta.php",
+        "Chatbot",
+        "ar",
+        1,
+        1,
+        1,
+        "high",
+        "grounded",
+        null,
+        "controlled_hybrid",
+        JSON.stringify(["ta3lim"]),
+        JSON.stringify(["wa3zat:ElTariqElDa5ely"]),
+        JSON.stringify(["wa3zat:ElTariqElDa5ely:0"]),
+        JSON.stringify(["https://madraset-elshamamsa.com/articles/wa3zat/ElTariqElDa5ely.php"]),
+      ]),
+    );
+  });
+
+  test("logs unanswered events when retrieval and citations are missing", async () => {
+    const env = createEnv([]);
+    const response = await app.request(
+      "/api/assistant/message",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-beta-token": "secret-token",
+        },
+        body: JSON.stringify({
+          session_id: "session-2",
+          message: "Ø³Ø¤Ø§Ù„ Ù…Ø´ Ù…ÙˆØ¬ÙˆØ¯ ÙÙŠ Ø§Ù„Ù…ØµØ§Ø¯Ø±",
+        }),
+      },
+      env,
+    );
+
+    expect(response.status).toBe(200);
+    const insert = env.__TEST_RECORDED_QUERIES?.find((item) =>
+      item.query.includes("INSERT INTO assistant_query_events"),
+    );
+    expect(insert?.values).toEqual(
+      expect.arrayContaining([
+        "session-2",
+        null,
+        null,
+        "Ø³Ø¤Ø§Ù„ Ù…Ø´ Ù…ÙˆØ¬ÙˆØ¯ ÙÙŠ Ø§Ù„Ù…ØµØ§Ø¯Ø±",
+        null,
+        null,
+        null,
+        0,
+        0,
+        0,
+        "low",
+        "handoff",
+        "weak_retrieval",
+        "controlled_hybrid",
+        JSON.stringify([]),
+        JSON.stringify([]),
+        JSON.stringify([]),
+        JSON.stringify([]),
+      ]),
+    );
+  });
+
+  test("mirrors feedback rating onto the matching query event", async () => {
+    const env = createEnv([]);
+    const response = await app.request(
+      "/api/assistant/feedback",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-beta-token": "secret-token",
+        },
+        body: JSON.stringify({
+          session_id: "session-1",
+          message_id: "message-1",
+          rating: "down",
+          created_at: "2026-06-20T10:00:00.000Z",
+        }),
+      },
+      env,
+    );
+
+    expect(response.status).toBe(200);
+    expect(env.__TEST_RECORDED_QUERIES?.some((item) =>
+      item.query.includes("UPDATE assistant_query_events") &&
+      item.values.includes("down") &&
+      item.values.includes("message-1"),
+    )).toBe(true);
+  });
+
+  test("protects observability summary with an admin token", async () => {
+    const response = await app.request(
+      "/api/assistant/observability/summary",
+      {
+        method: "GET",
+      },
+      createEnv([]),
+    );
+
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toEqual({ error: "invalid_admin_token" });
+  });
+
+  test("returns observability summary aggregates", async () => {
+    const env = createEnv([], {
+      __TEST_OBSERVABILITY_ROWS: [
+        {
+          total_queries: 3,
+          answered_queries: 2,
+          retrieved_references: 2,
+          cited_references: 1,
+          likes: 1,
+          dislikes: 1,
+          neutral: 1,
+        },
+      ],
+    });
+    const response = await app.request(
+      "/api/assistant/observability/summary?range=7d",
+      {
+        method: "GET",
+        headers: {
+          "x-assistant-admin-token": "admin-token",
+        },
+      },
+      env,
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      range: "7d",
+      totals: {
+        total_queries: 3,
+        answered_queries: 2,
+        retrieved_references: 2,
+        cited_references: 1,
+        likes: 1,
+        dislikes: 1,
+        neutral: 1,
+      },
+    });
+  });
+});
+
+
+
+

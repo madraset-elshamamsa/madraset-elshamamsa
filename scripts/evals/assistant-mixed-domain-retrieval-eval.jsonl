@@ -10,3 +10,7 @@
 {"id":"mixed-core-010","tier":"core","query":"ما هو ملخص سفر إشعياء عن النبوات والمسيح؟","expected_title":"إشعياء","expected_source_ref":"Isaiah-1.mdx","tests":"Bible multi-part book query"}
 {"id":"mixed-core-011","tier":"core","query":"كيف نستعد للقاء المسيح من مثل العذارى؟","expected_title":"مثل العذارى","expected_source_ref":"MathalEl3azara.md","tests":"Teaching parable query"}
 {"id":"mixed-core-012","tier":"core","query":"ما هو ملخص سفر رؤيا يوحنا اللاهوتي؟","expected_title":"رؤيا","expected_source_ref":"Revelation.mdx","tests":"Bible New Testament apocalyptic book query"}
+{"id":"mixed-core-013","tier":"core","query":"ما هي أهم الجبال في الكتاب المقدس ومعناها؟","expected_title":"جبال في الكتاب المقدس","expected_source_ref":"BibleMountains.mdx","tests":"Ma3lomat Bible overlap query"}
+{"id":"mixed-core-014","tier":"core","query":"ما معنى السمكة كرمز مسيحي في التاريخ؟","expected_title":"السمكة","expected_source_ref":"Samaka.mdx","tests":"Ma3lomat history overlap query"}
+{"id":"mixed-core-015","tier":"core","query":"ما هي ألقاب العدرا في الكنيسة؟","expected_title":"ألقاب العدرا","expected_source_ref":"AlqabAdra.mdx","tests":"Ma3lomat church overlap query"}
+{"id":"mixed-core-016","tier":"core","query":"أمهات في تاريخ المسيحية","expected_title":"أمهات في تاريخ المسيحية","expected_source_ref":"MothersInChristianity.mdx","tests":"Mixed-domain Ma3lomat metadata fallback across routed domain boundary"}

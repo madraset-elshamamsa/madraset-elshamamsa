@@ -84,6 +84,7 @@ export async function callAssistantWorker({ endpoint, token, item, fetchImpl = f
       conversation_id: `eval-${item.id}`,
       message: item.query,
       locale: "ar",
+      retrieval_only: true,
     }),
   });
 
@@ -106,8 +107,12 @@ export function evaluateResponseForItem({ item, response, top }) {
   const chunks = Array.isArray(response?.retrieved_chunks)
     ? response.retrieved_chunks.slice(0, top)
     : [];
-  const expected = normalizeId(sourceSlug(item.expected_source_ref));
-  const rankIndex = chunks.findIndex((chunk) => chunkMatchesExpected(chunk, expected));
+  const expectedRefs = expectedSourceRefs(item).map((sourceRef) =>
+    normalizeId(sourceSlug(sourceRef)),
+  );
+  const rankIndex = chunks.findIndex((chunk) =>
+    expectedRefs.some((expected) => chunkMatchesExpected(chunk, expected)),
+  );
   const invariantFailures = checkInvariants(chunks);
 
   if (!chunks.length) {
@@ -277,6 +282,13 @@ async function runEval(args) {
 
 function sourceSlug(sourceRef) {
   return String(sourceRef || "").replace(/\.mdx?$/i, "");
+}
+
+function expectedSourceRefs(item) {
+  if (Array.isArray(item.expected_source_refs) && item.expected_source_refs.length) {
+    return item.expected_source_refs;
+  }
+  return [item.expected_source_ref];
 }
 
 function normalizeId(input) {

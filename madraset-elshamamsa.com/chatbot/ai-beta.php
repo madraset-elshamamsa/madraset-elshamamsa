@@ -1,11 +1,19 @@
 <?php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/secrets_loader.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
 
 $assistantWorkerBaseUrl = site_secret('ASSISTANT_WORKER_BASE_URL', 'http://localhost:8787');
 $assistantBetaAccessToken = site_secret('ASSISTANT_BETA_ACCESS_TOKEN', '');
+$assistantUserId = null;
+try {
+    $assistantUserId = SessionManager::getUserId();
+} catch (Throwable $e) {
+    $assistantUserId = null;
+}
 $assistantConfig = [
     'workerBaseUrl' => rtrim($assistantWorkerBaseUrl, '/'),
     'betaAccessToken' => $assistantBetaAccessToken,
+    'userId' => $assistantUserId,
 ];
 
 if (!function_exists('esc')) {

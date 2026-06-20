@@ -14,6 +14,7 @@ function createFeedbackEnv(overrides: Partial<Env> = {}): Env {
             inserts.push([query, values]);
             return { success: true };
           },
+          all: async () => ({ success: true, results: [] }),
         }),
       }),
     },
@@ -98,6 +99,7 @@ describe("assistant feedback endpoint", () => {
                 inserts.push([query, values]);
                 return { success: true };
               },
+              all: async () => ({ success: true, results: [] }),
             }),
           }),
         },
@@ -106,7 +108,7 @@ describe("assistant feedback endpoint", () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ ok: true });
-    expect(inserts).toHaveLength(1);
+    expect(inserts.length).toBeGreaterThanOrEqual(1);
     expect(inserts[0][0]).toContain("INSERT INTO assistant_feedback");
     expect(inserts[0][1]).toEqual([
       "session-1",

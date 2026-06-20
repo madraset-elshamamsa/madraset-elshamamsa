@@ -62,6 +62,27 @@ node scripts\run-rag-retrieval-eval.mjs `
   --tier core --top 5 --routeDomains true
 ```
 
+Run the focused Bible deep regression set after changing Bible routing,
+normalization, or lexical scoring:
+
+```powershell
+node scripts\run-rag-retrieval-eval.mjs `
+  --corpus analysis\assistant-ingest\assistant-combined.jsonl `
+  --eval scripts\evals\bible-summary-deep-retrieval-eval.jsonl `
+  --out analysis\assistant-ingest\bible-summary-deep-local-retrieval-eval-results.md `
+  --tier core --top 5 --routeDomains true
+```
+
+This eval intentionally contains broad natural questions. Retrieval changes
+should generalize through normalization, routing, metadata, or source-backed
+aliases; do not inject expected source names, per-character routing terms, or
+story-specific shortcuts only to satisfy this file.
+
+Bible-domain ingestion can emit source-backed enrichment fields (`entities`,
+`events`, `symbols`, `themes`, `aliases`, `enriched_terms`). The local and Worker
+lexical scorers may boost those fields only for explicit Bible-intent queries,
+so Bible metadata does not dominate unrelated teaching questions.
+
 The generator currently defaults to the Wa3zat pivot corpus:
 
 - metadata: `madraset-elshamamsa.com/php/algolia/wa3zat_records.json`
@@ -79,6 +100,36 @@ Default Bible output uses:
 - metadata: `madraset-elshamamsa.com/php/algolia/bible_records.json`
 - source MDX: `C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/bible-summary`
 - output prefix: `analysis/assistant-ingest/bible-summary.*`
+
+Ma3lomat has a repeatable durable-MDX step before JSONL ingestion. It uses the
+public metadata inventory, reads `2169291_shamamsa.sql` as text only, and pulls
+body fragments from `cdn/content/articles/Ma3lomat`:
+
+```powershell
+node scripts\generate-ma3lomat-mdx.mjs
+node scripts\generate-rag-jsonl.mjs --library ma3lomat --maxChars 7000
+```
+
+Default Ma3lomat output uses:
+
+- metadata: `madraset-elshamamsa.com/php/algolia/ma3lomat_records.json`
+- source MDX: `C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/ma3lomat`
+- output prefix: `analysis/assistant-ingest/ma3lomat.*`
+
+The MDX generator includes targeted extractors for Ma3lomat pages that render
+their article content through interactive JavaScript or structured HTML tables.
+Those extractors currently preserve Adra gallery data, Apostles preaching map
+data, ElSom timeline/card spacing, and static HTML tables such as BoulesSummary.
+
+Run the focused local Ma3lomat retrieval eval before any remote upload:
+
+```powershell
+node scripts\run-rag-retrieval-eval.mjs `
+  --corpus analysis\assistant-ingest\ma3lomat.jsonl `
+  --eval scripts\evals\ma3lomat-retrieval-eval.jsonl `
+  --out analysis\assistant-ingest\ma3lomat-local-retrieval-eval-results.md `
+  --tier core --top 5
+```
 
 Override paths when adding another library:
 
@@ -118,16 +169,40 @@ The script writes one KV entry per `chunk_id` and lean lexical fallback shards:
 - `wa3zat:<source>:<index>` -> full original chunk JSON
 - `lexical:domain:<semanticDomain>` -> compact metadata-only searchable records
 
-Prepare combined Wa3zat + Bible Summary KV artifacts without uploading. Use a
-combined file when multiple libraries share a semantic domain; otherwise later
-uploads can overwrite the same `lexical:domain:<domain>` shard.
+Prepare combined Wa3zat + Bible Summary + Ma3lomat KV artifacts without
+uploading. Use a combined file when multiple libraries share a semantic domain;
+otherwise later uploads can overwrite the same `lexical:domain:<domain>` shard.
 
 ```powershell
 node scripts\prepare-assistant-kv-bulk.mjs `
-  --input analysis\assistant-ingest\chunk-lookup\wa3zat.json,analysis\assistant-ingest\chunk-lookup\bible-summary.json `
+  --input analysis\assistant-ingest\chunk-lookup\wa3zat.json,analysis\assistant-ingest\chunk-lookup\bible-summary.json,analysis\assistant-ingest\chunk-lookup\ma3lomat.json `
   --out analysis\assistant-ingest\kv\assistant-kv-bulk.json `
-  --lexicalKey lexical:domain
+  --lexicalKey lexical:domain `
+  --manifestOut analysis\assistant-ingest\kv\assistant-kv-manifest.json
 ```
+
+For repeated uploads, generate a smaller delta payload from the previous
+manifest:
+
+```powershell
+node scripts\prepare-assistant-kv-bulk.mjs `
+  --input analysis\assistant-ingest\chunk-lookup\wa3zat.json,analysis\assistant-ingest\chunk-lookup\bible-summary.json,analysis\assistant-ingest\chunk-lookup\ma3lomat.json `
+  --out analysis\assistant-ingest\kv\assistant-kv-bulk.json `
+  --lexicalKey lexical:domain `
+  --previousManifest analysis\assistant-ingest\kv\assistant-kv-manifest.json `
+  --manifestOut analysis\assistant-ingest\kv\assistant-kv-manifest.next.json `
+  --deltaOut analysis\assistant-ingest\kv\assistant-kv-delta.json `
+  --deletedOut analysis\assistant-ingest\kv\assistant-kv-deleted-keys.json
+```
+
+Upload `assistant-kv-delta.json` when it exists and has entries. Deleted keys
+are reported separately and must not be removed remotely without explicit
+migration approval.
+
+When `--lexicalKey lexical:domain` is used, chunks with the `sermon` facet are
+also written to `lexical:facet:sermon`. Domain shards stay lean, while this
+small overlay keeps sermon body `search_text` available for teaching fallback
+without loading the full Bible domain shard.
 
 When domain lexical shards are present in KV, configure the Worker to route by
 domain:

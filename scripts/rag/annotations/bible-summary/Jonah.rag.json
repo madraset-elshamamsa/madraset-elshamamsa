@@ -1,0 +1,14 @@
+{
+  "_schema": "rag-annotations-v1",
+  "_library": "bible-summary",
+  "_slug": "Jonah",
+  "_title": "يونان",
+  "_reviewStatus": "candidate",
+  "_notes": "Human-editable retrieval annotations. Add only source-backed entities, events, places, aliases, symbols, themes, or enriched_terms.",
+  "sections": {},
+  "_candidateGeneratedAt": "2026-06-18T16:08:08.769Z",
+  "_candidateNotes": "Review before trusting. Move useful values from _candidates into sections/top-level annotation fields, then set _reviewStatus to reviewed.",
+  "_candidates": {
+    "sections": {}
+  }
+}

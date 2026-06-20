@@ -37,6 +37,12 @@ Identify:
 - Metadata users may ask about, such as category, author, occasion, tags,
   testament, book, section, date, or source collection.
 
+For the future cartoon library, use
+`madraset-elshamamsa.com/php/algolia/cartoon_records.json` as the public record
+inventory. It should be labeled as `semanticDomain: bible` with a `cartoon`
+facet during ingestion, but do not create local cartoon MDX/corpus artifacts
+unless that onboarding task is explicitly approved.
+
 2. Build a generator instead of hand-editing output.
 
 Create or update a repeatable script that:
@@ -73,6 +79,9 @@ Include all meaningful metadata available from the source, for example:
 - `summary`
 - `keywords`
 - source-specific fields such as `book`, `testament`, `part`, or `order`
+- for cartoon/story-navigation records, preserve `imageUrl`, `videoUrl` when
+  available, story category, source URL, and keywords, while avoiding invented
+  transcripts or full Bible text
 - `semanticDomain` and `facets` when the source is already labeled according to
   `docs/features/assistant-semantic-domain-taxonomy.md`
 

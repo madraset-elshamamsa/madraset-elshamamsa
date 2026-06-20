@@ -17,10 +17,12 @@ test("generator writes local corpus, AI Search docs, and chunk lookup outputs", 
   const metadataPath = path.join(fixtureRoot, "metadata.json");
   const mdxDir = path.join(fixtureRoot, "mdx");
   const htmlDir = path.join(fixtureRoot, "html");
+  const annotationsDir = path.join(fixtureRoot, "annotations");
   const outDir = path.join(fixtureRoot, "out");
 
   fs.mkdirSync(mdxDir, { recursive: true });
   fs.mkdirSync(htmlDir, { recursive: true });
+  fs.mkdirSync(annotationsDir, { recursive: true });
   fs.mkdirSync(outDir, { recursive: true });
 
   fs.writeFileSync(
@@ -52,6 +54,25 @@ test("generator writes local corpus, AI Search docs, and chunk lookup outputs", 
     "utf8",
   );
 
+  fs.writeFileSync(
+    path.join(annotationsDir, "Genesis.rag.json"),
+    JSON.stringify({
+      entities: ["إبراهيم", "إسحاق", "ملكي صادق"],
+      events: ["اختبار إيمان إبراهيم", "ذبح إسحاق"],
+      symbols: ["رمز الخلاص"],
+      aliases: ["إسحق"],
+      sections: {
+        "العهد مع إبراهيم": {
+          entities: ["إبراهيم", "إسحاق", "ملكي صادق"],
+          events: ["اختبار إيمان إبراهيم", "ذبح إسحاق"],
+          symbols: ["رمز الخلاص"],
+          aliases: ["إسحق"],
+        },
+      },
+    }),
+    "utf8",
+  );
+
   execFileSync(
     process.execPath,
     [
@@ -64,6 +85,8 @@ test("generator writes local corpus, AI Search docs, and chunk lookup outputs", 
       mdxDir,
       "--htmlDir",
       htmlDir,
+      "--annotationsDir",
+      annotationsDir,
       "--outDir",
       outDir,
     ],
@@ -105,10 +128,12 @@ test("generator emits bible-summary chunks with bible_summary content type", () 
   const metadataPath = path.join(fixtureRoot, "metadata.json");
   const mdxDir = path.join(fixtureRoot, "mdx");
   const htmlDir = path.join(fixtureRoot, "html");
+  const annotationsDir = path.join(fixtureRoot, "annotations");
   const outDir = path.join(fixtureRoot, "out");
 
   fs.mkdirSync(mdxDir, { recursive: true });
   fs.mkdirSync(htmlDir, { recursive: true });
+  fs.mkdirSync(annotationsDir, { recursive: true });
   fs.mkdirSync(outDir, { recursive: true });
 
   fs.writeFileSync(
@@ -140,6 +165,17 @@ test("generator emits bible-summary chunks with bible_summary content type", () 
     "utf8",
   );
 
+  fs.writeFileSync(
+    path.join(annotationsDir, "Genesis.rag.json"),
+    JSON.stringify({
+      entities: ["إبراهيم", "إسحاق", "ملكي صادق"],
+      events: ["اختبار إيمان إبراهيم", "ذبح إسحاق"],
+      symbols: ["رمز الخلاص"],
+      aliases: ["إسحق"],
+    }),
+    "utf8",
+  );
+
   execFileSync(
     process.execPath,
     [
@@ -152,6 +188,8 @@ test("generator emits bible-summary chunks with bible_summary content type", () 
       mdxDir,
       "--htmlDir",
       htmlDir,
+      "--annotationsDir",
+      annotationsDir,
       "--outDir",
       outDir,
     ],
@@ -176,6 +214,368 @@ test("generator emits bible-summary chunks with bible_summary content type", () 
   assert.equal(jsonRows[0].search_text.includes("creation"), true);
   assert.equal(lookup["bible-summary:Genesis:0"].content_type, "bible_summary");
 });
+
+test("generator adds compact source-backed Bible-domain concepts", () => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rag-json-bible-enrich-"));
+  const metadataPath = path.join(fixtureRoot, "metadata.json");
+  const mdxDir = path.join(fixtureRoot, "mdx");
+  const htmlDir = path.join(fixtureRoot, "html");
+  const annotationsDir = path.join(fixtureRoot, "annotations");
+  const outDir = path.join(fixtureRoot, "out");
+
+  fs.mkdirSync(mdxDir, { recursive: true });
+  fs.mkdirSync(htmlDir, { recursive: true });
+  fs.mkdirSync(annotationsDir, { recursive: true });
+  fs.mkdirSync(outDir, { recursive: true });
+
+  fs.writeFileSync(
+    metadataPath,
+    JSON.stringify([
+      {
+        URL: "https://madraset-elshamamsa.com/articles/Ketab/Genesis.php",
+        Title: "تكوين",
+        Library: "Bible Summary",
+        Category: ["العهد القديم"],
+        Summary: "بداية الخلاص",
+        Keywords: [],
+      },
+    ]),
+    "utf8",
+  );
+
+  fs.writeFileSync(
+    path.join(mdxDir, "Genesis.mdx"),
+    [
+      "---",
+      "title: تكوين",
+      "---",
+      "## العهد مع إبراهيم",
+      "",
+      "استقبله ملكي صادق بالخبز والخمر وباركه.",
+      "إصحاح 22 فيه اختبار إيمان إبراهيم لما ربنا قال له يذبح إسحاق.",
+      "أول وعد هو أن نسل المرأة يسحق رأس الحية، وده رمز للخلاص.",
+    ].join("\n"),
+    "utf8",
+  );
+
+  fs.writeFileSync(
+    path.join(annotationsDir, "Genesis.rag.json"),
+    JSON.stringify({
+      entities: ["إبراهيم", "إسحاق", "ملكي صادق"],
+      events: ["اختبار إيمان إبراهيم", "ذبح إسحاق"],
+      symbols: ["رمز الخلاص"],
+      aliases: ["إسحق"],
+    }),
+    "utf8",
+  );
+
+  execFileSync(
+    process.execPath,
+    [
+      generatorPath,
+      "--library",
+      "bible-summary",
+      "--metadata",
+      metadataPath,
+      "--mdxDir",
+      mdxDir,
+      "--htmlDir",
+      htmlDir,
+      "--annotationsDir",
+      annotationsDir,
+      "--outDir",
+      outDir,
+    ],
+    {
+      cwd: repoRoot,
+      stdio: "pipe",
+    },
+  );
+
+  const [chunk] = JSON.parse(fs.readFileSync(path.join(outDir, "bible-summary.json"), "utf8"));
+
+  assert.ok(chunk.enriched_terms.length <= 40);
+  assert.ok(chunk.entities.length <= 24);
+  assert.ok(chunk.events.length <= 24);
+  assert.ok(chunk.places.length <= 16);
+  assert.ok(chunk.aliases.length <= 24);
+  assert.ok(chunk.symbols.length <= 8);
+  assert.ok(chunk.themes.length <= 8);
+  assert.equal(chunk.aliases.includes("\u0645\u0644\u0634\u064a\u0635\u0627\u062f\u0642"), false);
+  assert.equal(chunk.aliases.some((term) => normalizeForTest(term) === "\u0627\u0633\u062d\u0642"), true);
+  assert.equal(chunk.enriched_terms.includes("\u062a\u0641\u0633\u064a\u0631 \u0648\u062a\u0627\u0645\u0644\u0627\u062a"), false);
+  assert.equal(chunk.enriched_terms.includes("\u0646\u062a\u0639\u0644\u0645 \u0627\u064a\u0647"), false);
+  assert.equal(
+    chunk.events.some(
+      (term) =>
+        normalizeForTest(term).includes("\u0627\u062e\u062a\u0628\u0627\u0631") &&
+        normalizeForTest(term).includes("\u0627\u064a\u0645\u0627\u0646"),
+    ),
+    true,
+  );
+  assert.equal(
+    chunk.symbols.some((term) => term.includes("\u0631\u0645\u0632")),
+    true,
+  );
+  const structuredTerms = new Set(
+    [...chunk.entities, ...chunk.events, ...chunk.places, ...chunk.symbols, ...chunk.themes].map(
+      normalizeForTest,
+    ),
+  );
+  assert.equal(
+    chunk.enriched_terms.some((term) => structuredTerms.has(normalizeForTest(term))),
+    false,
+  );
+});
+
+test("generator preserves Bible table names and body event phrases as retrieval concepts", () => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rag-json-bible-names-"));
+  const metadataPath = path.join(fixtureRoot, "metadata.json");
+  const mdxDir = path.join(fixtureRoot, "mdx");
+  const htmlDir = path.join(fixtureRoot, "html");
+  const annotationsDir = path.join(fixtureRoot, "annotations");
+  const outDir = path.join(fixtureRoot, "out");
+  fs.mkdirSync(mdxDir, { recursive: true });
+  fs.mkdirSync(htmlDir, { recursive: true });
+  fs.mkdirSync(annotationsDir, { recursive: true });
+
+  fs.writeFileSync(
+    metadataPath,
+    JSON.stringify([
+      {
+        URL: "https://madraset-elshamamsa.com/articles/Ketab/Judges.php",
+        Title: "القضاة",
+        Library: "Bible Summary",
+        Category: ["الأسفار التاريخية"],
+        Summary: "دبورة و يفتاح و قضاة إسرائيل",
+        Keywords: [],
+      },
+    ]),
+    "utf8",
+  );
+
+  fs.writeFileSync(
+    path.join(mdxDir, "Judges.mdx"),
+    [
+      "---",
+      "title: القضاة",
+      "---",
+      "## ملخص السفر التفصيلي",
+      "",
+      "| الشاهد | القاضي | العدو |",
+      "| --- | --- | --- |",
+      "| قضاة 4 و 5 | دبورة و قائد الجيش باراق بن أبينوعم | يابين ملك كنعان و سيسرا |",
+      "| قضاة 10 ل 12 | يفتاح الجلعادي | الفلسطينيين و العمونيين |",
+      "| تكوين 5 | آدم | نوح |",
+      "",
+      "دبورة : أول قائدة بروح النبوة دعت باراق للحرب و سبّحت ربنا على الانتصار.",
+      "يفتاح الجلعادي : خلّص الشعب بعد ضيق شديد و رجعهم لربنا.",
+      "الشعب دخل أرض كنعان لكن لم يطرد كل الشعوب.",
+      "",
+      "إصحاح 22 فيه اختبار إيمان إبراهيم لمّا ربنا قال له يروح يذبح إسحاق.",
+    ].join("\n"),
+    "utf8",
+  );
+
+  fs.writeFileSync(
+    path.join(annotationsDir, "Judges.rag.json"),
+    JSON.stringify({
+      entities: ["دبورة", "يفتاح الجلعادي"],
+      events: ["ذبح إسحاق"],
+      places: ["أرض كنعان"],
+      aliases: ["يفتاح"],
+      sections: {
+        "ملخص السفر التفصيلي": {
+          entities: ["دبورة", "يفتاح الجلعادي"],
+          events: ["ذبح إسحاق"],
+          places: ["أرض كنعان"],
+          aliases: ["يفتاح"],
+        },
+      },
+    }),
+    "utf8",
+  );
+
+  execFileSync(
+    process.execPath,
+    [
+      generatorPath,
+      "--library",
+      "bible-summary",
+      "--metadata",
+      metadataPath,
+      "--mdxDir",
+      mdxDir,
+      "--htmlDir",
+      htmlDir,
+      "--annotationsDir",
+      annotationsDir,
+      "--outDir",
+      outDir,
+      "--minChars",
+      "20",
+      "--maxChars",
+      "7000",
+    ],
+    { stdio: "pipe" },
+  );
+
+  const [chunk] = JSON.parse(fs.readFileSync(path.join(outDir, "bible-summary.json"), "utf8"));
+
+  assert.equal(chunk.entities.some((term) => term.includes("دبورة")), true);
+  assert.equal(chunk.entities.some((term) => term.includes("يفتاح")), true);
+  assert.equal(chunk.entities.some((term) => term.includes("باراق")), true);
+  assert.equal(chunk.entities.some((term) => term.includes("آدم")), true);
+  assert.equal(chunk.events.some((term) => term.includes("ذبح") && term.includes("إسحاق")), true);
+  assert.equal(chunk.places.some((term) => term.includes("أرض كنعان")), true);
+  assert.equal(chunk.aliases.some((term) => term.includes("يفتاح")), true);
+  assert.equal(chunk.detail_search_text.includes(normalizeForTest("دبورة")), true);
+  assert.equal(chunk.detail_search_text.includes(normalizeForTest("يفتاح")), true);
+});
+
+test("generator treats Bible table role headers as entity columns", () => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rag-json-bible-role-headers-"));
+  const metadataPath = path.join(fixtureRoot, "metadata.json");
+  const mdxDir = path.join(fixtureRoot, "mdx");
+  const htmlDir = path.join(fixtureRoot, "html");
+  const outDir = path.join(fixtureRoot, "out");
+  fs.mkdirSync(mdxDir, { recursive: true });
+  fs.mkdirSync(htmlDir, { recursive: true });
+
+  fs.writeFileSync(
+    metadataPath,
+    JSON.stringify([
+      {
+        URL: "https://madraset-elshamamsa.com/articles/Ketab/RoleHeaders.php",
+        Title: "Role Headers",
+        Library: "Bible Summary",
+      },
+    ]),
+    "utf8",
+  );
+
+  fs.writeFileSync(
+    path.join(mdxDir, "RoleHeaders.mdx"),
+    [
+      "---",
+      "title: Role Headers",
+      "---",
+      "## Main",
+      "",
+      "| \u0627\u0644\u0634\u0627\u0647\u062f | \u0627\u0644\u0646\u0628\u064a | \u0627\u0644\u062a\u0644\u0645\u064a\u0630 | \u0627\u0644\u0631\u0633\u0648\u0644 | \u0627\u0644\u0645\u0644\u0643 |",
+      "| --- | --- | --- | --- | --- |",
+      "| \u0645\u062a\u0649 17 | \u0645\u0648\u0633\u0649 | \u062a\u0648\u0645\u0627 | \u0628\u0648\u0644\u0633 | \u062f\u0627\u0648\u062f |",
+      "",
+      "\u0647\u0630\u0627 \u0646\u0635 \u0637\u0648\u064a\u0644 \u0643\u0641\u0627\u064a\u0629 \u0644\u0625\u0635\u062f\u0627\u0631 \u062c\u0632\u0621 \u0648\u0627\u062d\u062f \u0644\u0644\u0627\u062e\u062a\u0628\u0627\u0631.",
+    ].join("\n"),
+    "utf8",
+  );
+
+  execFileSync(
+    process.execPath,
+    [
+      generatorPath,
+      "--library",
+      "bible-summary",
+      "--metadata",
+      metadataPath,
+      "--mdxDir",
+      mdxDir,
+      "--htmlDir",
+      htmlDir,
+      "--outDir",
+      outDir,
+      "--minChars",
+      "20",
+    ],
+    { stdio: "pipe" },
+  );
+
+  const [chunk] = JSON.parse(fs.readFileSync(path.join(outDir, "bible-summary.json"), "utf8"));
+  assert.equal(chunk.entities.includes("موسى"), true);
+  assert.equal(chunk.entities.includes("توما"), true);
+  assert.equal(chunk.entities.includes("بولس"), true);
+  assert.equal(chunk.entities.includes("داود"), true);
+});
+
+test("generator ignores Bible colon heading labels as automatic entities", () => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rag-json-bible-colon-headings-"));
+  const metadataPath = path.join(fixtureRoot, "metadata.json");
+  const mdxDir = path.join(fixtureRoot, "mdx");
+  const htmlDir = path.join(fixtureRoot, "html");
+  const outDir = path.join(fixtureRoot, "out");
+  fs.mkdirSync(mdxDir, { recursive: true });
+  fs.mkdirSync(htmlDir, { recursive: true });
+
+  fs.writeFileSync(
+    metadataPath,
+    JSON.stringify([
+      {
+        URL: "https://madraset-elshamamsa.com/articles/Ketab/John.php",
+        Title: "John",
+        Library: "Bible Summary",
+      },
+    ]),
+    "utf8",
+  );
+
+  fs.writeFileSync(
+    path.join(mdxDir, "John.mdx"),
+    [
+      "---",
+      "title: John",
+      "---",
+      "## Main",
+      "",
+      "\u0638\u0631\u0648\u0641 \u0627\u0644\u0643\u062a\u0627\u0628\u0629: \u0643\u062a\u0628 \u0627\u0644\u0633\u0641\u0631 \u0644\u0644\u0643\u0646\u064a\u0633\u0629.",
+      "\u0647\u062f\u0641 \u0627\u0644\u0633\u0641\u0631: \u0625\u0638\u0647\u0627\u0631 \u0644\u0627\u0647\u0648\u062a \u0627\u0644\u0645\u0633\u064a\u062d.",
+      "\u0645\u0641\u0627\u062a\u064a\u062d \u0641\u0647\u0645 \u0627\u0644\u0633\u0641\u0631: \u0627\u0644\u0625\u064a\u0645\u0627\u0646 \u0628\u0627\u0644\u0645\u0633\u064a\u062d.",
+      "\u0631\u062d\u0645\u0629 \u0627\u0644\u0644\u0647: \u0647\u0630\u0627 \u0645\u0639\u0646\u0649 \u0631\u0648\u062d\u064a \u0648\u0644\u064a\u0633 \u0627\u0633\u0645 \u0634\u062e\u0635.",
+      "\u062a\u0648\u0645\u0627: \u0627\u0644\u062a\u0644\u0645\u064a\u0630 \u0627\u0644\u0630\u064a \u0634\u0643 \u0641\u064a \u062e\u0628\u0631 \u0627\u0644\u0642\u064a\u0627\u0645\u0629.",
+    ].join("\n"),
+    "utf8",
+  );
+
+  execFileSync(
+    process.execPath,
+    [
+      generatorPath,
+      "--library",
+      "bible-summary",
+      "--metadata",
+      metadataPath,
+      "--mdxDir",
+      mdxDir,
+      "--htmlDir",
+      htmlDir,
+      "--outDir",
+      outDir,
+      "--minChars",
+      "20",
+    ],
+    { stdio: "pipe" },
+  );
+
+  const [chunk] = JSON.parse(fs.readFileSync(path.join(outDir, "bible-summary.json"), "utf8"));
+  assert.equal(chunk.entities.includes("توما"), true);
+  assert.equal(chunk.entities.includes("ظروف الكتابة"), false);
+  assert.equal(chunk.entities.includes("هدف السفر"), false);
+  assert.equal(chunk.entities.includes("مفاتيح فهم السفر"), false);
+  assert.equal(chunk.entities.includes("رحمة الله"), false);
+});
+
+function normalizeForTest(value) {
+  return String(value)
+    .normalize("NFKC")
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ي")
+    .replace(/ة/g, "ه")
+    .toLowerCase()
+    .trim();
+}
 
 test("generator labels semantic domains and facets from source metadata", () => {
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rag-json-domains-"));
@@ -242,6 +642,109 @@ test("generator labels semantic domains and facets from source metadata", () => 
 
   assert.equal(chunk.semanticDomain, "bible");
   assert.deepEqual(chunk.facets.sort(), ["bible", "sermon"].sort());
+});
+
+test("generator ingests Ma3lomat with category-driven semantic domains and facets", () => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rag-json-ma3lomat-"));
+  const metadataPath = path.join(fixtureRoot, "metadata.json");
+  const mdxDir = path.join(fixtureRoot, "mdx");
+  const htmlDir = path.join(fixtureRoot, "html");
+  const outDir = path.join(fixtureRoot, "out");
+  const bibleInfo = "\u0645\u0639\u0644\u0648\u0645\u0629 \u0643\u062a\u0627\u0628\u064a\u0629";
+  const historyInfo = "\u0645\u0639\u0644\u0648\u0645\u0629 \u062a\u0627\u0631\u064a\u062e\u064a\u0629";
+  const churchInfo = "\u0645\u0639\u0644\u0648\u0645\u0629 \u0643\u0646\u0633\u064a\u0629";
+
+  fs.mkdirSync(mdxDir, { recursive: true });
+  fs.mkdirSync(htmlDir, { recursive: true });
+  fs.mkdirSync(outDir, { recursive: true });
+
+  fs.writeFileSync(
+    metadataPath,
+    JSON.stringify([
+      {
+        URL: "https://madraset-elshamamsa.com/articles/Ma3lomat/BibleThing.php",
+        Title: "Bible Thing",
+        Library: "Ma3lomat",
+        Category: [bibleInfo],
+        Summary: "Bible Ma3lomat summary",
+        Keywords: ["Bible"],
+      },
+      {
+        URL: "https://madraset-elshamamsa.com/articles/Ma3lomat/HistoryThing.php",
+        Title: "History Thing",
+        Library: "Ma3lomat",
+        Category: [historyInfo],
+        Summary: "History Ma3lomat summary",
+        Keywords: ["History"],
+      },
+      {
+        URL: "https://madraset-elshamamsa.com/articles/Ma3lomat/ChurchThing.php",
+        Title: "Church Thing",
+        Library: "Ma3lomat",
+        Category: [churchInfo],
+        Summary: "Church Ma3lomat summary",
+        Keywords: ["Church"],
+      },
+    ]),
+    "utf8",
+  );
+
+  for (const slug of ["BibleThing", "HistoryThing", "ChurchThing"]) {
+    fs.writeFileSync(
+      path.join(mdxDir, `${slug}.mdx`),
+      [
+        "---",
+        `title: ${slug}`,
+        "---",
+        "## Main",
+        "",
+        `${slug} has enough durable Ma3lomat article text to emit one assistant corpus chunk.`,
+      ].join("\n"),
+      "utf8",
+    );
+  }
+
+  execFileSync(
+    process.execPath,
+    [
+      generatorPath,
+      "--library",
+      "ma3lomat",
+      "--metadata",
+      metadataPath,
+      "--mdxDir",
+      mdxDir,
+      "--htmlDir",
+      htmlDir,
+      "--outDir",
+      outDir,
+    ],
+    {
+      cwd: repoRoot,
+      stdio: "pipe",
+    },
+  );
+
+  const rows = JSON.parse(fs.readFileSync(path.join(outDir, "ma3lomat.json"), "utf8"));
+  const byDoc = Object.fromEntries(rows.map((row) => [row.doc_id, row]));
+
+  assert.equal(rows.length, 3);
+  assert.equal(byDoc["ma3lomat:BibleThing"].chunk_id, "ma3lomat:BibleThing:0");
+  assert.equal(byDoc["ma3lomat:BibleThing"].content_type, "article");
+  assert.equal(byDoc["ma3lomat:BibleThing"].semanticDomain, "bible");
+  assert.deepEqual(byDoc["ma3lomat:BibleThing"].facets.sort(), ["bible", "ma3lomat"].sort());
+
+  assert.equal(byDoc["ma3lomat:HistoryThing"].semanticDomain, "tari5");
+  assert.deepEqual(
+    byDoc["ma3lomat:HistoryThing"].facets.sort(),
+    ["history", "ma3lomat", "tari5"].sort(),
+  );
+
+  assert.equal(byDoc["ma3lomat:ChurchThing"].semanticDomain, "ta3lim");
+  assert.deepEqual(
+    byDoc["ma3lomat:ChurchThing"].facets.sort(),
+    ["church", "ma3lomat", "ta3lim"].sort(),
+  );
 });
 
 test("generator adds metadata to search text without changing citation text", () => {

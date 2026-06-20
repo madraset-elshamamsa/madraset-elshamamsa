@@ -20,6 +20,7 @@ const DEFAULTS = {
   mdxDir:
     "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/wa3zat",
   htmlDir: path.join(repoRoot, "cdn", "content", "articles", "wa3zat"),
+  annotationsDir: "",
   outDir: path.join(repoRoot, "analysis", "assistant-ingest"),
   // Increased from 3200 to 4000 then 7000
   maxChars: 7000,
@@ -39,6 +40,26 @@ const LIBRARY_DEFAULTS = {
     mdxDir:
       "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/bible-summary",
     htmlDir: path.join(repoRoot, "cdn", "content", "articles", "bible-summary"),
+    annotationsDir: path.join(
+      repoRoot,
+      "scripts",
+      "rag",
+      "annotations",
+      "bible-summary",
+    ),
+  },
+  ma3lomat: {
+    metadata: path.join(
+      repoRoot,
+      "madraset-elshamamsa.com",
+      "php",
+      "algolia",
+      "ma3lomat_records.json",
+    ),
+    mdxDir:
+      "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/ma3lomat",
+    htmlDir: path.join(repoRoot, "cdn", "content", "articles", "Ma3lomat"),
+    annotationsDir: "",
   },
 };
 
@@ -48,6 +69,7 @@ const CONTENT_TYPE_BY_LIBRARY = {
   lessons: "lesson",
   al7an: "hymn",
   "bible-summary": "bible_summary",
+  ma3lomat: "article",
 };
 
 const AR = {
@@ -116,6 +138,7 @@ function facetsForRecord(record, sourceLibrary, semanticDomain) {
   if (sourceLibrary === "ta2amolat") facets.add("hymn");
   if (sourceLibrary === "taqs") facets.add("ritual");
   if (sourceLibrary === "tari5") facets.add("history");
+  if (sourceLibrary === "ma3lomat") facets.add("ma3lomat");
   if (sourceLibrary === "seneksar" || semanticDomain === "saints") facets.add("saints");
   if (sourceLibrary === "coptic") facets.add("coptic");
   if (sourceLibrary === "verse") facets.add("verse");
@@ -125,6 +148,7 @@ function facetsForRecord(record, sourceLibrary, semanticDomain) {
   if (hasCategory(record, AR.doctrine)) facets.add("doctrine");
   if (hasCategory(record, AR.church)) facets.add("ritual");
   if (hasCategory(record, AR.churchInfo)) facets.add("church");
+  if (hasCategory(record, AR.historyInfo)) facets.add("history");
   if (hasCategory(record, AR.bibleLesson) || hasCategory(record, AR.bibleInfo)) {
     facets.add("bible");
   }
@@ -556,6 +580,403 @@ function metadataSearchText(record, slug) {
     .join("\n");
 }
 
+const ARABIC_ENRICHMENT_STOPWORDS = new Set(
+  [
+    "في",
+    "من",
+    "عن",
+    "على",
+    "الى",
+    "إلى",
+    "مع",
+    "ده",
+    "دي",
+    "دا",
+    "كان",
+    "كانت",
+    "فيه",
+    "ربنا",
+    "الله",
+    "الرب",
+    "السيد",
+    "المسيح",
+    "الكتاب",
+    "المقدس",
+    "اللي",
+    "الذي",
+    "التي",
+    "هذا",
+    "هذه",
+    "بعد",
+    "قبل",
+    "كل",
+    "لكن",
+    "عشان",
+    "انه",
+    "إنه",
+    "لما",
+    "لمّا",
+  ].map((term) => normalizeArabicForSearch(term)),
+);
+
+const ENRICHMENT_LIMITS = {
+  entities: 24,
+  events: 24,
+  places: 16,
+  aliases: 24,
+  symbols: 8,
+  themes: 8,
+  enriched_terms: 40,
+  detail_search_text_chars: 1000,
+};
+
+const LOW_VALUE_ENRICHMENT_PATTERNS = [
+  /^اصحاح$/,
+  /^صلاه$/,
+  /^قال$/,
+  /^سنه$/,
+  /^جدا$/,
+  /^عن السفر$/,
+  /^ترتيب السفر$/,
+  /^شعار السفر$/,
+  /^ملخص سريع$/,
+  /^ملخص السفر/,
+  /^تفسير وتاملات$/,
+  /^ايات وتاملات$/,
+  /^نتعلم ايه$/,
+  /(^|\s)اصحاحات?($|\s)/,
+  /(^|\s)ملخص($|\s)/,
+  /(^|\s)سريع($|\s)/,
+  /^\d+\s+/,
+];
+
+const AUTO_ENTITY_CONCEPT_TOKENS = new Set(
+  [
+    "هدف",
+    "اهداف",
+    "ظروف",
+    "مفاتيح",
+    "فهم",
+    "السفر",
+    "مقدمه",
+    "مقدمه",
+    "مدخل",
+    "ملخص",
+    "فكره",
+    "فكرة",
+    "اساسيه",
+    "اساسية",
+    "شعار",
+    "ترتيب",
+    "تقسيم",
+    "اقسام",
+    "موضوع",
+    "محور",
+    "البركه",
+    "البركة",
+    "الشعب",
+    "الارض",
+    "الأرض",
+    "السلام",
+    "الخطيه",
+    "الخطية",
+    "التوبه",
+    "التوبة",
+    "الانقاذ",
+    "الإنقاذ",
+    "الذل",
+    "الوعد",
+    "وعد",
+    "تغيير",
+    "كرم",
+    "تواضع",
+    "عدل",
+    "رحمه",
+    "رحمة",
+    "الله",
+    "الختان",
+  ].map((term) => normalizeArabicForSearch(term)),
+);
+
+const AUTO_ENTITY_CONCEPT_PHRASES = [
+  "هدف السفر",
+  "ظروف الكتابه",
+  "ظروف الكتابة",
+  "مفاتيح فهم السفر",
+  "فكره السفر",
+  "فكرة السفر",
+  "مقدمه السفر",
+  "مقدمة السفر",
+  "ترتيب السفر",
+  "تقسيم السفر",
+].map((term) => normalizeArabicForSearch(term));
+
+function enrichBibleDomainChunk(part, section, annotations) {
+  const tableEntities = extractTableEntityPhrases(part);
+  const colonEntities = extractColonEntityPhrases(part);
+  const entities = limitCoreTerms(
+    [...annotations.entities, ...tableEntities, ...colonEntities].filter(isEntityLikePhrase),
+    ENRICHMENT_LIMITS.entities,
+  );
+  const events = limitCoreTerms(annotations.events, ENRICHMENT_LIMITS.events);
+  const places = limitCoreTerms(annotations.places, ENRICHMENT_LIMITS.places);
+  const symbols = limitCoreTerms(annotations.symbols, ENRICHMENT_LIMITS.symbols);
+  const themes = limitCoreTerms(annotations.themes, ENRICHMENT_LIMITS.themes);
+  const enrichedTerms = limitCoreTerms(
+    withoutExistingTerms(
+      annotations.enriched_terms,
+      [...entities, ...events, ...places, ...symbols, ...themes],
+    ),
+    ENRICHMENT_LIMITS.enriched_terms,
+  );
+  const aliases = limitCoreTerms(
+    [...annotations.aliases, ...entityNameAliases(entities)],
+    ENRICHMENT_LIMITS.aliases,
+  );
+
+  return {
+    entities,
+    events,
+    places,
+    symbols,
+    themes,
+    aliases,
+    enriched_terms: enrichedTerms,
+  };
+}
+
+function entityNameAliases(entities) {
+  const aliases = [];
+  for (const entity of entities) {
+    const normalized = normalizeArabicForSearch(entity);
+    const tokens = normalized.split(/\s+/).filter(Boolean);
+    if (tokens.length < 2 || tokens.length > 5) continue;
+
+    const [firstToken] = tokens;
+    if (isUsefulEntityAliasToken(firstToken)) {
+      aliases.push(firstToken);
+    }
+    aliases.push(tokens.join(""));
+  }
+  return aliases;
+}
+
+function isUsefulEntityAliasToken(token) {
+  return (
+    token.length >= 3 &&
+    !["ابن", "بن", "بنت", "من", "الى", "الي", "ال", "ملكي"].includes(token) &&
+    !ARABIC_ENRICHMENT_STOPWORDS.has(token)
+  );
+}
+
+function bibleDetailSearchText(part, annotations) {
+  const annotationText = [
+    ...annotations.entities,
+    ...annotations.events,
+    ...annotations.places,
+    ...annotations.aliases,
+  ];
+  return normalizeArabicForSearch([...new Set(annotationText)].join("\n")).slice(
+    0,
+    ENRICHMENT_LIMITS.detail_search_text_chars,
+  );
+}
+
+function extractTableEntityPhrases(text) {
+  const values = [];
+  let entityColumnIndexes = null;
+  for (const line of text.split("\n")) {
+    if (!isMarkdownTableRow(line)) continue;
+    const cells = line
+      .split("|")
+      .map((cell) => cell.trim())
+      .filter(Boolean)
+      .filter((cell) => !/^-+$/.test(cell.replace(/\s+/g, "")));
+    if (!cells.length) continue;
+    const headerIndexes = tableEntityColumnIndexes(cells);
+    if (headerIndexes.length) {
+      entityColumnIndexes = headerIndexes;
+      continue;
+    }
+    const candidateCells = entityColumnIndexes
+      ? entityColumnIndexes.map((index) => cells[index]).filter(Boolean)
+      : cells;
+    for (const cell of candidateCells) {
+      values.push(...entityPhrasesFromCell(cell));
+    }
+  }
+  return values;
+}
+
+function tableEntityColumnIndexes(cells) {
+  const entityHeaders = new Set([
+    "الاسم",
+    "القاضي",
+    "النبي",
+    "النبيه",
+    "النبيّة",
+    "الرسول",
+    "الرسل",
+    "التلميذ",
+    "التلاميذ",
+    "الملك",
+    "الملكه",
+    "الملكة",
+    "الشخص",
+    "الشخصيه",
+    "الشخصية",
+  ]);
+  return cells
+    .map((cell, index) => ({ cell: normalizeArabicForSearch(cell), index }))
+    .filter(({ cell }) => entityHeaders.has(cell))
+    .map(({ index }) => index);
+}
+
+function extractColonEntityPhrases(text) {
+  const values = [];
+  for (const line of text.split("\n")) {
+    if (!isColonEntityLine(line)) continue;
+    const [name] = line.split(/\s*[:：]\s*/);
+    values.push(...entityPhrasesFromCell(name));
+  }
+  return values;
+}
+
+function isMarkdownTableRow(line) {
+  const trimmed = line.trim();
+  return trimmed.startsWith("|") && trimmed.endsWith("|") && trimmed.includes("|");
+}
+
+function isColonEntityLine(line) {
+  const trimmed = line.trim();
+  const colonIndex = Math.max(trimmed.indexOf(":"), trimmed.indexOf("："));
+  if (colonIndex <= 0 || colonIndex > 80) return false;
+  const name = trimmed.slice(0, colonIndex).trim();
+  if (!/^[\p{Script=Arabic}\s]+$/u.test(name)) return false;
+  return isEntityCell(name);
+}
+
+function entityPhrasesFromCell(cell) {
+  return cell
+    .split(/\s+\u0648\s+|\s*،\s*/u)
+    .map((part) =>
+      part
+        .replace(
+          /^(?:\u0642\u0627\u0626\u062f|\u0642\u0627\u064a\u062f)\s+(?:\u0627\u0644\u062c\u064a\u0634|جيش)\s+/u,
+          "",
+        )
+        .replace(/^(?:\u0627\u0644\u0645\u0644\u0643|\u0645\u0644\u0643)\s+/u, "")
+        .trim(),
+    )
+    .filter(isEntityCell);
+}
+
+function isEntityCell(value) {
+  const normalized = normalizeArabicForSearch(value);
+  const tokens = normalized.split(/\s+/).filter(Boolean);
+  if (tokens.length === 0 || tokens.length > 5) return false;
+  if (!/[\u0621-\u064A]/.test(normalized)) return false;
+  if (/\d/.test(normalized)) return false;
+  if (LOW_VALUE_ENRICHMENT_PATTERNS.some((pattern) => pattern.test(normalized))) return false;
+  if (isAutoEntityConceptHeading(normalized, tokens)) return false;
+  return tokens.some(
+    (token) => token.length >= 3 && !ARABIC_ENRICHMENT_STOPWORDS.has(token),
+  );
+}
+
+function isAutoEntityConceptHeading(normalized, tokens) {
+  if (AUTO_ENTITY_CONCEPT_PHRASES.includes(normalized)) return true;
+  if (tokens.length === 1 && AUTO_ENTITY_CONCEPT_TOKENS.has(tokens[0])) return true;
+  if (tokens.length > 1 && AUTO_ENTITY_CONCEPT_TOKENS.has(tokens[0])) return true;
+  if (tokens.length <= 3 && tokens.every((token) => AUTO_ENTITY_CONCEPT_TOKENS.has(token))) {
+    return true;
+  }
+  return false;
+}
+
+function extractHeadingPhrases(text) {
+  return text
+    .split("\n")
+    .filter((line) => /^#{1,5}\s+/.test(line))
+    .map(cleanHeading)
+    .filter((heading) => heading.length >= 3 && heading.length <= 80);
+}
+
+function isCoreEnrichmentPhrase(phrase) {
+  const normalized = normalizeArabicForSearch(phrase);
+  const tokens = normalized.split(/\s+/).filter(Boolean);
+  return (
+    tokens.length > 0 &&
+    tokens.length <= 4 &&
+    !normalized.includes("اصحاح") &&
+    !normalized.includes("ملخص") &&
+    !LOW_VALUE_ENRICHMENT_PATTERNS.some((pattern) => pattern.test(normalized))
+  );
+}
+
+function isEntityLikePhrase(phrase) {
+  const tokens = phrase.split(/\s+/);
+  return (
+    tokens.length <= 3 &&
+    tokens.some((token) => token.length >= 3)
+  );
+}
+
+function limitCoreTerms(values, limit) {
+  return [...new Set(values.filter(isCoreEnrichmentPhrase))].slice(0, limit);
+}
+
+function withoutExistingTerms(values, existingValues) {
+  const existing = new Set(existingValues.map(normalizeArabicForSearch));
+  return values.filter((value) => !existing.has(normalizeArabicForSearch(value)));
+}
+
+const ANNOTATION_FIELDS = [
+  "entities",
+  "events",
+  "places",
+  "aliases",
+  "symbols",
+  "themes",
+  "enriched_terms",
+];
+
+function emptyAnnotations() {
+  return Object.fromEntries(ANNOTATION_FIELDS.map((field) => [field, []]));
+}
+
+function loadAnnotations(args, slug) {
+  if (!args.annotationsDir) return {};
+  const candidates = [
+    path.join(args.annotationsDir, `${slug}.rag.json`),
+    path.join(args.annotationsDir, `${slug}.annotations.json`),
+  ];
+  const filePath = candidates.find((candidate) => fs.existsSync(candidate));
+  if (!filePath) return {};
+  return JSON.parse(readText(filePath));
+}
+
+function annotationsForChunk(annotationFile, section, chunkIndex) {
+  const merged = emptyAnnotations();
+  mergeAnnotationFields(merged, annotationFile);
+  mergeAnnotationFields(merged, annotationFile.sections?.[section]);
+  mergeAnnotationFields(merged, annotationFile.chunks?.[String(chunkIndex)]);
+  return Object.fromEntries(
+    ANNOTATION_FIELDS.map((field) => [
+      field,
+      [...new Set(merged[field].map((value) => String(value).trim()).filter(Boolean))],
+    ]),
+  );
+}
+
+function mergeAnnotationFields(target, source) {
+  if (!source || typeof source !== "object") return;
+  for (const field of ANNOTATION_FIELDS) {
+    const values = Array.isArray(source[field]) ? source[field] : [];
+    target[field].push(...values);
+  }
+}
+
 /**
  * Returns the cleaned text of the first heading marker found in the chunk,
  * or the fallback label when the chunk starts with body text.
@@ -574,6 +995,7 @@ function buildChunks(record, source, args) {
   const metadataText = metadataSearchText(record, slug);
   const semanticDomain = semanticDomainForRecord(record, args.library);
   const facets = facetsForRecord(record, args.library, semanticDomain);
+  const annotationFile = semanticDomain === "bible" ? loadAnnotations(args, slug) : {};
 
   const parts = splitLongText(source.fullText, args.maxChars);
   let chunkIndex = 0;
@@ -581,6 +1003,10 @@ function buildChunks(record, source, args) {
   for (const part of parts) {
     if (part.length < args.minChars) continue;
     const chunkId = `${args.library}:${slug}:${chunkIndex}`;
+    const section = extractChunkHeading(part);
+    const annotations = annotationsForChunk(annotationFile, section, chunkIndex);
+    const bibleEnrichment =
+      semanticDomain === "bible" ? enrichBibleDomainChunk(part, section, annotations) : {};
     chunks.push({
       doc_id: `${args.library}:${slug}`,
       chunk_id: chunkId,
@@ -588,7 +1014,7 @@ function buildChunks(record, source, args) {
       title: record.Title || slug,
       library: record.Library || "وعظات",
       content_type: CONTENT_TYPE_BY_LIBRARY[args.library] || "article",
-      section: extractChunkHeading(part),
+      section,
       language: "ar",
       source_kind: source.sourceKind,
       source_ref: source.sourceRef,
@@ -598,13 +1024,19 @@ function buildChunks(record, source, args) {
       keywords: categoryToArray(record.Keywords),
       semanticDomain,
       facets,
+      ...bibleEnrichment,
+      ...(semanticDomain === "bible"
+        ? { detail_search_text: bibleDetailSearchText(part, annotations) }
+        : {}),
       // `text` is the original Arabic (with tashkeel, Coptic preserved).
       // It is never altered — this is what the LLM reads and citations show.
       text: part,
       // `search_text` is the normalized form used for embedding and lexical
       // search. It includes metadata so users can ask by author, occasion,
       // category, and tags without polluting the text shown to the LLM.
-      search_text: normalizeArabicForSearch(`${metadataText}\n${part}`),
+      search_text: normalizeArabicForSearch(
+        `${metadataText}\n${part}\n${Object.values(bibleEnrichment).flat().join("\n")}`,
+      ),
     });
     chunkIndex += 1;
   }

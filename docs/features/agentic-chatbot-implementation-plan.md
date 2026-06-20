@@ -440,8 +440,8 @@ multi-library corpus expansion shows the approach can generalize.
 
 P1 components:
 
-- Braintrust evals and trace logging.
-- Feedback endpoint connected to traces.
+- D1 query observability and a small admin dashboard. **Implemented in v1.**
+- Braintrust evals and trace logging after D1 data shows the trace/eval need.
 - Dataset growth from real beta questions.
 - Model escalation for known failure categories.
 - Contact prefill tool.
@@ -455,13 +455,21 @@ P1 components:
 - Cloudflare rate limits, budget alerts, and rollout checklist.
 - Hardened beta auth if the endpoint gains wider exposure.
 
-Braintrust plan:
+Observability plan:
 
-- Start with the P0 manual set, then grow toward 100 Arabic eval questions.
-- Add scorers for retrieval relevance, citation precision, groundedness,
-  refusal behavior, and link validity.
-- Log redacted traces with query, retrieved chunks, answer, citations, model,
-  latency, and feedback.
+- Store every valid assistant query in D1 with optional site user ID, timestamp,
+  page context, answer state, reference retrieval state, citation state, semantic
+  domains, source IDs, confidence, answer failure reason, latency, and mirrored
+  thumbs rating.
+- Expose a protected Worker dashboard and JSON summary endpoint for 24h, 7d, and
+  30d ranges.
+- Keep raw query text for early beta debugging, but do not store full answer text
+  in v1.
+- Defer Braintrust until real beta logs show which trace spans, scorers, and eval
+  datasets are worth maintaining.
+- When Braintrust is added, start with the P0 manual set, then grow toward 100
+  Arabic eval questions with scorers for retrieval relevance, citation precision,
+  groundedness, refusal behavior, and link validity.
 
 Escalation plan:
 
@@ -472,11 +480,14 @@ Escalation plan:
 
 Feedback plan:
 
-- Add `POST /api/assistant/feedback`.
-- Store thumbs, optional reason, citation clicks, and trace ID.
-- Convert negative feedback and low-confidence traces into eval cases.
-- Use D1 aggregate queries on `doc_id` to identify chunks that consistently
-  produce downvoted answers.
+- `POST /api/assistant/feedback` stores thumbs in D1 and mirrors the rating onto
+  the matching query event by `message_id`.
+- Add optional reason, citation clicks, and trace ID only when the UI and trace
+  backend need them.
+- Convert negative feedback, unanswered queries, and low-confidence events into
+  eval candidates.
+- Use D1 aggregate queries on `doc_id`, `chunk_id`, and semantic domains to
+  identify sources that consistently produce downvoted or unanswered results.
 
 FAQ/cache plan:
 
@@ -499,7 +510,11 @@ Follow-up/re-prompt plan:
 
 Acceptance criteria:
 
-- Braintrust or equivalent evals run before wider public placement.
+- D1 observability dashboard can show query volume, answer rate, reference
+  retrieval rate, citation rate, semantic-domain distribution, and feedback over
+  time.
+- Braintrust or equivalent evals run before wider public placement when trace
+  scoring is needed.
 - Feedback can be tied to a specific response.
 - Public rollout has rate limits and a rollback path.
 
@@ -584,8 +599,15 @@ Each P3 feature should get its own plan and approval before implementation.
 10. Expand the corpus beyond Wa3zat one library at a time, with extraction
     inspection, retrieval evals, grounded answer evals, and Wa3zat regression
     checks for each library.
-11. Add Braintrust, feedback endpoint, escalation, and richer tools only after
-    beta signal.
+11. Add D1 observability and the protected dashboard for beta signal.
+12. Add Braintrust, escalation, and richer tools only after D1 logs show the
+    need.
+
+## Related P1 Observability Files
+
+- `docs/features/assistant-observability.md`
+- `workers/assistant/src/observability.ts`
+- `workers/assistant/migrations/0002_create_assistant_observability.sql`
 
 ## Open Questions / Risks
 

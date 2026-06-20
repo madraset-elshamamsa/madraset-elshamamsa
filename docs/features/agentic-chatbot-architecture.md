@@ -61,8 +61,10 @@ flowchart TD
     Guardrails --> Response[Answer with citations and suggested actions]
     Response --> Widget
 
-    Widget --> Feedback[Thumbs, citation clicks, optional reason]
-    Feedback --> Braintrust[Braintrust traces, evals, online scoring]
+    Widget --> Feedback[Thumbs feedback]
+    Feedback --> D1Observability[D1 query and feedback events]
+    D1Observability --> Dashboard[Admin observability dashboard]
+    D1Observability -. later .-> Braintrust[Braintrust traces, evals, online scoring]
 
     Ingest[Deploy-time ingestion job] --> Metadata
     Ingest --> Corpus
@@ -83,7 +85,8 @@ P0 request flow:
 6. Minimal guardrails check source coverage and citation validity.
 7. API returns the answer, citations, suggested links, and confidence.
 
-Later phases add full feedback logging, Braintrust traces, model escalation,
+P1 now adds D1 query observability and a small admin dashboard before any
+Braintrust dependency. Later phases can add Braintrust traces, model escalation,
 and tool-specific workflows.
 
 Recommended runtime:
@@ -98,8 +101,9 @@ Recommended runtime:
   primary retrieval layer.
 - OpenRouter for a configurable low-cost model in P0, with escalation deferred
   until real beta traces show where it is needed.
-- Manual evals first, then Braintrust for offline evals, online scoring, and
-  feedback-driven datasets after the thin loop is proven.
+- D1 observability first for beta query, answer, source, and feedback trends.
+  Braintrust comes later for offline evals, online scoring, and trace-level
+  debugging after the thin loop is proven.
 
 Upstash Vector remains a contingency if Cloudflare Vectorize quality,
 metadata filtering, or ingestion ergonomics regress on broader corpora. Algolia
@@ -230,7 +234,21 @@ P0 feedback should be stored in a small Cloudflare D1 table. D1 is preferred
 over KV because feedback is write-heavy per event and rarely read by the
 application runtime, and SQL aggregate queries (such as counting downvotes per
 `doc_id`) make it straightforward to identify which chunks produce poor or
-hallucinated answers. Braintrust trace linkage is a P1 addition.
+hallucinated answers. Braintrust trace linkage is deferred until D1 beta data
+shows the need for trace-level tooling.
+
+P1 observability endpoint and dashboard:
+
+```http
+GET /api/assistant/observability/summary?range=24h|7d|30d
+GET /admin/assistant/observability?range=7d&token=<ASSISTANT_ADMIN_TOKEN>
+```
+
+The Worker logs each valid assistant message to D1 with query text, optional
+site user ID, timestamp, page context, answer state, reference retrieval state,
+citation state, semantic domains, source IDs, confidence, failure reason, and
+latency. Feedback remains in `assistant_feedback` and is mirrored onto the query
+event by `message_id` for dashboard reads.
 
 Chunk schema:
 
@@ -319,7 +337,7 @@ quality is proven.
 | Vector contingency            | Upstash as contingency                              | Direct Vectorize keeps the stack on Cloudflare and lets the Worker hydrate by `chunk_id`. Upstash remains a contingency if Cloudflare Vectorize quality or operations are not good enough on broader corpora.                                                                      |
 | LLM routing                   | OpenRouter                                          | Use OpenRouter's OpenAI-compatible API or SDK. Configure provider routing and data-policy settings; keep all keys server-side.                                                                                                                                                     |
 | Streaming / structured output | Defer Vercel AI SDK decision                        | It may simplify streaming, structured outputs, and Braintrust tracing, but should be proven inside Cloudflare Workers with OpenRouter before becoming a hard dependency.                                                                                                           |
-| Observability and evals       | Manual eval first, then Braintrust TypeScript SDK   | Start with 30 to 40 manual Arabic questions. Add Braintrust for offline evals, trace logging, online scoring, and feedback-driven dataset growth after the thin loop works.                                                                                                        |
+| Observability and evals       | D1 query events first, Braintrust later             | Store assistant query/response metadata and feedback joins in D1, then expose a small Worker admin dashboard. Add Braintrust later for trace-level debugging, online scoring, and feedback-driven dataset growth once beta data shows the need.                                    |
 | UI                            | Custom lightweight PHP/MDB/vanilla JS beta UI first | Fits the current site and avoids introducing React for a private beta. Reconsider `assistant-ui` only if the chatbot becomes a rich standalone React surface.                                                                                                                      |
 | HTML extraction               | Node script with an HTML parser                     | Prefer structured parsing over regex. Extract article body, headings, title, URL, library, and summary while dropping nav/footer/scripts. Produce both `text` and `search_text` fields during extraction.                                                                          |
 
@@ -333,15 +351,16 @@ Useful ready-made options:
   lexical shards for exact Arabic titles, metadata, Coptic, transliterated, and
   liturgical terms.
 - OpenRouter provides multi-model routing behind one API.
-- Braintrust provides the eval and trace loop.
+- Braintrust can provide the later eval and trace loop after D1 observability
+  proves which questions and failure modes matter.
 - `assistant-ui` is a good React chat component library, but it is not the
   right default for the current PHP/MDB private beta unless we choose a
   separate React app.
 
 ## Evaluation
 
-Start with manual evals, then add Braintrust after the thin private-beta loop is
-working.
+Start with manual evals and D1 observability. Add Braintrust after real beta
+traffic shows which traces, scorers, and eval datasets are worth maintaining.
 
 P0 manual dataset:
 
@@ -433,6 +452,7 @@ Phase 4: Added-value features
 - `docs/about/security.md`
 - `docs/Platform/devex-ai-environment.md`
 - `docs/features/agentic-chatbot-implementation-plan.md`
+- `docs/features/assistant-observability.md`
 
 ## Open Questions / Risks
 

@@ -2,13 +2,16 @@ export type Confidence = "retrieval_only" | "low" | "medium" | "high";
 export type RetrievalMode = "controlled_hybrid" | "controlled_vector" | "controlled_lexical";
 
 export type AssistantMessageRequest = {
+  session_id?: string;
   conversation_id?: string;
+  user_id?: string;
   message: string;
   page_context?: {
     url?: string;
     title?: string;
   };
   locale?: string;
+  retrieval_only?: boolean;
 };
 
 export type RetrievedChunk = {
@@ -34,6 +37,13 @@ export type StoredChunk = Omit<RetrievedChunk, "score"> & {
   categories?: string[];
   authors?: string[];
   keywords?: string[];
+  entities?: string[];
+  events?: string[];
+  places?: string[];
+  symbols?: string[];
+  themes?: string[];
+  aliases?: string[];
+  enriched_terms?: string[];
 };
 
 export type Citation = {
@@ -86,6 +96,52 @@ export type AssistantFeedbackResponse =
   | {
     error: "invalid_request" | "feedback_not_configured" | "feedback_write_failed";
   };
+
+export type AssistantObservabilityRange = "24h" | "7d" | "30d";
+
+export type AssistantObservabilityTotals = {
+  total_queries: number;
+  answered_queries: number;
+  retrieved_references: number;
+  cited_references: number;
+  likes: number;
+  dislikes: number;
+  neutral: number;
+};
+
+export type AssistantObservabilitySummary = {
+  range: AssistantObservabilityRange;
+  since: string;
+  totals: AssistantObservabilityTotals;
+  recent_events: Array<{
+    created_at: string;
+    user_id: string | null;
+    query_text: string;
+    answered: number;
+    retrieved_references: number;
+    cited_references: number;
+    confidence: string | null;
+    answer_mode: string | null;
+    answer_failure_reason: string | null;
+    rating: string | null;
+  }>;
+  domains: Array<{
+    semantic_domains_json: string;
+    total_queries: number;
+    answered_queries: number;
+    dislikes: number;
+  }>;
+  failures: Array<{
+    query_text: string;
+    answer_failure_reason: string | null;
+    total_queries: number;
+  }>;
+  sources: Array<{
+    doc_ids_json: string;
+    total_queries: number;
+    dislikes: number;
+  }>;
+};
 
 export type AssistantAnswerFailureReason =
   | "weak_retrieval"
@@ -158,6 +214,10 @@ export type D1FeedbackBinding = {
   prepare: (query: string) => {
     bind: (...values: unknown[]) => {
       run: () => Promise<{ success?: boolean }>;
+      all: <T = Record<string, unknown>>() => Promise<{
+        success?: boolean;
+        results?: T[];
+      }>;
     };
   };
 };
@@ -190,6 +250,7 @@ export type RetrievalDebugReport = {
 export type Env = BetaAccessEnv &
   AssistantLlmEnv & {
     ASSISTANT_ENV?: string;
+    ASSISTANT_ADMIN_TOKEN?: string;
     ASSISTANT_EMBEDDING_MODEL?: string;
     ASSISTANT_LEXICAL_KEYS?: string;
     RETRIEVAL_TOP_K?: string;

@@ -68,6 +68,63 @@ function createEnv(kvCalls: KvCall[] = []): Env {
 }
 
 describe("retrieveChunks", () => {
+  test("skips lexical loading when vector retrieval hydrates enough results for a normal query", async () => {
+    const kvCalls: KvCall[] = [];
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "2",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: {
+          run: async () => ({
+            data: [[0.1, 0.2, 0.3]],
+          }),
+        },
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({
+            matches: [
+              {
+                id: "doc:Eucharist:0",
+                score: 0.91,
+              },
+            ],
+          }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key, options) => {
+            kvCalls.push({ key, options });
+            if (key === "lexical:wa3zat") {
+              return [lookupChunks["wa3zat:ElTariqElDa5ely:0"]];
+            }
+            if (key === "doc:Eucharist:0") {
+              return {
+                doc_id: "doc:Eucharist",
+                chunk_id: "doc:Eucharist:0",
+                title: "Eucharist",
+                url: "https://example.test/eucharist",
+                text: "A normal hydrated vector result.",
+                search_text: "eucharist meaning",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "meaning eucharist",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["doc:Eucharist:0"]);
+    expect(chunks[0]).toMatchObject({
+      doc_id: "doc:Eucharist",
+    });
+    expect(chunks[0]).not.toHaveProperty("search_text");
+    expect(kvCalls.map((call) => call.key)).not.toContain("lexical:wa3zat");
+    expect(kvCalls).toContainEqual({
+      key: "doc:Eucharist:0",
+      options: { type: "json" },
+    });
+  });
+
   test("fuses vector and lexical candidates by stable chunk_id and hydrates original text", async () => {
     const kvCalls: KvCall[] = [];
     const chunks = await retrieveChunks(createEnv(kvCalls), "الطريق الداخلي");
@@ -174,6 +231,509 @@ describe("retrieveChunks", () => {
     expect(kvCalls.map((call) => call.key)).not.toContain("lexical:domain:al7an");
   });
 
+  test("uses strong metadata matches across routed domain boundaries", async () => {
+    const kvCalls: KvCall[] = [];
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: {
+          run: async () => ({
+            data: [[0.1, 0.2, 0.3]],
+          }),
+        },
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({
+            matches: [
+              {
+                id: "ma3lomat:JesusLifeTimeline:0",
+                score: 0.92,
+              },
+            ],
+          }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key, options) => {
+            kvCalls.push({ key, options });
+            if (key === "lexical:metadata") {
+              return [
+                {
+                  doc_id: "ma3lomat:MothersInChristianity",
+                  chunk_id: "ma3lomat:MothersInChristianity:0",
+                  title: "أمهات في تاريخ المسيحية",
+                  url: "https://example.test/mothers",
+                  section: "أمهات في تاريخ المسيحية",
+                  summary: "أمثلة من الكتاب المقدس وتاريخ الكنيسة",
+                  keywords: ["أمهات من الكتاب المقدس", "الأم في المسيحية"],
+                  categories: ["معلومة كتابية"],
+                  semanticDomain: "bible",
+                  facets: ["bible", "ma3lomat"],
+                  library: "معلومات عامة",
+                  source_ref: "MothersInChristianity.mdx",
+                },
+              ];
+            }
+            if (key === "ma3lomat:MothersInChristianity:0") {
+              return {
+                doc_id: "ma3lomat:MothersInChristianity",
+                chunk_id: "ma3lomat:MothersInChristianity:0",
+                title: "أمهات في تاريخ المسيحية",
+                url: "https://example.test/mothers",
+                text: "Original Mothers in Christianity article.",
+                section: "أمهات في تاريخ المسيحية",
+                semanticDomain: "bible",
+                facets: ["bible", "ma3lomat"],
+              };
+            }
+            if (key === "ma3lomat:JesusLifeTimeline:0") {
+              return {
+                doc_id: "ma3lomat:JesusLifeTimeline",
+                chunk_id: "ma3lomat:JesusLifeTimeline:0",
+                title: "بانوراما حياة السيد المسيح من الناحية التاريخية",
+                url: "https://example.test/timeline",
+                text: "Strong routed history result.",
+                semanticDomain: "tari5",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "أمهات في تاريخ المسيحية",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual([
+      "ma3lomat:MothersInChristianity:0",
+    ]);
+    expect(kvCalls.map((call) => call.key)).toContain("lexical:metadata");
+  });
+
+  test("uses metadata keywords when routed results are weak", async () => {
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: {
+          run: async () => ({
+            data: [[0.1, 0.2, 0.3]],
+          }),
+        },
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({
+            matches: [
+              {
+                id: "ma3lomat:Samaka:0",
+                score: 0.55,
+              },
+            ],
+          }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key) => {
+            if (key === "lexical:metadata") {
+              return [
+                {
+                  doc_id: "ma3lomat:MothersInChristianity",
+                  chunk_id: "ma3lomat:MothersInChristianity:0",
+                  title: "أمهات في تاريخ المسيحية",
+                  url: "https://example.test/mothers",
+                  summary: "أمثلة من الكتاب المقدس وتاريخ الكنيسة",
+                  keywords: ["أمهات من الكتاب المقدس", "الأم في المسيحية", "مقالات مسيحية في عيد الأم"],
+                  categories: ["معلومة كتابية"],
+                  semanticDomain: "bible",
+                  facets: ["bible", "ma3lomat"],
+                },
+              ];
+            }
+            if (key === "ma3lomat:MothersInChristianity:0") {
+              return {
+                doc_id: "ma3lomat:MothersInChristianity",
+                chunk_id: "ma3lomat:MothersInChristianity:0",
+                title: "أمهات في تاريخ المسيحية",
+                url: "https://example.test/mothers",
+                text: "Original Mothers in Christianity article.",
+                semanticDomain: "bible",
+              };
+            }
+            if (key === "ma3lomat:Samaka:0") {
+              return {
+                doc_id: "ma3lomat:Samaka",
+                chunk_id: "ma3lomat:Samaka:0",
+                title: "السمكة",
+                url: "https://example.test/fish",
+                text: "Weak vector result.",
+                semanticDomain: "tari5",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "مقالات مسيحية في عيد الأم",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual([
+      "ma3lomat:MothersInChristianity:0",
+    ]);
+  });
+
+  test("does not let weak metadata overlap displace a strong routed result", async () => {
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: {
+          run: async () => ({
+            data: [[0.1, 0.2, 0.3]],
+          }),
+        },
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({
+            matches: [
+              {
+                id: "ma3lomat:JesusLifeTimeline:0",
+                score: 0.93,
+              },
+            ],
+          }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key) => {
+            if (key === "lexical:metadata") {
+              return [
+                {
+                  doc_id: "ma3lomat:MothersInChristianity",
+                  chunk_id: "ma3lomat:MothersInChristianity:0",
+                  title: "أمهات في تاريخ المسيحية",
+                  url: "https://example.test/mothers",
+                  summary: "أمثلة من الكتاب المقدس وتاريخ الكنيسة",
+                  keywords: ["الأم في المسيحية"],
+                  categories: ["معلومة كتابية"],
+                  semanticDomain: "bible",
+                  facets: ["bible", "ma3lomat"],
+                },
+              ];
+            }
+            if (key === "ma3lomat:JesusLifeTimeline:0") {
+              return {
+                doc_id: "ma3lomat:JesusLifeTimeline",
+                chunk_id: "ma3lomat:JesusLifeTimeline:0",
+                title: "بانوراما حياة السيد المسيح من الناحية التاريخية",
+                url: "https://example.test/timeline",
+                text: "Strong routed history result.",
+                semanticDomain: "tari5",
+              };
+            }
+            if (key === "ma3lomat:MothersInChristianity:0") {
+              return {
+                doc_id: "ma3lomat:MothersInChristianity",
+                chunk_id: "ma3lomat:MothersInChristianity:0",
+                title: "أمهات في تاريخ المسيحية",
+                url: "https://example.test/mothers",
+                text: "Original Mothers in Christianity article.",
+                semanticDomain: "bible",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "تاريخ المسيح",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual([
+      "ma3lomat:JesusLifeTimeline:0",
+    ]);
+  });
+  test("does not load the Bible lexical shard for non-Bible teaching fallback", async () => {
+    const kvCalls: KvCall[] = [];
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: {
+          run: async () => ({
+            data: [[0.1, 0.2, 0.3]],
+          }),
+        },
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({
+            matches: [
+              {
+                id: "bible-summary:Ecclesiastes:0",
+                score: 0.94,
+              },
+            ],
+          }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key, options) => {
+            kvCalls.push({ key, options });
+            if (key === "lexical:domain:ta3lim") {
+              return [
+                {
+                  ...lookupChunks["wa3zat:ElTariqElDa5ely:0"],
+                  search_text: "repentance heart",
+                  keywords: ["repentance"],
+                },
+              ];
+            }
+            if (key === "lexical:domain:bible") {
+              return [
+                {
+                  doc_id: "bible-summary:Ecclesiastes",
+                  chunk_id: "bible-summary:Ecclesiastes:0",
+                  title: "Ecclesiastes",
+                  url: "https://example.test/ecclesiastes",
+                  semanticDomain: "bible",
+                  search_text: "wisdom",
+                },
+              ];
+            }
+            if (key === "bible-summary:Ecclesiastes:0") {
+              return {
+                doc_id: "bible-summary:Ecclesiastes",
+                chunk_id: "bible-summary:Ecclesiastes:0",
+                title: "Ecclesiastes",
+                url: "https://example.test/ecclesiastes",
+                text: "Vector-only related wisdom result.",
+                search_text: "wisdom",
+              };
+            }
+            return lookupChunks[key] ?? null;
+          },
+        },
+      },
+      "repentance heart",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["wa3zat:ElTariqElDa5ely:0"]);
+    expect(kvCalls.map((call) => call.key)).toContain("lexical:domain:ta3lim");
+    expect(kvCalls.map((call) => call.key)).not.toContain("lexical:domain:bible");
+  });
+
+  test("uses the sermon overlay for Bible-domain sermons without loading the full Bible shard", async () => {
+    const kvCalls: KvCall[] = [];
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: {
+          run: async () => ({
+            data: [[0.1, 0.2, 0.3]],
+          }),
+        },
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({
+            matches: [
+              {
+                id: "wa3zat:Ef5arestia:0",
+                score: 0.99,
+              },
+            ],
+          }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key, options) => {
+            kvCalls.push({ key, options });
+            if (key === "lexical:domain:ta3lim") {
+              return [];
+            }
+            if (key === "lexical:facet:sermon") {
+              return [
+                {
+                  doc_id: "wa3zat:E7batElijah",
+                  chunk_id: "wa3zat:E7batElijah:0",
+                  title: "Elijah discouragement",
+                  url: "https://example.test/e7bat-elijah",
+                  semanticDomain: "bible",
+                  facets: ["bible", "sermon"],
+                  summary: "discouragement after victory over prophets of Baal",
+                  keywords: ["elijah", "discouragement", "victory"],
+                },
+              ];
+            }
+            if (key === "wa3zat:E7batElijah:0") {
+              return {
+                doc_id: "wa3zat:E7batElijah",
+                chunk_id: "wa3zat:E7batElijah:0",
+                title: "Elijah discouragement",
+                url: "https://example.test/e7bat-elijah",
+                text: "Original sermon text.",
+                semanticDomain: "bible",
+                facets: ["bible", "sermon"],
+              };
+            }
+            return lookupChunks[key] ?? null;
+          },
+        },
+      },
+      "elijah discouragement after victory",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["wa3zat:E7batElijah:0"]);
+    expect(kvCalls.map((call) => call.key)).toContain("lexical:facet:sermon");
+    expect(kvCalls.map((call) => call.key)).not.toContain("lexical:domain:bible");
+  });
+
+  test("uses Bible detail overlay for broad person lookup questions", async () => {
+    const kvCalls: KvCall[] = [];
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: {
+          run: async () => ({
+            data: [[0.1, 0.2, 0.3]],
+          }),
+        },
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({
+            matches: [
+              {
+                id: "bible-summary:Matthew:3",
+                score: 0.98,
+              },
+            ],
+          }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key, options) => {
+            kvCalls.push({ key, options });
+            if (key === "lexical:domain:bible") {
+              return [];
+            }
+            if (key === "lexical:facet:bible-summary-detail") {
+              return [
+                {
+                  doc_id: "bible-summary:Judges",
+                  chunk_id: "bible-summary:Judges:1",
+                  title: "Judges",
+                  url: "https://example.test/judges",
+                  semanticDomain: "bible",
+                  content_type: "bible_summary",
+                  entities: ["يفتاح", "دبورة"],
+                  detail_search_text: "القضاة",
+                },
+              ];
+            }
+            if (key === "bible-summary:Judges:1") {
+              return {
+                doc_id: "bible-summary:Judges",
+                chunk_id: "bible-summary:Judges:1",
+                title: "Judges",
+                url: "https://example.test/judges",
+                text: "Judges detail text.",
+                semanticDomain: "bible",
+                content_type: "bible_summary",
+              };
+            }
+            if (key === "bible-summary:Matthew:3") {
+              return {
+                doc_id: "bible-summary:Matthew",
+                chunk_id: "bible-summary:Matthew:3",
+                title: "Matthew",
+                url: "https://example.test/matthew",
+                text: "Vector miss.",
+                semanticDomain: "bible",
+                content_type: "bible_summary",
+              };
+            }
+            return lookupChunks[key] ?? null;
+          },
+        },
+      },
+      "ايه اللي حصل مع يفتاح",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["bible-summary:Judges:1"]);
+    expect(kvCalls.map((call) => call.key)).toContain("lexical:facet:bible-summary-detail");
+  });
+
+  test("matches Arabic terms when the query attaches a prefix before the article", async () => {
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_CHUNKS: {
+          get: async (key) => {
+            if (key === "lexical:domain:ta3lim") {
+              return [
+                {
+                  ...lookupChunks["wa3zat:ElTariqElDa5ely:0"],
+                  search_text: "النوس وتجديد الذهن في الحياة الروحية",
+                },
+              ];
+            }
+            return lookupChunks[key] ?? null;
+          },
+        },
+      },
+      "ما المقصود بالنوس",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["wa3zat:ElTariqElDa5ely:0"]);
+  });
+
+  test("uses the small teaching lexical shard as a backstop for high-score vector misses", async () => {
+    const kvCalls: KvCall[] = [];
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: {
+          run: async () => ({
+            data: [[0.1, 0.2, 0.3]],
+          }),
+        },
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({
+            matches: [
+              {
+                id: "wa3zat:Ef5arestia:0",
+                score: 0.99,
+              },
+            ],
+          }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key, options) => {
+            kvCalls.push({ key, options });
+            if (key === "lexical:domain:ta3lim") {
+              return [
+                {
+                  ...lookupChunks["wa3zat:ElTariqElDa5ely:0"],
+                  search_text: "repentance heart renewing mind",
+                  keywords: ["repentance", "heart"],
+                },
+              ];
+            }
+            return lookupChunks[key] ?? null;
+          },
+        },
+      },
+      "repentance heart",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["wa3zat:ElTariqElDa5ely:0"]);
+    expect(kvCalls.map((call) => call.key)).toContain("lexical:domain:ta3lim");
+  });
+
   test("filters vector search by routed semantic domains", async () => {
     const queryOptions: unknown[] = [];
     await retrieveChunks(
@@ -200,7 +760,7 @@ describe("retrieveChunks", () => {
     );
 
     expect(queryOptions[0]).toMatchObject({
-      filter: { semanticDomain: { $in: ["bible"] } },
+      filter: { semanticDomain: { $in: ["bible", "ta3lim"] } },
     });
   });
 
@@ -437,6 +997,36 @@ describe("retrieveChunks", () => {
     ]);
     expect(chunks[0]).not.toHaveProperty("search_text");
   });
+
+  test("matches source-backed enriched lexical fields without full text", async () => {
+    const env = createLexicalOnlyEnv([
+      {
+        doc_id: "bible-summary:Genesis",
+        chunk_id: "bible-summary:Genesis:2",
+        title: "تكوين",
+        url: "https://madraset-elshamamsa.com/articles/Ketab/Genesis.php",
+        text: "Hydrated original text about Abraham and Isaac.",
+        section: "العهد مع إبراهيم",
+        language: "ar",
+        semanticDomain: "bible",
+        entities: ["إبراهيم", "إسحاق"],
+        events: ["ذبح إسحاق"],
+        symbols: ["نسل المرأة", "رأس الحية"],
+        themes: ["الخلاص"],
+        aliases: ["اسحق"],
+        enriched_terms: ["ذبح إسحاق", "اسحق"],
+      },
+    ]);
+
+    const chunks = await retrieveChunks(
+      env,
+      "إيه اللي ذكر عن حادثة ذبح إسحق في الكتاب المقدس؟",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual([
+      "bible-summary:Genesis:2",
+    ]);
+  });
 });
 
 function createLexicalOnlyEnv(chunks: StoredChunk[]): Env {
@@ -454,3 +1044,4 @@ function createLexicalOnlyEnv(chunks: StoredChunk[]): Env {
     },
   };
 }
+
