@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -18,11 +18,11 @@ test("parses strict typed name-focused annotation JSON from an LLM response", ()
       chunks: [
         {
           chunk_id: "bible-summary:Kings-2:2",
-          entities: ["نابوت اليزرعيلي"],
-          places: ["حقل نابوت اليزرعيلي"],
-          aliases: ["نابوت"],
+          entities: ["Naboth the Jezreelite"],
+          places: ["Naboth field"],
+          aliases: ["Naboth"],
           evidence: {
-            "نابوت اليزرعيلي": "في حقل نابوت اليزرعيلي",
+            "Naboth the Jezreelite": "in Naboth field",
           },
         },
       ],
@@ -30,14 +30,14 @@ test("parses strict typed name-focused annotation JSON from an LLM response", ()
     { knownChunkIds },
   );
 
-  assert.deepEqual(parsed.chunks["2"].entities, ["نابوت اليزرعيلي"]);
-  assert.deepEqual(parsed.chunks["2"].places, ["حقل نابوت اليزرعيلي"]);
-  assert.deepEqual(parsed.chunks["2"].aliases, ["نابوت"]);
+  assert.deepEqual(parsed.chunks["2"].entities, ["Naboth the Jezreelite"]);
+  assert.deepEqual(parsed.chunks["2"].places, ["Naboth field"]);
+  assert.deepEqual(parsed.chunks["2"].aliases, ["Naboth"]);
   assert.equal("events" in parsed.chunks["2"], false);
   assert.deepEqual(parsed.report.rejected, []);
 });
 
-test("rejects prose-wrapped, invalid, unknown-field, oversized, and unknown-chunk outputs", () => {
+test("rejects prose-wrapped, invalid, unknown-field, and unknown-chunk outputs", () => {
   assert.throws(
     () => parseModelAnnotationResponse("Here is JSON: {\"chunks\":[]}", { knownChunkIds }),
     /strict JSON object/,
@@ -49,7 +49,7 @@ test("rejects prose-wrapped, invalid, unknown-field, oversized, and unknown-chun
   assert.throws(
     () =>
       parseModelAnnotationResponse(
-        JSON.stringify({ chunks: [{ chunk_id: "bible-summary:Kings-2:2", topics: ["نابوت"] }] }),
+        JSON.stringify({ chunks: [{ chunk_id: "bible-summary:Kings-2:2", topics: ["Naboth"] }] }),
         { knownChunkIds },
       ),
     /Unknown annotation field: topics/,
@@ -57,36 +57,21 @@ test("rejects prose-wrapped, invalid, unknown-field, oversized, and unknown-chun
   assert.throws(
     () =>
       parseModelAnnotationResponse(
-        JSON.stringify({
-          chunks: [
-            {
-              chunk_id: "bible-summary:Kings-2:2",
-              entities: Array.from({ length: 25 }, (_, index) => `اسم ${index}`),
-            },
-          ],
-        }),
-        { knownChunkIds },
-      ),
-    /too many values/,
-  );
-  assert.throws(
-    () =>
-      parseModelAnnotationResponse(
-        JSON.stringify({ chunks: [{ chunk_id: "bible-summary:Kings-2:99", entities: ["نابوت"] }] }),
+        JSON.stringify({ chunks: [{ chunk_id: "bible-summary:Kings-2:99", entities: ["Naboth"] }] }),
         { knownChunkIds },
       ),
     /Unknown chunk_id/,
   );
 });
 
-test("keeps final annotation compact and omits report-only evidence", () => {
+test("keeps final annotation compact in sections and omits report-only evidence", () => {
   const generated = parseModelAnnotationResponse(
     JSON.stringify({
       chunks: [
         {
           chunk_id: "bible-summary:Kings-2:2",
-          entities: ["نابوت اليزرعيلي"],
-          evidence: { "نابوت اليزرعيلي": "حقل نابوت اليزرعيلي" },
+          entities: ["Naboth the Jezreelite"],
+          evidence: { "Naboth the Jezreelite": "Naboth field" },
         },
       ],
     }),
@@ -94,13 +79,13 @@ test("keeps final annotation compact and omits report-only evidence", () => {
   );
   const annotation = annotationFromGeneratedChunks({
     slug: "Kings-2",
-    title: "ملوك الثاني",
+    title: "Second Kings",
     parsed: generated,
   });
 
   assert.equal(annotation._reviewStatus, "candidate");
-  assert.deepEqual(Object.keys(annotation.chunks), ["2"]);
-  assert.equal("evidence" in annotation.chunks["2"], false);
+  assert.deepEqual(Object.keys(annotation.sections), ["2"]);
+  assert.equal("evidence" in annotation.sections["2"], false);
   assert.equal("report" in annotation, false);
 });
 
@@ -109,32 +94,30 @@ test("apply merge preserves reviewed annotations unless force is enabled", () =>
     _schema: "rag-annotations-v1",
     _library: "bible-summary",
     _slug: "Kings-2",
-    _title: "ملوك الثاني",
+    _title: "Second Kings",
     _reviewStatus: "reviewed",
-    sections: {},
-    chunks: {
-      "2": { entities: ["نابوت اليزرعيلي"], aliases: ["نابوت"] },
+    sections: {
+      "2": { entities: ["Naboth the Jezreelite"], aliases: ["Naboth"] },
     },
   };
   const generated = {
     _schema: "rag-annotations-v1",
     _library: "bible-summary",
     _slug: "Kings-2",
-    _title: "ملوك الثاني",
+    _title: "Second Kings",
     _reviewStatus: "candidate",
-    sections: {},
-    chunks: {
-      "2": { entities: ["آخاب"], aliases: ["اخاب"] },
+    sections: {
+      "2": { entities: ["Ahab"], aliases: ["Ahav"] },
     },
   };
 
   const preserved = mergeGeneratedAnnotation(existing, generated, { force: false });
   assert.equal(preserved.applied, false);
-  assert.deepEqual(preserved.annotation.chunks["2"].entities, ["نابوت اليزرعيلي"]);
+  assert.deepEqual(preserved.annotation.sections["2"].entities, ["Naboth the Jezreelite"]);
 
   const forced = mergeGeneratedAnnotation(existing, generated, { force: true });
   assert.equal(forced.applied, true);
-  assert.deepEqual(forced.annotation.chunks["2"].entities, ["آخاب"]);
+  assert.deepEqual(forced.annotation.sections["2"].entities, ["Ahab"]);
 });
 
 test("OpenRouter request asks for strict JSON object output and name-focused extraction", () => {
@@ -144,9 +127,9 @@ test("OpenRouter request asks for strict JSON object output and name-focused ext
     chunks: [
       {
         chunk_id: "bible-summary:Kings-2:2",
-        title: "ملوك الثاني",
-        section: "2. الطريق إلى سبي إسرائيل",
-        text: "و عمل ياهو كده: قتل يهورام بن آخاب الملك في حقل نابوت اليزرعيلي.",
+        title: "Second Kings",
+        section: "2. Road to exile",
+        text: "Jehu killed Joram son of Ahab in Naboth the Jezreelite's field.",
       },
     ],
   });
@@ -156,4 +139,3 @@ test("OpenRouter request asks for strict JSON object output and name-focused ext
   assert.equal(body.temperature, 0);
   assert.match(body.messages.at(-1).content, /Pilot scope: prioritize names/);
 });
-

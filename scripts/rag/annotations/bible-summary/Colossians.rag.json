@@ -1,24 +1,74 @@
 {
+  "sections": {
+    "0": {
+      "entities": [
+        "أبفراس",
+        "كنيسة كولوسي"
+      ],
+      "events": [],
+      "places": [
+        "آسيا الصغرى",
+        "روما"
+      ],
+      "aliases": [
+        "رسالة كولوسي",
+        "سفر كولوسي"
+      ],
+      "symbols": [],
+      "themes": [],
+      "enriched_terms": [
+        "سر المسيح",
+        "الحياة الجديدة",
+        "طبيعة السيد المسيح"
+      ]
+    },
+    "1": {
+      "entities": [
+        "أنسيموس"
+      ],
+      "events": [
+        "المصالحة بالصليب",
+        "سجن بولس",
+        "الخدمة",
+        "المعمودية"
+      ],
+      "places": [],
+      "aliases": [],
+      "symbols": [
+        "الرأس",
+        "الجسد"
+      ],
+      "themes": [
+        "طبيعة المسيح",
+        "الخلقة الجديدة",
+        "الآلام في الخدمة",
+        "سر المسيح في الأمم",
+        "التبرير بالإيمان",
+        "محاربات الإيمان",
+        "الحياة الجديدة",
+        "التلمذة العملية",
+        "المحبة الأخوية"
+      ],
+      "enriched_terms": [
+        "المسيح الممجَّد",
+        "الله الظاهر في الجسد",
+        "النمو في المعرفة",
+        "الرسول المتألم",
+        "المسيح فيكم رجاء المجد",
+        "الكنيسة المُحارَبة",
+        "الفلسفات الوثنية",
+        "التهود",
+        "الموت والقيامة مع المسيح",
+        "الحياة القائمة",
+        "الإنسان العتيق",
+        "الإنسان الجديد",
+        "النعمة والحكمة في الكلام"
+      ]
+    }
+  },
   "_schema": "rag-annotations-v1",
   "_library": "bible-summary",
   "_slug": "Colossians",
   "_title": "كولوسي",
-  "_reviewStatus": "candidate",
-  "_notes": "Human-editable retrieval annotations. Add only source-backed entities, events, places, aliases, symbols, themes, or enriched_terms.",
-  "sections": {},
-  "_candidateGeneratedAt": "2026-06-18T16:08:08.640Z",
-  "_candidateNotes": "Review before trusting. Move useful values from _candidates into sections/top-level annotation fields, then set _reviewStatus to reviewed.",
-  "_candidates": {
-    "sections": {
-      "نتعلم إيه؟": {
-        "entities": [
-          "تفكير العالم"
-        ],
-        "aliases": [
-          "تفكير",
-          "تفكيرالعالم"
-        ]
-      }
-    }
-  }
+  "_reviewStatus": "reviewed"
 }

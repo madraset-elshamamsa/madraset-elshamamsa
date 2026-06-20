@@ -2,7 +2,8 @@
   const config = window.MadrasetAssistantBeta || {};
   const workerBaseUrl = String(config.workerBaseUrl || "").replace(/\/$/, "");
   const betaAccessToken = String(config.betaAccessToken || "");
-  const userId = config.userId === null || config.userId === undefined ? null : String(config.userId);
+  let userId = normalizeUserId(config.userId);
+  let userIdPromise = null;
   const thread = document.getElementById("aiBetaThread");
   const form = document.getElementById("aiBetaForm");
   const input = document.getElementById("aiBetaInput");
@@ -46,6 +47,7 @@
     const loadingMessage = appendLoadingMessage();
 
     try {
+      const resolvedUserId = await getResolvedUserId();
       const response = await fetch(workerBaseUrl + "/api/assistant/message", {
         method: "POST",
         headers: {
@@ -55,7 +57,7 @@
         body: JSON.stringify({
           session_id: sessionId,
           conversation_id: conversationId,
-          user_id: userId,
+          user_id: resolvedUserId,
           message: message,
           page_context: {
             url: window.location.href,
@@ -81,6 +83,54 @@
       setFormDisabled(false);
       input.focus();
     }
+  }
+
+  async function getResolvedUserId() {
+    if (!userIdPromise) {
+      userIdPromise = fetchRuntimeUserId();
+    }
+
+    try {
+      const runtimeUserId = await userIdPromise;
+      if (runtimeUserId) {
+        userId = runtimeUserId;
+      }
+    } catch (_error) {
+      userIdPromise = null;
+    }
+
+    return userId;
+  }
+
+  async function fetchRuntimeUserId() {
+    const response = await fetch("/api/index.php/users?t=" + Date.now(), {
+      method: "GET",
+      cache: "no-store",
+      credentials: "include",
+      headers: {
+        "content-type": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const data = await response.json();
+    if (!data || data.isLoggedIn !== true) {
+      return null;
+    }
+
+    return normalizeUserId(data.UserID || data.user_id);
+  }
+
+  function normalizeUserId(value) {
+    if (value === null || value === undefined) {
+      return null;
+    }
+
+    const normalized = String(value).trim();
+    return normalized ? normalized : null;
   }
 
   function appendUserMessage(message) {

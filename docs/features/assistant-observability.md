@@ -62,6 +62,19 @@ The existing feedback table remains the durable thumbs source. Feedback writes
 also update the matching query event by `message_id` so dashboard reads do not
 need to join tables for the common case.
 
+## Rollout Checklist
+
+1. Set `ASSISTANT_ADMIN_TOKEN` as a Worker secret before exposing the dashboard.
+2. Apply the D1 migration after explicit migration approval.
+3. Deploy the assistant Worker.
+4. Send one beta chatbot query from a logged-in user and one from a logged-out
+   browser session.
+5. Open `/api/assistant/observability/summary?range=24h` with the
+   `x-assistant-admin-token` header and confirm the new rows appear.
+6. Open `/admin/assistant/observability?range=24h&token=<token>` for a manual
+   dashboard check.
+7. Like or dislike one answer and confirm the summary count updates.
+
 ## Braintrust Decision
 
 Braintrust is useful later for searchable traces, online scoring, and eval

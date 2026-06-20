@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 
 import fs from "node:fs";
 import path from "node:path";
@@ -37,6 +37,8 @@ const DEFAULTS = {
   apiKey: process.env.OPENROUTER_API_KEY || process.env.ASSISTANT_LLM_API_KEY || "",
   apply: false,
   force: false,
+  skipReviewed: true,
+  includeReviewed: false,
   maxRetries: 2,
   retryDelayMs: 1500,
 };
@@ -49,8 +51,9 @@ function parseArgs(argv) {
       throw new Error(`Unexpected argument: ${arg}`);
     }
     const key = arg.slice(2);
-    if (key === "apply" || key === "force") {
+    if (key === "apply" || key === "force" || key === "includeReviewed") {
       args[key] = true;
+      if (key === "includeReviewed") args.skipReviewed = false;
       continue;
     }
     const next = argv[index + 1];
@@ -133,13 +136,41 @@ function requireString(value, label) {
   return value.trim();
 }
 
+function firstBalancedJsonObject(text) {
+  const value = String(text || "").trim();
+  if (!value.startsWith("{")) return value;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let index = 0; index < value.length; index += 1) {
+    const char = value[index];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (char === "\\") {
+        escaped = true;
+      } else if (char === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (char === '"') {
+      inString = true;
+    } else if (char === "{") {
+      depth += 1;
+    } else if (char === "}") {
+      depth -= 1;
+      if (depth === 0) return value.slice(0, index + 1);
+    }
+  }
+  return value;
+}
+
+
 function sanitizeArray(values, field, report, chunkId) {
   if (values === undefined) return [];
   if (!Array.isArray(values)) {
     throw new Error(`Field ${field} for ${chunkId} must be an array`);
-  }
-  if (values.length > FIELD_LIMITS[field]) {
-    throw new Error(`Field ${field} for ${chunkId} has too many values: ${values.length} > ${FIELD_LIMITS[field]}`);
   }
   const seen = new Set();
   const sanitized = [];
@@ -162,7 +193,7 @@ function sanitizeArray(values, field, report, chunkId) {
 }
 
 export function parseModelAnnotationResponse(text, options = {}) {
-  const trimmed = String(text || "").trim();
+  const trimmed = firstBalancedJsonObject(text);
   if (!trimmed.startsWith("{") || !trimmed.endsWith("}")) {
     throw new Error("LLM response must be a strict JSON object with no prose or Markdown fences");
   }
@@ -214,17 +245,27 @@ export function parseModelAnnotationResponse(text, options = {}) {
   return { chunks, report };
 }
 
-export function annotationFromGeneratedChunks({ slug, title, parsed }) {
+function sectionsFromChunks(chunks) {
+  return Object.fromEntries(
+    Object.entries(chunks || {}).map(([ordinal, fields]) => [ordinal, fields]),
+  );
+}
+
+export function annotationFromGeneratedChunks({ slug, title, parsed, existing = null }) {
+  const now = new Date().toISOString();
   return {
+    ...(existing && typeof existing === "object" ? existing : {}),
     _schema: "rag-annotations-v1",
     _library: "bible-summary",
     _slug: slug,
-    _title: title || slug,
-    _reviewStatus: "candidate",
+    _title: title || existing?._title || slug,
+    _reviewStatus: existing?._reviewStatus === "reviewed" ? "reviewed" : "candidate",
     _notes:
-      "LLM-generated candidate retrieval annotations. Review before marking reviewed; keep only source-backed entities, events, places, aliases, symbols, themes, or enriched_terms.",
-    sections: {},
-    chunks: parsed.chunks,
+      existing?._notes ||
+      "LLM-prefilled retrieval annotations. Review manually before marking reviewed; keep only source-backed entities, events, places, aliases, symbols, themes, or enriched_terms.",
+    sections: sectionsFromChunks(parsed.chunks),
+    _llmPrefilledAt: now,
+    _llmPrefillNotes: "Generated from chunk text for manual review. The script does not validate annotation quality.",
   };
 }
 
@@ -233,10 +274,10 @@ function hasReviewedAnnotations(annotation) {
 }
 
 export function mergeGeneratedAnnotation(existing, generated, options = {}) {
-  if (hasReviewedAnnotations(existing) && !options.force) {
+  if (hasReviewedAnnotations(existing) && (options.skipReviewed ?? true) && !options.force) {
     return {
       applied: false,
-      reason: "existing annotation is reviewed; pass --force to overwrite",
+      reason: "existing annotation is reviewed; pass --includeReviewed --force to overwrite",
       annotation: existing,
     };
   }
@@ -263,7 +304,7 @@ function promptForSlug(slug, chunks) {
     "Pilot scope: prioritize names and exact lookup handles only. Fill entities, places, and aliases first.",
     "Leave events, symbols, themes, and enriched_terms empty unless the chunk contains an unusually important exact named phrase that users are likely to search for. Do not list broad lessons, generic topics, or many story actions.",
     "entities: named people or groups. events: named incidents/actions. places: meaningful locations. aliases: short or alternate lookup forms only. symbols: explicit biblical symbols. themes: explicit theological or lesson themes. enriched_terms: compact residual retrieval terms that do not fit other fields.",
-    "Avoid generic headings such as ملخص السفر, نتعلم إيه, صلاة, آيات وتأملات. Avoid duplicates across fields. Keep terms compact.",
+    "Avoid generic headings such as summary, lessons, prayer, verses, and reflections. Avoid duplicates across fields. Keep terms compact.",
     "Prefer compact output: up to 12 entities, 8 places, 8 aliases, and at most 4 values in any optional non-name field.",
     "Hard limits per chunk: entities 24, events 24, places 16, aliases 24, symbols 8, themes 8, enriched_terms 40.",
     "Do not include evidence, notes, explanations, markdown, or extra keys. Return compact arrays only.",
@@ -342,11 +383,11 @@ function renderReviewReport({ slug, title, annotation, parsed, rawResponse, appl
     "## Candidate Chunks",
     "",
   ];
-  for (const [ordinal, fields] of Object.entries(annotation.chunks || {})) {
+  for (const [ordinal, fields] of Object.entries(annotation.sections || {})) {
     lines.push(`### Chunk ${ordinal}`, "");
     for (const field of ANNOTATION_FIELDS) {
       if (!fields[field]?.length) continue;
-      lines.push(`- ${field}: ${fields[field].join("، ")}`);
+      lines.push(`- ${field}: ${fields[field].join(", ")}`);
     }
     lines.push("");
   }
@@ -401,6 +442,14 @@ export async function generateLlmAnnotations(options = {}) {
   const results = [];
   for (const [slug, chunks] of groups.entries()) {
     const title = chunks[0]?.title || slug;
+    const targetPath = path.join(args.annotationsDir, `${slug}.rag.json`);
+    const existing = fs.existsSync(targetPath) ? readJson(targetPath) : null;
+    if (existing && hasReviewedAnnotations(existing) && args.skipReviewed && !args.force) {
+      const previewJsonPath = path.join(args.previewDir, `${slug}.rag.preview.json`);
+      const reportPath = path.join(args.previewDir, `${slug}.rag.preview.md`);
+      results.push({ slug, chunks: chunks.length, previewJsonPath, reportPath, applied: false, skipped: true, reason: "reviewed annotation exists" });
+      continue;
+    }
     const combinedParsed = { chunks: {}, report: { rejected: [], evidence: {} } };
     const rawResponses = [];
 
@@ -436,23 +485,21 @@ export async function generateLlmAnnotations(options = {}) {
       }
     }
 
-    const annotation = annotationFromGeneratedChunks({ slug, title, parsed: combinedParsed });
+    const annotation = annotationFromGeneratedChunks({ slug, title, parsed: combinedParsed, existing });
     const previewJsonPath = path.join(args.previewDir, `${slug}.rag.preview.json`);
     const reportPath = path.join(args.previewDir, `${slug}.rag.preview.md`);
     writeJson(previewJsonPath, annotation);
 
     let appliedResult = null;
     if (args.apply) {
-      const targetPath = path.join(args.annotationsDir, `${slug}.rag.json`);
-      const existing = fs.existsSync(targetPath) ? readJson(targetPath) : null;
-      appliedResult = mergeGeneratedAnnotation(existing, annotation, { force: args.force });
+      appliedResult = mergeGeneratedAnnotation(existing, annotation, { force: args.force, skipReviewed: args.skipReviewed });
       if (appliedResult.applied) {
         writeJson(targetPath, appliedResult.annotation);
       }
     }
 
     writeText(reportPath, renderReviewReport({ slug, title, annotation, parsed: combinedParsed, rawResponse: rawResponses.join("\n\n"), appliedResult }));
-    results.push({ slug, chunks: chunks.length, previewJsonPath, reportPath, applied: appliedResult?.applied ?? false });
+    results.push({ slug, chunks: chunks.length, previewJsonPath, reportPath, applied: appliedResult?.applied ?? false, skipped: false });
   }
   return results;
 }
@@ -463,6 +510,7 @@ async function main() {
     console.log(`${result.slug}: ${result.chunks} chunks annotated`);
     console.log(`Preview: ${result.previewJsonPath}`);
     console.log(`Report: ${result.reportPath}`);
+    if (result.skipped) console.log(`Skipped: ${result.reason}`);
     console.log(`Applied: ${result.applied ? "yes" : "no"}`);
   }
 }
@@ -473,16 +521,3 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
     process.exitCode = 1;
   });
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

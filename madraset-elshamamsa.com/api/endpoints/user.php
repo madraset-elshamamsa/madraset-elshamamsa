@@ -30,7 +30,7 @@ function getUser($db)
         $userId = $session ? $session['user_id'] : null;
 
         if ($userId) {
-            $stmt = $db->prepare("SELECT FirstName, LastName, Mail, BirthDate, Place, ImagePath FROM BasicInfo WHERE UserID = :id");
+            $stmt = $db->prepare("SELECT UserID, FirstName, LastName, Mail, BirthDate, Place, ImagePath FROM BasicInfo WHERE UserID = :id");
             $stmt->execute(['id' => $userId]);
             $data = $stmt->fetch(PDO::FETCH_ASSOC);
             if ($data) {

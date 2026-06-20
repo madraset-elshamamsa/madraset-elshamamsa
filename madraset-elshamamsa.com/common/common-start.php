@@ -17,7 +17,7 @@ $csp .= "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.datatables.
 $csp .= "style-src 'self' 'unsafe-inline' https://cdn.datatables.net https://use.fontawesome.com https://cdn.jsdelivr.net https://fonts.googleapis.com https://assets.madraset-elshamamsa.com https://onesignal.com http://cdn.datatables.net; ";
 $csp .= "img-src 'self' data: https://madraset-elshamamsa.com https://assets.madraset-elshamamsa.com https://onesignal.com https://www.googletagmanager.com; ";
 $csp .= "font-src 'self' https://use.fontawesome.com https://fonts.gstatic.com https://assets.madraset-elshamamsa.com https://madraset-elshamamsa.com; ";
-$csp .= "connect-src 'self' https://madraset-elshamamsa.com https://assets.madraset-elshamamsa.com https://onesignal.com http://localhost:5173 ws://localhost:5173 https://www.google-analytics.com https://api.onesignal.com https://ibyn6j0rv7-dsn.algolia.net https://ibyn6j0rv7-1.algolianet.com https://ibyn6j0rv7-2.algolianet.com https://ibyn6j0rv7-3.algolianet.com https://insights.algolia.io https://cdn.onesignal.com; ";
+$csp .= "connect-src 'self' https://madraset-elshamamsa.com https://assets.madraset-elshamamsa.com https://onesignal.com http://localhost:5173 ws://localhost:5173 https://www.google-analytics.com https://api.onesignal.com https://ibyn6j0rv7-dsn.algolia.net https://ibyn6j0rv7-1.algolianet.com https://ibyn6j0rv7-2.algolianet.com https://ibyn6j0rv7-3.algolianet.com https://insights.algolia.io https://cdn.onesignal.com https://madraset-elshamamsa-assistant.emad-ashraf.workers.dev; ";
 $csp .= "frame-src 'self' https://www.youtube.com; ";
 $csp .= "manifest-src 'self' https://madraset-elshamamsa.com; ";
 
