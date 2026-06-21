@@ -489,6 +489,21 @@ Feedback plan:
 - Use D1 aggregate queries on `doc_id`, `chunk_id`, and semantic domains to
   identify sources that consistently produce downvoted or unanswered results.
 
+Answer context compaction plan:
+
+- Keep prompt-token optimization gated behind configuration so baseline answer
+  behavior remains available.
+- Default to full retrieved chunk text unless `ASSISTANT_COMPACT_CONTEXT_ENABLED=true`.
+- When enabled, retrieve broadly but send only compact evidence excerpts to the
+  model using short evidence IDs such as `C1`, `C2`, and `C3`.
+- Tune with `ASSISTANT_CONTEXT_TOP_K`, `ASSISTANT_CONTEXT_EXCERPT_CHARS`,
+  and `ASSISTANT_CONTEXT_MAX_OUTPUT_TOKENS`.
+- Before rollout, run the same answer eval with compact mode off and on, then
+  compare answer success, citation validity, handoff behavior, and context-size
+  reduction.
+- Accept compact mode only if answer quality and citation behavior do not
+  materially regress.
+
 FAQ/cache plan:
 
 - Do not cache generative answers during early beta just because a question

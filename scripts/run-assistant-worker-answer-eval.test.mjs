@@ -92,6 +92,44 @@ test("evaluateAnswerResponse captures answer fields and retrieval/citation flags
   assert.equal(result.response.answer, "The internal path starts from the heart.");
 });
 
+test("evaluateAnswerResponse captures compact context metrics", async () => {
+  const { evaluateAnswerResponse } = await import(scriptUrl);
+
+  const result = evaluateAnswerResponse({
+    item: {
+      id: "compact",
+      tier: "core",
+      query: "Question?",
+      expected_title: "Internal Path",
+      expected_source_ref: "ElTariqElDa5ely.md",
+    },
+    response: {
+      answer: "Answer.",
+      confidence: "high",
+      citations: [],
+      suggested_actions: [],
+      retrieved_chunks: [],
+      debug: {
+        answer: {
+          mode: "grounded",
+          compact_context: true,
+          context_chunks: 3,
+          context_excerpt_chars: 1200,
+          input_chunk_chars: 18000,
+          model_context_chars: 3200,
+        },
+      },
+    },
+    top: 5,
+  });
+
+  assert.equal(result.compact_context, true);
+  assert.equal(result.context_chunks, 3);
+  assert.equal(result.input_chunk_chars, 18000);
+  assert.equal(result.model_context_chars, 3200);
+  assert.equal(result.context_reduction_percent, 82);
+});
+
 test("writeRawResponses stores full assistant responses for manual inspection", async () => {
   const { writeRawResponses } = await import(scriptUrl);
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "assistant-answer-eval-"));

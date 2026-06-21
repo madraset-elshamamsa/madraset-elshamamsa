@@ -157,6 +157,11 @@ export type AssistantAnswerDebug =
   | {
     mode: "grounded";
     attempts?: number;
+    compact_context?: boolean;
+    context_chunks?: number;
+    context_excerpt_chars?: number;
+    input_chunk_chars?: number;
+    model_context_chars?: number;
   }
   | {
     mode: "handoff";
@@ -179,6 +184,10 @@ export type AssistantLlmEnv = {
   ASSISTANT_LLM_API_KEY?: string;
   ASSISTANT_LLM_BASE_URL?: string;
   ASSISTANT_LLM_PROVIDER_SORT?: "price" | "throughput" | "latency";
+  ASSISTANT_COMPACT_CONTEXT_ENABLED?: string;
+  ASSISTANT_CONTEXT_TOP_K?: string;
+  ASSISTANT_CONTEXT_EXCERPT_CHARS?: string;
+  ASSISTANT_CONTEXT_MAX_OUTPUT_TOKENS?: string;
   OPENROUTER_API_KEY?: string;
   ASSISTANT_LLM_FETCH?: AssistantLlmFetch;
 };

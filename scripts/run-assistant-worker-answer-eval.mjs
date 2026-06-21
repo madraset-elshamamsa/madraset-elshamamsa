@@ -119,6 +119,10 @@ export function evaluateAnswerResponse({ item, response, top }) {
     : [];
   const expected = normalizeId(sourceSlug(item.expected_source_ref));
 
+  const answerDebug = response?.debug?.answer ?? null;
+  const inputChunkChars = numberValue(answerDebug?.input_chunk_chars);
+  const modelContextChars = numberValue(answerDebug?.model_context_chars);
+
   return {
     item,
     response,
@@ -142,8 +146,14 @@ export function evaluateAnswerResponse({ item, response, top }) {
     expected_source_cited: citations.some((citation) =>
       normalizeId(citation?.url).includes(expected),
     ),
-    answer_debug: response?.debug?.answer ?? null,
+    answer_debug: answerDebug,
     response_debug: response?.debug ?? null,
+    compact_context: answerDebug?.compact_context === true,
+    context_chunks: numberValue(answerDebug?.context_chunks),
+    context_excerpt_chars: numberValue(answerDebug?.context_excerpt_chars),
+    input_chunk_chars: inputChunkChars,
+    model_context_chars: modelContextChars,
+    context_reduction_percent: reductionPercent(inputChunkChars, modelContextChars),
   };
 }
 
@@ -156,6 +166,10 @@ export function renderReport({ args, items, results }) {
     (result) => result.expected_source_in_retrieved_top_k,
   ).length;
   const expectedCited = results.filter((result) => result.expected_source_cited).length;
+  const compactResponses = results.filter((result) => result.compact_context).length;
+  const avgInputChars = average(results.map((result) => result.input_chunk_chars));
+  const avgModelContextChars = average(results.map((result) => result.model_context_chars));
+  const avgReductionPercent = reductionPercent(avgInputChars, avgModelContextChars);
 
   const lines = [
     "# Wa3zat Assistant Worker Answer Eval Results",
@@ -172,12 +186,16 @@ export function renderReport({ args, items, results }) {
     `- Responses with citations: ${cited}/${items.length}`,
     `- Expected source in retrieved top ${args.top}: ${expectedRetrieved}/${items.length}`,
     `- Expected source cited: ${expectedCited}/${items.length}`,
+    `- Compact-context responses: ${compactResponses}/${items.length}`,
+    `- Average input chunk chars: ${avgInputChars}`,
+    `- Average model context chars: ${avgModelContextChars}`,
+    `- Average context reduction: ${avgReductionPercent}%`,
     `- Raw responses: ${args.rawOut}`,
     "",
     "## Results",
     "",
-    "| ID | Expected | Answer | Confidence | Citations | Expected Retrieved | Expected Cited | Notes |",
-    "|---|---|---|---|---:|---|---|---|",
+    "| ID | Expected | Answer | Confidence | Citations | Expected Retrieved | Expected Cited | Context | Notes |",
+    "|---|---|---|---|---:|---|---|---|---|",
   ];
 
   for (const result of results) {
@@ -197,7 +215,7 @@ export function renderReport({ args, items, results }) {
       )} | ${escapeCell(truncate(result.answer, 160))} | ${escapeCell(
         result.confidence ?? "",
       )} | ${result.cited_urls.length} | ${result.expected_source_in_retrieved_top_k ? "yes" : "no"
-      } | ${result.expected_source_cited ? "yes" : "no"} | ${escapeCell(notes)} |`,
+      } | ${result.expected_source_cited ? "yes" : "no"} | ${formatContext(result)} | ${escapeCell(notes)} |`,
     );
   }
 
@@ -234,6 +252,12 @@ export function writeRawResponses(filePath, results) {
     suggested_action_urls: result.suggested_action_urls,
     response_debug: result.response_debug,
     answer_debug: result.answer_debug,
+    compact_context: result.compact_context,
+    context_chunks: result.context_chunks,
+    context_excerpt_chars: result.context_excerpt_chars,
+    input_chunk_chars: result.input_chunk_chars,
+    model_context_chars: result.model_context_chars,
+    context_reduction_percent: result.context_reduction_percent,
     response: result.response,
   }));
 
@@ -276,6 +300,12 @@ export async function runEval(args, { fetchImpl = fetch } = {}) {
         expected_source_cited: false,
         answer_debug: null,
         response_debug: null,
+        compact_context: false,
+        context_chunks: 0,
+        context_excerpt_chars: 0,
+        input_chunk_chars: 0,
+        model_context_chars: 0,
+        context_reduction_percent: 0,
       });
     }
 
@@ -313,6 +343,26 @@ function chunkMatchesExpected(chunk, expected) {
   ].map(normalizeId);
 
   return fields.some((field) => field.includes(expected));
+}
+
+function formatContext(result) {
+  if (!result.compact_context) return "full";
+  return `${result.model_context_chars}/${result.input_chunk_chars} chars (${result.context_reduction_percent}% less)`;
+}
+
+function numberValue(value) {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
+function average(values) {
+  const realValues = values.filter((value) => value > 0);
+  if (!realValues.length) return 0;
+  return Math.round(realValues.reduce((sum, value) => sum + value, 0) / realValues.length);
+}
+
+function reductionPercent(inputChars, modelChars) {
+  if (!inputChars || !modelChars || modelChars >= inputChars) return 0;
+  return Math.round(((inputChars - modelChars) / inputChars) * 100);
 }
 
 function escapeCell(value) {

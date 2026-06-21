@@ -138,6 +138,70 @@ describe("createGroundedAnswer", () => {
     expect(JSON.stringify(requests[0])).not.toContain("search_text");
   });
 
+  test("uses compact evidence IDs and resolves citations when compact context is enabled", async () => {
+    const requests: Record<string, unknown>[] = [];
+    const env: Env = {
+      ASSISTANT_CHAT_MODEL: "test/model",
+      ASSISTANT_LLM_API_KEY: "test-key",
+      ASSISTANT_COMPACT_CONTEXT_ENABLED: "true",
+      ASSISTANT_CONTEXT_TOP_K: "1",
+      ASSISTANT_CONTEXT_EXCERPT_CHARS: "200",
+      ASSISTANT_CONTEXT_MAX_OUTPUT_TOKENS: "350",
+      ASSISTANT_LLM_FETCH: async (_url, init) => {
+        requests.push(JSON.parse(String(init?.body)));
+        return new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    answer: "The internal path starts from the heart.",
+                    confidence: "high",
+                    cited_chunk_ids: ["C1"],
+                  }),
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      },
+    };
+
+    const result = await createGroundedAnswer(env, {
+      query: "What is the internal path?",
+      chunks,
+    });
+
+    expect(result).toMatchObject({
+      ok: true,
+      answer: {
+        cited_chunk_ids: ["doc:internal-path:0"],
+        citations: [
+          {
+            title: "Internal Path",
+            url: "https://example.test/internal-path",
+          },
+        ],
+      },
+      debug: {
+        mode: "grounded",
+        compact_context: true,
+        context_chunks: 1,
+      },
+    });
+    expect(requests[0].max_tokens).toBe(350);
+    const request = requests[0] as { messages: Array<{ role: string; content: string }> };
+    const userPayload = JSON.parse(request.messages[1].content) as { chunks: unknown[] };
+    expect(userPayload.chunks[0]).toMatchObject({
+      id: "C1",
+      excerpt: "The source says the internal path starts from the heart.",
+    });
+    expect(JSON.stringify(userPayload)).not.toContain("https://example.test/internal-path");
+    expect(JSON.stringify(userPayload)).not.toContain('"chunk_id":"doc:internal-path:0"');
+    expect(request.messages[0].content).toContain("return evidence IDs like C1");
+  });
+
   test("retries once when the model returns invalid JSON and keeps the second valid answer", async () => {
     let calls = 0;
     const result = await createGroundedAnswer(

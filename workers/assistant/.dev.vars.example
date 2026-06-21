@@ -7,3 +7,9 @@ ASSISTANT_LLM_API_KEY=your-ai-api-key
 ASSISTANT_CHAT_MODEL=google/gemini-2.5-flash-lite
 ASSISTANT_LLM_BASE_URL=https://openrouter.ai/api/v1
 ASSISTANT_ADMIN_TOKEN=admin-dashboard-token
+
+# Optional cost optimization. Disabled unless explicitly set to true.
+ASSISTANT_COMPACT_CONTEXT_ENABLED=false
+ASSISTANT_CONTEXT_TOP_K=3
+ASSISTANT_CONTEXT_EXCERPT_CHARS=1200
+ASSISTANT_CONTEXT_MAX_OUTPUT_TOKENS=700

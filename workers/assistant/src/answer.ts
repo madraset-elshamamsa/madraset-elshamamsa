@@ -1,3 +1,5 @@
+import { buildAnswerContext } from "./answer-context";
+import type { AnswerContext } from "./answer-context";
 import type {
   AssistantAnswerDebug,
   AssistantAnswerFailureReason,
@@ -11,6 +13,7 @@ const DEFAULT_LLM_BASE_URL = "https://openrouter.ai/api/v1";
 const DEFAULT_CONFIDENCE: Confidence = "medium";
 const MIN_CHUNK_TEXT_LENGTH = 40;
 const MAX_MODEL_ATTEMPTS = 2;
+const DEFAULT_MAX_OUTPUT_TOKENS = 700;
 const INCOMPLETE_ANSWER_ENDINGS = new Set([
   "a",
   "an",
@@ -125,6 +128,11 @@ export async function createGroundedAnswer(
 
   const baseUrl = (env.ASSISTANT_LLM_BASE_URL ?? DEFAULT_LLM_BASE_URL).replace(/\/$/, "");
   const llmFetch = env.ASSISTANT_LLM_FETCH ?? fetch;
+  const answerContext = buildAnswerContext({
+    env,
+    query: input.query,
+    chunks: input.chunks,
+  });
   let retryReason: AssistantAnswerFailureReason | null = null;
 
   for (let attempt = 1; attempt <= MAX_MODEL_ATTEMPTS; attempt += 1) {
@@ -137,7 +145,7 @@ export async function createGroundedAnswer(
           "content-type": "application/json",
         },
         body: JSON.stringify(
-          createChatCompletionRequest(env, model, input, retryReason),
+          createChatCompletionRequest(env, model, input, answerContext, retryReason),
         ),
       });
     } catch {
@@ -167,7 +175,7 @@ export async function createGroundedAnswer(
       return failure("invalid_json", undefined, attempt);
     }
 
-    const answer = validateModelAnswer(parsed, input.chunks);
+    const answer = validateModelAnswer(parsed, input.chunks, answerContext.resolveCitationId);
     if (!answer) {
       return failure("no_valid_citations", undefined, attempt);
     }
@@ -185,6 +193,7 @@ export async function createGroundedAnswer(
       answer,
       debug: {
         mode: "grounded",
+        ...answerContext.debug,
         ...(attempt > 1 ? { attempts: attempt } : {}),
       },
     };
@@ -205,6 +214,7 @@ export function createHandoffAnswer(): ValidatedGroundedAnswer {
 export function validateModelAnswer(
   modelAnswer: ModelAnswer | null,
   chunks: RetrievedChunk[],
+  resolveCitationId: (id: string) => string = (id) => id,
 ): ValidatedGroundedAnswer | null {
   if (!modelAnswer || typeof modelAnswer.answer !== "string") {
     return null;
@@ -224,7 +234,8 @@ export function validateModelAnswer(
   const seen = new Set<string>();
 
   for (const citedChunkId of citedChunkIdCandidates) {
-    const chunkId = asString(citedChunkId);
+    const rawChunkId = asString(citedChunkId);
+    const chunkId = rawChunkId ? resolveCitationId(rawChunkId) : null;
     if (!chunkId || seen.has(chunkId)) {
       continue;
     }
@@ -259,6 +270,7 @@ function createChatCompletionRequest(
   env: Env,
   model: string,
   input: GroundedAnswerInput,
+  answerContext: AnswerContext,
   retryReason: AssistantAnswerFailureReason | null = null,
 ): Record<string, unknown> {
   const request: Record<string, unknown> = {
@@ -266,25 +278,18 @@ function createChatCompletionRequest(
     messages: [
       {
         role: "system",
-        content: createSystemPrompt(retryReason),
+        content: createSystemPrompt(retryReason, answerContext.compact),
       },
       {
         role: "user",
         content: JSON.stringify({
           question: input.query,
-          chunks: input.chunks.map((chunk) => ({
-            chunk_id: chunk.chunk_id,
-            title: chunk.title,
-            url: chunk.url,
-            section: chunk.section,
-            content_type: chunk.content_type,
-            text: chunk.text,
-          })),
+          chunks: answerContext.modelChunks,
         }),
       },
     ],
     temperature: 0,
-    max_tokens: 700,
+    max_tokens: parseMaxOutputTokens(env),
     response_format: {
       type: "json_schema",
       json_schema: {
@@ -316,7 +321,7 @@ function createChatCompletionRequest(
   return request;
 }
 
-function createSystemPrompt(retryReason: AssistantAnswerFailureReason | null): string {
+function createSystemPrompt(retryReason: AssistantAnswerFailureReason | null, compactContext = false): string {
   const lines = [
     "You are the private beta assistant for madraset-elshamamsa.com.",
     "Answer only from the provided chunks. If the chunks do not explicitly support the answer, return the handoff message instead of using general knowledge.",
@@ -328,7 +333,9 @@ function createSystemPrompt(retryReason: AssistantAnswerFailureReason | null): s
     "When retrieved chunks conflict or cover nearby but different events, prefer chunks whose title or section best matches the user's requested topic.",
     "Do not confuse remedies, protections, or safeguards with the thing the user asks to identify. For questions like 'what are X?', answer what X are first, then mention remedies only if directly asked or needed.",
     "Return cited_chunk_ids only. Do not return citation objects, titles, URLs, snippets, or prose outside the JSON object.",
-    "Every cited_chunk_ids value must exactly match a chunk_id from the provided chunks and must directly support the answer.",
+    compactContext
+      ? "The chunks use compact evidence IDs. Every cited_chunk_ids value must return evidence IDs like C1, C2, or C3 from the provided chunks and must directly support the answer."
+      : "Every cited_chunk_ids value must exactly match a chunk_id from the provided chunks and must directly support the answer.",
     `Handoff message: ${HANDOFF_MESSAGE}`,
     "Return only JSON matching the requested schema.",
   ];
@@ -402,6 +409,14 @@ function isIncompleteAnswer(answer: string): boolean {
   const words = trimmed.match(/[\p{L}\p{M}]+/gu);
   const lastWord = words?.at(-1)?.toLowerCase();
   return lastWord ? INCOMPLETE_ANSWER_ENDINGS.has(lastWord) : false;
+}
+
+function parseMaxOutputTokens(env: Env): number {
+  const parsed = Number.parseInt(env.ASSISTANT_CONTEXT_MAX_OUTPUT_TOKENS ?? "", 10);
+  if (!Number.isFinite(parsed)) {
+    return DEFAULT_MAX_OUTPUT_TOKENS;
+  }
+  return Math.min(2000, Math.max(100, parsed));
 }
 
 function failure(

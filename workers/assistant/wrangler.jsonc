@@ -12,7 +12,12 @@
     "RETRIEVAL_CANDIDATE_K": "30",
     "ASSISTANT_LEXICAL_KEYS": "lexical:domain",
     "ASSISTANT_EMBEDDING_MODEL": "@cf/baai/bge-m3",
-    "ASSISTANT_CHAT_MODEL": "google/gemini-2.5-flash-lite"
+    "ASSISTANT_CHAT_MODEL": "google/gemini-2.5-flash-lite",
+    // Optional gated cost optimization, intentionally absent by default:
+    // "ASSISTANT_COMPACT_CONTEXT_ENABLED": "true",
+    // "ASSISTANT_CONTEXT_TOP_K": "3",
+    // "ASSISTANT_CONTEXT_EXCERPT_CHARS": "1200",
+    // "ASSISTANT_CONTEXT_MAX_OUTPUT_TOKENS": "700"
   },
   "ai": {
     "binding": "ASSISTANT_AI",
@@ -48,4 +53,6 @@
   // - ASSISTANT_LLM_API_KEY or OPENROUTER_API_KEY: OpenAI-compatible chat API secret.
   // - ASSISTANT_FEEDBACK_DB: D1 database for P0.5 thumbs feedback and P1 observability.
   // - ASSISTANT_ADMIN_TOKEN: secret token for observability dashboard/API access.
+  // - ASSISTANT_COMPACT_CONTEXT_ENABLED=true: optional answer prompt compaction.
+  // - ASSISTANT_CONTEXT_TOP_K / ASSISTANT_CONTEXT_EXCERPT_CHARS / ASSISTANT_CONTEXT_MAX_OUTPUT_TOKENS: compact context tuning knobs.
 }
