@@ -1,10 +1,21 @@
 section.container.ai-beta-intro {
   max-width: 960px;
+  padding: clamp(0.9rem, 2vw, 1.35rem) clamp(0.95rem, 2.4vw, 1.5rem);
 }
 
 .ai-beta-intro .divider-new {
-  margin-top: 1.25rem;
-  margin-bottom: 1rem;
+  margin-top: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.ai-beta-intro .lead {
+  margin-bottom: 0.75rem;
+  line-height: 1.75;
+}
+
+.ai-beta-intro .note {
+  margin-bottom: 0;
+  line-height: 1.7;
 }
 
 section.container.ai-beta-chat {
@@ -21,20 +32,39 @@ section.container.ai-beta-chat {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   max-width: 960px;
+  height: min(66vh, 640px);
+  min-height: 32rem;
   overflow: hidden;
   background: var(--ai-beta-surface);
+  box-shadow: 0 0.75rem 2rem rgba(36, 58, 81, 0.1);
 }
 
 .ai-beta-thread {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  min-height: 18rem;
-  max-height: min(62vh, 640px);
+  gap: 0.85rem;
+  min-height: 0;
   overflow-y: auto;
-  padding: clamp(1rem, 2.5vw, 1.35rem);
-  background: var(--ai-beta-thread);
+  padding: clamp(0.95rem, 2.2vw, 1.25rem);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0) 5rem), var(--ai-beta-thread);
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+.ai-beta-thread::-webkit-scrollbar,
+.ai-beta-form textarea::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ai-beta-thread::-webkit-scrollbar-track,
+.ai-beta-form textarea::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ai-beta-thread::-webkit-scrollbar-thumb,
+.ai-beta-form textarea::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(82, 97, 118, 0.32);
 }
 
 .ai-beta-message {
@@ -52,9 +82,9 @@ section.container.ai-beta-chat {
 .ai-beta-message-body {
   width: fit-content;
   max-width: min(700px, 88%);
-  padding: 0.95rem 1.05rem;
+  padding: 0.85rem 1rem;
   border: 1px solid var(--ai-beta-border);
-  border-radius: 8px;
+  border-radius: 14px;
   color: var(--madrasa-dark, #243a51);
   background: var(--ai-beta-assistant);
   line-height: 1.85;
@@ -62,8 +92,10 @@ section.container.ai-beta-chat {
 
 .ai-beta-message-user .ai-beta-message-body {
   border-color: transparent;
+  border-start-start-radius: 6px;
   background: var(--ai-beta-user);
   color: #ffffff;
+  box-shadow: 0 0.45rem 1rem rgba(70, 115, 162, 0.16);
 }
 
 .ai-beta-message-error .ai-beta-message-body {
@@ -217,22 +249,23 @@ section.container.ai-beta-chat {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.75rem;
-  padding: 1rem;
+  align-items: end;
+  padding: 0.85rem 1rem;
   border-top: 1px solid var(--ai-beta-border);
   background: var(--ai-beta-surface);
 }
 
 .ai-beta-form textarea {
   width: 100%;
-  min-height: 4.25rem;
-  max-height: 11rem;
-  resize: vertical;
+  min-height: 3.15rem;
+  max-height: 10rem;
+  resize: none;
   border: 1px solid var(--ai-beta-border);
-  border-radius: 8px;
-  padding: 0.8rem 0.95rem;
+  border-radius: 16px;
+  padding: 0.72rem 0.95rem;
   color: var(--madrasa-dark, #243a51);
   background: var(--ai-beta-surface);
-  line-height: 1.7;
+  line-height: 1.65;
 }
 
 .ai-beta-form textarea:focus {
@@ -248,7 +281,7 @@ section.container.ai-beta-chat {
   gap: 0.45rem;
   min-width: 6.5rem;
   border: 0;
-  border-radius: 8px;
+  border-radius: 16px;
   padding: 0.75rem 1rem;
   background: var(--ai-beta-user);
   color: #ffffff;
@@ -276,6 +309,15 @@ section.container.ai-beta-chat {
   border-color: #505050;
   background: var(--ai-beta-surface);
   box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.32);
+}
+
+[data-mdb-theme="dark"] .ai-beta-thread {
+  background: var(--ai-beta-thread);
+}
+
+[data-mdb-theme="dark"] .ai-beta-thread::-webkit-scrollbar-thumb,
+[data-mdb-theme="dark"] .ai-beta-form textarea::-webkit-scrollbar-thumb {
+  background: rgba(176, 176, 176, 0.34);
 }
 
 [data-mdb-theme="dark"] .ai-beta-message-body,
@@ -322,16 +364,78 @@ section.container.ai-beta-chat {
 }
 
 @media (max-width: 620px) {
+  section.container.ai-beta-intro {
+    margin-bottom: 0.65rem !important;
+    padding: 0.8rem 0.9rem;
+  }
+
+  .ai-beta-intro .badge {
+    font-size: 0.78rem;
+  }
+
+  .ai-beta-intro .divider-new {
+    margin-top: 0.55rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .ai-beta-intro h1 {
+    font-size: 1.35rem;
+  }
+
+  .ai-beta-intro .lead {
+    display: none;
+  }
+
+  .ai-beta-intro .note {
+    padding: 0.65rem 0.75rem;
+    font-size: 0.92rem;
+  }
+
+  section.container.ai-beta-chat {
+    height: calc(100vh - 14rem);
+    height: calc(100dvh - 14rem);
+    min-height: 28rem;
+    margin-bottom: 1.25rem !important;
+  }
+
+  .ai-beta-thread {
+    min-height: 0;
+    max-height: none;
+    padding: 0.85rem;
+  }
+
   .ai-beta-message-body {
     max-width: 94%;
+    padding: 0.78rem 0.9rem;
   }
 
   .ai-beta-form {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    padding: 0.7rem;
+  }
+
+  .ai-beta-form textarea {
+    min-height: 2.85rem;
+    padding: 0.66rem 0.85rem;
+    font-size: 1rem;
   }
 
   .ai-beta-send {
-    width: 100%;
+    min-width: 2.85rem;
+    width: 2.85rem;
+    height: 2.85rem;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .ai-beta-send span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
 }
 

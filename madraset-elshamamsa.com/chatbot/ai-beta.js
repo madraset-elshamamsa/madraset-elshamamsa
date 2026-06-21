@@ -22,6 +22,8 @@
     void submitMessage();
   });
 
+  input.addEventListener("input", syncInputHeight);
+
   input.addEventListener("keydown", function (event) {
     if (event.key === "Enter" && !event.shiftKey && window.innerWidth >= 760) {
       event.preventDefault();
@@ -44,6 +46,7 @@
     setFormDisabled(true);
     appendUserMessage(message);
     input.value = "";
+    syncInputHeight();
     const loadingMessage = appendLoadingMessage();
 
     try {
@@ -122,6 +125,11 @@
     }
 
     return normalizeUserId(data.UserID || data.user_id);
+  }
+
+  function syncInputHeight() {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 160) + "px";
   }
 
   function normalizeUserId(value) {
