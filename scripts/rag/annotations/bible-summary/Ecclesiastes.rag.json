@@ -1,24 +1,80 @@
 {
+  "sections": {
+    "0": {
+      "entities": [
+        "سليمان",
+        "سليمان الحكيم"
+      ],
+      "events": [],
+      "places": [],
+      "aliases": [
+        "سفر الجامعة"
+      ],
+      "symbols": [],
+      "themes": [],
+      "enriched_terms": [
+        "باطل الأباطيل",
+        "تحت الشمس",
+        "الحياة الأبدية",
+        "مخافة ربنا"
+      ]
+    },
+    "1": {
+      "entities": [
+        "سليمان"
+      ],
+      "events": [],
+      "places": [
+        "تحت الشمس"
+      ],
+      "aliases": [],
+      "symbols": [],
+      "themes": [],
+      "enriched_terms": [
+        "دورة الحياة",
+        "البخار",
+        "الحكمة البشرية",
+        "بطلان اللذة",
+        "ضابط الكل",
+        "يوم الدينونة",
+        "الظلم والحسد",
+        "خطايا اللسان",
+        "محبة المال",
+        "بركة ربنا",
+        "حكمة سليمان",
+        "الموت",
+        "وصايا الله"
+      ]
+    },
+    "2": {
+      "entities": [
+        "سليمان"
+      ],
+      "events": [],
+      "places": [
+        "الأبدية"
+      ],
+      "aliases": [],
+      "symbols": [],
+      "themes": [],
+      "enriched_terms": [
+        "العمل الأمين",
+        "القناعة",
+        "يوم الدينونة",
+        "صنع الكل حسنا",
+        "ضابط الكل",
+        "شبع النفس",
+        "الهدوء",
+        "الصبر",
+        "الخزين الروحي",
+        "الشيخوخة",
+        "الحكمة الحقيقية"
+      ]
+    }
+  },
   "_schema": "rag-annotations-v1",
   "_library": "bible-summary",
   "_slug": "Ecclesiastes",
   "_title": "جامعة",
-  "_reviewStatus": "candidate",
-  "_notes": "Human-editable retrieval annotations. Add only source-backed entities, events, places, aliases, symbols, themes, or enriched_terms.",
-  "sections": {},
-  "_candidateGeneratedAt": "2026-06-18T16:08:08.865Z",
-  "_candidateNotes": "Review before trusting. Move useful values from _candidates into sections/top-level annotation fields, then set _reviewStatus to reviewed.",
-  "_candidates": {
-    "sections": {
-      "1. الوقت": {
-        "entities": [
-          "تحت الشمس"
-        ],
-        "aliases": [
-          "تحت",
-          "تحتالشمس"
-        ]
-      }
-    }
-  }
+  "_reviewStatus": "reviewed"
 }
