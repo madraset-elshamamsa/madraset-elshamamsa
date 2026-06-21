@@ -192,6 +192,14 @@ function lexicalKeyForChunk(baseKey, chunk) {
 }
 
 function lexicalKeysForChunk(baseKey, chunk) {
+  if (
+    baseKey === "lexical:domain" &&
+    (chunk.content_type === "verse" ||
+      (Array.isArray(chunk.facets) && chunk.facets.includes("verse")))
+  ) {
+    return ["lexical:facet:verse"];
+  }
+
   const keys = [lexicalKeyForChunk(baseKey, chunk)];
   if (
     baseKey === "lexical:domain" &&
@@ -215,7 +223,8 @@ function addLexicalChunk(lexicalByKey, lexicalKey, chunk) {
   const lexicalChunks = lexicalByKey.get(lexicalKey) ?? [];
   lexicalChunks.push(
     compactLexicalChunk(chunk, {
-      includeSearchText: lexicalKey === "lexical:facet:sermon",
+      includeSearchText:
+        lexicalKey === "lexical:facet:sermon" || lexicalKey === "lexical:facet:verse",
       includeDetailSearchText: lexicalKey === "lexical:facet:bible-summary-detail",
     }),
   );

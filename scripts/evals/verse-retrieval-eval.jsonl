@@ -1,0 +1,10 @@
+{"id":"verse-core-001","tier":"core","query":"آية أفسس 3 20 القادر أن يفعل فوق كل شيء","expected_title":"أفسس 3 : 20","expected_source_ref":"verse-1.mdx","tests":"exact verse phrase and reference lookup"}
+{"id":"verse-core-002","tier":"core","query":"فين آية بكل تواضع ووداعة وبطول أناة؟","expected_title":"أفسس 4 : 2","expected_source_ref":"verse-2.mdx","tests":"partial verse quote lookup"}
+{"id":"verse-core-003","tier":"core","query":"ما معنى آية القلب أخدع من كل شيء وهو نجيس؟","expected_title":"إرميا 17 : 9","expected_source_ref":"verse-234.mdx","tests":"meaning intent with exact phrase"}
+{"id":"verse-core-004","tier":"core","query":"آية يا ابن داود ارحمني في مرقس 10","expected_title":"مرقس 10 : 48","expected_source_ref":"verse-235.mdx","tests":"book chapter plus phrase lookup"}
+{"id":"verse-core-005","tier":"core","query":"فين الآية التي تقول ثم التفت إلى المرأة وقال لسمعان؟","expected_title":"لوقا 7 : 44","expected_source_ref":"verse-236.mdx","tests":"verse quote lookup with verse-intent wording"}
+{"id":"verse-core-006","tier":"core","query":"آية ناحوم 2 1 أحرس الحصن راقب الطريق","expected_title":"ناحوم 2 : 1","expected_source_ref":"verse-237.mdx","tests":"minor prophet reference and phrase lookup"}
+{"id":"verse-core-007","tier":"core","query":"يوحنا 14 30 رئيس هذا العالم يأتي وليس له في شيء","expected_title":"يوحنا 14 : 30","expected_source_ref":"verse-233.mdx","tests":"reference-shaped query without explicit verse word"}
+{"id":"verse-core-008","tier":"core","query":"آية وأما الحكيمات فأخذن زيتا في آنيتهن","expected_title":"متى 25 : 4","expected_source_ref":"verse-3.mdx","tests":"short exact phrase lookup"}
+{"id":"verse-core-009","tier":"core","query":"مزمور أشبع إذا استيقظت بشبهك","expected_title":"مزامير 17 : 15","expected_source_ref":"verse-78.mdx","tests":"psalm phrase lookup"}
+{"id":"verse-core-010","tier":"core","query":"آية إن أراد أحد أن يأتي ورائي فلينكر نفسه ويحمل صليبه","expected_title":"متى 16 : 24","expected_source_ref":"verse-110.mdx","tests":"long verse quote lookup"}

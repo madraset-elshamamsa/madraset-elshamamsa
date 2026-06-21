@@ -131,6 +131,26 @@ node scripts\run-rag-retrieval-eval.mjs `
   --tier core --top 5
 ```
 
+Verse records have a repeatable durable-MDX step before JSONL ingestion. The
+source inventory is `madraset-elshamamsa.com/php/algolia/verse_records.json`,
+and the full verse/reflection/prayer body is read from `2169291_shamamsa.sql`
+as text only; do not execute the SQL dump.
+
+```powershell
+node scripts\generate-verse-mdx.mjs
+node scripts\generate-rag-jsonl.mjs --library verse --maxChars 7000
+node scripts\run-rag-retrieval-eval.mjs `
+  --corpus analysis\assistant-ingest\verse.jsonl `
+  --eval scripts\evals\verse-retrieval-eval.jsonl `
+  --out analysis\assistant-ingest\verse-local-retrieval-eval-results.md `
+  --tier core --top 5
+```
+
+Verse chunks use `semanticDomain: bible`, `content_type: verse`, and the
+`verse` facet. KV bulk preparation stores verse lexical hints under
+`lexical:facet:verse`, not `lexical:domain:bible`, so the Worker can load
+verse fallback only for verse-like queries.
+
 Override paths when adding another library:
 
 ```powershell

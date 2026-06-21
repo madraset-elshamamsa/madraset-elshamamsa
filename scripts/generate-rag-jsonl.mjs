@@ -61,6 +61,19 @@ const LIBRARY_DEFAULTS = {
     htmlDir: path.join(repoRoot, "cdn", "content", "articles", "Ma3lomat"),
     annotationsDir: "",
   },
+  verse: {
+    metadata: path.join(
+      repoRoot,
+      "madraset-elshamamsa.com",
+      "php",
+      "algolia",
+      "verse_records.json",
+    ),
+    mdxDir:
+      "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/verse",
+    htmlDir: path.join(repoRoot, "cdn", "content", "articles", "verse"),
+    annotationsDir: "",
+  },
 };
 
 const CONTENT_TYPE_BY_LIBRARY = {
@@ -70,6 +83,7 @@ const CONTENT_TYPE_BY_LIBRARY = {
   al7an: "hymn",
   "bible-summary": "bible_summary",
   ma3lomat: "article",
+  verse: "verse",
 };
 
 const AR = {
@@ -210,7 +224,12 @@ function readText(filePath) {
 }
 
 function slugFromUrl(url) {
-  return path.basename(new URL(url).pathname, ".php");
+  const parsed = new URL(url);
+  if (path.basename(parsed.pathname) === "generateVerse.php") {
+    const id = parsed.searchParams.get("id");
+    if (id && /^\d+$/.test(id)) return "verse-" + id;
+  }
+  return path.basename(parsed.pathname, ".php");
 }
 
 // ─── MDX parsing ─────────────────────────────────────────────────────────────
@@ -552,6 +571,21 @@ function categoryToArray(value) {
   return [String(value)];
 }
 
+function authorsToArray(value) {
+  return categoryToArray(value).flatMap((entry) => {
+    if (typeof entry !== "string") return [String(entry)];
+    try {
+      const parsed = JSON.parse(entry);
+      if (Array.isArray(parsed?.author)) {
+        return parsed.author.map((author) => String(author).trim()).filter(Boolean);
+      }
+    } catch {
+      // Most libraries already store plain author strings.
+    }
+    return [entry];
+  });
+}
+
 function metadataSummaryText(record) {
   const value = record.Summary;
   if (!value) return "";
@@ -572,7 +606,7 @@ function metadataSearchText(record, slug) {
     record.Title || slug,
     record.Library,
     ...categoryToArray(record.Category),
-    ...categoryToArray(record.Authors),
+    ...authorsToArray(record.Authors),
     metadataSummaryText(record),
     ...categoryToArray(record.Keywords),
   ]
@@ -1019,7 +1053,7 @@ function buildChunks(record, source, args) {
       source_kind: source.sourceKind,
       source_ref: source.sourceRef,
       categories: categoryToArray(record.Category),
-      authors: categoryToArray(record.Authors),
+      authors: authorsToArray(record.Authors),
       summary: record.Summary || "",
       keywords: categoryToArray(record.Keywords),
       semanticDomain,

@@ -416,11 +416,36 @@ function lexicalCorpusKeys(
       }
       if (routedDomains.includes("bible")) {
         keys.push("lexical:facet:bible-summary-detail");
+        if (hasVerseLookupIntent(normalizedQuery)) {
+          keys.push("lexical:facet:verse");
+        }
       }
       return keys;
     }
     return key;
   }))];
+}
+
+function hasVerseLookupIntent(normalizedQuery: string): boolean {
+  const terms = [
+    "verse",
+    "verses",
+    "آية",
+    "آية بتقول",
+    "آية اللي",
+    "آيات",
+    "شاهد",
+    "الشاهد",
+    "فين الآية",
+    "معنى آية",
+  ];
+  const hasVerseTerm = terms.some((term) =>
+    normalizedQuery.includes(normalizeArabicForSearch(term)),
+  );
+  const hasReferenceShape = /(?:^|\s)(?:[1-3]\s+)?[\p{L}]+\s+\d+\s+\d+(?:\s|$)/u.test(
+    normalizedQuery,
+  );
+  return hasVerseTerm || hasReferenceShape;
 }
 
 function scoreMetadataChunk(chunk: LexicalRecord, normalizedQuery: string): number {

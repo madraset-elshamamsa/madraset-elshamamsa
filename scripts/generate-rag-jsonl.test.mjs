@@ -215,6 +215,92 @@ test("generator emits bible-summary chunks with bible_summary content type", () 
   assert.equal(lookup["bible-summary:Genesis:0"].content_type, "bible_summary");
 });
 
+test("generator emits verse chunks in the Bible semantic domain", () => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rag-json-verse-"));
+  const metadataPath = path.join(fixtureRoot, "metadata.json");
+  const mdxDir = path.join(fixtureRoot, "mdx");
+  const htmlDir = path.join(fixtureRoot, "html");
+  const outDir = path.join(fixtureRoot, "out");
+
+  fs.mkdirSync(mdxDir, { recursive: true });
+  fs.mkdirSync(htmlDir, { recursive: true });
+  fs.mkdirSync(outDir, { recursive: true });
+
+  fs.writeFileSync(
+    metadataPath,
+    JSON.stringify([
+      {
+        URL: "https://madraset-elshamamsa.com/generateVerse.php?id=7",
+        Title: "John 3 : 16",
+        Library: "Verse Reflections",
+        Category: ["love"],
+        Authors: [JSON.stringify({ author: ["School servants"] })],
+        Summary: "For God so loved the world",
+        Keywords: ["love of God"],
+      },
+    ]),
+    "utf8",
+  );
+
+  fs.writeFileSync(
+    path.join(mdxDir, "verse-7.mdx"),
+    [
+      "---",
+      'title: "John 3 : 16"',
+      'slug: "verse-7"',
+      "---",
+      "# John 3 : 16",
+      "",
+      "> For God so loved the world",
+      "",
+      "## Reflection",
+      "",
+      "God's love is clear in the verse.",
+      "",
+      "## Prayer",
+      "",
+      "Lord, teach me to love you.",
+    ].join("\n"),
+    "utf8",
+  );
+
+  execFileSync(
+    process.execPath,
+    [
+      generatorPath,
+      "--library",
+      "verse",
+      "--metadata",
+      metadataPath,
+      "--mdxDir",
+      mdxDir,
+      "--htmlDir",
+      htmlDir,
+      "--outDir",
+      outDir,
+    ],
+    {
+      cwd: repoRoot,
+      stdio: "pipe",
+    },
+  );
+
+  const jsonRows = JSON.parse(fs.readFileSync(path.join(outDir, "verse.json"), "utf8"));
+  const lookup = JSON.parse(fs.readFileSync(path.join(outDir, "chunk-lookup", "verse.json"), "utf8"));
+
+  assert.equal(jsonRows.length, 1);
+  assert.equal(jsonRows[0].chunk_id, "verse:verse-7:0");
+  assert.equal(jsonRows[0].doc_id, "verse:verse-7");
+  assert.equal(jsonRows[0].content_type, "verse");
+  assert.equal(jsonRows[0].semanticDomain, "bible");
+  assert.deepEqual(jsonRows[0].facets, ["bible", "verse"]);
+  assert.equal(jsonRows[0].library, "Verse Reflections");
+  assert.deepEqual(jsonRows[0].authors, ["School servants"]);
+  assert.equal(jsonRows[0].search_text.includes("school servants"), true);
+  assert.equal(jsonRows[0].search_text.includes("love of god"), true);
+  assert.equal(lookup["verse:verse-7:0"].content_type, "verse");
+});
+
 test("generator adds compact source-backed Bible-domain concepts", () => {
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rag-json-bible-enrich-"));
   const metadataPath = path.join(fixtureRoot, "metadata.json");

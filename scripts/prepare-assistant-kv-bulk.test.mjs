@@ -105,6 +105,63 @@ test("prepares full chunk records and lean domain lexical shards", () => {
   });
 });
 
+test("writes verse chunks to a dedicated verse lexical shard", () => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "assistant-kv-verse-"));
+  const lookupPath = path.join(fixtureRoot, "verse.json");
+  const outPath = path.join(fixtureRoot, "combined-kv-bulk.json");
+
+  fs.writeFileSync(
+    lookupPath,
+    JSON.stringify({
+      "verse:verse-7:0": {
+        doc_id: "verse:verse-7",
+        chunk_id: "verse:verse-7:0",
+        url: "https://madraset-elshamamsa.com/generateVerse.php?id=7",
+        title: "John 3 : 16",
+        library: "Verse Reflections",
+        content_type: "verse",
+        section: "John 3 : 16",
+        language: "en",
+        source_ref: "verse-7.mdx",
+        summary: "For God so loved the world",
+        categories: ["love"],
+        authors: ["School servants"],
+        keywords: ["love of God"],
+        semanticDomain: "bible",
+        facets: ["bible", "verse"],
+        text: "Original verse reflection and prayer text.",
+        search_text: "john 3 16 for god so loved the world love of god",
+      },
+    }),
+    "utf8",
+  );
+
+  return import(pathToFileURL(scriptPath).href).then(({ prepareKvBulk }) => {
+    prepareKvBulk({
+      input: lookupPath,
+      out: outPath,
+      lexicalKey: "lexical:domain",
+    });
+
+    const bulk = JSON.parse(fs.readFileSync(outPath, "utf8"));
+    const keys = bulk.map((entry) => entry.key);
+
+    assert.deepEqual(keys, [
+      "verse:verse-7:0",
+      "lexical:facet:verse",
+      "lexical:metadata",
+    ]);
+    assert.equal(keys.includes("lexical:domain:bible"), false);
+
+    const verseShard = JSON.parse(
+      bulk.find((entry) => entry.key === "lexical:facet:verse").value,
+    );
+    assert.deepEqual(verseShard.map((entry) => entry.chunk_id), ["verse:verse-7:0"]);
+    assert.equal(verseShard[0].search_text, "john 3 16 for god so loved the world love of god");
+    assert.equal("text" in verseShard[0], false);
+  });
+});
+
 test("writes a compact metadata shard without body or full search text", () => {
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "assistant-kv-metadata-"));
   const lookupPath = path.join(fixtureRoot, "ma3lomat.json");

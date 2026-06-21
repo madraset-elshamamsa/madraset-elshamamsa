@@ -48,9 +48,32 @@ It also keeps Worker lexical fallback bounded. Vectorize remains the scalable
 primary search path, while KV stays responsible for lean lexical hints and final
 chunk hydration.
 
+## Implementation Status
+
+Local onboarding support has been added for Verse records.
+
+- Public inventory: `madraset-elshamamsa.com/php/algolia/verse_records.json`.
+- Full body source: `2169291_shamamsa.sql`, parsed as read-only text from the
+  `VerseWithExplanation` inserts.
+- Durable MDX generator: `scripts/generate-verse-mdx.mjs`.
+- RAG library key: `verse`.
+- Chunk shape: `semanticDomain: bible`, `content_type: verse`, facets
+  `bible` and `verse`.
+- Lexical fallback shard: `lexical:facet:verse`.
+- Local eval: `scripts/evals/verse-retrieval-eval.jsonl`.
+
+The Worker loads `lexical:facet:verse` only for verse-like queries, including
+reference-shaped queries and prompts that explicitly ask for an ayah/verse.
+This keeps `lexical:domain:bible` bounded for Bible Summary and other Bible
+content.
+
+Remote KV upload, Vectorize insert, Worker deploy, and Cloudflare remote evals
+remain out of scope until separately approved.
+
 ## Open Decision
 
-Before verse onboarding, decide whether the physical lexical keys should be
-named by source type (`bible-summary`, `bible-verses`) or by a more general
-retrieval intent (`bible-overview`, `bible-verse-text`). The first option is
-simpler; the second may be better if future Bible libraries overlap heavily.
+Future Bible libraries may still need a broader retrieval-intent naming scheme,
+for example `bible-overview` and `bible-verse-text`, if verse records and
+other Bible sources overlap heavily. For the current Verse onboarding, source
+facet naming is used because it is simpler and keeps the Worker query gate
+explicit.

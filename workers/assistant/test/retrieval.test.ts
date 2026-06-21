@@ -1027,6 +1027,68 @@ describe("retrieveChunks", () => {
       "bible-summary:Genesis:2",
     ]);
   });
+
+  test("loads the verse lexical shard for verse-like reference queries", async () => {
+    const kvCalls: KvCall[] = [];
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_CHUNKS: {
+          get: async (key, options) => {
+            kvCalls.push({ key, options });
+            if (key === "lexical:domain:bible") {
+              return [];
+            }
+            if (key === "lexical:facet:bible-summary-detail") {
+              return [];
+            }
+            if (key === "lexical:facet:verse") {
+              return [
+                {
+                  doc_id: "verse:verse-7",
+                  chunk_id: "verse:verse-7:0",
+                  title: "John 3 : 16",
+                  url: "https://madraset-elshamamsa.com/generateVerse.php?id=7",
+                  content_type: "verse",
+                  library: "Verse Reflections",
+                  section: "John 3 : 16",
+                  language: "en",
+                  semanticDomain: "bible",
+                  facets: ["bible", "verse"],
+                  search_text: "john 3 16 for god so loved the world",
+                  summary: "for god so loved the world",
+                },
+              ];
+            }
+            if (key === "verse:verse-7:0") {
+              return {
+                doc_id: "verse:verse-7",
+                chunk_id: "verse:verse-7:0",
+                title: "John 3 : 16",
+                url: "https://madraset-elshamamsa.com/generateVerse.php?id=7",
+                text: "For God so loved the world.",
+                search_text: "john 3 16 for god so loved the world",
+                content_type: "verse",
+                library: "Verse Reflections",
+                section: "John 3 : 16",
+                language: "en",
+                semanticDomain: "bible",
+                facets: ["bible", "verse"],
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "where is the verse John 3 16",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["verse:verse-7:0"]);
+    expect(chunks[0]).not.toHaveProperty("search_text");
+    expect(kvCalls.map((call) => call.key)).toContain("lexical:facet:verse");
+  });
 });
 
 function createLexicalOnlyEnv(chunks: StoredChunk[]): Env {

@@ -1,6 +1,6 @@
 # Agentic Chatbot Publication Plan
 
-> Last updated: 2026-06-20 | Status: Draft
+> Last updated: 2026-06-21 | Status: Draft
 
 ## Summary
 
@@ -23,7 +23,7 @@ release.
 
 Recommended initial public materials:
 
-- A 5-part technical article series for engineers and builders.
+- A 6-part technical article series for engineers and builders.
 - A LinkedIn launch post after v1 is integrated into the website.
 - Short sanitized snippets that explain the architecture without exposing
   production configuration, private corpus data, or site-specific operational
@@ -44,6 +44,9 @@ Good candidates for sanitized snippets:
 - Eval result format and scoring shape.
 - Semantic-domain routing sketch.
 - Controlled hybrid retrieval pseudocode.
+- Prompt/context compaction examples, using fabricated content.
+- Budget-gating and fallback flow diagrams without production thresholds if
+  those thresholds are still changing.
 - Citation validation and weak-retrieval checks.
 
 Do not publish yet:
@@ -116,7 +119,27 @@ Explain the implemented retrieval shape:
 Use `docs/features/assistant-semantic-domain-taxonomy.md` and the implementation
 plan as the internal references.
 
-### 5. Evaluating A Citation-Bound Assistant Before Launch
+### 5. Productizing Without Letting Cost Control The Product
+
+Explain the economic side of a real assistant, not just the retrieval design:
+
+- Back-of-envelope cost modeling for Cloudflare reads, Vectorize queries,
+  embeddings, and OpenRouter model calls.
+- Why AI answer-per-question can become expensive at public scale.
+- How to reduce prompt tokens without weakening retrieval: retrieve broadly,
+  answer narrowly, send short evidence IDs, omit URLs from the model prompt, and
+  trim query-focused excerpts.
+- How quotas, fallback search links, and fallback-only mode protect budget while
+  preserving a useful user experience.
+- Why existing Algolia/global search and library pages remain important as the
+  non-expensive path.
+
+Keep concrete prices and model names time-boxed to the publication date because
+pricing changes. Use the current implementation plan as the internal source for
+gated cost optimizations, especially compact answer context and answer eval
+comparison.
+
+### 6. Evaluating A Citation-Bound Assistant Before Launch
 
 Explain the evaluation loop:
 
@@ -139,7 +162,8 @@ Recommended structure:
 1. State the product outcome: an Arabic, citation-bound assistant for the school
    website.
 2. Explain why the work was harder than a generic RAG demo.
-3. Share 3 to 5 engineering lessons.
+3. Share 3 to 5 engineering lessons, including at least one productization or
+   cost-control lesson.
 4. Include evidence: eval metrics, screenshot or short demo, and one example of
    a failure that changed the implementation.
 5. Invite practical feedback from builders working on Arabic search, RAG,
@@ -159,6 +183,9 @@ Collect or refresh this evidence before publishing:
 - Liturgical and weak-retrieval refusal examples.
 - Screenshots or short screen recording of the integrated website beta UI.
 - A small table showing what changed because of eval failures.
+- Prompt/context size comparison before and after compact-context optimization.
+- Current cost estimate using real trace token counts, not only assumptions.
+- Current quota/fallback policy if the assistant is exposed beyond private beta.
 - Redacted examples of trusted-user beta questions, if available and safe.
 - Final list of libraries included in v1.
 
@@ -169,6 +196,8 @@ Evidence already available internally:
 - Bible Summary expansion results.
 - Mixed-domain retrieval evals.
 - Semantic-domain taxonomy.
+- Compact answer-context implementation and eval-report support.
+- Productization cost planning discussion and estimates.
 - Architecture and implementation plan docs.
 
 ## Assumptions
@@ -178,6 +207,8 @@ Evidence already available internally:
 - Full open source is deferred until reusable pieces can be separated from
   site-specific content, paths, and infrastructure.
 - The public story should be honest about failures and tradeoffs.
+- Productization and cost-control details are part of the technical story, not a
+  separate operations appendix.
 - The LinkedIn post should wait until website integration and v1 evidence are
   ready.
 
