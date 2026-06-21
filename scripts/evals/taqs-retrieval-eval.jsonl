@@ -1,0 +1,10 @@
+{"id":"taqs-core-001","tier":"core","query":"ما هو ترتيب تسبحة عشية ومتى تتصلى؟","expected_title":"تسبحة عشية","expected_source_ref":"tasbe7et3asheya.mdx","tests":"Evening praise timing and order"}
+{"id":"taqs-core-002","tier":"core","query":"كلمات القداس مأخوذة من أي آيات في الكتاب المقدس؟","expected_title":"كلمات القداس من الكتاب المقدس","expected_source_ref":"BibleInHolyMass.mdx","tests":"Bible references in liturgy"}
+{"id":"taqs-core-003","tier":"core","query":"ما معنى البخور في الكنيسة القبطية؟","expected_title":"البخور","expected_source_ref":"Bo5or.mdx","tests":"Incense ritual meaning"}
+{"id":"taqs-core-004","tier":"core","query":"ما هي القربانة ورموزها في القداس؟","expected_title":"القربانة","expected_source_ref":"Orbana.mdx","tests":"Oblation symbolism"}
+{"id":"taqs-core-005","tier":"core","query":"ما ترتيب رفع بخور عشية وباكر؟","expected_title":"رفع بخور عشية و باكر","expected_source_ref":"Raf3B5or.mdx","tests":"Raising incense order"}
+{"id":"taqs-core-006","tier":"core","query":"ما هي الأنافورا في القداس؟","expected_title":"الأنافورا","expected_source_ref":"Anafora.mdx","tests":"Anaphora section"}
+{"id":"taqs-core-007","tier":"core","query":"ما ترتيب الصوم الكبير في الكنيسة؟","expected_title":"ترتيب الصوم الكبير","expected_source_ref":"ElSomElKebir.mdx","tests":"Great Lent order"}
+{"id":"taqs-core-008","tier":"core","query":"ما هو طقس أسبوع الآلام؟","expected_title":"ترتيب أسبوع الآلام","expected_source_ref":"Osbo3ElAlam.mdx","tests":"Holy Week order"}
+{"id":"taqs-core-009","tier":"core","query":"ما هو سر التوبة والاعتراف؟","expected_title":"سر التوبة و الاعتراف","expected_source_ref":"SerTobaE3teraf.mdx","tests":"Confession sacrament"}
+{"id":"taqs-core-010","tier":"core","query":"ما هي أسرار الكنيسة السبعة؟","expected_title":"أسرار الكنيسة السبعة","expected_source_ref":"Asrar.mdx","tests":"Seven sacraments"}

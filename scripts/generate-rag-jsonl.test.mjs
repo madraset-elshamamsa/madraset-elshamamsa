@@ -301,6 +301,82 @@ test("generator emits verse chunks in the Bible semantic domain", () => {
   assert.equal(lookup["verse:verse-7:0"].content_type, "verse");
 });
 
+test("generator emits Taqs article chunks in the Taqs semantic domain", () => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rag-json-taqs-"));
+  const metadataPath = path.join(fixtureRoot, "metadata.json");
+  const mdxDir = path.join(fixtureRoot, "mdx");
+  const htmlDir = path.join(fixtureRoot, "html");
+  const outDir = path.join(fixtureRoot, "out");
+
+  fs.mkdirSync(mdxDir, { recursive: true });
+  fs.mkdirSync(htmlDir, { recursive: true });
+  fs.mkdirSync(outDir, { recursive: true });
+
+  fs.writeFileSync(
+    metadataPath,
+    JSON.stringify([
+      {
+        URL: "https://madraset-elshamamsa.com/articles/Taqs/Odas.php",
+        Title: "طقس القداس",
+        Library: "طقس",
+        Category: ["مقال"],
+        Authors: ["خدام المدرسة"],
+        Summary: "رحلة القداس",
+        Keywords: ["الأنافورا"],
+      },
+    ]),
+    "utf8",
+  );
+
+  fs.writeFileSync(
+    path.join(mdxDir, "Odas.mdx"),
+    [
+      "---",
+      'title: "طقس القداس"',
+      'semanticDomain: "taqs"',
+      "---",
+      "# طقس القداس",
+      "",
+      "## الأنافورا",
+      "",
+      "القداس يشرح رحلة الخلاص بنص كافي لإصدار جزء واحد في الكوربس.",
+    ].join("\n"),
+    "utf8",
+  );
+
+  execFileSync(
+    process.execPath,
+    [
+      generatorPath,
+      "--library",
+      "taqs",
+      "--metadata",
+      metadataPath,
+      "--mdxDir",
+      mdxDir,
+      "--htmlDir",
+      htmlDir,
+      "--outDir",
+      outDir,
+    ],
+    { cwd: repoRoot, stdio: "pipe" },
+  );
+
+  const jsonRows = JSON.parse(fs.readFileSync(path.join(outDir, "taqs.json"), "utf8"));
+  const lookup = JSON.parse(fs.readFileSync(path.join(outDir, "chunk-lookup", "taqs.json"), "utf8"));
+
+  assert.equal(jsonRows.length, 1);
+  assert.equal(jsonRows[0].chunk_id, "taqs:Odas:0");
+  assert.equal(jsonRows[0].doc_id, "taqs:Odas");
+  assert.equal(jsonRows[0].content_type, "article");
+  assert.equal(jsonRows[0].semanticDomain, "taqs");
+  assert.deepEqual(jsonRows[0].facets.sort(), ["ritual", "taqs"].sort());
+  assert.equal(jsonRows[0].library, "طقس");
+  assert.deepEqual(jsonRows[0].authors, ["خدام المدرسة"]);
+  assert.equal(jsonRows[0].search_text.includes("الانافورا"), true);
+  assert.equal(lookup["taqs:Odas:0"].semanticDomain, "taqs");
+});
+
 test("generator adds compact source-backed Bible-domain concepts", () => {
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rag-json-bible-enrich-"));
   const metadataPath = path.join(fixtureRoot, "metadata.json");

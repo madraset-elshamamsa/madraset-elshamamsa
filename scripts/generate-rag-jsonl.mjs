@@ -61,6 +61,19 @@ const LIBRARY_DEFAULTS = {
     htmlDir: path.join(repoRoot, "cdn", "content", "articles", "Ma3lomat"),
     annotationsDir: "",
   },
+  taqs: {
+    metadata: path.join(
+      repoRoot,
+      "madraset-elshamamsa.com",
+      "php",
+      "algolia",
+      "taqs_records.json",
+    ),
+    mdxDir:
+      "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/taqs",
+    htmlDir: path.join(repoRoot, "cdn", "content", "articles", "Taqs"),
+    annotationsDir: "",
+  },
   verse: {
     metadata: path.join(
       repoRoot,
