@@ -96,10 +96,6 @@ export async function retrieveChunks(
     routedDomains,
   );
   const vectorOnly = await hydrateCandidates(env, vectorCandidates, topK);
-  const metadataCandidates = await retrieveMetadataCandidates(env, searchQuery, candidateK);
-  const strongMetadataCandidates = metadataCandidates.filter(
-    (candidate) => candidate.score >= METADATA_STRONG_SCORE_THRESHOLD,
-  );
   const shouldRunLexical = shouldRunLexicalFallback(
     env,
     searchQuery,
@@ -110,11 +106,7 @@ export async function retrieveChunks(
   );
 
   if (!shouldRunLexical) {
-    if (!strongMetadataCandidates.length) {
-      return vectorOnly.slice(0, topK);
-    }
-    const fused = fuseCandidates([...vectorCandidates, ...strongMetadataCandidates]);
-    return (await hydrateCandidates(env, fused, topK)).slice(0, topK);
+    return vectorOnly.slice(0, topK);
   }
 
   const lexicalCandidates = await retrieveLexicalCandidates(
@@ -124,13 +116,18 @@ export async function retrieveChunks(
     lexicalFallbackDomains(routedDomains, vectorCandidates),
     route.scores,
   );
+  const metadataCandidates = await retrieveMetadataCandidates(env, searchQuery, candidateK);
+  const strongMetadataCandidates = metadataCandidates.filter(
+    (candidate) => candidate.score >= METADATA_STRONG_SCORE_THRESHOLD,
+  );
   const metadataForFusion = metadataCandidates.filter((candidate) =>
     candidate.score >=
     (strongMetadataCandidates.length ? METADATA_STRONG_SCORE_THRESHOLD : METADATA_WEAK_SCORE_THRESHOLD),
   );
   const fallbackCandidates = [...lexicalCandidates, ...metadataForFusion];
   const candidatesForFusion =
-    fallbackCandidates.length && isOffDomainBibleVectorResult(route.scores, vectorOnly)
+    fallbackCandidates.length &&
+      (strongMetadataCandidates.length || isOffDomainBibleVectorResult(route.scores, vectorOnly))
       ? fallbackCandidates
       : [...vectorCandidates, ...fallbackCandidates];
   const fused = fuseCandidates(candidatesForFusion);
@@ -147,16 +144,38 @@ function shouldRunLexicalFallback(
   vectorCandidates: RetrievalCandidate[],
   vectorChunks: RetrievedChunk[],
 ): boolean {
+  void env;
   if (!vectorCandidates.length || !vectorChunks.length) {
     return true;
   }
 
-  if (hasExactRetrievalIntent(normalizedQuery, routedDomains, domainScores, vectorChunks)) {
+  if ((domainScores.ta3lim ?? 0) > 0) {
     return true;
   }
 
-  const topVectorScore = vectorCandidates[0]?.score ?? 0;
-  return topVectorScore < LEXICAL_LOW_VECTOR_SCORE_THRESHOLD;
+  if (routedDomains.includes("tari5") || routedDomains.includes("saints")) {
+    if (hasExactRetrievalIntent(normalizedQuery, routedDomains, domainScores, vectorChunks)) {
+      return true;
+    }
+    const routedSet = new Set<string>(routedDomains);
+    if (vectorChunks.some((chunk) => chunk.semanticDomain && routedSet.has(chunk.semanticDomain))) {
+      return false;
+    }
+    if (vectorChunks.some((chunk) => chunk.semanticDomain)) {
+      return true;
+    }
+  }
+
+  if (vectorCandidates[0]?.score < LEXICAL_LOW_VECTOR_SCORE_THRESHOLD) {
+    return true;
+  }
+
+  return hasExactRetrievalIntent(
+    normalizedQuery,
+    routedDomains,
+    domainScores,
+    vectorChunks,
+  );
 }
 
 export async function debugRetrieveChunks(
@@ -403,15 +422,12 @@ function lexicalCorpusKeys(
   const baseKeys = configured?.length ? configured : DEFAULT_LEXICAL_CORPUS_KEYS;
   return [...new Set(baseKeys.flatMap((key) => {
     if (key === "lexical:domain") {
+      const teachingRoute = routedDomains.includes("ta3lim") &&
+        ((domainScores.ta3lim ?? 0) > 0 || !hasPositiveBibleRouteScore(domainScores));
       const keys = routedDomains
-        .filter(
-          (domain) =>
-            domain !== "bible" ||
-            hasPositiveBibleRouteScore(domainScores) ||
-            !routedDomains.includes("ta3lim"),
-        )
+        .filter((domain) => !teachingRoute || domain !== "bible")
         .map((domain) => `${key}:${domain}`);
-      if (routedDomains.includes("ta3lim") && !hasPositiveBibleRouteScore(domainScores)) {
+      if (teachingRoute) {
         keys.push("lexical:facet:sermon");
       }
       if (routedDomains.includes("bible")) {

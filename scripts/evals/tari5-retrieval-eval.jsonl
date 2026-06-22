@@ -1,0 +1,8 @@
+{"id":"tari5-core-001","tier":"core","query":"ما هو مجمع نيقية وما أهمية قانون الإيمان؟","expected_title":"مجمع نيقية","expected_source_ref":"Magma3Niqia.mdx","tests":"Council retrieval: Nicaea and creed"}
+{"id":"tari5-core-002","tier":"core","query":"ماذا حدث في مجمع القسطنطينية وما علاقته بالروح القدس؟","expected_title":"مجمع القسطنطينية","expected_source_ref":"Magma3ElQostantineya.mdx","tests":"Council retrieval: Constantinople"}
+{"id":"tari5-core-003","tier":"core","query":"ما هو مجمع أفسس وكيف دافع عن لقب والدة الإله؟","expected_title":"مجمع أفسس","expected_source_ref":"Magma3Afasos.mdx","tests":"Council retrieval: Ephesus and Theotokos"}
+{"id":"tari5-core-004","tier":"core","query":"أريد ملخصا عن الكنيسة في مصر حتى القرن السادس","expected_title":"الكنيسة في مصر حتى القرن السادس","expected_source_ref":"Tari5CopticEra.mdx","tests":"History-summary retrieval"}
+{"id":"tari5-core-005","tier":"core","query":"من هم أبطال الإيمان المرتبطون بالمجامع؟","expected_title":"ملخص المجامع و أبطال الإيمان","expected_source_ref":"Mola5asElMagame3.mdx","tests":"Cross-council summary retrieval"}
+{"id":"tari5-core-006","tier":"core","query":"ما دور البابا أثناسيوس الرسولي في مواجهة الأريوسية؟","expected_title":"البابا أثناسيوس الرسولي","expected_source_ref":"Athanasius.mdx","tests":"Faith-hero retrieval: Athanasius"}
+{"id":"tari5-core-007","tier":"core","query":"ماذا نعرف عن البابا كيرلس عمود الدين؟","expected_title":"البابا كيرلس عمود الدين","expected_source_ref":"KirellosElKebir.mdx","tests":"Faith-hero retrieval: Cyril"}
+{"id":"tari5-core-008","tier":"core","query":"احكي عن القديس يوسف النجار وخدمته","expected_title":"القديس يوسف النجار","expected_source_ref":"SaintJoseph.mdx","tests":"Saint-domain retrieval"}

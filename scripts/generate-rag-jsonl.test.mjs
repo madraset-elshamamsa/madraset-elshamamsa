@@ -909,6 +909,106 @@ test("generator ingests Ma3lomat with category-driven semantic domains and facet
   );
 });
 
+
+test("generator ingests Tari5 articles with history and saints semantic domains", () => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rag-json-tari5-"));
+  const metadataPath = path.join(fixtureRoot, "metadata.json");
+  const mdxDir = path.join(fixtureRoot, "mdx");
+  const htmlDir = path.join(fixtureRoot, "html");
+  const outDir = path.join(fixtureRoot, "out");
+
+  fs.mkdirSync(mdxDir, { recursive: true });
+  fs.mkdirSync(htmlDir, { recursive: true });
+  fs.mkdirSync(outDir, { recursive: true });
+
+  fs.writeFileSync(
+    metadataPath,
+    JSON.stringify([
+      {
+        URL: "https://madraset-elshamamsa.com/articles/Tari5Kenisa/Magma3Niqia.php",
+        Title: "مجمع نيقية",
+        Library: "تاريخ كنيسة",
+        Category: ["المجامع"],
+        Summary: "ملخص المجمع",
+        Keywords: ["القانون"],
+      },
+      {
+        URL: "https://madraset-elshamamsa.com/articles/Tari5Kenisa/SaintJoseph.php",
+        Title: "القديس يوسف النجار",
+        Library: "تاريخ كنيسة",
+        Category: ["قديسين"],
+        Summary: "خدمة صامتة",
+        Keywords: ["خادم سر التجسد"],
+      },
+    ]),
+    "utf8",
+  );
+
+  fs.writeFileSync(
+    path.join(mdxDir, "Magma3Niqia.mdx"),
+    [
+      "---",
+      'title: "مجمع نيقية"',
+      'semanticDomain: "tari5"',
+      "---",
+      "# مجمع نيقية",
+      "",
+      "## المجمع",
+      "",
+      "مجمع نيقية واجه الأريوسية وثبت الإيمان المستقيم بنص كافي للاختبار.",
+    ].join("\n"),
+    "utf8",
+  );
+  fs.writeFileSync(
+    path.join(mdxDir, "SaintJoseph.mdx"),
+    [
+      "---",
+      'title: "القديس يوسف النجار"',
+      'semanticDomain: "saints"',
+      "---",
+      "# القديس يوسف النجار",
+      "",
+      "## عن القديس",
+      "",
+      "القديس يوسف رعى العذراء والطفل يسوع بأمانة وصمت بنص كافي للاختبار.",
+    ].join("\n"),
+    "utf8",
+  );
+
+  execFileSync(
+    process.execPath,
+    [
+      generatorPath,
+      "--library",
+      "tari5",
+      "--metadata",
+      metadataPath,
+      "--mdxDir",
+      mdxDir,
+      "--htmlDir",
+      htmlDir,
+      "--outDir",
+      outDir,
+    ],
+    { cwd: repoRoot, stdio: "pipe" },
+  );
+
+  const rows = JSON.parse(fs.readFileSync(path.join(outDir, "tari5.json"), "utf8"));
+  const byDoc = Object.fromEntries(rows.map((row) => [row.doc_id, row]));
+
+  assert.equal(rows.length, 2);
+  assert.equal(byDoc["tari5:Magma3Niqia"].chunk_id, "tari5:Magma3Niqia:0");
+  assert.equal(byDoc["tari5:Magma3Niqia"].content_type, "article");
+  assert.equal(byDoc["tari5:Magma3Niqia"].semanticDomain, "tari5");
+  assert.deepEqual(byDoc["tari5:Magma3Niqia"].facets.sort(), ["history", "tari5"].sort());
+  assert.equal(byDoc["tari5:Magma3Niqia"].source_ref, "Magma3Niqia.mdx");
+  assert.equal(byDoc["tari5:Magma3Niqia"].keywords.length, 1);
+
+  assert.equal(byDoc["tari5:SaintJoseph"].semanticDomain, "saints");
+  assert.deepEqual(byDoc["tari5:SaintJoseph"].facets.sort(), ["history", "saints"].sort());
+  assert.equal(byDoc["tari5:SaintJoseph"].source_ref, "SaintJoseph.mdx");
+});
+
 test("generator adds metadata to search text without changing citation text", () => {
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rag-json-metadata-"));
   const metadataPath = path.join(fixtureRoot, "metadata.json");

@@ -87,6 +87,19 @@ const LIBRARY_DEFAULTS = {
     htmlDir: path.join(repoRoot, "cdn", "content", "articles", "verse"),
     annotationsDir: "",
   },
+  tari5: {
+    metadata: path.join(
+      repoRoot,
+      "madraset-elshamamsa.com",
+      "php",
+      "algolia",
+      "tari5_records.json",
+    ),
+    mdxDir:
+      "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/tari5",
+    htmlDir: path.join(repoRoot, "cdn", "content", "articles", "Tari5Kenisa"),
+    annotationsDir: "",
+  },
 };
 
 const CONTENT_TYPE_BY_LIBRARY = {
@@ -97,6 +110,7 @@ const CONTENT_TYPE_BY_LIBRARY = {
   "bible-summary": "bible_summary",
   ma3lomat: "article",
   verse: "verse",
+  tari5: "article",
 };
 
 const AR = {

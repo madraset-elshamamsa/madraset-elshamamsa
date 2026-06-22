@@ -101,7 +101,7 @@ test("prepares full chunk records and lean domain lexical shards", () => {
       bulk.find((entry) => entry.key === "lexical:facet:sermon").value,
     );
     assert.deepEqual(sermonOverlay.map((entry) => entry.chunk_id), ["wa3zat:TestArticle:0"]);
-    assert.equal(sermonOverlay[0].search_text, "normalized retrieval text");
+    assert.equal("search_text" in sermonOverlay[0], false);
   });
 });
 

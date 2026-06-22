@@ -395,6 +395,28 @@ Completed Bible Summary implementation notes:
 - Remote deployment used the existing `madraset-assistant-wa3zat` Vectorize
   index. No remote index deletion or recreation was performed.
 
+Tari5 local-prep status:
+
+- Tari5 is prepared as an incremental P0.6 article library, with durable MDX
+  generation scripted from `tari5_records.json`, read-only `Tari5Kenisa` SQL
+  rows, and CDN fragments under `cdn/content/articles/Tari5Kenisa`.
+- The RAG generator supports `--library tari5`, emits
+  `content_type: "article"`, and assigns `semanticDomain: "saints"` for
+  the `قديسين` category and `semanticDomain: "tari5"` otherwise.
+- R2 download for `content/articles/Tari5Kenisa` completed locally: 44 files
+  mapped directly into `cdn/content/articles/Tari5Kenisa` with no duplicated
+  prefix nesting.
+- Durable Tari5 MDX generation completed in the external content repo: 17 MDX
+  files under `content/blog/tari5`.
+- Local RAG corpus generation emitted 22 chunks across 17 documents, with
+  `semanticDomain` split as `tari5` for history/council/faith-hero content and
+  `saints` for the `قديسين` category.
+- Local evals passed: Tari5 focused retrieval 8/8 top-5, Wa3zat regression 39/40
+  top-5, and routed mixed-domain P0.6 eval with Tari5 16/16 top-5.
+- Local KV payloads were prepared for Tari5 and the combined P0.6 corpus. No
+  Vectorize embedding generation, KV upload, Vectorize upload, Worker remote
+  testing, or deploy has been performed.
+
 Implementation:
 
 - For each new library, repeat the P0 extraction discipline:

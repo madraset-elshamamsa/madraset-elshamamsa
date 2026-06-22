@@ -76,6 +76,7 @@ Treat these as review-first areas:
 - Do not edit `node_modules/`.
 - Keep documentation aligned with migration, deployment, or structural changes.
 - Prefer diff/review mode before risky operational changes.
+- When adding Arabic/Coptic text fixtures or docs, write the real UTF-8 characters directly. Do not commit mojibake (`?...`/`?...`), question-mark replacement text, or `\uXXXX` escapes for readable content.
 
 ## Skill Registry
 

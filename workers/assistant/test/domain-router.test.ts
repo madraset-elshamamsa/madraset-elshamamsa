@@ -28,6 +28,15 @@ describe("routeRetrievalDomains", () => {
     );
   });
 
+  test("routes Coptic pope and heresy title questions to tari5", () => {
+    expect(
+      routeRetrievalDomains("ما دور البابا أثناسيوس الرسولي في مواجهه الأريوسيه؟").domains,
+    ).toContain("tari5");
+    expect(routeRetrievalDomains("ماذا نعرف عن البابا كيرلس عمود الدين؟").domains).toContain(
+      "tari5",
+    );
+  });
+
   test("routes Coptic grammar questions to coptic", () => {
     expect(routeRetrievalDomains("قواعد قبطي للمبتدئين").domains).toContain("coptic");
   });
