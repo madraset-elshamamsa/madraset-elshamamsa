@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 
 import fs from "node:fs";
 import path from "node:path";
@@ -276,6 +276,16 @@ function splitKeywords(value) {
   return String(repairMojibake(value ?? "") || "").split(/[,،]/).map((keyword) => keyword.trim()).filter(Boolean);
 }
 
+function cardTagKeywords(sqlRow) {
+  const card = safeJsonParse(sqlRow?.magma3Card, null);
+  if (!card || typeof card !== "object" || Array.isArray(card)) return [];
+  const tags = card.Tags;
+  if (Array.isArray(tags)) {
+    return tags.flatMap((tag) => splitKeywords(tag));
+  }
+  return splitKeywords(tags);
+}
+
 function semanticDomainForCategory(category) {
   return categoryToArray(category).some((item) => item.trim() === "قديسين") ? "saints" : "tari5";
 }
@@ -286,7 +296,11 @@ function facetsForCategory(category) {
 
 function frontmatter(record, sqlRow, sourceRefs) {
   const category = categoryToArray(record.Category?.length ? record.Category : sqlRow?.Category);
-  const keywords = [...categoryToArray(record.Keywords), ...splitKeywords(sqlRow?.Tags)];
+  const keywords = [
+    ...categoryToArray(record.Keywords),
+    ...splitKeywords(sqlRow?.Tags),
+    ...cardTagKeywords(sqlRow),
+  ];
   const lines = [
     "---",
     ...yamlScalar("title", record.Title ?? sqlRow?.Title),

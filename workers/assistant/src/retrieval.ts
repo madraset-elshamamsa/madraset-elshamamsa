@@ -116,7 +116,11 @@ export async function retrieveChunks(
     lexicalFallbackDomains(routedDomains, vectorCandidates),
     route.scores,
   );
-  const metadataCandidates = await retrieveMetadataCandidates(env, searchQuery, candidateK);
+  const metadataCandidates =
+    shouldUseMetadataFallback(routedDomains, route.scores) ||
+      (vectorCandidates[0]?.score ?? 1) < LEXICAL_LOW_VECTOR_SCORE_THRESHOLD
+      ? await retrieveMetadataCandidates(env, searchQuery, candidateK)
+      : [];
   const strongMetadataCandidates = metadataCandidates.filter(
     (candidate) => candidate.score >= METADATA_STRONG_SCORE_THRESHOLD,
   );
@@ -154,6 +158,9 @@ function shouldRunLexicalFallback(
   }
 
   if (routedDomains.includes("tari5") || routedDomains.includes("saints")) {
+    if (rawTokenCount(normalizedQuery) >= 4) {
+      return true;
+    }
     if (hasExactRetrievalIntent(normalizedQuery, routedDomains, domainScores, vectorChunks)) {
       return true;
     }
@@ -338,6 +345,16 @@ function extractEmbedding(response: unknown): number[] {
   return [];
 }
 
+function shouldUseMetadataFallback(
+  routedDomains: SemanticDomain[],
+  domainScores: DomainScores,
+): boolean {
+  if ((domainScores.ta3lim ?? 0) > 0) {
+    return false;
+  }
+  return routedDomains.includes("tari5") || routedDomains.includes("saints") || routedDomains.includes("bible");
+}
+
 async function retrieveMetadataCandidates(
   env: Env,
   normalizedQuery: string,
@@ -477,9 +494,9 @@ function scoreLexicalChunk(chunk: LexicalRecord, normalizedQuery: string): numbe
     { value: chunk.section, weight: 10 },
     { value: chunk.search_text, weight: 12 },
     { value: lexicalStringField(chunk, "detail_search_text"), weight: 18 },
-    { value: chunk.summary, weight: 8 },
+    { value: chunk.summary, weight: 18 },
     { value: joinedField(chunk.categories), weight: 8 },
-    { value: joinedField(chunk.keywords), weight: 8 },
+    { value: joinedField(chunk.keywords), weight: 20 },
     ...(shouldUseEnrichment
       ? [
         { value: joinedField(chunk.events), weight: 36, structured: true },

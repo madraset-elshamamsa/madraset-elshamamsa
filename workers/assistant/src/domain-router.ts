@@ -130,6 +130,14 @@ export function routeRetrievalDomains(query: string): DomainRoute {
     scores.ta3lim += 3;
   }
 
+  if (scores.taqs > 0 && hasTeachingInterpretationIntent(normalized)) {
+    scores.ta3lim += 3;
+  }
+
+  if (hasOrthodoxTitleLookupIntent(normalized)) {
+    scores.tari5 += 3;
+  }
+
   const maxScore = Math.max(...Object.values(scores));
   if (maxScore <= 0) {
     return { domains: ["ta3lim", "bible", "taqs"], scores };
@@ -153,6 +161,20 @@ export function routeRetrievalDomains(query: string): DomainRoute {
   }
 
   return { domains: [...domains], scores };
+}
+
+function hasTeachingInterpretationIntent(normalized: string): boolean {
+  return ["معني", "نتعلم", "دروس", "تامل"].some((term) => normalized.includes(term));
+}
+
+function hasOrthodoxTitleLookupIntent(normalized: string): boolean {
+  const mentionsOrthodoxy = ["ارثوذكسيه", "الارثوذكسيه"].some((term) =>
+    normalized.includes(term),
+  );
+  const titleLookup = ["من هو", "من هي", "بطل", "مصباح", "حامي", "المعترف", "مجمع", "عقيدة", "هرطقة"].some((term) =>
+    normalized.includes(term),
+  );
+  return mentionsOrthodoxy && titleLookup;
 }
 
 function normalizeQuery(value: string): string {

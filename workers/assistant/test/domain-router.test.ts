@@ -37,6 +37,11 @@ describe("routeRetrievalDomains", () => {
     );
   });
 
+  test("routes Orthodox title lookup questions to tari5", () => {
+    expect(routeRetrievalDomains("من هو مصباح الأرثوذكسية؟").domains).toContain("tari5");
+    expect(routeRetrievalDomains("من هو بطل الأرثوذكسية؟").domains).toContain("tari5");
+  });
+
   test("routes Coptic grammar questions to coptic", () => {
     expect(routeRetrievalDomains("قواعد قبطي للمبتدئين").domains).toContain("coptic");
   });
@@ -45,6 +50,12 @@ describe("routeRetrievalDomains", () => {
     const domains = routeRetrievalDomains("عيد الميلاد والتجسد").domains;
     expect(domains).toContain("taqs");
     expect(domains).toContain("bible");
+    expect(domains).toContain("ta3lim");
+  });
+
+  test("keeps ritual interpretation questions in teaching and ritual domains", () => {
+    const domains = routeRetrievalDomains("ما ترتيب آحاد الصوم الكبير ومعنى كل أحد؟").domains;
+    expect(domains).toContain("taqs");
     expect(domains).toContain("ta3lim");
   });
 

@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import type { Context } from "hono";
 import { cors } from "hono/cors";
 import { normalizeArabicForSearch } from "./arabic";
 import { createGroundedAnswer, createHandoffAnswer } from "./answer";
@@ -16,7 +17,7 @@ import {
 import { parseAssistantMessageRequest } from "./request";
 import { debugRetrieveChunks, retrieveChunks } from "./retrieval";
 import { createGroundedAnswerResponse, createRetrievalOnlyResponse } from "./response";
-import type { Env } from "./types";
+import type { AssistantMessageRequest, AssistantMessageResponse, Env, RetrievedChunk } from "./types";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -66,14 +67,6 @@ app.post("/api/assistant/message", async (c) => {
       chunks,
     });
 
-    await storeAssistantQueryEvent(c.env, {
-      request,
-      response,
-      normalizedQuery,
-      chunks,
-      startedAt,
-    });
-
     return c.json(response);
   }
 
@@ -92,7 +85,7 @@ app.post("/api/assistant/message", async (c) => {
     answerDebug: answerResult.debug,
   });
 
-  await storeAssistantQueryEvent(c.env, {
+  await scheduleAssistantQueryEvent(c, {
     request,
     response,
     normalizedQuery,
@@ -102,6 +95,26 @@ app.post("/api/assistant/message", async (c) => {
 
   return c.json(response);
 });
+
+type AssistantContext = Context<{ Bindings: Env }>;
+
+async function scheduleAssistantQueryEvent(
+  c: AssistantContext,
+  input: {
+    request: AssistantMessageRequest;
+    response: AssistantMessageResponse;
+    normalizedQuery: string;
+    chunks: RetrievedChunk[];
+    startedAt: number;
+  },
+): Promise<void> {
+  const write = storeAssistantQueryEvent(c.env, input);
+  try {
+    c.executionCtx.waitUntil(write);
+  } catch {
+    await write;
+  }
+}
 
 app.post("/api/assistant/feedback", async (c) => {
   const access = assertBetaAccess(c.req.raw, c.env);

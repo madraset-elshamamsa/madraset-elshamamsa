@@ -33,6 +33,9 @@ Identify:
 - Raw content source, such as SQL table rows, PHP wrappers, JSON metadata, or CDN
   text fragments.
 - Included or delegated body fragments.
+- Legacy wrapper pages that render DB fields or JSON fields into additional
+  content sections. Inspect these even when the main body appears to come from
+  CDN fragments; do not assume wrapper PHP is only page chrome.
 - Existing routes, slugs, public URLs, and publication flags.
 - Metadata users may ask about, such as category, author, occasion, tags,
   testament, book, section, date, or source collection.
@@ -50,6 +53,9 @@ Create or update a repeatable script that:
 - Reads source files without executing them.
 - Joins metadata and body content deterministically.
 - Includes delegated fragments, such as legacy PHP/text body includes.
+- Recreates source-backed wrapper-rendered sections from read-only source data
+  when a PHP page outputs DB/JSON fields that are not present in the fragment
+  files.
 - Converts HTML to clean Markdown or MDX.
 - Converts `ul`/`ol`/nested lists to Markdown lists.
 - Removes navbar, footer, contact forms, generated page chrome, scripts, and
@@ -110,6 +116,8 @@ Before handing off to RAG ingestion:
   edge-case records.
 - Search for mojibake markers, page chrome terms, broken include markers, and
   missing fragment warnings.
+- Compare special legacy wrapper pages against generated MDX when they render
+  content from source fields outside the normal body path.
 - Run the content repo typecheck/build if MDX is compiled there.
 - Re-run the generator after fixing extraction so output remains reproducible.
 

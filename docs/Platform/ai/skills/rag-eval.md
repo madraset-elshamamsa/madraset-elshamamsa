@@ -46,6 +46,9 @@ Recent local retrieval gates after P0.6 Bible work:
   `11/12` top-5 and `11/12` rank-1.
 - Remote eval should have no broad `503 Worker exceeded resource limits`
   failures.
+- For remote Cloudflare evals, prefer resource-safe batches of 8-10 questions
+  with request delay and cooldown between batches. A single long remote run can
+  measure Worker/account resource pressure instead of retrieval quality.
 
 ## Workflow
 
@@ -61,6 +64,15 @@ npx wrangler dev --remote --env-file ..\..\.env --env-file .dev.vars
 ```bat
 node scripts\run-assistant-worker-retrieval-eval.mjs --endpoint http://localhost:8787/api/assistant/message --token <BETA_ACCESS_TOKEN> --tier core --top 5
 ```
+
+For deployed Cloudflare Worker evals, split larger suites before running them
+remotely:
+
+- Use 8-10 questions per batch.
+- Use `--delayMs 1500` or higher.
+- Cool down between batches when a prior batch triggered resource limits.
+- Keep the full-suite local eval as the canonical retrieval-quality check; use
+  remote batches to verify deployed wiring and runtime behavior.
 
 For Bible Summary, pass the Bible eval dataset if the script supports an explicit
 dataset option. If not, update the eval script before relying on Bible results.
@@ -122,6 +134,14 @@ node -e "const fs=require('fs');const rows=JSON.parse(fs.readFileSync('analysis/
   much per request. For the assistant retrieval path, inspect lexical fallback
   first: large KV lexical arrays, full `search_text` stored in lexical records,
   or loading too many libraries per request.
+- A cascade of `503 Worker exceeded resource limits` in a long remote eval is
+  not a retrieval miss. Re-run one failed row after cooldown, then run the suite
+  in batches before changing retrieval logic.
+- Do not score or tune rows that failed with HTTP errors. Separate request
+  errors, invariant failures, and expected-source misses from the raw JSON first.
+- If an individual failed row succeeds after cooldown, suspect eval cadence,
+  blocking observability writes, large response payloads, or repeated loading of
+  lexical/metadata shards.
 - Retrieval failures are not answer-model failures.
 - Citation failures with expected source retrieved usually mean answer selection
   or prompt issues.
@@ -179,9 +199,13 @@ When adding a library:
   overlaps an existing semantic domain or user workflow.
 - Prepare remote artifacts without upload first.
 - After upload/deploy approval, run remote evals for the new library and
-  existing regression libraries.
+  existing regression libraries in resource-safe batches.
 - If remote errors appear across both old and new libraries, suspect Worker
-  resource usage or retrieval architecture before changing content.
+  resource usage, observability writes, eval cadence, or retrieval architecture
+  before changing content.
+- When a batch passes but the full remote suite fails with 503s, report the
+  batched result as the retrieval verification and document the full-suite
+  resource limitation.
 
 ## Retrieval Architecture Checks
 

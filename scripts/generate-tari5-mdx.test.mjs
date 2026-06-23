@@ -147,6 +147,7 @@ test("generates durable Tari5 MDX with history and saints domains", () => {
         magma3Card: sqlText(
           JSON.stringify({
             Time: mojibake("القرن الأول"),
+            Tags: mojibake("المعترف، مصباح الأرثوذكسية، حامي الإيمان"),
             A3iad: [mojibake("<a href='https://example.com/seneksar'>26 أبيب</a>")],
             Achievements: [mojibake("خدمة سر التجسد")],
           }),
@@ -197,13 +198,14 @@ test("generates durable Tari5 MDX with history and saints domains", () => {
   assert.match(historyMdx, /## المجمع/);
   assert.match(historyMdx, /نص تاريخي عن مجمع نيقية/);
   assert.match(historyMdx, /## مراجع/);
-  assert.doesNotMatch(historyMdx, /[ÃÂØÙ]/u);
+  assert.doesNotMatch(historyMdx, /[\xC3\xC2\xD8\xD9]/u);
 
   assert.match(saintMdx, /semanticDomain: "saints"/);
   assert.match(saintMdx, /facets:\n  - "saints"\n  - "history"/);
   assert.match(saintMdx, /## بيانات تاريخية/);
   assert.match(saintMdx, /القرن الأول/);
   assert.match(saintMdx, /- رعى العذراء والطفل يسوع/);
+  assert.match(saintMdx, /- "مصباح الأرثوذكسية"/);
 });
 
 

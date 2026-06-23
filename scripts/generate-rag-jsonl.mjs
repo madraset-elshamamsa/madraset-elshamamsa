@@ -272,16 +272,34 @@ function parseFrontmatter(source) {
   const raw = source.slice(3, end).trim();
   const body = source.slice(end + 4);
   const data = {};
-  for (const line of raw.split(/\r?\n/)) {
+  const lines = raw.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
     const match = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
     if (!match) continue;
     const [, key, value] = match;
-    data[key] = value.replace(/^["']|["']$/g, "");
+    if (value.trim()) {
+      data[key] = unquoteYamlValue(value.trim());
+      continue;
+    }
+
+    const list = [];
+    while (i + 1 < lines.length) {
+      const itemMatch = lines[i + 1].match(/^\s+-\s*(.*)$/);
+      if (!itemMatch) break;
+      list.push(unquoteYamlValue(itemMatch[1].trim()));
+      i += 1;
+    }
+    data[key] = list.length ? list : "";
   }
   return { data, body };
 }
 
-// ─── Text cleaning ────────────────────────────────────────────────────────────
+function unquoteYamlValue(value) {
+  return value.replace(/^["']|["']$/g, "");
+}
+
+// Text cleaning
 
 function stripHtmlTags(input) {
   return input
@@ -436,11 +454,12 @@ function findHtmlSource(htmlDir, slug) {
 function loadSource(args, slug) {
   const mdxPath = findMdxSource(args.mdxDir, slug);
   if (mdxPath) {
-    const { body } = parseFrontmatter(readText(mdxPath));
+    const { data, body } = parseFrontmatter(readText(mdxPath));
     return {
       sourceKind: "mdx",
       sourceRef: path.basename(mdxPath),
       fullText: mdxToPlainText(body),
+      frontmatter: data,
     };
   }
 
@@ -628,14 +647,22 @@ function metadataSummaryText(record) {
   return value;
 }
 
-function metadataSearchText(record, slug) {
+function sourceKeywords(source) {
+  return categoryToArray(source.frontmatter?.keywords);
+}
+
+function chunkKeywords(record, source) {
+  return [...new Set([...categoryToArray(record.Keywords), ...sourceKeywords(source)].filter(Boolean))];
+}
+
+function metadataSearchText(record, slug, source) {
   return [
     record.Title || slug,
     record.Library,
     ...categoryToArray(record.Category),
     ...authorsToArray(record.Authors),
     metadataSummaryText(record),
-    ...categoryToArray(record.Keywords),
+    ...chunkKeywords(record, source),
   ]
     .filter(Boolean)
     .join("\n");
@@ -1053,7 +1080,8 @@ function extractChunkHeading(text) {
 function buildChunks(record, source, args) {
   const slug = slugFromUrl(record.URL);
   const chunks = [];
-  const metadataText = metadataSearchText(record, slug);
+  const keywords = chunkKeywords(record, source);
+  const metadataText = metadataSearchText(record, slug, source);
   const semanticDomain = semanticDomainForRecord(record, args.library);
   const facets = facetsForRecord(record, args.library, semanticDomain);
   const annotationFile = semanticDomain === "bible" ? loadAnnotations(args, slug) : {};
@@ -1082,7 +1110,7 @@ function buildChunks(record, source, args) {
       categories: categoryToArray(record.Category),
       authors: authorsToArray(record.Authors),
       summary: record.Summary || "",
-      keywords: categoryToArray(record.Keywords),
+      keywords,
       semanticDomain,
       facets,
       ...bibleEnrichment,

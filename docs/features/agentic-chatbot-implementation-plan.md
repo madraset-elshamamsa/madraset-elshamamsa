@@ -395,9 +395,9 @@ Completed Bible Summary implementation notes:
 - Remote deployment used the existing `madraset-assistant-wa3zat` Vectorize
   index. No remote index deletion or recreation was performed.
 
-Tari5 local-prep status:
+Tari5 P0.6 status:
 
-- Tari5 is prepared as an incremental P0.6 article library, with durable MDX
+- Tari5 is onboarded as an incremental P0.6 article library, with durable MDX
   generation scripted from `tari5_records.json`, read-only `Tari5Kenisa` SQL
   rows, and CDN fragments under `cdn/content/articles/Tari5Kenisa`.
 - The RAG generator supports `--library tari5`, emits
@@ -407,15 +407,27 @@ Tari5 local-prep status:
   mapped directly into `cdn/content/articles/Tari5Kenisa` with no duplicated
   prefix nesting.
 - Durable Tari5 MDX generation completed in the external content repo: 17 MDX
-  files under `content/blog/tari5`.
-- Local RAG corpus generation emitted 22 chunks across 17 documents, with
-  `semanticDomain` split as `tari5` for history/council/faith-hero content and
-  `saints` for the `قديسين` category.
-- Local evals passed: Tari5 focused retrieval 8/8 top-5, Wa3zat regression 39/40
-  top-5, and routed mixed-domain P0.6 eval with Tari5 16/16 top-5.
-- Local KV payloads were prepared for Tari5 and the combined P0.6 corpus. No
-  Vectorize embedding generation, KV upload, Vectorize upload, Worker remote
-  testing, or deploy has been performed.
+  files under `content/blog/tari5`; `Mola5asElMagame3.mdx` also includes the
+  legacy `articles/Mola5asElMagame3/ملخص.php` summary data rendered from
+  `magma3Card.Characters`.
+- Local RAG corpus generation emitted 23 chunks across 17 documents after the
+  Mola5as legacy summary special case, with `semanticDomain` split as `tari5`
+  for history/council/faith-hero content and `saints` for the `قديسين`
+  category.
+- Local evals passed: Tari5 focused retrieval 8/8 top-5, Wa3zat regression above
+  threshold, and routed mixed-domain P0.6 eval with Tari5 16/16 top-5.
+- After approval, Tari5 embeddings were generated and inserted into the existing
+  `madraset-assistant-wa3zat` Vectorize index, the combined P0.6 KV payload was
+  uploaded, and the Worker was deployed as version
+  `ae40aa9d-8d56-4365-ba21-8ad82115713f`. No remote index deletion or
+  recreation was performed.
+- Remote retrieval verification passed when run in resource-safe batches:
+  Tari5 8/8 top-5, Wa3zat 40/40 top-5 across four 10-question batches,
+  mixed-domain 16/16 top-5 across two 8-question batches, and the Dioskoros
+  title-alias check (`بطل الأرثوذكسية` / `مصباح الأرثوذكسية`) 2/2 top-5 and
+  2/2 rank-1. Full single-run remote
+  evals can hit Cloudflare Worker resource limits, so retrieval-only eval runs no
+  longer write observability events and longer suites should remain batched.
 
 Implementation:
 

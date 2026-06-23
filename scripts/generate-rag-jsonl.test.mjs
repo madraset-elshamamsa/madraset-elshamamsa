@@ -965,6 +965,8 @@ test("generator ingests Tari5 articles with history and saints semantic domains"
       "---",
       'title: "القديس يوسف النجار"',
       'semanticDomain: "saints"',
+      "keywords:",
+      '  - "مصباح الأرثوذكسية"',
       "---",
       "# القديس يوسف النجار",
       "",
@@ -1007,6 +1009,8 @@ test("generator ingests Tari5 articles with history and saints semantic domains"
   assert.equal(byDoc["tari5:SaintJoseph"].semanticDomain, "saints");
   assert.deepEqual(byDoc["tari5:SaintJoseph"].facets.sort(), ["history", "saints"].sort());
   assert.equal(byDoc["tari5:SaintJoseph"].source_ref, "SaintJoseph.mdx");
+  assert.equal(byDoc["tari5:SaintJoseph"].keywords.includes("مصباح الأرثوذكسية"), true);
+  assert.equal(byDoc["tari5:SaintJoseph"].search_text.includes("مصباح الارثوذكسيه"), true);
 });
 
 test("generator adds metadata to search text without changing citation text", () => {

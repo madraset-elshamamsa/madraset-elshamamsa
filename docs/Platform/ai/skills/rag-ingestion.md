@@ -206,6 +206,16 @@ Do not delete or replace remote vectors or KV keys without explicit migration or
 indexing approval. If deletion is approved, delete only keys or vector IDs for
 the intended library namespace.
 
+8. Deploy only after local verification.
+
+Before deploying Worker retrieval changes:
+
+- Run the relevant script tests for corpus/KV/Vectorize generation.
+- Run `npm.cmd test -- --run`, `npm.cmd run build`, and `npm.cmd run typecheck`
+  under `workers/assistant/`.
+- Confirm generated KV and Vectorize artifacts match the intended corpus version.
+- Record the deployed Worker version ID in the task notes or implementation doc.
+
 ## Retrieval Architecture Guidance
 
 One Vectorize index can hold multiple libraries when all vectors use the same
@@ -227,6 +237,23 @@ Preferred direction:
   library.
 - If one shared index causes cross-domain contamination, add metadata filtering
   or use separate indexes per broad semantic domain, not per tiny content type.
+
+Worker resource guardrails:
+
+- Retrieval-only eval/debug requests should not write D1 observability events.
+  They can be high-volume and are not real beta traffic.
+- Non-critical observability for real chat responses should be scheduled with
+  `executionCtx.waitUntil(...)` where the runtime supports it. Keep a local-test
+  fallback if the test harness lacks an execution context.
+- Do not load global metadata or large lexical shards on every request. Gate
+  metadata fallback by routed domains and weak vector scores.
+- Keep `lexical:domain:<semanticDomain>` shards lean. Avoid full `text` and full
+  `search_text` in broad lexical arrays; use narrow overlay shards only when a
+  specific recall problem justifies them.
+- If remote requests start returning `503 Worker exceeded resource limits`, do
+  not tune content or routing first. Inspect per-request work: D1 writes,
+  lexical shard size, metadata fallback, response payload size, and repeated
+  eval cadence.
 
 ## Verification
 
