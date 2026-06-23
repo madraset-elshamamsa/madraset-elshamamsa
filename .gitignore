@@ -25,3 +25,9 @@ plans/done/
 .env
 .env.*
 !.env.example
+
+.cursor/
+.github/skills/
+.agents/
+.codex/
+.impeccable/

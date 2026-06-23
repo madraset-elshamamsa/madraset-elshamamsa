@@ -1046,9 +1046,11 @@ function loadAnnotations(args, slug) {
 
 function annotationsForChunk(annotationFile, section, chunkIndex) {
   const merged = emptyAnnotations();
+  const chunkKey = String(chunkIndex);
   mergeAnnotationFields(merged, annotationFile);
   mergeAnnotationFields(merged, annotationFile.sections?.[section]);
-  mergeAnnotationFields(merged, annotationFile.chunks?.[String(chunkIndex)]);
+  mergeAnnotationFields(merged, annotationFile.sections?.[chunkKey]);
+  mergeAnnotationFields(merged, annotationFile.chunks?.[chunkKey]);
   return Object.fromEntries(
     ANNOTATION_FIELDS.map((field) => [
       field,

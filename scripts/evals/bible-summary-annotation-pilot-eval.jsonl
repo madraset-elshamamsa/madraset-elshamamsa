@@ -1,0 +1,17 @@
+{"id":"bible-annotation-pilot-001","tier":"core","query":"القديس لوقا","expected_title":"Acts","expected_source_ref":"Acts.mdx"}
+{"id":"bible-annotation-pilot-002","tier":"core","query":"سفر عاموس","expected_title":"Amos","expected_source_ref":"Amos.mdx"}
+{"id":"bible-annotation-pilot-003","tier":"core","query":"باروخ بن نيريا","expected_title":"Baruch","expected_source_ref":"Baruch.mdx"}
+{"id":"bible-annotation-pilot-004","tier":"core","query":"سفر أخبار الأيام","expected_title":"Chronicles-1","expected_source_ref":"Chronicles-1.mdx"}
+{"id":"bible-annotation-pilot-005","tier":"core","query":"مملكة الجنوب","expected_title":"Chronicles-2","expected_source_ref":"Chronicles-2.mdx"}
+{"id":"bible-annotation-pilot-006","tier":"core","query":"رسالة كولوسي","expected_title":"Colossians","expected_source_ref":"Colossians.mdx"}
+{"id":"bible-annotation-pilot-007","tier":"core","query":"تكلم بألسنة","expected_title":"Corinth1","expected_source_ref":"Corinth1.mdx"}
+{"id":"bible-annotation-pilot-008","tier":"core","query":"2 كورنثوس","expected_title":"Corinth2","expected_source_ref":"Corinth2.mdx"}
+{"id":"bible-annotation-pilot-009","tier":"core","query":"سفر دانيال","expected_title":"DanielSefr","expected_source_ref":"DanielSefr.mdx"}
+{"id":"bible-annotation-pilot-010","tier":"core","query":"سفر التثنية","expected_title":"Deuteronomy","expected_source_ref":"Deuteronomy.mdx"}
+{"id":"bible-annotation-pilot-011","tier":"core","query":"سفر الجامعة","expected_title":"Ecclesiastes","expected_source_ref":"Ecclesiastes.mdx"}
+{"id":"bible-annotation-pilot-012","tier":"core","query":"رسالة أفسس","expected_title":"Ephesians","expected_source_ref":"Ephesians.mdx"}
+{"id":"bible-annotation-pilot-013","tier":"core","query":"هدسّة","expected_title":"Esther","expected_source_ref":"Esther.mdx"}
+{"id":"bible-annotation-pilot-014","tier":"core","query":"الضربات العشر","expected_title":"Exodus","expected_source_ref":"Exodus.mdx"}
+{"id":"bible-annotation-pilot-015","tier":"core","query":"حزقيال النبي","expected_title":"Ezekiel","expected_source_ref":"Ezekiel.mdx"}
+{"id":"bible-annotation-pilot-016","tier":"core","query":"شيشبصر","expected_title":"Ezra","expected_source_ref":"Ezra.mdx"}
+{"id":"bible-annotation-pilot-017","tier":"core","query":"رسالة غلاطية","expected_title":"Galatians","expected_source_ref":"Galatians.mdx"}

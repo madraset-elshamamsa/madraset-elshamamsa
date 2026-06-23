@@ -490,6 +490,103 @@ test("generator adds compact source-backed Bible-domain concepts", () => {
   );
 });
 
+test("generator merges numeric Bible annotation sections before chunk annotations", () => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rag-json-bible-numeric-"));
+  const metadataPath = path.join(fixtureRoot, "metadata.json");
+  const mdxDir = path.join(fixtureRoot, "mdx");
+  const htmlDir = path.join(fixtureRoot, "html");
+  const annotationsDir = path.join(fixtureRoot, "annotations");
+  const outDir = path.join(fixtureRoot, "out");
+
+  fs.mkdirSync(mdxDir, { recursive: true });
+  fs.mkdirSync(htmlDir, { recursive: true });
+  fs.mkdirSync(annotationsDir, { recursive: true });
+  fs.mkdirSync(outDir, { recursive: true });
+
+  fs.writeFileSync(
+    metadataPath,
+    JSON.stringify([
+      {
+        URL: "https://madraset-elshamamsa.com/articles/Ketab/Acts.php",
+        Title: "Acts",
+        Library: "Bible Summary",
+        Category: ["New Testament"],
+        Summary: "The Holy Spirit works in the early church",
+        Keywords: [],
+      },
+    ]),
+    "utf8",
+  );
+
+  fs.writeFileSync(
+    path.join(mdxDir, "Acts.mdx"),
+    [
+      "---",
+      "title: Acts",
+      "---",
+      "## Acts",
+      "",
+      "Peter, Matthias, Stephen, and Barnabas appear in this summary of the early church.",
+    ].join("\n"),
+    "utf8",
+  );
+
+  fs.writeFileSync(
+    path.join(annotationsDir, "Acts.rag.json"),
+    JSON.stringify({
+      entities: ["Luke"],
+      sections: {
+        Acts: {
+          entities: ["Peter"],
+        },
+        "0": {
+          entities: ["Matthias"],
+        },
+      },
+      chunks: {
+        "0": {
+          entities: ["Stephen"],
+        },
+      },
+    }),
+    "utf8",
+  );
+
+  execFileSync(
+    process.execPath,
+    [
+      generatorPath,
+      "--library",
+      "bible-summary",
+      "--metadata",
+      metadataPath,
+      "--mdxDir",
+      mdxDir,
+      "--htmlDir",
+      htmlDir,
+      "--annotationsDir",
+      annotationsDir,
+      "--outDir",
+      outDir,
+    ],
+    {
+      cwd: repoRoot,
+      stdio: "pipe",
+    },
+  );
+
+  const [chunk] = JSON.parse(fs.readFileSync(path.join(outDir, "bible-summary.json"), "utf8"));
+  const entityIndexes = ["Luke", "Peter", "Matthias", "Stephen"].map((term) =>
+    chunk.entities.indexOf(term),
+  );
+
+  assert.deepEqual(
+    entityIndexes.map((index) => index >= 0),
+    [true, true, true, true],
+  );
+  assert.deepEqual(entityIndexes, [...entityIndexes].sort((a, b) => a - b));
+});
+
 test("generator preserves Bible table names and body event phrases as retrieval concepts", () => {
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rag-json-bible-names-"));
   const metadataPath = path.join(fixtureRoot, "metadata.json");
