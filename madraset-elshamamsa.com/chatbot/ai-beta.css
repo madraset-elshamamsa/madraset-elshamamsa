@@ -183,6 +183,71 @@ section.container.ai-beta-chat {
   text-decoration: none;
 }
 
+.ai-beta-follow-up-context {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  border-top: 1px solid var(--ai-beta-border);
+  background: var(--ai-beta-link-bg);
+  color: var(--madrasa-dark, #243a51);
+  font-size: 0.92rem;
+}
+
+.ai-beta-follow-up-context[hidden] {
+  display: none;
+}
+
+.ai-beta-follow-up-text {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  font-weight: 800;
+}
+
+.ai-beta-follow-up-clear,
+.ai-beta-follow-up-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid var(--ai-beta-border);
+  background: var(--ai-beta-assistant);
+  color: var(--madrasa-light, #4673a2);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.ai-beta-follow-up-clear {
+  flex: 0 0 auto;
+  min-height: 2rem;
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.84rem;
+}
+
+.ai-beta-answer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.ai-beta-follow-up-button {
+  min-height: 2.15rem;
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.84rem;
+}
+
+.ai-beta-follow-up-clear:hover,
+.ai-beta-follow-up-button:hover {
+  border-color: transparent;
+  background: var(--ai-beta-user);
+  color: #ffffff;
+}
+
 .ai-beta-feedback {
   display: flex;
   align-items: center;
@@ -322,7 +387,8 @@ section.container.ai-beta-chat {
 
 [data-mdb-theme="dark"] .ai-beta-message-body,
 [data-mdb-theme="dark"] .ai-beta-citation,
-[data-mdb-theme="dark"] .ai-beta-form textarea {
+[data-mdb-theme="dark"] .ai-beta-form textarea,
+[data-mdb-theme="dark"] .ai-beta-follow-up-context {
   color: #e0e0e0;
 }
 
@@ -407,6 +473,28 @@ section.container.ai-beta-chat {
   .ai-beta-message-body {
     max-width: 94%;
     padding: 0.78rem 0.9rem;
+  }
+
+  .ai-beta-follow-up-context {
+    padding: 0.55rem 0.75rem;
+    font-size: 0.88rem;
+  }
+
+  .ai-beta-follow-up-clear span,
+  .ai-beta-follow-up-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .ai-beta-follow-up-clear,
+  .ai-beta-follow-up-button {
+    width: 2.15rem;
+    height: 2.15rem;
+    padding: 0;
   }
 
   .ai-beta-form {

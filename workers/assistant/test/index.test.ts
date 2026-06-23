@@ -144,6 +144,88 @@ describe("assistant worker", () => {
     expect(JSON.stringify(llmCalls[0])).not.toContain("search_text");
   });
 
+  test("uses selected previous answer context for one-turn follow-up requests", async () => {
+    const llmCalls: Record<string, unknown>[] = [];
+    const response = await app.request(
+      "/api/assistant/message",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-beta-token": "secret-token",
+        },
+        body: JSON.stringify({
+          conversation_id: "conversation-1",
+          message: "طب ينفع مثال؟",
+          follow_up: {
+            parent_message_id: "message-1",
+            previous_user_message: "يعني إيه الطريق الداخلي؟",
+            previous_assistant_answer: "الطريق الداخلي هو بداية حل المشكلة من القلب.",
+            previous_cited_chunk_ids: ["wa3zat:ElTariqElDa5ely:0"],
+          },
+          locale: "ar",
+        }),
+      },
+      createEnv([
+        {
+          doc_id: "wa3zat:ElTariqElDa5ely",
+          chunk_id: "wa3zat:ElTariqElDa5ely:0",
+          title: "الطريق الداخلي",
+          url: "https://madraset-elshamamsa.com/articles/wa3zat/ElTariqElDa5ely.php",
+          text: "حل مشاكل الحياة بالنسبة للإنسان بيكون من الداخل، والطريق الداخلي يبدأ من القلب.",
+          search_text: "الطريق الداخلي حل مشاكل الحياه من الداخل القلب",
+          content_type: "article",
+          library: "وعظات",
+          section: "الحاجة للدخول إلى الأعماق",
+          language: "ar",
+        },
+        {
+          doc_id: "wa3zat:Example",
+          chunk_id: "wa3zat:Example:0",
+          title: "مثال توضيحي",
+          url: "https://madraset-elshamamsa.com/articles/wa3zat/Example.php",
+          text: "هذا نص عام يحتوي على كلمة مثال لكنه لا يشرح الطريق الداخلي.",
+          search_text: "مثال توضيحي",
+          content_type: "article",
+          library: "وعظات",
+          section: "أمثلة",
+          language: "ar",
+        },
+      ], {
+        ASSISTANT_CHAT_MODEL: "test/model",
+        ASSISTANT_LLM_API_KEY: "test-key",
+        ASSISTANT_LLM_FETCH: async (_url, init) => {
+          llmCalls.push(JSON.parse(String(init?.body)));
+          return new Response(
+            JSON.stringify({
+              choices: [
+                {
+                  message: {
+                    content: JSON.stringify({
+                      answer: "مثال بسيط: بدل ما ألوم الظروف، أراجع قلبي وتصرفي الأول.",
+                      confidence: "high",
+                      cited_chunk_ids: ["wa3zat:ElTariqElDa5ely:0"],
+                    }),
+                  },
+                },
+              ],
+            }),
+          );
+        },
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as AssistantMessageResponse;
+    expect(body.confidence).toBe("high");
+    expect(body.citations).toHaveLength(1);
+    expect(body.citations[0].title).toBe("الطريق الداخلي");
+    const userMessage = JSON.stringify(llmCalls[0]);
+    expect(userMessage).toContain("follow_up");
+    expect(userMessage).toContain("يعني إيه الطريق الداخلي؟");
+    expect(userMessage).toContain("الطريق الداخلي هو بداية حل المشكلة من القلب.");
+  });
+
   test("returns retrieval-only response without calling the LLM", async () => {
     const response = await app.request(
       "/api/assistant/message",

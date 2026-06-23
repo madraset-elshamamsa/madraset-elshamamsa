@@ -85,8 +85,11 @@ export async function storeAssistantQueryEvent(
         semantic_domains_json,
         doc_ids_json,
         chunk_ids_json,
-        citation_urls_json
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        citation_urls_json,
+        is_follow_up,
+        parent_message_id,
+        follow_up_cited_chunk_ids_json
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
       .bind(
         input.response.message_id,
@@ -111,6 +114,9 @@ export async function storeAssistantQueryEvent(
         JSON.stringify(uniqueStrings(input.chunks.map((chunk) => chunk.doc_id))),
         JSON.stringify(uniqueStrings(input.chunks.map((chunk) => chunk.chunk_id))),
         JSON.stringify(uniqueStrings(input.response.citations.map((citation) => citation.url))),
+        input.request.follow_up ? 1 : 0,
+        input.request.follow_up?.parent_message_id ?? null,
+        JSON.stringify(input.request.follow_up?.previous_cited_chunk_ids ?? []),
       )
       .run();
 

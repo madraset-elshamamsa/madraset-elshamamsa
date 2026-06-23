@@ -7,6 +7,7 @@
   const thread = document.getElementById("aiBetaThread");
   const form = document.getElementById("aiBetaForm");
   const input = document.getElementById("aiBetaInput");
+  const defaultPlaceholder = input ? input.getAttribute("placeholder") || "" : "";
 
   if (!thread || !form || !input) {
     return;
@@ -15,7 +16,11 @@
   const sessionId = getOrCreateSessionId();
   const conversationId = getOrCreateConversationId();
   let lastResponse = null;
+  let activeFollowUp = null;
+  let followUpBanner = null;
   let isSending = false;
+
+  initializeFollowUpBanner();
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -42,6 +47,8 @@
       return;
     }
 
+    const followUpForRequest = activeFollowUp;
+
     isSending = true;
     setFormDisabled(true);
     appendUserMessage(message);
@@ -62,6 +69,7 @@
           conversation_id: conversationId,
           user_id: resolvedUserId,
           message: message,
+          ...(followUpForRequest ? { follow_up: followUpForRequest } : {}),
           page_context: {
             url: window.location.href,
             title: document.title,
@@ -77,7 +85,8 @@
       const data = await response.json();
       lastResponse = data;
       loadingMessage.remove();
-      await appendAssistantResponse(data);
+      clearFollowUpContext();
+      await appendAssistantResponse(data, message);
     } catch (_error) {
       loadingMessage.remove();
       appendAssistantError("حصلت مشكلة في الاتصال بالمساعد. جرّب تاني بعد لحظات.");
@@ -158,7 +167,7 @@
     return article;
   }
 
-  async function appendAssistantResponse(data) {
+  async function appendAssistantResponse(data, userMessage) {
     const article = createElement("article", "ai-beta-message ai-beta-message-assistant");
     const body = createElement("div", "ai-beta-message-body");
     const answerContainer = createElement("div", "ai-beta-typed-answer");
@@ -179,6 +188,7 @@
       body.appendChild(renderSuggestedActions(data.suggested_actions));
     }
 
+    body.appendChild(renderFollowUpControls(data, userMessage, answer));
     body.appendChild(renderFeedbackControls(data));
     scrollThreadToBottom();
   }
@@ -271,6 +281,96 @@
       section.appendChild(link);
     });
     return section;
+  }
+
+  function initializeFollowUpBanner() {
+    followUpBanner = createElement("div", "ai-beta-follow-up-context");
+    followUpBanner.setAttribute("aria-live", "polite");
+    followUpBanner.hidden = true;
+
+    const text = createElement("span", "ai-beta-follow-up-text");
+    followUpBanner.appendChild(text);
+
+    const clearButton = document.createElement("button");
+    clearButton.type = "button";
+    clearButton.className = "ai-beta-follow-up-clear";
+    clearButton.setAttribute("aria-label", "إلغاء المتابعة");
+    clearButton.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i><span>سؤال جديد</span>';
+    clearButton.addEventListener("click", clearFollowUpContext);
+    followUpBanner.appendChild(clearButton);
+
+    form.parentNode.insertBefore(followUpBanner, form);
+  }
+
+  function renderFollowUpControls(data, userMessage, answer) {
+    const controls = createElement("div", "ai-beta-answer-actions");
+    const reply = document.createElement("button");
+    reply.type = "button";
+    reply.className = "ai-beta-follow-up-button";
+    reply.innerHTML = '<i class="fas fa-reply" aria-hidden="true"></i><span>متابعة على الإجابة دي</span>';
+    reply.addEventListener("click", function () {
+      setFollowUpContext(data, userMessage, answer);
+    });
+    controls.appendChild(reply);
+    return controls;
+  }
+
+  function setFollowUpContext(data, userMessage, answer) {
+    const messageId = typeof data.message_id === "string" ? data.message_id : null;
+    if (!messageId) {
+      return;
+    }
+
+    activeFollowUp = {
+      parent_message_id: messageId,
+      previous_user_message: String(userMessage || "").trim(),
+      previous_assistant_answer: String(answer || "").trim(),
+      previous_cited_chunk_ids: citedChunkIdsFromResponse(data),
+    };
+
+    updateFollowUpBanner();
+    input.focus();
+  }
+
+  function clearFollowUpContext() {
+    activeFollowUp = null;
+    updateFollowUpBanner();
+  }
+
+  function updateFollowUpBanner() {
+    if (!followUpBanner) {
+      return;
+    }
+
+    if (!activeFollowUp) {
+      followUpBanner.hidden = true;
+      input.setAttribute("placeholder", defaultPlaceholder);
+      return;
+    }
+
+    const label = followUpBanner.querySelector(".ai-beta-follow-up-text");
+    if (label) {
+      label.textContent = "متابعة على الإجابة السابقة";
+    }
+    followUpBanner.hidden = false;
+    input.setAttribute("placeholder", "اكتب سؤالك كمتابعة للإجابة المحددة...");
+  }
+
+  function citedChunkIdsFromResponse(data) {
+    const chunks = Array.isArray(data.retrieved_chunks) ? data.retrieved_chunks : [];
+    const citationUrls = new Set(
+      (Array.isArray(data.citations) ? data.citations : [])
+        .map(function (citation) { return citation && citation.url; })
+        .filter(function (url) { return typeof url === "string" && url.trim(); })
+    );
+
+    if (!citationUrls.size) {
+      return [];
+    }
+
+    return uniqueStrings(chunks
+      .filter(function (chunk) { return chunk && citationUrls.has(chunk.url); })
+      .map(function (chunk) { return chunk.chunk_id; }));
   }
 
   function renderFeedbackControls(data) {

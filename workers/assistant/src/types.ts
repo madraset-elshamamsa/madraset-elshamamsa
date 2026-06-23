@@ -1,6 +1,13 @@
 export type Confidence = "retrieval_only" | "low" | "medium" | "high";
 export type RetrievalMode = "controlled_hybrid" | "controlled_vector" | "controlled_lexical";
 
+export type AssistantFollowUpContext = {
+  parent_message_id: string;
+  previous_user_message: string;
+  previous_assistant_answer: string;
+  previous_cited_chunk_ids: string[];
+};
+
 export type AssistantMessageRequest = {
   session_id?: string;
   conversation_id?: string;
@@ -12,6 +19,7 @@ export type AssistantMessageRequest = {
   };
   locale?: string;
   retrieval_only?: boolean;
+  follow_up?: AssistantFollowUpContext;
 };
 
 export type RetrievedChunk = {

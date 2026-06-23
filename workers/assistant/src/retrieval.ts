@@ -185,6 +185,28 @@ function shouldRunLexicalFallback(
   );
 }
 
+export async function hydrateChunksByIds(
+  env: Env,
+  chunkIds: string[],
+): Promise<RetrievedChunk[]> {
+  const chunks: RetrievedChunk[] = [];
+  const seen = new Set<string>();
+
+  for (const chunkId of chunkIds) {
+    if (seen.has(chunkId)) {
+      continue;
+    }
+    seen.add(chunkId);
+    const stored = await env.ASSISTANT_CHUNKS?.get(chunkId, { type: "json" });
+    const chunk = toRetrievedChunk(stored, 0);
+    if (chunk) {
+      chunks.push(chunk);
+    }
+  }
+
+  return chunks;
+}
+
 export async function debugRetrieveChunks(
   env: Env,
   normalizedQuery: string,

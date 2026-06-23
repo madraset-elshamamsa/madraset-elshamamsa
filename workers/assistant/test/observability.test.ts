@@ -186,6 +186,77 @@ describe("assistant observability", () => {
     );
   });
 
+  test("logs one-turn follow-up metadata on query events", async () => {
+    const env = createEnv([
+      {
+        doc_id: "wa3zat:InternalPath",
+        chunk_id: "wa3zat:InternalPath:0",
+        title: "Internal Path",
+        url: "https://madraset-elshamamsa.com/articles/wa3zat/InternalPath.php",
+        text: "The internal path starts when a person examines the heart before blaming circumstances.",
+        search_text: "internal path heart example",
+        content_type: "article",
+        library: "Wa3zat",
+        section: "Example",
+        language: "en",
+      },
+    ], {
+      ASSISTANT_CHAT_MODEL: "test/model",
+      ASSISTANT_LLM_API_KEY: "test-key",
+      ASSISTANT_LLM_FETCH: async () =>
+        new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    answer: "A simple example is examining the heart before blaming circumstances.",
+                    confidence: "high",
+                    cited_chunk_ids: ["wa3zat:InternalPath:0"],
+                  }),
+                },
+              },
+            ],
+          }),
+        ),
+    });
+
+    const response = await app.request(
+      "/api/assistant/message",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-beta-token": "secret-token",
+        },
+        body: JSON.stringify({
+          session_id: "session-follow-up",
+          conversation_id: "conversation-1",
+          message: "Can you give an example?",
+          follow_up: {
+            parent_message_id: "message-parent",
+            previous_user_message: "What is the internal path?",
+            previous_assistant_answer: "The internal path starts from the heart.",
+            previous_cited_chunk_ids: ["wa3zat:InternalPath:0"],
+          },
+          locale: "en",
+        }),
+      },
+      env,
+    );
+
+    expect(response.status).toBe(200);
+    const insert = env.__TEST_RECORDED_QUERIES?.find((item) =>
+      item.query.includes("INSERT INTO assistant_query_events"),
+    );
+    expect(insert?.query).toContain("is_follow_up");
+    expect(insert?.values).toEqual(expect.arrayContaining([
+      1,
+      "message-parent",
+      JSON.stringify(["wa3zat:InternalPath:0"]),
+    ]));
+  });
+
   test("mirrors feedback rating onto the matching query event", async () => {
     const env = createEnv([]);
     const response = await app.request(

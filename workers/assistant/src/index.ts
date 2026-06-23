@@ -15,7 +15,7 @@ import {
   storeAssistantQueryEvent,
 } from "./observability";
 import { parseAssistantMessageRequest } from "./request";
-import { debugRetrieveChunks, retrieveChunks } from "./retrieval";
+import { debugRetrieveChunks, hydrateChunksByIds, retrieveChunks } from "./retrieval";
 import { createGroundedAnswerResponse, createRetrievalOnlyResponse } from "./response";
 import type { AssistantMessageRequest, AssistantMessageResponse, Env, RetrievedChunk } from "./types";
 
@@ -57,8 +57,15 @@ app.post("/api/assistant/message", async (c) => {
     return c.json({ error: "invalid_request" }, 400);
   }
 
-  const normalizedQuery = normalizeArabicForSearch(request.message);
-  const chunks = await retrieveChunks(c.env, normalizedQuery);
+  const retrievalQuery = buildRetrievalQuery(request);
+  const normalizedQuery = normalizeArabicForSearch(retrievalQuery);
+  const retrievedChunks = await retrieveChunks(c.env, normalizedQuery);
+  const chunks = request.follow_up
+    ? mergeChunks(
+      await hydrateChunksByIds(c.env, request.follow_up.previous_cited_chunk_ids),
+      retrievedChunks,
+    )
+    : retrievedChunks;
   if (request.retrieval_only) {
     const response = createRetrievalOnlyResponse({
       conversationId: request.conversation_id,
@@ -73,6 +80,7 @@ app.post("/api/assistant/message", async (c) => {
   const answerResult = await createGroundedAnswer(c.env, {
     query: request.message,
     chunks,
+    followUp: request.follow_up,
   });
   const groundedAnswer = answerResult.ok ? answerResult.answer : createHandoffAnswer();
 
@@ -95,6 +103,29 @@ app.post("/api/assistant/message", async (c) => {
 
   return c.json(response);
 });
+
+function buildRetrievalQuery(request: AssistantMessageRequest): string {
+  if (!request.follow_up) {
+    return request.message;
+  }
+
+  return [request.follow_up.previous_user_message, request.message].join("\n");
+}
+
+function mergeChunks(primary: RetrievedChunk[], secondary: RetrievedChunk[]): RetrievedChunk[] {
+  const chunks: RetrievedChunk[] = [];
+  const seen = new Set<string>();
+
+  for (const chunk of [...primary, ...secondary]) {
+    if (seen.has(chunk.chunk_id)) {
+      continue;
+    }
+    seen.add(chunk.chunk_id);
+    chunks.push(chunk);
+  }
+
+  return chunks;
+}
 
 type AssistantContext = Context<{ Bindings: Env }>;
 

@@ -1,4 +1,4 @@
-import type { AssistantMessageRequest } from "./types";
+import type { AssistantFollowUpContext, AssistantMessageRequest } from "./types";
 
 export function parseAssistantMessageRequest(value: unknown): AssistantMessageRequest | null {
   if (!value || typeof value !== "object") {
@@ -39,5 +39,39 @@ export function parseAssistantMessageRequest(value: unknown): AssistantMessageRe
         : undefined,
     locale: typeof candidate.locale === "string" ? candidate.locale : undefined,
     retrieval_only: candidate.retrieval_only === true,
+    follow_up: parseFollowUpContext(candidate.follow_up),
   };
+}
+
+function parseFollowUpContext(value: unknown): AssistantFollowUpContext | undefined {
+  if (!value || typeof value !== "object") {
+    return undefined;
+  }
+
+  const candidate = value as Partial<AssistantFollowUpContext>;
+  const parentMessageId = normalizeString(candidate.parent_message_id);
+  const previousUserMessage = normalizeString(candidate.previous_user_message);
+  const previousAssistantAnswer = normalizeString(candidate.previous_assistant_answer);
+  const previousCitedChunkIds = Array.isArray(candidate.previous_cited_chunk_ids)
+    ? uniqueStrings(candidate.previous_cited_chunk_ids.map(normalizeString))
+    : [];
+
+  if (!parentMessageId || !previousUserMessage || !previousAssistantAnswer) {
+    return undefined;
+  }
+
+  return {
+    parent_message_id: parentMessageId,
+    previous_user_message: previousUserMessage,
+    previous_assistant_answer: previousAssistantAnswer,
+    previous_cited_chunk_ids: previousCitedChunkIds.slice(0, 4),
+  };
+}
+
+function normalizeString(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+function uniqueStrings(values: Array<string | undefined>): string[] {
+  return Array.from(new Set(values.filter((value): value is string => Boolean(value))));
 }

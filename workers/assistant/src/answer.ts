@@ -7,6 +7,7 @@ import type {
   Confidence,
   Env,
   RetrievedChunk,
+  AssistantFollowUpContext,
 } from "./types";
 
 const DEFAULT_LLM_BASE_URL = "https://openrouter.ai/api/v1";
@@ -80,6 +81,7 @@ const HANDOFF_MESSAGE =
 type GroundedAnswerInput = {
   query: string;
   chunks: RetrievedChunk[];
+  followUp?: AssistantFollowUpContext;
 };
 
 type ModelAnswer = {
@@ -284,6 +286,15 @@ function createChatCompletionRequest(
         role: "user",
         content: JSON.stringify({
           question: input.query,
+          ...(input.followUp
+            ? {
+              follow_up: {
+                previous_user_message: input.followUp.previous_user_message,
+                previous_assistant_answer: input.followUp.previous_assistant_answer,
+                previous_cited_chunk_ids: input.followUp.previous_cited_chunk_ids,
+              },
+            }
+            : {}),
           chunks: answerContext.modelChunks,
         }),
       },
@@ -332,6 +343,7 @@ function createSystemPrompt(retryReason: AssistantAnswerFailureReason | null, co
     "Do not include raw HTML, tables, headings, images, or source links in the answer field.",
     "When retrieved chunks conflict or cover nearby but different events, prefer chunks whose title or section best matches the user's requested topic.",
     "Do not confuse remedies, protections, or safeguards with the thing the user asks to identify. For questions like 'what are X?', answer what X are first, then mention remedies only if directly asked or needed.",
+    "If follow_up is provided, use the previous user message and previous assistant answer only to understand what the current short question refers to. The final answer must still be supported by the provided chunks, and cited_chunk_ids must still come from the provided chunks.",
     "Return cited_chunk_ids only. Do not return citation objects, titles, URLs, snippets, or prose outside the JSON object.",
     compactContext
       ? "The chunks use compact evidence IDs. Every cited_chunk_ids value must return evidence IDs like C1, C2, or C3 from the provided chunks and must directly support the answer."
