@@ -2660,7 +2660,7 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
                                                             }
                                                         }
                                                         $saintsList = !empty($saintTitles) ? implode('<br>', $saintTitles) : 'لا يوجد';
-                                                        
+
                                                         echo "<tr>";
                                                         echo "<td scope='row' class='border-bottom'>" . $rowS['DateEbty'] . "</td>";
                                                         echo "<td class='border-bottom'>" . $saintsList . "</td>";
@@ -3206,7 +3206,7 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
         });
 
         function applause() {
-            var audio = new Audio("https://dl.dropbox.com/s/ds5dnp6pshk7dmm/applause-01.mp3");
+            var audio = new Audio("https://assets.madraset-elshamamsa.com/audio/General/applause-01.mp3");
             audio.play();
         }
 

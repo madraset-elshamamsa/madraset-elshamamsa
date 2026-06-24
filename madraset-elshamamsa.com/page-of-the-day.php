@@ -366,14 +366,14 @@
             var str1 = 'answers-';
             if (document.getElementById(str1.concat(correctAnswer)).checked) {
                 isAnswerCorrect = 1;
-                var audio = new Audio("https://dl.dropboxusercontent.com/s/ds5dnp6pshk7dmm/applause-01.mp3");
+                var audio = new Audio("https://assets.madraset-elshamamsa.com/audio/General/applause-01.mp3");
                 audio.play();
             }
 
             // Otherwise (wrong answer)
             else {
                 // Play "no" audio
-                var audio = new Audio("https://dl.dropboxusercontent.com/s/oi3ktqyquzkwtnp/No-SoundBible.com-402355541.mp3");
+                var audio = new Audio("https://assets.madraset-elshamamsa.com/audio/General/No-SoundBible.com-402355541.mp3");
                 audio.play();
 
                 // Mark the wrong answer with red

@@ -46,7 +46,7 @@ if (!window.__chatbotInitialized &&
                         chatbox.scrollTo(0, chatbox.scrollHeight);
 
                         if (bIsFirstInteraction == false) {
-                            var audio = new Audio("https://dl.dropbox.com/s/zlgtv6emdn1rs0c/BotMessage.mp3");
+                            var audio = new Audio("https://assets.madraset-elshamamsa.com/audio/General/BotMessage.mp3");
                             audio.play();
                         }
                         else bIsFirstInteraction = false;
@@ -83,7 +83,7 @@ if (!window.__chatbotInitialized &&
         //userMessage = chatInput.value.trim(); // Get user entered message and remove extra whitespace
         if (!userMessage && !userChoiceId) return;
 
-        var audio = new Audio("https://dl.dropbox.com/s/tsknldxywwj10e5/UserMessage.mp3");
+        var audio = new Audio("https://assets.madraset-elshamamsa.com/audio/General/UserMessage.mp3");
         audio.play();
 
         // Clear the input textarea and set its height to default
