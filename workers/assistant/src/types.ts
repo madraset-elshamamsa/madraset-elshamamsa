@@ -14,6 +14,8 @@ export type AssistantMessageRequest = {
   assistant_device_id?: string;
   user_id?: string;
   message: string;
+  normalized_query?: string;
+  retrieval_query?: string;
   page_context?: {
     url?: string;
     title?: string;
@@ -67,6 +69,16 @@ export type SuggestedAction = {
   url: string;
 };
 
+export type AssistantWorkerCpuTiming = {
+  cpu_ms: number;
+  over_budget: boolean;
+  phases: Record<string, number>;
+};
+
+export type AssistantCpuPhaseRecorder = {
+  addPhase: (name: string, ms: number) => void;
+};
+
 export type AssistantMessageResponse = {
   message_id: string;
   conversation_id?: string;
@@ -81,6 +93,7 @@ export type AssistantMessageResponse = {
     normalized_query: string;
     retrieval_mode: RetrievalMode;
     answer?: AssistantAnswerDebug;
+    worker_cpu?: AssistantWorkerCpuTiming;
   };
 };
 
@@ -122,6 +135,10 @@ export type AssistantObservabilitySummary = {
   range: AssistantObservabilityRange;
   since: string;
   totals: AssistantObservabilityTotals;
+  cpu: {
+    over_budget_queries: number;
+    over_budget_percent: string;
+  };
   recent_events: Array<{
     created_at: string;
     user_id: string | null;
@@ -133,6 +150,9 @@ export type AssistantObservabilitySummary = {
     answer_mode: string | null;
     answer_failure_reason: string | null;
     rating: string | null;
+    worker_cpu_ms?: number | null;
+    worker_cpu_over_budget?: number | null;
+    worker_cpu_phases_json?: string | null;
   }>;
   domains: Array<{
     semantic_domains_json: string;
@@ -149,6 +169,13 @@ export type AssistantObservabilitySummary = {
     doc_ids_json: string;
     total_queries: number;
     dislikes: number;
+  }>;
+  cpu_over_budget: Array<{
+    created_at: string;
+    user_id: string | null;
+    query_text: string;
+    worker_cpu_ms: number | null;
+    worker_cpu_phases_json: string | null;
   }>;
 };
 
@@ -181,13 +208,13 @@ export type AssistantAnswerDebug =
   | {
     mode: "fallback";
     reason:
-      | "fallback_only_mode"
-      | "device_daily_quota"
-      | "global_daily_quota"
-      | "global_monthly_quota"
-      | "monthly_budget"
-      | "model_provider_error"
-      | "retrieval_error";
+    | "fallback_only_mode"
+    | "device_daily_quota"
+    | "global_daily_quota"
+    | "global_monthly_quota"
+    | "monthly_budget"
+    | "model_provider_error"
+    | "retrieval_error";
   };
 
 export type BetaAccessEnv = {

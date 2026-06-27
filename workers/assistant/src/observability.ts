@@ -6,6 +6,7 @@ import type {
   AssistantObservabilityTotals,
   Env,
   RetrievedChunk,
+  AssistantWorkerCpuTiming,
 } from "./types";
 import { estimateModelCostUsd } from "./economics";
 
@@ -23,6 +24,7 @@ export type AssistantObservabilityEventInput = {
   chunks: RetrievedChunk[];
   startedAt: number;
   createdAt?: string;
+  workerCpu?: AssistantWorkerCpuTiming;
 };
 
 export type AdminAccessResult =
@@ -68,6 +70,10 @@ export async function storeAssistantQueryEvent(
     : null;
   const compactContext = answerDebug?.mode === "grounded" && answerDebug.compact_context === true;
   const estimatedModelCostUsd = responseKind === "model" ? estimateModelCostUsd(env) : 0;
+  const workerCpu = input.workerCpu ?? input.response.debug?.worker_cpu ?? null;
+  const workerCpuMs = workerCpu ? workerCpu.cpu_ms : null;
+  const workerCpuOverBudget = workerCpu?.over_budget ? 1 : 0;
+  const workerCpuPhasesJson = JSON.stringify(workerCpu?.phases ?? {});
 
   try {
     const result = await env.ASSISTANT_FEEDBACK_DB.prepare(
@@ -101,8 +107,11 @@ export async function storeAssistantQueryEvent(
         quota_block_reason,
         estimated_model_cost_usd,
         compact_context,
-        fallback_reason
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        fallback_reason,
+        worker_cpu_ms,
+        worker_cpu_over_budget,
+        worker_cpu_phases_json
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
       .bind(
         input.response.message_id,
@@ -135,6 +144,9 @@ export async function storeAssistantQueryEvent(
         estimatedModelCostUsd,
         compactContext ? 1 : 0,
         fallbackReason,
+        workerCpuMs,
+        workerCpuOverBudget,
+        workerCpuPhasesJson,
       )
       .run();
 
@@ -184,14 +196,16 @@ export async function getAssistantObservabilitySummary(
       COALESCE(SUM(cited_references), 0) AS cited_references,
       COALESCE(SUM(CASE WHEN rating = 'up' THEN 1 ELSE 0 END), 0) AS likes,
       COALESCE(SUM(CASE WHEN rating = 'down' THEN 1 ELSE 0 END), 0) AS dislikes,
-      COALESCE(SUM(CASE WHEN rating IS NULL THEN 1 ELSE 0 END), 0) AS neutral
+      COALESCE(SUM(CASE WHEN rating IS NULL THEN 1 ELSE 0 END), 0) AS neutral,
+      COALESCE(SUM(worker_cpu_over_budget), 0) AS worker_cpu_over_budget
     FROM assistant_query_events
     WHERE created_at >= ?`,
   ).bind(since).all<Partial<AssistantObservabilityTotals>>();
 
   const recentRows = await env.ASSISTANT_FEEDBACK_DB.prepare(
     `SELECT created_at, user_id, query_text, answered, retrieved_references,
-      cited_references, confidence, answer_mode, answer_failure_reason, rating
+      cited_references, confidence, answer_mode, answer_failure_reason, rating,
+      worker_cpu_ms, worker_cpu_over_budget, worker_cpu_phases_json
     FROM assistant_query_events
     WHERE created_at >= ?
     ORDER BY created_at DESC
@@ -230,14 +244,24 @@ export async function getAssistantObservabilitySummary(
     LIMIT 25`,
   ).bind(since).all<AssistantObservabilitySummary["sources"][number]>();
 
+  const cpuRows = await env.ASSISTANT_FEEDBACK_DB.prepare(
+    `SELECT created_at, user_id, query_text, worker_cpu_ms, worker_cpu_phases_json
+    FROM assistant_query_events
+    WHERE created_at >= ? AND worker_cpu_over_budget = 1
+    ORDER BY worker_cpu_ms DESC, created_at DESC
+    LIMIT 25`,
+  ).bind(since).all<AssistantObservabilitySummary["cpu_over_budget"][number]>();
+
   return {
     range,
     since,
     totals: normalizeTotals(totalsRows.results?.[0]),
+    cpu: normalizeCpuSummary(totalsRows.results?.[0]),
     recent_events: recentRows.results ?? [],
     domains: domainRows.results ?? [],
     failures: failureRows.results ?? [],
     sources: sourceRows.results ?? [],
+    cpu_over_budget: cpuRows.results ?? [],
   };
 }
 
@@ -292,9 +316,11 @@ export function renderAssistantObservabilityDashboard(summary: AssistantObservab
       ${metricCard("Dislikes", summary.totals.dislikes)}
       ${metricCard("Neutral", summary.totals.neutral)}
       ${metricCard("Retrieval health", retrievedRate)}
+      ${metricCard("CPU > 8ms", `${summary.cpu.over_budget_queries} (${summary.cpu.over_budget_percent})`)}
     </div>
     <div class="stack">
       <section><h2>Recent Events</h2>${eventsTable(summary.recent_events)}</section>
+      <section><h2>Worker CPU Over Budget</h2>${cpuTable(summary.cpu_over_budget)}</section>
       <section><h2>Unanswered Queries</h2>${failuresTable(summary.failures)}</section>
       <section><h2>Semantic Domains</h2>${domainsTable(summary.domains)}</section>
       <section><h2>Sources</h2>${sourcesTable(summary.sources)}</section>
@@ -322,6 +348,15 @@ function normalizeTotals(row: Partial<AssistantObservabilityTotals> | undefined)
     likes: numberValue(row?.likes),
     dislikes: numberValue(row?.dislikes),
     neutral: numberValue(row?.neutral),
+  };
+}
+
+function normalizeCpuSummary(row: Record<string, unknown> | undefined): AssistantObservabilitySummary["cpu"] {
+  const overBudget = numberValue(row?.worker_cpu_over_budget);
+  const total = numberValue(row?.total_queries);
+  return {
+    over_budget_queries: overBudget,
+    over_budget_percent: percentage(overBudget, total),
   };
 }
 
@@ -377,6 +412,37 @@ function sourcesTable(rows: AssistantObservabilitySummary["sources"]): string {
     ["Doc IDs", "Queries", "Dislikes"],
     rows.map((row) => [row.doc_ids_json, String(row.total_queries), String(row.dislikes)]),
   );
+}
+
+function cpuTable(rows: AssistantObservabilitySummary["cpu_over_budget"]): string {
+  return table(
+    ["Time", "User", "Query", "CPU ms", "Worst Phase"],
+    rows.map((row) => [
+      row.created_at,
+      row.user_id ?? "N/A",
+      `<div class="query">${escapeHtml(row.query_text)}</div>`,
+      String(row.worker_cpu_ms ?? "-"),
+      escapeHtml(worstCpuPhase(row.worker_cpu_phases_json)),
+    ]),
+  );
+}
+
+function worstCpuPhase(phasesJson: string | null): string {
+  if (!phasesJson) return "-";
+  try {
+    const phases = JSON.parse(phasesJson) as Record<string, unknown>;
+    let bestName = "-";
+    let bestValue = -1;
+    for (const [name, value] of Object.entries(phases)) {
+      if (typeof value === "number" && value > bestValue) {
+        bestName = name;
+        bestValue = value;
+      }
+    }
+    return bestValue >= 0 ? `${bestName}: ${bestValue}ms` : "-";
+  } catch {
+    return "-";
+  }
 }
 
 function table(headers: string[], rows: string[][]): string {

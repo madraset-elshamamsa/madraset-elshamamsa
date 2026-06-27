@@ -1,13 +1,14 @@
 (function () {
   const config = window.MadrasetAssistantBeta || {};
-  const workerBaseUrl = String(config.workerBaseUrl || "").replace(/\/$/, "");
-  const betaAccessToken = String(config.betaAccessToken || "");
+  const messageEndpoint = String(config.messageEndpoint || "/chatbot/ai-beta-message.php");
+  const maxMessageChars = Number(config.maxMessageChars) || 800;
   let userId = normalizeUserId(config.userId);
   let userIdPromise = null;
   const thread = document.getElementById("aiBetaThread");
   const form = document.getElementById("aiBetaForm");
   const input = document.getElementById("aiBetaInput");
   const soundToggle = document.getElementById("aiBetaSoundToggle");
+  const characterCounter = document.getElementById("aiBetaCharacterCounter");
   const soundPreferenceKey = "madraset-assistant-sound-enabled";
   const defaultPlaceholder = input ? input.getAttribute("placeholder") || "" : "";
 
@@ -17,6 +18,7 @@
 
   const sessionId = getOrCreateSessionId();
   const conversationId = getOrCreateConversationId();
+  const assistantDeviceId = getOrCreateDeviceId();
   let lastResponse = null;
   let activeFollowUp = null;
   let followUpBanner = null;
@@ -32,7 +34,12 @@
     void submitMessage();
   });
 
-  input.addEventListener("input", syncInputHeight);
+  input.maxLength = maxMessageChars;
+  input.addEventListener("input", function () {
+    syncInputHeight();
+    updateCharacterCounter();
+  });
+  updateCharacterCounter();
 
   input.addEventListener("keydown", function (event) {
     if (event.key === "Enter" && !event.shiftKey && window.innerWidth >= 760) {
@@ -47,8 +54,13 @@
       return;
     }
 
-    if (!workerBaseUrl || !betaAccessToken) {
+    if (!messageEndpoint) {
       appendAssistantError("إعدادات النسخة التجريبية ناقصة. راجع مسؤول الموقع.");
+      return;
+    }
+
+    if (message.length > maxMessageChars) {
+      appendAssistantError("الرسالة أطول من الحد المسموح. من فضلك اختصرها شوية.");
       return;
     }
 
@@ -60,19 +72,21 @@
     playAssistantCue("send");
     input.value = "";
     syncInputHeight();
+    updateCharacterCounter();
     const loadingMessage = appendLoadingMessage();
 
     try {
       const resolvedUserId = await getResolvedUserId();
-      const response = await fetch(workerBaseUrl + "/api/assistant/message", {
+      const response = await fetch(messageEndpoint, {
         method: "POST",
+        credentials: "same-origin",
         headers: {
           "content-type": "application/json",
-          "x-assistant-beta-token": betaAccessToken,
         },
         body: JSON.stringify({
           session_id: sessionId,
           conversation_id: conversationId,
+          assistant_device_id: assistantDeviceId,
           user_id: resolvedUserId,
           message: message,
           ...(followUpForRequest ? { follow_up: followUpForRequest } : {}),
@@ -226,6 +240,15 @@
       // Keep chat usable if audio is blocked by the browser.
     }
   }
+  function updateCharacterCounter() {
+    if (!characterCounter) {
+      return;
+    }
+    const remaining = Math.max(0, maxMessageChars - input.value.length);
+    characterCounter.textContent = "متبقي " + remaining + " من " + maxMessageChars + " حرف";
+    characterCounter.classList.toggle("is-over-limit", remaining <= 0);
+  }
+
   function normalizeUserId(value) {
     if (value === null || value === undefined) {
       return null;
@@ -496,13 +519,14 @@
     try {
       const chunks = Array.isArray(data.retrieved_chunks) ? data.retrieved_chunks : [];
       const citations = Array.isArray(data.citations) ? data.citations : [];
-      const response = await fetch(workerBaseUrl + "/api/assistant/feedback", {
+      const response = await fetch(messageEndpoint, {
         method: "POST",
+        credentials: "same-origin",
         headers: {
           "content-type": "application/json",
-          "x-assistant-beta-token": betaAccessToken,
         },
         body: JSON.stringify({
+          request_type: "feedback",
           session_id: sessionId,
           message_id: data.message_id,
           conversation_id: data.conversation_id || conversationId,
@@ -668,6 +692,10 @@
 
   function getOrCreateConversationId() {
     return getOrCreateStoredId("madraset-assistant-conversation-id");
+  }
+
+  function getOrCreateDeviceId() {
+    return getOrCreateStoredId("madraset-assistant-device-id");
   }
 
   function getOrCreateStoredId(key) {

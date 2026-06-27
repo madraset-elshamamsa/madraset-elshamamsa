@@ -26,7 +26,9 @@ import {
   createGroundedAnswerResponse,
   createRetrievalOnlyResponse,
 } from "./response";
-import type { AssistantMessageRequest, AssistantMessageResponse, Env, RetrievedChunk } from "./types";
+import type { AssistantMessageRequest, AssistantMessageResponse, AssistantWorkerCpuTiming, Env, RetrievedChunk } from "./types";
+
+const WORKER_CPU_BUDGET_MS = 8;
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -54,6 +56,7 @@ app.post("/api/assistant/message", async (c) => {
   }
 
   const startedAt = Date.now();
+  const cpu = createCpuTimer();
   let body: unknown;
   try {
     body = await c.req.json();
@@ -61,14 +64,14 @@ app.post("/api/assistant/message", async (c) => {
     return c.json({ error: "invalid_request" }, 400);
   }
 
-  const request = parseAssistantMessageRequest(body);
+  const request = cpu.measure("parse_validation", () => parseAssistantMessageRequest(body));
   if (!request) {
     return c.json({ error: "invalid_request" }, 400);
   }
 
-  const retrievalQuery = buildRetrievalQuery(request);
-  const normalizedQuery = normalizeArabicForSearch(retrievalQuery);
-  const retrievedChunks = await retrieveChunks(c.env, normalizedQuery);
+  const retrievalQuery = request.retrieval_query ?? buildRetrievalQuery(request);
+  const normalizedQuery = request.normalized_query ?? cpu.measure("normalization_routing", () => normalizeArabicForSearch(retrievalQuery));
+  const retrievedChunks = await retrieveChunks(c.env, normalizedQuery, cpu);
   const chunks = request.follow_up
     ? mergeChunks(
       await hydrateChunksByIds(c.env, request.follow_up.previous_cited_chunk_ids),
@@ -76,12 +79,13 @@ app.post("/api/assistant/message", async (c) => {
     )
     : retrievedChunks;
   if (request.retrieval_only) {
-    const response = createRetrievalOnlyResponse({
+    const response = cpu.measure("response_build", () => createRetrievalOnlyResponse({
       conversationId: request.conversation_id,
       query: request.message,
       normalizedQuery,
       chunks,
-    });
+    }));
+    finalizeResponseCpu(response, cpu);
 
     return c.json(response);
   }
@@ -93,21 +97,24 @@ app.post("/api/assistant/message", async (c) => {
   });
 
   if (gate.action === "fallback") {
-    const response = createFallbackAnswerResponse({
+    const response = cpu.measure("response_build", () => createFallbackAnswerResponse({
       conversationId: request.conversation_id,
       query: request.message,
       normalizedQuery,
       chunks,
       fallbackReason: gate.reason,
-    });
+    }));
+    finalizeResponseCpu(response, cpu);
 
-    await scheduleAssistantQueryEvent(c, {
+    await cpu.measureAsync("observability_scheduling", () => scheduleAssistantQueryEvent(c, {
       request,
       response,
       normalizedQuery,
       chunks,
       startedAt,
-    });
+      workerCpu: snapshotCpu(cpu),
+    }));
+    finalizeResponseCpu(response, cpu);
     await scheduleAssistantUsage(c, {
       request,
       responseKind: "fallback",
@@ -124,21 +131,24 @@ app.post("/api/assistant/message", async (c) => {
   });
 
   if (!answerResult.ok && isProviderFailure(answerResult.debug)) {
-    const response = createFallbackAnswerResponse({
+    const response = cpu.measure("response_build", () => createFallbackAnswerResponse({
       conversationId: request.conversation_id,
       query: request.message,
       normalizedQuery,
       chunks,
       fallbackReason: "model_provider_error",
-    });
+    }));
+    finalizeResponseCpu(response, cpu);
 
-    await scheduleAssistantQueryEvent(c, {
+    await cpu.measureAsync("observability_scheduling", () => scheduleAssistantQueryEvent(c, {
       request,
       response,
       normalizedQuery,
       chunks,
       startedAt,
-    });
+      workerCpu: snapshotCpu(cpu),
+    }));
+    finalizeResponseCpu(response, cpu);
     await scheduleAssistantUsage(c, {
       request,
       responseKind: "fallback",
@@ -150,22 +160,25 @@ app.post("/api/assistant/message", async (c) => {
 
   const groundedAnswer = answerResult.ok ? answerResult.answer : createHandoffAnswer();
 
-  const response = createGroundedAnswerResponse({
+  const response = cpu.measure("response_build", () => createGroundedAnswerResponse({
     conversationId: request.conversation_id,
     query: request.message,
     normalizedQuery,
     chunks,
     groundedAnswer,
     answerDebug: answerResult.debug,
-  });
+  }));
+  finalizeResponseCpu(response, cpu);
 
-  await scheduleAssistantQueryEvent(c, {
+  await cpu.measureAsync("observability_scheduling", () => scheduleAssistantQueryEvent(c, {
     request,
     response,
     normalizedQuery,
     chunks,
     startedAt,
-  });
+    workerCpu: snapshotCpu(cpu),
+  }));
+  finalizeResponseCpu(response, cpu);
   await scheduleAssistantUsage(c, {
     request,
     responseKind: answerResult.ok ? "model" : "fallback",
@@ -174,6 +187,64 @@ app.post("/api/assistant/message", async (c) => {
 
   return c.json(response);
 });
+
+type CpuTimer = {
+  addPhase: (name: string, ms: number) => void;
+  measure: <T>(name: string, fn: () => T) => T;
+  measureAsync: <T>(name: string, fn: () => Promise<T>) => Promise<T>;
+  phases: Record<string, number>;
+};
+
+function createCpuTimer(): CpuTimer {
+  const phases: Record<string, number> = {};
+  const addPhase = (name: string, ms: number) => {
+    if (!Number.isFinite(ms) || ms < 0) return;
+    phases[name] = roundCpuMs((phases[name] ?? 0) + ms);
+  };
+  return {
+    phases,
+    addPhase,
+    measure: (name, fn) => {
+      const startedAt = performance.now();
+      try {
+        return fn();
+      } finally {
+        addPhase(name, performance.now() - startedAt);
+      }
+    },
+    measureAsync: async (name, fn) => {
+      const startedAt = performance.now();
+      try {
+        return await fn();
+      } finally {
+        addPhase(name, performance.now() - startedAt);
+      }
+    },
+  };
+}
+
+function snapshotCpu(cpu: CpuTimer): AssistantWorkerCpuTiming {
+  const phases = { ...cpu.phases };
+  const cpuMs = roundCpuMs(Object.values(phases).reduce((total, value) => total + value, 0));
+  return {
+    cpu_ms: cpuMs,
+    over_budget: cpuMs > WORKER_CPU_BUDGET_MS,
+    phases,
+  };
+}
+
+function finalizeResponseCpu(response: AssistantMessageResponse, cpu: CpuTimer): void {
+  response.debug ??= {
+    query: "",
+    normalized_query: "",
+    retrieval_mode: "controlled_hybrid",
+  };
+  response.debug.worker_cpu = snapshotCpu(cpu);
+}
+
+function roundCpuMs(value: number): number {
+  return Math.round(value * 1000) / 1000;
+}
 
 function buildRetrievalQuery(request: AssistantMessageRequest): string {
   if (!request.follow_up) {
@@ -208,6 +279,7 @@ async function scheduleAssistantQueryEvent(
     normalizedQuery: string;
     chunks: RetrievedChunk[];
     startedAt: number;
+    workerCpu?: AssistantWorkerCpuTiming;
   },
 ): Promise<void> {
   const write = storeAssistantQueryEvent(c.env, input);

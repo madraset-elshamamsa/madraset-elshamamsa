@@ -156,6 +156,18 @@ Omit `--limit` for the full core set. The runner writes:
 - `analysis/assistant-ingest/wa3zat-assistant-worker-answer-eval-results.md`
 - `analysis/assistant-ingest/wa3zat-assistant-worker-answer-eval-responses.json`
 
+## Public PHP Proxy
+
+The public beta page should call `madraset-elshamamsa.com/chatbot/ai-beta-message.php`. That PHP endpoint owns public prompt sanitization, keeps `ASSISTANT_BETA_ACCESS_TOKEN` server-side, forwards `assistant_device_id`, `session_id`, and resolved `user_id`, and preserves successful quota/fallback responses from the Worker.
+
+Direct Worker calls still require `x-assistant-beta-token` and keep the same validation limits so the PHP layer cannot be bypassed for oversized prompts.
+
+## CPU Budget And Observability
+
+The free-plan target is normal Worker JS CPU below 8 ms per invocation. Responses include `debug.worker_cpu` with `cpu_ms`, `over_budget`, and per-phase timings. D1 observability stores the same fields after migration `0005_add_assistant_cpu_observability.sql`, and the admin dashboard shows the over-budget count, percentage, recent over-budget events, and worst phase.
+
+Apply the D1 migration manually only after explicit `SQL_APPROVED`; do not rely on Worker deployment to mutate the production schema.
+
 ## Cloudflare Configuration
 
 `wrangler.jsonc` intentionally does not bind AI Search. Before deployment, add

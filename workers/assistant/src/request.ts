@@ -1,12 +1,16 @@
 import type { AssistantFollowUpContext, AssistantMessageRequest } from "./types";
 
+const MAX_MESSAGE_CHARS = 800;
+const MAX_FOLLOW_UP_CHARS = 1200;
+
 export function parseAssistantMessageRequest(value: unknown): AssistantMessageRequest | null {
   if (!value || typeof value !== "object") {
     return null;
   }
 
   const candidate = value as Partial<AssistantMessageRequest>;
-  if (typeof candidate.message !== "string" || candidate.message.trim().length === 0) {
+  const message = normalizeString(candidate.message, MAX_MESSAGE_CHARS);
+  if (!message) {
     return null;
   }
 
@@ -27,7 +31,9 @@ export function parseAssistantMessageRequest(value: unknown): AssistantMessageRe
       typeof candidate.user_id === "string" && candidate.user_id.trim()
         ? candidate.user_id.trim()
         : undefined,
-    message: candidate.message.trim(),
+    message,
+    normalized_query: normalizeString(candidate.normalized_query, MAX_MESSAGE_CHARS * 2),
+    retrieval_query: normalizeString(candidate.retrieval_query, MAX_MESSAGE_CHARS * 2),
     page_context:
       candidate.page_context && typeof candidate.page_context === "object"
         ? {
@@ -54,10 +60,10 @@ function parseFollowUpContext(value: unknown): AssistantFollowUpContext | undefi
 
   const candidate = value as Partial<AssistantFollowUpContext>;
   const parentMessageId = normalizeString(candidate.parent_message_id);
-  const previousUserMessage = normalizeString(candidate.previous_user_message);
-  const previousAssistantAnswer = normalizeString(candidate.previous_assistant_answer);
+  const previousUserMessage = normalizeString(candidate.previous_user_message, MAX_FOLLOW_UP_CHARS);
+  const previousAssistantAnswer = normalizeString(candidate.previous_assistant_answer, MAX_FOLLOW_UP_CHARS);
   const previousCitedChunkIds = Array.isArray(candidate.previous_cited_chunk_ids)
-    ? uniqueStrings(candidate.previous_cited_chunk_ids.map(normalizeString))
+    ? uniqueStrings(candidate.previous_cited_chunk_ids.map((value) => normalizeString(value)))
     : [];
 
   if (!parentMessageId || !previousUserMessage || !previousAssistantAnswer) {
@@ -72,8 +78,15 @@ function parseFollowUpContext(value: unknown): AssistantFollowUpContext | undefi
   };
 }
 
-function normalizeString(value: unknown): string | undefined {
-  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+function normalizeString(value: unknown, maxChars = 120): string | undefined {
+  if (typeof value !== "string") {
+    return undefined;
+  }
+  const normalized = value.trim();
+  if (!normalized || normalized.length > maxChars) {
+    return undefined;
+  }
+  return normalized;
 }
 
 function uniqueStrings(values: Array<string | undefined>): string[] {

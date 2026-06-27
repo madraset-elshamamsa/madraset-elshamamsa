@@ -2,8 +2,6 @@
 include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/secrets_loader.php';
 
-$assistantWorkerBaseUrl = site_secret('ASSISTANT_WORKER_BASE_URL', 'http://localhost:8787');
-$assistantBetaAccessToken = site_secret('ASSISTANT_BETA_ACCESS_TOKEN', '');
 $assistantUserId = null;
 if (isset($session) && is_array($session) && isset($session['user_id'])) {
     $assistantUserId = $session['user_id'];
@@ -15,9 +13,9 @@ if (isset($session) && is_array($session) && isset($session['user_id'])) {
     }
 }
 $assistantConfig = [
-    'workerBaseUrl' => rtrim($assistantWorkerBaseUrl, '/'),
-    'betaAccessToken' => $assistantBetaAccessToken,
+    'messageEndpoint' => '/chatbot/ai-beta-message.php',
     'userId' => $assistantUserId,
+    'maxMessageChars' => 800,
 ];
 
 if (!function_exists('esc')) {
@@ -109,7 +107,10 @@ if (!function_exists('esc')) {
 
             <form class="ai-beta-form" id="aiBetaForm">
                 <label class="visually-hidden" for="aiBetaInput">اكتب سؤالك</label>
-                <textarea id="aiBetaInput" rows="3" placeholder="مثلاً: يعني إيه الطريق الداخلي؟" required></textarea>
+                <textarea id="aiBetaInput" rows="3" maxlength="800" placeholder="مثلاً: يعني إيه الطريق الداخلي؟"
+                    required></textarea>
+                <div class="ai-beta-character-limit" id="aiBetaCharacterCounter" aria-live="polite">متبقي 800 من 800 حرف
+                </div>
                 <button class="ai-beta-send" type="submit" aria-label="إرسال السؤال">
                     <i class="fas fa-paper-plane" aria-hidden="true"></i>
                     <span>إرسال</span>

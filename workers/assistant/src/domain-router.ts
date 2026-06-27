@@ -105,6 +105,10 @@ const DOMAIN_TERMS: Record<SemanticDomain, string[]> = {
 };
 
 const BROAD_FEAST_TERMS = ["عيد", "اعياد", "الميلاد", "الغطاس", "القيامه", "التجسد"];
+const NORMALIZED_DOMAIN_TERMS = Object.fromEntries(
+  ALL_DOMAINS.map((domain) => [domain, DOMAIN_TERMS[domain].map(normalizeQuery)]),
+) as Record<SemanticDomain, string[]>;
+const NORMALIZED_BROAD_FEAST_TERMS: string[] = BROAD_FEAST_TERMS.map(normalizeQuery);
 
 export function routeRetrievalDomains(query: string): DomainRoute {
   const normalized = normalizeQuery(query);
@@ -114,15 +118,15 @@ export function routeRetrievalDomains(query: string): DomainRoute {
   >;
 
   for (const domain of ALL_DOMAINS) {
-    for (const term of DOMAIN_TERMS[domain]) {
-      if (normalized.includes(normalizeQuery(term))) {
+    for (const term of NORMALIZED_DOMAIN_TERMS[domain]) {
+      if (normalized.includes(term)) {
         scores[domain] += term.length > 4 ? 3 : 2;
       }
     }
   }
 
-  const hasBroadFeastTerm = BROAD_FEAST_TERMS.some((term) =>
-    normalized.includes(normalizeQuery(term)),
+  const hasBroadFeastTerm = NORMALIZED_BROAD_FEAST_TERMS.some((term) =>
+    normalized.includes(term),
   );
   if (hasBroadFeastTerm) {
     scores.taqs += 3;

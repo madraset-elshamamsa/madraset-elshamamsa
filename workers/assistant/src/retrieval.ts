@@ -4,6 +4,7 @@
   RetrievedChunk,
   StoredChunk,
   VectorizeMatch,
+  AssistantCpuPhaseRecorder,
 } from "./types";
 import { routeRetrievalDomains } from "./domain-router";
 import { normalizeArabicForSearch } from "./arabic";
@@ -25,6 +26,15 @@ type LexicalRecord = Partial<StoredChunk> & {
 };
 
 type DomainScores = Record<SemanticDomain, number>;
+
+type LexicalQueryFeatures = {
+  normalizedQuery: string;
+  tokens: string[];
+  phrases: string[];
+  compactQuery: string;
+  looseTokens: string[];
+  rawTokenCount: number;
+};
 
 const DEFAULT_TOP_K = 5;
 const DEFAULT_CANDIDATE_K = 30;
@@ -78,6 +88,7 @@ const LOW_SIGNAL_TERMS = new Set(
 export async function retrieveChunks(
   env: Env,
   normalizedQuery: string,
+  cpu?: AssistantCpuPhaseRecorder,
 ): Promise<RetrievedChunk[]> {
   const topK = parsePositiveInt(env.RETRIEVAL_TOP_K, DEFAULT_TOP_K, 20);
   const candidateK = parsePositiveInt(
@@ -87,6 +98,7 @@ export async function retrieveChunks(
   );
 
   const searchQuery = normalizeArabicForSearch(normalizedQuery).toLowerCase();
+  const queryFeatures = createLexicalQueryFeatures(searchQuery);
   const route = routeRetrievalDomains(searchQuery);
   const routedDomains = route.domains;
   const vectorCandidates = await retrieveVectorCandidates(
@@ -98,7 +110,7 @@ export async function retrieveChunks(
   const vectorOnly = await hydrateCandidates(env, vectorCandidates, topK);
   const shouldRunLexical = shouldRunLexicalFallback(
     env,
-    searchQuery,
+    queryFeatures,
     routedDomains,
     route.scores,
     vectorCandidates,
@@ -111,15 +123,16 @@ export async function retrieveChunks(
 
   const lexicalCandidates = await retrieveLexicalCandidates(
     env,
-    searchQuery,
+    queryFeatures,
     candidateK,
     lexicalFallbackDomains(routedDomains, vectorCandidates),
     route.scores,
+    cpu,
   );
   const metadataCandidates =
     shouldUseMetadataFallback(routedDomains, route.scores) ||
       (vectorCandidates[0]?.score ?? 1) < LEXICAL_LOW_VECTOR_SCORE_THRESHOLD
-      ? await retrieveMetadataCandidates(env, searchQuery, candidateK)
+      ? await retrieveMetadataCandidates(env, queryFeatures, candidateK, cpu)
       : [];
   const strongMetadataCandidates = metadataCandidates.filter(
     (candidate) => candidate.score >= METADATA_STRONG_SCORE_THRESHOLD,
@@ -142,7 +155,7 @@ export async function retrieveChunks(
 
 function shouldRunLexicalFallback(
   env: Env,
-  normalizedQuery: string,
+  queryFeatures: LexicalQueryFeatures,
   routedDomains: SemanticDomain[],
   domainScores: DomainScores,
   vectorCandidates: RetrievalCandidate[],
@@ -158,10 +171,10 @@ function shouldRunLexicalFallback(
   }
 
   if (routedDomains.includes("tari5") || routedDomains.includes("saints")) {
-    if (rawTokenCount(normalizedQuery) >= 4) {
+    if (queryFeatures.rawTokenCount >= 4) {
       return true;
     }
-    if (hasExactRetrievalIntent(normalizedQuery, routedDomains, domainScores, vectorChunks)) {
+    if (hasExactRetrievalIntent(queryFeatures, routedDomains, domainScores, vectorChunks)) {
       return true;
     }
     const routedSet = new Set<string>(routedDomains);
@@ -178,7 +191,7 @@ function shouldRunLexicalFallback(
   }
 
   return hasExactRetrievalIntent(
-    normalizedQuery,
+    queryFeatures,
     routedDomains,
     domainScores,
     vectorChunks,
@@ -290,6 +303,18 @@ function parsePositiveInt(
   return parsed;
 }
 
+function createLexicalQueryFeatures(normalizedQuery: string): LexicalQueryFeatures {
+  const tokens = tokenize(normalizedQuery);
+  return {
+    normalizedQuery,
+    tokens,
+    phrases: buildQueryPhrases(tokens),
+    compactQuery: compactSearchValue(normalizedQuery),
+    looseTokens: tokens.map(stripInternalAlefs),
+    rawTokenCount: rawTokenCount(normalizedQuery),
+  };
+}
+
 async function retrieveVectorCandidates(
   env: Env,
   normalizedQuery: string,
@@ -384,19 +409,21 @@ function shouldUseMetadataFallback(
 
 async function retrieveMetadataCandidates(
   env: Env,
-  normalizedQuery: string,
+  queryFeatures: LexicalQueryFeatures,
   candidateK: number,
+  cpu?: AssistantCpuPhaseRecorder,
 ): Promise<RetrievalCandidate[]> {
   const corpus = await env.ASSISTANT_CHUNKS?.get(METADATA_LEXICAL_KEY, { type: "json" });
   if (!Array.isArray(corpus)) {
     return [];
   }
 
-  return corpus
+  const startedAt = performance.now();
+  const candidates = corpus
     .filter(isLexicalRecord)
     .map((chunk) => ({
       chunk,
-      score: scoreMetadataChunk(chunk, normalizedQuery),
+      score: scoreMetadataChunk(chunk, queryFeatures),
     }))
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score)
@@ -407,25 +434,30 @@ async function retrieveMetadataCandidates(
       source: "metadata" as const,
       score: entry.score,
     }));
+  cpu?.addPhase("metadata_scoring", performance.now() - startedAt);
+  return candidates;
 }
 async function retrieveLexicalCandidates(
   env: Env,
-  normalizedQuery: string,
+  queryFeatures: LexicalQueryFeatures | string,
   candidateK: number,
-  routedDomains = routeRetrievalDomains(normalizedQuery).domains,
-  domainScores = routeRetrievalDomains(normalizedQuery).scores,
+  routedDomains = routeRetrievalDomains(typeof queryFeatures === "string" ? queryFeatures : queryFeatures.normalizedQuery).domains,
+  domainScores = routeRetrievalDomains(typeof queryFeatures === "string" ? queryFeatures : queryFeatures.normalizedQuery).scores,
+  cpu?: AssistantCpuPhaseRecorder,
 ): Promise<RetrievalCandidate[]> {
   const corpus = (
-    await loadLexicalCorpora(env, routedDomains, normalizedQuery, domainScores)
+    await loadLexicalCorpora(env, routedDomains, typeof queryFeatures === "string" ? queryFeatures : queryFeatures.normalizedQuery, domainScores)
   ).flat();
   if (!corpus.length) {
     return [];
   }
 
-  return corpus
+  const features = typeof queryFeatures === "string" ? createLexicalQueryFeatures(queryFeatures) : queryFeatures;
+  const startedAt = performance.now();
+  const candidates = corpus
     .map((chunk) => ({
       chunk,
-      score: scoreLexicalChunk(chunk, normalizedQuery),
+      score: scoreLexicalChunk(chunk, features),
     }))
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score)
@@ -433,10 +465,12 @@ async function retrieveLexicalCandidates(
     .map((entry, index) => ({
       chunk_id: entry.chunk.chunk_id,
       rank: index + 1,
-      source: "lexical",
+      source: "lexical" as const,
       score: entry.score,
       chunk: isStoredChunk(entry.chunk) ? entry.chunk : undefined,
     }));
+  cpu?.addPhase("lexical_scoring", performance.now() - startedAt);
+  return candidates;
 }
 
 async function loadLexicalCorpora(
@@ -514,13 +548,13 @@ function hasVerseLookupIntent(normalizedQuery: string): boolean {
   return hasVerseTerm || hasReferenceShape;
 }
 
-function scoreMetadataChunk(chunk: LexicalRecord, normalizedQuery: string): number {
+function scoreMetadataChunk(chunk: LexicalRecord, query: LexicalQueryFeatures): number {
   const title = normalizeLexicalValue(chunk.title);
   const section = normalizeLexicalValue(chunk.section);
-  const exactNameBoost = title === normalizedQuery || section === normalizedQuery ? 80 : 0;
-  return exactNameBoost + scoreLexicalChunk({ ...chunk, text: undefined, search_text: undefined }, normalizedQuery);
+  const exactNameBoost = title === query.normalizedQuery || section === query.normalizedQuery ? 80 : 0;
+  return exactNameBoost + scoreLexicalChunk({ ...chunk, text: undefined, search_text: undefined }, query);
 }
-function scoreLexicalChunk(chunk: LexicalRecord, normalizedQuery: string): number {
+function scoreLexicalChunk(chunk: LexicalRecord, query: LexicalQueryFeatures): number {
   const shouldUseEnrichment = chunk.semanticDomain === "bible";
   const haystacks = [
     { value: chunk.title, weight: 20 },
@@ -546,15 +580,15 @@ function scoreLexicalChunk(chunk: LexicalRecord, normalizedQuery: string): numbe
     { value: joinedField(chunk.authors), weight: 6 },
     { value: chunk.text, weight: 4 },
   ];
-  const tokens = tokenize(normalizedQuery);
-  const queryPhrases = buildQueryPhrases(tokens);
+  const tokens = query.tokens;
+  const queryPhrases = query.phrases;
   let score = 0;
 
   for (const haystack of haystacks) {
     const value = normalizeLexicalValue(haystack.value);
     const compactValue = compactSearchValue(value);
     const looseValue = stripInternalAlefs(value);
-    if (value.includes(normalizedQuery)) {
+    if (value.includes(query.normalizedQuery)) {
       score += haystack.weight;
     }
     for (const token of tokens) {
@@ -581,7 +615,7 @@ function scoreLexicalChunk(chunk: LexicalRecord, normalizedQuery: string): numbe
 
   score += titleCoveragePrior(chunk, tokens);
 
-  if (isBroadTitleQuery(chunk, normalizedQuery, tokens)) {
+  if (isBroadTitleQuery(chunk, query.normalizedQuery, tokens)) {
     score += BROAD_TITLE_INTRO_PRIOR / (chunkOrdinal(chunk.chunk_id) + 1);
   }
 
@@ -707,17 +741,17 @@ function lexicalStringField(source: LexicalRecord, key: string): string | undefi
 }
 
 function hasExactRetrievalIntent(
-  normalizedQuery: string,
+  queryFeatures: LexicalQueryFeatures,
   routedDomains: SemanticDomain[],
   domainScores: DomainScores,
   vectorChunks: RetrievedChunk[],
 ): boolean {
-  const tokens = tokenize(normalizedQuery);
-  if (hasExactTitleIntent(tokens, normalizedQuery, vectorChunks)) {
+  const tokens = queryFeatures.tokens;
+  if (hasExactTitleIntent(tokens, queryFeatures.normalizedQuery, queryFeatures.rawTokenCount, vectorChunks)) {
     return true;
   }
   const titleOverlap = bestVectorTitleQueryCoverage(tokens, vectorChunks);
-  if (rawTokenCount(normalizedQuery) <= 3 && titleOverlap < 0.25) {
+  if (queryFeatures.rawTokenCount <= 3 && titleOverlap < 0.25) {
     return true;
   }
   if (
@@ -770,9 +804,9 @@ function rawTokenCount(value: string): number {
 function hasExactTitleIntent(
   queryTokens: string[],
   normalizedQuery: string,
+  queryRawTokenCount: number,
   vectorChunks: RetrievedChunk[],
 ): boolean {
-  const queryRawTokenCount = rawTokenCount(normalizedQuery);
   for (const chunk of vectorChunks) {
     const title = normalizeLexicalValue(chunk.title);
     const titleTokens = tokenize(title);

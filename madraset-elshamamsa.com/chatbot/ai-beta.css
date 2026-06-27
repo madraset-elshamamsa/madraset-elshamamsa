@@ -339,7 +339,22 @@ section.container.ai-beta-chat {
   outline: 0;
 }
 
+.ai-beta-character-limit {
+  grid-column: 1;
+  color: var(--ai-beta-muted);
+  font-size: 0.82rem;
+  line-height: 1.2;
+  padding-inline-start: 0.25rem;
+}
+
+.ai-beta-character-limit.is-over-limit {
+  color: var(--ai-beta-error-text);
+  font-weight: 700;
+}
+
 .ai-beta-send {
+  grid-column: 2;
+  grid-row: 1 / span 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -510,6 +525,8 @@ section.container.ai-beta-chat {
   }
 
   .ai-beta-send {
+    grid-column: 2;
+    grid-row: 1 / span 2;
     min-width: 2.85rem;
     width: 2.85rem;
     height: 2.85rem;
