@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/secrets_loader.php';
 
@@ -75,17 +75,30 @@ if (!function_exists('esc')) {
             <div class="row">
                 <div class="col-12 col-lg-10 offset-lg-1">
                     <p class="lead fw-normal text-center">
-                        <?php echo $pageDescription; ?>
+                        اسأل مساعد مدرسة الشمامسة عن محتوى الموقع المدعوم، ولو عنده إجابة من المصادر المتاحة هيعرضها مع
+                        روابط تساعدك تكمل قراءة ومراجعة.
                     </p>
-                    <p class="note note-primary mb-3">
-                        لو السؤال محتاج خادم متخصص أو المصدر مش واضح، المساعد هيقول كده بدل ما يخمّن. الإجابة
-                    </p>
+                    <ul class="ai-beta-usage-list" aria-label="طريقة استخدام المساعد">
+                        <li><i class="fas fa-search" aria-hidden="true"></i><span>اسأل عن موضوع موجود في محتوى الموقع
+                                المدعوم.</span></li>
+                        <li><i class="fas fa-link" aria-hidden="true"></i><span>راجع المصادر والروابط التي تظهر مع
+                                الإجابة.</span></li>
+                        <li><i class="fas fa-info-circle" aria-hidden="true"></i><span>لو المعلومة مش موجودة أو مش
+                                مؤكدة، المساعد هيقول لك بدل ما يخمّن.</span></li>
+                    </ul>
                 </div>
             </div>
         </section>
         <!-- End title and description -->
 
         <section class="container card p-0 mb-5 ai-beta-chat" aria-label="محادثة المساعد الذكي">
+            <div class="ai-beta-chat-tools" aria-label="إعدادات المحادثة">
+                <span><i class="fas fa-comments" aria-hidden="true"></i> محادثة مع محتوى الموقع</span>
+                <button class="ai-beta-sound-toggle" id="aiBetaSoundToggle" type="button" aria-pressed="false">
+                    <i class="fas fa-volume-mute" aria-hidden="true"></i>
+                    <span>الصوت مغلق</span>
+                </button>
+            </div>
             <div class="ai-beta-thread" id="aiBetaThread" aria-live="polite">
                 <article class="ai-beta-message ai-beta-message-assistant">
                     <div class="ai-beta-message-body">
@@ -102,6 +115,12 @@ if (!function_exists('esc')) {
                     <span>إرسال</span>
                 </button>
             </form>
+            <p class="ai-beta-disclaimer ai-beta-ai-warning">
+                <i class="fas fa-info-circle" aria-hidden="true"></i>
+                <span>المساعد يستخدم AI وقد يخطئ. راجع المصادر، واستخدم 👍 / 👎 لتقييم الإجابات. للمشاكل الكبيرة أو
+                    اقتراحات التحسين، <a href="/contactus.php?source=ai-chat#contact-form" target="_blank">ابعت لنا من
+                        هنا</a>.</span>
+            </p>
         </section>
     </main>
 

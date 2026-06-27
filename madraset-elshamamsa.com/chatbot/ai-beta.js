@@ -7,6 +7,8 @@
   const thread = document.getElementById("aiBetaThread");
   const form = document.getElementById("aiBetaForm");
   const input = document.getElementById("aiBetaInput");
+  const soundToggle = document.getElementById("aiBetaSoundToggle");
+  const soundPreferenceKey = "madraset-assistant-sound-enabled";
   const defaultPlaceholder = input ? input.getAttribute("placeholder") || "" : "";
 
   if (!thread || !form || !input) {
@@ -18,9 +20,12 @@
   let lastResponse = null;
   let activeFollowUp = null;
   let followUpBanner = null;
+  let soundEnabled = readSoundPreference();
+  let audioContext = null;
   let isSending = false;
 
   initializeFollowUpBanner();
+  initializeSoundToggle();
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -52,6 +57,7 @@
     isSending = true;
     setFormDisabled(true);
     appendUserMessage(message);
+    playAssistantCue("send");
     input.value = "";
     syncInputHeight();
     const loadingMessage = appendLoadingMessage();
@@ -87,9 +93,11 @@
       loadingMessage.remove();
       clearFollowUpContext();
       await appendAssistantResponse(data, message);
+      playAssistantCue("receive");
     } catch (_error) {
       loadingMessage.remove();
       appendAssistantError("حصلت مشكلة في الاتصال بالمساعد. جرّب تاني بعد لحظات.");
+      playAssistantCue("error");
     } finally {
       isSending = false;
       setFormDisabled(false);
@@ -141,6 +149,83 @@
     input.style.height = Math.min(input.scrollHeight, 160) + "px";
   }
 
+  function initializeSoundToggle() {
+    if (!soundToggle) {
+      return;
+    }
+
+    updateSoundToggle();
+    soundToggle.addEventListener("click", function () {
+      soundEnabled = !soundEnabled;
+      storeSoundPreference(soundEnabled);
+      updateSoundToggle();
+      if (soundEnabled) {
+        playAssistantCue("enable");
+      }
+    });
+  }
+
+  function updateSoundToggle() {
+    if (!soundToggle) {
+      return;
+    }
+
+    soundToggle.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+    soundToggle.setAttribute("aria-label", soundEnabled ? "إيقاف صوت المحادثة" : "تشغيل صوت المحادثة");
+    soundToggle.innerHTML = soundEnabled
+      ? '<i class="fas fa-volume-up" aria-hidden="true"></i><span>الصوت شغال</span>'
+      : '<i class="fas fa-volume-mute" aria-hidden="true"></i><span>الصوت مغلق</span>';
+  }
+
+  function readSoundPreference() {
+    try {
+      return localStorage.getItem(soundPreferenceKey) === "1";
+    } catch (_error) {
+      return false;
+    }
+  }
+
+  function storeSoundPreference(value) {
+    try {
+      localStorage.setItem(soundPreferenceKey, value ? "1" : "0");
+    } catch (_error) {
+      // Sound is optional; ignore storage failures.
+    }
+  }
+
+  function playAssistantCue(type) {
+    if (!soundEnabled) {
+      return;
+    }
+
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) {
+      return;
+    }
+
+    try {
+      if (!audioContext) {
+        audioContext = new AudioCtor();
+      }
+
+      const now = audioContext.currentTime;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const frequency = type === "error" ? 180 : type === "receive" ? 520 : 420;
+      const duration = type === "error" ? 0.16 : 0.08;
+
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.035, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      oscillator.connect(gain).connect(audioContext.destination);
+      oscillator.start(now);
+      oscillator.stop(now + duration + 0.02);
+    } catch (_error) {
+      // Keep chat usable if audio is blocked by the browser.
+    }
+  }
   function normalizeUserId(value) {
     if (value === null || value === undefined) {
       return null;
