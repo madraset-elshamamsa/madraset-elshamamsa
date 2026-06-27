@@ -1,6 +1,6 @@
 # Assistant Observability
 
-> Last updated: 2026-06-20 | Status: Active
+> Last updated: 2026-06-27 | Status: Active
 
 ## Summary
 
@@ -22,6 +22,7 @@ message request. The row records:
 - confidence, answer mode, failure reason, retrieval mode, and latency
 - semantic domains, doc IDs, chunk IDs, and citation URLs as compact JSON arrays
 - mirrored feedback rating when a matching thumbs up/down event arrives
+- Worker JS CPU timing: `worker_cpu_ms`, `worker_cpu_over_budget`, and `worker_cpu_phases_json`
 
 Raw query text is kept for early beta debugging. Full answer text is not stored
 in v1; the response metadata, source IDs, and feedback are enough to diagnose
@@ -47,14 +48,16 @@ Dashboard v1 shows:
 - unanswered queries grouped by failure reason
 - semantic-domain aggregates
 - source aggregates by doc ID JSON
+- Worker CPU over-budget count, percentage, recent over-budget events, and worst recorded phase
 
 ## D1 Schema
 
 The D1 migration is:
 
 - `workers/assistant/migrations/0002_create_assistant_observability.sql`
+- `workers/assistant/migrations/0005_add_assistant_cpu_observability.sql`
 
-Do not apply it remotely without explicit migration approval. The Worker logging
+Do not apply migrations remotely without explicit migration approval. Migration `0005` adds the CPU budget columns used by the dashboard. The Worker logging
 path is best-effort: if D1 is missing or the insert fails, the chat response still
 returns to the user.
 
@@ -74,6 +77,66 @@ need to join tables for the common case.
 6. Open `/admin/assistant/observability?range=24h&token=<token>` for a manual
    dashboard check.
 7. Like or dislike one answer and confirm the summary count updates.
+
+
+## Cost Controls And Alerts
+
+The assistant has optional economic controls for public launch. They are disabled
+unless configured on the Worker:
+
+- `ASSISTANT_COMPACT_CONTEXT_ENABLED=true` with `ASSISTANT_CONTEXT_TOP_K=5` is
+  the recommended prompt-cost setting after eval approval.
+- `ASSISTANT_DEVICE_DAILY_MODEL_LIMIT`, `ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT`,
+  and `ASSISTANT_GLOBAL_MONTHLY_MODEL_LIMIT` cap model calls before OpenRouter.
+- `ASSISTANT_MONTHLY_BUDGET_USD` and `ASSISTANT_ESTIMATED_MODEL_COST_USD`
+  provide an app-level spend estimate for the admin dashboard and alerts.
+- `ASSISTANT_FALLBACK_ONLY_MODE=true` disables model calls and keeps source-card
+  fallback available.
+
+When a quota or budget gate blocks a model call, the Worker still retrieves
+sources and returns a friendly retrieval-only response with source links and the
+site search link. This protects OpenRouter spend without turning the assistant
+into a hard error.
+
+Budget alerts are app-level D1 alerts, not provider billing alerts. The Worker
+records daily/monthly usage in `assistant_usage_counters` and sends a threshold
+alert once per period/metric/threshold using `assistant_budget_alerts`. Alert
+email is sent through the protected PHP endpoint:
+
+- `madraset-elshamamsa.com/php/resend/send-assistant-alert.php`
+
+Required Worker settings for email alerts:
+
+- `ASSISTANT_ALERT_WEBHOOK_URL`
+- `ASSISTANT_ALERT_WEBHOOK_SECRET`
+- `ASSISTANT_ALERT_EMAIL_TO`
+- `ASSISTANT_ALERT_THRESHOLDS=80,90,100`
+
+Cloudflare Notifications can still be used for account-level notifications, but
+it may not express this app-specific rule: "assistant model answers consumed".
+OpenRouter exposes a credits endpoint for provider-side balance checks, which is
+useful later for scheduled external monitoring. D1 counters remain the source of
+truth for product behavior because fallback responses do not spend OpenRouter
+credits.
+
+## Public Proxy And Prompt Limits
+
+The browser-facing beta page posts to `madraset-elshamamsa.com/chatbot/ai-beta-message.php`, not directly to the Worker. The PHP proxy keeps `ASSISTANT_BETA_ACCESS_TOKEN` server-side, sanitizes public prompts, forwards `assistant_device_id`, `session_id`, and resolved `user_id`, and passes quota fallback JSON through as a successful response.
+
+Prompt limits are enforced in both layers:
+
+- current user message: 800 characters
+- follow-up previous user message: 1200 characters
+- follow-up previous assistant answer: 1200 characters
+- follow-up cited chunk IDs: 4 IDs
+
+The frontend also sets `maxlength="800"` and shows the remaining character count near the textarea.
+
+## Worker CPU Budget
+
+The Worker records lightweight synchronous-phase timing in `debug.worker_cpu`. The target is normal Worker JS CPU below 8 ms per invocation, excluding remote I/O waits where practical. The measured phases include parse/validation, normalization/routing, vector hydration, lexical/metadata scoring, answer context/response build, and observability scheduling.
+
+Requests with `worker_cpu_ms > 8` are flagged in D1 and surfaced in the admin dashboard. Use this as an operational signal; retrieval quality should be checked with evals before changing ranker behavior to reduce CPU.
 
 ## Braintrust Decision
 
@@ -96,8 +159,11 @@ when D1 aggregates are no longer enough to debug prompt/retrieval/model spans.
 - `workers/assistant/src/index.ts`
 - `workers/assistant/src/feedback.ts`
 - `workers/assistant/migrations/0002_create_assistant_observability.sql`
+- `workers/assistant/migrations/0005_add_assistant_cpu_observability.sql`
 - `madraset-elshamamsa.com/chatbot/ai-beta.php`
 - `madraset-elshamamsa.com/chatbot/ai-beta.js`
+- `madraset-elshamamsa.com/chatbot/ai-beta-message.php`
+- `scripts/rate_limit_probe.py`
 - `docs/features/agentic-chatbot-architecture.md`
 - `docs/features/agentic-chatbot-implementation-plan.md`
 

@@ -21,4 +21,38 @@ describe("parseAssistantMessageRequest", () => {
       previous_cited_chunk_ids: ["wa3zat:ElTariqElDa5ely:0"],
     });
   });
+
+  test("rejects oversized direct messages and follow-up context", () => {
+    expect(parseAssistantMessageRequest({ message: "x".repeat(801) })).toBeNull();
+    expect(parseAssistantMessageRequest({
+      message: "short",
+      follow_up: {
+        parent_message_id: "message-1",
+        previous_user_message: "u".repeat(1201),
+        previous_assistant_answer: "answer",
+        previous_cited_chunk_ids: [],
+      },
+    })?.follow_up).toBeUndefined();
+    expect(parseAssistantMessageRequest({
+      message: "short",
+      follow_up: {
+        parent_message_id: "message-1",
+        previous_user_message: "question",
+        previous_assistant_answer: "a".repeat(1201),
+        previous_cited_chunk_ids: [],
+      },
+    })?.follow_up).toBeUndefined();
+  });
+
+  test("accepts sanitized proxy metadata for pre-normalized retrieval", () => {
+    const request = parseAssistantMessageRequest({
+      message: "short",
+      normalized_query: "normalized query",
+      retrieval_query: "retrieval query",
+    });
+
+    expect(request?.normalized_query).toBe("normalized query");
+    expect(request?.retrieval_query).toBe("retrieval query");
+  });
+
 });

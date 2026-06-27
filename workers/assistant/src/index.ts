@@ -3,6 +3,11 @@ import type { Context } from "hono";
 import { cors } from "hono/cors";
 import { normalizeArabicForSearch } from "./arabic";
 import { createGroundedAnswer, createHandoffAnswer } from "./answer";
+import {
+  checkAssistantEconomicsGate,
+  estimateModelCostUsd,
+  recordAssistantUsage,
+} from "./economics";
 import { assertBetaAccess } from "./auth";
 import {
   parseAssistantFeedbackRequest,
@@ -16,7 +21,11 @@ import {
 } from "./observability";
 import { parseAssistantMessageRequest } from "./request";
 import { debugRetrieveChunks, hydrateChunksByIds, retrieveChunks } from "./retrieval";
-import { createGroundedAnswerResponse, createRetrievalOnlyResponse } from "./response";
+import {
+  createFallbackAnswerResponse,
+  createGroundedAnswerResponse,
+  createRetrievalOnlyResponse,
+} from "./response";
 import type { AssistantMessageRequest, AssistantMessageResponse, Env, RetrievedChunk } from "./types";
 
 const app = new Hono<{ Bindings: Env }>();
@@ -77,11 +86,68 @@ app.post("/api/assistant/message", async (c) => {
     return c.json(response);
   }
 
+  const gate = await checkAssistantEconomicsGate(c.env, {
+    deviceId: request.assistant_device_id,
+    sessionId: request.session_id,
+    userId: request.user_id,
+  });
+
+  if (gate.action === "fallback") {
+    const response = createFallbackAnswerResponse({
+      conversationId: request.conversation_id,
+      query: request.message,
+      normalizedQuery,
+      chunks,
+      fallbackReason: gate.reason,
+    });
+
+    await scheduleAssistantQueryEvent(c, {
+      request,
+      response,
+      normalizedQuery,
+      chunks,
+      startedAt,
+    });
+    await scheduleAssistantUsage(c, {
+      request,
+      responseKind: "fallback",
+      estimatedUsd: 0,
+    });
+
+    return c.json(response);
+  }
+
   const answerResult = await createGroundedAnswer(c.env, {
     query: request.message,
     chunks,
     followUp: request.follow_up,
   });
+
+  if (!answerResult.ok && isProviderFailure(answerResult.debug)) {
+    const response = createFallbackAnswerResponse({
+      conversationId: request.conversation_id,
+      query: request.message,
+      normalizedQuery,
+      chunks,
+      fallbackReason: "model_provider_error",
+    });
+
+    await scheduleAssistantQueryEvent(c, {
+      request,
+      response,
+      normalizedQuery,
+      chunks,
+      startedAt,
+    });
+    await scheduleAssistantUsage(c, {
+      request,
+      responseKind: "fallback",
+      estimatedUsd: 0,
+    });
+
+    return c.json(response);
+  }
+
   const groundedAnswer = answerResult.ok ? answerResult.answer : createHandoffAnswer();
 
   const response = createGroundedAnswerResponse({
@@ -99,6 +165,11 @@ app.post("/api/assistant/message", async (c) => {
     normalizedQuery,
     chunks,
     startedAt,
+  });
+  await scheduleAssistantUsage(c, {
+    request,
+    responseKind: answerResult.ok ? "model" : "fallback",
+    estimatedUsd: answerResult.ok ? estimateModelCostUsd(c.env) : 0,
   });
 
   return c.json(response);
@@ -145,6 +216,34 @@ async function scheduleAssistantQueryEvent(
   } catch {
     await write;
   }
+}
+
+
+async function scheduleAssistantUsage(
+  c: AssistantContext,
+  input: {
+    request: AssistantMessageRequest;
+    responseKind: "model" | "fallback" | "retrieval_only";
+    estimatedUsd: number;
+  },
+): Promise<void> {
+  const write = recordAssistantUsage(c.env, {
+    deviceId: input.request.assistant_device_id,
+    sessionId: input.request.session_id,
+    userId: input.request.user_id,
+    responseKind: input.responseKind,
+    estimatedUsd: input.estimatedUsd,
+  });
+  try {
+    c.executionCtx.waitUntil(write);
+  } catch {
+    await write;
+  }
+}
+
+function isProviderFailure(debug: { mode: string; reason?: string; status?: number } | undefined): boolean {
+  if (!debug || debug.mode !== "handoff") return false;
+  return debug.reason === "llm_http_error" || debug.reason === "llm_fetch_error";
 }
 
 app.post("/api/assistant/feedback", async (c) => {

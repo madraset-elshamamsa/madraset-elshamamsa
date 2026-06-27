@@ -310,11 +310,16 @@ async function retrieveVectorCandidatesWithDebug(
     return { candidates: [], embeddingLength: 0 };
   }
 
-  const vector = extractEmbedding(
-    await env.ASSISTANT_AI.run(env.ASSISTANT_EMBEDDING_MODEL, {
-      text: [normalizedQuery],
-    }),
-  );
+  let vector: number[];
+  try {
+    vector = extractEmbedding(
+      await env.ASSISTANT_AI.run(env.ASSISTANT_EMBEDDING_MODEL, {
+        text: [normalizedQuery],
+      }),
+    );
+  } catch {
+    return { candidates: [], embeddingLength: 0 };
+  }
 
   if (!vector.length) {
     return { candidates: [], embeddingLength: 0 };
@@ -442,7 +447,13 @@ async function loadLexicalCorpora(
 ): Promise<LexicalRecord[][]> {
   const keys = lexicalCorpusKeys(env, routedDomains, normalizedQuery, domainScores);
   const corpora = await Promise.all(
-    keys.map((key) => env.ASSISTANT_CHUNKS?.get(key, { type: "json" })),
+    keys.map(async (key) => {
+      try {
+        return await env.ASSISTANT_CHUNKS?.get(key, { type: "json" });
+      } catch {
+        return null;
+      }
+    }),
   );
 
   return corpora.map((corpus) => (Array.isArray(corpus) ? corpus.filter(isLexicalRecord) : []));
@@ -828,9 +839,14 @@ async function hydrateCandidates(
   const chunks: RetrievedChunk[] = [];
 
   for (const candidate of candidates) {
-    const stored =
-      candidate.chunk ??
-      (await env.ASSISTANT_CHUNKS?.get(candidate.chunk_id, { type: "json" }));
+    let stored: unknown = candidate.chunk;
+    if (!stored) {
+      try {
+        stored = await env.ASSISTANT_CHUNKS?.get(candidate.chunk_id, { type: "json" });
+      } catch {
+        stored = null;
+      }
+    }
     const chunk = toRetrievedChunk(stored, candidate.score);
     if (chunk) {
       chunks.push(chunk);

@@ -9,6 +9,19 @@ type RetrievalOnlyResponseInput = {
   answerDebug?: AssistantAnswerDebug;
 };
 
+type FallbackReason =
+  | "fallback_only_mode"
+  | "device_daily_quota"
+  | "global_daily_quota"
+  | "global_monthly_quota"
+  | "monthly_budget"
+  | "model_provider_error"
+  | "retrieval_error";
+
+type FallbackResponseInput = RetrievalOnlyResponseInput & {
+  fallbackReason: FallbackReason;
+};
+
 export function createRetrievalOnlyResponse(
   input: RetrievalOnlyResponseInput,
 ): AssistantMessageResponse {
@@ -37,6 +50,46 @@ export function createRetrievalOnlyResponse(
   };
 }
 
+
+export function createFallbackAnswerResponse(
+  input: FallbackResponseInput,
+): AssistantMessageResponse {
+  const sourceActions = uniqueByUrl(input.chunks).map((chunk) => ({
+    type: "navigate_to_url" as const,
+    label: chunk.title,
+    url: chunk.url,
+  }));
+
+  return {
+    message_id: crypto.randomUUID(),
+    conversation_id: input.conversationId,
+    answer: fallbackMessage(input.fallbackReason),
+    citations: input.chunks.map((chunk) => ({
+      title: chunk.title,
+      url: chunk.url,
+      snippet: createSnippet(chunk.text),
+    })),
+    suggested_actions: uniqueActionsByUrl([
+      ...sourceActions,
+      {
+        type: "navigate_to_url" as const,
+        label: "بحث في الموقع",
+        url: "https://madraset-elshamamsa.com/search.php",
+      },
+    ]),
+    confidence: "retrieval_only",
+    retrieved_chunks: input.chunks,
+    debug: {
+      query: input.query,
+      normalized_query: input.normalizedQuery,
+      retrieval_mode: "controlled_hybrid",
+      answer: {
+        mode: "fallback",
+        reason: input.fallbackReason,
+      },
+    },
+  };
+}
 export function createGroundedAnswerResponse(
   input: RetrievalOnlyResponseInput & {
     groundedAnswer: ValidatedGroundedAnswer;
@@ -67,6 +120,27 @@ export function createGroundedAnswerResponse(
   };
 }
 
+
+function fallbackMessage(reason: FallbackReason): string {
+  if (reason === "fallback_only_mode" || reason === "model_provider_error" || reason === "retrieval_error") {
+    return "الإجابة الذكية مش متاحة دلوقتي، لكن دي أقرب مصادر ممكن تساعدك.";
+  }
+  return "وصلت للحد اليومي للإجابات الذكية، لكن دي أقرب مصادر ممكن تساعدك.";
+}
+
+function uniqueActionsByUrl(
+  actions: AssistantMessageResponse["suggested_actions"],
+): AssistantMessageResponse["suggested_actions"] {
+  const seen = new Set<string>();
+  const unique: AssistantMessageResponse["suggested_actions"] = [];
+  for (const action of actions) {
+    if (!seen.has(action.url)) {
+      seen.add(action.url);
+      unique.push(action);
+    }
+  }
+  return unique;
+}
 function createSnippet(text: string): string {
   return text.trim().slice(0, 280);
 }

@@ -11,6 +11,7 @@ export type AssistantFollowUpContext = {
 export type AssistantMessageRequest = {
   session_id?: string;
   conversation_id?: string;
+  assistant_device_id?: string;
   user_id?: string;
   message: string;
   page_context?: {
@@ -176,6 +177,17 @@ export type AssistantAnswerDebug =
     reason: AssistantAnswerFailureReason;
     status?: number;
     attempts?: number;
+  }
+  | {
+    mode: "fallback";
+    reason:
+      | "fallback_only_mode"
+      | "device_daily_quota"
+      | "global_daily_quota"
+      | "global_monthly_quota"
+      | "monthly_budget"
+      | "model_provider_error"
+      | "retrieval_error";
   };
 
 export type BetaAccessEnv = {
@@ -196,6 +208,17 @@ export type AssistantLlmEnv = {
   ASSISTANT_CONTEXT_TOP_K?: string;
   ASSISTANT_CONTEXT_EXCERPT_CHARS?: string;
   ASSISTANT_CONTEXT_MAX_OUTPUT_TOKENS?: string;
+  ASSISTANT_FALLBACK_ONLY_MODE?: string;
+  ASSISTANT_DEVICE_DAILY_MODEL_LIMIT?: string;
+  ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT?: string;
+  ASSISTANT_GLOBAL_MONTHLY_MODEL_LIMIT?: string;
+  ASSISTANT_MONTHLY_BUDGET_USD?: string;
+  ASSISTANT_ESTIMATED_MODEL_COST_USD?: string;
+  ASSISTANT_ALERT_THRESHOLDS?: string;
+  ASSISTANT_ALERT_WEBHOOK_URL?: string;
+  ASSISTANT_ALERT_WEBHOOK_SECRET?: string;
+  ASSISTANT_ALERT_EMAIL_TO?: string;
+  ASSISTANT_ALERT_FETCH?: AssistantLlmFetch;
   OPENROUTER_API_KEY?: string;
   ASSISTANT_LLM_FETCH?: AssistantLlmFetch;
 };

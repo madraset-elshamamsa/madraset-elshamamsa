@@ -1,5 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { createGroundedAnswerResponse, createRetrievalOnlyResponse } from "../src/response";
+import {
+  createFallbackAnswerResponse,
+  createGroundedAnswerResponse,
+  createRetrievalOnlyResponse,
+} from "../src/response";
 
 describe("createRetrievalOnlyResponse", () => {
   test("returns raw retrieved chunks inside the stable assistant envelope", () => {
@@ -97,5 +101,46 @@ describe("createGroundedAnswerResponse", () => {
         url: "https://example.test/source",
       },
     ]);
+  });
+});
+
+describe("createFallbackAnswerResponse", () => {
+  test("returns a friendly source fallback with search action and quota reason", () => {
+    const response = createFallbackAnswerResponse({
+      conversationId: "conversation-1",
+      query: "Question?",
+      normalizedQuery: "question",
+      chunks: [
+        {
+          doc_id: "doc:one",
+          chunk_id: "doc:one:0",
+          title: "Useful Source",
+          url: "https://madraset-elshamamsa.com/articles/html/Useful.php",
+          text: "Source text that should become a citation snippet.",
+          score: 0.9,
+        },
+      ],
+      fallbackReason: "device_daily_quota",
+    });
+
+    expect(response.answer).toContain("وصلت للحد اليومي");
+    expect(response.confidence).toBe("retrieval_only");
+    expect(response.citations).toHaveLength(1);
+    expect(response.suggested_actions).toEqual([
+      {
+        type: "navigate_to_url",
+        label: "Useful Source",
+        url: "https://madraset-elshamamsa.com/articles/html/Useful.php",
+      },
+      {
+        type: "navigate_to_url",
+        label: "بحث في الموقع",
+        url: "https://madraset-elshamamsa.com/search.php",
+      },
+    ]);
+    expect(response.debug?.answer).toEqual({
+      mode: "fallback",
+      reason: "device_daily_quota",
+    });
   });
 });

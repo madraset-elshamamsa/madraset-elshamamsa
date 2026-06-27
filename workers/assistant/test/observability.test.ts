@@ -337,6 +337,49 @@ describe("assistant observability", () => {
       },
     });
   });
+
+  test("logs worker CPU budget fields on query events", async () => {
+    const env = createEnv([chunk], {
+      ASSISTANT_CHAT_MODEL: "test/model",
+      ASSISTANT_LLM_API_KEY: "test-key",
+      ASSISTANT_LLM_FETCH: async () =>
+        new Response(JSON.stringify({
+          choices: [{ message: { content: JSON.stringify({
+            answer: "Supported answer.",
+            confidence: "high",
+            cited_chunk_ids: ["wa3zat:ElTariqElDa5ely:0"],
+          }) } }],
+        })),
+    });
+
+    const response = await app.request(
+      "/api/assistant/message",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-beta-token": "secret-token",
+        },
+        body: JSON.stringify({
+          session_id: "session-cpu",
+          message: "internal path",
+        }),
+      },
+      env,
+    );
+
+    expect(response.status).toBe(200);
+    const insert = env.__TEST_RECORDED_QUERIES?.find((item) =>
+      item.query.includes("INSERT INTO assistant_query_events"),
+    );
+    expect(insert?.query).toContain("worker_cpu_ms");
+    expect(insert?.query).toContain("worker_cpu_over_budget");
+    expect(insert?.query).toContain("worker_cpu_phases_json");
+    expect(insert?.values.some((value) => typeof value === "number" && value >= 0)).toBe(true);
+    expect(insert?.values.some((value) => value === 0 || value === 1)).toBe(true);
+    expect(insert?.values.some((value) => typeof value === "string" && value.includes("response_build"))).toBe(true);
+  });
+
 });
 
 

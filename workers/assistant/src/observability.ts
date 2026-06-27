@@ -7,6 +7,7 @@ import type {
   Env,
   RetrievedChunk,
 } from "./types";
+import { estimateModelCostUsd } from "./economics";
 
 const ADMIN_TOKEN_HEADER = "x-assistant-admin-token";
 const RANGE_DAYS: Record<AssistantObservabilityRange, number> = {
@@ -60,6 +61,13 @@ export async function storeAssistantQueryEvent(
   const retrievedReferences = input.chunks.length > 0;
   const citedReferences = input.response.citations.length > 0;
   const latencyMs = Math.max(0, Math.round(Date.now() - input.startedAt));
+  const responseKind = answerDebug?.mode === "grounded" ? "model" : answerDebug?.mode === "fallback" ? "fallback" : "fallback";
+  const fallbackReason = answerDebug?.mode === "fallback" ? answerDebug.reason : null;
+  const quotaBlockReason = fallbackReason && fallbackReason !== "model_provider_error" && fallbackReason !== "retrieval_error"
+    ? fallbackReason
+    : null;
+  const compactContext = answerDebug?.mode === "grounded" && answerDebug.compact_context === true;
+  const estimatedModelCostUsd = responseKind === "model" ? estimateModelCostUsd(env) : 0;
 
   try {
     const result = await env.ASSISTANT_FEEDBACK_DB.prepare(
@@ -88,8 +96,13 @@ export async function storeAssistantQueryEvent(
         citation_urls_json,
         is_follow_up,
         parent_message_id,
-        follow_up_cited_chunk_ids_json
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        follow_up_cited_chunk_ids_json,
+        response_kind,
+        quota_block_reason,
+        estimated_model_cost_usd,
+        compact_context,
+        fallback_reason
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
       .bind(
         input.response.message_id,
@@ -117,6 +130,11 @@ export async function storeAssistantQueryEvent(
         input.request.follow_up ? 1 : 0,
         input.request.follow_up?.parent_message_id ?? null,
         JSON.stringify(input.request.follow_up?.previous_cited_chunk_ids ?? []),
+        responseKind,
+        quotaBlockReason,
+        estimatedModelCostUsd,
+        compactContext ? 1 : 0,
+        fallbackReason,
       )
       .run();
 

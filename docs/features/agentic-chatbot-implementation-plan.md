@@ -676,3 +676,18 @@ Each P3 feature should get its own plan and approval before implementation.
 - Budget real time for content cleanup; bad chunks are the highest-risk blocker.
 - Keep pricing assumptions out of the plan until implementation time because
   Cloudflare, OpenRouter, and model pricing can change.
+
+
+Assistant cost-control implementation:
+
+- Add compact-context evaluation and launch knobs with top-K 5 as the preferred
+  cost setting after eval approval.
+- Add disabled-by-default model-call gates for per-device daily quota, global
+  daily quota, global monthly quota, monthly budget, and fallback-only mode.
+- On quota or budget block, return retrieval-only source cards with the existing
+  site search link instead of calling OpenRouter.
+- Track app-level estimates for model calls, fallback calls, retrieval calls,
+  Vectorize dimensions, KV reads, D1 writes, and estimated OpenRouter spend in
+  D1 usage counters.
+- Send one budget alert per period, metric, and threshold through the protected
+  PHP Resend wrapper when configured.

@@ -19,6 +19,10 @@ export function parseAssistantMessageRequest(value: unknown): AssistantMessageRe
       typeof candidate.conversation_id === "string" && candidate.conversation_id.trim()
         ? candidate.conversation_id.trim()
         : undefined,
+    assistant_device_id:
+      typeof candidate.assistant_device_id === "string" && candidate.assistant_device_id.trim()
+        ? candidate.assistant_device_id.trim()
+        : undefined,
     user_id:
       typeof candidate.user_id === "string" && candidate.user_id.trim()
         ? candidate.user_id.trim()

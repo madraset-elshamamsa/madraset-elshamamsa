@@ -1,0 +1,390 @@
+import type { Env } from "./types";
+
+export type AssistantResponseKind = "model" | "fallback" | "retrieval_only";
+
+export type AssistantQuotaBlockReason =
+  | "fallback_only_mode"
+  | "device_daily_quota"
+  | "global_daily_quota"
+  | "global_monthly_quota"
+  | "monthly_budget";
+
+export type AssistantEconomicsGate =
+  | { action: "allow" }
+  | { action: "fallback"; reason: AssistantQuotaBlockReason };
+
+export type AssistantEconomicsInput = {
+  deviceId?: string;
+  sessionId?: string;
+  userId?: string;
+  now?: Date;
+};
+
+export type AssistantUsageInput = AssistantEconomicsInput & {
+  responseKind: AssistantResponseKind;
+  estimatedUsd?: number;
+};
+
+const DEFAULT_ESTIMATED_MODEL_COST_USD = 0.001;
+const DEFAULT_ALERT_THRESHOLDS = [80, 90, 100];
+
+export function estimateModelCostUsd(env: Pick<Env, "ASSISTANT_ESTIMATED_MODEL_COST_USD">): number {
+  const parsed = Number(env.ASSISTANT_ESTIMATED_MODEL_COST_USD);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : DEFAULT_ESTIMATED_MODEL_COST_USD;
+}
+
+export async function checkAssistantEconomicsGate(
+  env: Env,
+  input: AssistantEconomicsInput,
+): Promise<AssistantEconomicsGate> {
+  if (env.ASSISTANT_FALLBACK_ONLY_MODE === "true") {
+    return { action: "fallback", reason: "fallback_only_mode" };
+  }
+
+  if (!economicsConfigured(env)) {
+    return { action: "allow" };
+  }
+
+  if (!env.ASSISTANT_FEEDBACK_DB) {
+    return { action: "allow" };
+  }
+
+  const now = input.now ?? new Date();
+  const identity = usageIdentity(input);
+  const day = dayKey(now);
+  const month = monthKey(now);
+
+  const deviceLimit = parseLimit(env.ASSISTANT_DEVICE_DAILY_MODEL_LIMIT);
+  if (deviceLimit !== null && identity) {
+    const used = await readCounter(env, "day", day, "device", identity);
+    if (used.model_calls >= deviceLimit) {
+      return { action: "fallback", reason: "device_daily_quota" };
+    }
+  }
+
+  const globalDailyLimit = parseLimit(env.ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT);
+  if (globalDailyLimit !== null) {
+    const used = await readCounter(env, "day", day, "global", "all");
+    if (used.model_calls >= globalDailyLimit) {
+      return { action: "fallback", reason: "global_daily_quota" };
+    }
+  }
+
+  const globalMonthlyLimit = parseLimit(env.ASSISTANT_GLOBAL_MONTHLY_MODEL_LIMIT);
+  if (globalMonthlyLimit !== null) {
+    const used = await readCounter(env, "month", month, "global", "all");
+    if (used.model_calls >= globalMonthlyLimit) {
+      return { action: "fallback", reason: "global_monthly_quota" };
+    }
+  }
+
+  const monthlyBudget = parseMoney(env.ASSISTANT_MONTHLY_BUDGET_USD);
+  if (monthlyBudget !== null) {
+    const used = await readCounter(env, "month", month, "global", "all");
+    if (used.estimated_usd >= monthlyBudget) {
+      return { action: "fallback", reason: "monthly_budget" };
+    }
+  }
+
+  return { action: "allow" };
+}
+
+export async function recordAssistantUsage(
+  env: Env,
+  input: AssistantUsageInput,
+): Promise<void> {
+  if (!env.ASSISTANT_FEEDBACK_DB) {
+    return;
+  }
+
+  const now = input.now ?? new Date();
+  const day = dayKey(now);
+  const month = monthKey(now);
+  const identity = usageIdentity(input);
+  const modelCalls = input.responseKind === "model" ? 1 : 0;
+  const fallbackCalls = input.responseKind === "fallback" ? 1 : 0;
+  const retrievalCalls = 1;
+  const estimatedUsd = input.estimatedUsd ?? (modelCalls ? estimateModelCostUsd(env) : 0);
+
+  await safeIncrement(env, "day", day, "global", "all", {
+    modelCalls,
+    fallbackCalls,
+    retrievalCalls,
+    vectorizeQueries: retrievalCalls,
+    vectorizeDimensions: retrievalCalls * 1024,
+    kvReadsEstimated: retrievalCalls * 8,
+    d1WritesEstimated: 1,
+    estimatedUsd,
+  });
+  await safeIncrement(env, "month", month, "global", "all", {
+    modelCalls,
+    fallbackCalls,
+    retrievalCalls,
+    vectorizeQueries: retrievalCalls,
+    vectorizeDimensions: retrievalCalls * 1024,
+    kvReadsEstimated: retrievalCalls * 8,
+    d1WritesEstimated: 1,
+    estimatedUsd,
+  });
+
+  if (identity) {
+    await safeIncrement(env, "day", day, "device", identity, {
+      modelCalls,
+      fallbackCalls,
+      retrievalCalls,
+      vectorizeQueries: 0,
+      vectorizeDimensions: 0,
+      kvReadsEstimated: 0,
+      d1WritesEstimated: 1,
+      estimatedUsd,
+    });
+  }
+
+  await maybeSendBudgetAlerts(env, { day, month, modelCalls, estimatedUsd });
+}
+
+async function maybeSendBudgetAlerts(
+  env: Env,
+  input: { day: string; month: string; modelCalls: number; estimatedUsd: number },
+): Promise<void> {
+  if (input.modelCalls <= 0 && input.estimatedUsd <= 0) return;
+  const thresholds = parseThresholds(env.ASSISTANT_ALERT_THRESHOLDS);
+  const checks = [
+    {
+      periodType: "day",
+      periodKey: input.day,
+      metric: "model_calls",
+      limit: parseLimit(env.ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT),
+    },
+    {
+      periodType: "month",
+      periodKey: input.month,
+      metric: "model_calls",
+      limit: parseLimit(env.ASSISTANT_GLOBAL_MONTHLY_MODEL_LIMIT),
+    },
+    {
+      periodType: "month",
+      periodKey: input.month,
+      metric: "estimated_usd",
+      limit: parseMoney(env.ASSISTANT_MONTHLY_BUDGET_USD),
+    },
+  ] as const;
+
+  for (const check of checks) {
+    if (!check.limit || check.limit <= 0) continue;
+    const counter = await readCounter(env, check.periodType, check.periodKey, "global", "all");
+    const value = check.metric === "estimated_usd" ? counter.estimated_usd : counter.model_calls;
+    const delta = check.metric === "estimated_usd" ? input.estimatedUsd : input.modelCalls;
+    const previousValue = Math.max(0, value - delta);
+    const percent = (value / check.limit) * 100;
+    const previousPercent = (previousValue / check.limit) * 100;
+    for (const threshold of thresholds) {
+      if (percent < threshold || previousPercent >= threshold) continue;
+      await sendAlertOnce(env, {
+        periodType: check.periodType,
+        periodKey: check.periodKey,
+        metric: check.metric,
+        threshold,
+        value,
+        limit: check.limit,
+      });
+    }
+  }
+}
+
+async function sendAlertOnce(
+  env: Env,
+  alert: {
+    periodType: string;
+    periodKey: string;
+    metric: string;
+    threshold: number;
+    value: number;
+    limit: number;
+  },
+): Promise<void> {
+  if (!env.ASSISTANT_FEEDBACK_DB) return;
+  const existing = await env.ASSISTANT_FEEDBACK_DB.prepare(
+    `SELECT id FROM assistant_budget_alerts
+      WHERE period_type = ? AND period_key = ? AND metric = ? AND threshold = ?
+      LIMIT 1`,
+  ).bind(alert.periodType, alert.periodKey, alert.metric, alert.threshold).all();
+  if (existing.results?.length) return;
+
+  const sentAt = new Date().toISOString();
+  let status = "recorded";
+  let error = null;
+  try {
+    if (env.ASSISTANT_ALERT_WEBHOOK_URL) {
+      const fetchImpl = env.ASSISTANT_ALERT_FETCH ?? fetch;
+      const response = await fetchImpl(env.ASSISTANT_ALERT_WEBHOOK_URL, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-alert-secret": env.ASSISTANT_ALERT_WEBHOOK_SECRET ?? "",
+        },
+        body: JSON.stringify({
+          to: env.ASSISTANT_ALERT_EMAIL_TO,
+          subject: `Assistant budget alert: ${alert.metric} ${alert.threshold}%`,
+          alert,
+        }),
+      });
+      status = response.ok ? "sent" : "send_failed";
+      error = response.ok ? null : `HTTP ${response.status}`;
+    }
+  } catch (caught) {
+    status = "send_failed";
+    error = caught instanceof Error ? caught.message : String(caught);
+  }
+
+  await env.ASSISTANT_FEEDBACK_DB.prepare(
+    `INSERT INTO assistant_budget_alerts (
+      period_type, period_key, metric, threshold, sent_at, status, error
+    ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  ).bind(
+    alert.periodType,
+    alert.periodKey,
+    alert.metric,
+    alert.threshold,
+    sentAt,
+    status,
+    error,
+  ).run();
+}
+
+async function readCounter(
+  env: Env,
+  periodType: "day" | "month" | string,
+  periodKey: string,
+  scope: string,
+  usageKey: string,
+): Promise<{ model_calls: number; estimated_usd: number }> {
+  if (!env.ASSISTANT_FEEDBACK_DB) {
+    return { model_calls: 0, estimated_usd: 0 };
+  }
+  try {
+    const result = await env.ASSISTANT_FEEDBACK_DB.prepare(
+      `SELECT model_calls, estimated_usd
+        FROM assistant_usage_counters
+        WHERE period_type = ? AND period_key = ? AND scope = ? AND usage_key = ?
+        LIMIT 1`,
+    ).bind(periodType, periodKey, scope, usageKey).all<{
+      model_calls?: number;
+      estimated_usd?: number;
+    }>();
+    const row = result.results?.[0];
+    return {
+      model_calls: numberValue(row?.model_calls),
+      estimated_usd: numberValue(row?.estimated_usd),
+    };
+  } catch {
+    return { model_calls: 0, estimated_usd: 0 };
+  }
+}
+
+async function safeIncrement(
+  env: Env,
+  periodType: string,
+  periodKey: string,
+  scope: string,
+  usageKey: string,
+  values: {
+    modelCalls: number;
+    fallbackCalls: number;
+    retrievalCalls: number;
+    vectorizeQueries: number;
+    vectorizeDimensions: number;
+    kvReadsEstimated: number;
+    d1WritesEstimated: number;
+    estimatedUsd: number;
+  },
+): Promise<void> {
+  try {
+    await env.ASSISTANT_FEEDBACK_DB?.prepare(
+      `INSERT INTO assistant_usage_counters (
+        period_type,
+        period_key,
+        scope,
+        usage_key,
+        model_calls,
+        fallback_calls,
+        retrieval_calls,
+        vectorize_queries,
+        vectorize_dimensions,
+        kv_reads_estimated,
+        d1_writes_estimated,
+        estimated_usd,
+        updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(period_type, period_key, scope, usage_key) DO UPDATE SET
+        model_calls = model_calls + excluded.model_calls,
+        fallback_calls = fallback_calls + excluded.fallback_calls,
+        retrieval_calls = retrieval_calls + excluded.retrieval_calls,
+        vectorize_queries = vectorize_queries + excluded.vectorize_queries,
+        vectorize_dimensions = vectorize_dimensions + excluded.vectorize_dimensions,
+        kv_reads_estimated = kv_reads_estimated + excluded.kv_reads_estimated,
+        d1_writes_estimated = d1_writes_estimated + excluded.d1_writes_estimated,
+        estimated_usd = estimated_usd + excluded.estimated_usd,
+        updated_at = excluded.updated_at`,
+    ).bind(
+      periodType,
+      periodKey,
+      scope,
+      usageKey,
+      values.modelCalls,
+      values.fallbackCalls,
+      values.retrievalCalls,
+      values.vectorizeQueries,
+      values.vectorizeDimensions,
+      values.kvReadsEstimated,
+      values.d1WritesEstimated,
+      values.estimatedUsd,
+      new Date().toISOString(),
+    ).run();
+  } catch {
+    // Economics observability must not break user-facing assistant responses.
+  }
+}
+
+function economicsConfigured(env: Env): boolean {
+  return Boolean(
+    env.ASSISTANT_DEVICE_DAILY_MODEL_LIMIT ||
+      env.ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT ||
+      env.ASSISTANT_GLOBAL_MONTHLY_MODEL_LIMIT ||
+      env.ASSISTANT_MONTHLY_BUDGET_USD,
+  );
+}
+
+function usageIdentity(input: AssistantEconomicsInput): string | null {
+  return input.userId ?? input.deviceId ?? input.sessionId ?? null;
+}
+
+function parseLimit(value: string | undefined): number | null {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed >= 0 ? parsed : null;
+}
+
+function parseMoney(value: string | undefined): number | null {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+
+function parseThresholds(value: string | undefined): number[] {
+  const parsed = (value ?? "")
+    .split(",")
+    .map((item) => Number(item.trim()))
+    .filter((item) => Number.isFinite(item) && item > 0 && item <= 100);
+  return parsed.length ? parsed : DEFAULT_ALERT_THRESHOLDS;
+}
+
+function numberValue(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
+function dayKey(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+function monthKey(date: Date): string {
+  return date.toISOString().slice(0, 7);
+}

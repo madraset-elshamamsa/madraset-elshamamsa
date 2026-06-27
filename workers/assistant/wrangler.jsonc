@@ -15,9 +15,16 @@
     "ASSISTANT_CHAT_MODEL": "google/gemini-2.5-flash-lite",
     // Optional gated cost optimization, intentionally absent by default:
     // "ASSISTANT_COMPACT_CONTEXT_ENABLED": "true",
-    // "ASSISTANT_CONTEXT_TOP_K": "3",
+    // "ASSISTANT_CONTEXT_TOP_K": "5",
     // "ASSISTANT_CONTEXT_EXCERPT_CHARS": "1200",
-    // "ASSISTANT_CONTEXT_MAX_OUTPUT_TOKENS": "700"
+    // "ASSISTANT_CONTEXT_MAX_OUTPUT_TOKENS": "700",
+    // "ASSISTANT_FALLBACK_ONLY_MODE": "false",
+    // "ASSISTANT_DEVICE_DAILY_MODEL_LIMIT": "3",
+    // "ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT": "180",
+    // "ASSISTANT_GLOBAL_MONTHLY_MODEL_LIMIT": "5000",
+    // "ASSISTANT_MONTHLY_BUDGET_USD": "5",
+    // "ASSISTANT_ESTIMATED_MODEL_COST_USD": "0.001",
+    // "ASSISTANT_ALERT_THRESHOLDS": "80,90,100"
   },
   "ai": {
     "binding": "ASSISTANT_AI",
@@ -45,7 +52,13 @@
       "migrations_dir": "migrations",
       "remote": true,
     }
-  ]
+  ],
+  "observability": {
+    "logs": {
+      "enabled": false,
+      "invocation_logs": true
+    }
+  }
   // P0.3 controlled retrieval requires these bindings before deployment:
   // - ASSISTANT_AI: Cloudflare Workers AI binding for query embeddings.
   // - ASSISTANT_VECTORIZE: Vectorize index where vector IDs equal chunk_id.
