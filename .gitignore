@@ -32,3 +32,5 @@ plans/done/
 .codex/
 .impeccable/
 .claude/
+
+scripts/rate_limit_probe.py

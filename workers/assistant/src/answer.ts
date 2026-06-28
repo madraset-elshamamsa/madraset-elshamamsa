@@ -1,4 +1,4 @@
-import { buildAnswerContext } from "./answer-context";
+import { buildAnswerContext, parseAnswerContextOptions } from "./answer-context";
 import type { AnswerContext } from "./answer-context";
 import type {
   AssistantAnswerDebug,
@@ -15,6 +15,7 @@ const DEFAULT_CONFIDENCE: Confidence = "medium";
 const MIN_CHUNK_TEXT_LENGTH = 40;
 const MAX_MODEL_ATTEMPTS = 2;
 const DEFAULT_MAX_OUTPUT_TOKENS = 700;
+const DEFAULT_PROGRESSIVE_CONTEXT_BATCHES = [1, 2, 2];
 const INCOMPLETE_ANSWER_ENDINGS = new Set([
   "a",
   "an",
@@ -84,7 +85,10 @@ type GroundedAnswerInput = {
   followUp?: AssistantFollowUpContext;
 };
 
+type ModelAnswerStatus = "ANSWERED" | "NOT_FOUND_IN_BATCH";
+
 type ModelAnswer = {
+  status?: unknown;
   answer?: unknown;
   cited_chunk_ids?: unknown;
   confidence?: unknown;
@@ -130,78 +134,102 @@ export async function createGroundedAnswer(
 
   const baseUrl = (env.ASSISTANT_LLM_BASE_URL ?? DEFAULT_LLM_BASE_URL).replace(/\/$/, "");
   const llmFetch = env.ASSISTANT_LLM_FETCH ?? fetch;
-  const answerContext = buildAnswerContext({
-    env,
-    query: input.query,
-    chunks: input.chunks,
-  });
-  let retryReason: AssistantAnswerFailureReason | null = null;
+  const progressive = progressiveContextEnabled(env);
+  const contextBatches = createContextBatches(env, input.chunks);
+  let totalAttempts = 0;
+  let batchAttempts = 0;
 
-  for (let attempt = 1; attempt <= MAX_MODEL_ATTEMPTS; attempt += 1) {
-    let response: Response;
-    try {
-      response = await llmFetch(`${baseUrl}/chat/completions`, {
-        method: "POST",
-        headers: {
-          authorization: `Bearer ${apiKey}`,
-          "content-type": "application/json",
+  for (const batchChunks of contextBatches) {
+    if (!hasStrongRetrieval(batchChunks)) {
+      continue;
+    }
+
+    batchAttempts += 1;
+    const answerContext = buildAnswerContext({
+      env,
+      query: input.query,
+      chunks: input.chunks,
+      selectedChunks: batchChunks,
+    });
+    let retryReason: AssistantAnswerFailureReason | null = null;
+
+    for (let attempt = 1; attempt <= MAX_MODEL_ATTEMPTS; attempt += 1) {
+      totalAttempts += 1;
+      let response: Response;
+      try {
+        response = await llmFetch(`${baseUrl}/chat/completions`, {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${apiKey}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify(
+            createChatCompletionRequest(env, model, input, answerContext, retryReason),
+          ),
+        });
+      } catch {
+        return failure("llm_fetch_error", undefined, totalAttempts, progressive ? batchAttempts : undefined);
+      }
+
+      if (!response.ok) {
+        return failure("llm_http_error", response.status, totalAttempts, progressive ? batchAttempts : undefined);
+      }
+
+      const payload = await readJsonPayload(response);
+      if (!payload) {
+        return failure("empty_content", undefined, totalAttempts, progressive ? batchAttempts : undefined);
+      }
+
+      const content = extractMessageContent(payload);
+      if (!content) {
+        return failure("empty_content", undefined, totalAttempts, progressive ? batchAttempts : undefined);
+      }
+
+      const parsed = parseModelAnswer(content);
+      if (!parsed) {
+        if (attempt < MAX_MODEL_ATTEMPTS) {
+          retryReason = "invalid_json";
+          continue;
+        }
+        return failure("invalid_json", undefined, totalAttempts, progressive ? batchAttempts : undefined);
+      }
+
+      if (parseModelAnswerStatus(parsed.status) === "NOT_FOUND_IN_BATCH") {
+        break;
+      }
+
+      const answer = validateModelAnswer(parsed, batchChunks, answerContext.resolveCitationId);
+      if (!answer) {
+        return failure("no_valid_citations", undefined, totalAttempts, progressive ? batchAttempts : undefined);
+      }
+
+      if (isIncompleteAnswer(answer.answer)) {
+        if (attempt < MAX_MODEL_ATTEMPTS) {
+          retryReason = "incomplete_answer";
+          continue;
+        }
+        return failure("incomplete_answer", undefined, totalAttempts, progressive ? batchAttempts : undefined);
+      }
+
+      return {
+        ok: true,
+        answer,
+        debug: {
+          mode: "grounded",
+          ...answerContext.debug,
+          ...(progressive || totalAttempts > 1 ? { attempts: totalAttempts } : {}),
+          ...(progressive ? { batch_attempts: batchAttempts } : {}),
         },
-        body: JSON.stringify(
-          createChatCompletionRequest(env, model, input, answerContext, retryReason),
-        ),
-      });
-    } catch {
-      return failure("llm_fetch_error", undefined, attempt);
+      };
     }
-
-    if (!response.ok) {
-      return failure("llm_http_error", response.status, attempt);
-    }
-
-    const payload = await readJsonPayload(response);
-    if (!payload) {
-      return failure("empty_content", undefined, attempt);
-    }
-
-    const content = extractMessageContent(payload);
-    if (!content) {
-      return failure("empty_content", undefined, attempt);
-    }
-
-    const parsed = parseModelAnswer(content);
-    if (!parsed) {
-      if (attempt < MAX_MODEL_ATTEMPTS) {
-        retryReason = "invalid_json";
-        continue;
-      }
-      return failure("invalid_json", undefined, attempt);
-    }
-
-    const answer = validateModelAnswer(parsed, input.chunks, answerContext.resolveCitationId);
-    if (!answer) {
-      return failure("no_valid_citations", undefined, attempt);
-    }
-
-    if (isIncompleteAnswer(answer.answer)) {
-      if (attempt < MAX_MODEL_ATTEMPTS) {
-        retryReason = "incomplete_answer";
-        continue;
-      }
-      return failure("incomplete_answer", undefined, attempt);
-    }
-
-    return {
-      ok: true,
-      answer,
-      debug: {
-        mode: "grounded",
-        ...answerContext.debug,
-        ...(attempt > 1 ? { attempts: attempt } : {}),
-      },
-    };
   }
 
-  return failure("invalid_json", undefined, MAX_MODEL_ATTEMPTS);
+  return failure(
+    "not_found_in_context",
+    undefined,
+    totalAttempts || undefined,
+    progressive ? batchAttempts : undefined,
+  );
 }
 
 export function createHandoffAnswer(): ValidatedGroundedAnswer {
@@ -213,6 +241,46 @@ export function createHandoffAnswer(): ValidatedGroundedAnswer {
   };
 }
 
+function progressiveContextEnabled(env: Env): boolean {
+  return env.ASSISTANT_PROGRESSIVE_CONTEXT_ENABLED === "true";
+}
+
+function createContextBatches(env: Env, chunks: RetrievedChunk[]): RetrievedChunk[][] {
+  if (!progressiveContextEnabled(env)) {
+    return [chunks];
+  }
+
+  const topK = parseAnswerContextOptions(env).topK;
+  const availableChunks = chunks.slice(0, topK);
+  const batchSizes = parseProgressiveBatchSizes(env.ASSISTANT_CONTEXT_BATCHES);
+  const batches: RetrievedChunk[][] = [];
+  let offset = 0;
+
+  for (const size of batchSizes) {
+    if (offset >= availableChunks.length) {
+      break;
+    }
+    const batch = availableChunks.slice(offset, offset + size);
+    if (batch.length) {
+      batches.push(batch);
+    }
+    offset += size;
+  }
+
+  return batches.length ? batches : [availableChunks];
+}
+
+function parseProgressiveBatchSizes(value: string | undefined): number[] {
+  const parsed = (value ?? "")
+    .split(",")
+    .map((item) => Number.parseInt(item.trim(), 10))
+    .filter((item) => Number.isInteger(item) && item > 0 && item <= 8);
+  return parsed.length ? parsed : DEFAULT_PROGRESSIVE_CONTEXT_BATCHES;
+}
+
+function parseModelAnswerStatus(value: unknown): ModelAnswerStatus {
+  return value === "NOT_FOUND_IN_BATCH" ? "NOT_FOUND_IN_BATCH" : "ANSWERED";
+}
 export function validateModelAnswer(
   modelAnswer: ModelAnswer | null,
   chunks: RetrievedChunk[],
@@ -309,8 +377,9 @@ function createChatCompletionRequest(
         schema: {
           type: "object",
           additionalProperties: false,
-          required: ["answer", "confidence", "cited_chunk_ids"],
+          required: ["status", "answer", "confidence", "cited_chunk_ids"],
           properties: {
+            status: { type: "string", enum: ["ANSWERED", "NOT_FOUND_IN_BATCH"] },
             answer: { type: "string" },
             confidence: { type: "string", enum: ["low", "medium", "high"] },
             cited_chunk_ids: {
@@ -335,7 +404,7 @@ function createChatCompletionRequest(
 function createSystemPrompt(retryReason: AssistantAnswerFailureReason | null, compactContext = false): string {
   const lines = [
     "You are the private beta assistant for madraset-elshamamsa.com.",
-    "Answer only from the provided chunks. If the chunks do not explicitly support the answer, return the handoff message instead of using general knowledge.",
+    "Answer only from the provided chunks. If the chunks do not explicitly support the answer, return status NOT_FOUND_IN_BATCH, an empty answer, low confidence, and no cited_chunk_ids.",
     "For religious and liturgical questions about rites, fast dates, hymn timing, sacramental details, or church practice, refusal is better than speculation unless the provided chunks explicitly answer the question.",
     "Preserve Coptic terms, hymn titles, and transliterated text exactly as they appear in the source.",
     "Voice and tone contract: answer in Egyptian Arabic, friendly and respectful, concise and conversational, not overly formal MSA unless quoting sources, and do not invent slang.",
@@ -348,7 +417,7 @@ function createSystemPrompt(retryReason: AssistantAnswerFailureReason | null, co
     compactContext
       ? "The chunks use compact evidence IDs. Every cited_chunk_ids value must return evidence IDs like C1, C2, or C3 from the provided chunks and must directly support the answer."
       : "Every cited_chunk_ids value must exactly match a chunk_id from the provided chunks and must directly support the answer.",
-    `Handoff message: ${HANDOFF_MESSAGE}`,
+    "Return status ANSWERED only when the provided chunks directly support the answer.",
     "Return only JSON matching the requested schema.",
   ];
 
@@ -435,12 +504,14 @@ function failure(
   reason: AssistantAnswerFailureReason,
   status?: number,
   attempts?: number,
+  batchAttempts?: number,
 ): GroundedAnswerResult {
   const debug = {
     mode: "handoff" as const,
     reason,
     ...(status === undefined ? {} : { status }),
     ...(attempts === undefined || attempts <= 1 ? {} : { attempts }),
+    ...(batchAttempts === undefined ? {} : { batch_attempts: batchAttempts }),
   };
 
   return {

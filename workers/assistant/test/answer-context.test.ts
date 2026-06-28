@@ -126,6 +126,32 @@ describe("buildAnswerContext", () => {
     expect(context.debug?.model_context_chars).toBeLessThan(chunks[0].text.length + chunks[1].text.length);
   });
 
+  test("can build compact context from a selected batch while preserving evidence order", () => {
+    const context = buildAnswerContext({
+      env: {
+        ASSISTANT_COMPACT_CONTEXT_ENABLED: "true",
+        ASSISTANT_CONTEXT_TOP_K: "2",
+      },
+      query: "service",
+      chunks,
+      selectedChunks: [chunks[1]],
+    });
+
+    expect(context.modelChunks).toEqual([
+      {
+        id: "C1",
+        title: "Service",
+        section: "Practice",
+        content_type: "article",
+        excerpt: "Service is described as love that becomes visible through action.",
+      },
+    ]);
+    expect(context.resolveCitationId("C1")).toBe("doc:service:1");
+    expect(context.debug).toMatchObject({
+      compact_context: true,
+      context_chunks: 1,
+    });
+  });
   test("falls back to the chunk opening when query terms do not overlap text", () => {
     const context = buildAnswerContext({
       env: {

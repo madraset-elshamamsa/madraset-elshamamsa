@@ -202,6 +202,192 @@ describe("createGroundedAnswer", () => {
     expect(request.messages[0].content).toContain("return evidence IDs like C1");
   });
 
+  test("stops after the first progressive batch when the model answers from top chunk", async () => {
+    const requests: Record<string, unknown>[] = [];
+    const env: Env = {
+      ASSISTANT_CHAT_MODEL: "test/model",
+      ASSISTANT_LLM_API_KEY: "test-key",
+      ASSISTANT_COMPACT_CONTEXT_ENABLED: "true",
+      ASSISTANT_PROGRESSIVE_CONTEXT_ENABLED: "true",
+      ASSISTANT_CONTEXT_BATCHES: "1,2,2",
+      ASSISTANT_CONTEXT_TOP_K: "5",
+      ASSISTANT_LLM_FETCH: async (_url, init) => {
+        requests.push(JSON.parse(String(init?.body)));
+        return new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    status: "ANSWERED",
+                    answer: "The internal path starts from the heart.",
+                    confidence: "high",
+                    cited_chunk_ids: ["C1"],
+                  }),
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      },
+    };
+
+    const result = await createGroundedAnswer(env, {
+      query: "What is the internal path?",
+      chunks,
+    });
+
+    expect(requests).toHaveLength(1);
+    const request = requests[0] as { messages: Array<{ content: string }> };
+    const userPayload = JSON.parse(request.messages[1].content) as { chunks: unknown[] };
+    expect(userPayload.chunks).toHaveLength(1);
+    expect(result).toMatchObject({
+      ok: true,
+      answer: {
+        cited_chunk_ids: ["doc:internal-path:0"],
+      },
+      debug: {
+        mode: "grounded",
+        attempts: 1,
+        batch_attempts: 1,
+        context_chunks: 1,
+      },
+    });
+  });
+
+  test("continues to the next progressive batch when the model returns NOT_FOUND_IN_BATCH", async () => {
+    const progressiveChunks: RetrievedChunk[] = [
+      chunks[0],
+      chunks[1],
+      {
+        doc_id: "doc:fasting",
+        chunk_id: "doc:fasting:3",
+        title: "Fasting",
+        url: "https://example.test/fasting",
+        text: "The source says fasting is joined with prayer and repentance.",
+        score: 0.58,
+      },
+    ];
+    const requests: Record<string, unknown>[] = [];
+    let calls = 0;
+
+    const result = await createGroundedAnswer(
+      {
+        ASSISTANT_CHAT_MODEL: "test/model",
+        ASSISTANT_LLM_API_KEY: "test-key",
+        ASSISTANT_COMPACT_CONTEXT_ENABLED: "true",
+        ASSISTANT_PROGRESSIVE_CONTEXT_ENABLED: "true",
+        ASSISTANT_CONTEXT_BATCHES: "1,2",
+        ASSISTANT_CONTEXT_TOP_K: "3",
+        ASSISTANT_LLM_FETCH: async (_url, init) => {
+          calls += 1;
+          requests.push(JSON.parse(String(init?.body)));
+          return new Response(
+            JSON.stringify({
+              choices: [
+                {
+                  message: {
+                    content: JSON.stringify(
+                      calls === 1
+                        ? {
+                          status: "NOT_FOUND_IN_BATCH",
+                          answer: "",
+                          confidence: "low",
+                          cited_chunk_ids: [],
+                        }
+                        : {
+                          status: "ANSWERED",
+                          answer: "Fasting is joined with prayer and repentance.",
+                          confidence: "high",
+                          cited_chunk_ids: ["C2"],
+                        },
+                    ),
+                  },
+                },
+              ],
+            }),
+            { status: 200 },
+          );
+        },
+      },
+      {
+        query: "What is fasting joined with?",
+        chunks: progressiveChunks,
+      },
+    );
+
+    expect(requests).toHaveLength(2);
+    const firstPayload = JSON.parse((requests[0] as { messages: Array<{ content: string }> }).messages[1].content) as { chunks: unknown[] };
+    const secondPayload = JSON.parse((requests[1] as { messages: Array<{ content: string }> }).messages[1].content) as { chunks: unknown[] };
+    expect(firstPayload.chunks).toHaveLength(1);
+    expect(secondPayload.chunks).toHaveLength(2);
+    expect(secondPayload.chunks[0]).toMatchObject({ title: "Repentance" });
+    expect(secondPayload.chunks[1]).toMatchObject({ title: "Fasting" });
+    expect(result).toMatchObject({
+      ok: true,
+      answer: {
+        answer: "Fasting is joined with prayer and repentance.",
+        cited_chunk_ids: ["doc:fasting:3"],
+      },
+      debug: {
+        mode: "grounded",
+        attempts: 2,
+        batch_attempts: 2,
+        context_chunks: 2,
+      },
+    });
+  });
+
+  test("returns not_found_in_context when every progressive batch is unsupported", async () => {
+    let calls = 0;
+    const result = await createGroundedAnswer(
+      {
+        ASSISTANT_CHAT_MODEL: "test/model",
+        ASSISTANT_LLM_API_KEY: "test-key",
+        ASSISTANT_COMPACT_CONTEXT_ENABLED: "true",
+        ASSISTANT_PROGRESSIVE_CONTEXT_ENABLED: "true",
+        ASSISTANT_CONTEXT_BATCHES: "1,1",
+        ASSISTANT_CONTEXT_TOP_K: "2",
+        ASSISTANT_LLM_FETCH: async () => {
+          calls += 1;
+          return new Response(
+            JSON.stringify({
+              choices: [
+                {
+                  message: {
+                    content: JSON.stringify({
+                      status: "NOT_FOUND_IN_BATCH",
+                      answer: "",
+                      confidence: "low",
+                      cited_chunk_ids: [],
+                    }),
+                  },
+                },
+              ],
+            }),
+            { status: 200 },
+          );
+        },
+      },
+      {
+        query: "Question?",
+        chunks,
+      },
+    );
+
+    expect(calls).toBe(2);
+    expect(result).toMatchObject({
+      ok: false,
+      reason: "not_found_in_context",
+      debug: {
+        mode: "handoff",
+        reason: "not_found_in_context",
+        attempts: 2,
+        batch_attempts: 2,
+      },
+    });
+  });
   test("retries once when the model returns invalid JSON and keeps the second valid answer", async () => {
     let calls = 0;
     const result = await createGroundedAnswer(

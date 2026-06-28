@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/secrets_loader.php';
 
@@ -49,7 +49,7 @@ if (!function_exists('esc')) {
     <link rel="stylesheet" href="/chatbot/ai-beta.css">
 </head>
 
-<body>
+<body class="ai-beta-view-page">
     <header>
         <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/top-navbar.php'; ?>
     </header>
@@ -57,9 +57,9 @@ if (!function_exists('esc')) {
     <main>
         <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/breadcrumb.php'; ?>
         <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/announcement.php'; ?>
-
+        <div class="ai-beta-page-view" id="aiBetaPageView">
         <!-- Start title and description -->
-        <section class="container card mt-1 mb-2 ai-beta-intro">
+        <section class="container card mt-1 mb-3 ai-beta-intro">
             <div class="text-center">
                 <div class="badge rounded-pill bg-warning">
                     نسخة خاصة للتجربة
@@ -84,18 +84,36 @@ if (!function_exists('esc')) {
                         <li><i class="fas fa-info-circle" aria-hidden="true"></i><span>لو المعلومة مش موجودة أو مش
                                 مؤكدة، المساعد هيقول لك بدل ما يخمّن.</span></li>
                     </ul>
+                <div class="text-center mt-3">
+                    <button class="btn btn-dark bg-dark-blue btn-rounded btn-lg fw-bold ai-beta-start-chat" id="aiBetaStartChat" type="button">
+                        <i class="fas fa-comments me-1" aria-hidden="true"></i>
+                        ابدأ المحادثة
+                    </button>
                 </div>
+            </div>
             </div>
         </section>
         <!-- End title and description -->
+            <section class="ai-beta-page-feedback" id="ai-beta-page-feedback" aria-label="ملاحظات عن مساعد الذكاء الاصطناعي">
+                <?php
+                $stringForContactUs = "لو قابلتك مشكلة كبيرة في مساعد الذكاء الاصطناعي أو عندك اقتراح لتحسينه، ابعت لنا التفاصيل هنا.";
+                include $_SERVER['DOCUMENT_ROOT'] . '/common/contact-us-form.php'; ?>
+            </section>
+        </div>
 
+        <div class="ai-beta-chat-view" id="aiBetaChatView" hidden>
         <section class="container card p-0 mb-5 ai-beta-chat" aria-label="محادثة المساعد الذكي">
             <div class="ai-beta-chat-tools" aria-label="إعدادات المحادثة">
                 <span><i class="fas fa-comments" aria-hidden="true"></i> محادثة مع محتوى الموقع</span>
-                <button class="ai-beta-sound-toggle" id="aiBetaSoundToggle" type="button" aria-pressed="false">
-                    <i class="fas fa-volume-mute" aria-hidden="true"></i>
-                    <span>الصوت مغلق</span>
-                </button>
+                <div class="ai-beta-chat-actions">
+                    <button class="ai-beta-sound-toggle" id="aiBetaSoundToggle" type="button" aria-pressed="false">
+                        <i class="fas fa-volume-mute" aria-hidden="true"></i>
+                        <span>الصوت مغلق</span>
+                    </button>
+                    <button class="ai-beta-close-chat" id="aiBetaCloseChat" type="button" aria-label="الرجوع للصفحة">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
             </div>
             <div class="ai-beta-thread" id="aiBetaThread" aria-live="polite">
                 <article class="ai-beta-message ai-beta-message-assistant">
@@ -119,10 +137,10 @@ if (!function_exists('esc')) {
             <p class="ai-beta-disclaimer ai-beta-ai-warning">
                 <i class="fas fa-info-circle" aria-hidden="true"></i>
                 <span>المساعد يستخدم AI وقد يخطئ. راجع المصادر، واستخدم 👍 / 👎 لتقييم الإجابات. للمشاكل الكبيرة أو
-                    اقتراحات التحسين، <a href="/contactus.php?source=ai-chat#contact-form" target="_blank">ابعت لنا من
-                        هنا</a>.</span>
+                    اقتراحات التحسين، <a href="#ai-beta-page-feedback" data-ai-beta-open-feedback>ابعت لنا من هنا</a>.</span>
             </p>
         </section>
+        </div>
     </main>
 
     <div>
@@ -133,6 +151,7 @@ if (!function_exists('esc')) {
     <script>
         window.MadrasetAssistantBeta = <?php echo json_encode($assistantConfig, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
     </script>
+    <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
     <script src="/chatbot/ai-beta.js" defer></script>
 </body>
 

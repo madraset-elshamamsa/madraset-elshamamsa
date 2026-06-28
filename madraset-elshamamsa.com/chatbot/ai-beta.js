@@ -9,7 +9,13 @@
   const input = document.getElementById("aiBetaInput");
   const soundToggle = document.getElementById("aiBetaSoundToggle");
   const characterCounter = document.getElementById("aiBetaCharacterCounter");
+  const pageView = document.getElementById("aiBetaPageView");
+  const chatView = document.getElementById("aiBetaChatView");
+  const startChatButton = document.getElementById("aiBetaStartChat");
+  const closeChatButton = document.getElementById("aiBetaCloseChat");
+  const pageFeedback = document.getElementById("ai-beta-page-feedback");
   const soundPreferenceKey = "madraset-assistant-sound-enabled";
+  const betaViewPreferenceKey = "madraset-assistant-beta-view";
   const defaultPlaceholder = input ? input.getAttribute("placeholder") || "" : "";
 
   if (!thread || !form || !input) {
@@ -28,6 +34,8 @@
 
   initializeFollowUpBanner();
   initializeSoundToggle();
+  initializeViewToggle();
+  initializeInlineFeedbackForm();
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -161,6 +169,92 @@
   function syncInputHeight() {
     input.style.height = "auto";
     input.style.height = Math.min(input.scrollHeight, 160) + "px";
+  }
+
+
+  function initializeViewToggle() {
+    if (!pageView || !chatView) {
+      return;
+    }
+
+    applyBetaView(readBetaViewPreference(), { persist: false });
+
+    if (startChatButton) {
+      startChatButton.addEventListener("click", function () {
+        applyBetaView("chat", { focusInput: true, persist: true });
+      });
+    }
+
+    if (closeChatButton) {
+      closeChatButton.addEventListener("click", function () {
+        applyBetaView("page", { persist: true });
+      });
+    }
+
+    document.querySelectorAll("[data-ai-beta-open-feedback]").forEach(function (link) {
+      link.addEventListener("click", function (event) {
+        event.preventDefault();
+        applyBetaView("page", { persist: true, scrollFeedback: true });
+      });
+    });
+  }
+
+  function applyBetaView(view, options) {
+    const normalizedView = view === "chat" ? "chat" : "page";
+    const isChatView = normalizedView === "chat";
+    const settings = options || {};
+
+    pageView.hidden = isChatView;
+    chatView.hidden = !isChatView;
+    document.body.classList.toggle("ai-beta-view-chat", isChatView);
+    document.body.classList.toggle("ai-beta-view-page", !isChatView);
+
+    if (isChatView) {
+      document.body.classList.remove("show-chatbot");
+    }
+
+    if (settings.persist !== false) {
+      storeBetaViewPreference(normalizedView);
+    }
+
+    if (isChatView && settings.focusInput) {
+      window.setTimeout(function () {
+        input.focus();
+      }, 80);
+    }
+
+    if (!isChatView && settings.scrollFeedback && pageFeedback) {
+      window.setTimeout(function () {
+        pageFeedback.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+        const message = document.getElementById("form-contact-message");
+        if (message) {
+          message.focus({ preventScroll: true });
+        }
+      }, 80);
+    }
+  }
+
+  function readBetaViewPreference() {
+    try {
+      return localStorage.getItem(betaViewPreferenceKey) === "chat" ? "chat" : "page";
+    } catch (_error) {
+      return "page";
+    }
+  }
+
+  function storeBetaViewPreference(value) {
+    try {
+      localStorage.setItem(betaViewPreferenceKey, value === "chat" ? "chat" : "page");
+    } catch (_error) {
+      // View persistence is optional; ignore storage failures.
+    }
+  }
+
+  function initializeInlineFeedbackForm() {
+    const subject = document.getElementById("form-contact-subject");
+    if (subject) {
+      subject.value = "AI chat feedback";
+    }
   }
 
   function initializeSoundToggle() {

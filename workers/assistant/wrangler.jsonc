@@ -6,6 +6,9 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  "limits": {
+    "cpu_ms": 10000
+  },
   "vars": {
     "ASSISTANT_ENV": "development",
     "RETRIEVAL_TOP_K": "5",
@@ -13,11 +16,12 @@
     "ASSISTANT_LEXICAL_KEYS": "lexical:domain",
     "ASSISTANT_EMBEDDING_MODEL": "@cf/baai/bge-m3",
     "ASSISTANT_CHAT_MODEL": "google/gemini-2.5-flash-lite",
-    // Optional gated cost optimization, intentionally absent by default:
-    // "ASSISTANT_COMPACT_CONTEXT_ENABLED": "true",
-    // "ASSISTANT_CONTEXT_TOP_K": "5",
-    // "ASSISTANT_CONTEXT_EXCERPT_CHARS": "1200",
-    // "ASSISTANT_CONTEXT_MAX_OUTPUT_TOKENS": "700",
+    "ASSISTANT_COMPACT_CONTEXT_ENABLED": "true",
+    "ASSISTANT_CONTEXT_TOP_K": "3",
+    "ASSISTANT_CONTEXT_EXCERPT_CHARS": "2400",
+    "ASSISTANT_CONTEXT_MAX_OUTPUT_TOKENS": "700",
+    "ASSISTANT_PROGRESSIVE_CONTEXT_ENABLED": "false",
+    // Optional public-launch economics controls, intentionally absent by default:
     // "ASSISTANT_FALLBACK_ONLY_MODE": "false",
     // "ASSISTANT_DEVICE_DAILY_MODEL_LIMIT": "3",
     // "ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT": "180",
@@ -54,9 +58,18 @@
     }
   ],
   "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
     "logs": {
-      "enabled": false,
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true,
       "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true,
+      "persist": true,
+      "head_sampling_rate": 1
     }
   }
   // P0.3 controlled retrieval requires these bindings before deployment:

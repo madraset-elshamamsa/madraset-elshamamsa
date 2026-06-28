@@ -65,11 +65,14 @@ export function buildAnswerContext(input: {
   env: Env;
   query: string;
   chunks: RetrievedChunk[];
+  selectedChunks?: RetrievedChunk[];
 }): AnswerContext {
+  const sourceChunks = input.selectedChunks ?? input.chunks;
+
   if (!compactContextEnabled(input.env)) {
     return {
       compact: false,
-      modelChunks: input.chunks.map((chunk) => ({
+      modelChunks: sourceChunks.map((chunk) => ({
         chunk_id: chunk.chunk_id,
         title: chunk.title,
         url: chunk.url,
@@ -82,7 +85,7 @@ export function buildAnswerContext(input: {
   }
 
   const options = parseAnswerContextOptions(input.env);
-  const selectedChunks = input.chunks.slice(0, options.topK);
+  const selectedChunks = sourceChunks.slice(0, options.topK);
   const citationIdMap = new Map<string, string>();
   const modelChunks = selectedChunks.map((chunk, index) => {
     const id = `C${index + 1}`;

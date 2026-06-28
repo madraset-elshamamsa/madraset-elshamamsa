@@ -200,12 +200,14 @@ export type AssistantAnswerFailureReason =
   | "empty_content"
   | "invalid_json"
   | "incomplete_answer"
-  | "no_valid_citations";
+  | "no_valid_citations"
+  | "not_found_in_context";
 
 export type AssistantAnswerDebug =
   | {
     mode: "grounded";
     attempts?: number;
+    batch_attempts?: number;
     compact_context?: boolean;
     context_chunks?: number;
     context_excerpt_chars?: number;
@@ -217,6 +219,7 @@ export type AssistantAnswerDebug =
     reason: AssistantAnswerFailureReason;
     status?: number;
     attempts?: number;
+    batch_attempts?: number;
   }
   | {
     mode: "fallback";
@@ -248,6 +251,8 @@ export type AssistantLlmEnv = {
   ASSISTANT_CONTEXT_TOP_K?: string;
   ASSISTANT_CONTEXT_EXCERPT_CHARS?: string;
   ASSISTANT_CONTEXT_MAX_OUTPUT_TOKENS?: string;
+  ASSISTANT_PROGRESSIVE_CONTEXT_ENABLED?: string;
+  ASSISTANT_CONTEXT_BATCHES?: string;
   ASSISTANT_FALLBACK_ONLY_MODE?: string;
   ASSISTANT_DEVICE_DAILY_MODEL_LIMIT?: string;
   ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT?: string;

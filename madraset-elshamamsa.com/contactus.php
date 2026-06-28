@@ -10,8 +10,7 @@
 
     <!-- Specific parts -->
     <?php
-    $isAiChatFeedback = isset($_GET['source']) && $_GET['source'] === 'ai-chat';
-    $pageTitle = $isAiChatFeedback ? "AI chat feedback | مدرسة الشمامسة | كنيسة السيدة العذراء بالدقي" : "كلّمنا | مدرسة الشمامسة | كنيسة السيدة العذراء بالدقي";
+    $pageTitle = "كلّمنا | مدرسة الشمامسة | كنيسة السيدة العذراء بالدقي";
 
     // For breadcrumb
     $libraryContainer = ""; // Nesting level 1
@@ -57,9 +56,7 @@
 
         <!-- Start Contact Us Section -->
         <?php
-        $stringForContactUs = $isAiChatFeedback
-            ? "لو قابلتك مشكلة كبيرة في مساعد الذكاء الاصطناعي أو عندك اقتراح لتحسينه، ابعت لنا التفاصيل هنا."
-            : "إيه رأيك في موقعنا؟ هل هو مفيد لك؟ ...";
+        $stringForContactUs = "إيه رأيك في موقعنا؟ هل هو مفيد لك؟ ...";
         include 'common/contact-us-form.php'; ?>
         </div>
         <!-- End Contact Us Section-->
@@ -76,17 +73,7 @@
 
     <script>
         window.onload = function () {
-            const contactMessage = document.getElementById("form-contact-message");
-            const contactSubject = document.getElementById("form-contact-subject");
-            <?php if ($isAiChatFeedback) { ?>
-                if (contactSubject) {
-                    contactSubject.value = "AI chat feedback";
-                }
-                if (contactMessage && !contactMessage.value.trim()) {
-                    contactMessage.value = "ملاحظات على مساعد الذكاء الاصطناعي:\n";
-                }
-            <?php } ?>
-            contactMessage.focus();
+            document.getElementById("form-contact-message").focus();
             $('html, body').animate({
                 scrollTop: $("#contact-form").offset().top - 100
             }, 'fast');
