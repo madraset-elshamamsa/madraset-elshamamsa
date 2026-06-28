@@ -7,6 +7,7 @@ type RetrievalOnlyResponseInput = {
   normalizedQuery: string;
   chunks: RetrievedChunk[];
   answerDebug?: AssistantAnswerDebug;
+  includeFullRetrievedChunks?: boolean;
 };
 
 type FallbackReason =
@@ -40,7 +41,7 @@ export function createRetrievalOnlyResponse(
       url: chunk.url,
     })),
     confidence: "retrieval_only",
-    retrieved_chunks: input.chunks,
+    retrieved_chunks: responseChunks(input.chunks, input.includeFullRetrievedChunks === true),
     debug: {
       query: input.query,
       normalized_query: input.normalizedQuery,
@@ -78,7 +79,7 @@ export function createFallbackAnswerResponse(
       },
     ]),
     confidence: "retrieval_only",
-    retrieved_chunks: input.chunks,
+    retrieved_chunks: responseChunks(input.chunks, input.includeFullRetrievedChunks === true),
     debug: {
       query: input.query,
       normalized_query: input.normalizedQuery,
@@ -110,7 +111,7 @@ export function createGroundedAnswerResponse(
       url: chunk.url,
     })),
     confidence: input.groundedAnswer.confidence,
-    retrieved_chunks: input.chunks,
+    retrieved_chunks: responseChunks(input.chunks, input.includeFullRetrievedChunks === true),
     debug: {
       query: input.query,
       normalized_query: input.normalizedQuery,
@@ -120,6 +121,28 @@ export function createGroundedAnswerResponse(
   };
 }
 
+
+function responseChunks(
+  chunks: RetrievedChunk[],
+  includeFullRetrievedChunks: boolean,
+): AssistantMessageResponse["retrieved_chunks"] {
+  if (includeFullRetrievedChunks) {
+    return chunks;
+  }
+
+  return chunks.map((chunk) => ({
+    doc_id: chunk.doc_id,
+    chunk_id: chunk.chunk_id,
+    title: chunk.title,
+    url: chunk.url,
+    content_type: chunk.content_type,
+    library: chunk.library,
+    section: chunk.section,
+    language: chunk.language,
+    semanticDomain: chunk.semanticDomain,
+    facets: chunk.facets,
+  }));
+}
 
 function fallbackMessage(reason: FallbackReason): string {
   if (reason === "fallback_only_mode" || reason === "model_provider_error" || reason === "retrieval_error") {

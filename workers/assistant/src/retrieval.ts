@@ -106,8 +106,10 @@ export async function retrieveChunks(
     searchQuery,
     candidateK,
     routedDomains,
+    cpu,
   );
-  const vectorOnly = await hydrateCandidates(env, vectorCandidates, topK);
+  const hydrationCache = new Map<string, unknown>();
+  const vectorOnly = await hydrateCandidates(env, vectorCandidates, topK, cpu, "vector_hydration", hydrationCache);
   const shouldRunLexical = shouldRunLexicalFallback(
     env,
     queryFeatures,
@@ -148,7 +150,7 @@ export async function retrieveChunks(
       ? fallbackCandidates
       : [...vectorCandidates, ...fallbackCandidates];
   const fused = fuseCandidates(candidatesForFusion);
-  const hydrated = await hydrateCandidates(env, fused, topK);
+  const hydrated = await hydrateCandidates(env, fused, topK, cpu, "final_hydration", hydrationCache);
 
   return hydrated.slice(0, topK);
 }
@@ -320,8 +322,9 @@ async function retrieveVectorCandidates(
   normalizedQuery: string,
   candidateK: number,
   routedDomains: SemanticDomain[],
+  cpu?: AssistantCpuPhaseRecorder,
 ): Promise<RetrievalCandidate[]> {
-  return (await retrieveVectorCandidatesWithDebug(env, normalizedQuery, candidateK, routedDomains))
+  return (await retrieveVectorCandidatesWithDebug(env, normalizedQuery, candidateK, routedDomains, cpu))
     .candidates;
 }
 
@@ -330,6 +333,7 @@ async function retrieveVectorCandidatesWithDebug(
   normalizedQuery: string,
   candidateK: number,
   routedDomains: SemanticDomain[] = routeRetrievalDomains(normalizedQuery).domains,
+  cpu?: AssistantCpuPhaseRecorder,
 ): Promise<{ candidates: RetrievalCandidate[]; embeddingLength: number }> {
   if (!env.ASSISTANT_AI || !env.ASSISTANT_VECTORIZE || !env.ASSISTANT_EMBEDDING_MODEL) {
     return { candidates: [], embeddingLength: 0 };
@@ -337,11 +341,12 @@ async function retrieveVectorCandidatesWithDebug(
 
   let vector: number[];
   try {
-    vector = extractEmbedding(
-      await env.ASSISTANT_AI.run(env.ASSISTANT_EMBEDDING_MODEL, {
-        text: [normalizedQuery],
-      }),
-    );
+    const embeddingStartedAt = performance.now();
+    const embeddingResponse = await env.ASSISTANT_AI.run(env.ASSISTANT_EMBEDDING_MODEL, {
+      text: [normalizedQuery],
+    });
+    cpu?.addWallPhase?.("vector_embedding", performance.now() - embeddingStartedAt);
+    vector = extractEmbedding(embeddingResponse);
   } catch {
     return { candidates: [], embeddingLength: 0 };
   }
@@ -357,23 +362,31 @@ async function retrieveVectorCandidatesWithDebug(
   };
   let result;
   try {
+    const queryStartedAt = performance.now();
     result = await env.ASSISTANT_VECTORIZE.query(vector, queryOptions);
+    cpu?.addWallPhase?.("vector_query", performance.now() - queryStartedAt);
   } catch (error) {
+    const fallbackStartedAt = performance.now();
     result = await env.ASSISTANT_VECTORIZE.query(vector, {
       topK: candidateK,
       returnMetadata: true,
     });
+    cpu?.addWallPhase?.("vector_query_fallback", performance.now() - fallbackStartedAt);
   }
 
+  const mappingStartedAt = performance.now();
+  const candidates = (result.matches ?? [])
+    .filter((match): match is VectorizeMatch => typeof match.id === "string")
+    .map((match, index) => ({
+      chunk_id: match.id,
+      rank: index + 1,
+      source: "vector" as const,
+      score: typeof match.score === "number" ? match.score : 0,
+    }));
+  cpu?.addPhase("vector_result_mapping", performance.now() - mappingStartedAt);
+
   return {
-    candidates: (result.matches ?? [])
-      .filter((match): match is VectorizeMatch => typeof match.id === "string")
-      .map((match, index) => ({
-        chunk_id: match.id,
-        rank: index + 1,
-        source: "vector",
-        score: typeof match.score === "number" ? match.score : 0,
-      })),
+    candidates,
     embeddingLength: vector.length,
   };
 }
@@ -413,7 +426,9 @@ async function retrieveMetadataCandidates(
   candidateK: number,
   cpu?: AssistantCpuPhaseRecorder,
 ): Promise<RetrievalCandidate[]> {
+  const loadStartedAt = performance.now();
   const corpus = await env.ASSISTANT_CHUNKS?.get(METADATA_LEXICAL_KEY, { type: "json" });
+  cpu?.addWallPhase?.("metadata_load", performance.now() - loadStartedAt);
   if (!Array.isArray(corpus)) {
     return [];
   }
@@ -446,7 +461,7 @@ async function retrieveLexicalCandidates(
   cpu?: AssistantCpuPhaseRecorder,
 ): Promise<RetrievalCandidate[]> {
   const corpus = (
-    await loadLexicalCorpora(env, routedDomains, typeof queryFeatures === "string" ? queryFeatures : queryFeatures.normalizedQuery, domainScores)
+    await loadLexicalCorpora(env, routedDomains, typeof queryFeatures === "string" ? queryFeatures : queryFeatures.normalizedQuery, domainScores, cpu)
   ).flat();
   if (!corpus.length) {
     return [];
@@ -478,8 +493,10 @@ async function loadLexicalCorpora(
   routedDomains: SemanticDomain[],
   normalizedQuery: string,
   domainScores: DomainScores,
+  cpu?: AssistantCpuPhaseRecorder,
 ): Promise<LexicalRecord[][]> {
   const keys = lexicalCorpusKeys(env, routedDomains, normalizedQuery, domainScores);
+  const loadStartedAt = performance.now();
   const corpora = await Promise.all(
     keys.map(async (key) => {
       try {
@@ -489,8 +506,11 @@ async function loadLexicalCorpora(
       }
     }),
   );
+  const loadedCorpora = corpora.map((corpus) => (Array.isArray(corpus) ? corpus.filter(isLexicalRecord) : []));
 
-  return corpora.map((corpus) => (Array.isArray(corpus) ? corpus.filter(isLexicalRecord) : []));
+  cpu?.addWallPhase?.("lexical_load", performance.now() - loadStartedAt);
+
+  return loadedCorpora;
 }
 
 function lexicalCorpusKeys(
@@ -578,7 +598,6 @@ function scoreLexicalChunk(chunk: LexicalRecord, query: LexicalQueryFeatures): n
     { value: chunk.semanticDomain, weight: 8 },
     { value: joinedField(chunk.facets), weight: 8 },
     { value: joinedField(chunk.authors), weight: 6 },
-    { value: chunk.text, weight: 4 },
   ];
   const tokens = query.tokens;
   const queryPhrases = query.phrases;
@@ -869,14 +888,21 @@ async function hydrateCandidates(
   env: Env,
   candidates: RetrievalCandidate[],
   limit: number,
+  cpu?: AssistantCpuPhaseRecorder,
+  phaseName = "hydration_wall",
+  cache?: Map<string, unknown>,
 ): Promise<RetrievedChunk[]> {
+  const startedAt = performance.now();
   const chunks: RetrievedChunk[] = [];
 
   for (const candidate of candidates) {
-    let stored: unknown = candidate.chunk;
+    let stored: unknown = candidate.chunk ?? cache?.get(candidate.chunk_id);
     if (!stored) {
       try {
         stored = await env.ASSISTANT_CHUNKS?.get(candidate.chunk_id, { type: "json" });
+        if (stored) {
+          cache?.set(candidate.chunk_id, stored);
+        }
       } catch {
         stored = null;
       }
@@ -890,6 +916,7 @@ async function hydrateCandidates(
     }
   }
 
+  cpu?.addWallPhase?.(phaseName, performance.now() - startedAt);
   return chunks;
 }
 
@@ -975,6 +1002,7 @@ function valueKind(value: unknown): "array" | "object" | "string" | "null" | "ot
   if (typeof value === "object") return "object";
   return "other";
 }
+
 
 
 

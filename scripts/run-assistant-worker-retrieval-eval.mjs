@@ -12,7 +12,7 @@ const DEFAULT_ENDPOINT = "http://localhost:8787/api/assistant/message";
 export function parseArgs(argv, env = process.env) {
   const args = {
     endpoint: env.ASSISTANT_WORKER_ENDPOINT || DEFAULT_ENDPOINT,
-    token: env.ASSISTANT_BETA_TOKEN || env.BETA_ACCESS_TOKEN || "",
+    token: env.ASSISTANT_BETA_TOKEN || env.ASSISTANT_BETA_ACCESS_TOKEN || env.BETA_ACCESS_TOKEN || "",
     eval: path.join(repoRoot, "scripts", "evals", "wa3zat-retrieval-eval.jsonl"),
     out: path.join(
       repoRoot,
@@ -24,6 +24,9 @@ export function parseArgs(argv, env = process.env) {
     top: 5,
     delayMs: 100,
     rawOut: "",
+    assistantDeviceId: env.ASSISTANT_DEVICE_ID || `eval-device-${Date.now()}`,
+    sessionId: env.ASSISTANT_SESSION_ID || `eval-session-${Date.now()}`,
+    includeDebug: true,
   };
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -43,6 +46,12 @@ export function parseArgs(argv, env = process.env) {
       if (!Number.isFinite(args[key]) || args[key] < 0) {
         throw new Error(`--${key} must be a non-negative number`);
       }
+    } else if (key === "includeDebug") {
+      args.includeDebug = next !== "false";
+    } else if (key === "assistantDeviceId") {
+      args.assistantDeviceId = next;
+    } else if (key === "sessionId") {
+      args.sessionId = next;
     } else {
       args[key] = next;
     }
@@ -73,7 +82,8 @@ export function loadJsonl(filePath) {
     .map((line) => JSON.parse(line));
 }
 
-export async function callAssistantWorker({ endpoint, token, item, fetchImpl = fetch }) {
+export async function callAssistantWorker({ endpoint, token, item, assistantDeviceId, sessionId, includeDebug = true, fetchImpl = fetch }) {
+  const startedAt = performance.now();
   const response = await fetchImpl(endpoint, {
     method: "POST",
     headers: {
@@ -85,6 +95,9 @@ export async function callAssistantWorker({ endpoint, token, item, fetchImpl = f
       message: item.query,
       locale: "ar",
       retrieval_only: true,
+      assistant_device_id: assistantDeviceId,
+      session_id: sessionId,
+      debug: includeDebug,
     }),
   });
 
@@ -96,14 +109,19 @@ export async function callAssistantWorker({ endpoint, token, item, fetchImpl = f
     body = { raw: bodyText };
   }
 
+  const durationMs = roundMs(performance.now() - startedAt);
+
   if (!response.ok) {
-    throw new Error(`HTTP ${response.status}: ${bodyText.slice(0, 500)}`);
+    const error = new Error(`HTTP ${response.status}: ${bodyText.slice(0, 500)}`);
+    error.duration_ms = durationMs;
+    error.status = response.status;
+    throw error;
   }
 
-  return body;
+  return { body, duration_ms: durationMs, status: response.status };
 }
 
-export function evaluateResponseForItem({ item, response, top }) {
+export function evaluateResponseForItem({ item, response, top, durationMs, status }) {
   const chunks = Array.isArray(response?.retrieved_chunks)
     ? response.retrieved_chunks.slice(0, top)
     : [];
@@ -126,6 +144,8 @@ export function evaluateResponseForItem({ item, response, top }) {
     chunks,
     invariant_failures: invariantFailures,
     response_debug: response?.debug ?? null,
+    duration_ms: durationMs,
+    status,
   };
 }
 
@@ -155,6 +175,8 @@ export function renderReport({ args, items, results }) {
   );
   const thresholdPass = items.length > 0 && passed / items.length >= 0.8;
 
+  const cpuSummaries = summarizeCpu(results);
+
   const lines = [
     "# Wa3zat Assistant Worker Retrieval Eval Results",
     "",
@@ -174,6 +196,14 @@ export function renderReport({ args, items, results }) {
       items.length,
     )}%)`,
     `- Invariant failures: ${invariantFailures}`,
+    `- HTTP/request failures: ${results.filter((result) => result.error).length}`,
+    `- Median request wall time: ${cpuSummaries.request.median_ms} ms`,
+    `- P95 request wall time: ${cpuSummaries.request.p95_ms} ms`,
+    `- Median Worker CPU time: ${cpuSummaries.workerCpu.median_ms} ms`,
+    `- P95 Worker CPU time: ${cpuSummaries.workerCpu.p95_ms} ms`,
+    `- Median Worker profiled wall time: ${cpuSummaries.workerProfile.median_ms} ms`,
+    `- P95 Worker profiled wall time: ${cpuSummaries.workerProfile.p95_ms} ms`,
+    `- Slowest profiled phase: ${cpuSummaries.slowest_phase.name} (${cpuSummaries.slowest_phase.total_ms} ms total)`,
     "- P0.3 threshold: 80% top-5",
     `- Status: ${thresholdPass && invariantFailures === 0 ? "PASS" : "FAIL"}`,
     "",
@@ -234,6 +264,8 @@ export function writeRawResponses(filePath, results) {
     chunks: result.chunks,
     response_debug: result.response_debug,
     error: result.error || null,
+    status: result.status || null,
+    duration_ms: result.duration_ms ?? null,
   }));
 
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
@@ -253,8 +285,11 @@ async function runEval(args) {
         endpoint: args.endpoint,
         token: args.token,
         item,
+        assistantDeviceId: args.assistantDeviceId,
+        sessionId: args.sessionId,
+        includeDebug: args.includeDebug,
       });
-      results.push(evaluateResponseForItem({ item, response, top: args.top }));
+      results.push(evaluateResponseForItem({ item, response: response.body, top: args.top, durationMs: response.duration_ms, status: response.status }));
     } catch (error) {
       results.push({
         item,
@@ -263,6 +298,8 @@ async function runEval(args) {
         chunks: [],
         invariant_failures: ["request failed"],
         response_debug: null,
+        duration_ms: typeof error?.duration_ms === "number" ? error.duration_ms : null,
+        status: typeof error?.status === "number" ? error.status : null,
         error: error instanceof Error ? error.message : String(error),
       });
     }
@@ -280,6 +317,49 @@ async function runEval(args) {
   return { items, results, report };
 }
 
+function summarizeCpu(results) {
+  const requestDurations = results
+    .map((result) => result.duration_ms)
+    .filter((value) => typeof value === "number" && Number.isFinite(value));
+  const workerCpuDurations = results
+    .map((result) => result.response_debug?.worker_cpu?.cpu_ms)
+    .filter((value) => typeof value === "number" && Number.isFinite(value));
+  const workerProfileDurations = results
+    .map((result) => result.response_debug?.worker_profile?.wall_ms)
+    .filter((value) => typeof value === "number" && Number.isFinite(value));
+  const phaseTotals = new Map();
+  for (const result of results) {
+    const phases = result.response_debug?.worker_profile?.phases ?? {};
+    for (const [name, value] of Object.entries(phases)) {
+      if (typeof value === "number" && Number.isFinite(value)) {
+        phaseTotals.set(name, roundMs((phaseTotals.get(name) ?? 0) + value));
+      }
+    }
+  }
+  const slowestPhase = [...phaseTotals.entries()]
+    .sort((a, b) => b[1] - a[1])[0] ?? ["n/a", 0];
+  return {
+    request: percentileSummary(requestDurations),
+    workerCpu: percentileSummary(workerCpuDurations),
+    workerProfile: percentileSummary(workerProfileDurations),
+    slowest_phase: { name: slowestPhase[0], total_ms: slowestPhase[1] },
+  };
+}
+
+function percentileSummary(values) {
+  const sorted = values.slice().sort((a, b) => a - b);
+  if (!sorted.length) {
+    return { median_ms: "n/a", p95_ms: "n/a" };
+  }
+  return {
+    median_ms: roundMs(sorted[Math.floor((sorted.length - 1) * 0.5)]),
+    p95_ms: roundMs(sorted[Math.floor((sorted.length - 1) * 0.95)]),
+  };
+}
+
+function roundMs(value) {
+  return Math.round(value * 1000) / 1000;
+}
 function sourceSlug(sourceRef) {
   return String(sourceRef || "").replace(/\.mdx?$/i, "");
 }

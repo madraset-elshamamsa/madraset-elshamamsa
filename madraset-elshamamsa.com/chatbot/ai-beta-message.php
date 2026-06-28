@@ -1,7 +1,4 @@
 ﻿<?php
-ob_start();
-include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
-ob_end_clean();
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/secrets_loader.php';
 
 header('Content-Type: application/json; charset=utf-8');

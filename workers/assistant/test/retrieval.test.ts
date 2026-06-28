@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+﻿import { describe, expect, test } from "vitest";
 import { retrieveChunks } from "../src/retrieval";
 import type { Env, StoredChunk } from "../src/types";
 
@@ -1089,6 +1089,37 @@ describe("retrieveChunks", () => {
     expect(chunks[0]).not.toHaveProperty("search_text");
     expect(kvCalls.map((call) => call.key)).toContain("lexical:facet:verse");
   });
+
+  test("does not use full body text for lexical scoring when retrieval fields exist", async () => {
+    const chunks = await retrieveChunks(
+      createLexicalOnlyEnv([
+        {
+          doc_id: "doc:body-only",
+          chunk_id: "doc:body-only:0",
+          title: "unrelated body only",
+          url: "https://example.test/body-only",
+          text: "needle phrase rareterm ".repeat(400),
+          search_text: "unrelated retrieval surface",
+          section: "unrelated",
+          language: "en",
+        },
+        {
+          doc_id: "doc:metadata-match",
+          chunk_id: "doc:metadata-match:0",
+          title: "metadata match",
+          url: "https://example.test/metadata-match",
+          text: "Original answer text is hydrated after retrieval.",
+          search_text: "metadata rareterm",
+          keywords: ["rareterm"],
+          section: "metadata",
+          language: "en",
+        },
+      ]),
+      "needle phrase rareterm",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["doc:metadata-match:0"]);
+  });
 });
 
 function createLexicalOnlyEnv(chunks: StoredChunk[]): Env {
@@ -1106,4 +1137,6 @@ function createLexicalOnlyEnv(chunks: StoredChunk[]): Env {
     },
   };
 }
+
+
 

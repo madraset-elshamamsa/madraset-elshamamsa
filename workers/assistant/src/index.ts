@@ -26,7 +26,7 @@ import {
   createGroundedAnswerResponse,
   createRetrievalOnlyResponse,
 } from "./response";
-import type { AssistantMessageRequest, AssistantMessageResponse, AssistantWorkerCpuTiming, Env, RetrievedChunk } from "./types";
+import type { AssistantMessageRequest, AssistantMessageResponse, AssistantWorkerCpuTiming, AssistantWorkerProfileTiming, Env, RetrievedChunk } from "./types";
 
 const WORKER_CPU_BUDGET_MS = 8;
 
@@ -84,6 +84,7 @@ app.post("/api/assistant/message", async (c) => {
       query: request.message,
       normalizedQuery,
       chunks,
+      includeFullRetrievedChunks: request.debug === true,
     }));
     finalizeResponseCpu(response, cpu);
 
@@ -190,20 +191,29 @@ app.post("/api/assistant/message", async (c) => {
 
 type CpuTimer = {
   addPhase: (name: string, ms: number) => void;
+  addWallPhase: (name: string, ms: number) => void;
   measure: <T>(name: string, fn: () => T) => T;
   measureAsync: <T>(name: string, fn: () => Promise<T>) => Promise<T>;
   phases: Record<string, number>;
+  wallPhases: Record<string, number>;
 };
 
 function createCpuTimer(): CpuTimer {
   const phases: Record<string, number> = {};
+  const wallPhases: Record<string, number> = {};
   const addPhase = (name: string, ms: number) => {
     if (!Number.isFinite(ms) || ms < 0) return;
     phases[name] = roundCpuMs((phases[name] ?? 0) + ms);
   };
+  const addWallPhase = (name: string, ms: number) => {
+    if (!Number.isFinite(ms) || ms < 0) return;
+    wallPhases[name] = roundCpuMs((wallPhases[name] ?? 0) + ms);
+  };
   return {
     phases,
+    wallPhases,
     addPhase,
+    addWallPhase,
     measure: (name, fn) => {
       const startedAt = performance.now();
       try {
@@ -233,6 +243,15 @@ function snapshotCpu(cpu: CpuTimer): AssistantWorkerCpuTiming {
   };
 }
 
+function snapshotProfile(cpu: CpuTimer): AssistantWorkerProfileTiming {
+  const phases = { ...cpu.wallPhases };
+  const wallMs = roundCpuMs(Object.values(phases).reduce((total, value) => total + value, 0));
+  return {
+    wall_ms: wallMs,
+    phases,
+  };
+}
+
 function finalizeResponseCpu(response: AssistantMessageResponse, cpu: CpuTimer): void {
   response.debug ??= {
     query: "",
@@ -240,6 +259,7 @@ function finalizeResponseCpu(response: AssistantMessageResponse, cpu: CpuTimer):
     retrieval_mode: "controlled_hybrid",
   };
   response.debug.worker_cpu = snapshotCpu(cpu);
+  response.debug.worker_profile = snapshotProfile(cpu);
 }
 
 function roundCpuMs(value: number): number {

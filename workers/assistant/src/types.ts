@@ -22,6 +22,7 @@ export type AssistantMessageRequest = {
   };
   locale?: string;
   retrieval_only?: boolean;
+  debug?: boolean;
   follow_up?: AssistantFollowUpContext;
 };
 
@@ -38,6 +39,11 @@ export type RetrievedChunk = {
   language?: string;
   semanticDomain?: string;
   facets?: string[];
+};
+
+export type AssistantResponseChunk = Omit<RetrievedChunk, "text" | "score"> & {
+  text?: string;
+  score?: number;
 };
 
 export type StoredChunk = Omit<RetrievedChunk, "score"> & {
@@ -75,8 +81,14 @@ export type AssistantWorkerCpuTiming = {
   phases: Record<string, number>;
 };
 
+export type AssistantWorkerProfileTiming = {
+  wall_ms: number;
+  phases: Record<string, number>;
+};
+
 export type AssistantCpuPhaseRecorder = {
   addPhase: (name: string, ms: number) => void;
+  addWallPhase?: (name: string, ms: number) => void;
 };
 
 export type AssistantMessageResponse = {
@@ -87,13 +99,14 @@ export type AssistantMessageResponse = {
   suggested_actions: SuggestedAction[];
   confidence: Confidence;
   trace_id?: string;
-  retrieved_chunks: RetrievedChunk[];
+  retrieved_chunks: AssistantResponseChunk[];
   debug?: {
     query: string;
     normalized_query: string;
     retrieval_mode: RetrievalMode;
     answer?: AssistantAnswerDebug;
     worker_cpu?: AssistantWorkerCpuTiming;
+    worker_profile?: AssistantWorkerProfileTiming;
   };
 };
 
