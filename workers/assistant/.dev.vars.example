@@ -3,6 +3,10 @@ ASSISTANT_EMBEDDING_MODEL=@cf/baai/bge-m3
 RETRIEVAL_TOP_K=5
 RETRIEVAL_CANDIDATE_K=30
 
+ASSISTANT_GEMINI_API_KEY=your-gemini-key
+ASSISTANT_GEMINI_MODEL_LADDER=gemini-3.1-flash-lite,gemini-2.5-flash-lite,gemini-3-flash-preview,gemini-3.5-flash,gemini-2.5-flash
+ASSISTANT_GEMINI_MODEL_QUOTAS=gemini-3.1-flash-lite:15:500:250000,gemini-2.5-flash-lite:10:20:250000,gemini-3-flash-preview:5:20:250000,gemini-3.5-flash:5:20:250000,gemini-2.5-flash:5:20:250000
+ASSISTANT_GEMINI_QUOTA_ROUTING_ENABLED=true
 ASSISTANT_LLM_API_KEY=your-ai-api-key
 ASSISTANT_CHAT_MODEL=google/gemini-2.5-flash-lite
 ASSISTANT_LLM_BASE_URL=https://openrouter.ai/api/v1
@@ -11,7 +15,7 @@ ASSISTANT_ADMIN_TOKEN=admin-dashboard-token
 # Optional cost optimization. Disabled unless explicitly set to true.
 ASSISTANT_COMPACT_CONTEXT_ENABLED=false
 ASSISTANT_CONTEXT_TOP_K=5
-ASSISTANT_CONTEXT_EXCERPT_CHARS=1200
+ASSISTANT_CONTEXT_EXCERPT_CHARS=7000
 ASSISTANT_CONTEXT_MAX_OUTPUT_TOKENS=700
 
 

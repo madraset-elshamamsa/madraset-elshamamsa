@@ -69,7 +69,17 @@ export async function storeAssistantQueryEvent(
     ? fallbackReason
     : null;
   const compactContext = answerDebug?.mode === "grounded" && answerDebug.compact_context === true;
-  const estimatedModelCostUsd = responseKind === "model" ? estimateModelCostUsd(env) : 0;
+  const estimatedModelCostUsd = answerDebug?.mode === "grounded"
+    ? answerDebug.estimated_model_cost_usd ?? estimateModelCostUsd(env)
+    : 0;
+  const modelProvider = answerDebug?.mode === "grounded" ? answerDebug.model_provider ?? null : null;
+  const modelName = answerDebug?.mode === "grounded" ? answerDebug.model_name ?? null : null;
+  const providerFallbackReason = answerDebug?.mode === "grounded" || answerDebug?.mode === "handoff"
+    ? answerDebug.provider_fallback_reason ?? null
+    : null;
+  const providerAttemptsJson = answerDebug?.mode === "grounded" || answerDebug?.mode === "handoff"
+    ? JSON.stringify(answerDebug.provider_attempts ?? [])
+    : JSON.stringify([]);
   const workerCpu = input.workerCpu ?? input.response.debug?.worker_cpu ?? null;
   const workerCpuMs = workerCpu ? workerCpu.cpu_ms : null;
   const workerCpuOverBudget = workerCpu?.over_budget ? 1 : 0;
@@ -108,10 +118,14 @@ export async function storeAssistantQueryEvent(
         estimated_model_cost_usd,
         compact_context,
         fallback_reason,
+        model_provider,
+        model_name,
+        provider_fallback_reason,
+        provider_attempts_json,
         worker_cpu_ms,
         worker_cpu_over_budget,
         worker_cpu_phases_json
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
       .bind(
         input.response.message_id,
@@ -144,6 +158,10 @@ export async function storeAssistantQueryEvent(
         estimatedModelCostUsd,
         compactContext ? 1 : 0,
         fallbackReason,
+        modelProvider,
+        modelName,
+        providerFallbackReason,
+        providerAttemptsJson,
         workerCpuMs,
         workerCpuOverBudget,
         workerCpuPhasesJson,

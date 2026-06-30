@@ -104,6 +104,7 @@ app.post("/api/assistant/message", async (c) => {
       normalizedQuery,
       chunks,
       fallbackReason: gate.reason,
+      includeFullRetrievedChunks: request.debug === true,
     }));
     finalizeResponseCpu(response, cpu);
 
@@ -138,6 +139,7 @@ app.post("/api/assistant/message", async (c) => {
       normalizedQuery,
       chunks,
       fallbackReason: "model_provider_error",
+      includeFullRetrievedChunks: request.debug === true,
     }));
     finalizeResponseCpu(response, cpu);
 
@@ -168,6 +170,7 @@ app.post("/api/assistant/message", async (c) => {
     chunks,
     groundedAnswer,
     answerDebug: answerResult.debug,
+    includeFullRetrievedChunks: request.debug === true,
   }));
   finalizeResponseCpu(response, cpu);
 
@@ -183,7 +186,9 @@ app.post("/api/assistant/message", async (c) => {
   await scheduleAssistantUsage(c, {
     request,
     responseKind: answerResult.ok ? "model" : "fallback",
-    estimatedUsd: answerResult.ok ? estimateModelCostUsd(c.env) : 0,
+    estimatedUsd: answerResult.ok && answerResult.debug.mode === "grounded"
+      ? answerResult.debug.estimated_model_cost_usd ?? estimateModelCostUsd(c.env)
+      : 0,
   });
 
   return c.json(response);

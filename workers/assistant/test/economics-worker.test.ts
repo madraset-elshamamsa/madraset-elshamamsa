@@ -111,7 +111,7 @@ describe("assistant worker economics gate", () => {
   });
 
   test("fallback-only mode skips the model but still returns retrieved sources", async () => {
-    const env = createEnv([chunk], {
+    const env = createEnv([{ ...chunk, text: "The internal path starts in the heart and continues through repentance with God." }], {
       ASSISTANT_DEVICE_DAILY_MODEL_LIMIT: undefined,
       ASSISTANT_FALLBACK_ONLY_MODE: "true",
     });
@@ -140,8 +140,67 @@ describe("assistant worker economics gate", () => {
     });
   });
 
+
+  test("records zero estimated spend for direct Gemini answers", async () => {
+    const env = createEnv([{ ...chunk, text: "The internal path starts in the heart and continues through repentance with God." }], {
+      ASSISTANT_DEVICE_DAILY_MODEL_LIMIT: undefined,
+      ASSISTANT_LLM_API_KEY: "openrouter-key",
+      ASSISTANT_GEMINI_API_KEY: "gemini-key",
+      ASSISTANT_GEMINI_MODEL: "gemini-2.5-flash-lite",
+      ASSISTANT_ESTIMATED_MODEL_COST_USD: "0.001",
+      ASSISTANT_LLM_FETCH: async () =>
+        new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      text: JSON.stringify({
+                        status: "ANSWERED",
+                        answer: "Supported answer.",
+                        confidence: "high",
+                        cited_chunk_ids: ["wa3zat:InternalPath:0"],
+                      }),
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        ),
+    });
+
+    const response = await app.request(
+      "/api/assistant/message",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-beta-token": "secret-token",
+        },
+        body: JSON.stringify({
+          assistant_device_id: "device-1",
+          session_id: "session-1",
+          message: "internal path",
+        }),
+      },
+      env,
+    );
+
+    const body = (await response.json()) as AssistantMessageResponse;
+    const usageInsert = env.queries.find((item) => item.query.includes("INSERT INTO assistant_usage_counters"));
+    expect(response.status).toBe(200);
+    expect(body.debug?.answer).toMatchObject({
+      mode: "grounded",
+      model_provider: "gemini",
+      estimated_model_cost_usd: 0,
+    });
+    expect(usageInsert?.values[11]).toBe(0);
+  });
   test("invalid requests do not write usage counters", async () => {
-    const env = createEnv([chunk], {
+    const env = createEnv([{ ...chunk, text: "The internal path starts in the heart and continues through repentance with God." }], {
       ASSISTANT_DEVICE_DAILY_MODEL_LIMIT: "1",
     });
     const response = await app.request(

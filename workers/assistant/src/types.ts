@@ -203,6 +203,17 @@ export type AssistantAnswerFailureReason =
   | "no_valid_citations"
   | "not_found_in_context";
 
+export type AssistantModelProvider = "gemini" | "openrouter";
+
+export type AssistantProviderAttempt = {
+  provider: AssistantModelProvider;
+  model: string;
+  ok: boolean;
+  reason?: AssistantAnswerFailureReason;
+  status?: number;
+  fallback_reason?: string;
+};
+
 export type AssistantAnswerDebug =
   | {
     mode: "grounded";
@@ -213,6 +224,11 @@ export type AssistantAnswerDebug =
     context_excerpt_chars?: number;
     input_chunk_chars?: number;
     model_context_chars?: number;
+    model_provider?: AssistantModelProvider;
+    model_name?: string;
+    provider_fallback_reason?: string;
+    provider_attempts?: AssistantProviderAttempt[];
+    estimated_model_cost_usd?: number;
   }
   | {
     mode: "handoff";
@@ -220,6 +236,8 @@ export type AssistantAnswerDebug =
     status?: number;
     attempts?: number;
     batch_attempts?: number;
+    provider_fallback_reason?: string;
+    provider_attempts?: AssistantProviderAttempt[];
   }
   | {
     mode: "fallback";
@@ -232,7 +250,6 @@ export type AssistantAnswerDebug =
     | "model_provider_error"
     | "retrieval_error";
   };
-
 export type BetaAccessEnv = {
   BETA_ACCESS_TOKEN?: string;
 };
@@ -245,6 +262,14 @@ export type AssistantLlmFetch = (
 export type AssistantLlmEnv = {
   ASSISTANT_CHAT_MODEL?: string;
   ASSISTANT_LLM_API_KEY?: string;
+  ASSISTANT_GEMINI_API_KEY?: string;
+  ASSISTANT_GEMINI_MODEL?: string;
+  ASSISTANT_GEMINI_MODEL_LADDER?: string;
+    ASSISTANT_GEMINI_MODEL_QUOTAS?: string;
+  ASSISTANT_GEMINI_QUOTA_ROUTING_ENABLED?: string;
+ASSISTANT_GEMINI_BASE_URL?: string;
+  ASSISTANT_GEMINI_MAX_ATTEMPTS?: string;
+  ASSISTANT_OPENROUTER_MODEL?: string;
   ASSISTANT_LLM_BASE_URL?: string;
   ASSISTANT_LLM_PROVIDER_SORT?: "price" | "throughput" | "latency";
   ASSISTANT_COMPACT_CONTEXT_ENABLED?: string;
@@ -298,7 +323,7 @@ export type ChunkLookupBinding = {
 export type D1FeedbackBinding = {
   prepare: (query: string) => {
     bind: (...values: unknown[]) => {
-      run: () => Promise<{ success?: boolean }>;
+      run: () => Promise<{ success?: boolean; meta?: { changes?: number } }>;
       all: <T = Record<string, unknown>>() => Promise<{
         success?: boolean;
         results?: T[];

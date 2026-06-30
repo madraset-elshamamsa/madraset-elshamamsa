@@ -1,4 +1,6 @@
 import { buildAnswerContext, parseAnswerContextOptions } from "./answer-context";
+import { estimateModelCostUsd } from "./economics";
+import { reserveGeminiModelQuota } from "./model-quota";
 import type { AnswerContext } from "./answer-context";
 import type {
   AssistantAnswerDebug,
@@ -8,9 +10,15 @@ import type {
   Env,
   RetrievedChunk,
   AssistantFollowUpContext,
+  AssistantLlmFetch,
 } from "./types";
 
 const DEFAULT_LLM_BASE_URL = "https://openrouter.ai/api/v1";
+const DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
+const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite";
+const DEFAULT_OPENROUTER_MODEL = "google/gemini-2.5-flash-lite";
+const DEFAULT_GEMINI_MAX_ATTEMPTS = 3;
+const MAX_GEMINI_MODEL_ATTEMPTS = 5;
 const DEFAULT_CONFIDENCE: Confidence = "medium";
 const MIN_CHUNK_TEXT_LENGTH = 40;
 const MAX_MODEL_ATTEMPTS = 2;
@@ -94,6 +102,36 @@ type ModelAnswer = {
   confidence?: unknown;
 };
 
+type ModelProvider = "gemini" | "openrouter";
+
+type ProviderAttempt = {
+  provider: ModelProvider;
+  model: string;
+  ok: boolean;
+  reason?: AssistantAnswerFailureReason;
+  status?: number;
+  fallback_reason?: string;
+};
+
+type ModelCallSuccess = {
+  ok: true;
+  content: string;
+  provider: ModelProvider;
+  modelName: string;
+  attempts: number;
+  fallbackReason?: string;
+  providerAttempts: ProviderAttempt[];
+};
+
+type ModelCallFailure = {
+  ok: false;
+  reason: AssistantAnswerFailureReason;
+  status?: number;
+  attempts: number;
+  fallbackReason?: string;
+  providerAttempts: ProviderAttempt[];
+};
+
 export type ValidatedGroundedAnswer = {
   answer: string;
   citations: Citation[];
@@ -126,14 +164,11 @@ export async function createGroundedAnswer(
     return failure("weak_retrieval");
   }
 
-  const apiKey = env.ASSISTANT_LLM_API_KEY ?? env.OPENROUTER_API_KEY;
-  const model = env.ASSISTANT_CHAT_MODEL;
-  if (!apiKey || !model) {
+  if (!hasAnyModelProvider(env)) {
     return failure("missing_config");
   }
 
-  const baseUrl = (env.ASSISTANT_LLM_BASE_URL ?? DEFAULT_LLM_BASE_URL).replace(/\/$/, "");
-  const llmFetch = env.ASSISTANT_LLM_FETCH ?? fetch;
+  const llmFetch: AssistantLlmFetch = env.ASSISTANT_LLM_FETCH ?? ((request, init) => fetch(request, init));
   const progressive = progressiveContextEnabled(env);
   const contextBatches = createContextBatches(env, input.chunks);
   let totalAttempts = 0;
@@ -154,36 +189,26 @@ export async function createGroundedAnswer(
     let retryReason: AssistantAnswerFailureReason | null = null;
 
     for (let attempt = 1; attempt <= MAX_MODEL_ATTEMPTS; attempt += 1) {
-      totalAttempts += 1;
-      let response: Response;
-      try {
-        response = await llmFetch(`${baseUrl}/chat/completions`, {
-          method: "POST",
-          headers: {
-            authorization: `Bearer ${apiKey}`,
-            "content-type": "application/json",
-          },
-          body: JSON.stringify(
-            createChatCompletionRequest(env, model, input, answerContext, retryReason),
-          ),
-        });
-      } catch {
-        return failure("llm_fetch_error", undefined, totalAttempts, progressive ? batchAttempts : undefined);
+      const modelCall = await callAnswerModel({
+        env,
+        fetchImpl: llmFetch,
+        input,
+        answerContext,
+        retryReason,
+      });
+      totalAttempts += modelCall.attempts;
+      if (!modelCall.ok) {
+        return failure(
+          modelCall.reason,
+          modelCall.status,
+          totalAttempts,
+          progressive ? batchAttempts : undefined,
+          modelCall.fallbackReason,
+          modelCall.providerAttempts,
+        );
       }
 
-      if (!response.ok) {
-        return failure("llm_http_error", response.status, totalAttempts, progressive ? batchAttempts : undefined);
-      }
-
-      const payload = await readJsonPayload(response);
-      if (!payload) {
-        return failure("empty_content", undefined, totalAttempts, progressive ? batchAttempts : undefined);
-      }
-
-      const content = extractMessageContent(payload);
-      if (!content) {
-        return failure("empty_content", undefined, totalAttempts, progressive ? batchAttempts : undefined);
-      }
+      const content = modelCall.content;
 
       const parsed = parseModelAnswer(content);
       if (!parsed) {
@@ -217,6 +242,11 @@ export async function createGroundedAnswer(
         debug: {
           mode: "grounded",
           ...answerContext.debug,
+          model_provider: modelCall.provider,
+          model_name: modelCall.modelName,
+          ...(modelCall.fallbackReason ? { provider_fallback_reason: modelCall.fallbackReason } : {}),
+          provider_attempts: modelCall.providerAttempts,
+          estimated_model_cost_usd: modelCall.provider === "gemini" ? 0 : estimateModelCostUsd(env),
           ...(progressive || totalAttempts > 1 ? { attempts: totalAttempts } : {}),
           ...(progressive ? { batch_attempts: batchAttempts } : {}),
         },
@@ -278,6 +308,473 @@ function parseProgressiveBatchSizes(value: string | undefined): number[] {
   return parsed.length ? parsed : DEFAULT_PROGRESSIVE_CONTEXT_BATCHES;
 }
 
+
+function hasAnyModelProvider(env: Env): boolean {
+  const hasGemini = Boolean(env.ASSISTANT_GEMINI_API_KEY);
+  const hasOpenRouter = Boolean(env.ASSISTANT_LLM_API_KEY ?? env.OPENROUTER_API_KEY);
+  return hasGemini || hasOpenRouter;
+}
+
+async function callAnswerModel(input: {
+  env: Env;
+  fetchImpl: AssistantLlmFetch;
+  input: GroundedAnswerInput;
+  answerContext: AnswerContext;
+  retryReason: AssistantAnswerFailureReason | null;
+}): Promise<ModelCallSuccess | ModelCallFailure> {
+  let fallbackReason: string | undefined;
+  let attempts = 0;
+  let providerAttempts: ProviderAttempt[] = [];
+
+  if (input.env.ASSISTANT_GEMINI_API_KEY) {
+    const gemini = await callGeminiProvider(input);
+    attempts += gemini.attempts;
+    providerAttempts = [...providerAttempts, ...gemini.providerAttempts];
+    if (gemini.ok) {
+      return { ...gemini, attempts, providerAttempts };
+    }
+
+    fallbackReason = gemini.fallbackReason;
+    if (!isProviderFallbackFailure(gemini)) {
+      return { ...gemini, attempts, fallbackReason, providerAttempts };
+    }
+  }
+
+  if (input.env.ASSISTANT_LLM_API_KEY ?? input.env.OPENROUTER_API_KEY) {
+    const openRouter = await callOpenRouterProvider(input);
+    attempts += openRouter.attempts;
+    providerAttempts = [...providerAttempts, ...openRouter.providerAttempts];
+    if (openRouter.ok) {
+      return { ...openRouter, attempts, fallbackReason, providerAttempts };
+    }
+    return {
+      ...openRouter,
+      attempts,
+      fallbackReason: fallbackReason ?? openRouter.fallbackReason,
+      providerAttempts,
+    };
+  }
+
+  return {
+    ok: false,
+    reason: "missing_config",
+    attempts,
+    fallbackReason,
+    providerAttempts,
+  };
+}
+async function callGeminiProvider(input: {
+  env: Env;
+  fetchImpl: AssistantLlmFetch;
+  input: GroundedAnswerInput;
+  answerContext: AnswerContext;
+  retryReason: AssistantAnswerFailureReason | null;
+}): Promise<ModelCallSuccess | ModelCallFailure> {
+  const apiKey = input.env.ASSISTANT_GEMINI_API_KEY;
+  if (!apiKey) {
+    return { ok: false, reason: "missing_config", attempts: 0, providerAttempts: [] };
+  }
+
+  const baseUrl = (input.env.ASSISTANT_GEMINI_BASE_URL ?? DEFAULT_GEMINI_BASE_URL).replace(/\/$/, "");
+  const staticModels = parseGeminiModelAttempts(input.env);
+  const quotaRouting = input.env.ASSISTANT_GEMINI_QUOTA_ROUTING_ENABLED === "true";
+  const providerAttempts: ProviderAttempt[] = [];
+  const excludedModels: string[] = [];
+  let lastFailure: ModelCallFailure | null = null;
+
+  for (let index = 0; index < staticModels.length; index += 1) {
+    const attempt = index + 1;
+    const reservedModel = quotaRouting
+      ? await reserveGeminiModelQuota(input.env, {
+        excludedModels,
+        estimatedTokens: estimateGeminiTokens(input.input, input.answerContext, input.env),
+      })
+      : null;
+    const model = reservedModel?.model ?? (quotaRouting ? null : staticModels[index]);
+    if (!model) {
+      const fallbackReason = "gemini_quota_exhausted";
+      return lastFailure ?? {
+        ok: false,
+        reason: "llm_http_error",
+        status: 429,
+        attempts: providerAttempts.length,
+        fallbackReason,
+        providerAttempts,
+      };
+    }
+    excludedModels.push(model);
+    try {
+      const response = await input.fetchImpl(
+        `${baseUrl}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+          },
+          body: JSON.stringify(
+            createGeminiGenerateContentRequest(
+              input.env,
+              input.input,
+              input.answerContext,
+              input.retryReason,
+            ),
+          ),
+        },
+      );
+
+      if (!response.ok) {
+        const fallbackReason = `gemini_http_${response.status}`;
+        providerAttempts.push({
+          provider: "gemini",
+          model,
+          ok: false,
+          reason: "llm_http_error",
+          status: response.status,
+          fallback_reason: fallbackReason,
+        });
+        lastFailure = {
+          ok: false,
+          reason: "llm_http_error",
+          status: response.status,
+          attempts: attempt,
+          fallbackReason,
+          providerAttempts: [...providerAttempts],
+        };
+        if (isTransientHttpStatus(response.status) && attempt < staticModels.length) {
+          continue;
+        }
+        return lastFailure;
+      }
+
+      const payload = await readJsonPayload(response);
+      if (!payload) {
+        const fallbackReason = "gemini_empty_content";
+        providerAttempts.push({
+          provider: "gemini",
+          model,
+          ok: false,
+          reason: "empty_content",
+          fallback_reason: fallbackReason,
+        });
+        lastFailure = {
+          ok: false,
+          reason: "empty_content",
+          attempts: attempt,
+          fallbackReason,
+          providerAttempts: [...providerAttempts],
+        };
+        if (attempt < staticModels.length) {
+          continue;
+        }
+        return lastFailure;
+      }
+
+      const content = extractGeminiContent(payload);
+      if (!content) {
+        const fallbackReason = "gemini_empty_content";
+        providerAttempts.push({
+          provider: "gemini",
+          model,
+          ok: false,
+          reason: "empty_content",
+          fallback_reason: fallbackReason,
+        });
+        lastFailure = {
+          ok: false,
+          reason: "empty_content",
+          attempts: attempt,
+          fallbackReason,
+          providerAttempts: [...providerAttempts],
+        };
+        if (attempt < staticModels.length) {
+          continue;
+        }
+        return lastFailure;
+      }
+
+      providerAttempts.push({ provider: "gemini", model, ok: true });
+      return {
+        ok: true,
+        content,
+        provider: "gemini",
+        modelName: model,
+        attempts: attempt,
+        ...(lastFailure?.fallbackReason ? { fallbackReason: lastFailure.fallbackReason } : {}),
+        providerAttempts,
+      };
+    } catch {
+      const fallbackReason = "gemini_fetch_error";
+      providerAttempts.push({
+        provider: "gemini",
+        model,
+        ok: false,
+        reason: "llm_fetch_error",
+        fallback_reason: fallbackReason,
+      });
+      lastFailure = {
+        ok: false,
+        reason: "llm_fetch_error",
+        attempts: attempt,
+        fallbackReason,
+        providerAttempts: [...providerAttempts],
+      };
+      if (attempt < staticModels.length) {
+        continue;
+      }
+      return lastFailure;
+    }
+  }
+
+  return lastFailure ?? {
+    ok: false,
+    reason: "llm_fetch_error",
+    attempts: staticModels.length,
+    providerAttempts,
+  };
+}
+async function callOpenRouterProvider(input: {
+  env: Env;
+  fetchImpl: AssistantLlmFetch;
+  input: GroundedAnswerInput;
+  answerContext: AnswerContext;
+  retryReason: AssistantAnswerFailureReason | null;
+}): Promise<ModelCallSuccess | ModelCallFailure> {
+  const apiKey = input.env.ASSISTANT_LLM_API_KEY ?? input.env.OPENROUTER_API_KEY;
+  const model = input.env.ASSISTANT_OPENROUTER_MODEL ?? input.env.ASSISTANT_CHAT_MODEL ?? DEFAULT_OPENROUTER_MODEL;
+  if (!apiKey) {
+    return {
+      ok: false,
+      reason: "missing_config",
+      attempts: 0,
+      providerAttempts: [],
+    };
+  }
+
+  const baseUrl = (input.env.ASSISTANT_LLM_BASE_URL ?? DEFAULT_LLM_BASE_URL).replace(/\/$/, "");
+
+  try {
+    const response = await input.fetchImpl(`${baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${apiKey}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(
+        createChatCompletionRequest(
+          input.env,
+          model,
+          input.input,
+          input.answerContext,
+          input.retryReason,
+        ),
+      ),
+    });
+
+    if (!response.ok) {
+      const fallbackReason = `openrouter_http_${response.status}`;
+      return {
+        ok: false,
+        reason: "llm_http_error",
+        status: response.status,
+        attempts: 1,
+        fallbackReason,
+        providerAttempts: [
+          {
+            provider: "openrouter",
+            model,
+            ok: false,
+            reason: "llm_http_error",
+            status: response.status,
+            fallback_reason: fallbackReason,
+          },
+        ],
+      };
+    }
+
+    const payload = await readJsonPayload(response);
+    if (!payload) {
+      return {
+        ok: false,
+        reason: "empty_content",
+        attempts: 1,
+        fallbackReason: "openrouter_empty_content",
+        providerAttempts: [
+          {
+            provider: "openrouter",
+            model,
+            ok: false,
+            reason: "empty_content",
+            fallback_reason: "openrouter_empty_content",
+          },
+        ],
+      };
+    }
+
+    const content = extractMessageContent(payload);
+    if (!content) {
+      return {
+        ok: false,
+        reason: "empty_content",
+        attempts: 1,
+        fallbackReason: "openrouter_empty_content",
+        providerAttempts: [
+          {
+            provider: "openrouter",
+            model,
+            ok: false,
+            reason: "empty_content",
+            fallback_reason: "openrouter_empty_content",
+          },
+        ],
+      };
+    }
+
+    return {
+      ok: true,
+      content,
+      provider: "openrouter",
+      modelName: model,
+      attempts: 1,
+      providerAttempts: [{ provider: "openrouter", model, ok: true }],
+    };
+  } catch {
+    return {
+      ok: false,
+      reason: "llm_fetch_error",
+      attempts: 1,
+      fallbackReason: "openrouter_fetch_error",
+      providerAttempts: [
+        {
+          provider: "openrouter",
+          model,
+          ok: false,
+          reason: "llm_fetch_error",
+          fallback_reason: "openrouter_fetch_error",
+        },
+      ],
+    };
+  }
+}
+function estimateGeminiTokens(
+  input: GroundedAnswerInput,
+  answerContext: AnswerContext,
+  env: Env,
+): number {
+  const requestChars = JSON.stringify({
+    question: input.query,
+    follow_up: input.followUp,
+    chunks: answerContext.modelChunks,
+  }).length;
+  return Math.ceil(requestChars / 4) + parseMaxOutputTokens(env);
+}
+function createGeminiGenerateContentRequest(
+  env: Env,
+  input: GroundedAnswerInput,
+  answerContext: AnswerContext,
+  retryReason: AssistantAnswerFailureReason | null = null,
+): Record<string, unknown> {
+  return {
+    systemInstruction: {
+      parts: [
+        {
+          text: createSystemPrompt(retryReason, answerContext.compact),
+        },
+      ],
+    },
+    contents: [
+      {
+        role: "user",
+        parts: [
+          {
+            text: JSON.stringify({
+              question: input.query,
+              ...(input.followUp
+                ? {
+                  follow_up: {
+                    previous_user_message: input.followUp.previous_user_message,
+                    previous_assistant_answer: input.followUp.previous_assistant_answer,
+                    previous_cited_chunk_ids: input.followUp.previous_cited_chunk_ids,
+                  },
+                }
+                : {}),
+              chunks: answerContext.modelChunks,
+            }),
+          },
+        ],
+      },
+    ],
+    generationConfig: {
+      temperature: 0,
+      maxOutputTokens: parseMaxOutputTokens(env),
+      responseMimeType: "application/json",
+      responseSchema: answerResponseSchema(),
+    },
+  };
+}
+
+function answerResponseSchema(): Record<string, unknown> {
+  return {
+    type: "object",
+    required: ["status", "answer", "confidence", "cited_chunk_ids"],
+    properties: {
+      status: { type: "string", enum: ["ANSWERED", "NOT_FOUND_IN_BATCH"] },
+      answer: { type: "string" },
+      confidence: { type: "string", enum: ["low", "medium", "high"] },
+      cited_chunk_ids: {
+        type: "array",
+        items: {
+          type: "string",
+        },
+      },
+    },
+  };
+}
+
+function extractGeminiContent(payload: Record<string, unknown> | null): string | null {
+  const candidates = payload?.candidates;
+  if (!Array.isArray(candidates)) {
+    return null;
+  }
+  const content = asRecord(asRecord(candidates[0])?.content);
+  const parts = content?.parts;
+  if (!Array.isArray(parts)) {
+    return null;
+  }
+  return parts.map((part) => asString(asRecord(part)?.text) ?? "").join("").trim() || null;
+}
+
+function isProviderFallbackFailure(failure: ModelCallFailure): boolean {
+  if (failure.reason === "llm_fetch_error" || failure.reason === "empty_content") {
+    return true;
+  }
+  return failure.reason === "llm_http_error" && isTransientHttpStatus(failure.status);
+}
+
+function isTransientHttpStatus(status: number | undefined): boolean {
+  return status === 408 || status === 409 || status === 429 || (typeof status === "number" && status >= 500);
+}
+
+function parseGeminiModelAttempts(env: Env): string[] {
+  const ladder = env.ASSISTANT_GEMINI_MODEL_LADDER
+    ?.split(",")
+    .map((model) => model.trim())
+    .filter(Boolean);
+
+  if (ladder?.length) {
+    return Array.from(new Set(ladder)).slice(0, MAX_GEMINI_MODEL_ATTEMPTS);
+  }
+
+  const model = env.ASSISTANT_GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL;
+  return Array.from({ length: parseGeminiMaxAttempts(env) }, () => model);
+}
+
+function parseGeminiMaxAttempts(env: Env): number {
+  const parsed = Number.parseInt(env.ASSISTANT_GEMINI_MAX_ATTEMPTS ?? "", 10);
+  if (!Number.isInteger(parsed)) {
+    return DEFAULT_GEMINI_MAX_ATTEMPTS;
+  }
+  return Math.min(3, Math.max(1, parsed));
+}
 function parseModelAnswerStatus(value: unknown): ModelAnswerStatus {
   return value === "NOT_FOUND_IN_BATCH" ? "NOT_FOUND_IN_BATCH" : "ANSWERED";
 }
@@ -505,6 +1002,8 @@ function failure(
   status?: number,
   attempts?: number,
   batchAttempts?: number,
+  providerFallbackReason?: string,
+  providerAttempts?: ProviderAttempt[],
 ): GroundedAnswerResult {
   const debug = {
     mode: "handoff" as const,
@@ -512,6 +1011,8 @@ function failure(
     ...(status === undefined ? {} : { status }),
     ...(attempts === undefined || attempts <= 1 ? {} : { attempts }),
     ...(batchAttempts === undefined ? {} : { batch_attempts: batchAttempts }),
+    ...(providerFallbackReason ? { provider_fallback_reason: providerFallbackReason } : {}),
+    ...(providerAttempts?.length ? { provider_attempts: providerAttempts } : {}),
   };
 
   return {

@@ -53,9 +53,10 @@ flowchart TD
     Retriever --> Metadata[Algolia export metadata]
     Retriever --> Corpus[Public content chunks]
 
-    Router --> LLM[OpenRouter model router]
-    LLM --> Cheap[Cheap default model]
-    LLM --> Strong[Escalation model]
+    Router --> LLM[Answer provider router]
+    LLM --> Gemini[Direct Gemini API quota-aware free-tier pool]
+    Gemini -->|provider failure| GeminiLadder[Next direct Gemini model with D1 quota capacity]
+    GeminiLadder -->|ladder exhausted| OpenRouter[OpenRouter Gemini 2.5 Flash-Lite fallback]
 
     Router --> Guardrails[Grounding and action guardrails]
     Guardrails --> Response[Answer with citations and suggested actions]
@@ -99,8 +100,12 @@ Recommended runtime:
   and lookup-store hydration from original `text`.
 - Cloudflare AI Search is retained only as rejected P0 evidence, not as the
   primary retrieval layer.
-- OpenRouter for a configurable low-cost model in P0, with escalation deferred
-  until real beta traces show where it is needed.
+- Direct Google Gemini API as the primary P0 answer provider, with an optional
+  direct Gemini model ladder for provider-layer failures. OpenRouter Gemini 2.5
+  Flash-Lite is only a fallback after the direct Gemini ladder is exhausted by
+  quota/rate-limit, transient-provider, fetch, or malformed-provider-response
+  failures. Escalation beyond that remains deferred until real beta traces show
+  where it is needed.
 - D1 observability first for beta query, answer, source, and feedback trends.
   Braintrust comes later for offline evals, online scoring, and trace-level
   debugging after the thin loop is proven.
@@ -316,16 +321,34 @@ is stable.
 
 ## Model Strategy
 
-Use OpenRouter with one configurable low-cost model in P0:
+Use a quota-aware provider route in P0:
 
-- Start with one candidate model, but keep the model name configurable because
-  model pricing and availability change.
-- Do not add escalation until private-beta traces show repeated cases where the
-  default model fails despite good retrieval.
-- Track model, provider, latency, and token use once trace logging exists.
+1. Reserve the first available direct Gemini model in D1, using per-model minute
+   and daily quota windows.
+2. Prefer `gemini-3.1-flash-lite` first, then `gemini-2.5-flash-lite`,
+   `gemini-3-flash-preview`, `gemini-3.5-flash`, and `gemini-2.5-flash`.
+3. Respect configured RPM/RPD/TPM operating limits before making the provider
+   call. The current target pool is 580 direct Gemini requests per day.
+4. If a direct Gemini model has no remaining D1 capacity or fails at the provider
+   layer (`429`, quota/rate-limit, timeout/fetch failure, malformed/empty
+   provider content, or transient `5xx`/retryable response), try the next
+   available direct Gemini model.
+5. If the direct Gemini pool is exhausted or unavailable, call OpenRouter Gemini
+   2.5 Flash-Lite through the existing OpenAI-compatible fallback path.
+6. If OpenRouter also fails, return the conservative retrieval-only/source-card
+   fallback rather than a hard error.
 
-This avoids building routing complexity before the retrieval and chunking
-quality is proven.
+Valid model-level unsupported answers such as `NOT_FOUND_IN_BATCH`, invalid
+citations, or unsupported references do not advance the Gemini pool and do not
+call OpenRouter.
+
+Keep model names and quota limits configurable because provider availability,
+pricing, and free-tier terms can change. Track provider, model name, provider
+attempt JSON, fallback reason, retry count, quota windows, latency, and estimated
+fallback spend in beta observability.
+
+Do not add stronger-model escalation until private-beta traces show repeated
+cases where Gemini 2.5 Flash-Lite returns unsupported model-level answers despite good retrieval.
 
 ## Recommended Components
 
@@ -335,7 +358,7 @@ quality is proven.
 | Worker routing                | Hono                                                | Small Worker-native router. Use it for `/api/assistant/message`, health checks, and later feedback/scheduled ingestion hooks.                                                                                                                                                      |
 | Retrieval                     | Controlled Worker retrieval                         | P0.6 uses Direct Vectorize + semantic-domain routing/filtering + lean lexical domain shards + fusion/reranking by `chunk_id` + lookup hydration from original `text`. Remote evals passed: Bible `31/38`, Wa3zat regression `34/40`, mixed-domain `12/12`, invariant failures `0`. |
 | Vector contingency            | Upstash as contingency                              | Direct Vectorize keeps the stack on Cloudflare and lets the Worker hydrate by `chunk_id`. Upstash remains a contingency if Cloudflare Vectorize quality or operations are not good enough on broader corpora.                                                                      |
-| LLM routing                   | OpenRouter                                          | Use OpenRouter's OpenAI-compatible API or SDK. Configure provider routing and data-policy settings; keep all keys server-side.                                                                                                                                                     |
+| LLM routing                   | Gemini API quota-aware pool, OpenRouter fallback | Reserve D1 quota windows before each direct Gemini API call. Prefer available free-tier Gemini capacity first; use OpenRouter Gemini 2.5 Flash-Lite only after the Gemini pool is exhausted or provider-failing; keep all keys server-side. |
 | Streaming / structured output | Defer Vercel AI SDK decision                        | It may simplify streaming, structured outputs, and Braintrust tracing, but should be proven inside Cloudflare Workers with OpenRouter before becoming a hard dependency.                                                                                                           |
 | Observability and evals       | D1 query events first, Braintrust later             | Store assistant query/response metadata and feedback joins in D1, then expose a small Worker admin dashboard. Add Braintrust later for trace-level debugging, online scoring, and feedback-driven dataset growth once beta data shows the need.                                    |
 | UI                            | Custom lightweight PHP/MDB/vanilla JS beta UI first | Fits the current site and avoids introducing React for a private beta. Reconsider `assistant-ui` only if the chatbot becomes a rich standalone React surface.                                                                                                                      |
@@ -350,7 +373,7 @@ Useful ready-made options:
 - Direct Vectorize gives stable IDs; P0.6 adds semantic-domain routing and lean
   lexical shards for exact Arabic titles, metadata, Coptic, transliterated, and
   liturgical terms.
-- OpenRouter provides multi-model routing behind one API.
+- OpenRouter remains the fallback provider after the direct Gemini API model ladder is exhausted by quota/rate-limit, transient-provider, fetch, or malformed provider content.
 - Braintrust can provide the later eval and trace loop after D1 observability
   proves which questions and failure modes matter.
 - `assistant-ui` is a good React chat component library, but it is not the

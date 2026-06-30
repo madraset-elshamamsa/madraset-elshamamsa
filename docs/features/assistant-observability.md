@@ -87,7 +87,7 @@ unless configured on the Worker:
 - `ASSISTANT_COMPACT_CONTEXT_ENABLED=true` with `ASSISTANT_CONTEXT_TOP_K=5` is
   the recommended prompt-cost setting after eval approval.
 - `ASSISTANT_DEVICE_DAILY_MODEL_LIMIT`, `ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT`,
-  and `ASSISTANT_GLOBAL_MONTHLY_MODEL_LIMIT` cap model calls before OpenRouter.
+  and `ASSISTANT_GLOBAL_MONTHLY_MODEL_LIMIT` cap model calls before Gemini or OpenRouter.
 - `ASSISTANT_MONTHLY_BUDGET_USD` and `ASSISTANT_ESTIMATED_MODEL_COST_USD`
   provide an app-level spend estimate for the admin dashboard and alerts.
 - `ASSISTANT_FALLBACK_ONLY_MODE=true` disables model calls and keeps source-card

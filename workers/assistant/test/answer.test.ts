@@ -137,6 +137,564 @@ describe("createGroundedAnswer", () => {
     expect(JSON.stringify(requests[0])).not.toContain('"citations"');
     expect(JSON.stringify(requests[0])).not.toContain("search_text");
   });
+  test("uses direct Gemini as the primary model provider when configured", async () => {
+    const calls: Array<{ url: string; body: Record<string, unknown> }> = [];
+    const env: Env = {
+      ASSISTANT_CHAT_MODEL: "google/gemini-2.5-flash-lite",
+      ASSISTANT_LLM_API_KEY: "fallback-key",
+      ASSISTANT_GEMINI_API_KEY: "gemini-key",
+      ASSISTANT_GEMINI_MODEL: "gemini-2.5-flash-lite",
+      ASSISTANT_LLM_FETCH: async (url, init) => {
+        calls.push({
+          url: String(url),
+          body: JSON.parse(String(init?.body)),
+        });
+        return new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      text: JSON.stringify({
+                        status: "ANSWERED",
+                        answer: "The internal path starts from the heart.",
+                        confidence: "high",
+                        cited_chunk_ids: ["doc:internal-path:0"],
+                      }),
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      },
+    };
+
+    const result = await createGroundedAnswer(env, {
+      query: "What is the internal path?",
+      chunks,
+    });
+
+    expect(result).toMatchObject({
+      ok: true,
+      answer: {
+        answer: "The internal path starts from the heart.",
+        cited_chunk_ids: ["doc:internal-path:0"],
+      },
+      debug: {
+        mode: "grounded",
+        model_provider: "gemini",
+        estimated_model_cost_usd: 0,
+      },
+    });
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=gemini-key",
+    );
+    expect(calls[0].body).toMatchObject({
+      generationConfig: {
+        responseMimeType: "application/json",
+        temperature: 0,
+      },
+    });
+    expect(JSON.stringify(calls[0].body)).not.toContain("additionalProperties");
+    expect(JSON.stringify(calls[0].body)).toContain(
+      "The source says the internal path starts from the heart.",
+    );
+  });
+
+  test("retries transient direct Gemini failures before succeeding", async () => {
+    const statuses: number[] = [];
+    let calls = 0;
+    const result = await createGroundedAnswer(
+      {
+        ASSISTANT_CHAT_MODEL: "google/gemini-2.5-flash-lite",
+        ASSISTANT_LLM_API_KEY: "fallback-key",
+        ASSISTANT_GEMINI_API_KEY: "gemini-key",
+        ASSISTANT_GEMINI_MODEL: "gemini-2.5-flash-lite",
+        ASSISTANT_GEMINI_MAX_ATTEMPTS: "2",
+        ASSISTANT_LLM_FETCH: async () => {
+          calls += 1;
+          if (calls === 1) {
+            statuses.push(429);
+            return new Response("quota", { status: 429 });
+          }
+          statuses.push(200);
+          return new Response(
+            JSON.stringify({
+              candidates: [
+                {
+                  content: {
+                    parts: [
+                      {
+                        text: JSON.stringify({
+                          status: "ANSWERED",
+                          answer: "The internal path starts from the heart.",
+                          confidence: "high",
+                          cited_chunk_ids: ["doc:internal-path:0"],
+                        }),
+                      },
+                    ],
+                  },
+                },
+              ],
+            }),
+            { status: 200 },
+          );
+        },
+      },
+      {
+        query: "Question?",
+        chunks,
+      },
+    );
+
+    expect(statuses).toEqual([429, 200]);
+    expect(result).toMatchObject({
+      ok: true,
+      debug: {
+        mode: "grounded",
+        attempts: 2,
+        model_provider: "gemini",
+        provider_fallback_reason: "gemini_http_429",
+        estimated_model_cost_usd: 0,
+      },
+    });
+  });
+
+  test("falls back to OpenRouter Gemini when direct Gemini stays transiently unavailable", async () => {
+    const urls: string[] = [];
+    const result = await createGroundedAnswer(
+      {
+        ASSISTANT_CHAT_MODEL: "google/gemini-2.5-flash-lite",
+        ASSISTANT_LLM_API_KEY: "openrouter-key",
+        ASSISTANT_GEMINI_API_KEY: "gemini-key",
+        ASSISTANT_GEMINI_MODEL: "gemini-2.5-flash-lite",
+        ASSISTANT_GEMINI_MAX_ATTEMPTS: "2",
+        ASSISTANT_ESTIMATED_MODEL_COST_USD: "0.001",
+        ASSISTANT_LLM_FETCH: async (url) => {
+          urls.push(String(url));
+          if (String(url).includes("generativelanguage.googleapis.com")) {
+            return new Response("quota", { status: 429 });
+          }
+          return new Response(
+            JSON.stringify({
+              choices: [
+                {
+                  message: {
+                    content: JSON.stringify({
+                      status: "ANSWERED",
+                      answer: "The internal path starts from the heart.",
+                      confidence: "high",
+                      cited_chunk_ids: ["doc:internal-path:0"],
+                    }),
+                  },
+                },
+              ],
+            }),
+            { status: 200 },
+          );
+        },
+      },
+      {
+        query: "Question?",
+        chunks,
+      },
+    );
+
+    expect(urls.filter((url) => url.includes("generativelanguage.googleapis.com"))).toHaveLength(2);
+    expect(urls.at(-1)).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect(result).toMatchObject({
+      ok: true,
+      debug: {
+        mode: "grounded",
+        attempts: 3,
+        model_provider: "openrouter",
+        provider_fallback_reason: "gemini_http_429",
+        estimated_model_cost_usd: 0.001,
+      },
+    });
+  });
+
+  test("tries direct Gemini three times before falling back to OpenRouter", async () => {
+    const urls: string[] = [];
+    const result = await createGroundedAnswer(
+      {
+        ASSISTANT_CHAT_MODEL: "google/gemini-2.5-flash-lite",
+        ASSISTANT_LLM_API_KEY: "openrouter-key",
+        ASSISTANT_GEMINI_API_KEY: "gemini-key",
+        ASSISTANT_GEMINI_MODEL: "gemini-2.5-flash-lite",
+        ASSISTANT_ESTIMATED_MODEL_COST_USD: "0.001",
+        ASSISTANT_LLM_FETCH: async (url) => {
+          urls.push(String(url));
+          if (String(url).includes("generativelanguage.googleapis.com")) {
+            return new Response("quota", { status: 429 });
+          }
+          return new Response(
+            JSON.stringify({
+              choices: [
+                {
+                  message: {
+                    content: JSON.stringify({
+                      status: "ANSWERED",
+                      answer: "The internal path starts from the heart.",
+                      confidence: "high",
+                      cited_chunk_ids: ["doc:internal-path:0"],
+                    }),
+                  },
+                },
+              ],
+            }),
+            { status: 200 },
+          );
+        },
+      },
+      {
+        query: "Question?",
+        chunks,
+      },
+    );
+
+    expect(urls.filter((url) => url.includes("generativelanguage.googleapis.com"))).toHaveLength(3);
+    expect(urls.at(-1)).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect(result).toMatchObject({
+      ok: true,
+      debug: {
+        mode: "grounded",
+        attempts: 4,
+        model_provider: "openrouter",
+        provider_fallback_reason: "gemini_http_429",
+        estimated_model_cost_usd: 0.001,
+      },
+    });
+  });
+
+  test("falls back to OpenRouter when direct Gemini returns empty provider content", async () => {
+    const urls: string[] = [];
+    const result = await createGroundedAnswer(
+      {
+        ASSISTANT_CHAT_MODEL: "google/gemini-2.5-flash-lite",
+        ASSISTANT_LLM_API_KEY: "openrouter-key",
+        ASSISTANT_GEMINI_API_KEY: "gemini-key",
+        ASSISTANT_GEMINI_MODEL: "gemini-2.5-flash-lite",
+        ASSISTANT_GEMINI_MAX_ATTEMPTS: "3",
+        ASSISTANT_ESTIMATED_MODEL_COST_USD: "0.001",
+        ASSISTANT_LLM_FETCH: async (url) => {
+          urls.push(String(url));
+          if (String(url).includes("generativelanguage.googleapis.com")) {
+            return new Response(JSON.stringify({ candidates: [] }), { status: 200 });
+          }
+          return new Response(
+            JSON.stringify({
+              choices: [
+                {
+                  message: {
+                    content: JSON.stringify({
+                      status: "ANSWERED",
+                      answer: "The internal path starts from the heart.",
+                      confidence: "high",
+                      cited_chunk_ids: ["doc:internal-path:0"],
+                    }),
+                  },
+                },
+              ],
+            }),
+            { status: 200 },
+          );
+        },
+      },
+      {
+        query: "Question?",
+        chunks,
+      },
+    );
+
+    expect(urls.filter((url) => url.includes("generativelanguage.googleapis.com"))).toHaveLength(3);
+    expect(result).toMatchObject({
+      ok: true,
+      debug: {
+        mode: "grounded",
+        attempts: 4,
+        model_provider: "openrouter",
+        provider_fallback_reason: "gemini_empty_content",
+      },
+    });
+  });
+  test("tries the next Gemini model before OpenRouter on provider failures", async () => {
+    const urls: string[] = [];
+    const result = await createGroundedAnswer(
+      {
+        ASSISTANT_CHAT_MODEL: "google/gemini-2.5-flash-lite",
+        ASSISTANT_LLM_API_KEY: "openrouter-key",
+        ASSISTANT_GEMINI_API_KEY: "gemini-key",
+        ASSISTANT_GEMINI_MODEL_LADDER: "gemini-2.5-flash-lite,gemini-2.5-flash",
+        ASSISTANT_GEMINI_MAX_ATTEMPTS: "3",
+        ASSISTANT_LLM_FETCH: async (url) => {
+          urls.push(String(url));
+          if (String(url).includes("/models/gemini-2.5-flash-lite:generateContent")) {
+            return new Response("rate limited", { status: 429 });
+          }
+          if (String(url).includes("/models/gemini-2.5-flash:generateContent")) {
+            return new Response(
+              JSON.stringify({
+                candidates: [
+                  {
+                    content: {
+                      parts: [
+                        {
+                          text: JSON.stringify({
+                            status: "ANSWERED",
+                            answer: "The internal path starts from the heart.",
+                            confidence: "high",
+                            cited_chunk_ids: ["doc:internal-path:0"],
+                          }),
+                        },
+                      ],
+                    },
+                  },
+                ],
+              }),
+              { status: 200 },
+            );
+          }
+          throw new Error(`unexpected URL ${url}`);
+        },
+      },
+      {
+        query: "Question?",
+        chunks,
+      },
+    );
+
+    expect(urls).toHaveLength(2);
+    expect(urls[0]).toContain("/models/gemini-2.5-flash-lite:generateContent");
+    expect(urls[1]).toContain("/models/gemini-2.5-flash:generateContent");
+    expect(urls.some((url) => url.includes("openrouter.ai"))).toBe(false);
+    expect(result).toMatchObject({
+      ok: true,
+      debug: {
+        mode: "grounded",
+        model_provider: "gemini",
+        model_name: "gemini-2.5-flash",
+        provider_fallback_reason: "gemini_http_429",
+      },
+    });
+    expect(result.ok && result.debug.mode === "grounded" ? result.debug.provider_attempts : []).toEqual([
+      {
+        provider: "gemini",
+        model: "gemini-2.5-flash-lite",
+        ok: false,
+        reason: "llm_http_error",
+        status: 429,
+        fallback_reason: "gemini_http_429",
+      },
+      {
+        provider: "gemini",
+        model: "gemini-2.5-flash",
+        ok: true,
+      },
+    ]);
+  });
+
+  test("tries a third Gemini model before OpenRouter on repeated provider failures", async () => {
+    const urls: string[] = [];
+    const result = await createGroundedAnswer(
+      {
+        ASSISTANT_CHAT_MODEL: "google/gemini-2.5-flash-lite",
+        ASSISTANT_LLM_API_KEY: "openrouter-key",
+        ASSISTANT_GEMINI_API_KEY: "gemini-key",
+        ASSISTANT_GEMINI_MODEL_LADDER: "gemini-2.5-flash-lite,gemini-2.5-flash,gemini-3-flash-preview",
+        ASSISTANT_LLM_FETCH: async (url) => {
+          urls.push(String(url));
+          if (String(url).includes("/models/gemini-2.5-flash-lite:generateContent")) {
+            return new Response("rate limited", { status: 429 });
+          }
+          if (String(url).includes("/models/gemini-2.5-flash:generateContent")) {
+            return new Response("unavailable", { status: 503 });
+          }
+          if (String(url).includes("/models/gemini-3-flash-preview:generateContent")) {
+            return new Response(
+              JSON.stringify({
+                candidates: [
+                  {
+                    content: {
+                      parts: [
+                        {
+                          text: JSON.stringify({
+                            status: "ANSWERED",
+                            answer: "The internal path starts from the heart.",
+                            confidence: "high",
+                            cited_chunk_ids: ["doc:internal-path:0"],
+                          }),
+                        },
+                      ],
+                    },
+                  },
+                ],
+              }),
+              { status: 200 },
+            );
+          }
+          throw new Error(`unexpected URL ${url}`);
+        },
+      },
+      {
+        query: "Question?",
+        chunks,
+      },
+    );
+
+    expect(urls).toHaveLength(3);
+    expect(urls[0]).toContain("/models/gemini-2.5-flash-lite:generateContent");
+    expect(urls[1]).toContain("/models/gemini-2.5-flash:generateContent");
+    expect(urls[2]).toContain("/models/gemini-3-flash-preview:generateContent");
+    expect(urls.some((url) => url.includes("openrouter.ai"))).toBe(false);
+    expect(result).toMatchObject({
+      ok: true,
+      debug: {
+        mode: "grounded",
+        model_provider: "gemini",
+        model_name: "gemini-3-flash-preview",
+        provider_fallback_reason: "gemini_http_503",
+      },
+    });
+  });
+  test("uses D1 quota windows to skip a Gemini model whose RPM is exhausted", async () => {
+    const rows = [
+      {
+        provider: "gemini",
+        model_name: "gemini-3.1-flash-lite",
+        period_type: "rpm",
+        period_key: "leaky",
+        request_count: 15,
+        estimated_tokens: 0,
+        updated_at: new Date().toISOString(),
+      },
+    ];
+    const urls: string[] = [];
+    const result = await createGroundedAnswer(
+      {
+        ASSISTANT_CHAT_MODEL: "google/gemini-2.5-flash-lite",
+        ASSISTANT_LLM_API_KEY: "openrouter-key",
+        ASSISTANT_GEMINI_API_KEY: "gemini-key",
+        ASSISTANT_GEMINI_MODEL_LADDER: "gemini-3.1-flash-lite,gemini-2.5-flash-lite,gemini-3-flash-preview",
+        ASSISTANT_GEMINI_QUOTA_ROUTING_ENABLED: "true",
+        ASSISTANT_FEEDBACK_DB: {
+          prepare: (query) => ({
+            bind: (...values) => ({
+              all: async <T = Record<string, unknown>>() => {
+                if (query.includes("FROM assistant_model_quota_windows")) {
+                  const [provider, modelName, periodType, periodKey] = values.map(String);
+                  const row = rows.find((item) =>
+                    item.provider === provider &&
+                    item.model_name === modelName &&
+                    item.period_type === periodType &&
+                    item.period_key === periodKey,
+                  );
+                  return { success: true, results: (row ? [row] : []) as T[] };
+                }
+                return { success: true, results: [] };
+              },
+              run: async () => ({ success: true, meta: { changes: 1 } }),
+            }),
+          }),
+        },
+        ASSISTANT_LLM_FETCH: async (url) => {
+          urls.push(String(url));
+          return new Response(
+            JSON.stringify({
+              candidates: [
+                {
+                  content: {
+                    parts: [
+                      {
+                        text: JSON.stringify({
+                          status: "ANSWERED",
+                          answer: "The internal path starts from the heart.",
+                          confidence: "high",
+                          cited_chunk_ids: ["doc:internal-path:0"],
+                        }),
+                      },
+                    ],
+                  },
+                },
+              ],
+            }),
+            { status: 200 },
+          );
+        },
+      },
+      {
+        query: "Question?",
+        chunks,
+      },
+    );
+
+    expect(urls).toHaveLength(1);
+    expect(urls[0]).toContain("/models/gemini-2.5-flash-lite:generateContent");
+    expect(result).toMatchObject({
+      ok: true,
+      debug: {
+        mode: "grounded",
+        model_provider: "gemini",
+        model_name: "gemini-2.5-flash-lite",
+      },
+    });
+  });
+  test("does not fall back to OpenRouter when Gemini says the answer is unsupported", async () => {
+    const urls: string[] = [];
+    const result = await createGroundedAnswer(
+      {
+        ASSISTANT_CHAT_MODEL: "google/gemini-2.5-flash-lite",
+        ASSISTANT_LLM_API_KEY: "openrouter-key",
+        ASSISTANT_GEMINI_API_KEY: "gemini-key",
+        ASSISTANT_GEMINI_MODEL_LADDER: "gemini-2.5-flash-lite,gemini-2.5-flash",
+        ASSISTANT_LLM_FETCH: async (url) => {
+          urls.push(String(url));
+          return new Response(
+            JSON.stringify({
+              candidates: [
+                {
+                  content: {
+                    parts: [
+                      {
+                        text: JSON.stringify({
+                          status: "NOT_FOUND_IN_BATCH",
+                          answer: "",
+                          confidence: "low",
+                          cited_chunk_ids: [],
+                        }),
+                      },
+                    ],
+                  },
+                },
+              ],
+            }),
+            { status: 200 },
+          );
+        },
+      },
+      {
+        query: "Question?",
+        chunks,
+      },
+    );
+
+    expect(urls).toHaveLength(1);
+    expect(urls[0]).toContain("/models/gemini-2.5-flash-lite:generateContent");
+    expect(urls.some((url) => url.includes("openrouter.ai"))).toBe(false);
+    expect(result).toMatchObject({
+      ok: false,
+      reason: "not_found_in_context",
+      debug: {
+        mode: "handoff",
+        reason: "not_found_in_context",
+      },
+    });
+  });
 
   test("uses compact evidence IDs and resolves citations when compact context is enabled", async () => {
     const requests: Record<string, unknown>[] = [];

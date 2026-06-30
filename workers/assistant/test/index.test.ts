@@ -80,6 +80,7 @@ describe("assistant worker", () => {
           conversation_id: "conversation-1",
           message: "إيه معنى الطريق الداخلي؟",
           locale: "ar",
+          debug: true,
         }),
       },
       createEnv([
@@ -137,7 +138,7 @@ describe("assistant worker", () => {
     expect(body.retrieved_chunks[0]).not.toHaveProperty("search_text");
     expect(body.debug?.normalized_query).toBe("ايه معني الطريق الداخلي");
     expect(body.debug?.retrieval_mode).toBe("controlled_hybrid");
-    expect(body.debug?.answer).toEqual({
+    expect(body.debug?.answer).toMatchObject({
       mode: "grounded",
     });
     expect(JSON.stringify(llmCalls[0])).toContain("حلّ مشاكل الحياة");
@@ -278,6 +279,7 @@ describe("assistant worker", () => {
         body: JSON.stringify({
           message: "إيه معنى الطريق الداخلي؟",
           locale: "ar",
+          debug: true,
         }),
       },
       createEnv([

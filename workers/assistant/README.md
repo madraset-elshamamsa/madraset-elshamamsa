@@ -9,8 +9,9 @@ This Worker intentionally exposes only:
 
 It validates a private-beta token, normalizes the Arabic query, retrieves
 candidate chunks through a controlled retrieval boundary, hydrates original
-source text by stable `chunk_id`, sends the original `text` fields to one
-configurable OpenAI-compatible chat model, and returns a grounded answer with
+source text by stable `chunk_id`, sends the original `text` fields to direct
+Google Gemini first, falls back to OpenRouter Gemini when the direct provider is
+quota-limited or transiently unavailable, and returns a grounded answer with
 validated citations. The model returns only `cited_chunk_ids`; the Worker
 hydrates public citation objects from retrieved chunks. If retrieval is weak,
 model configuration is missing, the model call fails, or the model cites chunks
@@ -34,28 +35,48 @@ The response must surface hydrated `text`, never normalized `search_text`.
 
 ## Answer Generation
 
-P0.4 uses one configurable low-cost model. The default configuration targets an
-OpenRouter-compatible endpoint, but the code is intentionally generic enough for
-another OpenAI-compatible gateway.
+P0.4 uses direct Google Gemini as the primary answer provider. When `ASSISTANT_GEMINI_QUOTA_ROUTING_ENABLED=true`, D1 minute/day quota windows choose the first configured Gemini model with available RPM/RPD capacity before OpenRouter is considered. OpenRouter Gemini 2.5 Flash-Lite is only used after the direct Gemini pool is exhausted or unavailable because of provider-layer failures such as `429`, transient HTTP failure, fetch error, or malformed/empty provider content.
 
 The answer call is deterministic (`temperature: 0`) and retries once when the
-model response is not parseable JSON or when the answer appears cut off.
+model response is not parseable JSON or when the answer appears cut off. Direct
+Gemini provider failures are retried separately before the OpenRouter fallback is
+used. Model-level answers such as `NOT_FOUND_IN_BATCH`, invalid answer JSON, or
+missing citations do not trigger OpenRouter fallback.
 
 Non-secret settings:
 
-- `ASSISTANT_CHAT_MODEL`: model ID, for example `google/gemini-2.5-flash-lite`.
-- `ASSISTANT_LLM_BASE_URL`: optional API base URL. Defaults to
-  `https://openrouter.ai/api/v1`.
+- `ASSISTANT_GEMINI_MODEL`: direct Gemini model ID when no ladder/quota routing is configured. Defaults to
+  `gemini-3.1-flash-lite`.
+- `ASSISTANT_GEMINI_MODEL_LADDER`: optional comma-separated direct Gemini
+  provider-failure ladder, for example
+  `gemini-3.1-flash-lite,gemini-2.5-flash-lite,gemini-3-flash-preview,gemini-3.5-flash,gemini-2.5-flash`. When set, each listed model is
+  tried once, in order, before OpenRouter fallback. Model-level unsupported
+  answers such as `NOT_FOUND_IN_BATCH` do not advance the ladder.
+- `ASSISTANT_GEMINI_MODEL_QUOTAS`: optional comma-separated quota config in
+  `model:rpm:rpd:tpm` form. Current free-tier operating config is
+  `gemini-3.1-flash-lite:15:500:250000,gemini-2.5-flash-lite:10:20:250000,gemini-3-flash-preview:5:20:250000,gemini-3.5-flash:5:20:250000,gemini-2.5-flash:5:20:250000`.
+- `ASSISTANT_GEMINI_QUOTA_ROUTING_ENABLED`: set to `true` to reserve Gemini
+  minute/day quota windows in D1 before each direct Gemini API call.
+- `ASSISTANT_GEMINI_BASE_URL`: optional Gemini API base URL. Defaults to
+  `https://generativelanguage.googleapis.com/v1beta`.
+- `ASSISTANT_GEMINI_MAX_ATTEMPTS`: bounded direct Gemini attempts. Defaults to
+  `3` and is capped at `3`.
+- `ASSISTANT_OPENROUTER_MODEL`: OpenRouter fallback model ID. Defaults to
+  `google/gemini-2.5-flash-lite`.
+- `ASSISTANT_CHAT_MODEL`: compatibility fallback for the OpenRouter model ID.
+- `ASSISTANT_LLM_BASE_URL`: optional OpenRouter-compatible API base URL.
+  Defaults to `https://openrouter.ai/api/v1`.
 - `ASSISTANT_LLM_PROVIDER_SORT`: optional OpenRouter provider sort value:
   `price`, `throughput`, or `latency`.
 
-Secret setting:
+Secret settings:
 
-- `ASSISTANT_LLM_API_KEY`: preferred generic secret name.
-- `OPENROUTER_API_KEY`: accepted compatibility alias.
+- `ASSISTANT_GEMINI_API_KEY`: direct Gemini API key for the primary path.
+- `ASSISTANT_LLM_API_KEY`: OpenRouter fallback key.
+- `OPENROUTER_API_KEY`: accepted compatibility alias for the fallback key.
 
-Set one secret locally in `.dev.vars` or remotely through Wrangler. Do not put
-the secret in `wrangler.jsonc`.
+Set secrets locally in `.dev.vars` or remotely through Wrangler. Do not put
+secrets in `wrangler.jsonc`.
 
 The prompt requires the model to:
 
@@ -93,7 +114,8 @@ Then edit `.dev.vars` and set:
 
 ```text
 BETA_ACCESS_TOKEN=<strong random beta token>
-ASSISTANT_LLM_API_KEY=<OpenRouter or compatible API key>
+ASSISTANT_GEMINI_API_KEY=<Google Gemini API key>
+ASSISTANT_LLM_API_KEY=<OpenRouter fallback API key>
 ```
 
 Run tests:
@@ -164,7 +186,7 @@ Direct Worker calls still require `x-assistant-beta-token` and keep the same val
 
 ## CPU Budget And Observability
 
-The free-plan target is normal Worker JS CPU below 8 ms per invocation. Responses include `debug.worker_cpu` with `cpu_ms`, `over_budget`, and per-phase timings. D1 observability stores the same fields after migration `0005_add_assistant_cpu_observability.sql`, and the admin dashboard shows the over-budget count, percentage, recent over-budget events, and worst phase.
+The free-plan target is normal Worker JS CPU below 8 ms per invocation. Responses include `debug.worker_cpu` with `cpu_ms`, `over_budget`, and per-phase timings. D1 observability stores the same fields after migration `0005_add_assistant_cpu_observability.sql`, stores model provider routing after migration `0006_add_assistant_provider_observability.sql`, and stores Gemini quota windows after migration `0007_add_assistant_model_quota_windows.sql`. Use `assistant_query_events.model_provider`, `model_name`, `provider_fallback_reason`, and `provider_attempts_json` to distinguish direct Gemini calls from OpenRouter fallback. The admin dashboard shows the over-budget count, percentage, recent over-budget events, and worst phase.
 
 Apply the D1 migration manually only after explicit `SQL_APPROVED`; do not rely on Worker deployment to mutate the production schema.
 

@@ -15,11 +15,16 @@
     "RETRIEVAL_CANDIDATE_K": "30",
     "ASSISTANT_LEXICAL_KEYS": "lexical:domain",
     "ASSISTANT_EMBEDDING_MODEL": "@cf/baai/bge-m3",
+    "ASSISTANT_GEMINI_MODEL": "gemini-3.1-flash-lite",
+    "ASSISTANT_GEMINI_MODEL_LADDER": "gemini-3.1-flash-lite,gemini-2.5-flash-lite,gemini-3-flash-preview,gemini-3.5-flash,gemini-2.5-flash",
+    "ASSISTANT_GEMINI_MODEL_QUOTAS": "gemini-3.1-flash-lite:15:500:250000,gemini-2.5-flash-lite:10:20:250000,gemini-3-flash-preview:5:20:250000,gemini-3.5-flash:5:20:250000,gemini-2.5-flash:5:20:250000",
+    "ASSISTANT_GEMINI_QUOTA_ROUTING_ENABLED": "true",
+    "ASSISTANT_OPENROUTER_MODEL": "google/gemini-2.5-flash-lite",
     "ASSISTANT_CHAT_MODEL": "google/gemini-2.5-flash-lite",
     "ASSISTANT_COMPACT_CONTEXT_ENABLED": "true",
-    "ASSISTANT_CONTEXT_TOP_K": "3",
-    "ASSISTANT_CONTEXT_EXCERPT_CHARS": "2400",
-    "ASSISTANT_CONTEXT_MAX_OUTPUT_TOKENS": "700",
+    "ASSISTANT_CONTEXT_TOP_K": "5",
+    "ASSISTANT_CONTEXT_EXCERPT_CHARS": "7000",
+    "ASSISTANT_CONTEXT_MAX_OUTPUT_TOKENS": "1000",
     "ASSISTANT_PROGRESSIVE_CONTEXT_ENABLED": "false",
     // Optional public-launch economics controls, intentionally absent by default:
     // "ASSISTANT_FALLBACK_ONLY_MODE": "false",
@@ -76,7 +81,8 @@
   // - ASSISTANT_AI: Cloudflare Workers AI binding for query embeddings.
   // - ASSISTANT_VECTORIZE: Vectorize index where vector IDs equal chunk_id.
   // - ASSISTANT_CHUNKS: JSON lookup store keyed by chunk_id plus lexical:domain:<semanticDomain>.
-  // - ASSISTANT_LLM_API_KEY or OPENROUTER_API_KEY: OpenAI-compatible chat API secret.
+  // - ASSISTANT_GEMINI_API_KEY: Google Gemini API secret for the primary direct model path.
+  // - ASSISTANT_LLM_API_KEY or OPENROUTER_API_KEY: OpenRouter fallback API secret.
   // - ASSISTANT_FEEDBACK_DB: D1 database for P0.5 thumbs feedback and P1 observability.
   // - ASSISTANT_ADMIN_TOKEN: secret token for observability dashboard/API access.
   // - ASSISTANT_COMPACT_CONTEXT_ENABLED=true: optional answer prompt compaction.

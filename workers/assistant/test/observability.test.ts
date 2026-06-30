@@ -140,6 +140,62 @@ describe("assistant observability", () => {
     );
   });
 
+  test("stores model provider, model name, and provider attempts on grounded events", async () => {
+    const env = createEnv([chunk], {
+      ASSISTANT_CHAT_MODEL: "test/model",
+      ASSISTANT_LLM_API_KEY: "test-key",
+      ASSISTANT_LLM_FETCH: async () =>
+        new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    answer: "The internal path starts from the heart.",
+                    confidence: "high",
+                    cited_chunk_ids: ["wa3zat:ElTariqElDa5ely:0"],
+                  }),
+                },
+              },
+            ],
+          }),
+        ),
+    });
+
+    const response = await app.request(
+      "/api/assistant/message",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-beta-token": "secret-token",
+        },
+        body: JSON.stringify({
+          session_id: "session-provider",
+          message: "provider observability",
+          normalized_query: chunk.search_text,
+        }),
+      },
+      env,
+    );
+
+    expect(response.status).toBe(200);
+    const insert = env.__TEST_RECORDED_QUERIES?.find((item) =>
+      item.query.includes("INSERT INTO assistant_query_events"),
+    );
+    expect(insert?.query).toContain("model_provider");
+    expect(insert?.query).toContain("model_name");
+    expect(insert?.query).toContain("provider_fallback_reason");
+    expect(insert?.query).toContain("provider_attempts_json");
+    expect(insert?.values).toEqual(
+      expect.arrayContaining([
+        "openrouter",
+        "test/model",
+        null,
+        JSON.stringify([{ provider: "openrouter", model: "test/model", ok: true }]),
+      ]),
+    );
+  });
   test("logs unanswered events when retrieval and citations are missing", async () => {
     const env = createEnv([]);
     const response = await app.request(

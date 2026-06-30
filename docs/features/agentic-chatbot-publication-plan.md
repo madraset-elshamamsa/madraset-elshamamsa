@@ -1,33 +1,48 @@
 # Agentic Chatbot Publication Plan
 
-> Last updated: 2026-06-21 | Status: Draft
+> Last updated: 2026-06-29 | Status: Draft
 
 ## Summary
 
 Publish the assistant work as a practical, evidence-backed technical case study
-after v1 is integrated into the website.
+after v1 is integrated into the website and the launch evidence is ready.
 
-The recommended posture is notes first: write a builder-focused article series
-with selected sanitized code snippets, then reconsider open-sourcing reusable
-scripts after the v1 system and evidence are stable.
+The recommended posture is publish-after-completion: prepare the material while
+building, but publish the full series only when v1 has a working website
+integration, screenshots or demo clips, current eval evidence, and current cost
+evidence.
 
 The useful contribution is not a generic chatbot template. It is the applied
 engineering around Arabic and Egyptian-dialect retrieval, stable chunk identity,
 original-text hydration, semantic-domain routing, eval-first backend selection,
-and conservative citation-bound answers for religious education content.
+conservative citation-bound answers for religious education content, UX rollout,
+observability, and economics.
 
 ## Publication Strategy
 
-Start with technical notes and selected snippets instead of a full open-source
-release.
+Use the portfolio website as the canonical home for the full technical series,
+and use LinkedIn for distribution and launch storytelling.
 
-Recommended initial public materials:
+Recommended public materials after v1 is done:
 
-- A 6-part technical article series for engineers and builders.
-- A LinkedIn launch post after v1 is integrated into the website.
+- A 9-part technical article series for engineers and builders.
+- Short LinkedIn posts that summarize each article and link back to the
+  canonical version.
+- A final LinkedIn launch post after v1 is integrated into the website.
 - Short sanitized snippets that explain the architecture without exposing
   production configuration, private corpus data, or site-specific operational
   assumptions.
+
+Publishing channels:
+
+- Portfolio site: publish the full articles under
+  `C:\Users\Yoga\projects\portfolio-website`. This should be the durable source
+  of truth for diagrams, screenshots, code snippets, cost tables, and future
+  corrections.
+- LinkedIn articles or posts: use as shorter distribution pieces. Each should
+  carry one clear lesson and link to the full portfolio article.
+- GitHub or public repo: defer until reusable scripts are separated and
+  sanitized.
 
 Defer a reusable open-source package until after v1 if the ingestion, eval, and
 retrieval scripts become cleanly separable from this repository.
@@ -48,6 +63,8 @@ Good candidates for sanitized snippets:
 - Budget-gating and fallback flow diagrams without production thresholds if
   those thresholds are still changing.
 - Citation validation and weak-retrieval checks.
+- Small excerpts from ingestion, retrieval, or eval scripts after removing
+  project-specific paths and content assumptions.
 
 Do not publish yet:
 
@@ -65,9 +82,9 @@ toolkit or reference implementation, not a mirror of this production assistant.
 
 ## Article Series
 
-### 1. Why We Did Not Build A Generic Chatbot
+### 1. Idea, Demo, Architecture, And Website Integration
 
-Explain the product problem and constraints:
+Explain what was built and why it exists:
 
 - Arabic-first public guide for the school website.
 - Public-only content and citation-bound answers.
@@ -75,13 +92,38 @@ Explain the product problem and constraints:
   liturgical or sacramental claims.
 - Why the assistant starts as a private beta instead of replacing the existing
   menu chatbot.
+- v1 demo, screenshots, and where the assistant is integrated in the website.
+- High-level architecture: website UI, Cloudflare Worker, retrieval stack,
+  OpenRouter answer generation, feedback, and eval loop.
 
 Use the architecture diagram and phased rollout from
 `docs/features/agentic-chatbot-architecture.md` as the internal source.
 
-### 2. Building An Arabic RAG Corpus That Can Be Cited
+### 2. Design Alternatives And Choices
 
-Explain the corpus design:
+Explain the major choices and rejected alternatives:
+
+- LLM/provider strategy: OpenRouter first, model configurability, reasoning
+  controls, and why model choice must be eval-driven.
+- Reranking strategy: direct vector retrieval is not enough; the production
+  shape uses controlled fusion, deterministic signals, and hydration by stable
+  IDs.
+- Cloudflare stack: Worker, Vectorize, KV, D1, and why PHP should not own model
+  or retrieval calls.
+- Why not use Cloudflare AI Search directly: summarize the postmortem evidence,
+  including opaque IDs, weak keyword behavior, empty results, and managed
+  re-chunking conflicts.
+- Semantic domains: why internal routing labels such as `bible`, `taqs`,
+  `al7an`, `saints`, and `ta3lim` are better than forcing user-facing filters.
+- Tradeoff framing: this is a controlled workflow-first RAG system, not a
+  free-form multi-agent assistant.
+
+Use `docs/features/agentic-chatbot-ai-search-postmortem.md` and
+`docs/features/assistant-semantic-domain-taxonomy.md` as internal sources.
+
+### 3. Ingestion Pipeline
+
+Explain the corpus design and scripts:
 
 - Keep `text` as original readable Arabic, with Coptic and transliterated terms
   preserved.
@@ -89,57 +131,51 @@ Explain the corpus design:
 - Preserve stable `doc_id` and `chunk_id` for citations, hydration, feedback,
   and debugging.
 - Treat chunking as product work, not just preprocessing.
+- Show the scripts and generated artifacts at a high level: source parsing,
+  JSONL generation, chunk lookup output, lexical shard preparation, and manual
+  sample inspection.
+- Discuss Arabic challenges: tashkeel, spelling variants, alef/ya/ta marbuta
+  normalization, Coptic/transliteration preservation, and avoiding page chrome
+  pollution.
 
 Include a small sanitized schema snippet and one fabricated example record.
 
-### 3. Why Managed RAG Was Not Enough
+### 4. Retrieval Pipeline
 
-Turn the AI Search postmortem into a public technical lesson:
-
-- Test keyword-only, vector-only, and hybrid retrieval separately.
-- Measure empty result rates and top-k source recall.
-- Stable application IDs matter as much as relevance scores in citation-bound
-  systems.
-- Vendor defaults are hypotheses, not architecture decisions.
-
-Use `docs/features/agentic-chatbot-ai-search-postmortem.md` as the evidence
-source, but publish only summarized metrics and non-sensitive examples.
-
-### 4. Controlled Hybrid Retrieval For Arabic Content
-
-Explain the implemented retrieval shape:
+Explain the implemented retrieval shape and scripts:
 
 - Direct Vectorize retrieval with vector IDs equal to stable `chunk_id` values.
 - Lean lexical shards for exact Arabic titles, Coptic, transliterated terms, and
   liturgical vocabulary.
-- Semantic-domain routing across internal domains such as `bible`, `taqs`,
-  `al7an`, `saints`, and `ta3lim`.
+- Semantic-domain routing across internal domains.
 - Fusion, reranking, and lookup-store hydration from original text.
+- Why retrieval can stay broad while answer generation uses a smaller compact
+  context.
+- Which scripts prepare embeddings, KV bulk records, and retrieval eval inputs.
 
-Use `docs/features/assistant-semantic-domain-taxonomy.md` and the implementation
-plan as the internal references.
+Use `docs/features/assistant-semantic-domain-taxonomy.md`, the Worker retrieval
+code, and the implementation plan as internal references.
 
-### 5. Productizing Without Letting Cost Control The Product
+### 5. Grounded Answer Generation And Guardrails
 
-Explain the economic side of a real assistant, not just the retrieval design:
+Explain how retrieved evidence becomes an answer:
 
-- Back-of-envelope cost modeling for Cloudflare reads, Vectorize queries,
-  embeddings, and OpenRouter model calls.
-- Why AI answer-per-question can become expensive at public scale.
-- How to reduce prompt tokens without weakening retrieval: retrieve broadly,
-  answer narrowly, send short evidence IDs, omit URLs from the model prompt, and
-  trim query-focused excerpts.
-- How quotas, fallback search links, and fallback-only mode protect budget while
-  preserving a useful user experience.
-- Why existing Algolia/global search and library pages remain important as the
-  non-expensive path.
+- Prompt contract: answer only from provided chunks, cite sources, and refuse or
+  hand off when evidence is weak.
+- Religious/liturgical safety: unsupported claims about rites, fasts, hymn
+  timing, and sacraments should fail closed.
+- Citation validation: the model chooses evidence IDs, and the server maps them
+  back to real chunk IDs and URLs.
+- Compact answer context: retrieve broadly, answer narrowly, send short
+  evidence IDs, omit URLs from the model prompt, and trim query-focused
+  excerpts.
+- Reasoning and output-token controls should be configurable and measured
+  against answer quality.
 
-Keep concrete prices and model names time-boxed to the publication date because
-pricing changes. Use the current implementation plan as the internal source for
-gated cost optimizations, especially compact answer context and answer eval
-comparison.
+Use sanitized snippets only; do not publish production prompts verbatim if they
+contain site-specific policy details that should remain internal.
 
-### 6. Evaluating A Citation-Bound Assistant Before Launch
+### 6. Evaluation
 
 Explain the evaluation loop:
 
@@ -148,14 +184,71 @@ Explain the evaluation loop:
   failures.
 - Answer checks for groundedness, citation precision, refusal behavior, and link
   validity.
+- Regression evals for Wa3zat, Bible Summary, mixed-domain questions, and any
+  future libraries.
+- Compact-context comparison: baseline answer eval versus compact answer eval,
+  including prompt/context reduction and quality changes.
 - Private-beta feedback as future eval data.
 
 Use concrete numbers only after they are current for the v1 launch state.
 
+### 7. UX
+
+Explain the user-facing assistant experience:
+
+- Private beta page first, then measured website integration.
+- Arabic-first answer display, citations, suggested links, loading/error states,
+  and refusal or handoff states.
+- Fallback UX: search/library links when quota is exhausted, retrieval is weak,
+  or the question is broad discovery rather than answer synthesis.
+- Feedback controls: thumbs, optional reason, and citation clicks if available.
+- Mobile readability, Arabic typography, and avoiding a site-wide floating
+  replacement until quality gates pass.
+
+This article should include screenshots or a short demo clip once the v1 UI is
+ready.
+
+### 8. Observability
+
+Explain how the assistant is operated and improved:
+
+- What to log: request class, retrieval metadata, selected chunks, answer mode,
+  model, latency, token estimates, citations, and feedback.
+- What to avoid logging: obvious PII, private data, and unnecessary raw user
+  details.
+- Failure categories: weak retrieval, wrong citation, unsupported answer,
+  refusal too strict, broad query, model formatting failure, and content gap.
+- How traces and feedback become future eval cases.
+- Braintrust or equivalent tooling can be introduced after the thin beta loop is
+  proven.
+
+Keep production dashboards, secrets, and raw traces private.
+
+### 9. Economics
+
+Explain the economics of keeping a public assistant sustainable:
+
+- Cloudflare Free versus Paid decision points: Worker requests, KV reads,
+  Vectorize queried dimensions, D1 writes, and the `$5/month` paid-worker base.
+- Gemini/OpenRouter or direct-provider model pricing, with prices clearly dated
+  because they change.
+- Cost calculation sheet: assumptions for users/day, questions/user, input
+  tokens, output tokens, model price, and Cloudflare usage.
+- Cost optimizations: compact context, lower output cap, no unnecessary
+  reasoning tokens, quotas, fallback-only mode, and search-first fallback when
+  appropriate.
+- Why existing Algolia/global search and library pages remain important as the
+  non-expensive path.
+- Budget gates: daily/user quota, global monthly cap, model-enabled switch, and
+  fallback-only switch.
+
+Keep concrete prices and model names time-boxed to the publication date because
+pricing changes.
+
 ## LinkedIn Launch Post
 
-Publish the LinkedIn post only after v1 is integrated into the website and has
-evidence beyond architecture diagrams.
+Publish the LinkedIn launch post only after v1 is integrated into the website
+and has evidence beyond architecture diagrams.
 
 Recommended structure:
 
@@ -188,6 +281,7 @@ Collect or refresh this evidence before publishing:
 - Current quota/fallback policy if the assistant is exposed beyond private beta.
 - Redacted examples of trusted-user beta questions, if available and safe.
 - Final list of libraries included in v1.
+- Final publishing links for the portfolio articles and LinkedIn summaries.
 
 Evidence already available internally:
 
@@ -206,11 +300,15 @@ Evidence already available internally:
 - The first public code should be sanitized snippets only.
 - Full open source is deferred until reusable pieces can be separated from
   site-specific content, paths, and infrastructure.
+- Publication waits until the product is done enough to show: website
+  integration, v1 demo, current eval evidence, and current cost estimates.
+- The portfolio website is the canonical publishing surface; LinkedIn is the
+  distribution surface.
 - The public story should be honest about failures and tradeoffs.
 - Productization and cost-control details are part of the technical story, not a
   separate operations appendix.
-- The LinkedIn post should wait until website integration and v1 evidence are
-  ready.
+- The LinkedIn launch post should wait until website integration and v1 evidence
+  are ready.
 
 ## Related Files
 
@@ -227,5 +325,6 @@ Evidence already available internally:
   current scripts still contain project-specific assumptions.
 - Public metrics must be refreshed before publication so old eval numbers do not
   imply a newer quality state than the launched system actually has.
+- Pricing and provider comparisons must be rechecked on publication day.
 - The writing should avoid overclaiming religious authority; the safer framing
   is a cited public-content assistant with conservative refusal behavior.

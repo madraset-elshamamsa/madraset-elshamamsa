@@ -246,9 +246,16 @@ Purpose:
 
 Implementation:
 
-- Use OpenRouter with one configurable low-cost model.
-- Start with a candidate such as Gemini Flash Lite, but keep the model name in
-  config because model pricing and availability change.
+- Use direct Google Gemini API as the primary answer provider.
+- Start with Gemini 2.5 Flash-Lite, but keep the direct Gemini and OpenRouter
+  fallback model names configurable because pricing, availability, and free-tier
+  terms can change.
+- Retry direct Gemini up to three times for `429`, quota exceeded,
+  timeout/fetch failure, transient provider errors, or malformed/empty provider
+  content. If it still fails at the provider layer, fall back to OpenRouter
+  Gemini 2.5 Flash-Lite. Do not fall back to OpenRouter for model-level
+  unsupported answers such as `NOT_FOUND_IN_BATCH`, invalid answer JSON, missing
+  citations, or incomplete answers.
 - Pass the `text` field of retrieved chunks to the model, not `search_text`.
 - System prompt must instruct the model to:
   - Answer only from the provided chunks.
@@ -685,9 +692,9 @@ Assistant cost-control implementation:
 - Add disabled-by-default model-call gates for per-device daily quota, global
   daily quota, global monthly quota, monthly budget, and fallback-only mode.
 - On quota or budget block, return retrieval-only source cards with the existing
-  site search link instead of calling OpenRouter.
+  site search link instead of calling Gemini or OpenRouter.
 - Track app-level estimates for model calls, fallback calls, retrieval calls,
-  Vectorize dimensions, KV reads, D1 writes, and estimated OpenRouter spend in
-  D1 usage counters.
+  Vectorize dimensions, KV reads, D1 writes, direct-Gemini `$0` answers, and
+  estimated OpenRouter fallback spend in D1 usage counters.
 - Send one budget alert per period, metric, and threshold through the protected
   PHP Resend wrapper when configured.
