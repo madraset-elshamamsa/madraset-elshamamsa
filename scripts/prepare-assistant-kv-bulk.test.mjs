@@ -11,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
 const scriptPath = path.join(repoRoot, "scripts", "prepare-assistant-kv-bulk.mjs");
 
-test("prepares full chunk records and lean domain lexical shards", () => {
+test("prepares full chunk records and searchable domain lexical shards without body text", () => {
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "assistant-kv-bulk-"));
   const lookupPath = path.join(fixtureRoot, "wa3zat.json");
   const outPath = path.join(fixtureRoot, "wa3zat-kv-bulk.json");
@@ -82,6 +82,7 @@ test("prepares full chunk records and lean domain lexical shards", () => {
       "keywords",
       "language",
       "library",
+      "search_text",
       "section",
       "semanticDomain",
       "source_ref",
@@ -94,8 +95,8 @@ test("prepares full chunk records and lean domain lexical shards", () => {
     assert.deepEqual(lexical[0].entities, ["إبراهيم"]);
     assert.deepEqual(lexical[0].events, ["ذبح إسحاق"]);
     assert.deepEqual(lexical[0].aliases, ["اسحق"]);
+    assert.equal(lexical[0].search_text, "normalized retrieval text");
     assert.equal("text" in lexical[0], false);
-    assert.equal("search_text" in lexical[0], false);
 
     const sermonOverlay = JSON.parse(
       bulk.find((entry) => entry.key === "lexical:facet:sermon").value,
@@ -243,7 +244,7 @@ test("writes Bible summary detail overlay with bounded detail search text", () =
         url: "https://example.test/bible/Judges",
         title: "القضاة",
         text: "Original Judges text",
-        search_text: "full normalized text should stay out of lean shards",
+        search_text: "full normalized text should stay out of metadata shard only",
         detail_search_text: "دبورة يفتاح جدعون شمشون",
         semanticDomain: "bible",
         content_type: "bible_summary",
@@ -274,7 +275,11 @@ test("writes Bible summary detail overlay with bounded detail search text", () =
     );
 
     assert.equal("detail_search_text" in storedChunk, false);
-    assert.equal("search_text" in bibleDomain[0], false);
+    assert.equal(
+      bibleDomain[0].search_text,
+      "full normalized text should stay out of metadata shard only",
+    );
+    assert.equal("text" in bibleDomain[0], false);
     assert.equal("detail_search_text" in bibleDomain[0], false);
     assert.equal(bibleDetail[0].detail_search_text, "دبورة يفتاح جدعون شمشون");
     assert.equal("search_text" in bibleDetail[0], false);

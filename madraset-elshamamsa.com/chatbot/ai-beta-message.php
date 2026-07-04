@@ -1,9 +1,9 @@
-﻿<?php
+<?php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/secrets_loader.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-const MAX_MESSAGE_CHARS = 800;
+const MAX_MESSAGE_CHARS = 400;
 const MAX_FOLLOW_UP_CHARS = 1200;
 const MAX_CITED_CHUNK_IDS = 4;
 

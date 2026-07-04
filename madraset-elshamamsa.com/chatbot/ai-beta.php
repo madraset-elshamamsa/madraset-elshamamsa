@@ -15,7 +15,7 @@ if (isset($session) && is_array($session) && isset($session['user_id'])) {
 $assistantConfig = [
     'messageEndpoint' => '/chatbot/ai-beta-message.php',
     'userId' => $assistantUserId,
-    'maxMessageChars' => 800,
+    'maxMessageChars' => 400,
 ];
 
 if (!function_exists('esc')) {
@@ -33,17 +33,17 @@ if (!function_exists('esc')) {
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/head-includes.php'; ?>
     <!-- Specific parts -->
     <?php
-    $pageTitle = "Chatbot مدرسة الشمامسة | مدرسة الشمامسة | كنيسة السيدة العذراء بالدقي";
+    $pageTitle = "AI Chat مدرسة الشمامسة | مدرسة الشمامسة | كنيسة السيدة العذراء بالدقي";
 
     // For breadcrumb
     $libraryContainer = ""; // Nesting level 1
-    $pageShortTitle = "Chatbot مدرسة الشمامسة"; // Nesting level 2
+    $pageShortTitle = "AI Chat مدرسة الشمامسة"; // Nesting level 2
     ?>
     <title><?php echo $pageTitle; ?></title>
     <!-- TODO: remove this meta tag when the page is ready to be indexed -->
     <meta name="robots" content="noindex,nofollow">
 
-    <?php $pageDescription = "صفحة تجريبية خاصة لاختبار chatbot مدرسة الشمامسة مع إجابات موثقة بالمصادر. المساعد يجاوب من الصفحات العامة المتاحة في الموقع ويظهر المصادر التي اعتمد عليها.";
+    <?php $pageDescription = "اسأل chatbot مدرسة الشمامسة عن الحاجات الموجودة على الموقع، ولو الإجابة موجودة هيقولها مع مراجع تساعدك تكمل قراءة ومراجعة.";
     echo '<meta name="description" content="' . $pageDescription . '">'; ?>
 
     <link rel="stylesheet" href="/chatbot/ai-beta.css">
@@ -58,88 +58,104 @@ if (!function_exists('esc')) {
         <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/breadcrumb.php'; ?>
         <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/announcement.php'; ?>
         <div class="ai-beta-page-view" id="aiBetaPageView">
-        <!-- Start title and description -->
-        <section class="container card mt-1 mb-3 ai-beta-intro">
-            <div class="text-center">
-                <div class="badge rounded-pill bg-warning">
-                    نسخة خاصة للتجربة
+            <!-- Start title and description -->
+            <section class="container card mt-1 mb-3 ai-beta-intro">
+                <!--<div class="text-center">
+                    <div class="badge rounded-pill bg-warning">
+                        نسخة خاصة للتجربة
+                    </div>
+                </div>-->
+                <div class="divider-new mt-2 mb-2">
+                    <h1 class="text-center mx-3 fw-light">
+                        <?php echo $pageShortTitle; ?>
+                    </h1>
                 </div>
-            </div>
-            <div class="divider-new mt-2 mb-2">
-                <h1 class="text-center mx-3 fw-light">
-                    <?php echo $pageShortTitle; ?>
-                </h1>
-            </div>
-            <div class="row">
-                <div class="col-12 col-lg-10 offset-lg-1">
-                    <p class="lead fw-normal text-center">
-                        اسأل مساعد مدرسة الشمامسة عن محتوى الموقع المدعوم، ولو عنده إجابة من المصادر المتاحة هيعرضها مع
-                        روابط تساعدك تكمل قراءة ومراجعة.
-                    </p>
-                    <ul class="ai-beta-usage-list" aria-label="طريقة استخدام المساعد">
-                        <li><i class="fas fa-search" aria-hidden="true"></i><span>اسأل عن موضوع موجود في محتوى الموقع
-                                المدعوم.</span></li>
-                        <li><i class="fas fa-link" aria-hidden="true"></i><span>راجع المصادر والروابط التي تظهر مع
-                                الإجابة.</span></li>
-                        <li><i class="fas fa-info-circle" aria-hidden="true"></i><span>لو المعلومة مش موجودة أو مش
-                                مؤكدة، المساعد هيقول لك بدل ما يخمّن.</span></li>
-                    </ul>
-                <div class="text-center mt-3">
-                    <button class="btn btn-dark bg-dark-blue btn-rounded btn-lg fw-bold ai-beta-start-chat" id="aiBetaStartChat" type="button">
-                        <i class="fas fa-comments me-1" aria-hidden="true"></i>
-                        ابدأ المحادثة
-                    </button>
+                <div class="row">
+                    <div class="col-12 col-lg-10 offset-lg-1">
+                        <p class="lead fw-normal text-center">
+                            اسأل AI Chat مدرسة الشمامسة عن الحاجات الموجودة على الموقع (حالياً الكتاب المقدس و الطقس) ،
+                            ولو الإجابة موجودة هيقولها
+                            مع
+                            مراجع تساعدك تكمل قراءة ومراجعة.
+                        </p>
+                        <ul class="ai-beta-usage-list" aria-label="طريقة استخدام ال AI Chat">
+                            <li><i class="fas fa-search" aria-hidden="true"></i><span>اسأل أسئلة في الطقس و الكتاب
+                                    المقدس</span></li>
+                            <li><i class="fas fa-link" aria-hidden="true"></i><span>راجع المصادر التي بتظهر مع
+                                    الإجابة.</span></li>
+                            <li><i class="fas fa-info-circle" aria-hidden="true"></i><span>لو المعلومة مش موجودة أو مش
+                                    مؤكدة، ال AI Chat هيقول لك بدل ما يخمّن.</span></li>
+                        </ul>
+                        <p class="ai-beta-context-hint">
+                            <i class="fas fa-lightbulb" aria-hidden="true"></i>
+                            <span>لإجابة أدق، اكتب تفاصيل أكتر: اسم الشخص أو الموضوع أو السفر أو المكان اللي عايز تعرف
+                                عنه</span>
+                        </p>
+                        <div class="text-center mt-3">
+                            <button class="btn btn-dark bg-dark-blue btn-rounded btn-lg fw-bold ai-beta-start-chat"
+                                id="aiBetaStartChat" type="button">
+                                <i class="fas fa-comments me-1" aria-hidden="true"></i>
+                                ابدأ 🚀
+                            </button>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            </div>
-        </section>
-        <!-- End title and description -->
-            <section class="ai-beta-page-feedback" id="ai-beta-page-feedback" aria-label="ملاحظات عن مساعد الذكاء الاصطناعي">
+            </section>
+            <!-- End title and description -->
+            <section class="ai-beta-page-feedback" id="ai-beta-page-feedback" aria-label="ملاحظات عن ال AI Chat">
                 <?php
-                $stringForContactUs = "لو قابلتك مشكلة كبيرة في مساعد الذكاء الاصطناعي أو عندك اقتراح لتحسينه، ابعت لنا التفاصيل هنا.";
+                $stringForContactUs = "لو قابلتك مشكلة كبيرة في ال AI Chat أو عندك اقتراح لتحسينه، ابعت لنا التفاصيل هنا.";
                 include $_SERVER['DOCUMENT_ROOT'] . '/common/contact-us-form.php'; ?>
             </section>
         </div>
 
         <div class="ai-beta-chat-view" id="aiBetaChatView" hidden>
-        <section class="container card p-0 mb-5 ai-beta-chat" aria-label="محادثة المساعد الذكي">
-            <div class="ai-beta-chat-tools" aria-label="إعدادات المحادثة">
-                <span><i class="fas fa-comments" aria-hidden="true"></i> محادثة مع محتوى الموقع</span>
-                <div class="ai-beta-chat-actions">
-                    <button class="ai-beta-sound-toggle" id="aiBetaSoundToggle" type="button" aria-pressed="false">
-                        <i class="fas fa-volume-mute" aria-hidden="true"></i>
-                        <span>الصوت مغلق</span>
-                    </button>
-                    <button class="ai-beta-close-chat" id="aiBetaCloseChat" type="button" aria-label="الرجوع للصفحة">
-                        <i class="fas fa-times" aria-hidden="true"></i>
-                    </button>
-                </div>
-            </div>
-            <div class="ai-beta-thread" id="aiBetaThread" aria-live="polite">
-                <article class="ai-beta-message ai-beta-message-assistant">
-                    <div class="ai-beta-message-body">
-                        <p>أهلاً بيك. اكتب سؤالك بالعربي، وأنا هحاول أجاوبك من مصادر الموقع مع روابطها.</p>
+            <section class="container card p-0 mb-5 ai-beta-chat" aria-label="AI Chat">
+                <div class="ai-beta-chat-tools" aria-label="Settings">
+                    <span><i class="fas fa-comments" aria-hidden="true"></i> AI Chat</span>
+                    <div class="ai-beta-chat-actions">
+                        <button class="ai-beta-sound-toggle" id="aiBetaSoundToggle" type="button" aria-pressed="false">
+                            <i class="fas fa-volume-mute" aria-hidden="true"></i>
+                            <span>الصوت مقفول</span>
+                        </button>
+                        <button class="ai-beta-close-chat" id="aiBetaCloseChat" type="button"
+                            aria-label="الرجوع للصفحة">
+                            <i class="fas fa-times" aria-hidden="true"></i>
+                        </button>
                     </div>
-                </article>
-            </div>
-
-            <form class="ai-beta-form" id="aiBetaForm">
-                <label class="visually-hidden" for="aiBetaInput">اكتب سؤالك</label>
-                <textarea id="aiBetaInput" rows="3" maxlength="800" placeholder="مثلاً: يعني إيه الطريق الداخلي؟"
-                    required></textarea>
-                <div class="ai-beta-character-limit" id="aiBetaCharacterCounter" aria-live="polite">متبقي 800 من 800 حرف
                 </div>
-                <button class="ai-beta-send" type="submit" aria-label="إرسال السؤال">
-                    <i class="fas fa-paper-plane" aria-hidden="true"></i>
-                    <span>إرسال</span>
-                </button>
-            </form>
-            <p class="ai-beta-disclaimer ai-beta-ai-warning">
-                <i class="fas fa-info-circle" aria-hidden="true"></i>
-                <span>المساعد يستخدم AI وقد يخطئ. راجع المصادر، واستخدم 👍 / 👎 لتقييم الإجابات. للمشاكل الكبيرة أو
-                    اقتراحات التحسين، <a href="#ai-beta-page-feedback" data-ai-beta-open-feedback>ابعت لنا من هنا</a>.</span>
-            </p>
-        </section>
+                <div class="ai-beta-thread" id="aiBetaThread" aria-live="polite">
+                    <article class="ai-beta-message ai-beta-message-assistant">
+                        <div class="ai-beta-message-body">
+                            <p>أهلاً بيك 👋. اكتب سؤالك بالعربي، وأنا هحاول أجاوبك من مصادر الموقع.</p>
+                        </div>
+                    </article>
+                </div>
+
+                <form class="ai-beta-form" id="aiBetaForm">
+                    <label class="visually-hidden" for="aiBetaInput">اكتب سؤالك</label>
+                    <textarea id="aiBetaInput" rows="3" maxlength="400" placeholder="مثلاً: يعني إيه الطريق الداخلي؟"
+                        required></textarea>
+                    <div class="ai-beta-character-limit" id="aiBetaCharacterCounter" aria-live="polite">فاضل 400 من 400
+                        حرف
+                    </div>
+                    <button class="ai-beta-send" type="submit" aria-label="إرسال السؤال">
+                        <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                        <span>اسأل</span>
+                    </button>
+                </form>
+                <p class="ai-beta-context-hint ai-beta-persistent-warning">
+                    <i class="fas fa-lightbulb" aria-hidden="true"></i>
+                    <span>لإجابة أدق، اكتب تفاصيل أكتر: اسم الشخص أو الموضوع أو السفر أو المكان اللي عايز تعرف
+                        عنه</span>
+                </p>
+                <p class="ai-beta-disclaimer ai-beta-ai-warning">
+                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                    <span>ده AI و ممكن يغلط. راجع المصادر، واستخدم 👍 / 👎 لتقييم الإجابات. للمشاكل الكبيرة أو
+                        اقتراحات التحسين، <a href="#ai-beta-page-feedback" data-ai-beta-open-feedback>ابعت لنا من
+                            هنا</a>.</span>
+                </p>
+            </section>
         </div>
     </main>
 

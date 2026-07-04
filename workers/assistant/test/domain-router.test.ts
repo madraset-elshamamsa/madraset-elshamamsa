@@ -46,6 +46,18 @@ describe("routeRetrievalDomains", () => {
     expect(routeRetrievalDomains("قواعد قبطي للمبتدئين").domains).toContain("coptic");
   });
 
+  test("keeps Coptic language lookup questions near the history corpus", () => {
+    const domains = routeRetrievalDomains("مين من الباحثين الأوروبيين مهتم باللغة القبطية؟").domains;
+    expect(domains).toContain("coptic");
+    expect(domains).toContain("tari5");
+  });
+
+  test("routes deacon rank questions to taqs", () => {
+    expect(routeRetrievalDomains("إيه دور الابسالتس في الكنيسة؟").domains).toContain("taqs");
+    expect(routeRetrievalDomains("رتب الشمامسة ابصالتس اغنسطس ذياكون").domains).toContain(
+      "taqs",
+    );
+  });
   test("keeps broad feast questions multi-domain", () => {
     const domains = routeRetrievalDomains("عيد الميلاد والتجسد").domains;
     expect(domains).toContain("taqs");
@@ -57,6 +69,12 @@ describe("routeRetrievalDomains", () => {
     const domains = routeRetrievalDomains("ما ترتيب آحاد الصوم الكبير ومعنى كل أحد؟").domains;
     expect(domains).toContain("taqs");
     expect(domains).toContain("ta3lim");
+  });
+
+  test("does not route bare fasting Bible questions as ritual questions", () => {
+    const domains = routeRetrievalDomains("ما معنى الصوم في الكتاب المقدس؟").domains;
+    expect(domains).toContain("bible");
+    expect(domains).not.toContain("taqs");
   });
 
   test("keeps Bible application questions in teaching and Bible domains", () => {

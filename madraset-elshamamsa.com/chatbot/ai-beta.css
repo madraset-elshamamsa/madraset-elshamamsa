@@ -1,4 +1,4 @@
-﻿section.container.ai-beta-intro {
+section.container.ai-beta-intro {
   max-width: 960px;
   padding: clamp(0.75rem, 1.6vw, 1.05rem) clamp(0.9rem, 2vw, 1.25rem);
 }
@@ -939,6 +939,7 @@ section.container.ai-beta-chat {
     font-size: 0.74rem;
   }
 }
+
 /* Two-view AI beta experience. */
 .ai-beta-page-view[hidden],
 .ai-beta-chat-view[hidden] {
@@ -956,7 +957,7 @@ section.container.ai-beta-chat {
   padding-block: 0.75rem 1.25rem;
 }
 
-.ai-beta-chat-view > .ai-beta-chat {
+.ai-beta-chat-view>.ai-beta-chat {
   width: 100%;
   margin-block: 0 !important;
 }
@@ -967,10 +968,13 @@ body.ai-beta-view-chat .chatbot {
 }
 
 .ai-beta-start-chat {
-  min-width: 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
 }
 
-.ai-beta-page-feedback > .container.card {
+.ai-beta-page-feedback>.container.card {
   margin-top: 1.5rem !important;
 }
 
@@ -1044,14 +1048,72 @@ body.ai-beta-view-chat .chatbot {
     height: calc(100dvh - 7.5rem);
     min-height: 28rem;
   }
-
-  .ai-beta-start-chat {
-    width: 100%;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ai-beta-close-chat {
     transition: none;
+  }
+}
+
+
+.ai-beta-context-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 0.55rem 0 0;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid rgba(70, 115, 162, 0.14);
+  border-radius: 4px;
+  background: rgba(70, 115, 162, 0.045);
+  color: var(--ai-beta-muted, #526176);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  text-align: start;
+}
+
+.ai-beta-context-hint i {
+  margin-top: 0.25rem;
+  color: var(--madrasa-light, #4673a2);
+  opacity: 0.82;
+}
+
+[data-mdb-theme="dark"] .ai-beta-context-hint {
+  border-color: rgba(90, 141, 212, 0.22);
+  background: rgba(90, 141, 212, 0.08);
+  color: #b8c0ca;
+}
+
+@media (max-width: 620px) {
+  .ai-beta-context-hint {
+    padding: 0.5rem 0.6rem;
+    font-size: 0.82rem;
+  }
+}
+
+
+.ai-beta-persistent-warning {
+  margin: 0;
+  padding: 0.42rem 0.85rem 0.45rem;
+  border-width: 1px 0 0;
+  border-color: rgba(36, 58, 81, 0.1);
+  background: var(--ai-beta-surface, #ffffff);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.ai-beta-persistent-warning i {
+  margin-top: 0.2rem;
+}
+
+[data-mdb-theme="dark"] .ai-beta-persistent-warning {
+  border-color: #404040;
+  background: #2d2d2d;
+}
+
+@media (max-width: 620px) {
+  .ai-beta-persistent-warning {
+    padding: 0.36rem 0.7rem 0.4rem;
+    font-size: 0.72rem;
   }
 }

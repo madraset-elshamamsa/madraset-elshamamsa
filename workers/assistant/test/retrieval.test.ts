@@ -451,7 +451,7 @@ describe("retrieveChunks", () => {
       "ma3lomat:JesusLifeTimeline:0",
     ]);
   });
-  test("does not load the Bible lexical shard for non-Bible teaching fallback", async () => {
+  test("loads default domain shards for no-domain teaching fallback", async () => {
     const kvCalls: KvCall[] = [];
     const chunks = await retrieveChunks(
       {
@@ -517,10 +517,10 @@ describe("retrieveChunks", () => {
 
     expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["wa3zat:ElTariqElDa5ely:0"]);
     expect(kvCalls.map((call) => call.key)).toContain("lexical:domain:ta3lim");
-    expect(kvCalls.map((call) => call.key)).not.toContain("lexical:domain:bible");
+    expect(kvCalls.map((call) => call.key)).toContain("lexical:domain:bible");
   });
 
-  test("uses the sermon overlay for Bible-domain sermons without loading the full Bible shard", async () => {
+  test("uses domain search text as a focused backstop for no-domain sermon queries", async () => {
     const kvCalls: KvCall[] = [];
     const chunks = await retrieveChunks(
       {
@@ -548,6 +548,21 @@ describe("retrieveChunks", () => {
             kvCalls.push({ key, options });
             if (key === "lexical:domain:ta3lim") {
               return [];
+            }
+            if (key === "lexical:domain:bible") {
+              return [
+                {
+                  doc_id: "wa3zat:E7batElijah",
+                  chunk_id: "wa3zat:E7batElijah:0",
+                  title: "Elijah discouragement",
+                  url: "https://example.test/e7bat-elijah",
+                  semanticDomain: "bible",
+                  facets: ["bible", "sermon"],
+                  search_text: "elijah discouragement after victory over prophets of baal",
+                  summary: "discouragement after victory over prophets of Baal",
+                  keywords: ["elijah", "discouragement", "victory"],
+                },
+              ];
             }
             if (key === "lexical:facet:sermon") {
               return [
@@ -582,8 +597,7 @@ describe("retrieveChunks", () => {
     );
 
     expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["wa3zat:E7batElijah:0"]);
-    expect(kvCalls.map((call) => call.key)).toContain("lexical:facet:sermon");
-    expect(kvCalls.map((call) => call.key)).not.toContain("lexical:domain:bible");
+    expect(kvCalls.map((call) => call.key)).toContain("lexical:domain:bible");
   });
 
   test("uses Bible detail overlay for broad person lookup questions", async () => {
@@ -1090,6 +1104,256 @@ describe("retrieveChunks", () => {
     expect(kvCalls.map((call) => call.key)).toContain("lexical:facet:verse");
   });
 
+  test("prefers lexical chunks that cover more distinct query terms", async () => {
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_CHUNKS: {
+          get: async (key) => {
+            if (key === "lexical:domain:ta3lim") {
+              return [
+                {
+                  doc_id: "ma3lomat:ApostlesPreach",
+                  chunk_id: "ma3lomat:ApostlesPreach:0",
+                  title: "انتشار الكرازة في زمن الرسل",
+                  url: "https://example.test/apostles-preach",
+                  semanticDomain: "ta3lim",
+                  search_text: "فرنسا القديس لوقا الرسول بشر وكرز في بلاد الغال",
+                },
+                {
+                  doc_id: "ma3lomat:BoulesRe7la1",
+                  chunk_id: "ma3lomat:BoulesRe7la1:0",
+                  title: "رحلة القديس بولس الرسول التبشيرية الأولى",
+                  url: "https://example.test/paul-journey",
+                  semanticDomain: "bible",
+                  search_text: "القديس بولس الرسول من اعظم الرسل والمبشرين في تاريخ الكنيسة",
+                },
+              ];
+            }
+            if (key === "lexical:domain:bible" || key === "lexical:domain:taqs") {
+              return [];
+            }
+            if (key === "ma3lomat:ApostlesPreach:0") {
+              return {
+                doc_id: "ma3lomat:ApostlesPreach",
+                chunk_id: "ma3lomat:ApostlesPreach:0",
+                title: "انتشار الكرازة في زمن الرسل",
+                url: "https://example.test/apostles-preach",
+                text: "في فرنسا كرز القديس لوقا الرسول.",
+                semanticDomain: "ta3lim",
+              };
+            }
+            if (key === "ma3lomat:BoulesRe7la1:0") {
+              return {
+                doc_id: "ma3lomat:BoulesRe7la1",
+                chunk_id: "ma3lomat:BoulesRe7la1:0",
+                title: "رحلة القديس بولس الرسول التبشيرية الأولى",
+                url: "https://example.test/paul-journey",
+                text: "مقدمة عامة عن رحلات بولس الرسول.",
+                semanticDomain: "bible",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "مين الرسول اللي بشر في فرنسا؟",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["ma3lomat:ApostlesPreach:0"]);
+  });
+
+  test("keeps top vector Ma3lomat candidate when broad Bible lexical fallback also matches", async () => {
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "2",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: {
+          run: async () => ({
+            data: [[0.1, 0.2, 0.3]],
+          }),
+        },
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({
+            matches: [
+              {
+                id: "ma3lomat:ApostlesPreach:0",
+                score: 0.55,
+              },
+              {
+                id: "bible-summary:Acts:0",
+                score: 0.54,
+              },
+            ],
+          }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key) => {
+            if (key === "lexical:domain:ta3lim" || key === "lexical:domain:taqs") {
+              return [];
+            }
+            if (key === "lexical:domain:bible") {
+              return [
+                {
+                  doc_id: "bible-summary:Acts",
+                  chunk_id: "bible-summary:Acts:0",
+                  title: "أعمال الرسل",
+                  url: "https://madraset-elshamamsa.com/articles/Ketab/Acts.php",
+                  semanticDomain: "bible",
+                  content_type: "bible_summary",
+                  search_text: "الرسول بشر فرنسا في اعمال الرسل بولس كرازه",
+                },
+              ];
+            }
+            if (key === "lexical:facet:bible-summary-detail") {
+              return [];
+            }
+            if (key === "lexical:metadata") {
+              return [
+                {
+                  doc_id: "bible-summary:Acts",
+                  chunk_id: "bible-summary:Acts:0",
+                  title: "أعمال الرسل",
+                  url: "https://madraset-elshamamsa.com/articles/Ketab/Acts.php",
+                  semanticDomain: "bible",
+                  content_type: "bible_summary",
+                  search_text: "الرسول بشر فرنسا في اعمال الرسل بولس كرازه",
+                },
+              ];
+            }
+            if (key === "ma3lomat:ApostlesPreach:0") {
+              return {
+                doc_id: "ma3lomat:ApostlesPreach",
+                chunk_id: "ma3lomat:ApostlesPreach:0",
+                title: "انتشار الكرازة في زمن الرسل",
+                url: "https://example.test/apostles-preach",
+                text: "كرز فيلبس الرسول في بلاد الغال التي تشمل فرنسا.",
+                semanticDomain: "ta3lim",
+                content_type: "article",
+              };
+            }
+            if (key === "bible-summary:Acts:0") {
+              return {
+                doc_id: "bible-summary:Acts",
+                chunk_id: "bible-summary:Acts:0",
+                title: "أعمال الرسل",
+                url: "https://madraset-elshamamsa.com/articles/Ketab/Acts.php",
+                text: "ملخص عام لسفر أعمال الرسل.",
+                semanticDomain: "bible",
+                content_type: "bible_summary",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "مين الرسول اللي بشر في فرنسا؟",
+    );
+
+    expect(chunks[0]?.chunk_id).toBe("ma3lomat:ApostlesPreach:0");
+  });
+  test("promotes Bible body phrase matches from domain search text over vector misses", async () => {
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: {
+          run: async () => ({
+            data: [[0.1, 0.2, 0.3]],
+          }),
+        },
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({
+            matches: [
+              {
+                id: "bible-summary:Genesis:0",
+                score: 0.98,
+              },
+            ],
+          }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key) => {
+            if (key === "lexical:domain:ta3lim" || key === "lexical:domain:taqs") {
+              return [];
+            }
+            if (key === "lexical:domain:bible") {
+              return [
+                {
+                  doc_id: "bible-summary:Genesis",
+                  chunk_id: "bible-summary:Genesis:0",
+                  title: "تكوين",
+                  url: "https://madraset-elshamamsa.com/articles/Ketab/Genesis.php",
+                  semanticDomain: "bible",
+                  content_type: "bible_summary",
+                  search_text: "تكوين الخليقه والسقوط وبدايه خلقه العالم",
+                },
+                {
+                  doc_id: "bible-summary:John",
+                  chunk_id: "bible-summary:John:1",
+                  title: "يوحنا",
+                  url: "https://madraset-elshamamsa.com/articles/Ketab/John.php",
+                  semanticDomain: "bible",
+                  content_type: "bible_summary",
+                  search_text:
+                    "في البدء كان الكلمه والكلمه كان عند الله وكان الكلمه الله يوحنا 1 1 ازليه الابن",
+                },
+              ];
+            }
+            if (key === "lexical:facet:bible-summary-detail") {
+              return [];
+            }
+            if (key === "lexical:metadata") {
+              return [
+                {
+                  doc_id: "bible-summary:Acts",
+                  chunk_id: "bible-summary:Acts:0",
+                  title: "أعمال الرسل",
+                  url: "https://madraset-elshamamsa.com/articles/Ketab/Acts.php",
+                  semanticDomain: "bible",
+                  content_type: "bible_summary",
+                  search_text: "الرسول بشر فرنسا في اعمال الرسل بولس كرازه",
+                },
+              ];
+            }
+            if (key === "bible-summary:Genesis:0") {
+              return {
+                doc_id: "bible-summary:Genesis",
+                chunk_id: "bible-summary:Genesis:0",
+                title: "تكوين",
+                url: "https://madraset-elshamamsa.com/articles/Ketab/Genesis.php",
+                text: "سفر التكوين يشرح بداية خلقة العالم والسقوط.",
+                semanticDomain: "bible",
+                content_type: "bible_summary",
+              };
+            }
+            if (key === "bible-summary:John:1") {
+              return {
+                doc_id: "bible-summary:John",
+                chunk_id: "bible-summary:John:1",
+                title: "يوحنا",
+                url: "https://madraset-elshamamsa.com/articles/Ketab/John.php",
+                text: "في البدء كان الكلمة، والكلمة كان عند الله، وكان الكلمة الله. هنا معناها أزلية الابن.",
+                semanticDomain: "bible",
+                content_type: "bible_summary",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "يعني إيه في البدء كان الكلمة؟",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["bible-summary:John:1"]);
+    expect(chunks[0]).not.toHaveProperty("search_text");
+  });
   test("does not use full body text for lexical scoring when retrieval fields exist", async () => {
     const chunks = await retrieveChunks(
       createLexicalOnlyEnv([

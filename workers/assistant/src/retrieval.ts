@@ -33,6 +33,7 @@ type LexicalQueryFeatures = {
   phrases: string[];
   compactQuery: string;
   looseTokens: string[];
+  coverageTokenGroups: string[][];
   rawTokenCount: number;
 };
 
@@ -42,6 +43,7 @@ const RRF_K = 60;
 const LEXICAL_SCORE_WEIGHT = 0.001;
 const BROAD_TITLE_INTRO_PRIOR = 15;
 const LEXICAL_LOW_VECTOR_SCORE_THRESHOLD = 0.65;
+const LEXICAL_STRONG_SCORE_THRESHOLD = 30;
 const METADATA_STRONG_SCORE_THRESHOLD = 65;
 const METADATA_WEAK_SCORE_THRESHOLD = 8;
 const METADATA_LEXICAL_KEY = "lexical:metadata";
@@ -139,14 +141,29 @@ export async function retrieveChunks(
   const strongMetadataCandidates = metadataCandidates.filter(
     (candidate) => candidate.score >= METADATA_STRONG_SCORE_THRESHOLD,
   );
+  const hasStrongLexicalCandidate = lexicalCandidates.some(
+    (candidate) =>
+      candidate.score >= LEXICAL_STRONG_SCORE_THRESHOLD &&
+      isBibleLexicalCandidate(candidate),
+  );
   const metadataForFusion = metadataCandidates.filter((candidate) =>
     candidate.score >=
     (strongMetadataCandidates.length ? METADATA_STRONG_SCORE_THRESHOLD : METADATA_WEAK_SCORE_THRESHOLD),
   );
-  const fallbackCandidates = [...lexicalCandidates, ...metadataForFusion];
+  const hasTopNonBibleVectorCandidate = hasTopNonBibleVectorResult(vectorOnly);
+  const fallbackCandidates = [
+    ...lexicalCandidates.filter(
+      (candidate) => !(hasTopNonBibleVectorCandidate && isBibleLexicalCandidate(candidate)),
+    ),
+    ...metadataForFusion,
+  ];
   const candidatesForFusion =
     fallbackCandidates.length &&
-      (strongMetadataCandidates.length || isOffDomainBibleVectorResult(route.scores, vectorOnly))
+      (
+        strongMetadataCandidates.length ||
+        (hasStrongLexicalCandidate && !hasTopNonBibleVectorCandidate) ||
+        (!hasTopNonBibleVectorCandidate && isOffDomainBibleVectorResult(route.scores, vectorOnly))
+      )
       ? fallbackCandidates
       : [...vectorCandidates, ...fallbackCandidates];
   const fused = fuseCandidates(candidatesForFusion);
@@ -313,6 +330,7 @@ function createLexicalQueryFeatures(normalizedQuery: string): LexicalQueryFeatur
     phrases: buildQueryPhrases(tokens),
     compactQuery: compactSearchValue(normalizedQuery),
     looseTokens: tokens.map(stripInternalAlefs),
+    coverageTokenGroups: coverageTokenGroups(normalizedQuery),
     rawTokenCount: rawTokenCount(normalizedQuery),
   };
 }
@@ -527,7 +545,8 @@ function lexicalCorpusKeys(
   return [...new Set(baseKeys.flatMap((key) => {
     if (key === "lexical:domain") {
       const teachingRoute = routedDomains.includes("ta3lim") &&
-        ((domainScores.ta3lim ?? 0) > 0 || !hasPositiveBibleRouteScore(domainScores));
+        (domainScores.ta3lim ?? 0) > 0 &&
+        !hasPositiveBibleRouteScore(domainScores);
       const keys = routedDomains
         .filter((domain) => !teachingRoute || domain !== "bible")
         .map((domain) => `${key}:${domain}`);
@@ -632,6 +651,7 @@ function scoreLexicalChunk(chunk: LexicalRecord, query: LexicalQueryFeatures): n
     }
   }
 
+  score += queryCoveragePrior(haystacks, query.coverageTokenGroups);
   score += titleCoveragePrior(chunk, tokens);
 
   if (isBroadTitleQuery(chunk, query.normalizedQuery, tokens)) {
@@ -639,6 +659,28 @@ function scoreLexicalChunk(chunk: LexicalRecord, query: LexicalQueryFeatures): n
   }
 
   return score;
+}
+
+function queryCoveragePrior(
+  haystacks: Array<{ value: unknown }>,
+  coverageGroups: string[][],
+): number {
+  if (!coverageGroups.length) {
+    return 0;
+  }
+
+  const values = haystacks.map((haystack) => normalizeLexicalValue(haystack.value as string | undefined));
+  const matched = coverageGroups.filter((group) =>
+    group.some((token) =>
+      values.some((value) => value.includes(token) || stripInternalAlefs(value).includes(stripInternalAlefs(token))),
+    ),
+  ).length;
+  if (!matched) {
+    return 0;
+  }
+
+  const coverage = matched / coverageGroups.length;
+  return matched * 12 + (coverage >= 1 ? 80 : coverage >= 0.75 ? 28 : 0);
 }
 
 function titleCoveragePrior(chunk: LexicalRecord, queryTokens: string[]): number {
@@ -711,6 +753,14 @@ function isBroadTitleQuery(
 
 function normalizeLexicalValue(value: string | undefined): string {
   return normalizeArabicForSearch(value ?? "").toLowerCase();
+}
+
+function coverageTokenGroups(value: string): string[][] {
+  return value
+    .split(/\s+/)
+    .filter((token) => token.length > 1 && !QUERY_STOPWORDS.has(token))
+    .map((token) => tokenVariants(token).filter((variant) => variant.length > 1))
+    .filter((group) => group.length > 0);
 }
 
 function tokenize(value: string): string[] {
@@ -803,6 +853,15 @@ function lexicalFallbackDomains(
 
 function isBibleChunk(chunk: RetrievedChunk): boolean {
   return chunk.semanticDomain === "bible" || chunk.chunk_id.startsWith("bible-summary:");
+}
+
+function isBibleLexicalCandidate(candidate: RetrievalCandidate): boolean {
+  return candidate.chunk_id.startsWith("bible-summary:") || candidate.chunk_id.startsWith("verse:");
+}
+
+function hasTopNonBibleVectorResult(vectorChunks: RetrievedChunk[]): boolean {
+  const topVectorChunk = vectorChunks[0];
+  return Boolean(topVectorChunk && !isBibleChunk(topVectorChunk));
 }
 
 function isOffDomainBibleVectorResult(domainScores: DomainScores, vectorChunks: RetrievedChunk[]): boolean {

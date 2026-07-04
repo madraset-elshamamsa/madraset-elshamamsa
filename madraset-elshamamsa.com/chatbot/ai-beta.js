@@ -1,7 +1,7 @@
 (function () {
   const config = window.MadrasetAssistantBeta || {};
   const messageEndpoint = String(config.messageEndpoint || "/chatbot/ai-beta-message.php");
-  const maxMessageChars = Number(config.maxMessageChars) || 800;
+  const maxMessageChars = Number(config.maxMessageChars) || 400;
   let userId = normalizeUserId(config.userId);
   let userIdPromise = null;
   const thread = document.getElementById("aiBetaThread");
@@ -63,7 +63,7 @@
     }
 
     if (!messageEndpoint) {
-      appendAssistantError("إعدادات النسخة التجريبية ناقصة. راجع مسؤول الموقع.");
+      appendAssistantError("فيه مشكلة في ال settings.");
       return;
     }
 
@@ -118,7 +118,7 @@
       playAssistantCue("receive");
     } catch (_error) {
       loadingMessage.remove();
-      appendAssistantError("حصلت مشكلة في الاتصال بالمساعد. جرّب تاني بعد لحظات.");
+      appendAssistantError("معلش حصلت مشكلة، جرّب تاني كمان شوية و اتأكد إنك واصل بالإنترنت.");
       playAssistantCue("error");
     } finally {
       isSending = false;
@@ -279,10 +279,10 @@
     }
 
     soundToggle.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
-    soundToggle.setAttribute("aria-label", soundEnabled ? "إيقاف صوت المحادثة" : "تشغيل صوت المحادثة");
+    soundToggle.setAttribute("aria-label", soundEnabled ? "إيقاف الصوت" : "تشغيل الصوت");
     soundToggle.innerHTML = soundEnabled
       ? '<i class="fas fa-volume-up" aria-hidden="true"></i><span>الصوت شغال</span>'
-      : '<i class="fas fa-volume-mute" aria-hidden="true"></i><span>الصوت مغلق</span>';
+      : '<i class="fas fa-volume-mute" aria-hidden="true"></i><span>الصوت مقفول</span>';
   }
 
   function readSoundPreference() {
@@ -339,7 +339,7 @@
       return;
     }
     const remaining = Math.max(0, maxMessageChars - input.value.length);
-    characterCounter.textContent = "متبقي " + remaining + " من " + maxMessageChars + " حرف";
+    characterCounter.textContent = "فاضل " + remaining + " من " + maxMessageChars + " حرف";
     characterCounter.classList.toggle("is-over-limit", remaining <= 0);
   }
 
@@ -555,7 +555,7 @@
       label.textContent = "متابعة على الإجابة السابقة";
     }
     followUpBanner.hidden = false;
-    input.setAttribute("placeholder", "اكتب سؤالك كمتابعة للإجابة المحددة...");
+    input.setAttribute("placeholder", "اكتب سؤالك كمتابعة للإجابة اللي فاتت...");
   }
 
   function citedChunkIdsFromResponse(data) {
