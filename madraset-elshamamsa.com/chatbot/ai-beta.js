@@ -81,6 +81,7 @@
     input.value = "";
     syncInputHeight();
     updateCharacterCounter();
+    scrollThreadIntoViewOnSubmit();
     const loadingMessage = appendLoadingMessage();
 
     try {
@@ -164,6 +165,17 @@
     }
 
     return normalizeUserId(data.UserID || data.user_id);
+  }
+
+
+  function scrollThreadIntoViewOnSubmit() {
+    if (typeof thread.scrollIntoView !== "function") {
+      return;
+    }
+
+    window.setTimeout(function () {
+      thread.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    }, 0);
   }
 
   function syncInputHeight() {

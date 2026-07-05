@@ -37,6 +37,13 @@ test("ai beta script keeps sound opt-in and remembers the selected page/chat vie
   assert.match(aiBetaJs, /playAssistantCue/);
 });
 
+test("ai beta script scrolls the chat thread into view when a message is submitted", () => {
+  assert.match(aiBetaJs, /scrollThreadIntoViewOnSubmit/);
+  assert.match(aiBetaJs, /thread.scrollIntoView/);
+  assert.match(aiBetaJs, /block: "start"/);
+  assert.match(aiBetaJs, /prefersReducedMotion\(\) \? "auto" : "smooth"/);
+});
+
 test("ai beta frontend uses the site proxy and exposes the prompt character limit", () => {
   assert.match(aiBetaPhp, /400[\s\S]{0,24}400/);
   assert.match(aiBetaPhp, /maxlength="400"/);
