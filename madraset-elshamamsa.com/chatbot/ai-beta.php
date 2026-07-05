@@ -46,7 +46,7 @@ if (!function_exists('esc')) {
     <?php $pageDescription = "اسأل chatbot مدرسة الشمامسة عن الحاجات الموجودة على الموقع، ولو الإجابة موجودة هيقولها مع مراجع تساعدك تكمل قراءة ومراجعة.";
     echo '<meta name="description" content="' . $pageDescription . '">'; ?>
 
-    <link rel="stylesheet" href="/chatbot/ai-beta.css">
+    <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.css?v=1">
 </head>
 
 <body class="ai-beta-view-page">
@@ -168,7 +168,7 @@ if (!function_exists('esc')) {
         window.MadrasetAssistantBeta = <?php echo json_encode($assistantConfig, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
     </script>
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
-    <script src="/chatbot/ai-beta.js" defer></script>
+    <script src="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.js?v=1" defer></script>
 </body>
 
 </html>

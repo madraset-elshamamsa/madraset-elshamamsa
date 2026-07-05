@@ -32,6 +32,17 @@ if ($requestType === 'feedback') {
     proxy_worker_json($workerBaseUrl . '/api/assistant/feedback', $workerToken, $payload);
 }
 
+if ($requestType === 'quota_status') {
+    $payload = array_filter([
+        'session_id' => sanitize_id($input['session_id'] ?? null),
+        'assistant_device_id' => sanitize_id($input['assistant_device_id'] ?? null),
+        'user_id' => resolve_user_id($input['user_id'] ?? null),
+    ], static function ($value) {
+        return $value !== null && $value !== [];
+    });
+    proxy_worker_json($workerBaseUrl . '/api/assistant/quota-status', $workerToken, $payload);
+}
+
 if ($requestType !== 'message') {
     respond_json(['error' => 'invalid_request_type'], 400);
 }

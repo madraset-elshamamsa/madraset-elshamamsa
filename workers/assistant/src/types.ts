@@ -91,6 +91,27 @@ export type AssistantCpuPhaseRecorder = {
   addWallPhase?: (name: string, ms: number) => void;
 };
 
+
+export type AssistantQuotaWindow = {
+  used: number;
+  limit: number;
+  remaining: number;
+};
+
+export type AssistantQuotaMetadata = {
+  device_daily?: AssistantQuotaWindow;
+  global_daily?: AssistantQuotaWindow;
+  global_monthly?: AssistantQuotaWindow;
+  monthly_budget?: AssistantQuotaWindow;
+  exempt?: boolean;
+  block_reason?:
+    | "fallback_only_mode"
+    | "device_daily_quota"
+    | "global_daily_quota"
+    | "global_monthly_quota"
+    | "monthly_budget";
+};
+
 export type AssistantMessageResponse = {
   message_id: string;
   conversation_id?: string;
@@ -100,6 +121,7 @@ export type AssistantMessageResponse = {
   confidence: Confidence;
   trace_id?: string;
   retrieved_chunks: AssistantResponseChunk[];
+  quota?: AssistantQuotaMetadata;
   debug?: {
     query: string;
     normalized_query: string;
@@ -279,6 +301,8 @@ export type AssistantLlmEnv = {
   ASSISTANT_PROGRESSIVE_CONTEXT_ENABLED?: string;
   ASSISTANT_CONTEXT_BATCHES?: string;
   ASSISTANT_FALLBACK_ONLY_MODE?: string;
+  ASSISTANT_QUOTA_FALLBACK_MODE?: string;
+  ASSISTANT_RATE_LIMIT_ADMIN_USER_IDS?: string;
   ASSISTANT_DEVICE_DAILY_MODEL_LIMIT?: string;
   ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT?: string;
   ASSISTANT_GLOBAL_MONTHLY_MODEL_LIMIT?: string;

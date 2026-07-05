@@ -28,6 +28,9 @@
   let lastResponse = null;
   let activeFollowUp = null;
   let followUpBanner = null;
+  let quotaBanner = null;
+  let quotaLocked = false;
+  let quotaWelcomeShown = false;
   let soundEnabled = readSoundPreference();
   let audioContext = null;
   let isSending = false;
@@ -36,6 +39,8 @@
   initializeSoundToggle();
   initializeViewToggle();
   initializeInlineFeedbackForm();
+  initializeQuotaBanner();
+  void initializeQuotaStatus();
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -58,7 +63,7 @@
 
   async function submitMessage() {
     const message = input.value.trim();
-    if (!message || isSending) {
+    if (!message || isSending || quotaLocked) {
       return;
     }
 
@@ -116,6 +121,7 @@
       loadingMessage.remove();
       clearFollowUpContext();
       await appendAssistantResponse(data, message);
+      applyQuotaState(data, { initial: false });
       playAssistantCue("receive");
     } catch (_error) {
       loadingMessage.remove();
@@ -124,7 +130,9 @@
     } finally {
       isSending = false;
       setFormDisabled(false);
-      input.focus();
+      if (!quotaLocked) {
+        input.focus();
+      }
     }
   }
 
@@ -165,6 +173,138 @@
     }
 
     return normalizeUserId(data.UserID || data.user_id);
+  }
+
+  function initializeQuotaBanner() {
+    quotaBanner = createElement("div", "ai-beta-quota-status");
+    quotaBanner.setAttribute("aria-live", "polite");
+    quotaBanner.hidden = true;
+    form.parentNode.insertBefore(quotaBanner, form);
+  }
+
+  async function initializeQuotaStatus() {
+    if (!messageEndpoint) {
+      return;
+    }
+
+    try {
+      const resolvedUserId = await getResolvedUserId();
+      const response = await fetch(messageEndpoint, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          request_type: "quota_status",
+          session_id: sessionId,
+          assistant_device_id: assistantDeviceId,
+          user_id: resolvedUserId,
+        }),
+      });
+
+      if (!response.ok) {
+        return;
+      }
+
+      const data = await response.json();
+      applyQuotaState(data, { initial: true });
+    } catch (_error) {
+      // Fail open: quota status is helpful UX, but the chat should remain usable if the status check fails.
+    }
+  }
+
+  function applyQuotaState(data, options) {
+    const quota = data && data.quota ? data.quota : null;
+    updateQuotaBanner(quota);
+
+    if (isQuotaBlocked(data)) {
+      lockQuotaComposer();
+      if (options && options.initial) {
+        appendQuotaLockedWelcome(data);
+      }
+      return;
+    }
+
+    if (isQuotaExhausted(quota)) {
+      lockQuotaComposer();
+    }
+  }
+
+  function updateQuotaBanner(quota) {
+    if (!quotaBanner) {
+      return;
+    }
+
+    const window = quota && quota.device_daily;
+    if (!window || !isFiniteNumber(window.limit)) {
+      quotaBanner.hidden = true;
+      quotaBanner.textContent = "";
+      return;
+    }
+
+    const remaining = Math.max(0, Number(window.remaining) || 0);
+    const limit = Math.max(0, Number(window.limit) || 0);
+    quotaBanner.hidden = false;
+    quotaBanner.classList.toggle("is-empty", remaining <= 0);
+    quotaBanner.textContent = "فاضل " + remaining + " من " + limit + " أسئلة النهاردة";
+  }
+
+  function lockQuotaComposer() {
+    quotaLocked = true;
+    clearFollowUpContext();
+    input.value = "";
+    input.setAttribute("placeholder", "استخدم بحث الموقع لحد ما يتجدد الحد اليومي");
+    syncInputHeight();
+    updateCharacterCounter();
+    setFormDisabled(false);
+  }
+
+  function appendQuotaLockedWelcome(data) {
+    if (quotaWelcomeShown) {
+      return;
+    }
+    quotaWelcomeShown = true;
+
+    const article = createElement("article", "ai-beta-message ai-beta-message-assistant ai-beta-message-quota");
+    const body = createElement("div", "ai-beta-message-body");
+    const answer = createElement("div", "ai-beta-typed-answer");
+    answer.appendChild(renderMarkdown("وصلت للحد اليومي للأسئلة. تقدر تستخدم بحث الموقع أو ترجع للمكتبات لغاية بكرة."));
+    body.appendChild(answer);
+    body.appendChild(renderSuggestedActions(quotaFallbackActions(data)));
+    article.appendChild(body);
+    appendToThread(article);
+  }
+
+  function quotaFallbackActions(data) {
+    const actions = Array.isArray(data && data.suggested_actions) ? data.suggested_actions : [];
+    if (actions.length) {
+      return actions;
+    }
+    return [
+      { type: "navigate_to_url", label: "بحث في الموقع", url: "/search.php" },
+      { type: "navigate_to_url", label: "المكتبات", url: "/#categoriesSection" },
+    ];
+  }
+
+  function isQuotaBlocked(data) {
+    if (!data) {
+      return false;
+    }
+    return data.assistant_available === false || Boolean(data.quota && data.quota.block_reason);
+  }
+
+  function isQuotaExhausted(quota) {
+    if (!quota || quota.exempt) {
+      return false;
+    }
+    return [quota.device_daily, quota.global_daily, quota.global_monthly, quota.monthly_budget].some(function (window) {
+      return window && isFiniteNumber(window.limit) && Number(window.remaining) <= 0;
+    });
+  }
+
+  function isFiniteNumber(value) {
+    return typeof value === "number" && Number.isFinite(value);
   }
 
 
@@ -785,11 +925,13 @@
   }
 
   function setFormDisabled(disabled) {
-    input.disabled = disabled;
+    const locked = disabled || quotaLocked;
+    input.disabled = locked;
     const button = form.querySelector("button");
     if (button) {
-      button.disabled = disabled;
+      button.disabled = locked;
     }
+    form.classList.toggle("is-quota-locked", quotaLocked);
   }
 
   function getOrCreateSessionId() {

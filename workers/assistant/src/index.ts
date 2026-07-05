@@ -6,6 +6,8 @@ import { createGroundedAnswer, createHandoffAnswer } from "./answer";
 import {
   checkAssistantEconomicsGate,
   estimateModelCostUsd,
+  quotaAfterModelCall,
+  quotaFallbackMode,
   recordAssistantUsage,
 } from "./economics";
 import { assertBetaAccess } from "./auth";
@@ -48,6 +50,44 @@ app.get("/health", (c) =>
     service: "assistant",
   }),
 );
+
+app.post("/api/assistant/quota-status", async (c) => {
+  const access = assertBetaAccess(c.req.raw, c.env);
+  if (!access.ok) {
+    return c.json({ error: access.error }, access.status);
+  }
+
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "invalid_request" }, 400);
+  }
+
+  const request = parseQuotaStatusRequest(body);
+  if (!request) {
+    return c.json({ error: "invalid_request" }, 400);
+  }
+
+  const gate = await checkAssistantEconomicsGate(c.env, {
+    deviceId: request.assistant_device_id,
+    sessionId: request.session_id,
+    userId: request.user_id,
+  });
+  const quota = gate.quota;
+  return c.json({
+    ok: true,
+    assistant_available: gate.action === "allow",
+    fallback_reason: gate.action === "fallback" ? gate.reason : undefined,
+    quota,
+    suggested_actions: gate.action === "fallback"
+      ? [
+        { type: "navigate_to_url", label: "بحث في الموقع", url: "https://madraset-elshamamsa.com/search.php" },
+        { type: "navigate_to_url", label: "مكتبات الموقع", url: "https://madraset-elshamamsa.com/#categoriesSection" },
+      ]
+      : [],
+  });
+});
 
 app.post("/api/assistant/message", async (c) => {
   const access = assertBetaAccess(c.req.raw, c.env);
@@ -104,6 +144,8 @@ app.post("/api/assistant/message", async (c) => {
       normalizedQuery,
       chunks,
       fallbackReason: gate.reason,
+      fallbackMode: quotaFallbackMode(c.env),
+      quota: gate.quota,
       includeFullRetrievedChunks: request.debug === true,
     }));
     finalizeResponseCpu(response, cpu);
@@ -139,6 +181,8 @@ app.post("/api/assistant/message", async (c) => {
       normalizedQuery,
       chunks,
       fallbackReason: "model_provider_error",
+      fallbackMode: quotaFallbackMode(c.env),
+      quota: gate.quota,
       includeFullRetrievedChunks: request.debug === true,
     }));
     finalizeResponseCpu(response, cpu);
@@ -170,6 +214,7 @@ app.post("/api/assistant/message", async (c) => {
     chunks,
     groundedAnswer,
     answerDebug: answerResult.debug,
+    quota: answerResult.ok ? quotaAfterModelCall(gate.quota) : gate.quota,
     includeFullRetrievedChunks: request.debug === true,
   }));
   finalizeResponseCpu(response, cpu);
@@ -193,6 +238,24 @@ app.post("/api/assistant/message", async (c) => {
 
   return c.json(response);
 });
+
+type QuotaStatusRequest = Pick<AssistantMessageRequest, "assistant_device_id" | "session_id" | "user_id">;
+
+function parseQuotaStatusRequest(body: unknown): QuotaStatusRequest | null {
+  if (!body || typeof body !== "object") {
+    return null;
+  }
+  const candidate = body as Record<string, unknown>;
+  return {
+    assistant_device_id: cleanStatusId(candidate.assistant_device_id),
+    session_id: cleanStatusId(candidate.session_id),
+    user_id: cleanStatusId(candidate.user_id),
+  };
+}
+
+function cleanStatusId(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
 
 type CpuTimer = {
   addPhase: (name: string, ms: number) => void;

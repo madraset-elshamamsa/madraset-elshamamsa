@@ -1,4 +1,4 @@
-import type { Env } from "./types";
+import type { AssistantQuotaMetadata, AssistantQuotaWindow, Env } from "./types";
 
 export type AssistantResponseKind = "model" | "fallback" | "retrieval_only";
 
@@ -10,8 +10,8 @@ export type AssistantQuotaBlockReason =
   | "monthly_budget";
 
 export type AssistantEconomicsGate =
-  | { action: "allow" }
-  | { action: "fallback"; reason: AssistantQuotaBlockReason };
+  | { action: "allow"; quota?: AssistantQuotaMetadata }
+  | { action: "fallback"; reason: AssistantQuotaBlockReason; quota?: AssistantQuotaMetadata };
 
 export type AssistantEconomicsInput = {
   deviceId?: string;
@@ -27,6 +27,7 @@ export type AssistantUsageInput = AssistantEconomicsInput & {
 
 const DEFAULT_ESTIMATED_MODEL_COST_USD = 0.001;
 const DEFAULT_ALERT_THRESHOLDS = [80, 90, 100];
+const DEFAULT_RATE_LIMIT_ADMIN_USER_IDS = ["1"];
 
 export function estimateModelCostUsd(env: Pick<Env, "ASSISTANT_ESTIMATED_MODEL_COST_USD">): number {
   const parsed = Number(env.ASSISTANT_ESTIMATED_MODEL_COST_USD);
@@ -37,8 +38,12 @@ export async function checkAssistantEconomicsGate(
   env: Env,
   input: AssistantEconomicsInput,
 ): Promise<AssistantEconomicsGate> {
+  if (isRateLimitAdmin(env, input.userId)) {
+    return { action: "allow", quota: { exempt: true } };
+  }
+
   if (env.ASSISTANT_FALLBACK_ONLY_MODE === "true") {
-    return { action: "fallback", reason: "fallback_only_mode" };
+    return { action: "fallback", reason: "fallback_only_mode", quota: { block_reason: "fallback_only_mode" } };
   }
 
   if (!economicsConfigured(env)) {
@@ -53,40 +58,50 @@ export async function checkAssistantEconomicsGate(
   const identity = usageIdentity(input);
   const day = dayKey(now);
   const month = monthKey(now);
+  const quota: AssistantQuotaMetadata = {};
+  let blockReason: AssistantQuotaBlockReason | null = null;
 
   const deviceLimit = parseLimit(env.ASSISTANT_DEVICE_DAILY_MODEL_LIMIT);
   if (deviceLimit !== null && identity) {
     const used = await readCounter(env, "day", day, "device", identity);
+    quota.device_daily = quotaWindow(used.model_calls, deviceLimit);
     if (used.model_calls >= deviceLimit) {
-      return { action: "fallback", reason: "device_daily_quota" };
+      blockReason ??= "device_daily_quota";
     }
   }
 
   const globalDailyLimit = parseLimit(env.ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT);
   if (globalDailyLimit !== null) {
     const used = await readCounter(env, "day", day, "global", "all");
+    quota.global_daily = quotaWindow(used.model_calls, globalDailyLimit);
     if (used.model_calls >= globalDailyLimit) {
-      return { action: "fallback", reason: "global_daily_quota" };
+      blockReason ??= "global_daily_quota";
     }
   }
 
   const globalMonthlyLimit = parseLimit(env.ASSISTANT_GLOBAL_MONTHLY_MODEL_LIMIT);
   if (globalMonthlyLimit !== null) {
     const used = await readCounter(env, "month", month, "global", "all");
+    quota.global_monthly = quotaWindow(used.model_calls, globalMonthlyLimit);
     if (used.model_calls >= globalMonthlyLimit) {
-      return { action: "fallback", reason: "global_monthly_quota" };
+      blockReason ??= "global_monthly_quota";
     }
   }
 
   const monthlyBudget = parseMoney(env.ASSISTANT_MONTHLY_BUDGET_USD);
   if (monthlyBudget !== null) {
     const used = await readCounter(env, "month", month, "global", "all");
+    quota.monthly_budget = quotaWindow(used.estimated_usd, monthlyBudget);
     if (used.estimated_usd >= monthlyBudget) {
-      return { action: "fallback", reason: "monthly_budget" };
+      blockReason ??= "monthly_budget";
     }
   }
 
-  return { action: "allow" };
+  if (blockReason) {
+    return { action: "fallback", reason: blockReason, quota: { ...quota, block_reason: blockReason } };
+  }
+
+  return Object.keys(quota).length ? { action: "allow", quota } : { action: "allow" };
 }
 
 export async function recordAssistantUsage(
@@ -346,6 +361,42 @@ async function safeIncrement(
   }
 }
 
+export function quotaAfterModelCall(quota: AssistantQuotaMetadata | undefined): AssistantQuotaMetadata | undefined {
+  if (!quota) return undefined;
+  return {
+    ...quota,
+    device_daily: incrementQuotaWindow(quota.device_daily),
+    global_daily: incrementQuotaWindow(quota.global_daily),
+    global_monthly: incrementQuotaWindow(quota.global_monthly),
+  };
+}
+
+export type AssistantQuotaFallbackMode = "search_only" | "sources_with_search";
+
+export function quotaFallbackMode(env: Pick<Env, "ASSISTANT_QUOTA_FALLBACK_MODE">): AssistantQuotaFallbackMode {
+  return env.ASSISTANT_QUOTA_FALLBACK_MODE === "sources_with_search"
+    ? "sources_with_search"
+    : "search_only";
+}
+
+function quotaWindow(used: number, limit: number): AssistantQuotaWindow {
+  return {
+    used,
+    limit,
+    remaining: Math.max(0, limit - used),
+  };
+}
+
+function incrementQuotaWindow(value: AssistantQuotaWindow | undefined): AssistantQuotaWindow | undefined {
+  if (!value) return undefined;
+  const used = value.used + 1;
+  return {
+    used,
+    limit: value.limit,
+    remaining: Math.max(0, value.limit - used),
+  };
+}
+
 function economicsConfigured(env: Env): boolean {
   return Boolean(
     env.ASSISTANT_DEVICE_DAILY_MODEL_LIMIT ||
@@ -356,7 +407,16 @@ function economicsConfigured(env: Env): boolean {
 }
 
 function usageIdentity(input: AssistantEconomicsInput): string | null {
-  return input.userId ?? input.deviceId ?? input.sessionId ?? null;
+  return input.deviceId ?? input.sessionId ?? input.userId ?? null;
+}
+
+function isRateLimitAdmin(env: Pick<Env, "ASSISTANT_RATE_LIMIT_ADMIN_USER_IDS">, userId: string | undefined): boolean {
+  if (!userId) return false;
+  const configured = env.ASSISTANT_RATE_LIMIT_ADMIN_USER_IDS;
+  const ids = configured === undefined
+    ? DEFAULT_RATE_LIMIT_ADMIN_USER_IDS
+    : configured.split(",").map((item) => item.trim()).filter(Boolean);
+  return ids.includes(userId);
 }
 
 function parseLimit(value: string | undefined): number | null {

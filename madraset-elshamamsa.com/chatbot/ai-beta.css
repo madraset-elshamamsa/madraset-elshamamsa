@@ -1117,3 +1117,46 @@ body.ai-beta-view-chat .chatbot {
     font-size: 0.72rem;
   }
 }
+
+.ai-beta-quota-status {
+  padding: 0.42rem 0.85rem;
+  border-top: 1px solid rgba(36, 58, 81, 0.1);
+  background: rgba(70, 115, 162, 0.05);
+  color: var(--ai-beta-muted, #526176);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: start;
+}
+
+.ai-beta-quota-status[hidden] {
+  display: none;
+}
+
+.ai-beta-quota-status.is-empty {
+  background: var(--ai-beta-error-bg, #fff1f1);
+  color: var(--ai-beta-error-text, #8a1f1f);
+}
+
+.ai-beta-form.is-quota-locked textarea:disabled,
+.ai-beta-form.is-quota-locked .ai-beta-send:disabled {
+  cursor: not-allowed;
+}
+
+[data-mdb-theme="dark"] .ai-beta-quota-status {
+  border-top-color: #404040;
+  background: rgba(90, 141, 212, 0.08);
+  color: #b8c0ca;
+}
+
+[data-mdb-theme="dark"] .ai-beta-quota-status.is-empty {
+  background: #4a2023;
+  color: #ffcdd2;
+}
+
+@media (max-width: 620px) {
+  .ai-beta-quota-status {
+    padding: 0.36rem 0.7rem;
+    font-size: 0.76rem;
+  }
+}

@@ -28,6 +28,8 @@
     "ASSISTANT_PROGRESSIVE_CONTEXT_ENABLED": "false",
     // Optional public-launch economics controls, intentionally absent by default:
     // "ASSISTANT_FALLBACK_ONLY_MODE": "false",
+    "ASSISTANT_QUOTA_FALLBACK_MODE": "search_only",
+    "ASSISTANT_RATE_LIMIT_ADMIN_USER_IDS": "1",
     "ASSISTANT_DEVICE_DAILY_MODEL_LIMIT": "5",
     "ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT": "650",
     // "ASSISTANT_GLOBAL_MONTHLY_MODEL_LIMIT": "5000",

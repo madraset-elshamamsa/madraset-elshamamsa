@@ -1,8 +1,9 @@
-import type { AssistantAnswerDebug, AssistantMessageResponse, RetrievedChunk } from "./types";
+import type { AssistantAnswerDebug, AssistantMessageResponse, AssistantQuotaMetadata, RetrievedChunk } from "./types";
 import type { ValidatedGroundedAnswer } from "./answer";
 
 type RetrievalOnlyResponseInput = {
   conversationId?: string;
+  quota?: AssistantQuotaMetadata;
   query: string;
   normalizedQuery: string;
   chunks: RetrievedChunk[];
@@ -19,8 +20,11 @@ type FallbackReason =
   | "model_provider_error"
   | "retrieval_error";
 
+type FallbackMode = "search_only" | "sources_with_search";
+
 type FallbackResponseInput = RetrievalOnlyResponseInput & {
   fallbackReason: FallbackReason;
+  fallbackMode?: FallbackMode;
 };
 
 export function createRetrievalOnlyResponse(
@@ -42,6 +46,7 @@ export function createRetrievalOnlyResponse(
     })),
     confidence: "retrieval_only",
     retrieved_chunks: responseChunks(input.chunks, input.includeFullRetrievedChunks === true),
+    quota: input.quota,
     debug: {
       query: input.query,
       normalized_query: input.normalizedQuery,
@@ -55,21 +60,27 @@ export function createRetrievalOnlyResponse(
 export function createFallbackAnswerResponse(
   input: FallbackResponseInput,
 ): AssistantMessageResponse {
-  const sourceActions = uniqueByUrl(input.chunks).map((chunk) => ({
-    type: "navigate_to_url" as const,
-    label: chunk.title,
-    url: chunk.url,
-  }));
+  const fallbackMode = input.fallbackMode ?? "sources_with_search";
+  const includeSources = fallbackMode === "sources_with_search";
+  const sourceActions = includeSources
+    ? uniqueByUrl(input.chunks).map((chunk) => ({
+      type: "navigate_to_url" as const,
+      label: chunk.title,
+      url: chunk.url,
+    }))
+    : [];
 
   return {
     message_id: crypto.randomUUID(),
     conversation_id: input.conversationId,
-    answer: fallbackMessage(input.fallbackReason),
-    citations: input.chunks.map((chunk) => ({
-      title: chunk.title,
-      url: chunk.url,
-      snippet: createSnippet(chunk.text),
-    })),
+    answer: fallbackMessage(input.fallbackReason, fallbackMode),
+    citations: includeSources
+      ? input.chunks.map((chunk) => ({
+        title: chunk.title,
+        url: chunk.url,
+        snippet: createSnippet(chunk.text),
+      }))
+      : [],
     suggested_actions: uniqueActionsByUrl([
       ...sourceActions,
       {
@@ -80,6 +91,7 @@ export function createFallbackAnswerResponse(
     ]),
     confidence: "retrieval_only",
     retrieved_chunks: responseChunks(input.chunks, input.includeFullRetrievedChunks === true),
+    quota: input.quota,
     debug: {
       query: input.query,
       normalized_query: input.normalizedQuery,
@@ -112,6 +124,7 @@ export function createGroundedAnswerResponse(
     })),
     confidence: input.groundedAnswer.confidence,
     retrieved_chunks: responseChunks(input.chunks, input.includeFullRetrievedChunks === true),
+    quota: input.quota,
     debug: {
       query: input.query,
       normalized_query: input.normalizedQuery,
@@ -144,7 +157,14 @@ function responseChunks(
   }));
 }
 
-function fallbackMessage(reason: FallbackReason): string {
+function fallbackMessage(reason: FallbackReason, fallbackMode: FallbackMode): string {
+  if (fallbackMode === "search_only") {
+    if (reason === "fallback_only_mode" || reason === "model_provider_error" || reason === "retrieval_error") {
+      return "الأسئلة مش متاحة دلوقتي. تقدر تستخدم بحث الموقع لحد ما ترجع الخدمة.";
+    }
+    return "وصلت للحد اليومي للأسئلة. تقدر تكمل باستخدام بحث الموقع.";
+  }
+
   if (reason === "fallback_only_mode" || reason === "model_provider_error" || reason === "retrieval_error") {
     return "الإجابة الذكية مش متاحة دلوقتي، لكن دي أقرب مصادر ممكن تساعدك.";
   }

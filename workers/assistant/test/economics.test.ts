@@ -39,7 +39,7 @@ function createEnv(overrides: Partial<Env> = {}) {
                 existing.model_calls = Number(existing.model_calls ?? 0) + Number(values[4] ?? 0);
                 existing.fallback_calls = Number(existing.fallback_calls ?? 0) + Number(values[5] ?? 0);
                 existing.retrieval_calls = Number(existing.retrieval_calls ?? 0) + Number(values[6] ?? 0);
-                existing.estimated_usd = Number(existing.estimated_usd ?? 0) + Number(values[10] ?? 0);
+                existing.estimated_usd = Number(existing.estimated_usd ?? 0) + Number(values[11] ?? 0);
               } else {
                 rows.push({
                   period_type: periodType,
@@ -49,7 +49,7 @@ function createEnv(overrides: Partial<Env> = {}) {
                   model_calls: Number(values[4] ?? 0),
                   fallback_calls: Number(values[5] ?? 0),
                   retrieval_calls: Number(values[6] ?? 0),
-                  estimated_usd: Number(values[10] ?? 0),
+                  estimated_usd: Number(values[11] ?? 0),
                 });
               }
             }
@@ -109,6 +109,78 @@ describe("assistant economics", () => {
 
     expect(gate.action).toBe("allow");
     expect(env.queries).toHaveLength(0);
+  });
+
+  test("returns quota metadata before blocking", async () => {
+    const env = createEnv({ ASSISTANT_DEVICE_DAILY_MODEL_LIMIT: "5" });
+    await recordAssistantUsage(env, {
+      deviceId: "device-1",
+      sessionId: "session-1",
+      responseKind: "model",
+      estimatedUsd: 0.001,
+      now: new Date("2026-06-25T12:00:00.000Z"),
+    });
+
+    const gate = await checkAssistantEconomicsGate(env, {
+      deviceId: "device-1",
+      sessionId: "session-1",
+      userId: undefined,
+      now: new Date("2026-06-25T12:01:00.000Z"),
+    });
+
+    expect(gate).toMatchObject({
+      action: "allow",
+      quota: {
+        device_daily: {
+          used: 1,
+          limit: 5,
+          remaining: 4,
+        },
+      },
+    });
+  });
+
+
+  test("prefers assistant device id over user id for daily quota identity", async () => {
+    const env = createEnv({ ASSISTANT_DEVICE_DAILY_MODEL_LIMIT: "1" });
+    await recordAssistantUsage(env, {
+      deviceId: "device-1",
+      sessionId: "session-1",
+      userId: "user-1",
+      responseKind: "model",
+      estimatedUsd: 0.001,
+      now: new Date("2026-06-25T12:00:00.000Z"),
+    });
+
+    const gate = await checkAssistantEconomicsGate(env, {
+      deviceId: "device-2",
+      sessionId: "session-2",
+      userId: "user-1",
+      now: new Date("2026-06-25T12:01:00.000Z"),
+    });
+
+    expect(gate).toMatchObject({
+      action: "allow",
+      quota: {
+        device_daily: { used: 0, limit: 1, remaining: 1 },
+      },
+    });
+  });
+
+  test("exempts configured admin users from rate limits", async () => {
+    const env = createEnv({ ASSISTANT_DEVICE_DAILY_MODEL_LIMIT: "0" });
+
+    const gate = await checkAssistantEconomicsGate(env, {
+      deviceId: "device-1",
+      sessionId: "session-1",
+      userId: "1",
+      now: new Date("2026-06-25T12:01:00.000Z"),
+    });
+
+    expect(gate).toEqual({
+      action: "allow",
+      quota: { exempt: true },
+    });
   });
 
   test("blocks a device after its daily model-call quota is reached", async () => {

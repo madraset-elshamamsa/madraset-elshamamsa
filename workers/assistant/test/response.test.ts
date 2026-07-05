@@ -144,3 +144,35 @@ describe("createFallbackAnswerResponse", () => {
     });
   });
 });
+
+
+describe("createFallbackAnswerResponse fallback modes", () => {
+  test("returns search-only fallback without citations", () => {
+    const response = createFallbackAnswerResponse({
+      conversationId: "conversation-1",
+      query: "Question?",
+      normalizedQuery: "question",
+      chunks: [
+        {
+          doc_id: "doc:one",
+          chunk_id: "doc:one:0",
+          title: "Useful Source",
+          url: "https://madraset-elshamamsa.com/articles/html/Useful.php",
+          text: "Source text that should not be shown in search-only fallback.",
+          score: 0.9,
+        },
+      ],
+      fallbackReason: "device_daily_quota",
+      fallbackMode: "search_only",
+    });
+
+    expect(response.citations).toEqual([]);
+    expect(response.suggested_actions).toEqual([
+      {
+        type: "navigate_to_url",
+        label: "بحث في الموقع",
+        url: "https://madraset-elshamamsa.com/search.php",
+      },
+    ]);
+  });
+});

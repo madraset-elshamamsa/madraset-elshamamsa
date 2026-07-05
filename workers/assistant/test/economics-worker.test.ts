@@ -102,11 +102,107 @@ describe("assistant worker economics gate", () => {
     const body = (await response.json()) as AssistantMessageResponse;
     expect(env.modelCalls()).toBe(0);
     expect(body.answer).toContain("وصلت للحد اليومي");
-    expect(body.citations).toHaveLength(1);
+    expect(body.citations).toHaveLength(0);
     expect(body.suggested_actions.some((action) => action.url.endsWith("/search.php"))).toBe(true);
     expect(body.debug?.answer).toEqual({
       mode: "fallback",
       reason: "device_daily_quota",
+    });
+  });
+
+  test("can keep source-card fallback when configured", async () => {
+    const env = createEnv([chunk], {
+      ASSISTANT_QUOTA_FALLBACK_MODE: "sources_with_search",
+    });
+    const response = await app.request(
+      "/api/assistant/message",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-beta-token": "secret-token",
+        },
+        body: JSON.stringify({
+          assistant_device_id: "device-1",
+          session_id: "session-1",
+          message: "internal path",
+        }),
+      },
+      env,
+    );
+
+    const body = (await response.json()) as AssistantMessageResponse;
+    expect(body.citations).toHaveLength(1);
+    expect(body.suggested_actions.some((action) => action.url.includes("InternalPath.php"))).toBe(true);
+  });
+
+  test("quota status reports blocked state without retrieval or model call", async () => {
+    const env = createEnv([chunk], {
+      ASSISTANT_DEVICE_DAILY_MODEL_LIMIT: "0",
+      ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT: "650",
+    });
+    const response = await app.request(
+      "/api/assistant/quota-status",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-beta-token": "secret-token",
+        },
+        body: JSON.stringify({
+          assistant_device_id: "device-1",
+          session_id: "session-1",
+        }),
+      },
+      env,
+    );
+
+    const body = await response.json() as { assistant_available: boolean; fallback_reason?: string; quota?: unknown; suggested_actions?: Array<{ url: string }> };
+    expect(response.status).toBe(200);
+    expect(env.modelCalls()).toBe(0);
+    expect(body.assistant_available).toBe(false);
+    expect(body.fallback_reason).toBe("device_daily_quota");
+    expect(body.quota).toMatchObject({
+      block_reason: "device_daily_quota",
+      device_daily: { used: 0, limit: 0, remaining: 0 },
+    });
+    expect(body.suggested_actions?.some((action) => action.url.endsWith("/search.php"))).toBe(true);
+    expect(body.suggested_actions?.some((action) => action.url.endsWith("/"))).toBe(true);
+  });
+
+  test("includes quota metadata on fallback responses", async () => {
+    const env = createEnv([chunk], {
+      ASSISTANT_DEVICE_DAILY_MODEL_LIMIT: "0",
+      ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT: "650",
+    });
+    const response = await app.request(
+      "/api/assistant/message",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-beta-token": "secret-token",
+        },
+        body: JSON.stringify({
+          assistant_device_id: "device-1",
+          session_id: "session-1",
+          message: "internal path",
+        }),
+      },
+      env,
+    );
+
+    const body = (await response.json()) as AssistantMessageResponse;
+    expect(body.quota).toMatchObject({
+      block_reason: "device_daily_quota",
+      device_daily: {
+        used: 0,
+        limit: 0,
+        remaining: 0,
+      },
+      global_daily: {
+        limit: 650,
+      },
     });
   });
 

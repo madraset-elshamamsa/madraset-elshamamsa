@@ -83,3 +83,13 @@ test("contact page is not coupled to AI chat feedback", () => {
   assert.doesNotMatch(contactPhp, /AI chat feedback/);
   assert.match(contactPhp, /form-contact-message/);
 });
+
+test("ai beta checks quota status on load and can lock the composer", () => {
+  assert.match(aiBetaJs, /request_type: "quota_status"/);
+  assert.match(aiBetaJs, /initializeQuotaStatus/);
+  assert.match(aiBetaJs, /ai-beta-quota-status/);
+  assert.match(aiBetaJs, /quotaLocked/);
+  assert.match(aiBetaJs, /assistant_available === false/);
+  assert.match(aiBetaMessagePhp, /quota_status/);
+  assert.match(aiBetaMessagePhp, /api\/assistant\/quota-status/);
+});
