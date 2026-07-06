@@ -73,14 +73,15 @@ if (!function_exists('esc')) {
                 <div class="row">
                     <div class="col-12 col-lg-10 offset-lg-1">
                         <p class="lead fw-normal text-center">
-                            اسأل AI Chat مدرسة الشمامسة عن الحاجات الموجودة على الموقع (حالياً الكتاب المقدس و الطقس) ،
+                            اسأل AI Chat مدرسة الشمامسة عن الحاجات الموجودة على الموقع (حالياً الكتاب المقدس و الطقس و
+                            تاريخ الكنيسة) ،
                             ولو الإجابة موجودة هيقولها
                             مع
                             مراجع تساعدك تكمل قراءة ومراجعة.
                         </p>
                         <ul class="ai-beta-usage-list" aria-label="طريقة استخدام ال AI Chat">
                             <li><i class="fas fa-search" aria-hidden="true"></i><span>اسأل أسئلة في الطقس و الكتاب
-                                    المقدس</span></li>
+                                    المقدس و تاريخ الكنيسة</span></li>
                             <li><i class="fas fa-link" aria-hidden="true"></i><span>راجع المصادر التي بتظهر مع
                                     الإجابة.</span></li>
                             <li><i class="fas fa-info-circle" aria-hidden="true"></i><span>لو المعلومة مش موجودة أو مش
@@ -168,7 +169,7 @@ if (!function_exists('esc')) {
         window.MadrasetAssistantBeta = <?php echo json_encode($assistantConfig, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
     </script>
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
-    <script src="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.js?v=1" defer></script>
+    <script src="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.js?v=2" defer></script>
 </body>
 
 </html>

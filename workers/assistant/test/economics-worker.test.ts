@@ -167,7 +167,7 @@ describe("assistant worker economics gate", () => {
       device_daily: { used: 0, limit: 0, remaining: 0 },
     });
     expect(body.suggested_actions?.some((action) => action.url.endsWith("/search.php"))).toBe(true);
-    expect(body.suggested_actions?.some((action) => action.url.endsWith("/"))).toBe(true);
+    expect(body.suggested_actions?.some((action) => action.url.includes("#categoriesSection"))).toBe(true);
   });
 
   test("includes quota metadata on fallback responses", async () => {
@@ -204,6 +204,45 @@ describe("assistant worker economics gate", () => {
         limit: 650,
       },
     });
+  });
+
+
+  test("consumes quota for handled no-answer responses after the gate", async () => {
+    const env = createEnv([{ ...chunk, text: "short" }], {
+      ASSISTANT_DEVICE_DAILY_MODEL_LIMIT: "1",
+      ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT: "650",
+    });
+
+    const response = await app.request(
+      "/api/assistant/message",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-beta-token": "secret-token",
+        },
+        body: JSON.stringify({
+          assistant_device_id: "device-1",
+          session_id: "session-1",
+          message: "internal path",
+        }),
+      },
+      env,
+    );
+
+    const body = (await response.json()) as AssistantMessageResponse;
+    expect(response.status).toBe(200);
+    expect(env.modelCalls()).toBe(0);
+    expect(body.debug?.answer).toMatchObject({
+      mode: "handoff",
+      reason: "weak_retrieval",
+    });
+    expect(body.quota).toMatchObject({
+      device_daily: { used: 1, limit: 1, remaining: 0 },
+      global_daily: { limit: 650, remaining: 649 },
+    });
+    const usageInsert = env.queries.find((item) => item.query.includes("INSERT INTO assistant_usage_counters"));
+    expect(usageInsert?.values[5]).toBe(1);
   });
 
   test("fallback-only mode skips the model but still returns retrieved sources", async () => {
@@ -293,7 +332,7 @@ describe("assistant worker economics gate", () => {
       model_provider: "gemini",
       estimated_model_cost_usd: 0,
     });
-    expect(usageInsert?.values[11]).toBe(0);
+    expect(usageInsert?.values[12]).toBe(0);
   });
   test("invalid requests do not write usage counters", async () => {
     const env = createEnv([{ ...chunk, text: "The internal path starts in the heart and continues through repentance with God." }], {

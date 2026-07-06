@@ -93,3 +93,7 @@ test("ai beta checks quota status on load and can lock the composer", () => {
   assert.match(aiBetaMessagePhp, /quota_status/);
   assert.match(aiBetaMessagePhp, /api\/assistant\/quota-status/);
 });
+
+test("ai beta appends quota message after the last allowed answer", () => {
+  assert.match(aiBetaJs, /if \(isQuotaExhausted\(quota\)\) \{[\s\S]*appendQuotaLockedWelcome\(data\);[\s\S]*lockQuotaComposer\(\);/);
+});

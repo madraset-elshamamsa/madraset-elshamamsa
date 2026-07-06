@@ -102,6 +102,92 @@ describe("createGroundedAnswerResponse", () => {
       },
     ]);
   });
+  test("surfaces high-score retrieved chunks when the model cannot answer", () => {
+    const response = createGroundedAnswerResponse({
+      conversationId: "conversation-1",
+      query: "Question?",
+      normalizedQuery: "question",
+      chunks: [
+        {
+          doc_id: "doc:relevant",
+          chunk_id: "doc:relevant:0",
+          title: "Relevant Source",
+          url: "https://example.test/relevant",
+          text: "Relevant source text that may help the user continue reading.",
+          score: 0.82,
+        },
+        {
+          doc_id: "doc:weak",
+          chunk_id: "doc:weak:0",
+          title: "Weak Source",
+          url: "https://example.test/weak",
+          text: "Weak source text should not be shown as fallback evidence.",
+          score: 0.12,
+        },
+      ],
+      groundedAnswer: {
+        answer: "I could not find a confirmed answer.",
+        confidence: "low",
+        cited_chunk_ids: [],
+        citations: [],
+      },
+      answerDebug: {
+        mode: "handoff",
+        reason: "not_found_in_context",
+      },
+    });
+
+    expect(response.answer).toBe("I could not find a confirmed answer.");
+    expect(response.citations).toEqual([
+      {
+        title: "Relevant Source",
+        url: "https://example.test/relevant",
+        snippet: "Relevant source text that may help the user continue reading.",
+      },
+    ]);
+    expect(response.suggested_actions).toEqual([
+      {
+        type: "navigate_to_url",
+        label: "Relevant Source",
+        url: "https://example.test/relevant",
+      },
+    ]);
+    expect(response.debug?.answer).toEqual({
+      mode: "handoff",
+      reason: "not_found_in_context",
+    });
+  });
+
+  test("does not surface low-score chunks when the model cannot answer", () => {
+    const response = createGroundedAnswerResponse({
+      conversationId: "conversation-1",
+      query: "Question?",
+      normalizedQuery: "question",
+      chunks: [
+        {
+          doc_id: "doc:weak",
+          chunk_id: "doc:weak:0",
+          title: "Weak Source",
+          url: "https://example.test/weak",
+          text: "Weak source text should stay hidden from fallback citations.",
+          score: 0.12,
+        },
+      ],
+      groundedAnswer: {
+        answer: "I could not find a confirmed answer.",
+        confidence: "low",
+        cited_chunk_ids: [],
+        citations: [],
+      },
+      answerDebug: {
+        mode: "handoff",
+        reason: "not_found_in_context",
+      },
+    });
+
+    expect(response.citations).toEqual([]);
+    expect(response.suggested_actions).toEqual([]);
+  });
 });
 
 describe("createFallbackAnswerResponse", () => {

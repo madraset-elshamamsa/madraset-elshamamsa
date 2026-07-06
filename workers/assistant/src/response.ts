@@ -22,6 +22,8 @@ type FallbackReason =
 
 type FallbackMode = "search_only" | "sources_with_search";
 
+const MIN_HANDOFF_SOURCE_SCORE = 0.5;
+
 type FallbackResponseInput = RetrievalOnlyResponseInput & {
   fallbackReason: FallbackReason;
   fallbackMode?: FallbackMode;
@@ -108,16 +110,25 @@ export function createGroundedAnswerResponse(
     groundedAnswer: ValidatedGroundedAnswer;
   },
 ): AssistantMessageResponse {
+  const handoffSourceChunks = handoffSourceChunksFor(input);
+  const citedChunks = input.chunks.filter((chunk) =>
+    input.groundedAnswer.cited_chunk_ids.includes(chunk.chunk_id),
+  );
+  const actionChunks = citedChunks.length > 0 ? citedChunks : handoffSourceChunks;
+  const citations = input.groundedAnswer.citations.length > 0
+    ? uniqueCitationsByUrl(input.groundedAnswer.citations)
+    : handoffSourceChunks.map((chunk) => ({
+      title: chunk.title,
+      url: chunk.url,
+      snippet: createSnippet(chunk.text),
+    }));
+
   return {
     message_id: crypto.randomUUID(),
     conversation_id: input.conversationId,
     answer: input.groundedAnswer.answer,
-    citations: uniqueCitationsByUrl(input.groundedAnswer.citations),
-    suggested_actions: uniqueByUrl(
-      input.chunks.filter((chunk) =>
-        input.groundedAnswer.cited_chunk_ids.includes(chunk.chunk_id),
-      ),
-    ).map((chunk) => ({
+    citations,
+    suggested_actions: uniqueByUrl(actionChunks).map((chunk) => ({
       type: "navigate_to_url",
       label: chunk.title,
       url: chunk.url,
@@ -134,6 +145,15 @@ export function createGroundedAnswerResponse(
   };
 }
 
+function handoffSourceChunksFor(
+  input: RetrievalOnlyResponseInput & { groundedAnswer: ValidatedGroundedAnswer },
+): RetrievedChunk[] {
+  if (input.answerDebug?.mode !== "handoff" || input.groundedAnswer.cited_chunk_ids.length > 0) {
+    return [];
+  }
+
+  return uniqueByUrl(input.chunks.filter((chunk) => chunk.score >= MIN_HANDOFF_SOURCE_SCORE));
+}
 
 function responseChunks(
   chunks: RetrievedChunk[],

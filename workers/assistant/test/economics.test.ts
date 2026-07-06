@@ -37,9 +37,10 @@ function createEnv(overrides: Partial<Env> = {}) {
               );
               if (existing) {
                 existing.model_calls = Number(existing.model_calls ?? 0) + Number(values[4] ?? 0);
-                existing.fallback_calls = Number(existing.fallback_calls ?? 0) + Number(values[5] ?? 0);
-                existing.retrieval_calls = Number(existing.retrieval_calls ?? 0) + Number(values[6] ?? 0);
-                existing.estimated_usd = Number(existing.estimated_usd ?? 0) + Number(values[11] ?? 0);
+                existing.quota_attempts = Number(existing.quota_attempts ?? 0) + Number(values[5] ?? 0);
+                existing.fallback_calls = Number(existing.fallback_calls ?? 0) + Number(values[6] ?? 0);
+                existing.retrieval_calls = Number(existing.retrieval_calls ?? 0) + Number(values[7] ?? 0);
+                existing.estimated_usd = Number(existing.estimated_usd ?? 0) + Number(values[12] ?? 0);
               } else {
                 rows.push({
                   period_type: periodType,
@@ -47,9 +48,10 @@ function createEnv(overrides: Partial<Env> = {}) {
                   scope,
                   usage_key: usageKey,
                   model_calls: Number(values[4] ?? 0),
-                  fallback_calls: Number(values[5] ?? 0),
-                  retrieval_calls: Number(values[6] ?? 0),
-                  estimated_usd: Number(values[11] ?? 0),
+                  quota_attempts: Number(values[5] ?? 0),
+                  fallback_calls: Number(values[6] ?? 0),
+                  retrieval_calls: Number(values[7] ?? 0),
+                  estimated_usd: Number(values[12] ?? 0),
                 });
               }
             }
@@ -183,6 +185,42 @@ describe("assistant economics", () => {
     });
   });
 
+
+  test("counts handled fallback attempts against quota without counting them as model calls", async () => {
+    const env = createEnv({ ASSISTANT_DEVICE_DAILY_MODEL_LIMIT: "1" });
+
+    await recordAssistantUsage(env, {
+      deviceId: "device-1",
+      sessionId: "session-1",
+      responseKind: "fallback",
+      quotaConsumed: true,
+      estimatedUsd: 0,
+      now: new Date("2026-06-25T12:00:00.000Z"),
+    });
+
+    const row = env.rows.find((item) =>
+      item.period_type === "day" && item.scope === "device" && item.usage_key === "device-1",
+    );
+    expect(row).toMatchObject({
+      model_calls: 0,
+      quota_attempts: 1,
+    });
+
+    const gate = await checkAssistantEconomicsGate(env, {
+      deviceId: "device-1",
+      sessionId: "session-1",
+      now: new Date("2026-06-25T12:01:00.000Z"),
+    });
+
+    expect(gate).toMatchObject({
+      action: "fallback",
+      reason: "device_daily_quota",
+      quota: {
+        device_daily: { used: 1, limit: 1, remaining: 0 },
+      },
+    });
+  });
+
   test("blocks a device after its daily model-call quota is reached", async () => {
     const env = createEnv();
     await recordAssistantUsage(env, {
@@ -260,8 +298,8 @@ describe("assistant economics", () => {
     );
     const alertKeys = alertInserts.map((item) => item.values.slice(0, 4).join(":"));
     expect(new Set(alertKeys).size).toBe(alertKeys.length);
-    expect(alertKeys).toContain("day:2026-06-25:model_calls:80");
-    expect(alertKeys).toContain("month:2026-06:model_calls:80");
+    expect(alertKeys).toContain("day:2026-06-25:quota_attempts:80");
+    expect(alertKeys).toContain("month:2026-06:quota_attempts:80");
   });
 
   test("uses a fixed per-answer estimate unless an override is configured", () => {

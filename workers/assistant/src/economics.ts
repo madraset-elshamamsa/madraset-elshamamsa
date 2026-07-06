@@ -23,6 +23,7 @@ export type AssistantEconomicsInput = {
 export type AssistantUsageInput = AssistantEconomicsInput & {
   responseKind: AssistantResponseKind;
   estimatedUsd?: number;
+  quotaConsumed?: boolean;
 };
 
 const DEFAULT_ESTIMATED_MODEL_COST_USD = 0.001;
@@ -64,8 +65,8 @@ export async function checkAssistantEconomicsGate(
   const deviceLimit = parseLimit(env.ASSISTANT_DEVICE_DAILY_MODEL_LIMIT);
   if (deviceLimit !== null && identity) {
     const used = await readCounter(env, "day", day, "device", identity);
-    quota.device_daily = quotaWindow(used.model_calls, deviceLimit);
-    if (used.model_calls >= deviceLimit) {
+    quota.device_daily = quotaWindow(used.quota_attempts, deviceLimit);
+    if (used.quota_attempts >= deviceLimit) {
       blockReason ??= "device_daily_quota";
     }
   }
@@ -73,8 +74,8 @@ export async function checkAssistantEconomicsGate(
   const globalDailyLimit = parseLimit(env.ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT);
   if (globalDailyLimit !== null) {
     const used = await readCounter(env, "day", day, "global", "all");
-    quota.global_daily = quotaWindow(used.model_calls, globalDailyLimit);
-    if (used.model_calls >= globalDailyLimit) {
+    quota.global_daily = quotaWindow(used.quota_attempts, globalDailyLimit);
+    if (used.quota_attempts >= globalDailyLimit) {
       blockReason ??= "global_daily_quota";
     }
   }
@@ -82,8 +83,8 @@ export async function checkAssistantEconomicsGate(
   const globalMonthlyLimit = parseLimit(env.ASSISTANT_GLOBAL_MONTHLY_MODEL_LIMIT);
   if (globalMonthlyLimit !== null) {
     const used = await readCounter(env, "month", month, "global", "all");
-    quota.global_monthly = quotaWindow(used.model_calls, globalMonthlyLimit);
-    if (used.model_calls >= globalMonthlyLimit) {
+    quota.global_monthly = quotaWindow(used.quota_attempts, globalMonthlyLimit);
+    if (used.quota_attempts >= globalMonthlyLimit) {
       blockReason ??= "global_monthly_quota";
     }
   }
@@ -117,12 +118,14 @@ export async function recordAssistantUsage(
   const month = monthKey(now);
   const identity = usageIdentity(input);
   const modelCalls = input.responseKind === "model" ? 1 : 0;
+  const quotaAttempts = (input.quotaConsumed ?? input.responseKind === "model") ? 1 : 0;
   const fallbackCalls = input.responseKind === "fallback" ? 1 : 0;
   const retrievalCalls = 1;
-  const estimatedUsd = input.estimatedUsd ?? (modelCalls ? estimateModelCostUsd(env) : 0);
+  const estimatedUsd = input.estimatedUsd ?? (quotaAttempts ? estimateModelCostUsd(env) : 0);
 
   await safeIncrement(env, "day", day, "global", "all", {
     modelCalls,
+    quotaAttempts,
     fallbackCalls,
     retrievalCalls,
     vectorizeQueries: retrievalCalls,
@@ -133,6 +136,7 @@ export async function recordAssistantUsage(
   });
   await safeIncrement(env, "month", month, "global", "all", {
     modelCalls,
+    quotaAttempts,
     fallbackCalls,
     retrievalCalls,
     vectorizeQueries: retrievalCalls,
@@ -145,6 +149,7 @@ export async function recordAssistantUsage(
   if (identity) {
     await safeIncrement(env, "day", day, "device", identity, {
       modelCalls,
+      quotaAttempts,
       fallbackCalls,
       retrievalCalls,
       vectorizeQueries: 0,
@@ -155,26 +160,26 @@ export async function recordAssistantUsage(
     });
   }
 
-  await maybeSendBudgetAlerts(env, { day, month, modelCalls, estimatedUsd });
+  await maybeSendBudgetAlerts(env, { day, month, quotaAttempts, estimatedUsd });
 }
 
 async function maybeSendBudgetAlerts(
   env: Env,
-  input: { day: string; month: string; modelCalls: number; estimatedUsd: number },
+  input: { day: string; month: string; quotaAttempts: number; estimatedUsd: number },
 ): Promise<void> {
-  if (input.modelCalls <= 0 && input.estimatedUsd <= 0) return;
+  if (input.quotaAttempts <= 0 && input.estimatedUsd <= 0) return;
   const thresholds = parseThresholds(env.ASSISTANT_ALERT_THRESHOLDS);
   const checks = [
     {
       periodType: "day",
       periodKey: input.day,
-      metric: "model_calls",
+      metric: "quota_attempts",
       limit: parseLimit(env.ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT),
     },
     {
       periodType: "month",
       periodKey: input.month,
-      metric: "model_calls",
+      metric: "quota_attempts",
       limit: parseLimit(env.ASSISTANT_GLOBAL_MONTHLY_MODEL_LIMIT),
     },
     {
@@ -188,8 +193,8 @@ async function maybeSendBudgetAlerts(
   for (const check of checks) {
     if (!check.limit || check.limit <= 0) continue;
     const counter = await readCounter(env, check.periodType, check.periodKey, "global", "all");
-    const value = check.metric === "estimated_usd" ? counter.estimated_usd : counter.model_calls;
-    const delta = check.metric === "estimated_usd" ? input.estimatedUsd : input.modelCalls;
+    const value = check.metric === "estimated_usd" ? counter.estimated_usd : counter.quota_attempts;
+    const delta = check.metric === "estimated_usd" ? input.estimatedUsd : input.quotaAttempts;
     const previousValue = Math.max(0, value - delta);
     const percent = (value / check.limit) * 100;
     const previousPercent = (previousValue / check.limit) * 100;
@@ -273,12 +278,41 @@ async function readCounter(
   periodKey: string,
   scope: string,
   usageKey: string,
-): Promise<{ model_calls: number; estimated_usd: number }> {
+): Promise<{ model_calls: number; quota_attempts: number; estimated_usd: number }> {
   if (!env.ASSISTANT_FEEDBACK_DB) {
-    return { model_calls: 0, estimated_usd: 0 };
+    return { model_calls: 0, quota_attempts: 0, estimated_usd: 0 };
   }
   try {
     const result = await env.ASSISTANT_FEEDBACK_DB.prepare(
+      `SELECT model_calls, quota_attempts, estimated_usd
+        FROM assistant_usage_counters
+        WHERE period_type = ? AND period_key = ? AND scope = ? AND usage_key = ?
+        LIMIT 1`,
+    ).bind(periodType, periodKey, scope, usageKey).all<{
+      model_calls?: number;
+      quota_attempts?: number;
+      estimated_usd?: number;
+    }>();
+    const row = result.results?.[0];
+    return {
+      model_calls: numberValue(row?.model_calls),
+      quota_attempts: numberValue(row?.quota_attempts ?? row?.model_calls),
+      estimated_usd: numberValue(row?.estimated_usd),
+    };
+  } catch {
+    return await readLegacyCounter(env, periodType, periodKey, scope, usageKey);
+  }
+}
+
+async function readLegacyCounter(
+  env: Env,
+  periodType: "day" | "month" | string,
+  periodKey: string,
+  scope: string,
+  usageKey: string,
+): Promise<{ model_calls: number; quota_attempts: number; estimated_usd: number }> {
+  try {
+    const result = await env.ASSISTANT_FEEDBACK_DB?.prepare(
       `SELECT model_calls, estimated_usd
         FROM assistant_usage_counters
         WHERE period_type = ? AND period_key = ? AND scope = ? AND usage_key = ?
@@ -287,13 +321,15 @@ async function readCounter(
       model_calls?: number;
       estimated_usd?: number;
     }>();
-    const row = result.results?.[0];
+    const row = result?.results?.[0];
+    const modelCalls = numberValue(row?.model_calls);
     return {
-      model_calls: numberValue(row?.model_calls),
+      model_calls: modelCalls,
+      quota_attempts: modelCalls,
       estimated_usd: numberValue(row?.estimated_usd),
     };
   } catch {
-    return { model_calls: 0, estimated_usd: 0 };
+    return { model_calls: 0, quota_attempts: 0, estimated_usd: 0 };
   }
 }
 
@@ -305,6 +341,7 @@ async function safeIncrement(
   usageKey: string,
   values: {
     modelCalls: number;
+    quotaAttempts: number;
     fallbackCalls: number;
     retrievalCalls: number;
     vectorizeQueries: number;
@@ -322,6 +359,7 @@ async function safeIncrement(
         scope,
         usage_key,
         model_calls,
+        quota_attempts,
         fallback_calls,
         retrieval_calls,
         vectorize_queries,
@@ -330,9 +368,10 @@ async function safeIncrement(
         d1_writes_estimated,
         estimated_usd,
         updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(period_type, period_key, scope, usage_key) DO UPDATE SET
         model_calls = model_calls + excluded.model_calls,
+        quota_attempts = quota_attempts + excluded.quota_attempts,
         fallback_calls = fallback_calls + excluded.fallback_calls,
         retrieval_calls = retrieval_calls + excluded.retrieval_calls,
         vectorize_queries = vectorize_queries + excluded.vectorize_queries,
@@ -347,6 +386,7 @@ async function safeIncrement(
       scope,
       usageKey,
       values.modelCalls,
+      values.quotaAttempts,
       values.fallbackCalls,
       values.retrievalCalls,
       values.vectorizeQueries,
@@ -361,7 +401,7 @@ async function safeIncrement(
   }
 }
 
-export function quotaAfterModelCall(quota: AssistantQuotaMetadata | undefined): AssistantQuotaMetadata | undefined {
+export function quotaAfterQuotaConsumption(quota: AssistantQuotaMetadata | undefined): AssistantQuotaMetadata | undefined {
   if (!quota) return undefined;
   return {
     ...quota,

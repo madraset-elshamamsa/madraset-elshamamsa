@@ -6,7 +6,7 @@ import { createGroundedAnswer, createHandoffAnswer } from "./answer";
 import {
   checkAssistantEconomicsGate,
   estimateModelCostUsd,
-  quotaAfterModelCall,
+  quotaAfterQuotaConsumption,
   quotaFallbackMode,
   recordAssistantUsage,
 } from "./economics";
@@ -162,6 +162,7 @@ app.post("/api/assistant/message", async (c) => {
     await scheduleAssistantUsage(c, {
       request,
       responseKind: "fallback",
+      quotaConsumed: false,
       estimatedUsd: 0,
     });
 
@@ -182,7 +183,7 @@ app.post("/api/assistant/message", async (c) => {
       chunks,
       fallbackReason: "model_provider_error",
       fallbackMode: quotaFallbackMode(c.env),
-      quota: gate.quota,
+      quota: quotaAfterQuotaConsumption(gate.quota),
       includeFullRetrievedChunks: request.debug === true,
     }));
     finalizeResponseCpu(response, cpu);
@@ -199,7 +200,8 @@ app.post("/api/assistant/message", async (c) => {
     await scheduleAssistantUsage(c, {
       request,
       responseKind: "fallback",
-      estimatedUsd: 0,
+      quotaConsumed: true,
+      estimatedUsd: undefined,
     });
 
     return c.json(response);
@@ -214,7 +216,7 @@ app.post("/api/assistant/message", async (c) => {
     chunks,
     groundedAnswer,
     answerDebug: answerResult.debug,
-    quota: answerResult.ok ? quotaAfterModelCall(gate.quota) : gate.quota,
+    quota: quotaAfterQuotaConsumption(gate.quota),
     includeFullRetrievedChunks: request.debug === true,
   }));
   finalizeResponseCpu(response, cpu);
@@ -231,9 +233,10 @@ app.post("/api/assistant/message", async (c) => {
   await scheduleAssistantUsage(c, {
     request,
     responseKind: answerResult.ok ? "model" : "fallback",
+    quotaConsumed: true,
     estimatedUsd: answerResult.ok && answerResult.debug.mode === "grounded"
       ? answerResult.debug.estimated_model_cost_usd ?? estimateModelCostUsd(c.env)
-      : 0,
+      : undefined,
   });
 
   return c.json(response);
@@ -384,7 +387,8 @@ async function scheduleAssistantUsage(
   input: {
     request: AssistantMessageRequest;
     responseKind: "model" | "fallback" | "retrieval_only";
-    estimatedUsd: number;
+    quotaConsumed?: boolean;
+    estimatedUsd?: number;
   },
 ): Promise<void> {
   const write = recordAssistantUsage(c.env, {
@@ -392,6 +396,7 @@ async function scheduleAssistantUsage(
     sessionId: input.request.session_id,
     userId: input.request.user_id,
     responseKind: input.responseKind,
+    quotaConsumed: input.quotaConsumed,
     estimatedUsd: input.estimatedUsd,
   });
   try {

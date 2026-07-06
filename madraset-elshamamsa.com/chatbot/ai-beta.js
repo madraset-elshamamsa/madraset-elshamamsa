@@ -227,6 +227,7 @@
     }
 
     if (isQuotaExhausted(quota)) {
+      appendQuotaLockedWelcome(data);
       lockQuotaComposer();
     }
   }
