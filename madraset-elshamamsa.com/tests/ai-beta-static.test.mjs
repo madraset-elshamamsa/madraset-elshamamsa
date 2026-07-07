@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
+const aiChatPhp = readFileSync(new URL("../ai-chat.php", import.meta.url), "utf8");
+const aiChatPagePhp = readFileSync(new URL("../chatbot/ai-chat-page.php", import.meta.url), "utf8");
 const aiBetaPhp = readFileSync(new URL("../chatbot/ai-beta.php", import.meta.url), "utf8");
 const aiBetaJs = readFileSync(new URL("../chatbot/ai-beta.js", import.meta.url), "utf8");
 const aiBetaMessagePhp = readFileSync(new URL("../chatbot/ai-beta-message.php", import.meta.url), "utf8");
@@ -13,18 +15,24 @@ const arabicName = "\u0627\u0633\u0645";
 const arabicBook = "\u0633\u0641\u0631";
 const arabicPlace = "\u0645\u0643\u0627\u0646";
 
-test("ai beta page exposes page view, chat view, controls, inline feedback, and sound toggle", () => {
-  assert.match(aiBetaPhp, /ai-beta-page-view/);
-  assert.match(aiBetaPhp, /ai-beta-chat-view/);
-  assert.match(aiBetaPhp, /id="aiBetaStartChat"/);
-  assert.match(aiBetaPhp, /id="aiBetaCloseChat"/);
-  assert.match(aiBetaPhp, /ai-beta-usage-list/);
-  assert.match(aiBetaPhp, /ai-beta-disclaimer/);
-  assert.match(aiBetaPhp, /ai-beta-page-feedback/);
-  assert.match(aiBetaPhp, /contact-us-form\.php/);
-  assert.match(aiBetaPhp, /validate-forms\.js/);
-  assert.match(aiBetaPhp, /id="aiBetaSoundToggle"/);
-  assert.doesNotMatch(aiBetaPhp, /contactus\.php\?source=ai-chat#contact-form/);
+test("public ai chat route exposes page view, chat view, controls, inline feedback, and sound toggle", () => {
+  assert.match(aiChatPhp, /chatbot\/ai-chat-page\.php/);
+  assert.match(aiChatPagePhp, /ai-beta-page-view/);
+  assert.match(aiChatPagePhp, /ai-beta-chat-view/);
+  assert.match(aiChatPagePhp, /id="aiBetaStartChat"/);
+  assert.match(aiChatPagePhp, /id="aiBetaCloseChat"/);
+  assert.match(aiChatPagePhp, /ai-beta-usage-list/);
+  assert.match(aiChatPagePhp, /ai-beta-page-feedback/);
+  assert.match(aiChatPagePhp, /contact-us-form\.php/);
+  assert.match(aiChatPagePhp, /validate-forms\.js/);
+  assert.match(aiChatPagePhp, /id="aiBetaSoundToggle"/);
+  assert.doesNotMatch(aiChatPagePhp, /contactus\.php\?source=ai-chat#contact-form/);
+});
+
+test("old ai beta route redirects to public ai chat route", () => {
+  assert.match(aiBetaPhp, /Location:\s*\/ai-chat\.php/);
+  assert.match(aiBetaPhp, /http_response_code\(302\)|header\([^;]+302/);
+  assert.match(aiBetaPhp, /exit/);
 });
 
 test("ai beta script keeps sound opt-in and remembers the selected page/chat view", () => {
@@ -44,17 +52,19 @@ test("ai beta script scrolls the chat thread into view when a message is submitt
   assert.match(aiBetaJs, /prefersReducedMotion\(\) \? "auto" : "smooth"/);
 });
 
-test("ai beta frontend uses the site proxy and exposes the prompt character limit", () => {
-  assert.match(aiBetaPhp, /400[\s\S]{0,24}400/);
-  assert.match(aiBetaPhp, /maxlength="400"/);
-  assert.match(aiBetaPhp, /id="aiBetaCharacterCounter"/);
+test("ai chat frontend uses the site proxy and exposes the prompt character limit only near the limit", () => {
+  assert.match(aiChatPagePhp, /400[\s\S]{0,24}400/);
+  assert.match(aiChatPagePhp, /maxlength="400"/);
+  assert.match(aiChatPagePhp, /id="aiBetaCharacterCounter"/);
   assert.match(aiBetaJs, /Number\(config\.maxMessageChars\) \|\| 400/);
   assert.match(aiBetaJs, /\/chatbot\/ai-beta-message\.php/);
   assert.match(aiBetaJs, /aiBetaCharacterCounter/);
-  assert.doesNotMatch(aiBetaPhp, /betaAccessToken/);
+  assert.match(aiBetaJs, /0\.75/);
+  assert.match(aiBetaJs, /characterCounter\.hidden/);
+  assert.doesNotMatch(aiChatPagePhp, /betaAccessToken/);
   assert.doesNotMatch(aiBetaJs, /x-assistant-beta-token/);
-  assert.doesNotMatch(aiBetaPhp, /maxMessageChars'\s*=>\s*800/);
-  assert.doesNotMatch(aiBetaPhp, /maxlength="800"/);
+  assert.doesNotMatch(aiChatPagePhp, /maxMessageChars'\s*=>\s*800/);
+  assert.doesNotMatch(aiChatPagePhp, /maxlength="800"/);
 });
 
 test("ai beta proxy sanitizes prompts and keeps the worker token server-side", () => {
@@ -65,17 +75,22 @@ test("ai beta proxy sanitizes prompts and keeps the worker token server-side", (
   assert.match(aiBetaMessagePhp, /x-assistant-beta-token/);
 });
 
-test("ai beta page gives users a subtle retrieval-quality hint", () => {
-  assert.match(aiBetaPhp, /ai-beta-context-hint/);
-  assert.ok(aiBetaPhp.includes(arabicName));
-  assert.ok(aiBetaPhp.includes(arabicBook));
-  assert.ok(aiBetaPhp.includes(arabicPlace));
+test("ai chat page gives users a retrieval-quality hint without pinning it below the composer", () => {
+  assert.match(aiChatPagePhp, /ai-beta-context-hint/);
+  assert.match(aiChatPagePhp, /ai-beta-welcome-hint/);
+  assert.doesNotMatch(aiChatPagePhp, /ai-beta-persistent-warning/);
+  assert.ok(aiChatPagePhp.includes(arabicName));
+  assert.ok(aiChatPagePhp.includes(arabicBook));
+  assert.ok(aiChatPagePhp.includes(arabicPlace));
 });
 
-test("ai beta chat view keeps the AI warning visible while chatting", () => {
-  assert.match(aiBetaPhp, /ai-beta-persistent-warning/);
-  assert.match(aiBetaPhp, /ai-beta-ai-warning/);
-  assert.match(aiBetaPhp, /data-ai-beta-open-feedback/);
+test("ai chat view has a Zico header identity and persistent bottom AI warning", () => {
+  assert.match(aiChatPagePhp, /ai-beta-zico-header/);
+  assert.match(aiChatPagePhp, /ai-beta-zico-avatar/);
+  assert.match(aiChatPagePhp, /ai-beta-welcome-note/);
+  assert.match(aiChatPagePhp, /ai-beta-bottom-warning/);
+  assert.match(aiChatPagePhp, /ai-beta-ai-warning/);
+  assert.match(aiChatPagePhp, /data-ai-beta-open-feedback/);
 });
 
 test("contact page is not coupled to AI chat feedback", () => {

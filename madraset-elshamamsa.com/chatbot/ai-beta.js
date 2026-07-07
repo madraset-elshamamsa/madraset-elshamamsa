@@ -492,6 +492,8 @@
       return;
     }
     const remaining = Math.max(0, maxMessageChars - input.value.length);
+    const usageRatio = maxMessageChars > 0 ? input.value.length / maxMessageChars : 0;
+    characterCounter.hidden = usageRatio <= 0.75 && remaining > 0;
     characterCounter.textContent = "فاضل " + remaining + " من " + maxMessageChars + " حرف";
     characterCounter.classList.toggle("is-over-limit", remaining <= 0);
   }
