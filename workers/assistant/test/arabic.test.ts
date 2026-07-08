@@ -13,4 +13,12 @@ describe("normalizeArabicForSearch", () => {
       "اباونا في السماء",
     );
   });
+
+  test("canonicalizes curated biblical name aliases", () => {
+    const canonical = normalizeArabicForSearch("ملكي صادق");
+
+    expect(normalizeArabicForSearch("ملشي صادق")).toBe(canonical);
+    expect(normalizeArabicForSearch("ملشيصادق")).toBe(canonical);
+    expect(normalizeArabicForSearch("ملكيصادق")).toBe(canonical);
+  });
 });

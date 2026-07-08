@@ -311,10 +311,12 @@ section.container.ai-beta-chat {
 }
 
 .ai-beta-form {
+  --ai-beta-composer-control-size: 3.15rem;
+
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.75rem;
-  align-items: end;
+  align-items: center;
   padding: 0.85rem 1rem;
   border-top: 1px solid var(--ai-beta-border);
   background: var(--ai-beta-surface);
@@ -322,7 +324,8 @@ section.container.ai-beta-chat {
 
 .ai-beta-form textarea {
   width: 100%;
-  min-height: 3.15rem;
+  height: var(--ai-beta-composer-control-size);
+  min-height: var(--ai-beta-composer-control-size);
   max-height: 10rem;
   resize: none;
   border: 1px solid var(--ai-beta-border);
@@ -360,6 +363,8 @@ section.container.ai-beta-chat {
   justify-content: center;
   gap: 0.45rem;
   min-width: 6.5rem;
+  height: var(--ai-beta-composer-control-size);
+  min-height: var(--ai-beta-composer-control-size);
   border: 0;
   border-radius: 16px;
   padding: 0.62rem 0.9rem;
@@ -513,13 +518,16 @@ section.container.ai-beta-chat {
   }
 
   .ai-beta-form {
+    --ai-beta-composer-control-size: 2.85rem;
+
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.5rem;
     padding: 0.7rem;
   }
 
   .ai-beta-form textarea {
-    min-height: 2.85rem;
+    height: var(--ai-beta-composer-control-size);
+    min-height: var(--ai-beta-composer-control-size);
     padding: 0.66rem 0.85rem;
     font-size: 1rem;
   }

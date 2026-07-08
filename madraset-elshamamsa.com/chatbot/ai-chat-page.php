@@ -45,7 +45,7 @@ if (!function_exists('esc')) {
     <?php $pageDescription = "اسأل chatbot مدرسة الشمامسة عن الحاجات الموجودة على الموقع، ولو الإجابة موجودة هيقولها مع مراجع تساعدك تكمل قراءة ومراجعة.";
     echo '<meta name="description" content="' . $pageDescription . '">'; ?>
 
-    <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.css?v=4">
+    <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.css?v=5">
 </head>
 
 <body class="ai-beta-view-page">
@@ -150,9 +150,9 @@ if (!function_exists('esc')) {
                     </article>
                 </div>
 
-                <form class="ai-beta-form" id="aiBetaForm">
+                <form class="ai-beta-form align-items-center" id="aiBetaForm">
                     <label class="visually-hidden" for="aiBetaInput">اكتب سؤالك</label>
-                    <textarea id="aiBetaInput" rows="3" maxlength="400" placeholder="مثلاً: يعني إيه الطريق الداخلي؟"
+                    <textarea id="aiBetaInput" rows="3" maxlength="400" placeholder="مثلاً: مين هو برزلاي الجلعادي؟"
                         required></textarea>
                     <div class="ai-beta-character-limit" id="aiBetaCharacterCounter" aria-live="polite">فاضل 400 من 400
                         حرف

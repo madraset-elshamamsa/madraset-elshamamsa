@@ -1042,6 +1042,31 @@ describe("retrieveChunks", () => {
     ]);
   });
 
+  test("matches curated biblical name aliases in enriched lexical fields", async () => {
+    const env = createLexicalOnlyEnv([
+      {
+        doc_id: "bible-summary:Genesis",
+        chunk_id: "bible-summary:Genesis:2",
+        title: "تكوين",
+        url: "https://madraset-elshamamsa.com/articles/Ketab/Genesis.php",
+        text: "استقبله ملكي صادق بالخبز والخمر وباركه.",
+        section: "العهد مع إبراهيم",
+        language: "ar",
+        semanticDomain: "bible",
+        entities: ["ملكي صادق"],
+      },
+    ]);
+
+    const chunks = await retrieveChunks(
+      env,
+      "مين هو ملشيصادق؟ و أين ذُكِر في الكتاب المقدس؟",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual([
+      "bible-summary:Genesis:2",
+    ]);
+  });
+
   test("loads the verse lexical shard for verse-like reference queries", async () => {
     const kvCalls: KvCall[] = [];
     const chunks = await retrieveChunks(

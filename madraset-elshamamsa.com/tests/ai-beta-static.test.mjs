@@ -6,6 +6,7 @@ const aiChatPhp = readFileSync(new URL("../ai-chat.php", import.meta.url), "utf8
 const aiChatPagePhp = readFileSync(new URL("../chatbot/ai-chat-page.php", import.meta.url), "utf8");
 const aiBetaPhp = readFileSync(new URL("../chatbot/ai-beta.php", import.meta.url), "utf8");
 const aiBetaJs = readFileSync(new URL("../chatbot/ai-beta.js", import.meta.url), "utf8");
+const aiBetaCss = readFileSync(new URL("../chatbot/ai-beta.css", import.meta.url), "utf8");
 const aiBetaMessagePhp = readFileSync(new URL("../chatbot/ai-beta-message.php", import.meta.url), "utf8");
 const chatbotPhp = readFileSync(new URL("../chatbot/chatbot.php", import.meta.url), "utf8");
 const chatbotJs = readFileSync(new URL("../chatbot/chatbot.js", import.meta.url), "utf8");
@@ -50,6 +51,14 @@ test("ai beta script scrolls the chat thread into view when a message is submitt
   assert.match(aiBetaJs, /thread.scrollIntoView/);
   assert.match(aiBetaJs, /block: "start"/);
   assert.match(aiBetaJs, /prefersReducedMotion\(\) \? "auto" : "smooth"/);
+});
+
+test("ai chat composer keeps the textarea and send button aligned", () => {
+  assert.match(aiBetaCss, /--ai-beta-composer-control-size: 3\.15rem/);
+  assert.match(aiBetaCss, /align-items: center/);
+  assert.match(aiBetaCss, /height: var\(--ai-beta-composer-control-size\)/);
+  assert.match(aiBetaCss, /min-height: var\(--ai-beta-composer-control-size\)/);
+  assert.match(aiBetaCss, /--ai-beta-composer-control-size: 2\.85rem/);
 });
 
 test("ai chat frontend uses the site proxy and exposes the prompt character limit only near the limit", () => {
