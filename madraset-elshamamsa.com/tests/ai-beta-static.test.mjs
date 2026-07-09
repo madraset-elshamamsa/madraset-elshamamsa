@@ -53,12 +53,15 @@ test("ai beta script scrolls the chat thread into view when a message is submitt
   assert.match(aiBetaJs, /prefersReducedMotion\(\) \? "auto" : "smooth"/);
 });
 
-test("ai chat composer keeps the textarea and send button aligned", () => {
-  assert.match(aiBetaCss, /--ai-beta-composer-control-size: 3\.15rem/);
+test("ai chat composer keeps the textarea and send button aligned and does not auto-grow", () => {
+  assert.match(aiBetaCss, /--ai-beta-composer-control-size: 3rem/);
   assert.match(aiBetaCss, /align-items: center/);
   assert.match(aiBetaCss, /height: var\(--ai-beta-composer-control-size\)/);
   assert.match(aiBetaCss, /min-height: var\(--ai-beta-composer-control-size\)/);
-  assert.match(aiBetaCss, /--ai-beta-composer-control-size: 2\.85rem/);
+  assert.match(aiBetaCss, /max-height: var\(--ai-beta-composer-control-size\)/);
+  assert.match(aiBetaCss, /grid-row: 1/);
+  assert.match(aiBetaCss, /--ai-beta-composer-control-size: 2\.75rem/);
+  assert.doesNotMatch(aiBetaJs, /input\.scrollHeight/);
 });
 
 test("ai chat frontend uses the site proxy and exposes the prompt character limit only near the limit", () => {

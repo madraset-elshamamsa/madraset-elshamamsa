@@ -320,8 +320,7 @@
   }
 
   function syncInputHeight() {
-    input.style.height = "auto";
-    input.style.height = Math.min(input.scrollHeight, 160) + "px";
+    input.style.height = "";
   }
 
 

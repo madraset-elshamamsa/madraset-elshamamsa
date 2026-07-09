@@ -311,11 +311,12 @@ section.container.ai-beta-chat {
 }
 
 .ai-beta-form {
-  --ai-beta-composer-control-size: 3.15rem;
+  --ai-beta-composer-control-size: 3rem;
 
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.75rem;
+  column-gap: 0.55rem;
+  row-gap: 0.28rem;
   align-items: center;
   padding: 0.85rem 1rem;
   border-top: 1px solid var(--ai-beta-border);
@@ -326,11 +327,12 @@ section.container.ai-beta-chat {
   width: 100%;
   height: var(--ai-beta-composer-control-size);
   min-height: var(--ai-beta-composer-control-size);
-  max-height: 10rem;
+  max-height: var(--ai-beta-composer-control-size);
   resize: none;
+  overflow-y: auto;
   border: 1px solid var(--ai-beta-border);
-  border-radius: 16px;
-  padding: 0.72rem 0.95rem;
+  border-radius: 14px;
+  padding: 0 0.9rem;
   color: var(--madrasa-dark, #243a51);
   background: var(--ai-beta-surface);
   line-height: 1.55;
@@ -357,7 +359,7 @@ section.container.ai-beta-chat {
 
 .ai-beta-send {
   grid-column: 2;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -366,8 +368,8 @@ section.container.ai-beta-chat {
   height: var(--ai-beta-composer-control-size);
   min-height: var(--ai-beta-composer-control-size);
   border: 0;
-  border-radius: 16px;
-  padding: 0.62rem 0.9rem;
+  border-radius: 14px;
+  padding: 0 0.9rem;
   background: var(--ai-beta-user);
   color: #ffffff;
   font-weight: 800;
@@ -518,26 +520,28 @@ section.container.ai-beta-chat {
   }
 
   .ai-beta-form {
-    --ai-beta-composer-control-size: 2.85rem;
+    --ai-beta-composer-control-size: 2.75rem;
 
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.5rem;
+    column-gap: 0.45rem;
+    row-gap: 0.22rem;
     padding: 0.7rem;
   }
 
   .ai-beta-form textarea {
     height: var(--ai-beta-composer-control-size);
     min-height: var(--ai-beta-composer-control-size);
-    padding: 0.66rem 0.85rem;
+    max-height: var(--ai-beta-composer-control-size);
+    padding: 0 0.78rem;
     font-size: 1rem;
   }
 
   .ai-beta-send {
     grid-column: 2;
-    grid-row: 1 / span 2;
-    min-width: 2.85rem;
-    width: 2.85rem;
-    height: 2.85rem;
+    grid-row: 1;
+    min-width: var(--ai-beta-composer-control-size);
+    width: var(--ai-beta-composer-control-size);
+    height: var(--ai-beta-composer-control-size);
     padding: 0;
     border-radius: 50%;
   }
