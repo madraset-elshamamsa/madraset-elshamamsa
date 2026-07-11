@@ -231,6 +231,179 @@ describe("retrieveChunks", () => {
     expect(kvCalls.map((call) => call.key)).not.toContain("lexical:domain:al7an");
   });
 
+  test("falls back from empty hymn corpus to adjacent ritual candidates", async () => {
+    const kvCalls: KvCall[] = [];
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: {
+          run: async () => ({
+            data: [[0.1, 0.2, 0.3]],
+          }),
+        },
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({
+            matches: [],
+          }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key, options) => {
+            kvCalls.push({ key, options });
+            if (key === "lexical:domain:al7an") {
+              return [];
+            }
+            if (key === "lexical:domain:taqs") {
+              return [
+                {
+                  doc_id: "taqs:ToniaRitual",
+                  chunk_id: "taqs:ToniaRitual:0",
+                  title: "Tonia ritual hymns",
+                  url: "https://example.test/tonia",
+                  semanticDomain: "taqs",
+                  search_text: "tonia vestment ritual hymns said while wearing the tunia",
+                },
+              ];
+            }
+            if (key === "lexical:domain:bible" || key === "lexical:domain:ta3lim") {
+              return [];
+            }
+            if (key === "lexical:facet:bible-summary-detail" || key === "lexical:metadata") {
+              return [];
+            }
+            if (key === "taqs:ToniaRitual:0") {
+              return {
+                doc_id: "taqs:ToniaRitual",
+                chunk_id: "taqs:ToniaRitual:0",
+                title: "Tonia ritual hymns",
+                url: "https://example.test/tonia",
+                text: "A ritual source about the hymns said while wearing the tunia.",
+                semanticDomain: "taqs",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "hymn while wearing tunia",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["taqs:ToniaRitual:0"]);
+    expect(kvCalls.map((call) => call.key)).toContain("lexical:domain:al7an");
+    expect(kvCalls.map((call) => call.key)).toContain("lexical:domain:taqs");
+  });
+
+  test("falls back from empty hymn corpus to adjacent Bible candidates", async () => {
+    const kvCalls: KvCall[] = [];
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: {
+          run: async () => ({
+            data: [[0.1, 0.2, 0.3]],
+          }),
+        },
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({
+            matches: [],
+          }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key, options) => {
+            kvCalls.push({ key, options });
+            if (key === "lexical:domain:al7an") {
+              return [];
+            }
+            if (key === "lexical:domain:bible") {
+              return [
+                {
+                  doc_id: "bible-summary:Daniel",
+                  chunk_id: "bible-summary:Daniel:1",
+                  title: "Daniel",
+                  url: "https://example.test/daniel",
+                  semanticDomain: "bible",
+                  search_text: "three youths fiery furnace hymn song praise",
+                  entities: ["three youths"],
+                  events: ["fiery furnace"],
+                },
+              ];
+            }
+            if (key === "lexical:domain:taqs" || key === "lexical:domain:ta3lim") {
+              return [];
+            }
+            if (key === "lexical:facet:bible-summary-detail" || key === "lexical:metadata") {
+              return [];
+            }
+            if (key === "bible-summary:Daniel:1") {
+              return {
+                doc_id: "bible-summary:Daniel",
+                chunk_id: "bible-summary:Daniel:1",
+                title: "Daniel",
+                url: "https://example.test/daniel",
+                text: "Daniel records the three youths in the fiery furnace praising God.",
+                semanticDomain: "bible",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "hymn of the three youths in the furnace",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["bible-summary:Daniel:1"]);
+    expect(kvCalls.map((call) => call.key)).toContain("lexical:domain:al7an");
+    expect(kvCalls.map((call) => call.key)).toContain("lexical:domain:bible");
+  });
+
+  test("does not widen hymn retrieval when hymn candidates exist", async () => {
+    const kvCalls: KvCall[] = [];
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_CHUNKS: {
+          get: async (key, options) => {
+            kvCalls.push({ key, options });
+            if (key === "lexical:domain:al7an") {
+              return [
+                {
+                  doc_id: "al7an:ClosingPrayer",
+                  chunk_id: "al7an:ClosingPrayer:0",
+                  title: "Closing prayer hymn",
+                  url: "https://example.test/hymn",
+                  semanticDomain: "al7an",
+                  search_text: "closing prayer hymn",
+                },
+              ];
+            }
+            if (key === "al7an:ClosingPrayer:0") {
+              return {
+                doc_id: "al7an:ClosingPrayer",
+                chunk_id: "al7an:ClosingPrayer:0",
+                title: "Closing prayer hymn",
+                url: "https://example.test/hymn",
+                text: "A hymn source about the closing prayer hymn.",
+                semanticDomain: "al7an",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "closing prayer hymn",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["al7an:ClosingPrayer:0"]);
+    expect(kvCalls.map((call) => call.key)).not.toContain("lexical:domain:taqs");
+  });
+
   test("uses strong metadata matches across routed domain boundaries", async () => {
     const kvCalls: KvCall[] = [];
     const chunks = await retrieveChunks(
@@ -1190,6 +1363,86 @@ describe("retrieveChunks", () => {
     expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["ma3lomat:ApostlesPreach:0"]);
   });
 
+  test("preserves strong structured Bible lexical candidates over broad vector matches", async () => {
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: {
+          run: async () => ({
+            data: [[0.1, 0.2, 0.3]],
+          }),
+        },
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({
+            matches: [
+              {
+                id: "ma3lomat:BroadMissionary:0",
+                score: 0.91,
+              },
+            ],
+          }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key) => {
+            if (key === "lexical:domain:ta3lim" || key === "lexical:domain:taqs") {
+              return [];
+            }
+            if (key === "lexical:domain:bible") {
+              return [
+                {
+                  doc_id: "bible-summary:Acts",
+                  chunk_id: "bible-summary:Acts:2",
+                  title: "أعمال الرسل",
+                  url: "https://madraset-elshamamsa.com/articles/Ketab/Acts.php",
+                  semanticDomain: "bible",
+                  content_type: "bible_summary",
+                  search_text: "اول مبشر في السامره فيلبس الشماس بشر في السامره",
+                  places: ["السامرة"],
+                  entities: ["فيلبس الشماس"],
+                  events: ["الكرازة في السامرة"],
+                },
+              ];
+            }
+            if (key === "lexical:facet:bible-summary-detail") {
+              return [];
+            }
+            if (key === "lexical:metadata") {
+              return [];
+            }
+            if (key === "ma3lomat:BroadMissionary:0") {
+              return {
+                doc_id: "ma3lomat:BroadMissionary",
+                chunk_id: "ma3lomat:BroadMissionary:0",
+                title: "انتشار الكرازة",
+                url: "https://example.test/missionary",
+                text: "مقال عام عن المبشرين والكرازة في زمن الرسل.",
+                semanticDomain: "ta3lim",
+                content_type: "article",
+              };
+            }
+            if (key === "bible-summary:Acts:2") {
+              return {
+                doc_id: "bible-summary:Acts",
+                chunk_id: "bible-summary:Acts:2",
+                title: "أعمال الرسل",
+                url: "https://madraset-elshamamsa.com/articles/Ketab/Acts.php",
+                text: "فيلبس الشماس المبشر راح وبشر في السامرة.",
+                semanticDomain: "bible",
+                content_type: "bible_summary",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "مين أول مبشر في السامرة؟",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["bible-summary:Acts:2"]);
+  });
   test("keeps top vector Ma3lomat candidate when broad Bible lexical fallback also matches", async () => {
     const chunks = await retrieveChunks(
       {

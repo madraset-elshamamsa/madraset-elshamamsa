@@ -13,9 +13,22 @@
   const chatView = document.getElementById("aiBetaChatView");
   const startChatButton = document.getElementById("aiBetaStartChat");
   const closeChatButton = document.getElementById("aiBetaCloseChat");
+  const newChatButton = document.getElementById("aiBetaNewChat");
+  const historyToggle = document.getElementById("aiBetaHistoryToggle");
+  const historyDrawer = document.getElementById("aiBetaHistoryDrawer");
+  const historyClose = document.getElementById("aiBetaHistoryClose");
+  const historyBackdrop = document.getElementById("aiBetaHistoryBackdrop");
+  const historyList = document.getElementById("aiBetaHistoryList");
+  const historyEmpty = document.getElementById("aiBetaHistoryEmpty");
+  const historyClear = document.getElementById("aiBetaHistoryClear");
   const pageFeedback = document.getElementById("ai-beta-page-feedback");
   const soundPreferenceKey = "madraset-assistant-sound-enabled";
   const betaViewPreferenceKey = "madraset-assistant-beta-view";
+  const historyStorageKey = "madraset-assistant-chat-history-v1";
+  const conversationStorageKey = "madraset-assistant-conversation-id";
+  const historyRetentionMs = 7 * 24 * 60 * 60 * 1000;
+  const maxStoredConversations = 20;
+  const maxStoredAnswerChars = 4200;
   const defaultPlaceholder = input ? input.getAttribute("placeholder") || "" : "";
 
   if (!thread || !form || !input) {
@@ -23,7 +36,7 @@
   }
 
   const sessionId = getOrCreateSessionId();
-  const conversationId = getOrCreateConversationId();
+  let conversationId = getOrCreateConversationId();
   const assistantDeviceId = getOrCreateDeviceId();
   let lastResponse = null;
   let activeFollowUp = null;
@@ -34,10 +47,13 @@
   let soundEnabled = readSoundPreference();
   let audioContext = null;
   let isSending = false;
+  let currentConversation = getStoredConversation(conversationId) || createConversation(conversationId);
 
   initializeFollowUpBanner();
   initializeSoundToggle();
   initializeViewToggle();
+  initializeHistoryDrawer();
+  restoreConversationIfNeeded();
   initializeInlineFeedbackForm();
   initializeQuotaBanner();
   void initializeQuotaStatus();
@@ -78,6 +94,9 @@
     }
 
     const followUpForRequest = activeFollowUp;
+    if (!followUpForRequest && currentConversationHasSavedMessages()) {
+      prepareStandaloneConversation();
+    }
 
     isSending = true;
     setFormDisabled(true);
@@ -121,6 +140,8 @@
       loadingMessage.remove();
       clearFollowUpContext();
       await appendAssistantResponse(data, message);
+      saveConversationTurn(message, data);
+      renderHistoryList();
       applyQuotaState(data, { initial: false });
       playAssistantCue("receive");
     } catch (_error) {
@@ -136,6 +157,446 @@
     }
   }
 
+  function initializeHistoryDrawer() {
+    renderHistoryList();
+
+    if (historyToggle) {
+      historyToggle.addEventListener("click", function () {
+        if (historyDrawer && !historyDrawer.hidden) {
+          closeHistoryDrawer();
+          return;
+        }
+        openHistoryDrawer();
+      });
+    }
+
+    [historyClose, historyBackdrop].forEach(function (button) {
+      if (button) {
+        button.addEventListener("click", closeHistoryDrawer);
+      }
+    });
+
+    if (historyClear) {
+      historyClear.addEventListener("click", function () {
+        if (!readHistory().length) {
+          return;
+        }
+
+        if (!window.confirm("مسح كل محادثات AI Chat المحفوظة على الجهاز ده؟")) {
+          return;
+        }
+
+        writeHistory([]);
+        startNewConversation();
+      });
+    }
+
+    if (newChatButton) {
+      newChatButton.addEventListener("click", handleNewChatClick);
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        closeHistoryDrawer();
+      }
+    });
+  }
+
+  function restoreConversationIfNeeded() {
+    if (!currentConversation || !Array.isArray(currentConversation.messages) || !currentConversation.messages.length) {
+      return;
+    }
+
+    renderConversation(currentConversation);
+  }
+
+  function openHistoryDrawer() {
+    if (!historyDrawer) {
+      return;
+    }
+
+    renderHistoryList();
+    historyDrawer.hidden = false;
+    historyToggle && historyToggle.setAttribute("aria-expanded", "true");
+    document.body.classList.add("ai-beta-history-open");
+
+    window.setTimeout(function () {
+      const firstConversation = historyList ? historyList.querySelector("button") : null;
+      const closeButton = historyClose || firstConversation;
+      if (closeButton) {
+        closeButton.focus();
+      }
+    }, 0);
+  }
+
+  function closeHistoryDrawer() {
+    if (!historyDrawer) {
+      return;
+    }
+
+    historyDrawer.hidden = true;
+    historyToggle && historyToggle.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("ai-beta-history-open");
+  }
+
+  function currentConversationHasSavedMessages() {
+    return Boolean(currentConversation && Array.isArray(currentConversation.messages) && currentConversation.messages.length > 0);
+  }
+
+  function prepareStandaloneConversation() {
+    setConversationId(createStoredId());
+    currentConversation = createConversation(conversationId);
+    lastResponse = null;
+    clearFollowUpContext();
+    clearDynamicThread();
+    renderHistoryList();
+    closeHistoryDrawer();
+  }
+
+  function handleNewChatClick(event) {
+    event.preventDefault();
+    startNewConversation();
+  }
+
+  function startNewConversation() {
+    setConversationId(createStoredId());
+    currentConversation = createConversation(conversationId);
+    lastResponse = null;
+    clearFollowUpContext();
+    clearDynamicThread();
+    input.value = "";
+    syncInputHeight();
+    updateCharacterCounter();
+    renderHistoryList();
+    closeHistoryDrawer();
+    applyBetaView("chat", { focusInput: true, persist: true });
+  }
+
+  function saveConversationTurn(userMessage, data) {
+    const now = new Date().toISOString();
+    const assistantText = answerTextFromData(data);
+    const history = readHistory();
+    const existing = history.find(function (item) { return item && item.id === conversationId; });
+    const conversation = existing || currentConversation || createConversation(conversationId);
+
+    conversation.title = conversation.title || trimConversationTitle(userMessage);
+    conversation.createdAt = conversation.createdAt || now;
+    conversation.updatedAt = now;
+    conversation.expiresAt = new Date(Date.now() + historyRetentionMs).toISOString();
+    conversation.messages = Array.isArray(conversation.messages) ? conversation.messages : [];
+    conversation.messages.push({
+      role: "user",
+      text: String(userMessage || "").trim(),
+      createdAt: now,
+    });
+    conversation.messages.push({
+      role: "assistant",
+      text: assistantText.slice(0, maxStoredAnswerChars),
+      citations: sanitizeStoredCitations(data && data.citations),
+      suggestedActions: sanitizeStoredActions(data && data.suggested_actions),
+      messageId: typeof data.message_id === "string" ? data.message_id : null,
+      confidence: data && data.confidence,
+      citedChunkIds: citedChunkIdsFromResponse(data),
+      createdAt: now,
+    });
+
+    currentConversation = conversation;
+    upsertStoredConversation(conversation);
+  }
+
+  function renderHistoryList() {
+    if (!historyList || !historyEmpty) {
+      return;
+    }
+
+    const conversations = readHistory();
+    historyList.replaceChildren();
+    historyEmpty.hidden = conversations.length > 0;
+    if (historyClear) {
+      historyClear.disabled = conversations.length === 0;
+    }
+
+    conversations.forEach(function (conversation) {
+      const row = createElement("div", "ai-beta-history-row");
+      row.setAttribute("role", "listitem");
+      row.classList.toggle("is-active", conversation.id === conversationId);
+
+      const openButton = document.createElement("button");
+      openButton.type = "button";
+      openButton.className = "ai-beta-history-item";
+      openButton.addEventListener("click", function () {
+        loadConversation(conversation.id);
+      });
+
+      const title = createElement("span", "ai-beta-history-item-title");
+      title.textContent = conversation.title || "سؤال قديم";
+      openButton.appendChild(title);
+
+      const meta = createElement("span", "ai-beta-history-item-meta");
+      meta.textContent = formatHistoryDate(conversation.updatedAt);
+      openButton.appendChild(meta);
+
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "ai-beta-history-delete";
+      deleteButton.setAttribute("aria-label", "مسح السؤال");
+      deleteButton.innerHTML = '<i class="fas fa-trash" aria-hidden="true"></i>';
+      deleteButton.addEventListener("click", function () {
+        deleteConversation(conversation.id);
+      });
+
+      row.appendChild(openButton);
+      row.appendChild(deleteButton);
+      historyList.appendChild(row);
+    });
+  }
+
+  function loadConversation(id) {
+    const conversation = getStoredConversation(id);
+    if (!conversation) {
+      renderHistoryList();
+      return;
+    }
+
+    setConversationId(conversation.id);
+    currentConversation = conversation;
+    renderConversation(conversation);
+    renderHistoryList();
+    closeHistoryDrawer();
+    applyBetaView("chat", { focusInput: true, persist: true });
+  }
+
+  function deleteConversation(id) {
+    const remaining = readHistory().filter(function (item) { return item && item.id !== id; });
+    writeHistory(remaining);
+
+    if (id === conversationId) {
+      startNewConversation();
+      return;
+    }
+
+    renderHistoryList();
+  }
+
+  function renderConversation(conversation) {
+    clearDynamicThread();
+    clearFollowUpContext();
+
+    let previousUserMessage = "";
+    (conversation.messages || []).forEach(function (message) {
+      if (!message || !message.role) {
+        return;
+      }
+
+      if (message.role === "user") {
+        previousUserMessage = message.text || "";
+        appendUserMessage(previousUserMessage);
+        return;
+      }
+
+      if (message.role === "assistant") {
+        appendStoredAssistantMessage(message, previousUserMessage);
+      }
+    });
+    scrollThreadToBottom();
+  }
+
+  function appendStoredAssistantMessage(message, previousUserMessage) {
+    const article = createElement("article", "ai-beta-message ai-beta-message-assistant");
+    const body = createElement("div", "ai-beta-message-body");
+    const answerContainer = createElement("div", "ai-beta-typed-answer");
+    answerContainer.appendChild(renderMarkdown(message.text || ""));
+    body.appendChild(answerContainer);
+
+    if (Array.isArray(message.citations) && message.citations.length > 0) {
+      body.appendChild(renderCitations(message.citations));
+    }
+
+    if (Array.isArray(message.suggestedActions) && message.suggestedActions.length > 0) {
+      body.appendChild(renderSuggestedActions(message.suggestedActions));
+    }
+
+    body.appendChild(renderStoredFollowUpControls(message, previousUserMessage));
+    article.appendChild(body);
+    appendToThread(article);
+  }
+
+  function renderStoredFollowUpControls(message, previousUserMessage) {
+    const controls = createElement("div", "ai-beta-answer-actions");
+    const reply = document.createElement("button");
+    reply.type = "button";
+    reply.className = "ai-beta-follow-up-button";
+    reply.innerHTML = '<i class="fas fa-reply" aria-hidden="true"></i><span>متابعة على الإجابة دي</span>';
+    reply.addEventListener("click", function () {
+      setStoredFollowUpContext(message, previousUserMessage);
+    });
+    controls.appendChild(reply);
+    return controls;
+  }
+
+  function setStoredFollowUpContext(message, previousUserMessage) {
+    if (!message || !message.messageId) {
+      return;
+    }
+
+    activeFollowUp = {
+      parent_message_id: message.messageId,
+      previous_user_message: String(previousUserMessage || "").trim(),
+      previous_assistant_answer: String(message.text || "").trim(),
+      previous_cited_chunk_ids: uniqueStrings(Array.isArray(message.citedChunkIds) ? message.citedChunkIds : []),
+    };
+
+    updateFollowUpBanner();
+    input.focus();
+  }
+
+  function findPreviousUserMessage(messages, assistantIndex) {
+    for (let index = assistantIndex - 1; index >= 0; index -= 1) {
+      if (messages[index] && messages[index].role === "user") {
+        return messages[index].text || "";
+      }
+    }
+    return "";
+  }
+
+  function clearDynamicThread() {
+    while (thread.children.length > 1) {
+      thread.removeChild(thread.lastElementChild);
+    }
+  }
+
+  function createConversation(id) {
+    const now = new Date().toISOString();
+    return {
+      id: id,
+      title: "",
+      createdAt: now,
+      updatedAt: now,
+      expiresAt: new Date(Date.now() + historyRetentionMs).toISOString(),
+      messages: [],
+    };
+  }
+
+  function getStoredConversation(id) {
+    if (!id) {
+      return null;
+    }
+
+    return readHistory().find(function (item) { return item && item.id === id; }) || null;
+  }
+
+  function upsertStoredConversation(conversation) {
+    const conversations = readHistory().filter(function (item) { return item && item.id !== conversation.id; });
+    conversations.unshift(conversation);
+    writeHistory(conversations);
+  }
+
+  function readHistory() {
+    try {
+      const raw = localStorage.getItem(historyStorageKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(parsed)) {
+        return [];
+      }
+
+      const now = Date.now();
+      const valid = parsed
+        .filter(function (item) {
+          return item && typeof item.id === "string" && Date.parse(item.expiresAt || item.updatedAt || "") > now;
+        })
+        .sort(function (a, b) {
+          return Date.parse(b.updatedAt || "") - Date.parse(a.updatedAt || "");
+        })
+        .slice(0, maxStoredConversations);
+
+      if (valid.length !== parsed.length) {
+        writeHistory(valid);
+      }
+
+      return valid;
+    } catch (_error) {
+      return [];
+    }
+  }
+
+  function writeHistory(conversations) {
+    try {
+      localStorage.setItem(historyStorageKey, JSON.stringify(conversations.slice(0, maxStoredConversations)));
+    } catch (_error) {
+      // Local history is a convenience feature; storage failures should not block chat.
+    }
+  }
+
+  function setConversationId(value) {
+    conversationId = value;
+    try {
+      localStorage.setItem(conversationStorageKey, value);
+    } catch (_error) {
+      // Conversation continuity is optional when storage is unavailable.
+    }
+  }
+
+  function createStoredId() {
+    return crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+  }
+
+  function trimConversationTitle(value) {
+    const text = String(value || "").replace(/\s+/g, " ").trim();
+    if (text.length <= 56) {
+      return text || "سؤال قديم";
+    }
+    return text.slice(0, 53).trim() + "...";
+  }
+
+  function formatHistoryDate(value) {
+    const timestamp = Date.parse(value || "");
+    if (!timestamp) {
+      return "";
+    }
+
+    const ageMs = Date.now() - timestamp;
+    if (ageMs < 60 * 60 * 1000) {
+      return "من شوية";
+    }
+    if (ageMs < 24 * 60 * 60 * 1000) {
+      return "النهارده";
+    }
+    if (ageMs < 48 * 60 * 60 * 1000) {
+      return "امبارح";
+    }
+
+    try {
+      return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short" }).format(new Date(timestamp));
+    } catch (_error) {
+      return new Date(timestamp).toLocaleDateString();
+    }
+  }
+
+  function sanitizeStoredCitations(citations) {
+    return (Array.isArray(citations) ? citations : []).slice(0, 4).map(function (citation) {
+      return {
+        title: String(citation && citation.title || "مصدر").slice(0, 140),
+        url: String(citation && citation.url || ""),
+        snippet: String(citation && citation.snippet || "").slice(0, 500),
+      };
+    }).filter(function (citation) { return citation.url; });
+  }
+
+  function sanitizeStoredActions(actions) {
+    return (Array.isArray(actions) ? actions : []).slice(0, 3).map(function (action) {
+      return {
+        type: action && action.type,
+        label: String(action && action.label || "افتح المصدر").slice(0, 90),
+        url: String(action && action.url || ""),
+      };
+    }).filter(function (action) { return action.type === "navigate_to_url" && action.url; });
+  }
+
+  function answerTextFromData(data) {
+    return typeof data.answer === "string" && data.answer.trim()
+      ? data.answer
+      : "مش لاقي في المصادر المتاحة إجابة مؤكدة على السؤال ده. الأفضل تراجع صفحة المصدر أو تسأل خادم مختص عشان المعلومة تكون دقيقة.";
+  }
   async function getResolvedUserId() {
     if (!userIdPromise) {
       userIdPromise = fetchRuntimeUserId();
@@ -420,7 +881,7 @@
       storeSoundPreference(soundEnabled);
       updateSoundToggle();
       if (soundEnabled) {
-        playAssistantCue("enable");
+        void playAssistantCue("enable", { force: true });
       }
     });
   }
@@ -453,35 +914,68 @@
     }
   }
 
-  function playAssistantCue(type) {
-    if (!soundEnabled) {
-      return;
-    }
-
+  async function getAudioContext() {
     const AudioCtor = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtor) {
+      return null;
+    }
+
+    if (!audioContext) {
+      audioContext = new AudioCtor();
+    }
+
+    if (audioContext.state === "suspended" && typeof audioContext.resume === "function") {
+      await audioContext.resume();
+    }
+
+    return audioContext;
+  }
+
+  function toneSettings(type) {
+    if (type === "error") {
+      return { frequencies: [180, 145], duration: 0.18, volume: 0.11 };
+    }
+    if (type === "receive") {
+      return { frequencies: [520, 660], duration: 0.11, volume: 0.09 };
+    }
+    if (type === "enable") {
+      return { frequencies: [440, 660], duration: 0.16, volume: 0.13 };
+    }
+    return { frequencies: [420], duration: 0.1, volume: 0.08 };
+  }
+
+  function playTone(context, type) {
+    const settings = toneSettings(type);
+    const now = context.currentTime;
+
+    settings.frequencies.forEach(function (frequency, index) {
+      const start = now + index * Math.max(0.045, settings.duration * 0.55);
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(settings.volume, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + settings.duration);
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.start(start);
+      oscillator.stop(start + settings.duration + 0.025);
+    });
+  }
+
+  async function playAssistantCue(type, options) {
+    if (!soundEnabled && !(options && options.force)) {
       return;
     }
 
     try {
-      if (!audioContext) {
-        audioContext = new AudioCtor();
+      const context = await getAudioContext();
+      if (!context || context.state === "suspended") {
+        return;
       }
 
-      const now = audioContext.currentTime;
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      const frequency = type === "error" ? 180 : type === "receive" ? 520 : 420;
-      const duration = type === "error" ? 0.16 : 0.08;
-
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(frequency, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.035, now + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      oscillator.connect(gain).connect(audioContext.destination);
-      oscillator.start(now);
-      oscillator.stop(now + duration + 0.02);
+      playTone(context, type);
     } catch (_error) {
       // Keep chat usable if audio is blocked by the browser.
     }
@@ -527,9 +1021,7 @@
     const article = createElement("article", "ai-beta-message ai-beta-message-assistant");
     const body = createElement("div", "ai-beta-message-body");
     const answerContainer = createElement("div", "ai-beta-typed-answer");
-    const answer = typeof data.answer === "string" && data.answer.trim()
-      ? data.answer
-      : "مش لاقي في المصادر المتاحة إجابة مؤكدة على السؤال ده. الأفضل تراجع صفحة المصدر أو تسأل خادم مختص عشان المعلومة تكون دقيقة.";
+    const answer = answerTextFromData(data);
 
     body.appendChild(answerContainer);
     article.appendChild(body);
@@ -941,7 +1433,7 @@
   }
 
   function getOrCreateConversationId() {
-    return getOrCreateStoredId("madraset-assistant-conversation-id");
+    return getOrCreateStoredId(conversationStorageKey);
   }
 
   function getOrCreateDeviceId() {

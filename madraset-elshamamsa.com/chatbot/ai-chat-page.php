@@ -45,7 +45,7 @@ if (!function_exists('esc')) {
     <?php $pageDescription = "اسأل chatbot مدرسة الشمامسة عن الحاجات الموجودة على الموقع، ولو الإجابة موجودة هيقولها مع مراجع تساعدك تكمل قراءة ومراجعة.";
     echo '<meta name="description" content="' . $pageDescription . '">'; ?>
 
-    <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.css?v=6">
+    <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.css?v=9">
 </head>
 
 <body class="ai-beta-view-page">
@@ -89,7 +89,7 @@ if (!function_exists('esc')) {
                         <p class="ai-beta-context-hint">
                             <i class="fas fa-lightbulb" aria-hidden="true"></i>
                             <span>لإجابة أدق، اكتب تفاصيل أكتر: اسم الشخص أو الموضوع أو السفر أو المكان اللي عايز تعرف
-                                عنه</span>
+                                عنه، و اسأل سؤال واحد في وقت واحد، مش كذا سؤال</span>
                         </p>
                         <div class="text-center mt-3">
                             <button class="btn btn-dark bg-dark-blue btn-rounded btn-lg fw-bold ai-beta-start-chat"
@@ -111,15 +111,23 @@ if (!function_exists('esc')) {
 
         <div class="ai-beta-chat-view" id="aiBetaChatView" hidden>
             <section class="container card p-0 mb-5 ai-beta-chat" aria-label="AI Chat">
-                <div class="ai-beta-chat-tools" aria-label="Settings">
-                    <span class="ai-beta-chat-title"><i class="fas fa-comments" aria-hidden="true"></i><span>AI
-                            Chat</span></span>
-                    <div class="ai-beta-zico-header" aria-label="ذيكو">
+                <div class="ai-beta-chat-tools align-items-center" aria-label="Settings">
+                    <div class="ai-beta-zico-header d-flex align-items-center justify-content-center gap-2" aria-label="ذيكو">
                         <img class="ai-beta-zico-avatar" src="<?php echo esc($zicoAvatarDataUri); ?>" width="40"
                             height="40" alt="ذيكو" loading="lazy">
                         <span>ذيكو</span>
                     </div>
-                    <div class="ai-beta-chat-actions">
+                    <div class="ai-beta-chat-actions ai-beta-chat-actions-primary d-flex align-items-center justify-content-end gap-2">
+                        <button class="ai-beta-new-chat" id="aiBetaNewChat" type="button" aria-label="سؤال جديد">
+                            <i class="fas fa-pen-to-square" aria-hidden="true"></i>
+                        </button>
+                        <button class="ai-beta-history-toggle" id="aiBetaHistoryToggle" type="button"
+                            aria-expanded="false" aria-controls="aiBetaHistoryDrawer" aria-label="الأسئلة السابقة">
+                            <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>
+                            <span>History</span>
+                        </button>
+                    </div>
+                    <div class="ai-beta-chat-actions ai-beta-chat-actions-secondary d-flex align-items-center justify-content-start gap-2">
                         <button class="ai-beta-sound-toggle" id="aiBetaSoundToggle" type="button" aria-pressed="false">
                             <i class="fas fa-volume-mute" aria-hidden="true"></i>
                             <span>الصوت مقفول</span>
@@ -130,6 +138,34 @@ if (!function_exists('esc')) {
                         </button>
                     </div>
                 </div>
+                <aside class="ai-beta-history-drawer" id="aiBetaHistoryDrawer" aria-label="الأسئلة السابقة" hidden>
+                    <div class="ai-beta-history-panel" role="dialog" aria-modal="false"
+                        aria-labelledby="aiBetaHistoryTitle">
+                        <div class="ai-beta-history-header">
+                            <div>
+                                <h2 id="aiBetaHistoryTitle">الأسئلة السابقة</h2>
+                                <p>بتتسجل على الجهاز ده لمدة 7 أيام.</p>
+                            </div>
+                            <button class="ai-beta-history-close" id="aiBetaHistoryClose" type="button"
+                                aria-label="إغلاق السجل">
+                                <i class="fas fa-times" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div class="ai-beta-history-list" id="aiBetaHistoryList" role="list"></div>
+                        <div class="ai-beta-history-empty" id="aiBetaHistoryEmpty" hidden>
+                            <i class="fas fa-comments" aria-hidden="true"></i>
+                            <span>لسه مفيش أسئلة محفوظة.</span>
+                        </div>
+                        <div class="ai-beta-history-footer">
+                            <button class="ai-beta-history-clear" id="aiBetaHistoryClear" type="button">
+                                <i class="fas fa-trash" aria-hidden="true"></i>
+                                <span>مسح كل السجل</span>
+                            </button>
+                        </div>
+                    </div>
+                    <button class="ai-beta-history-backdrop" id="aiBetaHistoryBackdrop" type="button"
+                        aria-label="إغلاق السجل"></button>
+                </aside>
                 <div class="ai-beta-thread" id="aiBetaThread" aria-live="polite">
                     <article class="ai-beta-message ai-beta-message-assistant">
                         <div class="ai-beta-message-body">
@@ -138,7 +174,7 @@ if (!function_exists('esc')) {
                                 <i class="fas fa-lightbulb" aria-hidden="true"></i>
                                 <span>لإجابة أدق، اكتب تفاصيل أكتر: اسم الشخص أو الموضوع أو السفر أو المكان اللي عايز
                                     تعرف
-                                    عنه</span>
+                                    عنه، و اسأل سؤال واحد في وقت واحد، مش كذا سؤال</span>
                             </p>
                             <p class="ai-beta-welcome-note">
                                 <i class="fas fa-info-circle" aria-hidden="true"></i>
@@ -179,7 +215,7 @@ if (!function_exists('esc')) {
         window.MadrasetAssistantBeta = <?php echo json_encode($assistantConfig, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
     </script>
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
-    <script src="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.js?v=6" defer></script>
+    <script src="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.js?v=9" defer></script>
 </body>
 
 </html>

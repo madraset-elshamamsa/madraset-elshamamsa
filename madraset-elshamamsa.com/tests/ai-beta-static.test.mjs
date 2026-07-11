@@ -27,6 +27,8 @@ test("public ai chat route exposes page view, chat view, controls, inline feedba
   assert.match(aiChatPagePhp, /contact-us-form\.php/);
   assert.match(aiChatPagePhp, /validate-forms\.js/);
   assert.match(aiChatPagePhp, /id="aiBetaSoundToggle"/);
+  assert.match(aiChatPagePhp, /ai-beta\.css\?v=9/);
+  assert.match(aiChatPagePhp, /ai-beta\.js\?v=9/);
   assert.doesNotMatch(aiChatPagePhp, /contactus\.php\?source=ai-chat#contact-form/);
 });
 
@@ -34,6 +36,24 @@ test("old ai beta route redirects to public ai chat route", () => {
   assert.match(aiBetaPhp, /Location:\s*\/ai-chat\.php/);
   assert.match(aiBetaPhp, /http_response_code\(302\)|header\([^;]+302/);
   assert.match(aiBetaPhp, /exit/);
+});
+
+test("ai chat toolbar uses chat widgets instead of the old title", () => {
+  assert.doesNotMatch(aiChatPagePhp, /ai-beta-chat-title/);
+  assert.match(aiChatPagePhp, /ai-beta-chat-actions-primary/);
+  assert.match(aiChatPagePhp, /ai-beta-zico-header d-flex align-items-center/);
+  assert.match(aiChatPagePhp, /ai-beta-chat-actions-primary d-flex align-items-center/);
+  assert.match(aiChatPagePhp, /ai-beta-chat-actions-secondary d-flex align-items-center/);
+  assert.match(aiChatPagePhp, /aiBetaNewChat/);
+  assert.match(aiChatPagePhp, /aiBetaHistoryToggle/);
+  assert.match(aiChatPagePhp, /ai-beta-chat-actions-secondary/);
+  assert.match(aiBetaCss, /grid-template-areas: "left center right"/);
+  assert.match(aiBetaCss, /\.ai-beta-zico-header \{[\s\S]*grid-area: center[\s\S]*align-self: center/);
+  assert.match(aiBetaCss, /\.ai-beta-chat-actions-primary \{[\s\S]*grid-area: right/);
+  assert.match(aiBetaCss, /\.ai-beta-chat-actions-secondary \{[\s\S]*grid-area: left/);
+  assert.match(aiBetaCss, /direction: ltr;[\s\S]*justify-content: flex-start/);
+  assert.match(aiBetaCss, /\.ai-beta-history-panel {[\s\S]*direction: rtl/);
+  assert.match(aiBetaCss, /translateX\(-1rem\)/);
 });
 
 test("ai beta script keeps sound opt-in and remembers the selected page/chat view", () => {
@@ -44,6 +64,11 @@ test("ai beta script keeps sound opt-in and remembers the selected page/chat vie
   assert.match(aiBetaJs, /AudioContext|webkitAudioContext/);
   assert.match(aiBetaJs, /aiBetaSoundToggle/);
   assert.match(aiBetaJs, /playAssistantCue/);
+  assert.match(aiBetaJs, /audioContext\.resume/);
+  assert.match(aiBetaJs, /audioContext\.state === "suspended"/);
+  assert.match(aiBetaJs, /playAssistantCue\("enable", \{ force: true \}\)/);
+  assert.match(aiBetaJs, /function playTone/);
+  assert.match(aiBetaJs, /volume: 0\.13/);
 });
 
 test("ai beta script scrolls the chat thread into view when a message is submitted", () => {
@@ -94,6 +119,29 @@ test("ai chat page gives users a retrieval-quality hint without pinning it below
   assert.ok(aiChatPagePhp.includes(arabicName));
   assert.ok(aiChatPagePhp.includes(arabicBook));
   assert.ok(aiChatPagePhp.includes(arabicPlace));
+});
+
+test("ai beta new chat control starts a fresh chat", () => {
+  assert.ok(aiBetaJs.includes('newChatButton.addEventListener("click", handleNewChatClick)'));
+  assert.ok(aiBetaJs.includes("function handleNewChatClick(event)"));
+  assert.ok(aiBetaJs.includes("event.preventDefault()"));
+  assert.ok(aiBetaJs.includes("function startNewConversation()"));
+  assert.ok(aiBetaJs.includes("setConversationId(createStoredId())"));
+  assert.ok(aiBetaJs.includes("clearDynamicThread()"));
+  assert.ok(aiBetaJs.includes('applyBetaView("chat", { focusInput: true, persist: true })'));
+});
+
+test("ai beta keeps one history entry per standalone question", () => {
+  assert.match(aiBetaJs, /currentConversationHasSavedMessages/);
+  assert.match(aiBetaJs, /prepareStandaloneConversation/);
+  assert.ok(aiBetaJs.includes("if (!followUpForRequest && currentConversationHasSavedMessages())"));
+  assert.match(aiBetaJs, /conversation\.messages\.push\(\{[\s\S]*role: "user"[\s\S]*conversation\.messages\.push\(\{[\s\S]*role: "assistant"/);
+});
+
+test("ai beta does not default to following up on the previous answer", () => {
+  assert.doesNotMatch(aiBetaJs, /setFollowUpFromStoredConversation/);
+  assert.match(aiBetaJs, /renderFollowUpControls/);
+  assert.match(aiBetaJs, /renderStoredFollowUpControls/);
 });
 
 test("ai chat view has a Zico header identity and persistent bottom AI warning", () => {

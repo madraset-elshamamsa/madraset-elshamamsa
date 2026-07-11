@@ -16,6 +16,7 @@ type RetrievalCandidate = {
   source: "vector" | "lexical" | "metadata";
   score: number;
   chunk?: StoredChunk;
+  structuredMatch?: boolean;
 };
 
 type LexicalRecord = Partial<StoredChunk> & {
@@ -48,6 +49,12 @@ const METADATA_STRONG_SCORE_THRESHOLD = 65;
 const METADATA_WEAK_SCORE_THRESHOLD = 8;
 const METADATA_LEXICAL_KEY = "lexical:metadata";
 const DEFAULT_LEXICAL_CORPUS_KEYS = ["lexical:wa3zat"];
+const EMPTY_DOMAIN_FALLBACKS: Partial<Record<SemanticDomain, SemanticDomain[]>> = {
+  al7an: ["taqs", "bible", "ta3lim"],
+  coptic: ["tari5", "ta3lim", "taqs"],
+  school: ["ta3lim", "bible", "taqs"],
+  saints: ["tari5", "ta3lim"],
+};
 const QUERY_STOPWORDS = new Set(
   [
     "ايه",
@@ -125,14 +132,25 @@ export async function retrieveChunks(
     return vectorOnly.slice(0, topK);
   }
 
-  const lexicalCandidates = await retrieveLexicalCandidates(
+  const primaryLexicalDomains = lexicalFallbackDomains(routedDomains, vectorCandidates);
+  let lexicalCandidates = await retrieveLexicalCandidates(
     env,
     queryFeatures,
     candidateK,
-    lexicalFallbackDomains(routedDomains, vectorCandidates),
+    primaryLexicalDomains,
     route.scores,
     cpu,
   );
+  if (shouldExpandEmptyDomainFallback(routedDomains, vectorOnly, lexicalCandidates)) {
+    lexicalCandidates = await retrieveLexicalCandidates(
+      env,
+      queryFeatures,
+      candidateK,
+      expandedEmptyDomainFallbackDomains(primaryLexicalDomains),
+      route.scores,
+      cpu,
+    );
+  }
   const metadataCandidates =
     shouldUseMetadataFallback(routedDomains, route.scores) ||
       (vectorCandidates[0]?.score ?? 1) < LEXICAL_LOW_VECTOR_SCORE_THRESHOLD
@@ -153,7 +171,12 @@ export async function retrieveChunks(
   const hasTopNonBibleVectorCandidate = hasTopNonBibleVectorResult(vectorOnly);
   const fallbackCandidates = [
     ...lexicalCandidates.filter(
-      (candidate) => !(hasTopNonBibleVectorCandidate && isBibleLexicalCandidate(candidate)),
+      (candidate) =>
+        !(
+          hasTopNonBibleVectorCandidate &&
+          isBibleLexicalCandidate(candidate) &&
+          !hasStrongStructuredLexicalMatch(candidate, queryFeatures)
+        ),
     ),
     ...metadataForFusion,
   ];
@@ -254,7 +277,7 @@ export async function debugRetrieveChunks(
   const routedDomains = route.domains;
   const lexicalCorpora = await loadLexicalCorpora(env, routedDomains, normalizedQuery, route.scores);
   const sampleChunk = await env.ASSISTANT_CHUNKS?.get(sampleKey, { type: "json" });
-  const lexicalCandidates = await retrieveLexicalCandidates(
+  let lexicalCandidates = await retrieveLexicalCandidates(
     env,
     normalizedQuery,
     candidateK,
@@ -276,6 +299,17 @@ export async function debugRetrieveChunks(
     embeddingLength = vectorDebug.embeddingLength;
   } catch (error) {
     vectorError = error instanceof Error ? error.message : String(error);
+  }
+
+  const vectorChunksForFallback = await hydrateCandidates(env, vectorCandidates, topK);
+  if (shouldExpandEmptyDomainFallback(routedDomains, vectorChunksForFallback, lexicalCandidates)) {
+    lexicalCandidates = await retrieveLexicalCandidates(
+      env,
+      normalizedQuery,
+      candidateK,
+      expandedEmptyDomainFallbackDomains(routedDomains),
+      route.scores,
+    );
   }
 
   const fused = fuseCandidates([...vectorCandidates, ...lexicalCandidates]);
@@ -500,6 +534,7 @@ async function retrieveLexicalCandidates(
       rank: index + 1,
       source: "lexical" as const,
       score: entry.score,
+      structuredMatch: hasStructuredLexicalMatch(entry.chunk, features),
       chunk: isStoredChunk(entry.chunk) ? entry.chunk : undefined,
     }));
   cpu?.addPhase("lexical_scoring", performance.now() - startedAt);
@@ -851,12 +886,71 @@ function lexicalFallbackDomains(
   return routedDomains;
 }
 
+function shouldExpandEmptyDomainFallback(
+  routedDomains: SemanticDomain[],
+  vectorChunks: RetrievedChunk[],
+  lexicalCandidates: RetrievalCandidate[],
+): boolean {
+  return (
+    vectorChunks.length === 0 &&
+    lexicalCandidates.length === 0 &&
+    routedDomains.some((domain) => EMPTY_DOMAIN_FALLBACKS[domain]?.length)
+  );
+}
+
+function expandedEmptyDomainFallbackDomains(routedDomains: SemanticDomain[]): SemanticDomain[] {
+  const domains = new Set<SemanticDomain>(routedDomains);
+  for (const domain of routedDomains) {
+    for (const fallback of EMPTY_DOMAIN_FALLBACKS[domain] ?? []) {
+      domains.add(fallback);
+    }
+  }
+  return [...domains];
+}
+
 function isBibleChunk(chunk: RetrievedChunk): boolean {
   return chunk.semanticDomain === "bible" || chunk.chunk_id.startsWith("bible-summary:");
 }
 
 function isBibleLexicalCandidate(candidate: RetrievalCandidate): boolean {
   return candidate.chunk_id.startsWith("bible-summary:") || candidate.chunk_id.startsWith("verse:");
+}
+
+function hasStrongStructuredLexicalMatch(
+  candidate: RetrievalCandidate,
+  query: LexicalQueryFeatures,
+): boolean {
+  void query;
+  return candidate.score >= LEXICAL_STRONG_SCORE_THRESHOLD && candidate.structuredMatch === true;
+}
+
+function hasStructuredLexicalMatch(
+  chunk: LexicalRecord,
+  query: LexicalQueryFeatures,
+): boolean {
+  return query.coverageTokenGroups.some((group) =>
+    structuredLexicalValues(chunk).some((value) =>
+      group.some(
+        (token) =>
+          value.includes(token) ||
+          stripInternalAlefs(value).includes(stripInternalAlefs(token)),
+      ),
+    ),
+  );
+}
+
+function structuredLexicalValues(chunk: Partial<StoredChunk>): string[] {
+  return [
+    chunk.events,
+    chunk.aliases,
+    chunk.entities,
+    chunk.places,
+    chunk.symbols,
+    chunk.themes,
+    chunk.enriched_terms,
+  ]
+    .map((value) => normalizeLexicalValue(joinedField(value)))
+    .filter(Boolean);
 }
 
 function hasTopNonBibleVectorResult(vectorChunks: RetrievedChunk[]): boolean {
