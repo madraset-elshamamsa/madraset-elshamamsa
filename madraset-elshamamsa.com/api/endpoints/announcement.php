@@ -209,7 +209,7 @@ function getAnnouncement($db)
             $socialDbName = "Taqs";
             $socialBgName = "taqs";
             $socialBadgeText = "طقس";
-            $socialMessage = '<a href="https://madraset-elshamamsa.com/articles/Ma3lomat/SomRosol.php">صوم الرسل</a>';
+            $socialMessage = '<a href="https://madraset-elshamamsa.com/articles/Taqs/Odas.php">سنوي</a>';
         }
         echo json_encode(
             [

@@ -45,6 +45,12 @@ if (!function_exists('esc')) {
     <?php $pageDescription = "اسأل chatbot مدرسة الشمامسة عن الحاجات الموجودة على الموقع، ولو الإجابة موجودة هيقولها مع مراجع تساعدك تكمل قراءة ومراجعة.";
     echo '<meta name="description" content="' . $pageDescription . '">'; ?>
 
+    <!-- URL -->
+    <meta property="og:url" content="https://madraset-elshamamsa.com/ask-zico.php" />
+
+    <!-- Image -->
+    <meta property="og:image" content="https://assets.madraset-elshamamsa.com/images/chatbot/ZicoAvatarFull.png" />
+
     <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.css?v=9">
 </head>
 
@@ -112,12 +118,14 @@ if (!function_exists('esc')) {
         <div class="ai-beta-chat-view" id="aiBetaChatView" hidden>
             <section class="container card p-0 mb-5 ai-beta-chat" aria-label="AI Chat">
                 <div class="ai-beta-chat-tools align-items-center" aria-label="Settings">
-                    <div class="ai-beta-zico-header d-flex align-items-center justify-content-center gap-2" aria-label="ذيكو">
+                    <div class="ai-beta-zico-header d-flex align-items-center justify-content-center gap-2"
+                        aria-label="ذيكو">
                         <img class="ai-beta-zico-avatar" src="<?php echo esc($zicoAvatarDataUri); ?>" width="40"
                             height="40" alt="ذيكو" loading="lazy">
                         <span>ذيكو</span>
                     </div>
-                    <div class="ai-beta-chat-actions ai-beta-chat-actions-primary d-flex align-items-center justify-content-end gap-2">
+                    <div
+                        class="ai-beta-chat-actions ai-beta-chat-actions-primary d-flex align-items-center justify-content-end gap-2">
                         <button class="ai-beta-new-chat" id="aiBetaNewChat" type="button" aria-label="سؤال جديد">
                             <i class="fas fa-pen-to-square" aria-hidden="true"></i>
                         </button>
@@ -127,7 +135,8 @@ if (!function_exists('esc')) {
                             <span>History</span>
                         </button>
                     </div>
-                    <div class="ai-beta-chat-actions ai-beta-chat-actions-secondary d-flex align-items-center justify-content-start gap-2">
+                    <div
+                        class="ai-beta-chat-actions ai-beta-chat-actions-secondary d-flex align-items-center justify-content-start gap-2">
                         <button class="ai-beta-sound-toggle" id="aiBetaSoundToggle" type="button" aria-pressed="false">
                             <i class="fas fa-volume-mute" aria-hidden="true"></i>
                             <span>الصوت مقفول</span>

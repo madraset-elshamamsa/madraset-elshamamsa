@@ -3,12 +3,40 @@
   "_library": "bible-summary",
   "_slug": "John3",
   "_title": "يوحنا التالتة",
-  "_reviewStatus": "candidate",
+  "_reviewStatus": "reviewed",
   "_notes": "Human-editable retrieval annotations. Add only source-backed entities, events, places, aliases, symbols, themes, or enriched_terms.",
-  "sections": {},
-  "_candidateGeneratedAt": "2026-06-18T16:08:08.558Z",
-  "_candidateNotes": "Review before trusting. Move useful values from _candidates into sections/top-level annotation fields, then set _reviewStatus to reviewed.",
-  "_candidates": {
-    "sections": {}
+  "sections": {
+    "0": {
+      "entities": [
+        "القديس يوحنا الحبيب",
+        "غايس",
+        "ديوتريفس",
+        "ديوتريفوس",
+        "ديمتريوس"
+      ],
+      "events": [
+        "تحية يوحنا لغايس",
+        "وصية بضيافة الغرباء",
+        "تحذير من القيادة المتكبرة",
+        "رفض ديوتريفس للكارزين"
+      ],
+      "places": [],
+      "aliases": [
+        "يوحنا الثالثة",
+        "يوحنا التالتة",
+        "غايس الخادم المضيف",
+        "ديوتريفس الذي يحب أن يكون الأول",
+        "ديوتريفوس",
+        "ديمتريوس"
+      ],
+      "symbols": [],
+      "themes": [
+        "قبول الآخرين في المسيح",
+        "ضيافة الغرباء",
+        "الخدمة بالحق",
+        "رفض الكبرياء في القيادة"
+      ],
+      "enriched_terms": []
+    }
   }
 }

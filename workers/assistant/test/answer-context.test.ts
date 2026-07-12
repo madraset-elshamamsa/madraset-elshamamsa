@@ -57,6 +57,29 @@ describe("parseAnswerContextOptions", () => {
       excerptChars: 200,
     });
   });
+
+  test("does not cap large configured excerpts by default", () => {
+    expect(
+      parseAnswerContextOptions({
+        ASSISTANT_CONTEXT_EXCERPT_CHARS: "7000",
+      }),
+    ).toEqual({
+      topK: 3,
+      excerptChars: 7000,
+    });
+  });
+
+  test("caps large excerpts only when an explicit max is configured", () => {
+    expect(
+      parseAnswerContextOptions({
+        ASSISTANT_CONTEXT_EXCERPT_CHARS: "7000",
+        ASSISTANT_CONTEXT_MAX_EXCERPT_CHARS: "4000",
+      }),
+    ).toEqual({
+      topK: 3,
+      excerptChars: 4000,
+    });
+  });
 });
 
 describe("buildAnswerContext", () => {

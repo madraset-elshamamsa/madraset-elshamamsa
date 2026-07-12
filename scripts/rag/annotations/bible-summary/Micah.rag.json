@@ -3,12 +3,41 @@
   "_library": "bible-summary",
   "_slug": "Micah",
   "_title": "ميخا",
-  "_reviewStatus": "candidate",
+  "_reviewStatus": "reviewed",
   "_notes": "Human-editable retrieval annotations. Add only source-backed entities, events, places, aliases, symbols, themes, or enriched_terms.",
-  "sections": {},
-  "_candidateGeneratedAt": "2026-06-18T16:08:08.763Z",
-  "_candidateNotes": "Review before trusting. Move useful values from _candidates into sections/top-level annotation fields, then set _reviewStatus to reviewed.",
-  "_candidates": {
-    "sections": {}
+  "sections": {
+    "1": {
+      "entities": [
+        "ميخا النبي",
+        "السيد المسيح",
+        "داود النبي",
+        "هيرودس",
+        "رؤساء الكهنة"
+      ],
+      "events": [
+        "نبوة ميخا عن ميلاد السيد المسيح",
+        "ميلاد السيد المسيح في بيت لحم",
+        "السبي والرجوع ومجيء المسيح"
+      ],
+      "places": [
+        "بيت لحم",
+        "بيت لحم أفراتة",
+        "أورشليم",
+        "يهوذا"
+      ],
+      "aliases": [
+        "تنبأ ميخا عن مكان ميلاد المسيح",
+        "مكان ميلاد السيد المسيح",
+        "المسيح يولد في بيت لحم",
+        "بيت لحم أفراتة"
+      ],
+      "symbols": [],
+      "themes": [
+        "مجيء المسيح",
+        "الرجاء بعد السبي",
+        "أزلية السيد المسيح"
+      ],
+      "enriched_terms": []
+    }
   }
 }

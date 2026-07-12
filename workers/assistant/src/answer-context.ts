@@ -6,7 +6,7 @@ const DEFAULT_EXCERPT_CHARS = 1200;
 const MIN_CONTEXT_TOP_K = 1;
 const MAX_CONTEXT_TOP_K = 8;
 const MIN_EXCERPT_CHARS = 200;
-const MAX_EXCERPT_CHARS = 4000;
+const DEFAULT_MAX_EXCERPT_CHARS = 0;
 
 export type AnswerContextOptions = {
   topK: number;
@@ -56,7 +56,7 @@ export function parseAnswerContextOptions(env: Env): AnswerContextOptions {
       env.ASSISTANT_CONTEXT_EXCERPT_CHARS,
       DEFAULT_EXCERPT_CHARS,
       MIN_EXCERPT_CHARS,
-      MAX_EXCERPT_CHARS,
+      parseOptionalMaxExcerptChars(env.ASSISTANT_CONTEXT_MAX_EXCERPT_CHARS),
     ),
   };
 }
@@ -142,6 +142,14 @@ function firstTokenIndex(text: string, tokens: string[]): number {
   return indexes.length ? Math.min(...indexes) : -1;
 }
 
+function parseOptionalMaxExcerptChars(value: string | undefined): number {
+  const parsed = Number.parseInt(value ?? "", 10);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return DEFAULT_MAX_EXCERPT_CHARS;
+  }
+  return Math.max(MIN_EXCERPT_CHARS, parsed);
+}
+
 function parseBoundedInt(
   value: string | undefined,
   fallback: number,
@@ -152,5 +160,6 @@ function parseBoundedInt(
   if (!Number.isFinite(parsed)) {
     return fallback;
   }
-  return Math.min(max, Math.max(min, parsed));
+  const minBounded = Math.max(min, parsed);
+  return max > 0 ? Math.min(max, minBounded) : minBounded;
 }

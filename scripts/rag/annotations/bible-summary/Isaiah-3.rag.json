@@ -3,12 +3,43 @@
   "_library": "bible-summary",
   "_slug": "Isaiah-3",
   "_title": "إشعياء - الجزء التالت (إصحاح 28 ل 39)",
-  "_reviewStatus": "candidate",
+  "_reviewStatus": "reviewed",
   "_notes": "Human-editable retrieval annotations. Add only source-backed entities, events, places, aliases, symbols, themes, or enriched_terms.",
-  "sections": {},
-  "_candidateGeneratedAt": "2026-06-18T16:08:08.834Z",
-  "_candidateNotes": "Review before trusting. Move useful values from _candidates into sections/top-level annotation fields, then set _reviewStatus to reviewed.",
-  "_candidates": {
-    "sections": {}
+  "sections": {
+    "0": {
+      "entities": [
+        "حزقيا الملك",
+        "إشعياء النبي",
+        "سنحاريب",
+        "ربشاقي",
+        "إلياقيم بن حلقيا",
+        "شبنا",
+        "آشور"
+      ],
+      "events": [
+        "حصار أورشليم",
+        "حصار أشور لأورشليم",
+        "إنقاذ أورشليم من أشور",
+        "موت جيش أشور",
+        "صلاة حزقيا"
+      ],
+      "places": [
+        "أورشليم",
+        "يهوذا",
+        "آشور"
+      ],
+      "aliases": [
+        "ربشاقى",
+        "سنحاريب ملك أشور",
+        "شبنا الكاتب",
+        "إلياقيم بن حلقيا الذي على البيت"
+      ],
+      "symbols": [],
+      "themes": [
+        "الحصار الآشوري",
+        "فترة حزقيا الملك"
+      ],
+      "enriched_terms": []
+    }
   }
 }
