@@ -1,6 +1,6 @@
 (function () {
   const config = window.MadrasetAssistantBeta || {};
-  const messageEndpoint = String(config.messageEndpoint || "/chatbot/ai-beta-message.php");
+  const messageEndpoint = String(config.messageEndpoint || "/chatbot/ask-zico-message.php");
   const maxMessageChars = Number(config.maxMessageChars) || 400;
   let userId = normalizeUserId(config.userId);
   let userIdPromise = null;
@@ -22,12 +22,12 @@
   const historyEmpty = document.getElementById("aiBetaHistoryEmpty");
   const historyClear = document.getElementById("aiBetaHistoryClear");
   const pageFeedback = document.getElementById("ai-beta-page-feedback");
-  const soundPreferenceKey = "madraset-assistant-sound-enabled";
-  const betaViewPreferenceKey = "madraset-assistant-beta-view";
-  const historyStorageKey = "madraset-assistant-chat-history-v1";
-  const conversationStorageKey = "madraset-assistant-conversation-id";
-  const historyRetentionMs = 7 * 24 * 60 * 60 * 1000;
-  const maxStoredConversations = 20;
+  const soundPreferenceKey = "madraset-ask-zico-sound-enabled";
+  const betaViewPreferenceKey = "madraset-ask-zico-view";
+  const legacyHistoryStorageKey = "madraset-assistant-chat-history-v1";
+  const historyStorageKeyPrefix = "madraset-ask-zico-chat-history-v1";
+  const conversationStorageKeyPrefix = "madraset-ask-zico-conversation-id";
+  const maxStoredConversations = 50;
   const maxStoredAnswerChars = 4200;
   const defaultPlaceholder = input ? input.getAttribute("placeholder") || "" : "";
 
@@ -36,8 +36,8 @@
   }
 
   const sessionId = getOrCreateSessionId();
-  let conversationId = getOrCreateConversationId();
   const assistantDeviceId = getOrCreateDeviceId();
+  let conversationId = getOrCreateConversationId();
   let lastResponse = null;
   let activeFollowUp = null;
   let followUpBanner = null;
@@ -94,13 +94,11 @@
     }
 
     const followUpForRequest = activeFollowUp;
-    if (!followUpForRequest && currentConversationHasSavedMessages()) {
-      prepareStandaloneConversation();
-    }
+    const userCreatedAt = new Date().toISOString();
 
     isSending = true;
     setFormDisabled(true);
-    appendUserMessage(message);
+    appendUserMessage(message, userCreatedAt);
     playAssistantCue("send");
     input.value = "";
     syncInputHeight();
@@ -139,8 +137,12 @@
       lastResponse = data;
       loadingMessage.remove();
       clearFollowUpContext();
-      await appendAssistantResponse(data, message);
-      saveConversationTurn(message, data);
+      const assistantCreatedAt = new Date().toISOString();
+      await appendAssistantResponse(data, message, assistantCreatedAt);
+      saveConversationTurn(message, data, {
+        userCreatedAt: userCreatedAt,
+        assistantCreatedAt: assistantCreatedAt,
+      });
       renderHistoryList();
       applyQuotaState(data, { initial: false });
       playAssistantCue("receive");
@@ -182,7 +184,7 @@
           return;
         }
 
-        if (!window.confirm("مسح كل محادثات AI Chat المحفوظة على الجهاز ده؟")) {
+        if (!window.confirm("مسح كل محادثات Ask Zico المحفوظة على الجهاز ده؟")) {
           return;
         }
 
@@ -239,19 +241,6 @@
     document.body.classList.remove("ai-beta-history-open");
   }
 
-  function currentConversationHasSavedMessages() {
-    return Boolean(currentConversation && Array.isArray(currentConversation.messages) && currentConversation.messages.length > 0);
-  }
-
-  function prepareStandaloneConversation() {
-    setConversationId(createStoredId());
-    currentConversation = createConversation(conversationId);
-    lastResponse = null;
-    clearFollowUpContext();
-    clearDynamicThread();
-    renderHistoryList();
-    closeHistoryDrawer();
-  }
 
   function handleNewChatClick(event) {
     event.preventDefault();
@@ -272,7 +261,7 @@
     applyBetaView("chat", { focusInput: true, persist: true });
   }
 
-  function saveConversationTurn(userMessage, data) {
+  function saveConversationTurn(userMessage, data, timestamps) {
     const now = new Date().toISOString();
     const assistantText = answerTextFromData(data);
     const history = readHistory();
@@ -281,13 +270,12 @@
 
     conversation.title = conversation.title || trimConversationTitle(userMessage);
     conversation.createdAt = conversation.createdAt || now;
-    conversation.updatedAt = now;
-    conversation.expiresAt = new Date(Date.now() + historyRetentionMs).toISOString();
+    conversation.updatedAt = timestamps && timestamps.assistantCreatedAt || now;
     conversation.messages = Array.isArray(conversation.messages) ? conversation.messages : [];
     conversation.messages.push({
       role: "user",
       text: String(userMessage || "").trim(),
-      createdAt: now,
+      createdAt: timestamps && timestamps.userCreatedAt || now,
     });
     conversation.messages.push({
       role: "assistant",
@@ -297,7 +285,7 @@
       messageId: typeof data.message_id === "string" ? data.message_id : null,
       confidence: data && data.confidence,
       citedChunkIds: citedChunkIdsFromResponse(data),
-      createdAt: now,
+      createdAt: timestamps && timestamps.assistantCreatedAt || now,
     });
 
     currentConversation = conversation;
@@ -390,7 +378,7 @@
 
       if (message.role === "user") {
         previousUserMessage = message.text || "";
-        appendUserMessage(previousUserMessage);
+        appendUserMessage(previousUserMessage, message.createdAt);
         return;
       }
 
@@ -416,6 +404,7 @@
       body.appendChild(renderSuggestedActions(message.suggestedActions));
     }
 
+    appendMessageTimestamp(body, message.createdAt);
     body.appendChild(renderStoredFollowUpControls(message, previousUserMessage));
     article.appendChild(body);
     appendToThread(article);
@@ -472,7 +461,6 @@
       title: "",
       createdAt: now,
       updatedAt: now,
-      expiresAt: new Date(Date.now() + historyRetentionMs).toISOString(),
       messages: [],
     };
   }
@@ -493,23 +481,21 @@
 
   function readHistory() {
     try {
-      const raw = localStorage.getItem(historyStorageKey);
+      const key = historyStorageKey();
+      const raw = localStorage.getItem(key) || localStorage.getItem(legacyHistoryStorageKey);
       const parsed = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(parsed)) {
         return [];
       }
 
-      const now = Date.now();
       const valid = parsed
-        .filter(function (item) {
-          return item && typeof item.id === "string" && Date.parse(item.expiresAt || item.updatedAt || "") > now;
-        })
+        .filter(function (item) { return item && typeof item.id === "string"; })
         .sort(function (a, b) {
-          return Date.parse(b.updatedAt || "") - Date.parse(a.updatedAt || "");
+          return Date.parse(b.updatedAt || b.createdAt || "") - Date.parse(a.updatedAt || a.createdAt || "");
         })
         .slice(0, maxStoredConversations);
 
-      if (valid.length !== parsed.length) {
+      if (valid.length !== parsed.length || !localStorage.getItem(key)) {
         writeHistory(valid);
       }
 
@@ -521,7 +507,7 @@
 
   function writeHistory(conversations) {
     try {
-      localStorage.setItem(historyStorageKey, JSON.stringify(conversations.slice(0, maxStoredConversations)));
+      localStorage.setItem(historyStorageKey(), JSON.stringify(conversations.slice(0, maxStoredConversations)));
     } catch (_error) {
       // Local history is a convenience feature; storage failures should not block chat.
     }
@@ -530,7 +516,7 @@
   function setConversationId(value) {
     conversationId = value;
     try {
-      localStorage.setItem(conversationStorageKey, value);
+      localStorage.setItem(conversationStorageKey(), value);
     } catch (_error) {
       // Conversation continuity is optional when storage is unavailable.
     }
@@ -554,21 +540,40 @@
       return "";
     }
 
-    const ageMs = Date.now() - timestamp;
-    if (ageMs < 60 * 60 * 1000) {
-      return "من شوية";
+    const ageMs = Math.max(0, Date.now() - timestamp);
+    if (ageMs < 60 * 1000) {
+      return "دلوقتي";
     }
-    if (ageMs < 24 * 60 * 60 * 1000) {
-      return "النهارده";
+
+    const units = [
+      { name: "week", ms: 7 * 24 * 60 * 60 * 1000 },
+      { name: "day", ms: 24 * 60 * 60 * 1000 },
+      { name: "hour", ms: 60 * 60 * 1000 },
+      { name: "minute", ms: 60 * 1000 },
+    ];
+    const unit = units.find(function (item) { return ageMs >= item.ms; }) || units[units.length - 1];
+    const amount = Math.max(1, Math.floor(ageMs / unit.ms));
+
+    try {
+      return new Intl.RelativeTimeFormat("ar-EG", { numeric: "auto" }).format(-amount, unit.name);
+    } catch (_error) {
+      return "من " + amount + " " + unit.name;
     }
-    if (ageMs < 48 * 60 * 60 * 1000) {
-      return "امبارح";
+  }
+
+  function formatExactTimestamp(value) {
+    const date = value instanceof Date ? value : new Date(Date.parse(value || ""));
+    if (!date || Number.isNaN(date.getTime())) {
+      return "";
     }
 
     try {
-      return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short" }).format(new Date(timestamp));
+      return new Intl.DateTimeFormat("ar-EG", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(date);
     } catch (_error) {
-      return new Date(timestamp).toLocaleDateString();
+      return date.toLocaleString();
     }
   }
 
@@ -781,7 +786,11 @@
   }
 
   function syncInputHeight() {
-    input.style.height = "";
+    input.style.height = "auto";
+    const maxHeight = window.innerWidth < 620 ? 132 : 176;
+    const nextHeight = Math.min(input.scrollHeight, maxHeight);
+    input.style.height = nextHeight + "px";
+    input.style.overflowY = input.scrollHeight > maxHeight ? "auto" : "hidden";
   }
 
 
@@ -866,7 +875,7 @@
   function initializeInlineFeedbackForm() {
     const subject = document.getElementById("form-contact-subject");
     if (subject) {
-      subject.value = "AI chat feedback";
+      subject.value = "Ask Zico feedback";
     }
   }
 
@@ -975,11 +984,28 @@
         return;
       }
 
+      primeAudioContext(context);
       playTone(context, type);
     } catch (_error) {
       // Keep chat usable if audio is blocked by the browser.
     }
   }
+  function primeAudioContext(context) {
+    if (!context || context.__askZicoPrimed) {
+      return;
+    }
+
+    try {
+      const source = context.createBufferSource();
+      source.buffer = context.createBuffer(1, 1, 22050);
+      source.connect(context.destination);
+      source.start(0);
+      context.__askZicoPrimed = true;
+    } catch (_error) {
+      // Some iOS/WebKit builds reject silent unlock buffers; the tone path remains best-effort.
+    }
+  }
+
   function updateCharacterCounter() {
     if (!characterCounter) {
       return;
@@ -1000,10 +1026,13 @@
     return normalized ? normalized : null;
   }
 
-  function appendUserMessage(message) {
+  function appendUserMessage(message, createdAt) {
     const article = createElement("article", "ai-beta-message ai-beta-message-user");
     const body = createElement("div", "ai-beta-message-body");
-    body.textContent = message;
+    const text = createElement("span", "ai-beta-message-text");
+    text.textContent = message;
+    body.appendChild(text);
+    appendMessageTimestamp(body, createdAt);
     article.appendChild(body);
     appendToThread(article);
   }
@@ -1017,7 +1046,7 @@
     return article;
   }
 
-  async function appendAssistantResponse(data, userMessage) {
+  async function appendAssistantResponse(data, userMessage, createdAt) {
     const article = createElement("article", "ai-beta-message ai-beta-message-assistant");
     const body = createElement("div", "ai-beta-message-body");
     const answerContainer = createElement("div", "ai-beta-typed-answer");
@@ -1036,6 +1065,7 @@
       body.appendChild(renderSuggestedActions(data.suggested_actions));
     }
 
+    appendMessageTimestamp(body, createdAt);
     body.appendChild(renderFollowUpControls(data, userMessage, answer));
     body.appendChild(renderFeedbackControls(data));
     scrollThreadToBottom();
@@ -1148,6 +1178,7 @@
     followUpBanner.appendChild(clearButton);
 
     form.parentNode.insertBefore(followUpBanner, form);
+    updateFollowUpBanner();
   }
 
   function renderFollowUpControls(data, userMessage, answer) {
@@ -1190,15 +1221,28 @@
       return;
     }
 
+    const label = followUpBanner.querySelector(".ai-beta-follow-up-text");
+    const clearButton = followUpBanner.querySelector(".ai-beta-follow-up-clear");
+
     if (!activeFollowUp) {
-      followUpBanner.hidden = true;
+      followUpBanner.classList.remove("is-active");
+      if (label) {
+        label.textContent = "السؤال الجديد مستقل. لو عايز تربطه بإجابة، اضغط متابعة على الإجابة دي.";
+      }
+      if (clearButton) {
+        clearButton.hidden = true;
+      }
+      followUpBanner.hidden = false;
       input.setAttribute("placeholder", defaultPlaceholder);
       return;
     }
 
-    const label = followUpBanner.querySelector(".ai-beta-follow-up-text");
+    followUpBanner.classList.add("is-active");
     if (label) {
       label.textContent = "متابعة على الإجابة السابقة";
+    }
+    if (clearButton) {
+      clearButton.hidden = false;
     }
     followUpBanner.hidden = false;
     input.setAttribute("placeholder", "اكتب سؤالك كمتابعة للإجابة اللي فاتت...");
@@ -1219,6 +1263,18 @@
     return uniqueStrings(chunks
       .filter(function (chunk) { return chunk && citationUrls.has(chunk.url); })
       .map(function (chunk) { return chunk.chunk_id; }));
+  }
+
+  function appendMessageTimestamp(body, createdAt) {
+    const label = formatExactTimestamp(createdAt);
+    if (!label) {
+      return;
+    }
+
+    const time = createElement("time", "ai-beta-message-time");
+    time.dateTime = new Date(Date.parse(createdAt)).toISOString();
+    time.textContent = label;
+    body.appendChild(time);
   }
 
   function renderFeedbackControls(data) {
@@ -1433,7 +1489,20 @@
   }
 
   function getOrCreateConversationId() {
-    return getOrCreateStoredId(conversationStorageKey);
+    return getOrCreateStoredId(conversationStorageKey());
+  }
+
+  function storageOwnerKey() {
+    const normalized = normalizeUserId(userId);
+    return normalized ? "user:" + normalized : "device:" + assistantDeviceId;
+  }
+
+  function historyStorageKey() {
+    return historyStorageKeyPrefix + ":" + storageOwnerKey();
+  }
+
+  function conversationStorageKey() {
+    return conversationStorageKeyPrefix + ":" + storageOwnerKey();
   }
 
   function getOrCreateDeviceId() {

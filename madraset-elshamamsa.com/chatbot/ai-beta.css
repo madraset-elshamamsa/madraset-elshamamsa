@@ -104,6 +104,18 @@ section.container.ai-beta-chat {
   color: var(--ai-beta-error-text);
 }
 
+.ai-beta-message-time {
+  display: block;
+  margin-top: 0.45rem;
+  color: var(--ai-beta-muted, #526176);
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+.ai-beta-message-user .ai-beta-message-time {
+  color: rgba(255, 255, 255, 0.78);
+}
+
 .ai-beta-message-body p {
   margin: 0 0 0.75rem;
 }
@@ -196,6 +208,20 @@ section.container.ai-beta-chat {
 }
 
 .ai-beta-follow-up-context[hidden] {
+  display: none;
+}
+
+.ai-beta-follow-up-context:not(.is-active) {
+  background: rgba(70, 115, 162, 0.045);
+  color: var(--ai-beta-muted, #526176);
+  font-size: 0.82rem;
+}
+
+.ai-beta-follow-up-context:not(.is-active) .ai-beta-follow-up-text {
+  font-weight: 700;
+}
+
+.ai-beta-follow-up-clear[hidden] {
   display: none;
 }
 
@@ -317,7 +343,7 @@ section.container.ai-beta-chat {
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: 0.55rem;
   row-gap: 0.28rem;
-  align-items: center;
+  align-items: end;
   padding: 0.85rem 1rem;
   border-top: 1px solid var(--ai-beta-border);
   background: var(--ai-beta-surface);
@@ -325,11 +351,10 @@ section.container.ai-beta-chat {
 
 .ai-beta-form textarea {
   width: 100%;
-  height: var(--ai-beta-composer-control-size);
   min-height: var(--ai-beta-composer-control-size);
-  max-height: var(--ai-beta-composer-control-size);
+  max-height: 11rem;
   resize: none;
-  overflow-y: auto;
+  overflow-y: hidden;
   box-sizing: border-box;
   border: 1px solid var(--ai-beta-border);
   border-radius: 14px;
@@ -416,6 +441,7 @@ section.container.ai-beta-chat {
 }
 
 [data-mdb-theme="dark"] .ai-beta-message-user .ai-beta-message-body,
+[data-mdb-theme="dark"] .ai-beta-message-user .ai-beta-message-time,
 [data-mdb-theme="dark"] .ai-beta-send,
 [data-mdb-theme="dark"] .ai-beta-feedback-button:hover,
 [data-mdb-theme="dark"] .ai-beta-feedback-button.is-selected {
@@ -503,8 +529,7 @@ section.container.ai-beta-chat {
     font-size: 0.84rem;
   }
 
-  .ai-beta-follow-up-clear span,
-  .ai-beta-follow-up-button span {
+  .ai-beta-follow-up-clear span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -513,11 +538,17 @@ section.container.ai-beta-chat {
     white-space: nowrap;
   }
 
-  .ai-beta-follow-up-clear,
-  .ai-beta-follow-up-button {
+  .ai-beta-follow-up-clear {
     width: 2.15rem;
     height: 2.15rem;
     padding: 0;
+  }
+
+  .ai-beta-follow-up-button {
+    width: auto;
+    min-height: 2.15rem;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.78rem;
   }
 
   .ai-beta-form {
@@ -530,9 +561,8 @@ section.container.ai-beta-chat {
   }
 
   .ai-beta-form textarea {
-    height: var(--ai-beta-composer-control-size);
     min-height: var(--ai-beta-composer-control-size);
-    max-height: var(--ai-beta-composer-control-size);
+    max-height: 8.25rem;
     padding: 0.54rem 0.78rem;
     font-size: 1rem;
   }
@@ -1589,7 +1619,7 @@ section.container.ai-beta-chat {
   }
 }
 
-/* Toolbar widgets replace the old AI Chat title. */
+/* Toolbar widgets replace the old title. */
 .ai-beta-chat-title {
   display: none;
 }
@@ -1649,5 +1679,98 @@ section.container.ai-beta-chat {
 
   .ai-beta-chat-actions {
     gap: 0.25rem !important;
+  }
+}
+
+
+/* Ask Zico page-view identity block. */
+.ai-beta-page-zico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  max-width: 34rem;
+  margin: 0.8rem auto 0;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgba(70, 115, 162, 0.14);
+  border-radius: 8px;
+  background: rgba(70, 115, 162, 0.045);
+  color: var(--madrasa-dark, #243a51);
+  text-align: start;
+}
+
+.ai-beta-page-zico-avatar-wrap {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: clamp(4.75rem, 10vw, 6.75rem);
+  height: clamp(4.75rem, 10vw, 6.75rem);
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0.35rem 0.85rem rgba(36, 58, 81, 0.12);
+  overflow: hidden;
+}
+
+.ai-beta-page-zico-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ai-beta-page-zico-copy {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+  line-height: 1.55;
+}
+
+.ai-beta-page-zico-copy strong {
+  color: var(--madrasa-dark, #243a51);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.ai-beta-page-zico-copy span {
+  color: var(--ai-beta-muted, #526176);
+  font-size: 0.88rem;
+}
+
+[data-mdb-theme="dark"] .ai-beta-page-zico {
+  border-color: rgba(90, 141, 212, 0.22);
+  background: rgba(90, 141, 212, 0.08);
+  color: #e0e0e0;
+}
+
+[data-mdb-theme="dark"] .ai-beta-page-zico-avatar-wrap {
+  background: #2d2d2d;
+  box-shadow: none;
+}
+
+[data-mdb-theme="dark"] .ai-beta-page-zico-copy strong {
+  color: #e0e0e0;
+}
+
+[data-mdb-theme="dark"] .ai-beta-page-zico-copy span {
+  color: #b8c0ca;
+}
+
+@media (max-width: 620px) {
+  .ai-beta-page-zico {
+    gap: 0.65rem;
+    margin-top: 0.65rem;
+    padding: 0.55rem 0.65rem;
+  }
+
+  .ai-beta-page-zico-avatar-wrap {
+    width: 4.2rem;
+    height: 4.2rem;
+  }
+
+  .ai-beta-page-zico-copy strong {
+    font-size: 0.92rem;
+  }
+
+  .ai-beta-page-zico-copy span {
+    font-size: 0.8rem;
   }
 }

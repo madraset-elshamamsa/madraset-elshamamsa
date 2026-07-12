@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const betaUrl = process.env.AI_BETA_URL || "http://localhost:8080/chatbot/ai-beta.php";
+const betaUrl = process.env.AI_BETA_URL || "http://localhost:8080/ask-zico.php";
 
 const cases = [
   { name: "desktop-light", width: 1366, height: 900, theme: "light" },
