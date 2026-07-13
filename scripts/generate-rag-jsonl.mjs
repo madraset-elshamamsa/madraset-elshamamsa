@@ -72,7 +72,7 @@ const LIBRARY_DEFAULTS = {
     mdxDir:
       "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/taqs",
     htmlDir: path.join(repoRoot, "cdn", "content", "articles", "Taqs"),
-    annotationsDir: "",
+    annotationsDir: path.join(repoRoot, "scripts", "rag", "annotations", "taqs"),
   },
   verse: {
     metadata: path.join(
@@ -1086,7 +1086,7 @@ function buildChunks(record, source, args) {
   const metadataText = metadataSearchText(record, slug, source);
   const semanticDomain = semanticDomainForRecord(record, args.library);
   const facets = facetsForRecord(record, args.library, semanticDomain);
-  const annotationFile = semanticDomain === "bible" ? loadAnnotations(args, slug) : {};
+  const annotationFile = loadAnnotations(args, slug);
 
   const parts = splitLongText(source.fullText, args.maxChars);
   let chunkIndex = 0;
@@ -1096,8 +1096,9 @@ function buildChunks(record, source, args) {
     const chunkId = `${args.library}:${slug}:${chunkIndex}`;
     const section = extractChunkHeading(part);
     const annotations = annotationsForChunk(annotationFile, section, chunkIndex);
-    const bibleEnrichment =
-      semanticDomain === "bible" ? enrichBibleDomainChunk(part, section, annotations) : {};
+    const hasAnnotations = ANNOTATION_FIELDS.some((field) => annotations[field].length > 0);
+    const shouldEnrich = semanticDomain === "bible" || hasAnnotations;
+    const bibleEnrichment = shouldEnrich ? enrichBibleDomainChunk(part, section, annotations) : {};
     chunks.push({
       doc_id: `${args.library}:${slug}`,
       chunk_id: chunkId,
@@ -1116,7 +1117,7 @@ function buildChunks(record, source, args) {
       semanticDomain,
       facets,
       ...bibleEnrichment,
-      ...(semanticDomain === "bible"
+      ...(shouldEnrich
         ? { detail_search_text: bibleDetailSearchText(part, annotations) }
         : {}),
       // `text` is the original Arabic (with tashkeel, Coptic preserved).

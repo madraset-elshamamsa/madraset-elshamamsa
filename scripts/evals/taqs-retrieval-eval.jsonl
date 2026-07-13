@@ -8,3 +8,7 @@
 {"id":"taqs-core-008","tier":"core","query":"ما هو طقس أسبوع الآلام؟","expected_title":"ترتيب أسبوع الآلام","expected_source_ref":"Osbo3ElAlam.mdx","tests":"Holy Week order"}
 {"id":"taqs-core-009","tier":"core","query":"ما هو سر التوبة والاعتراف؟","expected_title":"سر التوبة و الاعتراف","expected_source_ref":"SerTobaE3teraf.mdx","tests":"Confession sacrament"}
 {"id":"taqs-core-010","tier":"core","query":"ما هي أسرار الكنيسة السبعة؟","expected_title":"أسرار الكنيسة السبعة","expected_source_ref":"Asrar.mdx","tests":"Seven sacraments"}
+{"id":"taqs-core-011","tier":"core","query":"كلمات الأنافورا من الكتاب المقدس","expected_title":"كلمات القداس من الكتاب المقدس","expected_source_ref":"BibleInHolyMass.mdx","tests":"Bible references for anaphora words in the liturgy"}
+{"id":"taqs-core-012","tier":"core","query":"مرجعية صلاة الصلح من الكتاب المقدس","expected_title":"كلمات القداس من الكتاب المقدس","expected_source_ref":"BibleInHolyMass.mdx","tests":"Bible references for reconciliation prayer"}
+{"id":"taqs-core-013","tier":"core","query":"الإبروسفارين يرمز لإيه؟","expected_title":"تقديم الحمل","expected_source_ref":"Ta2dimEl7amal.mdx","tests":"Eprospharin symbolism in offering of the lamb"}
+{"id":"taqs-core-014","tier":"core","query":"امتى بيحل الروح القدس في سر الزيجة؟","expected_title":"طقس سر الإكليل","expected_source_ref":"TaqsEklil.mdx","tests":"Holy Spirit invocation in crowning sacrament"}

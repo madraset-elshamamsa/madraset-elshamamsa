@@ -88,4 +88,16 @@ describe("routeRetrievalDomains", () => {
     expect(domains).toContain("taqs");
     expect(domains).toContain("tari5");
   });
+
+  test("routes Mass-part and sacramental ritual phrases to taqs", () => {
+    expect(routeRetrievalDomains("كلمات الأنافورا من الكتاب المقدس").domains).toContain("taqs");
+    expect(routeRetrievalDomains("مرجعية صلاة الصلح من الكتاب المقدس").domains).toContain("taqs");
+    expect(routeRetrievalDomains("الإبروسفارين يرمز لإيه؟").domains).toContain("taqs");
+    expect(routeRetrievalDomains("امتى بيحل الروح القدس في سر الزيجة؟").domains).toContain("taqs");
+  });
+
+  test("does not give bare marriage language a taqs route score without sacramental phrasing", () => {
+    expect(routeRetrievalDomains("إيه نصائح الزواج؟").scores.taqs).toBe(0);
+    expect(routeRetrievalDomains("إيه معنى الزيجة؟").scores.taqs).toBe(0);
+  });
 });

@@ -629,7 +629,7 @@ function scoreMetadataChunk(chunk: LexicalRecord, query: LexicalQueryFeatures): 
   return exactNameBoost + scoreLexicalChunk({ ...chunk, text: undefined, search_text: undefined }, query);
 }
 function scoreLexicalChunk(chunk: LexicalRecord, query: LexicalQueryFeatures): number {
-  const shouldUseEnrichment = chunk.semanticDomain === "bible";
+  const shouldUseEnrichment = chunk.semanticDomain === "bible" || chunk.semanticDomain === "taqs";
   const haystacks = [
     { value: chunk.title, weight: 20 },
     { value: chunk.section, weight: 10 },

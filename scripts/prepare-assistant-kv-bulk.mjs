@@ -224,7 +224,7 @@ function addLexicalChunk(lexicalByKey, lexicalKey, chunk) {
   lexicalChunks.push(
     compactLexicalChunk(chunk, {
       includeSearchText: lexicalKey.startsWith("lexical:domain:") || lexicalKey === "lexical:facet:verse",
-      includeDetailSearchText: lexicalKey === "lexical:facet:bible-summary-detail",
+      includeDetailSearchText: lexicalKey === "lexical:domain:taqs" || lexicalKey === "lexical:facet:bible-summary-detail",
     }),
   );
   lexicalByKey.set(lexicalKey, lexicalChunks);
