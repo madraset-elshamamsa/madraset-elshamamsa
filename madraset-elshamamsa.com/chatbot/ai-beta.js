@@ -44,6 +44,10 @@
   let quotaBanner = null;
   let quotaLocked = false;
   let quotaWelcomeShown = false;
+  let isTypingAssistantAnswer = false;
+  let typingAutoScrollInterrupted = false;
+  let pendingThreadScrollIntent = false;
+  let threadScrollIntentTimer = 0;
   let soundEnabled = readSoundPreference();
   let audioContext = null;
   let isSending = false;
@@ -53,6 +57,7 @@
   initializeSoundToggle();
   initializeViewToggle();
   initializeHistoryDrawer();
+  initializeThreadScrollInterruption();
   restoreConversationIfNeeded();
   initializeInlineFeedbackForm();
   initializeQuotaBanner();
@@ -785,6 +790,43 @@
     }, 0);
   }
 
+  function initializeThreadScrollInterruption() {
+    ["wheel", "touchmove"].forEach(function (eventName) {
+      thread.addEventListener(eventName, markThreadScrollIntent, { passive: true });
+    });
+
+    thread.addEventListener("pointerdown", markThreadScrollIntent, { passive: true });
+    thread.addEventListener("scroll", function () {
+      if (isTypingAssistantAnswer && pendingThreadScrollIntent) {
+        typingAutoScrollInterrupted = true;
+      }
+    }, { passive: true });
+
+    thread.addEventListener("keydown", function (event) {
+      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) {
+        markThreadScrollIntent();
+      }
+    });
+  }
+
+  function markThreadScrollIntent() {
+    pendingThreadScrollIntent = true;
+    if (isTypingAssistantAnswer) {
+      typingAutoScrollInterrupted = true;
+    }
+
+    window.clearTimeout(threadScrollIntentTimer);
+    threadScrollIntentTimer = window.setTimeout(function () {
+      pendingThreadScrollIntent = false;
+    }, 1200);
+  }
+
+  function resetTypingAutoScroll() {
+    typingAutoScrollInterrupted = false;
+    pendingThreadScrollIntent = false;
+    window.clearTimeout(threadScrollIntentTimer);
+  }
+
   function syncInputHeight() {
     input.style.height = "auto";
     const maxHeight = window.innerWidth < 620 ? 132 : 176;
@@ -1051,6 +1093,7 @@
     const body = createElement("div", "ai-beta-message-body");
     const answerContainer = createElement("div", "ai-beta-typed-answer");
     const answer = answerTextFromData(data);
+    resetTypingAutoScroll();
 
     body.appendChild(answerContainer);
     article.appendChild(body);
@@ -1068,7 +1111,9 @@
     appendMessageTimestamp(body, createdAt);
     body.appendChild(renderFollowUpControls(data, userMessage, answer));
     body.appendChild(renderFeedbackControls(data));
-    scrollThreadToBottom();
+    if (!typingAutoScrollInterrupted) {
+      scrollThreadToBottom();
+    }
   }
 
   function appendAssistantError(message) {
@@ -1359,6 +1404,7 @@
       return;
     }
 
+    isTypingAssistantAnswer = true;
     container.classList.add("is-typing");
     const lines = markdown.split(/\r?\n/);
     let list = null;
@@ -1390,6 +1436,7 @@
 
     container.classList.remove("is-typing");
     container.replaceChildren(renderMarkdown(markdown));
+    isTypingAssistantAnswer = false;
   }
 
   async function typeTextInto(element, text) {
@@ -1402,7 +1449,9 @@
       rendered += group;
       element.textContent = rendered;
       index += groupSize;
-      scrollThreadToBottom();
+      if (!typingAutoScrollInterrupted) {
+        scrollThreadToBottom();
+      }
       await sleep(getTypingDelay(group, index >= tokens.length));
     }
   }

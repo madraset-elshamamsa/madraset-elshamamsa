@@ -34,8 +34,8 @@ test("public Ask Zico route exposes page view, chat view, controls, inline feedb
   has(askZicoPagePhp, "contact-us-form.php");
   has(askZicoPagePhp, "validate-forms.js");
   has(askZicoPagePhp, "id=\"aiBetaSoundToggle\"");
-  has(askZicoPagePhp, "ai-beta.css?v=10");
-  has(askZicoPagePhp, "ai-beta.js?v=10");
+  has(askZicoPagePhp, "ai-beta.css?v=11");
+  has(askZicoPagePhp, "ai-beta.js?v=11");
   lacks(askZicoPagePhp, "contactus.php?source=ai-chat#contact-form");
 });
 
@@ -86,6 +86,18 @@ test("Ask Zico scrolls the chat thread into view when a message is submitted", (
   has(aiBetaJs, "thread.scrollIntoView");
   has(aiBetaJs, "block: \"start\"");
   has(aiBetaJs, "prefersReducedMotion() ? \"auto\" : \"smooth\"");
+});
+
+test("Ask Zico stops typing auto-scroll when the user scrolls the thread", () => {
+  has(aiBetaJs, "initializeThreadScrollInterruption");
+  has(aiBetaJs, "isTypingAssistantAnswer");
+  has(aiBetaJs, "typingAutoScrollInterrupted");
+  has(aiBetaJs, "pendingThreadScrollIntent");
+  has(aiBetaJs, '["wheel", "touchmove"]');
+  has(aiBetaJs, "thread.addEventListener(eventName, markThreadScrollIntent");
+  has(aiBetaJs, 'thread.addEventListener("scroll"');
+  has(aiBetaJs, "resetTypingAutoScroll()");
+  has(aiBetaJs, "if (!typingAutoScrollInterrupted) {");
 });
 
 test("Ask Zico composer autosizes the textarea while keeping the send button aligned", () => {
