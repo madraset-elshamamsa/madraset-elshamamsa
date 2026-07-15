@@ -11,6 +11,7 @@ export type SemanticDomain =
 export type DomainRoute = {
   domains: SemanticDomain[];
   scores: Record<SemanticDomain, number>;
+  strictDomains?: boolean;
 };
 
 const ALL_DOMAINS: SemanticDomain[] = [
@@ -116,6 +117,7 @@ export function routeRetrievalDomains(query: string): DomainRoute {
     SemanticDomain,
     number
   >;
+  let strictDomains = false;
 
   for (const domain of ALL_DOMAINS) {
     for (const term of NORMALIZED_DOMAIN_TERMS[domain]) {
@@ -150,6 +152,24 @@ export function routeRetrievalDomains(query: string): DomainRoute {
     scores.tari5 += 2;
   }
 
+  if (hasMonasticismIntent(normalized)) {
+    boostHistoryAndSaints(scores, 6);
+  }
+
+  if (hasHistoricalOfficeIntent(normalized)) {
+    boostHistoryAndSaints(scores, 5);
+  }
+
+  if (hasPersonEpithetLookupIntent(normalized)) {
+    boostHistoryAndSaints(scores, 5);
+  }
+
+  if (scores.taqs > 0 && hasLiturgicalAuthorshipIntent(normalized)) {
+    boostHistoryAndSaints(scores, 8);
+    scores.taqs = 0;
+    strictDomains = true;
+  }
+
   const maxScore = Math.max(...Object.values(scores));
   if (maxScore <= 0) {
     return { domains: ["ta3lim", "bible", "taqs"], scores };
@@ -172,7 +192,48 @@ export function routeRetrievalDomains(query: string): DomainRoute {
     domains.add("ta3lim");
   }
 
-  return { domains: [...domains], scores };
+  return { domains: [...domains], scores, strictDomains };
+}
+
+function boostHistoryAndSaints(
+  scores: Record<SemanticDomain, number>,
+  boost: number,
+): void {
+  const score = Math.max(scores.tari5, scores.saints) + boost;
+  scores.tari5 = score;
+  scores.saints = score;
+}
+
+function hasMonasticismIntent(normalized: string): boolean {
+  return ["رهبنه", "رهبان", "راهب", "اديره", "دير", "نسك"].some((term) =>
+    normalized.includes(term),
+  );
+}
+
+function hasHistoricalOfficeIntent(normalized: string): boolean {
+  return ["والي", "الوالي"].some((term) => normalized.includes(term));
+}
+
+function hasPersonEpithetLookupIntent(normalized: string): boolean {
+  const identityLookup = ["مين هو", "من هو", "مين هي", "من هي"].some((term) =>
+    normalized.includes(term),
+  );
+  const epithetLanguage = ["اتسمي", "لقب", "الملقب", "المعروف باسم"].some((term) =>
+    normalized.includes(term),
+  );
+  return identityLookup && epithetLanguage;
+}
+
+function hasLiturgicalAuthorshipIntent(normalized: string): boolean {
+  return [
+    "واضع",
+    "من وضع",
+    "مين وضع",
+    "مين اللي وضع",
+    "مولف",
+    "من الف",
+    "مين الف",
+  ].some((term) => normalized.includes(term));
 }
 
 function hasEucharistDoctrineIntent(normalized: string): boolean {

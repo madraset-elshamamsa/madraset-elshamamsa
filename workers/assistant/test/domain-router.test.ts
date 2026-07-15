@@ -28,6 +28,33 @@ describe("routeRetrievalDomains", () => {
     );
   });
 
+  test("routes monastic history questions to history and saint sources", () => {
+    const domains = routeRetrievalDomains("إزاي ظهرت الرهبنة في مصر؟").domains;
+    expect(domains).toContain("tari5");
+    expect(domains).toContain("saints");
+  });
+
+  test("routes biographies with historical offices to history and saint sources", () => {
+    const domains = routeRetrievalDomains("إزاي أريانوس الوالي تحول إلى مسيحي؟").domains;
+    expect(domains).toContain("tari5");
+    expect(domains).toContain("saints");
+  });
+
+  test("routes person epithet lookups to history and saint sources", () => {
+    const domains = routeRetrievalDomains("مين هو قيثارة الروح و ليه اتسمى كده؟").domains;
+    expect(domains).toContain("tari5");
+    expect(domains).toContain("saints");
+  });
+
+  test("routes liturgical authorship to historical people before ritual instructions", () => {
+    const domains = routeRetrievalDomains("مين واضع القداس الكيرلسي؟").domains;
+    expect(domains).toContain("tari5");
+    expect(domains).toContain("saints");
+    expect(domains).not.toContain("taqs");
+
+    expect(routeRetrievalDomains("إيه ترتيب القداس الكيرلسي؟").domains).toContain("taqs");
+  });
+
   test("routes Coptic pope and heresy title questions to tari5", () => {
     expect(
       routeRetrievalDomains("ما دور البابا أثناسيوس الرسولي في مواجهه الأريوسيه؟").domains,

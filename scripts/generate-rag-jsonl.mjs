@@ -100,13 +100,26 @@ const LIBRARY_DEFAULTS = {
     htmlDir: path.join(repoRoot, "cdn", "content", "articles", "Tari5Kenisa"),
     annotationsDir: "",
   },
-};
+  al7an: {
+    metadata: path.join(repoRoot, "madraset-elshamamsa.com", "php", "algolia", "al7an_records.json"),
+    mdxDir: "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/al7an",
+    htmlDir: "",
+    annotationsDir: "",
+  },
+  ta2amolat: {
+    metadata: path.join(repoRoot, "madraset-elshamamsa.com", "php", "algolia", "ta2amolat_records.json"),
+    mdxDir: "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/ta2amolat",
+    htmlDir: "",
+    annotationsDir: "",
+  },
 
+};
 const CONTENT_TYPE_BY_LIBRARY = {
   wa3zat: "article",
   taqs: "article",
   lessons: "lesson",
   al7an: "hymn",
+  ta2amolat: "article",
   "bible-summary": "bible_summary",
   ma3lomat: "article",
   verse: "verse",

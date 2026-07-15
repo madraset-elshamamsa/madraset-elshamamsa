@@ -8,3 +8,6 @@
 {"id":"verse-core-008","tier":"core","query":"آية وأما الحكيمات فأخذن زيتا في آنيتهن","expected_title":"متى 25 : 4","expected_source_ref":"verse-3.mdx","tests":"short exact phrase lookup"}
 {"id":"verse-core-009","tier":"core","query":"مزمور أشبع إذا استيقظت بشبهك","expected_title":"مزامير 17 : 15","expected_source_ref":"verse-78.mdx","tests":"psalm phrase lookup"}
 {"id":"verse-core-010","tier":"core","query":"آية إن أراد أحد أن يأتي ورائي فلينكر نفسه ويحمل صليبه","expected_title":"متى 16 : 24","expected_source_ref":"verse-110.mdx","tests":"long verse quote lookup"}
+{"id":"verse-production-001","tier":"production","query":"يعني إيه \"القلب أخدع من كل شيء وهو نجيس\"؟","expected_title":"إرميا 17 : 9","expected_source_ref":"verse-234.mdx","tests":"Supplied production question; expected source verified against corpus"}
+{"id":"verse-production-002","tier":"production","query":"إيه معنى رئيس هذا العالم يأتي وليس له فيّ شيء؟","expected_title":"يوحنا 14 : 30","expected_source_ref":"verse-233.mdx","tests":"Supplied production question; expected source verified against corpus"}
+{"id":"verse-production-003","tier":"production","query":"آية في سفر إشعياء عن إن ربنا ينظر للشخص المتواضع","expected_title":"إشعياء 66 : 2","expected_source_ref":"verse-231.mdx","tests":"Supplied production question; expected source verified against corpus"}

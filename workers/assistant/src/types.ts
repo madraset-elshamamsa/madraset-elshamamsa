@@ -388,6 +388,7 @@ export type Env = BetaAccessEnv &
     ASSISTANT_ADMIN_TOKEN?: string;
     ASSISTANT_EMBEDDING_MODEL?: string;
     ASSISTANT_LEXICAL_KEYS?: string;
+    ASSISTANT_AL7AN_ENABLED?: string;
     RETRIEVAL_TOP_K?: string;
     RETRIEVAL_CANDIDATE_K?: string;
     ASSISTANT_AI?: AssistantAiBinding;

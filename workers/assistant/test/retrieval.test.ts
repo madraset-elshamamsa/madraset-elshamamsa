@@ -125,6 +125,93 @@ describe("retrieveChunks", () => {
     });
   });
 
+  test("runs lexical retrieval for ritual boundary questions despite a confident vector result", async () => {
+    const kvCalls: KvCall[] = [];
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: {
+          run: async () => ({
+            data: [[0.1, 0.2, 0.3]],
+          }),
+        },
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({
+            matches: [
+              {
+                id: "taqs:OdasMaw3ozin:0",
+                score: 0.91,
+              },
+            ],
+          }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key, options) => {
+            kvCalls.push({ key, options });
+            if (key === "lexical:domain:taqs") {
+              return [
+                {
+                  doc_id: "taqs:SalatElSol7",
+                  chunk_id: "taqs:SalatElSol7:0",
+                  title: "صلاة الصلح",
+                  url: "https://example.test/salat-el-sol7",
+                  search_text: "صلاة الصلح هي الصلاة اللي نبدأ بيها قداس المؤمنين بعد قانون الإيمان وأبونا بيبدأ بنفسه",
+                  semanticDomain: "taqs",
+                },
+                {
+                  doc_id: "taqs:GenericMass",
+                  chunk_id: "taqs:GenericMass:0",
+                  title: "قداس المؤمنين",
+                  url: "https://example.test/generic-mass",
+                  search_text: "شرح عام لقداس المؤمنين",
+                  semanticDomain: "taqs",
+                },
+              ];
+            }
+            if (key === "taqs:OdasMaw3ozin:0") {
+              return {
+                doc_id: "taqs:OdasMaw3ozin",
+                chunk_id: "taqs:OdasMaw3ozin:0",
+                title: "قداس الموعوظين",
+                url: "https://example.test/odas-maw3ozin",
+                text: "شرح قراءات قداس الموعوظين.",
+                semanticDomain: "taqs",
+              };
+            }
+            if (key === "taqs:GenericMass:0") {
+              return {
+                doc_id: "taqs:GenericMass",
+                chunk_id: "taqs:GenericMass:0",
+                title: "قداس المؤمنين",
+                url: "https://example.test/generic-mass",
+                text: "شرح عام لقداس المؤمنين.",
+                semanticDomain: "taqs",
+              };
+            }
+            if (key === "taqs:SalatElSol7:0") {
+              return {
+                doc_id: "taqs:SalatElSol7",
+                chunk_id: "taqs:SalatElSol7:0",
+                title: "صلاة الصلح",
+                url: "https://example.test/salat-el-sol7",
+                text: "صلاة الصلح هي الصلاة اللي نبدأ بيها قداس المؤمنين بعد قانون الإيمان.",
+                semanticDomain: "taqs",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "قداس المؤمنين يبدء بايه",
+    );
+
+    expect(kvCalls.map((call) => call.key)).toContain("lexical:domain:taqs");
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["taqs:SalatElSol7:0"]);
+  });
+
   test("fuses vector and lexical candidates by stable chunk_id and hydrates original text", async () => {
     const kvCalls: KvCall[] = [];
     const chunks = await retrieveChunks(createEnv(kvCalls), "الطريق الداخلي");
@@ -235,6 +322,7 @@ describe("retrieveChunks", () => {
     const kvCalls: KvCall[] = [];
     const chunks = await retrieveChunks(
       {
+        ASSISTANT_AL7AN_ENABLED: "true",
         RETRIEVAL_TOP_K: "1",
         RETRIEVAL_CANDIDATE_K: "10",
         ASSISTANT_LEXICAL_KEYS: "lexical:domain",
@@ -302,6 +390,7 @@ describe("retrieveChunks", () => {
         RETRIEVAL_TOP_K: "1",
         RETRIEVAL_CANDIDATE_K: "10",
         ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_AL7AN_ENABLED: "true",
         ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
         ASSISTANT_AI: {
           run: async () => ({
@@ -368,6 +457,7 @@ describe("retrieveChunks", () => {
         RETRIEVAL_TOP_K: "1",
         RETRIEVAL_CANDIDATE_K: "10",
         ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_AL7AN_ENABLED: "true",
         ASSISTANT_CHUNKS: {
           get: async (key, options) => {
             kvCalls.push({ key, options });
@@ -481,6 +571,212 @@ describe("retrieveChunks", () => {
       "ma3lomat:MothersInChristianity:0",
     ]);
     expect(kvCalls.map((call) => call.key)).toContain("lexical:metadata");
+  });
+
+  test("widens an unclassified proper-name query from a strong metadata match before vector search", async () => {
+    const vectorFilters: unknown[] = [];
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: {
+          run: async () => ({
+            data: [[0.1, 0.2, 0.3]],
+          }),
+        },
+        ASSISTANT_VECTORIZE: {
+          query: async (_vector, options) => {
+            vectorFilters.push(options?.filter);
+            const domains = (options?.filter as { semanticDomain?: { $in?: string[] } })
+              ?.semanticDomain?.$in ?? [];
+            return {
+              matches: [
+                {
+                  id: domains.includes("saints")
+                    ? "tari5:Arianos:0"
+                    : "bible-summary:Acts:0",
+                  score: 0.92,
+                },
+              ],
+            };
+          },
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key) => {
+            if (key === "lexical:metadata") {
+              return [
+                {
+                  doc_id: "tari5:Arianos",
+                  chunk_id: "tari5:Arianos:0",
+                  title: "القديس أريانوس والي أنصنا",
+                  url: "https://example.test/arianos",
+                  keywords: ["القديس أريانوس والي أنصنا"],
+                  semanticDomain: "saints",
+                  facets: ["history", "saints"],
+                },
+              ];
+            }
+            if (key === "lexical:domain:saints") {
+              return [];
+            }
+            if (key === "tari5:Arianos:0") {
+              return {
+                doc_id: "tari5:Arianos",
+                chunk_id: "tari5:Arianos:0",
+                title: "القديس أريانوس والي أنصنا",
+                url: "https://example.test/arianos",
+                text: "تحول الوالي أريانوس إلى الإيمان المسيحي.",
+                semanticDomain: "saints",
+              };
+            }
+            if (key === "bible-summary:Acts:0") {
+              return {
+                doc_id: "bible-summary:Acts",
+                chunk_id: "bible-summary:Acts:0",
+                title: "أعمال الرسل",
+                url: "https://example.test/acts",
+                text: "A broad Bible result.",
+                semanticDomain: "bible",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "أريانوس",
+    );
+
+    expect(vectorFilters).toHaveLength(1);
+    expect(vectorFilters[0]).toEqual({
+      semanticDomain: { $in: expect.arrayContaining(["saints"]) },
+    });
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["tari5:Arianos:0"]);
+  });
+
+  test("keeps liturgical authorship in historical-person domains during metadata fusion", async () => {
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: {
+          run: async () => ({
+            data: [[0.1, 0.2, 0.3]],
+          }),
+        },
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({
+            matches: [
+              { id: "tari5:KirellosElKebir:0", score: 0.93 },
+              { id: "tari5:Tari5CopticEra:0", score: 0.82 },
+            ],
+          }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key) => {
+            if (key === "lexical:domain:tari5") {
+              return [
+                {
+                  doc_id: "tari5:KirellosElKebir",
+                  chunk_id: "tari5:KirellosElKebir:0",
+                  title: "البابا كيرلس عمود الدين",
+                  url: "https://example.test/kirellos",
+                  search_text: "أضاف القديس كيرلس صلوات إلى القداس واتسمى القداس الكيرلسي",
+                  semanticDomain: "tari5",
+                },
+                {
+                  doc_id: "tari5:Tari5CopticEra",
+                  chunk_id: "tari5:Tari5CopticEra:0",
+                  title: "الكنيسة في مصر حتى القرن السادس",
+                  url: "https://example.test/coptic-era",
+                  search_text: "وضع مارمرقس أساس القداس الكيرلسي",
+                  semanticDomain: "tari5",
+                },
+              ];
+            }
+            if (key === "lexical:domain:saints") {
+              return [];
+            }
+            if (key === "lexical:metadata") {
+              return [
+                {
+                  doc_id: "taqs:Taqdis",
+                  chunk_id: "taqs:Taqdis:0",
+                  title: "التقديس في القداس الكيرلسي",
+                  url: "https://example.test/taqdis",
+                  keywords: ["القداس الكيرلسي", "واضع القداس"],
+                  semanticDomain: "taqs",
+                },
+                {
+                  doc_id: "tari5:KirellosElKebir",
+                  chunk_id: "tari5:KirellosElKebir:0",
+                  title: "البابا كيرلس عمود الدين",
+                  url: "https://example.test/kirellos",
+                  keywords: ["البابا كيرلس الكبير"],
+                  semanticDomain: "tari5",
+                },
+                {
+                  doc_id: "tari5:AnbaBasilios",
+                  chunk_id: "tari5:AnbaBasilios:0",
+                  title: "الأنبا باسيليوس الكبير",
+                  url: "https://example.test/basilios",
+                  summary: "كاتب أحد القداسات المستعملة في الكنيسة",
+                  keywords: ["واضع القداس", "القداس الباسيلي"],
+                  semanticDomain: "saints",
+                },
+              ];
+            }
+            if (key === "tari5:KirellosElKebir:0") {
+              return {
+                doc_id: "tari5:KirellosElKebir",
+                chunk_id: "tari5:KirellosElKebir:0",
+                title: "البابا كيرلس عمود الدين",
+                url: "https://example.test/kirellos",
+                text: "أضاف القديس كيرلس صلوات إلى قداس مارمرقس فاتسمى القداس الكيرلسي.",
+                semanticDomain: "tari5",
+              };
+            }
+            if (key === "tari5:Tari5CopticEra:0") {
+              return {
+                doc_id: "tari5:Tari5CopticEra",
+                chunk_id: "tari5:Tari5CopticEra:0",
+                title: "الكنيسة في مصر حتى القرن السادس",
+                url: "https://example.test/coptic-era",
+                text: "وضع مارمرقس أساس القداس الكيرلسي.",
+                semanticDomain: "tari5",
+              };
+            }
+            if (key === "tari5:AnbaBasilios:0") {
+              return {
+                doc_id: "tari5:AnbaBasilios",
+                chunk_id: "tari5:AnbaBasilios:0",
+                title: "الأنبا باسيليوس الكبير",
+                url: "https://example.test/basilios",
+                text: "كتب القداس الباسيلي.",
+                semanticDomain: "saints",
+              };
+            }
+            if (key === "taqs:Taqdis:0") {
+              return {
+                doc_id: "taqs:Taqdis",
+                chunk_id: "taqs:Taqdis:0",
+                title: "التقديس في القداس الكيرلسي",
+                url: "https://example.test/taqdis",
+                text: "ترتيب التقديس في القداس.",
+                semanticDomain: "taqs",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "مين واضع القداس الكيرلسي؟",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["tari5:KirellosElKebir:0"]);
   });
 
   test("uses metadata keywords when routed results are weak", async () => {
