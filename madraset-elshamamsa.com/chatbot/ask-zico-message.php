@@ -1,5 +1,7 @@
 <?php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/secrets_loader.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/assistant_security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -12,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $workerBaseUrl = rtrim((string) site_secret('ASSISTANT_WORKER_BASE_URL', 'http://localhost:8787'), '/');
-$workerToken = (string) site_secret('ASSISTANT_BETA_ACCESS_TOKEN', '');
+$workerToken = (string) site_secret('ASSISTANT_PROXY_TOKEN', site_secret('ASSISTANT_BETA_ACCESS_TOKEN', ''));
 if ($workerBaseUrl === '' || $workerToken === '') {
     respond_json(['error' => 'assistant_not_configured'], 500);
 }
@@ -27,6 +29,42 @@ $requestType = isset($input['request_type']) && is_string($input['request_type']
     ? $input['request_type']
     : 'message';
 
+$identitySecret = (string) site_secret('ASSISTANT_IDENTITY_SECRET', '');
+if ($identitySecret === '') {
+    respond_json(['error' => 'assistant_identity_not_configured'], 500);
+}
+$session = SessionManager::validateSession();
+$serverUserId = is_array($session) && isset($session['user_id'])
+    ? sanitize_id((string) $session['user_id'])
+    : null;
+$anonymousId = $serverUserId === null ? assistant_anonymous_id($_COOKIE, $identitySecret) : null;
+$actorId = assistant_actor_identity($serverUserId, $anonymousId, $identitySecret);
+$trustedProxyCidrs = assistant_parse_trusted_proxy_cidrs((string) site_secret(
+    'ASSISTANT_TRUSTED_PROXY_CIDRS',
+    '173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22,2400:cb00::/32,2606:4700::/32,2803:f800::/32,2405:b500::/32,2405:8100::/32,2a06:98c0::/29,2c0f:f248::/32'
+));
+$clientIp = assistant_resolve_client_ip($_SERVER, $trustedProxyCidrs);
+if ($clientIp === null) {
+    respond_json(['error' => 'assistant_network_identity_unavailable'], 503);
+}
+$networkId = assistant_network_identity($clientIp, $identitySecret);
+$challengeVerified = assistant_has_verified_challenge($_COOKIE, $identitySecret);
+$turnstileToken = is_string($input['turnstile_token'] ?? null) ? trim($input['turnstile_token']) : '';
+if ($turnstileToken !== '') {
+    $turnstileValid = assistant_validate_turnstile(
+        $turnstileToken,
+        (string) site_secret('ASSISTANT_TURNSTILE_SECRET_KEY', ''),
+        (string) site_secret('ASSISTANT_TURNSTILE_HOSTNAME', 'madraset-elshamamsa.com'),
+        'ask_zico',
+        $clientIp
+    );
+    if (!$turnstileValid) {
+        respond_json(['error' => 'invalid_turnstile'], 403);
+    }
+    assistant_mark_challenge_verified($identitySecret);
+    $challengeVerified = true;
+}
+
 if ($requestType === 'feedback') {
     $payload = sanitize_feedback_payload($input);
     proxy_worker_json($workerBaseUrl . '/api/assistant/feedback', $workerToken, $payload);
@@ -35,8 +73,10 @@ if ($requestType === 'feedback') {
 if ($requestType === 'quota_status') {
     $payload = array_filter([
         'session_id' => sanitize_id($input['session_id'] ?? null),
-        'assistant_device_id' => sanitize_id($input['assistant_device_id'] ?? null),
-        'user_id' => resolve_user_id($input['user_id'] ?? null),
+        'actor_id' => $actorId,
+        'network_id' => $networkId,
+        'actor_type' => $serverUserId === null ? 'anonymous' : 'authenticated',
+        'challenge_verified' => $challengeVerified,
     ], static function ($value) {
         return $value !== null && $value !== [];
     });
@@ -55,8 +95,10 @@ if ($message === null) {
 $payload = [
     'session_id' => sanitize_id($input['session_id'] ?? null),
     'conversation_id' => sanitize_id($input['conversation_id'] ?? null),
-    'assistant_device_id' => sanitize_id($input['assistant_device_id'] ?? null),
-    'user_id' => resolve_user_id($input['user_id'] ?? null),
+    'actor_id' => $actorId,
+    'network_id' => $networkId,
+    'actor_type' => $serverUserId === null ? 'anonymous' : 'authenticated',
+    'challenge_verified' => $challengeVerified,
     'message' => $message,
     'page_context' => sanitize_page_context($input['page_context'] ?? null),
     'locale' => sanitize_locale($input['locale'] ?? null),
@@ -209,25 +251,6 @@ function sanitize_string_array($value, int $maxItems, int $maxChars = 160): arra
     return $items;
 }
 
-function resolve_user_id($fallback): ?string
-{
-    global $session;
-    if (isset($session) && is_array($session) && isset($session['user_id'])) {
-        return sanitize_id((string) $session['user_id']);
-    }
-
-    try {
-        $userId = SessionManager::getUserId();
-        if ($userId !== null) {
-            return sanitize_id((string) $userId);
-        }
-    } catch (Throwable $e) {
-        // Fall back to the browser-provided beta identifier when no PHP session is available.
-    }
-
-    return sanitize_id($fallback);
-}
-
 function proxy_worker_json(string $url, string $token, array $payload): void
 {
     $body = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -238,7 +261,7 @@ function proxy_worker_json(string $url, string $token, array $payload): void
     $headers = [
         'Content-Type: application/json',
         'Accept: application/json',
-        'x-assistant-beta-token: ' . $token,
+        'x-assistant-proxy-token: ' . $token,
     ];
 
     if (function_exists('curl_init')) {

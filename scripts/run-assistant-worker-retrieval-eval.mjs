@@ -12,7 +12,7 @@ const DEFAULT_ENDPOINT = "http://localhost:8787/api/assistant/message";
 export function parseArgs(argv, env = process.env) {
   const args = {
     endpoint: env.ASSISTANT_WORKER_ENDPOINT || DEFAULT_ENDPOINT,
-    token: env.ASSISTANT_BETA_TOKEN || env.ASSISTANT_BETA_ACCESS_TOKEN || env.BETA_ACCESS_TOKEN || "",
+    token: env.ASSISTANT_EVAL_TOKEN || "",
     eval: path.join(repoRoot, "scripts", "evals", "wa3zat-retrieval-eval.jsonl"),
     out: path.join(
       repoRoot,
@@ -24,8 +24,6 @@ export function parseArgs(argv, env = process.env) {
     top: 5,
     delayMs: 100,
     rawOut: "",
-    assistantDeviceId: env.ASSISTANT_DEVICE_ID || `eval-device-${Date.now()}`,
-    sessionId: env.ASSISTANT_SESSION_ID || `eval-session-${Date.now()}`,
     includeDebug: true,
   };
 
@@ -48,10 +46,6 @@ export function parseArgs(argv, env = process.env) {
       }
     } else if (key === "includeDebug") {
       args.includeDebug = next !== "false";
-    } else if (key === "assistantDeviceId") {
-      args.assistantDeviceId = next;
-    } else if (key === "sessionId") {
-      args.sessionId = next;
     } else {
       args[key] = next;
     }
@@ -63,7 +57,7 @@ export function parseArgs(argv, env = process.env) {
   }
   if (!args.token) {
     throw new Error(
-      "Missing beta token. Pass --token <token> or set ASSISTANT_BETA_TOKEN.",
+      "Missing evaluation token. Pass --token <token> or set ASSISTANT_EVAL_TOKEN.",
     );
   }
 
@@ -82,21 +76,19 @@ export function loadJsonl(filePath) {
     .map((line) => JSON.parse(line));
 }
 
-export async function callAssistantWorker({ endpoint, token, item, assistantDeviceId, sessionId, includeDebug = true, fetchImpl = fetch }) {
+export async function callAssistantWorker({ endpoint, token, item, includeDebug = true, fetchImpl = fetch }) {
   const startedAt = performance.now();
   const response = await fetchImpl(endpoint, {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-assistant-beta-token": token,
+      "x-assistant-eval-token": token,
     },
     body: JSON.stringify({
       conversation_id: `eval-${item.id}`,
       message: item.query,
       locale: "ar",
       retrieval_only: true,
-      assistant_device_id: assistantDeviceId,
-      session_id: sessionId,
       debug: includeDebug,
     }),
   });
@@ -285,8 +277,6 @@ async function runEval(args) {
         endpoint: args.endpoint,
         token: args.token,
         item,
-        assistantDeviceId: args.assistantDeviceId,
-        sessionId: args.sessionId,
         includeDebug: args.includeDebug,
       });
       results.push(evaluateResponseForItem({ item, response: response.body, top: args.top, durationMs: response.duration_ms, status: response.status }));

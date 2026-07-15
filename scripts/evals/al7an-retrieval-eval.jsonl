@@ -1,3 +1,5 @@
 {"id":"al7an-lyric-001","query":"نسجد للآب النور وابنه الوحيد","expected_source_ref":"TenO2osht.mdx","expected_title":"لحن البركة","tier":"core"}
 {"id":"al7an-timing-001","query":"إمتى بيتقال لحن البركة؟","expected_source_ref":"TenO2osht.mdx","expected_title":"لحن البركة","tier":"core"}
 {"id":"al7an-info-001","query":"مين بيرتل لحن البركة؟","expected_source_ref":"TenO2osht.mdx","expected_title":"لحن البركة","tier":"core"}
+{"id":"al7an-timing-omonogenis-alias-001","query":"أومونوجينس بيتقال امتى؟","expected_source_ref":"Omonogenis.mdx","expected_title":"أومونوجينيس (أيها الابن الوحيد الجنس)","tier":"core"}
+{"id":"al7an-timing-omonogenis-explicit-001","query":"لحن أومونوجينيس بيتقال امتى؟","expected_source_ref":"Omonogenis.mdx","expected_title":"أومونوجينيس (أيها الابن الوحيد الجنس)","tier":"core"}

@@ -13,6 +13,10 @@ export type AssistantMessageRequest = {
   conversation_id?: string;
   assistant_device_id?: string;
   user_id?: string;
+  actor_id?: string;
+  network_id?: string;
+  actor_type?: "anonymous" | "authenticated";
+  challenge_verified?: boolean;
   message: string;
   normalized_query?: string;
   retrieval_query?: string;
@@ -100,11 +104,18 @@ export type AssistantQuotaWindow = {
 
 export type AssistantQuotaMetadata = {
   device_daily?: AssistantQuotaWindow;
+  network_daily?: AssistantQuotaWindow;
+  evaluation_daily?: AssistantQuotaWindow;
   global_daily?: AssistantQuotaWindow;
   global_monthly?: AssistantQuotaWindow;
   monthly_budget?: AssistantQuotaWindow;
   exempt?: boolean;
   block_reason?:
+    | "actor_daily_quota"
+    | "network_daily_quota"
+    | "evaluation_daily_quota"
+    | "quota_identity_unavailable"
+    | "quota_storage_unavailable"
     | "fallback_only_mode"
     | "device_daily_quota"
     | "global_daily_quota"
@@ -264,6 +275,11 @@ export type AssistantAnswerDebug =
   | {
     mode: "fallback";
     reason:
+    | "actor_daily_quota"
+    | "network_daily_quota"
+    | "evaluation_daily_quota"
+    | "quota_identity_unavailable"
+    | "quota_storage_unavailable"
     | "fallback_only_mode"
     | "device_daily_quota"
     | "global_daily_quota"
@@ -272,9 +288,13 @@ export type AssistantAnswerDebug =
     | "model_provider_error"
     | "retrieval_error";
   };
-export type BetaAccessEnv = {
+export type AssistantAccessEnv = {
+  ASSISTANT_PROXY_TOKEN?: string;
+  ASSISTANT_EVAL_TOKEN?: string;
   BETA_ACCESS_TOKEN?: string;
 };
+
+export type BetaAccessEnv = Pick<AssistantAccessEnv, "BETA_ACCESS_TOKEN">;
 
 export type AssistantLlmFetch = (
   input: RequestInfo | URL,
@@ -285,13 +305,20 @@ export type AssistantLlmEnv = {
   ASSISTANT_CHAT_MODEL?: string;
   ASSISTANT_LLM_API_KEY?: string;
   ASSISTANT_GEMINI_API_KEY?: string;
+  ASSISTANT_EVAL_GEMINI_API_KEY?: string;
+  ASSISTANT_EVAL_LLM_API_KEY?: string;
+  ASSISTANT_EVAL_OPENROUTER_API_KEY?: string;
+  ASSISTANT_MODEL_QUOTA_SCOPE?: "public" | "evaluation";
   ASSISTANT_GEMINI_MODEL?: string;
   ASSISTANT_GEMINI_MODEL_LADDER?: string;
   ASSISTANT_GEMINI_MODEL_QUOTAS?: string;
   ASSISTANT_GEMINI_QUOTA_ROUTING_ENABLED?: string;
+  ASSISTANT_PROVIDER_QUOTA_ROUTING_ENABLED?: string;
   ASSISTANT_GEMINI_BASE_URL?: string;
   ASSISTANT_GEMINI_MAX_ATTEMPTS?: string;
   ASSISTANT_OPENROUTER_MODEL?: string;
+  ASSISTANT_OPENROUTER_DAILY_LIMIT?: string;
+  ASSISTANT_EVAL_OPENROUTER_DAILY_LIMIT?: string;
   ASSISTANT_LLM_BASE_URL?: string;
   ASSISTANT_LLM_PROVIDER_SORT?: "price" | "throughput" | "latency";
   ASSISTANT_COMPACT_CONTEXT_ENABLED?: string;
@@ -303,7 +330,9 @@ export type AssistantLlmEnv = {
   ASSISTANT_CONTEXT_BATCHES?: string;
   ASSISTANT_FALLBACK_ONLY_MODE?: string;
   ASSISTANT_QUOTA_FALLBACK_MODE?: string;
-  ASSISTANT_RATE_LIMIT_ADMIN_USER_IDS?: string;
+  ASSISTANT_ACTOR_DAILY_MODEL_LIMIT?: string;
+  ASSISTANT_NETWORK_DAILY_MODEL_LIMIT?: string;
+  ASSISTANT_EVAL_DAILY_MODEL_LIMIT?: string;
   ASSISTANT_DEVICE_DAILY_MODEL_LIMIT?: string;
   ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT?: string;
   ASSISTANT_GLOBAL_MONTHLY_MODEL_LIMIT?: string;
@@ -382,7 +411,11 @@ export type RetrievalDebugReport = {
   };
 };
 
-export type Env = BetaAccessEnv &
+export type RateLimitBinding = {
+  limit: (input: { key: string }) => Promise<{ success: boolean }>;
+};
+
+export type Env = AssistantAccessEnv &
   AssistantLlmEnv & {
     ASSISTANT_ENV?: string;
     ASSISTANT_ADMIN_TOKEN?: string;
@@ -395,6 +428,22 @@ export type Env = BetaAccessEnv &
     ASSISTANT_VECTORIZE?: VectorizeBinding;
     ASSISTANT_CHUNKS?: ChunkLookupBinding;
     ASSISTANT_FEEDBACK_DB?: D1FeedbackBinding;
+    ASSISTANT_ACTOR_RATE_LIMITER?: RateLimitBinding;
+    ASSISTANT_NETWORK_RATE_LIMITER?: RateLimitBinding;
+  };
+
+export type AssistantCallerRole = "proxy" | "eval";
+
+export type AssistantAccessResult =
+  | {
+    ok: true;
+    role: AssistantCallerRole;
+    legacy?: true;
+  }
+  | {
+    ok: false;
+    status: 401;
+    error: "invalid_assistant_token";
   };
 
 export type BetaAccessResult =

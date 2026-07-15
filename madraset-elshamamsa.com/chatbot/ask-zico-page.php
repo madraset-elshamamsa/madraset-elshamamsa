@@ -16,6 +16,7 @@ $assistantConfig = [
     'messageEndpoint' => '/chatbot/ask-zico-message.php',
     'userId' => $assistantUserId,
     'maxMessageChars' => 400,
+    'turnstileSiteKey' => (string) site_secret('ASSISTANT_TURNSTILE_SITE_KEY', ''),
 ];
 $zicoAvatarUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/ZicoAvatarSmall.png';
 $zicoAvatarFullUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/ZicoAvatarFull.png';
@@ -44,7 +45,7 @@ if (!function_exists('esc')) {
     echo '<meta name="description" content="' . $pageDescription . '">'; ?>
     <meta property="og:url" content="https://madraset-elshamamsa.com/ask-zico.php" />
     <meta property="og:image" content="https://assets.madraset-elshamamsa.com/images/chatbot/ZicoAvatarFull.png" />
-    <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.css?v=12">
+    <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.css?v=13">
 </head>
 
 <body class="ai-beta-view-page ask-zico-page">
@@ -211,7 +212,7 @@ if (!function_exists('esc')) {
         window.MadrasetAssistantBeta = <?php echo json_encode($assistantConfig, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
     </script>
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
-    <script src="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.js?v=12" defer></script>
+    <script src="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.js?v=13" defer></script>
 </body>
 
 </html>

@@ -42,7 +42,7 @@ describe("assistant worker", () => {
 
     expect(response.status).toBe(401);
     await expect(response.json()).resolves.toEqual({
-      error: "invalid_beta_token",
+      error: "invalid_assistant_token",
     });
   });
 
@@ -390,4 +390,144 @@ describe("assistant worker", () => {
     });
     expect(JSON.stringify(body)).not.toContain("حلّ مشاكل الحياة");
   });
+
+  test("rejects evaluator-only message controls for the proxy role", async () => {
+    const env = createEnv([], { ASSISTANT_PROXY_TOKEN: "proxy-secret" });
+    for (const payload of [
+      { message: "test", retrieval_only: true },
+      { message: "test", debug: true },
+      { message: "test", normalized_query: "custom" },
+      { message: "test", retrieval_query: "custom" },
+    ]) {
+      const response = await app.request(
+        "/api/assistant/message",
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-assistant-proxy-token": "proxy-secret",
+          },
+          body: JSON.stringify(payload),
+        },
+        env,
+      );
+      expect(response.status).toBe(403);
+      await expect(response.json()).resolves.toEqual({
+        error: "caller_capability_forbidden",
+      });
+    }
+  });
+
+  test("allows retrieval controls only for the evaluation role", async () => {
+    const response = await app.request(
+      "/api/assistant/message",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-eval-token": "eval-secret",
+        },
+        body: JSON.stringify({
+          message: "internal path",
+          retrieval_only: true,
+          debug: true,
+          normalized_query: "internal path",
+        }),
+      },
+      createEnv([], { ASSISTANT_EVAL_TOKEN: "eval-secret" }),
+    );
+
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as AssistantMessageResponse;
+    expect(body.confidence).toBe("retrieval_only");
+  });
+
+  test("restricts the retrieval debug endpoint to evaluators", async () => {
+    const env = createEnv([], {
+      ASSISTANT_PROXY_TOKEN: "proxy-secret",
+      ASSISTANT_EVAL_TOKEN: "eval-secret",
+    });
+    const proxyResponse = await app.request(
+      "/debug/retrieval",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-proxy-token": "proxy-secret",
+        },
+        body: JSON.stringify({ message: "test" }),
+      },
+      env,
+    );
+    expect(proxyResponse.status).toBe(403);
+
+    const evalResponse = await app.request(
+      "/debug/retrieval",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-assistant-eval-token": "eval-secret",
+        },
+        body: JSON.stringify({ message: "test" }),
+      },
+      env,
+    );
+    expect(evalResponse.status).toBe(200);
+  });
+
+
+  test("requires trusted proxy identities before retrieval", async () => {
+    let chunkReads = 0;
+    const response = await app.request("/api/assistant/message", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-assistant-proxy-token": "proxy-secret" },
+      body: JSON.stringify({ message: "test" }),
+    }, createEnv([], {
+      ASSISTANT_PROXY_TOKEN: "proxy-secret",
+      ASSISTANT_ACTOR_RATE_LIMITER: { limit: async () => ({ success: true }) },
+      ASSISTANT_NETWORK_RATE_LIMITER: { limit: async () => ({ success: true }) },
+      ASSISTANT_CHUNKS: { get: async () => { chunkReads += 1; return null; } },
+    }));
+    expect(response.status).toBe(503);
+    expect(chunkReads).toBe(0);
+  });
+
+  test("fails closed before retrieval and model calls when D1 quota storage fails", async () => {
+    let chunkReads = 0;
+    let modelCalls = 0;
+    const response = await app.request("/api/assistant/message", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-assistant-proxy-token": "proxy-secret" },
+      body: JSON.stringify({
+        actor_id: "actor-1",
+        network_id: "network-1",
+        actor_type: "anonymous",
+        message: "test",
+      }),
+    }, createEnv([], {
+      ASSISTANT_PROXY_TOKEN: "proxy-secret",
+      ASSISTANT_ACTOR_RATE_LIMITER: { limit: async () => ({ success: true }) },
+      ASSISTANT_NETWORK_RATE_LIMITER: { limit: async () => ({ success: true }) },
+      ASSISTANT_CHUNKS: { get: async () => { chunkReads += 1; return null; } },
+      ASSISTANT_FEEDBACK_DB: {
+        prepare: () => ({
+          bind: () => ({
+            run: async () => { throw new Error("d1 unavailable"); },
+            all: async () => { throw new Error("d1 unavailable"); },
+          }),
+        }),
+      },
+      ASSISTANT_LLM_FETCH: async () => {
+        modelCalls += 1;
+        return new Response("{}");
+      },
+    }));
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as AssistantMessageResponse;
+    expect(body.debug?.answer).toMatchObject({ mode: "fallback", reason: "quota_storage_unavailable" });
+    expect(chunkReads).toBe(0);
+    expect(modelCalls).toBe(0);
+  });
+
 });

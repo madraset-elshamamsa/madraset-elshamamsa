@@ -2,8 +2,8 @@
   const config = window.MadrasetAssistantBeta || {};
   const messageEndpoint = String(config.messageEndpoint || "/chatbot/ask-zico-message.php");
   const maxMessageChars = Number(config.maxMessageChars) || 400;
+  const turnstileSiteKey = String(config.turnstileSiteKey || "");
   let userId = normalizeUserId(config.userId);
-  let userIdPromise = null;
   const thread = document.getElementById("aiBetaThread");
   const form = document.getElementById("aiBetaForm");
   const input = document.getElementById("aiBetaInput");
@@ -112,27 +112,25 @@
     const loadingMessage = appendLoadingMessage();
 
     try {
-      const resolvedUserId = await getResolvedUserId();
-      const response = await fetch(messageEndpoint, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: {
-          "content-type": "application/json",
+      const requestPayload = {
+        session_id: sessionId,
+        conversation_id: conversationId,
+        message: message,
+        ...(followUpForRequest ? { follow_up: followUpForRequest } : {}),
+        page_context: {
+          url: window.location.href,
+          title: document.title,
         },
-        body: JSON.stringify({
-          session_id: sessionId,
-          conversation_id: conversationId,
-          assistant_device_id: assistantDeviceId,
-          user_id: resolvedUserId,
-          message: message,
-          ...(followUpForRequest ? { follow_up: followUpForRequest } : {}),
-          page_context: {
-            url: window.location.href,
-            title: document.title,
-          },
-          locale: "ar",
-        }),
-      });
+        locale: "ar",
+      };
+      let response = await postAssistant(requestPayload);
+      if (response.status === 429 && turnstileSiteKey) {
+        const challenge = await response.clone().json().catch(function () { return null; });
+        if (challenge && challenge.error === "turnstile_required") {
+          const turnstileToken = await requestTurnstileToken();
+          response = await postAssistant({ ...requestPayload, turnstile_token: turnstileToken });
+        }
+      }
 
       if (!response.ok) {
         throw new Error("message_request_failed");
@@ -607,43 +605,71 @@
       ? data.answer
       : "مش لاقي في المصادر المتاحة إجابة مؤكدة على السؤال ده. الأفضل تراجع صفحة المصدر أو تسأل خادم مختص عشان المعلومة تكون دقيقة.";
   }
-  async function getResolvedUserId() {
-    if (!userIdPromise) {
-      userIdPromise = fetchRuntimeUserId();
-    }
-
-    try {
-      const runtimeUserId = await userIdPromise;
-      if (runtimeUserId) {
-        userId = runtimeUserId;
-      }
-    } catch (_error) {
-      userIdPromise = null;
-    }
-
-    return userId;
+  function postAssistant(payload) {
+    return fetch(messageEndpoint, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
   }
 
-  async function fetchRuntimeUserId() {
-    const response = await fetch("/api/index.php/users?t=" + Date.now(), {
-      method: "GET",
-      cache: "no-store",
-      credentials: "include",
-      headers: {
-        "content-type": "application/json",
-      },
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve(window.turnstile);
+    return new Promise(function (resolve, reject) {
+      const existing = document.querySelector('script[data-ask-zico-turnstile]');
+      if (existing) {
+        existing.addEventListener("load", function () { resolve(window.turnstile); }, { once: true });
+        existing.addEventListener("error", reject, { once: true });
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.defer = true;
+      script.dataset.askZicoTurnstile = "1";
+      script.onload = function () { resolve(window.turnstile); };
+      script.onerror = reject;
+      document.head.appendChild(script);
     });
+  }
 
-    if (!response.ok) {
-      return null;
-    }
-
-    const data = await response.json();
-    if (!data || data.isLoggedIn !== true) {
-      return null;
-    }
-
-    return normalizeUserId(data.UserID || data.user_id);
+  async function requestTurnstileToken() {
+    const turnstile = await loadTurnstile();
+    return new Promise(function (resolve, reject) {
+      const container = createElement("div", "ai-beta-turnstile");
+      container.setAttribute("aria-live", "polite");
+      form.parentNode.insertBefore(container, form);
+      let widgetId;
+      const cleanup = function () {
+        if (widgetId !== undefined) turnstile.remove(widgetId);
+        container.remove();
+      };
+      const timer = window.setTimeout(function () {
+        cleanup();
+        reject(new Error("turnstile_timeout"));
+      }, 120000);
+      widgetId = turnstile.render(container, {
+        sitekey: turnstileSiteKey,
+        action: "ask_zico",
+        appearance: "interaction-only",
+        callback: function (token) {
+          window.clearTimeout(timer);
+          cleanup();
+          resolve(token);
+        },
+        "error-callback": function () {
+          window.clearTimeout(timer);
+          cleanup();
+          reject(new Error("turnstile_failed"));
+        },
+        "expired-callback": function () {
+          window.clearTimeout(timer);
+          cleanup();
+          reject(new Error("turnstile_expired"));
+        },
+      });
+    });
   }
 
   function initializeQuotaBanner() {
@@ -659,7 +685,6 @@
     }
 
     try {
-      const resolvedUserId = await getResolvedUserId();
       const response = await fetch(messageEndpoint, {
         method: "POST",
         credentials: "same-origin",
@@ -669,8 +694,6 @@
         body: JSON.stringify({
           request_type: "quota_status",
           session_id: sessionId,
-          assistant_device_id: assistantDeviceId,
-          user_id: resolvedUserId,
         }),
       });
 

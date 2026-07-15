@@ -1,6 +1,6 @@
 import { buildAnswerContext, parseAnswerContextOptions } from "./answer-context";
 import { estimateModelCostUsd } from "./economics";
-import { reserveGeminiModelQuota } from "./model-quota";
+import { reserveGeminiModelQuota, reserveOpenRouterQuota } from "./model-quota";
 import type { AnswerContext } from "./answer-context";
 import type {
   AssistantAnswerDebug,
@@ -546,6 +546,20 @@ async function callOpenRouterProvider(input: {
       ok: false,
       reason: "missing_config",
       attempts: 0,
+      providerAttempts: [],
+    };
+  }
+
+  const openRouterReserved = input.env.ASSISTANT_PROVIDER_QUOTA_ROUTING_ENABLED === "true"
+    ? await reserveOpenRouterQuota(input.env)
+    : true;
+  if (!openRouterReserved) {
+    return {
+      ok: false,
+      reason: "llm_http_error",
+      status: 429,
+      attempts: 0,
+      fallbackReason: "openrouter_quota_unavailable",
       providerAttempts: [],
     };
   }

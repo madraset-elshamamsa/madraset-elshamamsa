@@ -14,5 +14,10 @@ return [
     'ASSISTANT_ALERT_WEBHOOK_SECRET' => 'shared-worker-alert-secret',
     'ASSISTANT_ALERT_EMAIL_TO' => 'admin@example.com',
     'ASSISTANT_WORKER_BASE_URL' => 'http://localhost:8787',
-    'ASSISTANT_BETA_ACCESS_TOKEN' => 'private-beta-token',
+    'ASSISTANT_PROXY_TOKEN' => 'private-proxy-token',
+    'ASSISTANT_IDENTITY_SECRET' => 'random-32-byte-minimum-secret',
+    'ASSISTANT_TURNSTILE_SITE_KEY' => 'public-turnstile-site-key',
+    'ASSISTANT_TURNSTILE_SECRET_KEY' => 'private-turnstile-secret-key',
+    'ASSISTANT_TURNSTILE_HOSTNAME' => 'madraset-elshamamsa.com',
+    'ASSISTANT_BETA_ACCESS_TOKEN' => 'legacy-token-during-rollout-only',
 ];

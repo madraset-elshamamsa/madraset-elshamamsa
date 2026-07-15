@@ -13,6 +13,11 @@ type RetrievalOnlyResponseInput = {
 
 type FallbackReason =
   | "fallback_only_mode"
+  | "actor_daily_quota"
+  | "network_daily_quota"
+  | "evaluation_daily_quota"
+  | "quota_identity_unavailable"
+  | "quota_storage_unavailable"
   | "device_daily_quota"
   | "global_daily_quota"
   | "global_monthly_quota"
@@ -179,13 +184,13 @@ function responseChunks(
 
 function fallbackMessage(reason: FallbackReason, fallbackMode: FallbackMode): string {
   if (fallbackMode === "search_only") {
-    if (reason === "fallback_only_mode" || reason === "model_provider_error" || reason === "retrieval_error") {
+    if (reason === "fallback_only_mode" || reason === "model_provider_error" || reason === "retrieval_error" || reason === "quota_identity_unavailable" || reason === "quota_storage_unavailable") {
       return "الأسئلة مش متاحة دلوقتي. تقدر تستخدم بحث الموقع لحد ما ترجع الخدمة.";
     }
     return "وصلت للحد اليومي للأسئلة. تقدر تكمل باستخدام بحث الموقع.";
   }
 
-  if (reason === "fallback_only_mode" || reason === "model_provider_error" || reason === "retrieval_error") {
+  if (reason === "fallback_only_mode" || reason === "model_provider_error" || reason === "retrieval_error" || reason === "quota_identity_unavailable" || reason === "quota_storage_unavailable") {
     return "الإجابة الذكية مش متاحة دلوقتي، لكن دي أقرب مصادر ممكن تساعدك.";
   }
   return "وصلت للحد اليومي للإجابات الذكية، لكن دي أقرب مصادر ممكن تساعدك.";

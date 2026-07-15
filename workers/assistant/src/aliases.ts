@@ -8,6 +8,10 @@ const SEARCH_ALIASES: SearchAlias[] = [
     canonical: "ملكي صادق",
     variants: ["ملشي صادق", "ملشيصادق", "ملكيصادق"],
   },
+  {
+    canonical: "اومونوجينيس",
+    variants: ["اومونوجينس"],
+  },
 ];
 
 export function applySearchAliases(input: string): string {

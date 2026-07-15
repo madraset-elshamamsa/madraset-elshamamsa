@@ -113,9 +113,13 @@ Copy-Item .dev.vars.example .dev.vars
 Then edit `.dev.vars` and set:
 
 ```text
-BETA_ACCESS_TOKEN=<strong random beta token>
-ASSISTANT_GEMINI_API_KEY=<Google Gemini API key>
-ASSISTANT_LLM_API_KEY=<OpenRouter fallback API key>
+ASSISTANT_PROXY_TOKEN=<strong random PHP proxy token>
+ASSISTANT_EVAL_TOKEN=<strong random evaluation token>
+BETA_ACCESS_TOKEN=<temporary legacy rollout token>
+ASSISTANT_GEMINI_API_KEY=<public Google Gemini API key>
+ASSISTANT_EVAL_GEMINI_API_KEY=<evaluation Google Gemini API key>
+ASSISTANT_LLM_API_KEY=<public OpenRouter fallback API key>
+ASSISTANT_EVAL_OPENROUTER_API_KEY=<evaluation OpenRouter API key>
 ```
 
 Run tests:
@@ -156,7 +160,7 @@ With the Worker running, run the P0.3 retrieval eval from the repo root:
 ```powershell
 node scripts\run-assistant-worker-retrieval-eval.mjs `
   --endpoint http://localhost:8787/api/assistant/message `
-  --token <BETA_ACCESS_TOKEN> `
+  --token <ASSISTANT_EVAL_TOKEN> `
   --tier core `
   --top 5
 ```
@@ -167,7 +171,7 @@ responses from the same eval dataset:
 ```powershell
 node scripts\run-assistant-worker-answer-eval.mjs `
   --endpoint http://localhost:8787/api/assistant/message `
-  --token <BETA_ACCESS_TOKEN> `
+  --token <ASSISTANT_EVAL_TOKEN> `
   --tier core `
   --top 5 `
   --limit 2
@@ -180,9 +184,9 @@ Omit `--limit` for the full core set. The runner writes:
 
 ## Public PHP Proxy
 
-The public beta page should call `madraset-elshamamsa.com/chatbot/ai-beta-message.php`. That PHP endpoint owns public prompt sanitization, keeps `ASSISTANT_BETA_ACCESS_TOKEN` server-side, forwards `assistant_device_id`, `session_id`, and resolved `user_id`, and preserves successful quota/fallback responses from the Worker.
+The public Ask Zico page calls `madraset-elshamamsa.com/chatbot/ask-zico-message.php`. PHP keeps `ASSISTANT_PROXY_TOKEN` server-side, ignores browser-provided quota identities, and derives a trusted actor key plus a privacy-preserving network key. The browser never calls the Worker directly.
 
-Direct Worker calls still require `x-assistant-beta-token` and keep the same validation limits so the PHP layer cannot be bypassed for oversized prompts.
+Evaluation scripts call the Worker with `x-assistant-eval-token`. Debug, retrieval-only, and custom normalized-query controls are evaluator-only. `x-assistant-beta-token` remains temporary rollout compatibility and must be revoked after PHP and evaluation environments migrate.
 
 ## CPU Budget And Observability
 
@@ -202,9 +206,11 @@ real bindings for:
 The Vectorize index must use `chunk_id` as the vector ID. The lookup store must
 return full chunk records with original `text` by `chunk_id`.
 
-Set the beta token secret:
+Set the caller-role secrets (keep the beta token only during migration):
 
 ```powershell
+npx wrangler secret put ASSISTANT_PROXY_TOKEN
+npx wrangler secret put ASSISTANT_EVAL_TOKEN
 npx wrangler secret put BETA_ACCESS_TOKEN
 ```
 
@@ -237,7 +243,7 @@ AwardSpace.
 
 ```http
 POST /api/assistant/message
-x-assistant-beta-token: <BETA_ACCESS_TOKEN>
+x-assistant-eval-token: <ASSISTANT_EVAL_TOKEN>
 content-type: application/json
 ```
 
@@ -305,3 +311,8 @@ lexical:wa3zat
 
 That entry should contain a compact array of searchable chunk records with
 `chunk_id`, `text`, `search_text`, title, URL, and citation metadata.
+
+
+## Security and quotas
+
+See [Ask Zico Security and Quotas](../../docs/Platform/ask-zico-security.md) for caller roles, trusted identity, burst limits, daily reservations, evaluation isolation, and rollout.

@@ -60,7 +60,7 @@ export async function reserveGeminiModelQuota(
   }
 
   if (!env.ASSISTANT_FEEDBACK_DB) {
-    return { model: failOpenQuota.model, quota: failOpenQuota, rpmKey, dayKey, quotaStorageAvailable: false };
+    return null;
   }
 
   try {
@@ -86,7 +86,7 @@ export async function reserveGeminiModelQuota(
       return { model: quota.model, quota, rpmKey, dayKey, quotaStorageAvailable: true };
     }
   } catch {
-    return { model: failOpenQuota.model, quota: failOpenQuota, rpmKey, dayKey, quotaStorageAvailable: false };
+    return null;
   }
 
   return null;
@@ -134,7 +134,7 @@ async function readWindow(
         FROM assistant_model_quota_windows
         WHERE provider = ? AND model_name = ? AND period_type = ? AND period_key = ?
         LIMIT 1`,
-  ).bind("gemini", model, periodType, periodKey).all<{ request_count?: number; estimated_tokens?: number; updated_at?: string }>();
+  ).bind(quotaProvider(env), model, periodType, periodKey).all<{ request_count?: number; estimated_tokens?: number; updated_at?: string }>();
   return result?.results?.[0] ?? null;
 }
 
@@ -163,7 +163,7 @@ async function incrementRequestWindow(
         updated_at = excluded.updated_at
       WHERE request_count < ?`,
   ).bind(
-    "gemini",
+    quotaProvider(env),
     model,
     periodType,
     periodKey,
@@ -197,7 +197,7 @@ async function reserveRpmWindow(
         estimated_tokens = estimated_tokens + excluded.estimated_tokens,
         updated_at = excluded.updated_at
       WHERE updated_at <= ?`,
-  ).bind("gemini", model, estimatedTokens, now.toISOString(), threshold).run();
+  ).bind(quotaProvider(env), model, estimatedTokens, now.toISOString(), threshold).run();
   return result?.success !== false && result?.meta?.changes !== 0;
 }
 
@@ -216,7 +216,7 @@ async function decrementWindow(
             estimated_tokens = MAX(0, estimated_tokens - ?),
             updated_at = ?
         WHERE provider = ? AND model_name = ? AND period_type = ? AND period_key = ?`,
-    ).bind(estimatedTokens, now.toISOString(), "gemini", model, periodType, periodKey).run();
+    ).bind(estimatedTokens, now.toISOString(), quotaProvider(env), model, periodType, periodKey).run();
   } catch {
     // Best-effort rollback for a rare two-window reservation race.
   }
@@ -261,4 +261,44 @@ function dayPeriodKey(date: Date): string {
   }).formatToParts(date);
   const values = new Map(parts.map((part) => [part.type, part.value]));
   return `${values.get("year")}-${values.get("month")}-${values.get("day")}`;
+}
+
+function quotaProvider(env: Pick<Env, "ASSISTANT_MODEL_QUOTA_SCOPE">): string {
+  return env.ASSISTANT_MODEL_QUOTA_SCOPE === "evaluation" ? "gemini:evaluation" : "gemini";
+}
+
+export async function reserveOpenRouterQuota(
+  env: Env,
+  input: { now?: Date } = {},
+): Promise<boolean> {
+  if (!env.ASSISTANT_FEEDBACK_DB) {
+    return false;
+  }
+  const now = input.now ?? new Date();
+  const periodKey = now.toISOString().slice(0, 10);
+  const evaluation = env.ASSISTANT_MODEL_QUOTA_SCOPE === "evaluation";
+  const limit = parsePositiveInt(
+    evaluation ? env.ASSISTANT_EVAL_OPENROUTER_DAILY_LIMIT : env.ASSISTANT_OPENROUTER_DAILY_LIMIT,
+    evaluation ? 250 : 650,
+  );
+  try {
+    const result = await env.ASSISTANT_FEEDBACK_DB.prepare(
+      `INSERT INTO assistant_model_quota_windows (
+        provider, model_name, period_type, period_key, request_count, estimated_tokens, updated_at
+      ) VALUES (?, ?, 'day', ?, 1, 0, ?)
+      ON CONFLICT(provider, model_name, period_type, period_key) DO UPDATE SET
+        request_count = request_count + 1,
+        updated_at = excluded.updated_at
+      WHERE request_count < ?`,
+    ).bind(
+      evaluation ? "openrouter:evaluation" : "openrouter",
+      env.ASSISTANT_OPENROUTER_MODEL ?? "default",
+      periodKey,
+      now.toISOString(),
+      limit,
+    ).run();
+    return result?.success !== false && result?.meta?.changes === 1;
+  } catch {
+    return false;
+  }
 }

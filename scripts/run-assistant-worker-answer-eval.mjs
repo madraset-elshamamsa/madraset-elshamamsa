@@ -13,7 +13,7 @@ const HANDOFF_PREFIX = "مش لاقي في المصادر المتاحة إجا�
 export function parseArgs(argv, env = process.env) {
   const args = {
     endpoint: env.ASSISTANT_WORKER_ENDPOINT || DEFAULT_ENDPOINT,
-    token: env.ASSISTANT_BETA_TOKEN || env.BETA_ACCESS_TOKEN || "",
+    token: env.ASSISTANT_EVAL_TOKEN || "",
     eval: path.join(repoRoot, "scripts", "evals", "wa3zat-retrieval-eval.jsonl"),
     out: path.join(
       repoRoot,
@@ -63,7 +63,7 @@ export function parseArgs(argv, env = process.env) {
   }
   if (!args.token) {
     throw new Error(
-      "Missing beta token. Pass --token <token> or set ASSISTANT_BETA_TOKEN.",
+      "Missing evaluation token. Pass --token <token> or set ASSISTANT_EVAL_TOKEN.",
     );
   }
 
@@ -87,7 +87,7 @@ export async function callAssistantWorker({ endpoint, token, item, fetchImpl = f
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-assistant-beta-token": token,
+      "x-assistant-eval-token": token,
     },
     body: JSON.stringify({
       conversation_id: `answer-eval-${item.id}`,

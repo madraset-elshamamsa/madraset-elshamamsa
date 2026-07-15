@@ -31,6 +31,13 @@ export function parseAssistantMessageRequest(value: unknown): AssistantMessageRe
       typeof candidate.user_id === "string" && candidate.user_id.trim()
         ? candidate.user_id.trim()
         : undefined,
+    actor_id: normalizeString(candidate.actor_id),
+    network_id: normalizeString(candidate.network_id),
+    actor_type:
+      candidate.actor_type === "anonymous" || candidate.actor_type === "authenticated"
+        ? candidate.actor_type
+        : undefined,
+    challenge_verified: candidate.challenge_verified === true,
     message,
     normalized_query: normalizeString(candidate.normalized_query, MAX_MESSAGE_CHARS * 2),
     retrieval_query: normalizeString(candidate.retrieval_query, MAX_MESSAGE_CHARS * 2),

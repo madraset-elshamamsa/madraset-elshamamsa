@@ -62,7 +62,7 @@ npx wrangler dev --remote --env-file ..\..\.env --env-file .dev.vars
 2. Run retrieval eval from repo root.
 
 ```bat
-node scripts\run-assistant-worker-retrieval-eval.mjs --endpoint http://localhost:8787/api/assistant/message --token <BETA_ACCESS_TOKEN> --tier core --top 5
+node scripts\run-assistant-worker-retrieval-eval.mjs --endpoint http://localhost:8787/api/assistant/message --token <ASSISTANT_EVAL_TOKEN> --tier core --top 5
 ```
 
 For deployed Cloudflare Worker evals, split larger suites before running them
@@ -91,7 +91,7 @@ original text, or `search_text` leakage.
 4. Run answer eval from repo root.
 
 ```bat
-node scripts\run-assistant-worker-answer-eval.mjs --endpoint http://localhost:8787/api/assistant/message --token <BETA_ACCESS_TOKEN> --tier core --top 5
+node scripts\run-assistant-worker-answer-eval.mjs --endpoint http://localhost:8787/api/assistant/message --token <ASSISTANT_EVAL_TOKEN> --tier core --top 5
 ```
 
 Outputs:

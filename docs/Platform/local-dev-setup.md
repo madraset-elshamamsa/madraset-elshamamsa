@@ -106,15 +106,15 @@ Docker sets `SECRETS_ENV_PRECEDENCE=1`, so the environment variables in
 `docker-compose.yml` win even if a local `secrets.php` exists. You do not need to
 move your production/manual `secrets.php` out of the way to run the Docker stack.
 
-For the private beta assistant page, create a root `.env` file from
-`.env.example` and set:
+For Ask Zico, create a root `.env` file from `.env.example` and set the PHP-facing secrets:
 
 ```text
 ASSISTANT_WORKER_BASE_URL=http://localhost:8787
-ASSISTANT_BETA_ACCESS_TOKEN=<same value as workers/assistant/.dev.vars BETA_ACCESS_TOKEN>
+ASSISTANT_PROXY_TOKEN=<strong random PHP proxy token>
+ASSISTANT_IDENTITY_SECRET=<strong random HMAC secret>
 ```
 
-The root `.env` file is ignored by Git.
+The root `.env` file is ignored by Git. Turnstile keys are optional in local development because the challenge is adaptive and appears only after a suspicious network burst.
 
 The Worker also needs its own ignored local secrets file:
 
@@ -122,16 +122,7 @@ The Worker also needs its own ignored local secrets file:
 Copy-Item workers\assistant\.dev.vars.example workers\assistant\.dev.vars
 ```
 
-Then set:
-
-```text
-BETA_ACCESS_TOKEN=<strong random beta token>
-ASSISTANT_LLM_API_KEY=<OpenRouter or compatible API key>
-```
-
-Keep the PHP `ASSISTANT_BETA_ACCESS_TOKEN` and Worker `BETA_ACCESS_TOKEN`
-values identical so browser requests from `/chatbot/ai-beta.php` are accepted by
-the Worker.
+Set `ASSISTANT_PROXY_TOKEN` to the same value as PHP, use a different `ASSISTANT_EVAL_TOKEN`, and configure separate public/evaluation provider credentials. Keep `BETA_ACCESS_TOKEN` only during the rollout migration; normal browser traffic never receives any Worker token.
 
 Because the Docker `assistant-worker` service runs Wrangler inside a container,
 host `wrangler login` credentials are not available inside that container by
@@ -268,7 +259,8 @@ For AwardSpace/PHP deployment, set these values in
 
 ```php
 'ASSISTANT_WORKER_BASE_URL' => 'https://madraset-elshamamsa-assistant.<your-cloudflare-subdomain>.workers.dev',
-'ASSISTANT_BETA_ACCESS_TOKEN' => '<same value as the Worker BETA_ACCESS_TOKEN secret>',
+'ASSISTANT_PROXY_TOKEN' => '<same value as the Worker ASSISTANT_PROXY_TOKEN secret>',
+'ASSISTANT_IDENTITY_SECRET' => '<strong random HMAC secret>',
 ```
 
 ## Refreshing The Local Dump
@@ -313,14 +305,14 @@ Frontend sessions:
 - [ ] If running without Docker, create `madraset-elshamamsa.com/.vite-dev`.
 - [ ] Remove `.vite-dev` when done.
 
-Assistant beta sessions:
+Ask Zico sessions:
 
-- [ ] Copy `.env.example` to `.env` and set `ASSISTANT_BETA_ACCESS_TOKEN`.
+- [ ] Copy `.env.example` to `.env` and set `ASSISTANT_PROXY_TOKEN` plus `ASSISTANT_IDENTITY_SECRET`.
 - [ ] Copy `workers\assistant\.dev.vars.example` to
       `workers\assistant\.dev.vars`.
-- [ ] Set the same beta token in both files.
+- [ ] Set the same proxy token in both files; use a separate evaluation token.
 - [ ] Run `docker compose up`.
-- [ ] Open `http://localhost:8080/chatbot/ai-beta.php`.
+- [ ] Open `http://localhost:8080/chatbot/ask-zico-page.php`.
 
 ## Troubleshooting
 
@@ -333,8 +325,8 @@ Assistant beta sessions:
 | CSS/JS points to localhost:5173 unexpectedly               | `.vite-dev` marker exists                                                        | Remove `madraset-elshamamsa.com/.vite-dev`                                                                          |
 | CSS/JS points to CDN during frontend work                  | Vite marker missing                                                              | Create `madraset-elshamamsa.com/.vite-dev`                                                                          |
 | Vite errors during Docker startup                          | Node dependencies are still installing or port `5173` is in use                  | Wait for install to finish, or stop the other Vite process                                                          |
-| Assistant says beta settings are missing                   | Root `.env` token is missing for PHP                                             | Set `ASSISTANT_BETA_ACCESS_TOKEN` in `.env`, then restart `web`                                                     |
-| Assistant Worker rejects requests                          | Worker `BETA_ACCESS_TOKEN` does not match PHP token                              | Match `.env` and `workers/assistant/.dev.vars`, then restart Compose                                                |
+| Assistant says settings are missing                        | Root `.env` proxy or identity secret is missing                                  | Set `ASSISTANT_PROXY_TOKEN` and `ASSISTANT_IDENTITY_SECRET`, then restart `web`                                              |
+| Assistant Worker rejects requests                          | Worker `ASSISTANT_PROXY_TOKEN` does not match PHP                                | Match `.env` and `workers/assistant/.dev.vars`, then restart Compose                                                        |
 | Assistant Worker cannot start in Docker                    | Wrangler is not authenticated inside the container                               | Provide `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` through ignored root `.env`                              |
 | Worker or Vite reports missing native binaries             | Docker `node_modules` volume is stale or was created before dependency isolation | Run `docker compose down`, remove the affected `*_node_modules` Docker volume, then run `docker compose up --build` |
 | Worker logs `workerd: not found` or spawn `workerd ENOENT` | The Worker is running in an Alpine/musl image or an old dependency volume        | Use the Debian-based Compose image, then recreate `assistant_worker_node_modules`                                   |

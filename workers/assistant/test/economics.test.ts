@@ -169,7 +169,7 @@ describe("assistant economics", () => {
     });
   });
 
-  test("exempts configured admin users from rate limits", async () => {
+  test("does not exempt caller-provided admin user ids from rate limits", async () => {
     const env = createEnv({ ASSISTANT_DEVICE_DAILY_MODEL_LIMIT: "0" });
 
     const gate = await checkAssistantEconomicsGate(env, {
@@ -179,9 +179,12 @@ describe("assistant economics", () => {
       now: new Date("2026-06-25T12:01:00.000Z"),
     });
 
-    expect(gate).toEqual({
-      action: "allow",
-      quota: { exempt: true },
+    expect(gate).toMatchObject({
+      action: "fallback",
+      reason: "device_daily_quota",
+      quota: {
+        device_daily: { used: 0, limit: 0, remaining: 0 },
+      },
     });
   });
 

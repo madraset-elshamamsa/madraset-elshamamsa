@@ -7,6 +7,7 @@ const askZicoPagePhp = readFileSync(new URL("../chatbot/ask-zico-page.php", impo
 const aiBetaJs = readFileSync(new URL("../chatbot/ai-beta.js", import.meta.url), "utf8");
 const aiBetaCss = readFileSync(new URL("../chatbot/ai-beta.css", import.meta.url), "utf8");
 const askZicoMessagePhp = readFileSync(new URL("../chatbot/ask-zico-message.php", import.meta.url), "utf8");
+const assistantSecurityPhp = readFileSync(new URL("../php/assistant_security.php", import.meta.url), "utf8");
 const contactPhp = readFileSync(new URL("../contactus.php", import.meta.url), "utf8");
 
 const oldAiChatRoute = new URL("../ai-chat.php", import.meta.url);
@@ -34,8 +35,8 @@ test("public Ask Zico route exposes page view, chat view, controls, inline feedb
   has(askZicoPagePhp, "contact-us-form.php");
   has(askZicoPagePhp, "validate-forms.js");
   has(askZicoPagePhp, "id=\"aiBetaSoundToggle\"");
-  has(askZicoPagePhp, "ai-beta.css?v=11");
-  has(askZicoPagePhp, "ai-beta.js?v=11");
+  has(askZicoPagePhp, "ai-beta.css?v=13");
+  has(askZicoPagePhp, "ai-beta.js?v=13");
   lacks(askZicoPagePhp, "contactus.php?source=ai-chat#contact-form");
 });
 
@@ -125,11 +126,19 @@ test("Ask Zico frontend uses the site proxy and exposes the prompt character lim
 });
 
 test("Ask Zico proxy sanitizes prompts and keeps the worker token server-side", () => {
-  has(askZicoMessagePhp, "ASSISTANT_BETA_ACCESS_TOKEN");
+  has(askZicoMessagePhp, "ASSISTANT_PROXY_TOKEN");
   has(askZicoMessagePhp, "const MAX_MESSAGE_CHARS = 400;");
   has(askZicoMessagePhp, "strip_tags");
   has(askZicoMessagePhp, "preg_replace");
-  has(askZicoMessagePhp, "x-assistant-beta-token");
+  has(askZicoMessagePhp, "x-assistant-proxy-token");
+  has(askZicoMessagePhp, "actor_id");
+  has(askZicoMessagePhp, "network_id");
+  lacks(askZicoMessagePhp, "resolve_user_id");
+  lacks(aiBetaJs, "assistant_device_id:");
+  lacks(aiBetaJs, "user_id:");
+  has(assistantSecurityPhp, "hash_equals");
+  has(assistantSecurityPhp, "HTTP_CF_CONNECTING_IP");
+  has(assistantSecurityPhp, "ASSISTANT_ANON_COOKIE");
 });
 
 test("Ask Zico page gives users a retrieval-quality hint without pinning it below the composer", () => {

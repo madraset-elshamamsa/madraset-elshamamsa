@@ -95,10 +95,37 @@ const LOW_SIGNAL_TERMS = new Set(
   ),
 );
 
-function enabledDomains(domains: SemanticDomain[], env: Env): SemanticDomain[] {
-  if (env.ASSISTANT_AL7AN_ENABLED === "true") return domains;
+function enabledDomains(
+  domains: SemanticDomain[],
+  env: Env,
+  explicitAl7anIntent = false,
+): SemanticDomain[] {
+  if (env.ASSISTANT_AL7AN_ENABLED === "true" || explicitAl7anIntent) return domains;
   const filtered = domains.filter((domain) => domain !== "al7an");
   return filtered.length ? filtered : ["ta3lim", "bible", "taqs"];
+}
+
+function hasExplicitAl7anIntent(normalizedQuery: string): boolean {
+  return ["لحن", "الحان", "hymn", "tune", "melody"].some((term) =>
+    normalizedQuery.includes(normalizeArabicForSearch(term)),
+  );
+}
+
+function filterQuietAl7anMetadataCandidates(
+  candidates: RetrievalCandidate[],
+  env: Env,
+  explicitAl7anIntent: boolean,
+): RetrievalCandidate[] {
+  if (env.ASSISTANT_AL7AN_ENABLED === "true" || explicitAl7anIntent) {
+    return candidates;
+  }
+
+  return candidates.filter(
+    (candidate) =>
+      candidate.semanticDomain !== "al7an" ||
+      candidate.score >= METADATA_STRONG_SCORE_THRESHOLD ||
+      candidate.structuredMatch === true,
+  );
 }
 
 export async function retrieveChunks(
@@ -116,7 +143,8 @@ export async function retrieveChunks(
   const searchQuery = normalizeArabicForSearch(normalizedQuery).toLowerCase();
   const queryFeatures = createLexicalQueryFeatures(searchQuery);
   const route = routeRetrievalDomains(searchQuery);
-  let routedDomains = enabledDomains(route.domains, env);
+  const explicitAl7anIntent = hasExplicitAl7anIntent(searchQuery);
+  let routedDomains = enabledDomains(route.domains, env, explicitAl7anIntent);
   let preloadedMetadataCandidates: RetrievalCandidate[] | undefined;
   if (shouldDiscoverDomainsFromMetadata(queryFeatures, route.scores)) {
     preloadedMetadataCandidates = await retrieveMetadataCandidates(
@@ -125,7 +153,11 @@ export async function retrieveChunks(
       candidateK,
       cpu,
     );
-    routedDomains = enabledDomains(discoveredMetadataDomains(routedDomains, preloadedMetadataCandidates), env);
+    routedDomains = enabledDomains(
+      discoveredMetadataDomains(routedDomains, preloadedMetadataCandidates),
+      env,
+      explicitAl7anIntent,
+    );
   }
   const vectorCandidates = await retrieveVectorCandidates(
     env,
@@ -174,13 +206,18 @@ export async function retrieveChunks(
       ? preloadedMetadataCandidates ??
         await retrieveMetadataCandidates(env, queryFeatures, candidateK, cpu)
       : [];
+  const eligibleMetadataCandidates = filterQuietAl7anMetadataCandidates(
+    retrievedMetadataCandidates,
+    env,
+    explicitAl7anIntent,
+  );
   const metadataCandidates = route.strictDomains && (vectorOnly.length || lexicalCandidates.length)
     ? []
     : route.strictDomains
-      ? retrievedMetadataCandidates.filter((candidate) =>
+      ? eligibleMetadataCandidates.filter((candidate) =>
         candidate.semanticDomain !== undefined && routedDomains.includes(candidate.semanticDomain)
       )
-      : retrievedMetadataCandidates;
+      : eligibleMetadataCandidates;
   const strongMetadataCandidates = metadataCandidates.filter(
     (candidate) => candidate.score >= METADATA_STRONG_SCORE_THRESHOLD,
   );
@@ -310,14 +347,19 @@ export async function debugRetrieveChunks(
   const sampleKey = "wa3zat:ElTariqElDa5ely:0";
   const route = routeRetrievalDomains(normalizedQuery);
   const queryFeatures = createLexicalQueryFeatures(normalizedQuery);
-  let routedDomains = enabledDomains(route.domains, env);
+  const explicitAl7anIntent = hasExplicitAl7anIntent(normalizedQuery);
+  let routedDomains = enabledDomains(route.domains, env, explicitAl7anIntent);
   if (shouldDiscoverDomainsFromMetadata(queryFeatures, route.scores)) {
     const metadataCandidates = await retrieveMetadataCandidates(
       env,
       queryFeatures,
       candidateK,
     );
-    routedDomains = enabledDomains(discoveredMetadataDomains(routedDomains, metadataCandidates), env);
+    routedDomains = enabledDomains(
+      discoveredMetadataDomains(routedDomains, metadataCandidates),
+      env,
+      explicitAl7anIntent,
+    );
   }
   const lexicalCorpora = await loadLexicalCorpora(env, routedDomains, normalizedQuery, route.scores);
   const sampleChunk = await env.ASSISTANT_CHUNKS?.get(sampleKey, { type: "json" });
@@ -588,6 +630,7 @@ async function retrieveMetadataCandidates(
     .map((chunk) => ({
       chunk,
       score: scoreMetadataChunk(chunk, queryFeatures),
+      structuredMatch: hasMetadataIdentityMatch(chunk, queryFeatures),
     }))
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score)
@@ -597,6 +640,7 @@ async function retrieveMetadataCandidates(
       rank: index + 1,
       source: "metadata" as const,
       score: entry.score,
+      structuredMatch: entry.structuredMatch,
       semanticDomain: semanticDomainField(entry.chunk),
     }));
   cpu?.addPhase("metadata_scoring", performance.now() - startedAt);
@@ -750,6 +794,30 @@ function scoreMetadataChunk(chunk: LexicalRecord, query: LexicalQueryFeatures): 
   const exactNameBoost = title === query.normalizedQuery || section === query.normalizedQuery ? 80 : 0;
   return exactNameBoost + scoreLexicalChunk({ ...chunk, text: undefined, search_text: undefined }, query);
 }
+function hasMetadataIdentityMatch(
+  chunk: LexicalRecord,
+  query: LexicalQueryFeatures,
+): boolean {
+  const identityValues = [
+    chunk.title,
+    chunk.section,
+    joinedField(chunk.keywords),
+    chunk.source_ref,
+  ]
+    .map((value) => normalizeLexicalValue(value))
+    .filter(Boolean);
+
+  return query.tokens
+    .filter((token) => token.length >= 4)
+    .some((token) =>
+      identityValues.some(
+        (value) =>
+          value.includes(token) ||
+          stripInternalAlefs(value).includes(stripInternalAlefs(token)),
+      ),
+    );
+}
+
 function scoreLexicalChunk(chunk: LexicalRecord, query: LexicalQueryFeatures): number {
   const shouldUseEnrichment = chunk.semanticDomain === "bible" || chunk.semanticDomain === "taqs";
   const haystacks = [

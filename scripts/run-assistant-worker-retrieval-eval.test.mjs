@@ -4,6 +4,26 @@ import assert from "node:assert/strict";
 import test from "node:test";
 const scriptUrl = new URL("./run-assistant-worker-retrieval-eval.mjs", import.meta.url).href;
 
+test("uses the evaluation role without public quota identities", async () => {
+  const { callAssistantWorker } = await import(scriptUrl);
+  let request;
+  await callAssistantWorker({
+    endpoint: "https://worker.example/api/assistant/message",
+    token: "eval-token",
+    item: { id: "eval-1", query: "test" },
+    fetchImpl: async (_url, init) => {
+      request = init;
+      return new Response(JSON.stringify({ retrieved_chunks: [] }), { status: 200 });
+    },
+  });
+
+  const payload = JSON.parse(request.body);
+  assert.equal(request.headers["x-assistant-eval-token"], "eval-token");
+  assert.equal(payload.retrieval_only, true);
+  assert.equal("assistant_device_id" in payload, false);
+  assert.equal("session_id" in payload, false);
+  assert.equal("user_id" in payload, false);
+});
 test("matches expected source from returned chunks and checks response invariants", async () => {
   const { evaluateResponseForItem } = await import(scriptUrl);
 

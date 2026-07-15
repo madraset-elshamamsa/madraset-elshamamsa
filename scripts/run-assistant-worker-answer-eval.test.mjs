@@ -12,7 +12,7 @@ test("parseArgs supports defaults, env token, and answer eval output paths", asy
   const { parseArgs } = await import(scriptUrl);
 
   const args = parseArgs(["--limit", "2"], {
-    ASSISTANT_BETA_TOKEN: "env-token",
+    ASSISTANT_EVAL_TOKEN: "env-token",
   });
 
   assert.equal(args.endpoint, "http://localhost:8787/api/assistant/message");

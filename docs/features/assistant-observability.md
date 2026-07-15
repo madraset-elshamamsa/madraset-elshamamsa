@@ -86,15 +86,14 @@ unless configured on the Worker:
 
 - `ASSISTANT_COMPACT_CONTEXT_ENABLED=true` with `ASSISTANT_CONTEXT_TOP_K=5` is
   the recommended prompt-cost setting after eval approval.
-- `ASSISTANT_DEVICE_DAILY_MODEL_LIMIT`, `ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT`,
+- `ASSISTANT_ACTOR_DAILY_MODEL_LIMIT`, `ASSISTANT_NETWORK_DAILY_MODEL_LIMIT`, `ASSISTANT_GLOBAL_DAILY_MODEL_LIMIT`,
   and `ASSISTANT_GLOBAL_MONTHLY_MODEL_LIMIT` cap model calls before Gemini or OpenRouter.
 - `ASSISTANT_MONTHLY_BUDGET_USD` and `ASSISTANT_ESTIMATED_MODEL_COST_USD`
   provide an app-level spend estimate for the admin dashboard and alerts.
 - `ASSISTANT_FALLBACK_ONLY_MODE=true` disables model calls and keeps source-card
   fallback available.
 
-When a quota or budget gate blocks a model call, the Worker still retrieves
-sources and returns a friendly retrieval-only response with source links and the
+When a quota or storage gate blocks a model-capable request, the Worker skips retrieval and model access and returns a friendly retrieval-only response with source links and the
 site search link. This protects OpenRouter spend without turning the assistant
 into a hard error.
 
@@ -121,7 +120,7 @@ credits.
 
 ## Public Proxy And Prompt Limits
 
-The browser-facing beta page posts to `madraset-elshamamsa.com/chatbot/ai-beta-message.php`, not directly to the Worker. The PHP proxy keeps `ASSISTANT_BETA_ACCESS_TOKEN` server-side, sanitizes public prompts, forwards `assistant_device_id`, `session_id`, and resolved `user_id`, and passes quota fallback JSON through as a successful response.
+The browser-facing Ask Zico page posts to `madraset-elshamamsa.com/chatbot/ask-zico-message.php`, not directly to the Worker. PHP keeps `ASSISTANT_PROXY_TOKEN` server-side, ignores browser-provided quota IDs, and forwards only server-derived actor/network identities. Evaluation scripts use a separate `ASSISTANT_EVAL_TOKEN` and separate provider credentials.
 
 Prompt limits are enforced in both layers:
 
@@ -160,9 +159,9 @@ when D1 aggregates are no longer enough to debug prompt/retrieval/model spans.
 - `workers/assistant/src/feedback.ts`
 - `workers/assistant/migrations/0002_create_assistant_observability.sql`
 - `workers/assistant/migrations/0005_add_assistant_cpu_observability.sql`
-- `madraset-elshamamsa.com/chatbot/ai-beta.php`
+- `madraset-elshamamsa.com/chatbot/ask-zico-page.php`
 - `madraset-elshamamsa.com/chatbot/ai-beta.js`
-- `madraset-elshamamsa.com/chatbot/ai-beta-message.php`
+- `madraset-elshamamsa.com/chatbot/ask-zico-message.php`
 - `scripts/rate_limit_probe.py`
 - `docs/features/agentic-chatbot-architecture.md`
 - `docs/features/agentic-chatbot-implementation-plan.md`

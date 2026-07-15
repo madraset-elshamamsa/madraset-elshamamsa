@@ -439,7 +439,7 @@ Then run the eval from the repo root:
 ```powershell
 node scripts\run-assistant-worker-retrieval-eval.mjs `
   --endpoint http://localhost:8787/api/assistant/message `
-  --token <BETA_ACCESS_TOKEN> `
+  --token <ASSISTANT_EVAL_TOKEN> `
   --tier core `
   --top 5
 ```
@@ -453,7 +453,7 @@ Optional raw response output:
 ```powershell
 node scripts\run-assistant-worker-retrieval-eval.mjs `
   --endpoint http://localhost:8787/api/assistant/message `
-  --token <BETA_ACCESS_TOKEN> `
+  --token <ASSISTANT_EVAL_TOKEN> `
   --tier core `
   --top 5 `
   --rawOut analysis\assistant-ingest\wa3zat-assistant-worker-retrieval-raw.json

@@ -493,6 +493,144 @@ describe("retrieveChunks", () => {
     expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["al7an:ClosingPrayer:0"]);
     expect(kvCalls.map((call) => call.key)).not.toContain("lexical:domain:taqs");
   });
+  test("loads the hymn lexical domain for explicit hymn intent while Al7an is quiet", async () => {
+    const kvCalls: KvCall[] = [];
+    const chunks = await retrieveChunks(
+      {
+        ASSISTANT_AL7AN_ENABLED: "false",
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({ matches: [] }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key, options) => {
+            kvCalls.push({ key, options });
+            if (key === "lexical:domain:al7an") {
+              return [
+                {
+                  doc_id: "al7an:Omonogenis",
+                  chunk_id: "al7an:Omonogenis:0",
+                  title: "أومونوجينيس (أيها الابن الوحيد الجنس)",
+                  url: "https://example.test/omonogenis",
+                  search_text: "متى يقال لحن أومونوجينيس الساعة السادسة من الجمعة العظيمة",
+                  semanticDomain: "al7an",
+                },
+              ];
+            }
+            if (key === "al7an:Omonogenis:0") {
+              return {
+                doc_id: "al7an:Omonogenis",
+                chunk_id: "al7an:Omonogenis:0",
+                title: "أومونوجينيس (أيها الابن الوحيد الجنس)",
+                url: "https://example.test/omonogenis",
+                text: "يقال في الساعة السادسة من الجمعة العظيمة.",
+                semanticDomain: "al7an",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "لحن أومونوجينيس بيتقال امتى؟",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["al7an:Omonogenis:0"]);
+    expect(kvCalls.map((call) => call.key)).toContain("lexical:domain:al7an");
+  });
+
+  test("hydrates a strong hymn title alias without opening the whole Al7an domain", async () => {
+    const kvCalls: KvCall[] = [];
+    const chunks = await retrieveChunks(
+      {
+        ASSISTANT_AL7AN_ENABLED: "false",
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({ matches: [] }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key, options) => {
+            kvCalls.push({ key, options });
+            if (key === "lexical:metadata") {
+              return [
+                {
+                  doc_id: "al7an:Omonogenis",
+                  chunk_id: "al7an:Omonogenis:0",
+                  title: "أومونوجينيس (أيها الابن الوحيد الجنس)",
+                  section: "أومونوجينيس (أيها الابن الوحيد الجنس)",
+                  url: "https://example.test/omonogenis",
+                  keywords: ["لحن أومونوجينيس", "أيها الابن الوحيد الجنس"],
+                  semanticDomain: "al7an",
+                },
+              ];
+            }
+            if (key === "al7an:Omonogenis:0") {
+              return {
+                doc_id: "al7an:Omonogenis",
+                chunk_id: "al7an:Omonogenis:0",
+                title: "أومونوجينيس (أيها الابن الوحيد الجنس)",
+                url: "https://example.test/omonogenis",
+                text: "يقال في الساعة السادسة من الجمعة العظيمة.",
+                semanticDomain: "al7an",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "أومونوجينس بيتقال امتى؟",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["al7an:Omonogenis:0"]);
+    expect(kvCalls.map((call) => call.key)).not.toContain("lexical:domain:al7an");
+  });
+
+  test("rejects weak Al7an metadata overlap while Al7an is quiet", async () => {
+    const chunks = await retrieveChunks(
+      {
+        ASSISTANT_AL7AN_ENABLED: "false",
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({ matches: [] }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key) => {
+            if (key === "lexical:metadata") {
+              return [
+                {
+                  doc_id: "ta2amolat:UnrelatedHymn",
+                  chunk_id: "ta2amolat:UnrelatedHymn:0",
+                  title: "مديحة برمون الميلاد",
+                  url: "https://example.test/unrelated-hymn",
+                  summary: "اللحن بيتقال في مناسبة كنسية",
+                  semanticDomain: "al7an",
+                },
+              ];
+            }
+            if (key === "ta2amolat:UnrelatedHymn:0") {
+              return {
+                doc_id: "ta2amolat:UnrelatedHymn",
+                chunk_id: "ta2amolat:UnrelatedHymn:0",
+                title: "مديحة برمون الميلاد",
+                url: "https://example.test/unrelated-hymn",
+                text: "محتوى لحن آخر غير متعلق بالسؤال.",
+                semanticDomain: "al7an",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "ترنيمة غريبة بيتقال امتى؟",
+    );
+
+    expect(chunks).toEqual([]);
+  });
 
   test("uses strong metadata matches across routed domain boundaries", async () => {
     const kvCalls: KvCall[] = [];

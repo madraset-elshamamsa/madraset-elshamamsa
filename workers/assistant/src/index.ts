@@ -1,6 +1,5 @@
 import { Hono } from "hono";
 import type { Context } from "hono";
-import { cors } from "hono/cors";
 import { normalizeArabicForSearch } from "./arabic";
 import { createGroundedAnswer, createHandoffAnswer } from "./answer";
 import {
@@ -10,7 +9,8 @@ import {
   quotaFallbackMode,
   recordAssistantUsage,
 } from "./economics";
-import { assertBetaAccess } from "./auth";
+import { assertAssistantAccess } from "./auth";
+import { enforceAssistantBurstLimits } from "./burst-limit";
 import {
   parseAssistantFeedbackRequest,
   storeAssistantFeedback,
@@ -22,6 +22,7 @@ import {
   storeAssistantQueryEvent,
 } from "./observability";
 import { parseAssistantMessageRequest } from "./request";
+import { inspectAssistantQuota, reserveAssistantQuota } from "./quota-reservation";
 import { debugRetrieveChunks, hydrateChunksByIds, retrieveChunks } from "./retrieval";
 import {
   createFallbackAnswerResponse,
@@ -34,16 +35,6 @@ const WORKER_CPU_BUDGET_MS = 8;
 
 const app = new Hono<{ Bindings: Env }>();
 
-app.use(
-  "/api/assistant/*",
-  cors({
-    origin: "*",
-    allowHeaders: ["content-type", "x-assistant-beta-token", "x-assistant-admin-token"],
-    allowMethods: ["GET", "POST", "OPTIONS"],
-    maxAge: 86400,
-  }),
-);
-
 app.get("/health", (c) =>
   c.json({
     ok: true,
@@ -52,7 +43,7 @@ app.get("/health", (c) =>
 );
 
 app.post("/api/assistant/quota-status", async (c) => {
-  const access = assertBetaAccess(c.req.raw, c.env);
+  const access = assertAssistantAccess(c.req.raw, c.env);
   if (!access.ok) {
     return c.json({ error: access.error }, access.status);
   }
@@ -69,11 +60,17 @@ app.post("/api/assistant/quota-status", async (c) => {
     return c.json({ error: "invalid_request" }, 400);
   }
 
-  const gate = await checkAssistantEconomicsGate(c.env, {
-    deviceId: request.assistant_device_id,
-    sessionId: request.session_id,
-    userId: request.user_id,
-  });
+  const gate = access.legacy
+    ? await checkAssistantEconomicsGate(c.env, {
+      deviceId: request.assistant_device_id,
+      sessionId: request.session_id,
+      userId: request.user_id,
+    })
+    : await inspectAssistantQuota(c.env, {
+      role: access.role,
+      actorId: request.actor_id,
+      networkId: request.network_id,
+    });
   const quota = gate.quota;
   return c.json({
     ok: true,
@@ -90,7 +87,7 @@ app.post("/api/assistant/quota-status", async (c) => {
 });
 
 app.post("/api/assistant/message", async (c) => {
-  const access = assertBetaAccess(c.req.raw, c.env);
+  const access = assertAssistantAccess(c.req.raw, c.env);
   if (!access.ok) {
     return c.json({ error: access.error }, access.status);
   }
@@ -109,8 +106,53 @@ app.post("/api/assistant/message", async (c) => {
     return c.json({ error: "invalid_request" }, 400);
   }
 
+  if (
+    access.role === "proxy" &&
+    !access.legacy &&
+    (request.retrieval_only ||
+      request.debug ||
+      request.normalized_query !== undefined ||
+      request.retrieval_query !== undefined)
+  ) {
+    return c.json({ error: "caller_capability_forbidden" }, 403);
+  }
+
+  if (access.role === "proxy" && !access.legacy) {
+    const burst = await enforceAssistantBurstLimits(c.env, {
+      actorId: request.actor_id,
+      networkId: request.network_id,
+      challengeVerified: request.challenge_verified,
+    });
+    if (burst.action === "deny") {
+      if (burst.reason === "network_burst_limit") {
+        return c.json({ error: "turnstile_required", challenge: true }, 429);
+      }
+      return c.json({ error: burst.reason }, burst.reason === "actor_burst_limit" ? 429 : 503);
+    }
+  }
+
   const retrievalQuery = request.retrieval_query ?? buildRetrievalQuery(request);
   const normalizedQuery = request.normalized_query ?? cpu.measure("normalization_routing", () => normalizeArabicForSearch(retrievalQuery));
+
+  if (!access.legacy && !request.retrieval_only) {
+    const reservation = await reserveAssistantQuota(c.env, {
+      role: access.role,
+      actorId: request.actor_id,
+      networkId: request.network_id,
+    });
+    if (reservation.action === "fallback") {
+      const response = createFallbackAnswerResponse({
+        conversationId: request.conversation_id,
+        query: request.message,
+        normalizedQuery,
+        chunks: [],
+        fallbackReason: reservation.reason,
+        fallbackMode: quotaFallbackMode(c.env),
+      });
+      finalizeResponseCpu(response, cpu);
+      return c.json(response);
+    }
+  }
   const retrievedChunks = await retrieveChunks(c.env, normalizedQuery, cpu);
   const chunks = request.follow_up
     ? mergeChunks(
@@ -131,11 +173,13 @@ app.post("/api/assistant/message", async (c) => {
     return c.json(response);
   }
 
-  const gate = await checkAssistantEconomicsGate(c.env, {
-    deviceId: request.assistant_device_id,
-    sessionId: request.session_id,
-    userId: request.user_id,
-  });
+  const gate = access.legacy
+    ? await checkAssistantEconomicsGate(c.env, {
+      deviceId: request.assistant_device_id,
+      sessionId: request.session_id,
+      userId: request.user_id,
+    })
+    : { action: "allow" as const };
 
   if (gate.action === "fallback") {
     const response = cpu.measure("response_build", () => createFallbackAnswerResponse({
@@ -169,7 +213,7 @@ app.post("/api/assistant/message", async (c) => {
     return c.json(response);
   }
 
-  const answerResult = await createGroundedAnswer(c.env, {
+  const answerResult = await createGroundedAnswer(modelEnvForCaller(c.env, access.role), {
     query: request.message,
     chunks,
     followUp: request.follow_up,
@@ -200,7 +244,7 @@ app.post("/api/assistant/message", async (c) => {
     await scheduleAssistantUsage(c, {
       request,
       responseKind: "fallback",
-      quotaConsumed: true,
+      quotaConsumed: access.legacy === true,
       estimatedUsd: undefined,
     });
 
@@ -233,7 +277,7 @@ app.post("/api/assistant/message", async (c) => {
   await scheduleAssistantUsage(c, {
     request,
     responseKind: answerResult.ok ? "model" : "fallback",
-    quotaConsumed: true,
+    quotaConsumed: access.legacy === true,
     estimatedUsd: answerResult.ok && answerResult.debug.mode === "grounded"
       ? answerResult.debug.estimated_model_cost_usd ?? estimateModelCostUsd(c.env)
       : undefined,
@@ -242,7 +286,7 @@ app.post("/api/assistant/message", async (c) => {
   return c.json(response);
 });
 
-type QuotaStatusRequest = Pick<AssistantMessageRequest, "assistant_device_id" | "session_id" | "user_id">;
+type QuotaStatusRequest = Pick<AssistantMessageRequest, "assistant_device_id" | "session_id" | "user_id" | "actor_id" | "network_id">;
 
 function parseQuotaStatusRequest(body: unknown): QuotaStatusRequest | null {
   if (!body || typeof body !== "object") {
@@ -253,6 +297,8 @@ function parseQuotaStatusRequest(body: unknown): QuotaStatusRequest | null {
     assistant_device_id: cleanStatusId(candidate.assistant_device_id),
     session_id: cleanStatusId(candidate.session_id),
     user_id: cleanStatusId(candidate.user_id),
+    actor_id: cleanStatusId(candidate.actor_id),
+    network_id: cleanStatusId(candidate.network_id),
   };
 }
 
@@ -406,13 +452,25 @@ async function scheduleAssistantUsage(
   }
 }
 
+function modelEnvForCaller(env: Env, role: "proxy" | "eval"): Env {
+  if (role !== "eval") {
+    return env;
+  }
+  return {
+    ...env,
+    ASSISTANT_GEMINI_API_KEY: env.ASSISTANT_EVAL_GEMINI_API_KEY,
+    ASSISTANT_LLM_API_KEY: env.ASSISTANT_EVAL_LLM_API_KEY,
+    OPENROUTER_API_KEY: env.ASSISTANT_EVAL_OPENROUTER_API_KEY,
+    ASSISTANT_MODEL_QUOTA_SCOPE: "evaluation",
+  };
+}
 function isProviderFailure(debug: { mode: string; reason?: string; status?: number } | undefined): boolean {
   if (!debug || debug.mode !== "handoff") return false;
   return debug.reason === "llm_http_error" || debug.reason === "llm_fetch_error";
 }
 
 app.post("/api/assistant/feedback", async (c) => {
-  const access = assertBetaAccess(c.req.raw, c.env);
+  const access = assertAssistantAccess(c.req.raw, c.env);
   if (!access.ok) {
     return c.json({ error: access.error }, access.status);
   }
@@ -475,9 +533,13 @@ app.get("/admin/assistant/observability", async (c) => {
 });
 
 app.post("/debug/retrieval", async (c) => {
-  const access = assertBetaAccess(c.req.raw, c.env);
+  const access = assertAssistantAccess(c.req.raw, c.env);
   if (!access.ok) {
     return c.json({ error: access.error }, access.status);
+  }
+
+  if (access.role !== "eval" && !access.legacy) {
+    return c.json({ error: "caller_capability_forbidden" }, 403);
   }
 
   let body: unknown;

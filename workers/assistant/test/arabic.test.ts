@@ -21,4 +21,10 @@ describe("normalizeArabicForSearch", () => {
     expect(normalizeArabicForSearch("ملشيصادق")).toBe(canonical);
     expect(normalizeArabicForSearch("ملكيصادق")).toBe(canonical);
   });
+
+  test("canonicalizes the common shortened Omonogenis spelling", () => {
+    expect(normalizeArabicForSearch("أومونوجينس")).toBe(
+      normalizeArabicForSearch("أومونوجينيس"),
+    );
+  });
 });

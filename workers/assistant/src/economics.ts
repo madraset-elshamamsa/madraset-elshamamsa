@@ -28,8 +28,6 @@ export type AssistantUsageInput = AssistantEconomicsInput & {
 
 const DEFAULT_ESTIMATED_MODEL_COST_USD = 0.001;
 const DEFAULT_ALERT_THRESHOLDS = [80, 90, 100];
-const DEFAULT_RATE_LIMIT_ADMIN_USER_IDS = ["1"];
-
 export function estimateModelCostUsd(env: Pick<Env, "ASSISTANT_ESTIMATED_MODEL_COST_USD">): number {
   const parsed = Number(env.ASSISTANT_ESTIMATED_MODEL_COST_USD);
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : DEFAULT_ESTIMATED_MODEL_COST_USD;
@@ -39,10 +37,6 @@ export async function checkAssistantEconomicsGate(
   env: Env,
   input: AssistantEconomicsInput,
 ): Promise<AssistantEconomicsGate> {
-  if (isRateLimitAdmin(env, input.userId)) {
-    return { action: "allow", quota: { exempt: true } };
-  }
-
   if (env.ASSISTANT_FALLBACK_ONLY_MODE === "true") {
     return { action: "fallback", reason: "fallback_only_mode", quota: { block_reason: "fallback_only_mode" } };
   }
@@ -448,15 +442,6 @@ function economicsConfigured(env: Env): boolean {
 
 function usageIdentity(input: AssistantEconomicsInput): string | null {
   return input.deviceId ?? input.sessionId ?? input.userId ?? null;
-}
-
-function isRateLimitAdmin(env: Pick<Env, "ASSISTANT_RATE_LIMIT_ADMIN_USER_IDS">, userId: string | undefined): boolean {
-  if (!userId) return false;
-  const configured = env.ASSISTANT_RATE_LIMIT_ADMIN_USER_IDS;
-  const ids = configured === undefined
-    ? DEFAULT_RATE_LIMIT_ADMIN_USER_IDS
-    : configured.split(",").map((item) => item.trim()).filter(Boolean);
-  return ids.includes(userId);
 }
 
 function parseLimit(value: string | undefined): number | null {

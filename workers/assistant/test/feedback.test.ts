@@ -40,7 +40,7 @@ describe("assistant feedback endpoint", () => {
 
     expect(response.status).toBe(401);
     await expect(response.json()).resolves.toEqual({
-      error: "invalid_beta_token",
+      error: "invalid_assistant_token",
     });
   });
 

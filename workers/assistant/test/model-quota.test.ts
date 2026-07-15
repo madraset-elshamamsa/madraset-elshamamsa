@@ -230,7 +230,19 @@ describe("Gemini model quota routing", () => {
     expect(env.queries.flatMap((query) => query.values).some((value) => value === Number.POSITIVE_INFINITY)).toBe(false);
   });
 
-  test("fails open when quota storage is missing", async () => {
+  test("isolates evaluation Gemini quota windows from public provider capacity", async () => {
+    const env = createEnv([], { ASSISTANT_MODEL_QUOTA_SCOPE: "evaluation" });
+
+    const reservation = await reserveGeminiModelQuota(env, {
+      now: new Date("2026-06-30T10:05:30.000Z"),
+      estimatedTokens: 3000,
+    });
+
+    expect(reservation?.model).toBe("gemini-3.1-flash-lite");
+    expect(env.rows).toHaveLength(2);
+    expect(env.rows.every((row) => row.provider === "gemini:evaluation")).toBe(true);
+  });
+  test("fails closed when quota storage is missing", async () => {
     const env = createEnv([], {
       ASSISTANT_FEEDBACK_DB: {
         prepare: () => ({
@@ -251,7 +263,6 @@ describe("Gemini model quota routing", () => {
       estimatedTokens: 3000,
     });
 
-    expect(reservation?.model).toBe("gemini-3.1-flash-lite");
-    expect(reservation?.quotaStorageAvailable).toBe(false);
+    expect(reservation).toBeNull();
   });
 });
