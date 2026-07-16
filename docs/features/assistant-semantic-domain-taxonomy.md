@@ -1,6 +1,6 @@
 # Assistant Semantic Domain Taxonomy
 
-> Last updated: 2026-06-15 | Status: Active
+> Last updated: 2026-07-16 | Status: Active
 
 ## Summary
 
@@ -23,7 +23,7 @@ separately for display, citation, and rule signals.
 | `coptic` | Coptic library.                                                                                                   |
 | `bible`  | Bible Summary + verse records + cartoon records + Wa3zat category `درس كتاب` + Ma3lomat category `معلومة كتابية`. |
 | `ta3lim` | Other Wa3zat categories + books library + Ma3lomat category `معلومة كنسية` + Aqwal Aba2 / quotes library.         |
-| `school` | Reserved for school books and about-school content. Route lightly until school content is ingested.               |
+| `school` | Public school/about/help pages and the books and curricula catalogue. Route only on explicit school/site-help intent.               |
 
 `Other` is not an indexed domain. It is a fallback state when the assistant
 cannot find relevant site content.
@@ -58,6 +58,19 @@ Examples:
 - Al7an library: `semanticDomain=al7an`, facets `al7an`, `hymn`.
 - Seneksar: `semanticDomain=saints`, facets `saints`.
 
+## Optional Library Isolation
+
+The following source libraries are feature-flagged and use gated lexical and
+metadata overlays so they do not affect unrelated domains:
+
+- `aqwal` -> `ta3lim`, facet `fathers`
+- `coptic` -> `coptic`, facet `coptic`
+- `about` -> `school`, facet `school`
+- `cartoon` -> `bible`, facet `cartoon`; explicit cartoon/video intent only
+- `seneksar` -> `saints`, facet `saints`
+
+All Vectorize records carry the stable `source_library` slug. Existing libraries
+remain in `lexical:metadata`; optional libraries use dedicated metadata keys.
 ## Routing Notes
 
 The router should score every domain and may return multiple domains. Broad

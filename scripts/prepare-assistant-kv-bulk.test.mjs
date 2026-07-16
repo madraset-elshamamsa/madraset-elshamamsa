@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -26,6 +26,7 @@ test("prepares full chunk records and searchable domain lexical shards without b
           url: "https://madraset-elshamamsa.com/articles/wa3zat/TestArticle.php",
           title: "Test Article",
           library: "Wa3zat",
+          source_library: "wa3zat",
           content_type: "article",
           section: "First Section",
           language: "ar",
@@ -85,6 +86,7 @@ test("prepares full chunk records and searchable domain lexical shards without b
       "search_text",
       "section",
       "semanticDomain",
+      "source_library",
       "source_ref",
       "summary",
       "title",
@@ -106,6 +108,45 @@ test("prepares full chunk records and searchable domain lexical shards without b
   });
 });
 
+test("isolates optional libraries in gated metadata and facet shards", () => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "assistant-kv-optional-"));
+  const lookupPath = path.join(fixtureRoot, "aqwal.json");
+  const outPath = path.join(fixtureRoot, "aqwal-kv-bulk.json");
+  fs.writeFileSync(lookupPath, JSON.stringify({
+    "aqwal:Antony-1:0": {
+      doc_id: "aqwal:Antony-1",
+      chunk_id: "aqwal:Antony-1:0",
+      url: "https://example.test/AqwalAba2/Antony-1.php",
+      title: "Saint Antony",
+      library: "Fathers Quotes",
+      source_library: "aqwal",
+      content_type: "quote",
+      section: "Quote",
+      language: "ar",
+      source_ref: "Antony-1.mdx",
+      semanticDomain: "ta3lim",
+      facets: ["fathers"],
+      text: "A complete source-backed quote.",
+      search_text: "quote saint antony",
+    },
+  }), "utf8");
+
+  return import(pathToFileURL(scriptPath).href).then(({ prepareKvBulk }) => {
+    prepareKvBulk({ input: lookupPath, out: outPath, lexicalKey: "lexical:domain" });
+    const bulk = JSON.parse(fs.readFileSync(outPath, "utf8"));
+    const keys = bulk.map((entry) => entry.key);
+    assert.deepEqual(keys, [
+      "aqwal:Antony-1:0",
+      "lexical:facet:fathers",
+      "lexical:metadata:aqwal",
+    ]);
+    assert.equal(keys.includes("lexical:domain:ta3lim"), false);
+    assert.equal(keys.includes("lexical:metadata"), false);
+    const lexical = JSON.parse(bulk.find((entry) => entry.key === "lexical:facet:fathers").value);
+    assert.equal(lexical[0].search_text, "quote saint antony");
+    assert.equal(lexical[0].source_library, "aqwal");
+  });
+});
 test("writes verse chunks to a dedicated verse lexical shard", () => {
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "assistant-kv-verse-"));
   const lookupPath = path.join(fixtureRoot, "verse.json");

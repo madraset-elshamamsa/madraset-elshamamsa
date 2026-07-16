@@ -39,6 +39,7 @@ export type RetrievedChunk = {
   score: number;
   content_type?: string;
   library?: string;
+  source_library?: string;
   section?: string;
   language?: string;
   semanticDomain?: string;
@@ -422,6 +423,11 @@ export type Env = AssistantAccessEnv &
     ASSISTANT_EMBEDDING_MODEL?: string;
     ASSISTANT_LEXICAL_KEYS?: string;
     ASSISTANT_AL7AN_ENABLED?: string;
+    ASSISTANT_AQWAL_ENABLED?: string;
+    ASSISTANT_COPTIC_ENABLED?: string;
+    ASSISTANT_ABOUT_ENABLED?: string;
+    ASSISTANT_CARTOON_ENABLED?: string;
+    ASSISTANT_SENEKSAR_ENABLED?: string;
     RETRIEVAL_TOP_K?: string;
     RETRIEVAL_CANDIDATE_K?: string;
     ASSISTANT_AI?: AssistantAiBinding;

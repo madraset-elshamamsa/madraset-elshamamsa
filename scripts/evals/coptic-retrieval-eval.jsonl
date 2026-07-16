@@ -1,0 +1,5 @@
+{"id":"coptic-core-001","tier":"core","query":"إيه هي الحروف القبطية و عددها كام؟","expected_title":"الحروف القبطية","expected_source_ref":"7orof.mdx","tests":"Coptic alphabet"}
+{"id":"coptic-core-002","tier":"core","query":"إزاي بنكوّن الجملة الفعلية في القبطي؟","expected_title":"تكوين الجملة الفعلية","expected_source_ref":"GomlaFe3leya.mdx","tests":"Coptic grammar"}
+{"id":"coptic-core-003","tier":"core","query":"إيه طرق النفي في اللغة القبطية؟","expected_title":"طرق النفي","expected_source_ref":"ToroqElNafy.mdx","tests":"Coptic negation"}
+{"id":"coptic-core-004","tier":"core","query":"إزاي نقول الأرقام بالقبطي؟","expected_title":"الأرقام بالقبطي","expected_source_ref":"Arqam.mdx","tests":"Coptic numbers"}
+{"id":"coptic-core-005","tier":"core","query":"إيه أدوات الاستفهام في القبطي؟","expected_title":"أدوات الاستفهام","expected_source_ref":"AdawatEstefham.mdx","tests":"Coptic question words"}

@@ -69,6 +69,11 @@ describe("routeRetrievalDomains", () => {
     expect(routeRetrievalDomains("من هو بطل الأرثوذكسية؟").domains).toContain("tari5");
   });
 
+  test("routes school help explicitly without treating generic lessons as About intent", () => {
+    expect(routeRetrievalDomains("إيه كتب ومناهج مدرسة الشمامسة؟").domains).toContain("school");
+    expect(routeRetrievalDomains("إيه درس النهاردة؟").scores.school).toBe(0);
+    expect(routeRetrievalDomains("عايز منهج عن الصلاة").scores.school).toBe(0);
+  });
   test("routes Coptic grammar questions to coptic", () => {
     expect(routeRetrievalDomains("قواعد قبطي للمبتدئين").domains).toContain("coptic");
   });
@@ -121,10 +126,22 @@ describe("routeRetrievalDomains", () => {
     expect(routeRetrievalDomains("مرجعية صلاة الصلح من الكتاب المقدس").domains).toContain("taqs");
     expect(routeRetrievalDomains("الإبروسفارين يرمز لإيه؟").domains).toContain("taqs");
     expect(routeRetrievalDomains("امتى بيحل الروح القدس في سر الزيجة؟").domains).toContain("taqs");
+    expect(
+      routeRetrievalDomains("فيه كام قربانة في الحمل؟ و العدد ده بيرمز لإيه؟").domains,
+    ).toContain("taqs");
   });
 
   test("does not give bare marriage language a taqs route score without sacramental phrasing", () => {
     expect(routeRetrievalDomains("إيه نصائح الزواج؟").scores.taqs).toBe(0);
     expect(routeRetrievalDomains("إيه معنى الزيجة؟").scores.taqs).toBe(0);
+  });
+
+  test("does not let ambiguous service language exclude Bible-domain sources", () => {
+    const route = routeRetrievalDomains(
+      "إيه اللي حصل في أول سنة من خدمة السيد المسيح على الأرض؟",
+    );
+
+    expect(route.domains).toContain("ta3lim");
+    expect(route.domains).toContain("bible");
   });
 });

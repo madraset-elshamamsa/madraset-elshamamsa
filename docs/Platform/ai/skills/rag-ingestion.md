@@ -216,6 +216,19 @@ Before deploying Worker retrieval changes:
 - Confirm generated KV and Vectorize artifacts match the intended corpus version.
 - Record the deployed Worker version ID in the task notes or implementation doc.
 
+## Optional Library Keys
+
+Optional libraries must carry `source_library` in chunk and Vectorize metadata.
+Use dedicated metadata keys and gated overlays:
+
+- `lexical:metadata:aqwal` + `lexical:facet:fathers`
+- `lexical:metadata:coptic` + `lexical:domain:coptic`
+- `lexical:metadata:about` + `lexical:domain:school`
+- `lexical:metadata:cartoon` + `lexical:facet:cartoon`
+- `lexical:metadata:seneksar` + `lexical:facet:seneksar`
+
+Before deploying the Worker filter, create a Vectorize string metadata index for
+`source_library` and re-upsert existing vectors with this field.
 ## Retrieval Architecture Guidance
 
 One Vectorize index can hold multiple libraries when all vectors use the same

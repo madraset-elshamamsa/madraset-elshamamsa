@@ -1,0 +1,5 @@
+{"id":"cartoon-core-001","tier":"core","query":"عايز كارتون عن السامري الصالح","expected_title":"السامري الصالح","expected_source_ref":"TheGoodSamaritan.mdx","tests":"Explicit cartoon story"}
+{"id":"cartoon-core-002","tier":"core","query":"فيه فيديو كارتون عن فيلبس والوزير الحبشي؟","expected_title":"فيلبس و الوزير الحبشي","expected_source_ref":"PhilipAndEthiopian.mdx","tests":"Explicit cartoon video"}
+{"id":"cartoon-core-003","tier":"core","query":"عايز قصة كارتون عن داود لما سامح شاول","expected_title":"داود يسامح شاول","expected_source_ref":"DavidForgivesSaul.mdx","tests":"Cartoon event"}
+{"id":"cartoon-core-004","tier":"core","query":"إيه كارتون مدرسة الشمامسة عن الطريق إلى عمواس؟","expected_title":"الطريق إلى عمواس","expected_source_ref":"RoadToEmmaus.mdx","tests":"Named cartoon"}
+{"id":"cartoon-core-005","tier":"core","query":"عايز فيلم كارتون عن دانيال في جب الأسود","expected_title":"دانيال في جب الأسود","expected_source_ref":"Daniel.mdx","tests":"Cartoon Bible character"}

@@ -86,6 +86,11 @@ const DOMAIN_TERMS = {
     "\u0627\u0639\u064a\u0627\u062f",
     "\u0627\u0633\u0631\u0627\u0631",
     "\u0643\u0646\u0633\u064a\u0627\u062a",
+    "اختيار الحمل",
+    "طبق الحمل",
+    "قربان",
+    "قربانه",
+    "قربانات",
   ],
   tari5: [
     "\u062a\u0627\u0631\u064a\u062e",
@@ -219,6 +224,9 @@ const BROAD_FEAST_TERMS = [
   "\u0627\u0644\u0642\u064a\u0627\u0645\u0647",
   "\u0627\u0644\u062a\u062c\u0633\u062f",
 ];
+const AMBIGUOUS_TA3LIM_TERMS = new Set(
+  ["خدمه", "محبه", "فضيله", "اباء"].map(normalizeArabicForSearch),
+);
 
 const QUERY_STOPWORDS = new Set(
   [
@@ -278,13 +286,23 @@ function normalizeArabicForSearch(input) {
 function routeRetrievalDomains(query) {
   const normalized = normalizeArabicForSearch(query);
   const scores = Object.fromEntries(ALL_DOMAINS.map((domain) => [domain, 0]));
+  let hasAmbiguousTa3limSignal = false;
 
   for (const domain of ALL_DOMAINS) {
     for (const term of DOMAIN_TERMS[domain]) {
-      if (normalized.includes(normalizeArabicForSearch(term))) {
-        scores[domain] += term.length > 4 ? 3 : 2;
+      const normalizedTerm = normalizeArabicForSearch(term);
+      if (!normalized.includes(normalizedTerm)) {
+        continue;
       }
+      if (domain === "ta3lim" && AMBIGUOUS_TA3LIM_TERMS.has(normalizedTerm)) {
+        hasAmbiguousTa3limSignal = true;
+        continue;
+      }
+      scores[domain] += term.length > 4 ? 3 : 2;
     }
+  }
+  if (hasAmbiguousTa3limSignal) {
+    scores.ta3lim = Math.max(scores.ta3lim, 1);
   }
 
   const hasBroadFeastTerm = BROAD_FEAST_TERMS.some((term) =>
@@ -297,7 +315,7 @@ function routeRetrievalDomains(query) {
   }
 
   const maxScore = Math.max(...Object.values(scores));
-  if (maxScore <= 0) {
+  if (maxScore < 2) {
     return ["ta3lim", "bible", "taqs"];
   }
 
@@ -413,7 +431,7 @@ function scoreChunk(chunk, queryTokens, normalizedQuery) {
   const facets = normalizeArabicForSearch(joinArray(chunk.facets));
   const authors = normalizeArabicForSearch(joinArray(chunk.authors));
   const semanticDomain = normalizeArabicForSearch(chunk.semanticDomain || "");
-  const shouldUseEnrichment = chunk.semanticDomain === "bible";
+  const shouldUseEnrichment = chunk.semanticDomain === "bible" || chunk.semanticDomain === "taqs";
   const eventTerms = shouldUseEnrichment ? normalizeArabicForSearch(joinArray(chunk.events)) : "";
   const aliasTerms = shouldUseEnrichment ? normalizeArabicForSearch(joinArray(chunk.aliases)) : "";
   const entityTerms = shouldUseEnrichment ? normalizeArabicForSearch(joinArray(chunk.entities)) : "";

@@ -1,4 +1,4 @@
-﻿import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { retrieveChunks } from "../src/retrieval";
 import type { Env, StoredChunk } from "../src/types";
 
@@ -787,7 +787,7 @@ describe("retrieveChunks", () => {
     );
 
     expect(vectorFilters).toHaveLength(1);
-    expect(vectorFilters[0]).toEqual({
+    expect(vectorFilters[0]).toMatchObject({
       semanticDomain: { $in: expect.arrayContaining(["saints"]) },
     });
     expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["tari5:Arianos:0"]);
@@ -1381,10 +1381,105 @@ describe("retrieveChunks", () => {
     );
 
     expect(queryOptions[0]).toMatchObject({
-      filter: { semanticDomain: { $in: ["bible", "ta3lim"] } },
+      filter: {
+        semanticDomain: { $in: ["bible", "ta3lim"] },
+        source_library: { $nin: ["about", "aqwal", "cartoon", "coptic", "seneksar"] },
+      },
     });
   });
 
+  test("selects the current Seneksar day for relative-date questions", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-07-16T10:00:00Z"));
+    try {
+      const chunks = await retrieveChunks(
+        {
+          RETRIEVAL_TOP_K: "1",
+          RETRIEVAL_CANDIDATE_K: "10",
+          ASSISTANT_SENEKSAR_ENABLED: "true",
+          ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+          ASSISTANT_CHUNKS: {
+            get: async (key) => {
+              if (key === "lexical:metadata") return [];
+              if (key === "lexical:metadata:seneksar") {
+                return [
+                  {
+                    doc_id: "seneksar:day-197",
+                    chunk_id: "seneksar:day-197:0",
+                    title: "9 أبيب",
+                    url: "https://example.test/Seneksar.php?q=197",
+                    source_library: "seneksar",
+                    semanticDomain: "saints",
+                    keywords: ["seneksar-date:07-16"],
+                  },
+                  {
+                    doc_id: "seneksar:day-198",
+                    chunk_id: "seneksar:day-198:0",
+                    title: "10 أبيب",
+                    url: "https://example.test/Seneksar.php?q=198",
+                    source_library: "seneksar",
+                    semanticDomain: "saints",
+                    keywords: ["seneksar-date:07-17"],
+                  },
+                ];
+              }
+              if (key.startsWith("lexical:")) return [];
+              if (key === "seneksar:day-197:0") {
+                return {
+                  doc_id: "seneksar:day-197",
+                  chunk_id: key,
+                  title: "9 أبيب",
+                  url: "https://example.test/Seneksar.php?q=197",
+                  text: "تذكارات سنكسار اليوم.",
+                  source_library: "seneksar",
+                  semanticDomain: "saints",
+                };
+              }
+              return null;
+            },
+          },
+        },
+        "إيه سنكسار النهاردة؟",
+      );
+      expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["seneksar:day-197:0"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  test("only admits cartoon vectors and lexical overlays for explicit cartoon intent", async () => {
+    const queryOptions: unknown[] = [];
+    const requestedKeys: string[] = [];
+    await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_CARTOON_ENABLED: "true",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: { run: async () => ({ data: [[0.1, 0.2, 0.3]] }) },
+        ASSISTANT_VECTORIZE: {
+          query: async (_vector, options) => {
+            queryOptions.push(options);
+            return { matches: [] };
+          },
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key) => {
+            requestedKeys.push(key);
+            return [];
+          },
+        },
+      },
+      "cartoon about the good samaritan",
+    );
+    expect(queryOptions[0]).toMatchObject({
+      filter: {
+        source_library: { $nin: ["about", "aqwal", "coptic", "seneksar"] },
+      },
+    });
+    expect(requestedKeys).toContain("lexical:facet:cartoon");
+    expect(requestedKeys).toContain("lexical:metadata:cartoon");
+  });
   test("matches Arabic title tokens with leading article variants", async () => {
     const chunks = await retrieveChunks(
       {
@@ -2095,6 +2190,162 @@ describe("retrieveChunks", () => {
     );
 
     expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["doc:metadata-match:0"]);
+  });
+
+  test("does not delete top Bible-domain vector candidates when lexical fallback is strong", async () => {
+    const cases = [
+      {
+        query: "مين الأنبياء اللي كانوا قبل السبي؟",
+        expectedId: "ma3lomat:OldTestamentPanorama:0",
+      },
+      {
+        query: "آية في سفر إشعياء عن إن ربنا ينظر للشخص المتواضع",
+        expectedId: "verse:verse-231:0",
+      },
+    ];
+
+    for (const testCase of cases) {
+      const lexicalId = testCase.expectedId.startsWith("verse:")
+        ? "bible-summary:Isaiah-3:0"
+        : "bible-summary:Lamentations:1";
+      const chunks = await retrieveChunks(
+        {
+          RETRIEVAL_TOP_K: "2",
+          RETRIEVAL_CANDIDATE_K: "10",
+          ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+          ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+          ASSISTANT_AI: {
+            run: async () => ({ data: [[0.1, 0.2, 0.3]] }),
+          },
+          ASSISTANT_VECTORIZE: {
+            query: async () => ({
+              matches: [{ id: testCase.expectedId, score: 0.55 }],
+            }),
+          },
+          ASSISTANT_CHUNKS: {
+            get: async (key) => {
+              if (key === "lexical:domain:bible") {
+                return [
+                  {
+                    doc_id: lexicalId.replace(/:0$/, ""),
+                    chunk_id: lexicalId,
+                    title: testCase.query,
+                    section: testCase.query,
+                    url: "https://example.test/lexical-bible",
+                    search_text: testCase.query,
+                    semanticDomain: "bible",
+                    content_type: "bible_summary",
+                  },
+                ];
+              }
+              if (
+                key === "lexical:domain:ta3lim" ||
+                key === "lexical:domain:taqs" ||
+                key === "lexical:facet:bible-summary-detail" ||
+                key === "lexical:facet:verse" ||
+                key === "lexical:metadata"
+              ) {
+                return [];
+              }
+              if (key === testCase.expectedId) {
+                return {
+                  doc_id: testCase.expectedId.replace(/:0$/, ""),
+                  chunk_id: testCase.expectedId,
+                  title: "Expected vector source",
+                  url: "https://example.test/vector-source",
+                  text: "The source-backed answer.",
+                  semanticDomain: "bible",
+                  content_type: testCase.expectedId.startsWith("verse:")
+                    ? "verse"
+                    : "article",
+                };
+              }
+              if (key === lexicalId) {
+                return {
+                  doc_id: lexicalId.replace(/:0$/, ""),
+                  chunk_id: lexicalId,
+                  title: testCase.query,
+                  url: "https://example.test/lexical-bible",
+                  text: "A broad lexical Bible result.",
+                  semanticDomain: "bible",
+                  content_type: "bible_summary",
+                };
+              }
+              return null;
+            },
+          },
+        },
+        testCase.query,
+      );
+
+      expect(chunks.map((chunk) => chunk.chunk_id)).toContain(testCase.expectedId);
+    }
+  });
+
+  test("keeps Bible-domain Vectorize search available for ambiguous service chronology", async () => {
+    const vectorFilters: unknown[] = [];
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: {
+          run: async () => ({ data: [[0.1, 0.2, 0.3]] }),
+        },
+        ASSISTANT_VECTORIZE: {
+          query: async (_vector, options) => {
+            vectorFilters.push(options?.filter);
+            const domains = (options?.filter as { semanticDomain?: { $in?: string[] } })
+              ?.semanticDomain?.$in ?? [];
+            return {
+              matches: [
+                {
+                  id: domains.includes("bible")
+                    ? "ma3lomat:JesusLifeTimeline:0"
+                    : "wa3zat:ThamarEl5edma:0",
+                  score: 0.9,
+                },
+              ],
+            };
+          },
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key) => {
+            if (key.startsWith("lexical:")) return [];
+            if (key === "ma3lomat:JesusLifeTimeline:0") {
+              return {
+                doc_id: "ma3lomat:JesusLifeTimeline",
+                chunk_id: key,
+                title: "بانوراما حياة السيد المسيح من الناحية التاريخية",
+                url: "https://example.test/jesus-life",
+                text: "السنة الأولى في الخدمة: المعمودية واختيار التلاميذ وعرس قانا.",
+                semanticDomain: "bible",
+                content_type: "article",
+              };
+            }
+            if (key === "wa3zat:ThamarEl5edma:0") {
+              return {
+                doc_id: "wa3zat:ThamarEl5edma",
+                chunk_id: key,
+                title: "ثمار الخدمة",
+                url: "https://example.test/service",
+                text: "تعليم عام عن الخدمة.",
+                semanticDomain: "ta3lim",
+                content_type: "article",
+              };
+            }
+            return null;
+          },
+        },
+      },
+      "إيه اللي حصل في أول سنة من خدمة السيد المسيح على الأرض؟",
+    );
+
+    expect(vectorFilters[0]).toMatchObject({
+      semanticDomain: { $in: expect.arrayContaining(["bible", "ta3lim"]) },
+    });
+    expect(chunks[0]?.chunk_id).toBe("ma3lomat:JesusLifeTimeline:0");
   });
 });
 

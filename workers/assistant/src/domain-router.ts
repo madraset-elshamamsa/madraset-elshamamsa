@@ -27,12 +27,14 @@ const ALL_DOMAINS: SemanticDomain[] = [
 
 const DOMAIN_TERMS: Record<SemanticDomain, string[]> = {
   al7an: ["hymn", "tune", "melody", "لحن", "الحان", "مرد", "ذكصولوجيه", "تسبحه"],
-  taqs: ["طقس", "قداس", "افخارستيا", "إفخارستيا", "بخور", "الصوم الكبير", "صوم الرسل", "اصوام", "الاصوام", "عيد", "اعياد", "اسرار", "أسرار", "كنسيات", "شمامسه", "شماس", "شمامس", "ابصالتس", "ابسالتس", "اغنسطس", "دياكون", "ذياكون", "رتب الشمامسه", "رفع بخور عشية و باكر", "رفع بخور عشية وباكر", "لبس التونية و المزامير", "لبس التونية", "تقديم الحمل", "قداس الموعوظين", "صلاة الصلح", "الأنافورا", "انافورا", "قدوس", "تجسد و تأنس", "التقديس", "الأواشي و الطلبات", "الاواشي والطلبات", "المجمع و الترحيم", "المجمع والترحيم", "القسمة", "سر المعمودية", "سر الميرون", "سر التوبة", "سر الاعتراف", "سر التوبة والاعتراف", "سر الإفخارستيا", "سر الافخارستيا", "سر التناول", "سر مسحة المرضى", "سر القنديل", "سر الزيجة", "سر الإكليل", "طقس الإكليل", "صلاة الإكليل", "حلول السر", "سر الكهنوت", "الإبروسفارين", "ابروسفارين"],
+  taqs: ["طقس", "قداس", "افخارستيا", "إفخارستيا", "بخور", "الصوم الكبير", "صوم الرسل", "اصوام", "الاصوام", "عيد", "اعياد", "اسرار", "أسرار", "كنسيات", "شمامسه", "شماس", "شمامس", "ابصالتس", "ابسالتس", "اغنسطس", "دياكون", "ذياكون", "رتب الشمامسه", "رفع بخور عشية و باكر", "رفع بخور عشية وباكر", "لبس التونية و المزامير", "لبس التونية", "تقديم الحمل", "اختيار الحمل", "طبق الحمل", "قربان", "قربانه", "قربانات", "قداس الموعوظين", "صلاة الصلح", "الأنافورا", "انافورا", "قدوس", "تجسد و تأنس", "التقديس", "الأواشي و الطلبات", "الاواشي والطلبات", "المجمع و الترحيم", "المجمع والترحيم", "القسمة", "سر المعمودية", "سر الميرون", "سر التوبة", "سر الاعتراف", "سر التوبة والاعتراف", "سر الإفخارستيا", "سر الافخارستيا", "سر التناول", "سر مسحة المرضى", "سر القنديل", "سر الزيجة", "سر الإكليل", "طقس الإكليل", "صلاة الإكليل", "حلول السر", "سر الكهنوت", "الإبروسفارين", "ابروسفارين"],
   tari5: ["تاريخ", "عقيده", "مجمع", "مجامع", "الايمان", "كنيسه", "لاهوت", "البابا", "بطرك", "بطريرك", "اثناسيوس", "كيرلس", "اريوسيه", "اريوس", "نسطور", "عمود الدين", "ابطال الايمان"],
   saints: ["سنكسار", "قديس", "قديسه", "شهيد", "سيره"],
   coptic: ["coptic", "قبطي", "قواعد", "لغه قبطي", "لغقة قبطية", "حروف"],
   bible: [
     "bible",
+    "cartoon",
+    "كارتون",
     "genesis",
     "verse",
     "verses",
@@ -102,7 +104,7 @@ const DOMAIN_TERMS: Record<SemanticDomain, string[]> = {
     "رساله",
   ],
   ta3lim: ["وعظه", "تعليم", "تامل", "توبه", "خدمه", "محبه", "فضيله", "اباء", "نتعلم", "دروس"],
-  school: ["school", "مدرسه", "مدارس", "منهج", "درس"],
+  school: ["school", "مدرسة الشمامسة", "عن المدرسة", "كتب المدرسة", "مناهج المدرسة", "كتب ومناهج", "اشعارات", "إشعارات", "notifications", "كلمنا"],
 };
 
 const BROAD_FEAST_TERMS = ["عيد", "اعياد", "الميلاد", "الغطاس", "القيامه", "التجسد"];
@@ -110,6 +112,9 @@ const NORMALIZED_DOMAIN_TERMS = Object.fromEntries(
   ALL_DOMAINS.map((domain) => [domain, DOMAIN_TERMS[domain].map(normalizeQuery)]),
 ) as Record<SemanticDomain, string[]>;
 const NORMALIZED_BROAD_FEAST_TERMS: string[] = BROAD_FEAST_TERMS.map(normalizeQuery);
+const AMBIGUOUS_TA3LIM_TERMS = new Set(
+  ["خدمه", "محبه", "فضيله", "اباء"].map(normalizeQuery),
+);
 
 export function routeRetrievalDomains(query: string): DomainRoute {
   const normalized = normalizeQuery(query);
@@ -118,13 +123,22 @@ export function routeRetrievalDomains(query: string): DomainRoute {
     number
   >;
   let strictDomains = false;
+  let hasAmbiguousTa3limSignal = false;
 
   for (const domain of ALL_DOMAINS) {
     for (const term of NORMALIZED_DOMAIN_TERMS[domain]) {
-      if (normalized.includes(term)) {
-        scores[domain] += term.length > 4 ? 3 : 2;
+      if (!normalized.includes(term)) {
+        continue;
       }
+      if (domain === "ta3lim" && AMBIGUOUS_TA3LIM_TERMS.has(term)) {
+        hasAmbiguousTa3limSignal = true;
+        continue;
+      }
+      scores[domain] += term.length > 4 ? 3 : 2;
     }
+  }
+  if (hasAmbiguousTa3limSignal) {
+    scores.ta3lim = Math.max(scores.ta3lim, 1);
   }
 
   const hasBroadFeastTerm = NORMALIZED_BROAD_FEAST_TERMS.some((term) =>
@@ -171,7 +185,7 @@ export function routeRetrievalDomains(query: string): DomainRoute {
   }
 
   const maxScore = Math.max(...Object.values(scores));
-  if (maxScore <= 0) {
+  if (maxScore < 2) {
     return { domains: ["ta3lim", "bible", "taqs"], scores };
   }
 

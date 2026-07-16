@@ -106,6 +106,36 @@ const LIBRARY_DEFAULTS = {
     htmlDir: "",
     annotationsDir: "",
   },
+  seneksar: {
+    metadata: path.join(repoRoot, "scripts", "rag", "seneksar-records.json"),
+    mdxDir: "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/seneksar",
+    htmlDir: "",
+    annotationsDir: "",
+  },
+  cartoon: {
+    metadata: path.join(repoRoot, "madraset-elshamamsa.com", "php", "algolia", "cartoon_records.json"),
+    mdxDir: "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/cartoon",
+    htmlDir: "",
+    annotationsDir: "",
+  },
+  about: {
+    metadata: path.join(repoRoot, "scripts", "rag", "about-records.json"),
+    mdxDir: "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/about",
+    htmlDir: "",
+    annotationsDir: "",
+  },
+  coptic: {
+    metadata: path.join(repoRoot, "madraset-elshamamsa.com", "php", "algolia", "coptic_records.json"),
+    mdxDir: "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/coptic",
+    htmlDir: "",
+    annotationsDir: "",
+  },
+  aqwal: {
+    metadata: path.join(repoRoot, "madraset-elshamamsa.com", "php", "algolia", "quotes_records.json"),
+    mdxDir: "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/aqwal",
+    htmlDir: "",
+    annotationsDir: "",
+  },
   ta2amolat: {
     metadata: path.join(repoRoot, "madraset-elshamamsa.com", "php", "algolia", "ta2amolat_records.json"),
     mdxDir: "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/ta2amolat",
@@ -120,6 +150,11 @@ const CONTENT_TYPE_BY_LIBRARY = {
   lessons: "lesson",
   al7an: "hymn",
   ta2amolat: "article",
+  aqwal: "quote",
+  coptic: "lesson",
+  about: "page",
+  cartoon: "cartoon",
+  seneksar: "seneksar",
   "bible-summary": "bible_summary",
   ma3lomat: "article",
   verse: "verse",
@@ -170,7 +205,7 @@ function semanticDomainForRecord(record, sourceLibrary) {
     if (hasCategory(record, AR.historyInfo)) return "tari5";
     return "ta3lim";
   }
-  if (sourceLibrary === "kotob" || sourceLibrary === "quotes") {
+  if (sourceLibrary === "kotob" || sourceLibrary === "quotes" || sourceLibrary === "aqwal") {
     return "ta3lim";
   }
   if (sourceLibrary === "wa3zat") {
@@ -179,7 +214,7 @@ function semanticDomainForRecord(record, sourceLibrary) {
     if (hasCategory(record, AR.doctrine)) return "tari5";
     return "ta3lim";
   }
-  if (sourceLibrary === "school") {
+  if (sourceLibrary === "school" || sourceLibrary === "about") {
     return "school";
   }
   return "ta3lim";
@@ -198,7 +233,8 @@ function facetsForRecord(record, sourceLibrary, semanticDomain) {
   if (sourceLibrary === "verse") facets.add("verse");
   if (sourceLibrary === "cartoon") facets.add("cartoon");
   if (sourceLibrary === "kotob") facets.add("book");
-  if (sourceLibrary === "quotes") facets.add("fathers");
+  if (sourceLibrary === "quotes" || sourceLibrary === "aqwal") facets.add("fathers");
+  if (sourceLibrary === "about") facets.add("school");
   if (hasCategory(record, AR.doctrine)) facets.add("doctrine");
   if (hasCategory(record, AR.church)) facets.add("ritual");
   if (hasCategory(record, AR.churchInfo)) facets.add("church");
@@ -268,6 +304,10 @@ function slugFromUrl(url) {
   if (path.basename(parsed.pathname) === "generateVerse.php") {
     const id = parsed.searchParams.get("id");
     if (id && /^\d+$/.test(id)) return "verse-" + id;
+  }
+  if (path.basename(parsed.pathname).toLowerCase() === "seneksar.php") {
+    const id = parsed.searchParams.get("q");
+    if (id && /^[0-9]+$/.test(id)) return "day-" + id;
   }
   return path.basename(parsed.pathname, ".php");
 }
@@ -1118,6 +1158,7 @@ function buildChunks(record, source, args) {
       url: record.URL,
       title: record.Title || slug,
       library: record.Library || "وعظات",
+      source_library: args.library,
       content_type: CONTENT_TYPE_BY_LIBRARY[args.library] || "article",
       section,
       language: "ar",

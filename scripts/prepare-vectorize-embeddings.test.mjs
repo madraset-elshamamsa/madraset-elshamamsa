@@ -180,6 +180,7 @@ test("writes semantic domain metadata for Vectorize filtering", async () => {
           search_text: "genesis creation covenant",
           content_type: "bible_summary",
           library: "Bible Summary",
+          source_library: "bible-summary",
           language: "en",
           source_ref: "Genesis.md",
           semanticDomain: "bible",
@@ -214,5 +215,6 @@ test("writes semantic domain metadata for Vectorize filtering", async () => {
 
   const [row] = fs.readFileSync(outPath, "utf8").trim().split("\n").map(JSON.parse);
   assert.equal(row.metadata.semanticDomain, "bible");
+  assert.equal(row.metadata.source_library, "bible-summary");
   assert.equal(row.metadata.facets, "bible,book");
 });

@@ -1,0 +1,5 @@
+{"id":"about-core-001","tier":"core","query":"إيه رسالة وهدف مدرسة الشمامسة؟","expected_title":"عن المدرسة","expected_source_ref":"Aboutus.mdx","tests":"School mission"}
+{"id":"about-core-002","tier":"core","query":"إيه الكتب والمناهج المتاحة في مدرسة الشمامسة؟","expected_title":"الكتب والمناهج","expected_source_ref":"Books.mdx","tests":"Books page"}
+{"id":"about-core-003","tier":"core","query":"إزاي أشترك أو ألغي اشتراكي في إشعارات الموقع؟","expected_title":"الإشعارات واختصار الموقع","expected_source_ref":"my-notifications.mdx","tests":"Notifications FAQ"}
+{"id":"about-core-004","tier":"core","query":"إزاي أتواصل مع مدرسة الشمامسة؟","expected_title":"كلمنا","expected_source_ref":"contactus.mdx","tests":"Contact page"}
+{"id":"about-core-005","tier":"core","query":"إيه المكتبات اللي موجودة في موقع مدرسة الشمامسة؟","expected_title":"مدرسة الشمامسة","expected_source_ref":"index.mdx","tests":"Home library overview"}

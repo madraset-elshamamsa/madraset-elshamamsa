@@ -26,6 +26,7 @@ const METADATA_FIELDS = [
   "doc_id",
   "content_type",
   "library",
+  "source_library",
   "language",
   "source_ref",
   "semanticDomain",

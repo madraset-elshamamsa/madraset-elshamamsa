@@ -1,4 +1,4 @@
-﻿import type {
+import type {
   Env,
   RetrievalDebugReport,
   RetrievedChunk,
@@ -9,6 +9,7 @@
 import { routeRetrievalDomains } from "./domain-router";
 import { normalizeArabicForSearch } from "./arabic";
 import type { SemanticDomain } from "./domain-router";
+import { relativeSeneksarDateKey } from "./seneksar-date";
 
 type RetrievalCandidate = {
   chunk_id: string;
@@ -50,6 +51,25 @@ const METADATA_STRONG_SCORE_THRESHOLD = 65;
 const METADATA_WEAK_SCORE_THRESHOLD = 8;
 const METADATA_LEXICAL_KEY = "lexical:metadata";
 const DEFAULT_LEXICAL_CORPUS_KEYS = ["lexical:wa3zat"];
+const OPTIONAL_SOURCE_LIBRARIES = ["about", "aqwal", "cartoon", "coptic", "seneksar"] as const;
+type OptionalSourceLibrary = typeof OPTIONAL_SOURCE_LIBRARIES[number];
+
+const OPTIONAL_SOURCE_FLAGS: Record<OptionalSourceLibrary, keyof Env> = {
+  about: "ASSISTANT_ABOUT_ENABLED",
+  aqwal: "ASSISTANT_AQWAL_ENABLED",
+  cartoon: "ASSISTANT_CARTOON_ENABLED",
+  coptic: "ASSISTANT_COPTIC_ENABLED",
+  seneksar: "ASSISTANT_SENEKSAR_ENABLED",
+};
+
+const OPTIONAL_METADATA_KEYS: Record<OptionalSourceLibrary, string> = {
+  about: "lexical:metadata:about",
+  aqwal: "lexical:metadata:aqwal",
+  cartoon: "lexical:metadata:cartoon",
+  coptic: "lexical:metadata:coptic",
+  seneksar: "lexical:metadata:seneksar",
+};
+
 const EMPTY_DOMAIN_FALLBACKS: Partial<Record<SemanticDomain, SemanticDomain[]>> = {
   al7an: ["taqs", "bible", "ta3lim"],
   coptic: ["tari5", "ta3lim", "taqs"],
@@ -95,6 +115,52 @@ const LOW_SIGNAL_TERMS = new Set(
   ),
 );
 
+function optionalSourceEnabled(source: OptionalSourceLibrary, env: Env): boolean {
+  return env[OPTIONAL_SOURCE_FLAGS[source]] === "true";
+}
+
+function containsQueryTerm(normalizedQuery: string, terms: string[]): boolean {
+  return terms.some((term) => normalizedQuery.includes(normalizeArabicForSearch(term)));
+}
+
+function optionalSourceEligible(
+  source: OptionalSourceLibrary,
+  env: Env,
+  normalizedQuery: string,
+  routedDomains: SemanticDomain[],
+): boolean {
+  if (!optionalSourceEnabled(source, env)) return false;
+  if (source === "cartoon") {
+    return containsQueryTerm(normalizedQuery, ["cartoon", "كارتون", "فيديو كارتون", "فيلم كارتون"]);
+  }
+  if (source === "aqwal") {
+    return containsQueryTerm(normalizedQuery, ["quote", "quotes", "قول", "أقوال", "اقوال", "مقولة", "قال القديس", "قال الأب", "قال الاب"]);
+  }
+  if (source === "coptic") return routedDomains.includes("coptic");
+  if (source === "about") return routedDomains.includes("school");
+  return routedDomains.includes("saints") ||
+    containsQueryTerm(normalizedQuery, ["سنكسار", "النهاردة", "بكرة", "مين هو", "من هو", "مين هي", "من هي"]);
+}
+
+function excludedOptionalSources(
+  env: Env,
+  normalizedQuery: string,
+  routedDomains: SemanticDomain[],
+): OptionalSourceLibrary[] {
+  return OPTIONAL_SOURCE_LIBRARIES.filter(
+    (source) => !optionalSourceEligible(source, env, normalizedQuery, routedDomains),
+  );
+}
+
+function eligibleOptionalSources(
+  env: Env,
+  normalizedQuery: string,
+  routedDomains: SemanticDomain[],
+): OptionalSourceLibrary[] {
+  return OPTIONAL_SOURCE_LIBRARIES.filter(
+    (source) => optionalSourceEligible(source, env, normalizedQuery, routedDomains),
+  );
+}
 function enabledDomains(
   domains: SemanticDomain[],
   env: Env,
@@ -221,11 +287,7 @@ export async function retrieveChunks(
   const strongMetadataCandidates = metadataCandidates.filter(
     (candidate) => candidate.score >= METADATA_STRONG_SCORE_THRESHOLD,
   );
-  const hasStrongLexicalCandidate = lexicalCandidates.some(
-    (candidate) =>
-      candidate.score >= LEXICAL_STRONG_SCORE_THRESHOLD &&
-      isBibleLexicalCandidate(candidate),
-  );
+
   const metadataForFusion = metadataCandidates.filter((candidate) =>
     candidate.score >=
     (strongMetadataCandidates.length ? METADATA_STRONG_SCORE_THRESHOLD : METADATA_WEAK_SCORE_THRESHOLD),
@@ -242,15 +304,7 @@ export async function retrieveChunks(
     ),
     ...metadataForFusion,
   ];
-  const candidatesForFusion =
-    fallbackCandidates.length &&
-      (
-        (!route.strictDomains && strongMetadataCandidates.length > 0) ||
-        (hasStrongLexicalCandidate && !hasTopNonBibleVectorCandidate) ||
-        (!hasTopNonBibleVectorCandidate && isOffDomainBibleVectorResult(route.scores, vectorOnly))
-      )
-      ? fallbackCandidates
-      : [...vectorCandidates, ...fallbackCandidates];
+  const candidatesForFusion = [...vectorCandidates, ...fallbackCandidates];
   const fused = fuseCandidates(
     candidatesForFusion,
     route.strictDomains ? { lexicalScoreWeight: 0, vectorRankWeight: 1.3 } : undefined,
@@ -499,7 +553,7 @@ async function retrieveVectorCandidatesWithDebug(
   const queryOptions = {
     topK: candidateK,
     returnMetadata: true,
-    filter: vectorDomainFilter(routedDomains),
+    filter: vectorDomainFilter(routedDomains, env, normalizedQuery),
   };
   let result;
   try {
@@ -532,9 +586,16 @@ async function retrieveVectorCandidatesWithDebug(
   };
 }
 
-function vectorDomainFilter(routedDomains: SemanticDomain[]): Record<string, unknown> | undefined {
-  if (!routedDomains.length) return undefined;
-  return { semanticDomain: { $in: routedDomains } };
+function vectorDomainFilter(
+  routedDomains: SemanticDomain[],
+  env: Env,
+  normalizedQuery: string,
+): Record<string, unknown> | undefined {
+  const filter: Record<string, unknown> = {};
+  if (routedDomains.length) filter.semanticDomain = { $in: routedDomains };
+  const excluded = excludedOptionalSources(env, normalizedQuery, routedDomains);
+  if (excluded.length) filter.source_library = { $nin: excluded };
+  return Object.keys(filter).length ? filter : undefined;
 }
 
 function extractEmbedding(response: unknown): number[] {
@@ -555,7 +616,7 @@ function shouldUseMetadataFallback(
   routedDomains: SemanticDomain[],
   domainScores: DomainScores,
 ): boolean {
-  if ((domainScores.ta3lim ?? 0) > 0) {
+  if (hasConfidentTeachingRoute(domainScores)) {
     return false;
   }
   return routedDomains.includes("tari5") || routedDomains.includes("saints") || routedDomains.includes("bible");
@@ -618,20 +679,39 @@ async function retrieveMetadataCandidates(
   cpu?: AssistantCpuPhaseRecorder,
 ): Promise<RetrievalCandidate[]> {
   const loadStartedAt = performance.now();
-  const corpus = await env.ASSISTANT_CHUNKS?.get(METADATA_LEXICAL_KEY, { type: "json" });
+  const routedDomains = enabledDomains(routeRetrievalDomains(queryFeatures.normalizedQuery).domains, env);
+  const metadataKeys = [
+    METADATA_LEXICAL_KEY,
+    ...eligibleOptionalSources(env, queryFeatures.normalizedQuery, routedDomains)
+      .map((source) => OPTIONAL_METADATA_KEYS[source]),
+  ];
+  const loaded = await Promise.all(metadataKeys.map(async (key) => {
+    try {
+      return await env.ASSISTANT_CHUNKS?.get(key, { type: "json" });
+    } catch {
+      return null;
+    }
+  }));
+  const corpus = loaded.flatMap((value) => Array.isArray(value) ? value : []);
   cpu?.addWallPhase?.("metadata_load", performance.now() - loadStartedAt);
-  if (!Array.isArray(corpus)) {
-    return [];
-  }
+  if (!corpus.length) return [];
 
   const startedAt = performance.now();
+  const seneksarDateKey = relativeSeneksarDateKey(queryFeatures.normalizedQuery);
   const candidates = corpus
     .filter(isLexicalRecord)
-    .map((chunk) => ({
-      chunk,
-      score: scoreMetadataChunk(chunk, queryFeatures),
-      structuredMatch: hasMetadataIdentityMatch(chunk, queryFeatures),
-    }))
+    .map((chunk) => {
+      const dateMatch = Boolean(
+        seneksarDateKey &&
+        chunk.source_library === "seneksar" &&
+        chunk.keywords?.includes(`seneksar-date:${seneksarDateKey}`)
+      );
+      return {
+        chunk,
+        score: scoreMetadataChunk(chunk, queryFeatures) + (dateMatch ? 1000 : 0),
+        structuredMatch: dateMatch || hasMetadataIdentityMatch(chunk, queryFeatures),
+      };
+    })
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, candidateK)
@@ -722,7 +802,7 @@ function lexicalCorpusKeys(
   return [...new Set(baseKeys.flatMap((key) => {
     if (key === "lexical:domain") {
       const teachingRoute = routedDomains.includes("ta3lim") &&
-        (domainScores.ta3lim ?? 0) > 0 &&
+        hasConfidentTeachingRoute(domainScores) &&
         !hasPositiveBibleRouteScore(domainScores);
       const keys = routedDomains
         .filter((domain) => !teachingRoute || domain !== "bible")
@@ -735,6 +815,11 @@ function lexicalCorpusKeys(
         if (hasVerseLookupIntent(normalizedQuery)) {
           keys.push("lexical:facet:verse");
         }
+      }
+      for (const source of eligibleOptionalSources(env, normalizedQuery, routedDomains)) {
+        if (source === "aqwal") keys.push("lexical:facet:fathers");
+        if (source === "cartoon") keys.push("lexical:facet:cartoon");
+        if (source === "seneksar") keys.push("lexical:facet:seneksar");
       }
       return keys;
     }
@@ -1149,11 +1234,8 @@ function hasTopNonBibleVectorResult(vectorChunks: RetrievedChunk[]): boolean {
   return Boolean(topVectorChunk && !isBibleChunk(topVectorChunk));
 }
 
-function isOffDomainBibleVectorResult(domainScores: DomainScores, vectorChunks: RetrievedChunk[]): boolean {
-  return (
-    !hasPositiveBibleRouteScore(domainScores) &&
-    vectorChunks.some((chunk) => isBibleChunk(chunk))
-  );
+function hasConfidentTeachingRoute(domainScores: DomainScores): boolean {
+  return (domainScores.ta3lim ?? 0) >= 2;
 }
 
 function hasPositiveBibleRouteScore(domainScores: DomainScores): boolean {
@@ -1295,6 +1377,7 @@ function toRetrievedChunk(value: unknown, score: number): RetrievedChunk | null 
     score,
     content_type: stringField(record, "content_type"),
     library: stringField(record, "library"),
+    source_library: stringField(record, "source_library"),
     section: stringField(record, "section"),
     language: stringField(record, "language"),
     semanticDomain: stringField(record, "semanticDomain"),

@@ -177,3 +177,132 @@ test("accepts multiple expected sources in local retrieval eval", async () => {
 
   assert.match(stdout, /Status: PASS/);
 });
+
+
+test("keeps ambiguous service chronology in Bible-domain local evaluation", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rag-eval-"));
+  const corpusPath = path.join(tmp, "combined.jsonl");
+  const evalPath = path.join(tmp, "eval.jsonl");
+  const outPath = path.join(tmp, "report.md");
+
+  fs.writeFileSync(
+    corpusPath,
+    [
+      JSON.stringify({
+        chunk_id: "ma3lomat:JesusLifeTimeline:0",
+        source_ref: "JesusLifeTimeline.mdx",
+        title: "بانوراما حياة السيد المسيح من الناحية التاريخية",
+        section: "السنة الأولى في الخدمة",
+        semanticDomain: "bible",
+        search_text: "السنة الأولى في الخدمة المعمودية اختيار التلاميذ عرس قانا الجليل",
+      }),
+      JSON.stringify({
+        chunk_id: "wa3zat:Service:0",
+        source_ref: "Service.mdx",
+        title: "ثمار الخدمة",
+        section: "الخدمة",
+        semanticDomain: "ta3lim",
+        search_text: "خدمة خدام تعليم خدمة خدام تعليم",
+      }),
+    ].join("\n"),
+    "utf8",
+  );
+  fs.writeFileSync(
+    evalPath,
+    `${JSON.stringify({
+      id: "ambiguous-service-001",
+      tier: "core",
+      query: "إيه اللي حصل في أول سنة من خدمة السيد المسيح على الأرض؟",
+      expected_title: "بانوراما حياة السيد المسيح",
+      expected_source_ref: "JesusLifeTimeline.mdx",
+    })}\n`,
+    "utf8",
+  );
+
+  const { stdout } = await execFileAsync("node", [
+    scriptPath,
+    "--corpus",
+    corpusPath,
+    "--eval",
+    evalPath,
+    "--out",
+    outPath,
+    "--tier",
+    "core",
+    "--top",
+    "1",
+    "--routeDomains",
+    "true",
+  ]);
+
+  assert.match(stdout, /Status: PASS/);
+});
+
+test("uses Taqs routing and enrichment for offering-count evaluation", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rag-eval-"));
+  const corpusPath = path.join(tmp, "combined.jsonl");
+  const evalPath = path.join(tmp, "eval.jsonl");
+  const outPath = path.join(tmp, "report.md");
+
+  fs.writeFileSync(
+    corpusPath,
+    [
+      JSON.stringify({
+        chunk_id: "taqs:Orbana:0",
+        source_ref: "Orbana.mdx",
+        title: "القربانة",
+        section: "القربانة",
+        semanticDomain: "taqs",
+        search_text: "عدد القرابين المقدمة دائما فردي ثلاثة خمسة سبعة",
+        aliases: ["عدد القرابين في الحمل", "رموز أعداد القرابين"],
+        events: ["عدد القرابين المقدمة في كل قداس يكون دائما فرديا"],
+      }),
+      JSON.stringify({
+        chunk_id: "taqs:Ta2dimEl7amal:0",
+        source_ref: "Ta2dimEl7amal.mdx",
+        title: "تقديم الحمل",
+        section: "تقديم الحمل",
+        semanticDomain: "taqs",
+        search_text: "الحمل قربانة اختيار الحمل",
+      }),
+      JSON.stringify({
+        chunk_id: "bible:Numbers:0",
+        source_ref: "Numbers.mdx",
+        title: "سفر العدد",
+        section: "عدد",
+        semanticDomain: "bible",
+        search_text: "عدد الحمل يرمز",
+      }),
+    ].join("\n"),
+    "utf8",
+  );
+  fs.writeFileSync(
+    evalPath,
+    `${JSON.stringify({
+      id: "offering-count-001",
+      tier: "core",
+      query: "فيه كام قربانة في الحمل؟ و العدد ده بيرمز لإيه؟",
+      expected_title: "القربانة",
+      expected_source_ref: "Orbana.mdx",
+    })}\n`,
+    "utf8",
+  );
+
+  const { stdout } = await execFileAsync("node", [
+    scriptPath,
+    "--corpus",
+    corpusPath,
+    "--eval",
+    evalPath,
+    "--out",
+    outPath,
+    "--tier",
+    "core",
+    "--top",
+    "1",
+    "--routeDomains",
+    "true",
+  ]);
+
+  assert.match(stdout, /Status: PASS/);
+});

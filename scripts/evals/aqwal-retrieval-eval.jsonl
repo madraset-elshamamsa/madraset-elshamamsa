@@ -1,0 +1,5 @@
+{"id":"aqwal-core-001","tier":"core","query":"إيه قول الأنبا أنطونيوس عن قراءة الكتب المقدسة؟","expected_title":"الأنبا أنطونيوس","expected_source_ref":"StAntony-1.mdx","tests":"Explicit father quote lookup"}
+{"id":"aqwal-core-002","tier":"core","query":"قالت القديسة ثيئودورا إيه عن الاتضاع الحقيقي؟","expected_title":"القديسة ثيئودورا","expected_source_ref":"StTheodora-1.mdx","tests":"Named saint and quote theme"}
+{"id":"aqwal-core-003","tier":"core","query":"إيه مقولة القديس أوغسطينوس عن عدم الخوف أو الاشتهاء؟","expected_title":"القديس أوغسطينوس","expected_source_ref":"Augustin-1.mdx","tests":"Quote intent with paraphrased theme"}
+{"id":"aqwal-core-004","tier":"core","query":"مين قال إن أريوس شق ثوب السيد المسيح؟","expected_title":"البابا بطرس (خاتم الشهداء)","expected_source_ref":"FrBotros-1.mdx","tests":"Reverse quote attribution"}
+{"id":"aqwal-core-005","tier":"core","query":"إيه قول الأنبا رويس عن الاستعداد للتناول؟","expected_title":"الأنبا رويس","expected_source_ref":"AvaTegy-1.mdx","tests":"Quote topic and author"}

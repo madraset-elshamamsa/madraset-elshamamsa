@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -37,6 +37,7 @@ const METADATA_FIELDS = [
   "url",
   "title",
   "library",
+  "source_library",
   "content_type",
   "section",
   "language",
@@ -55,6 +56,7 @@ const LEXICAL_FIELDS = [
   "url",
   "title",
   "library",
+  "source_library",
   "content_type",
   "section",
   "language",
@@ -183,6 +185,21 @@ function compactLexicalChunk(chunk, options = {}) {
   return compact;
 }
 
+const OPTIONAL_LIBRARY_SHARDS = {
+  aqwal: { lexical: "lexical:facet:fathers", metadata: "lexical:metadata:aqwal" },
+  cartoon: { lexical: "lexical:facet:cartoon", metadata: "lexical:metadata:cartoon" },
+  seneksar: { lexical: "lexical:facet:seneksar", metadata: "lexical:metadata:seneksar" },
+  coptic: { metadata: "lexical:metadata:coptic" },
+  about: { metadata: "lexical:metadata:about" },
+};
+
+function optionalLibraryShard(chunk) {
+  return OPTIONAL_LIBRARY_SHARDS[chunk.source_library] ?? null;
+}
+
+function metadataKeyForChunk(chunk) {
+  return optionalLibraryShard(chunk)?.metadata ?? "lexical:metadata";
+}
 function lexicalKeyForChunk(baseKey, chunk) {
   if (baseKey === "lexical:domain") {
     const domain = typeof chunk.semanticDomain === "string" ? chunk.semanticDomain : "ta3lim";
@@ -192,6 +209,11 @@ function lexicalKeyForChunk(baseKey, chunk) {
 }
 
 function lexicalKeysForChunk(baseKey, chunk) {
+  const optionalShard = optionalLibraryShard(chunk);
+  if (baseKey === "lexical:domain" && optionalShard?.lexical) {
+    return [optionalShard.lexical];
+  }
+
   if (
     baseKey === "lexical:domain" &&
     (chunk.content_type === "verse" ||
@@ -223,7 +245,7 @@ function addLexicalChunk(lexicalByKey, lexicalKey, chunk) {
   const lexicalChunks = lexicalByKey.get(lexicalKey) ?? [];
   lexicalChunks.push(
     compactLexicalChunk(chunk, {
-      includeSearchText: lexicalKey.startsWith("lexical:domain:") || lexicalKey === "lexical:facet:verse",
+      includeSearchText: lexicalKey.startsWith("lexical:domain:") || lexicalKey === "lexical:facet:verse" || lexicalKey === "lexical:facet:fathers" || lexicalKey === "lexical:facet:cartoon" || lexicalKey === "lexical:facet:seneksar",
       includeDetailSearchText: lexicalKey === "lexical:domain:taqs" || lexicalKey === "lexical:facet:bible-summary-detail",
     }),
   );
@@ -301,10 +323,10 @@ export function prepareKvBulk(options = {}) {
       key,
       value: JSON.stringify(storedChunkRecord(chunk)),
     });
-    const lexicalKeys = [...lexicalKeysForChunk(args.lexicalKey, chunk), "lexical:metadata"];
+    const lexicalKeys = [...lexicalKeysForChunk(args.lexicalKey, chunk), metadataKeyForChunk(chunk)];
     chunkLexicalKeysByChunkKey.set(key, lexicalKeys);
     for (const lexicalKey of lexicalKeys) {
-      if (lexicalKey === "lexical:metadata") {
+      if (lexicalKey.startsWith("lexical:metadata")) {
         const lexicalChunks = lexicalByKey.get(lexicalKey) ?? [];
         lexicalChunks.push(compactMetadataChunk(chunk));
         lexicalByKey.set(lexicalKey, lexicalChunks);
