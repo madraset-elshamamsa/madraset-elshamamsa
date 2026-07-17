@@ -27,4 +27,26 @@ describe("normalizeArabicForSearch", () => {
       normalizeArabicForSearch("أومونوجينيس"),
     );
   });
+  test("canonicalizes source-backed Saint George names", () => {
+    const canonical = normalizeArabicForSearch("القديس جورجيوس");
+
+    expect(normalizeArabicForSearch("مار جرجس")).toBe(canonical);
+    expect(normalizeArabicForSearch("مارجرجس")).toBe(canonical);
+  });
+
+  test("canonicalizes commemoration terms only when paired with a saint title", () => {
+    expect(normalizeArabicForSearch("شهادة القديس جورجيوس")).toBe(
+      normalizeArabicForSearch("استشهاد القديس جورجيوس"),
+    );
+    expect(normalizeArabicForSearch("انتقال القديسة دميانة")).toBe(
+      normalizeArabicForSearch("نياحة القديسة دميانة"),
+    );
+    expect(normalizeArabicForSearch("موت الأنبا أنطونيوس")).toBe(
+      normalizeArabicForSearch("نياحة الأنبا أنطونيوس"),
+    );
+
+    expect(normalizeArabicForSearch("شهادة حق")).toBe("شهاده حق");
+    expect(normalizeArabicForSearch("انتقال الشعب")).toBe("انتقال الشعب");
+  });
+
 });

@@ -3,7 +3,15 @@ type SearchAlias = {
   variants: string[];
 };
 
+const SAINT_TITLES = ["القديس", "القديسه", "الانبا", "البابا", "مار"];
+
 const SEARCH_ALIASES: SearchAlias[] = [
+  {
+    canonical: "القديس جورجيوس",
+    variants: ["مار جرجس", "مارجرجس"],
+  },
+  ...contextualAliases("استشهاد", ["شهاده"], ["القديس", "القديسه"]),
+  ...contextualAliases("نياحه", ["موت", "انتقال"], SAINT_TITLES),
   {
     canonical: "ملكي صادق",
     variants: ["ملشي صادق", "ملشيصادق", "ملكيصادق"],
@@ -13,6 +21,17 @@ const SEARCH_ALIASES: SearchAlias[] = [
     variants: ["اومونوجينس"],
   },
 ];
+
+function contextualAliases(
+  canonicalEvent: string,
+  eventVariants: string[],
+  titles: string[],
+): SearchAlias[] {
+  return titles.map((title) => ({
+    canonical: `${canonicalEvent} ${title}`,
+    variants: eventVariants.map((variant) => `${variant} ${title}`),
+  }));
+}
 
 export function applySearchAliases(input: string): string {
   let value = input;

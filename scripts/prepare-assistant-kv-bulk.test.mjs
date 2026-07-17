@@ -108,7 +108,7 @@ test("prepares full chunk records and searchable domain lexical shards without b
   });
 });
 
-test("isolates optional libraries in gated metadata and facet shards", () => {
+test("keeps optional metadata in the shared shard while isolating full lexical text", () => {
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "assistant-kv-optional-"));
   const lookupPath = path.join(fixtureRoot, "aqwal.json");
   const outPath = path.join(fixtureRoot, "aqwal-kv-bulk.json");
@@ -138,13 +138,18 @@ test("isolates optional libraries in gated metadata and facet shards", () => {
     assert.deepEqual(keys, [
       "aqwal:Antony-1:0",
       "lexical:facet:fathers",
-      "lexical:metadata:aqwal",
+      "lexical:metadata",
     ]);
     assert.equal(keys.includes("lexical:domain:ta3lim"), false);
-    assert.equal(keys.includes("lexical:metadata"), false);
     const lexical = JSON.parse(bulk.find((entry) => entry.key === "lexical:facet:fathers").value);
     assert.equal(lexical[0].search_text, "quote saint antony");
     assert.equal(lexical[0].source_library, "aqwal");
+    const sharedMetadata = JSON.parse(
+      bulk.find((entry) => entry.key === "lexical:metadata").value,
+    );
+    assert.equal(sharedMetadata[0].source_library, "aqwal");
+    assert.equal("text" in sharedMetadata[0], false);
+    assert.equal("search_text" in sharedMetadata[0], false);
   });
 });
 test("writes verse chunks to a dedicated verse lexical shard", () => {

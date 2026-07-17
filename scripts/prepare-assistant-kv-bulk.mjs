@@ -186,19 +186,19 @@ function compactLexicalChunk(chunk, options = {}) {
 }
 
 const OPTIONAL_LIBRARY_SHARDS = {
-  aqwal: { lexical: "lexical:facet:fathers", metadata: "lexical:metadata:aqwal" },
-  cartoon: { lexical: "lexical:facet:cartoon", metadata: "lexical:metadata:cartoon" },
-  seneksar: { lexical: "lexical:facet:seneksar", metadata: "lexical:metadata:seneksar" },
-  coptic: { metadata: "lexical:metadata:coptic" },
-  about: { metadata: "lexical:metadata:about" },
+  aqwal: { lexical: "lexical:facet:fathers" },
+  cartoon: { lexical: "lexical:facet:cartoon" },
+  seneksar: { lexical: "lexical:facet:seneksar" },
+  coptic: {},
+  about: {},
 };
 
 function optionalLibraryShard(chunk) {
   return OPTIONAL_LIBRARY_SHARDS[chunk.source_library] ?? null;
 }
 
-function metadataKeyForChunk(chunk) {
-  return optionalLibraryShard(chunk)?.metadata ?? "lexical:metadata";
+function metadataKeysForChunk() {
+  return ["lexical:metadata"];
 }
 function lexicalKeyForChunk(baseKey, chunk) {
   if (baseKey === "lexical:domain") {
@@ -323,7 +323,7 @@ export function prepareKvBulk(options = {}) {
       key,
       value: JSON.stringify(storedChunkRecord(chunk)),
     });
-    const lexicalKeys = [...lexicalKeysForChunk(args.lexicalKey, chunk), metadataKeyForChunk(chunk)];
+    const lexicalKeys = [...lexicalKeysForChunk(args.lexicalKey, chunk), ...metadataKeysForChunk(chunk)];
     chunkLexicalKeysByChunkKey.set(key, lexicalKeys);
     for (const lexicalKey of lexicalKeys) {
       if (lexicalKey.startsWith("lexical:metadata")) {

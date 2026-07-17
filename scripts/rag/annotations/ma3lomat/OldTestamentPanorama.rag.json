@@ -1,0 +1,37 @@
+{
+  "_schema": "rag-annotations-v1",
+  "_library": "ma3lomat",
+  "_slug": "OldTestamentPanorama",
+  "_title": "بانوراما تاريخية للعهد القديم",
+  "_reviewStatus": "reviewed",
+  "_notes": "Source-backed retrieval annotations for the pre-exile prophets table.",
+  "chunks": {
+    "0": {
+      "entities": [
+        "إيليا",
+        "أليشع",
+        "يونان",
+        "عاموس",
+        "هوشع",
+        "يوئيل",
+        "ميخا",
+        "إشعياء",
+        "ناحوم",
+        "صفنيا",
+        "إرميا",
+        "حبقوق"
+      ],
+      "events": [
+        "الأنبياء قبل السبي"
+      ],
+      "themes": [
+        "التوبة",
+        "السبي"
+      ],
+      "enriched_terms": [
+        "أنبياء ما قبل السبي",
+        "أنبياء إسرائيل ويهوذا"
+      ]
+    }
+  }
+}

@@ -19,6 +19,7 @@ type RetrievalCandidate = {
   chunk?: StoredChunk;
   structuredMatch?: boolean;
   semanticDomain?: SemanticDomain;
+  sourceLibrary?: string;
 };
 
 type LexicalRecord = Partial<StoredChunk> & {
@@ -62,13 +63,6 @@ const OPTIONAL_SOURCE_FLAGS: Record<OptionalSourceLibrary, keyof Env> = {
   seneksar: "ASSISTANT_SENEKSAR_ENABLED",
 };
 
-const OPTIONAL_METADATA_KEYS: Record<OptionalSourceLibrary, string> = {
-  about: "lexical:metadata:about",
-  aqwal: "lexical:metadata:aqwal",
-  cartoon: "lexical:metadata:cartoon",
-  coptic: "lexical:metadata:coptic",
-  seneksar: "lexical:metadata:seneksar",
-};
 
 const EMPTY_DOMAIN_FALLBACKS: Partial<Record<SemanticDomain, SemanticDomain[]>> = {
   al7an: ["taqs", "bible", "ta3lim"],
@@ -177,21 +171,29 @@ function hasExplicitAl7anIntent(normalizedQuery: string): boolean {
   );
 }
 
-function filterQuietAl7anMetadataCandidates(
+function filterQuietMetadataCandidates(
   candidates: RetrievalCandidate[],
   env: Env,
   explicitAl7anIntent: boolean,
 ): RetrievalCandidate[] {
-  if (env.ASSISTANT_AL7AN_ENABLED === "true" || explicitAl7anIntent) {
-    return candidates;
-  }
+  return candidates.filter((candidate) => {
+    const optionalSource = OPTIONAL_SOURCE_LIBRARIES.find(
+      (source) => source === candidate.sourceLibrary,
+    );
+    if (
+      optionalSource &&
+      !optionalSourceEnabled(optionalSource, env) &&
+      candidate.score < METADATA_STRONG_SCORE_THRESHOLD
+    ) {
+      return false;
+    }
 
-  return candidates.filter(
-    (candidate) =>
+    return env.ASSISTANT_AL7AN_ENABLED === "true" ||
+      explicitAl7anIntent ||
       candidate.semanticDomain !== "al7an" ||
       candidate.score >= METADATA_STRONG_SCORE_THRESHOLD ||
-      candidate.structuredMatch === true,
-  );
+      candidate.structuredMatch === true;
+  });
 }
 
 export async function retrieveChunks(
@@ -267,12 +269,14 @@ export async function retrieveChunks(
     );
   }
   const retrievedMetadataCandidates =
-    shouldUseMetadataFallback(routedDomains, route.scores) ||
+    Boolean(preloadedMetadataCandidates?.length) ||
+      !vectorCandidates.length ||
+      shouldUseMetadataFallback(routedDomains, route.scores) ||
       (vectorCandidates[0]?.score ?? 1) < LEXICAL_LOW_VECTOR_SCORE_THRESHOLD
       ? preloadedMetadataCandidates ??
         await retrieveMetadataCandidates(env, queryFeatures, candidateK, cpu)
       : [];
-  const eligibleMetadataCandidates = filterQuietAl7anMetadataCandidates(
+  const eligibleMetadataCandidates = filterQuietMetadataCandidates(
     retrievedMetadataCandidates,
     env,
     explicitAl7anIntent,
@@ -616,10 +620,13 @@ function shouldUseMetadataFallback(
   routedDomains: SemanticDomain[],
   domainScores: DomainScores,
 ): boolean {
+  if (routedDomains.includes("saints")) {
+    return true;
+  }
   if (hasConfidentTeachingRoute(domainScores)) {
     return false;
   }
-  return routedDomains.includes("tari5") || routedDomains.includes("saints") || routedDomains.includes("bible");
+  return routedDomains.includes("tari5") || routedDomains.includes("bible");
 }
 
 function shouldDiscoverDomainsFromMetadata(
@@ -680,11 +687,7 @@ async function retrieveMetadataCandidates(
 ): Promise<RetrievalCandidate[]> {
   const loadStartedAt = performance.now();
   const routedDomains = enabledDomains(routeRetrievalDomains(queryFeatures.normalizedQuery).domains, env);
-  const metadataKeys = [
-    METADATA_LEXICAL_KEY,
-    ...eligibleOptionalSources(env, queryFeatures.normalizedQuery, routedDomains)
-      .map((source) => OPTIONAL_METADATA_KEYS[source]),
-  ];
+  const metadataKeys = [METADATA_LEXICAL_KEY];
   const loaded = await Promise.all(metadataKeys.map(async (key) => {
     try {
       return await env.ASSISTANT_CHUNKS?.get(key, { type: "json" });
@@ -722,6 +725,7 @@ async function retrieveMetadataCandidates(
       score: entry.score,
       structuredMatch: entry.structuredMatch,
       semanticDomain: semanticDomainField(entry.chunk),
+      sourceLibrary: entry.chunk.source_library,
     }));
   cpu?.addPhase("metadata_scoring", performance.now() - startedAt);
   return candidates;

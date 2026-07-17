@@ -1392,6 +1392,7 @@ describe("retrieveChunks", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-07-16T10:00:00Z"));
     try {
+      const requestedKeys: string[] = [];
       const chunks = await retrieveChunks(
         {
           RETRIEVAL_TOP_K: "1",
@@ -1400,8 +1401,8 @@ describe("retrieveChunks", () => {
           ASSISTANT_LEXICAL_KEYS: "lexical:domain",
           ASSISTANT_CHUNKS: {
             get: async (key) => {
-              if (key === "lexical:metadata") return [];
-              if (key === "lexical:metadata:seneksar") {
+              requestedKeys.push(key);
+              if (key === "lexical:metadata") {
                 return [
                   {
                     doc_id: "seneksar:day-197",
@@ -1442,9 +1443,182 @@ describe("retrieveChunks", () => {
         "إيه سنكسار النهاردة؟",
       );
       expect(chunks.map((chunk) => chunk.chunk_id)).toEqual(["seneksar:day-197:0"]);
+      expect(requestedKeys).not.toContain("lexical:metadata:seneksar");
     } finally {
       vi.useRealTimers();
     }
+  });
+  test("retrieves a strong Seneksar commemoration alias while the library is quiet", async () => {
+    const chunkId = "seneksar:day-121:0";
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_EMBEDDING_MODEL: "@cf/test/embed",
+        ASSISTANT_AI: { run: async () => ({ data: [[0.1, 0.2, 0.3]] }) },
+        ASSISTANT_VECTORIZE: {
+          query: async () => ({ matches: [{ id: "taqs:vector:0", score: 0.91 }] }),
+        },
+        ASSISTANT_CHUNKS: {
+          get: async (key) => {
+            if (key === "taqs:vector:0") {
+              return {
+                doc_id: "taqs:vector",
+                chunk_id: key,
+                title: "Vector distractor",
+                url: "https://example.test/taqs/vector",
+                text: "A vector-only distractor.",
+                source_library: "taqs",
+                semanticDomain: "taqs",
+              };
+            }
+            if (key === "lexical:metadata") {
+              return [{
+                doc_id: "seneksar:day-121",
+                chunk_id: chunkId,
+                title: "23 برموده",
+                section: "23 برموده",
+                summary: "شهادة القديس جورجيوس العظيم في الشهداء",
+                keywords: [
+                  "seneksar-date:05-01",
+                  "شهادة القديس جورجيوس العظيم في الشهداء",
+                ],
+                url: "https://example.test/Seneksar.php?q=121",
+                source_library: "seneksar",
+                semanticDomain: "saints",
+                facets: ["saints"],
+              }];
+            }
+            if (key === chunkId) {
+              return {
+                doc_id: "seneksar:day-121",
+                chunk_id: chunkId,
+                title: "23 برموده",
+                url: "https://example.test/Seneksar.php?q=121",
+                text: "في مثل هذا اليوم استشهد القديس جورجيوس (مارجرجس).",
+                source_library: "seneksar",
+                semanticDomain: "saints",
+              };
+            }
+            if (key.startsWith("lexical:")) return [];
+            return null;
+          },
+        },
+      },
+      "امتى عيد استشهاد مارجرجس؟",
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual([chunkId]);
+  });
+
+  test.each([
+    { source: "aqwal", domain: "ta3lim", title: "الأنبا أغاثون المتوحد" },
+    { source: "coptic", domain: "coptic", title: "أدوات الإضافة في القبطي" },
+    { source: "about", domain: "school", title: "الكتب والمناهج" },
+    { source: "cartoon", domain: "bible", title: "داود يسامح شاول" },
+    { source: "seneksar", domain: "saints", title: "نياحة القديس يوحنا أسقف أورشليم" },
+  ])("hydrates an exact $source metadata title while the library is quiet", async ({
+    source,
+    domain,
+    title,
+  }) => {
+    const chunkId = `${source}:exact:0`;
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_VECTORIZE: { query: async () => ({ matches: [] }) },
+        ASSISTANT_CHUNKS: {
+          get: async (key) => {
+            if (key === "lexical:metadata") {
+              return [{
+                doc_id: `${source}:exact`,
+                chunk_id: chunkId,
+                title,
+                section: title,
+                url: `https://example.test/${source}/exact`,
+                source_library: source,
+                semanticDomain: domain,
+              }];
+            }
+            if (key === chunkId) {
+              return {
+                doc_id: `${source}:exact`,
+                chunk_id: chunkId,
+                title,
+                url: `https://example.test/${source}/exact`,
+                text: `Source-backed content for ${title}.`,
+                source_library: source,
+                semanticDomain: domain,
+              };
+            }
+            if (key.startsWith("lexical:")) return [];
+            return null;
+          },
+        },
+      },
+      title,
+    );
+
+    expect(chunks.map((chunk) => chunk.chunk_id)).toEqual([chunkId]);
+  });
+
+  test.each([
+    { source: "aqwal", domain: "ta3lim", query: "قول غير موجود", overlap: "قول" },
+    { source: "coptic", domain: "coptic", query: "قواعد غير موجودة", overlap: "قواعد" },
+    { source: "about", domain: "school", query: "مدرسة مجهولة", overlap: "مدرسة" },
+    { source: "cartoon", domain: "bible", query: "كارتون غير موجود", overlap: "كارتون" },
+    { source: "seneksar", domain: "saints", query: "قديس غير موجود", overlap: "قديس" },
+  ])("rejects weak $source metadata overlap while the library is quiet", async ({
+    source,
+    domain,
+    query,
+    overlap,
+  }) => {
+    const chunkId = `${source}:weak:0`;
+    const chunks = await retrieveChunks(
+      {
+        RETRIEVAL_TOP_K: "1",
+        RETRIEVAL_CANDIDATE_K: "10",
+        ASSISTANT_LEXICAL_KEYS: "lexical:domain",
+        ASSISTANT_VECTORIZE: { query: async () => ({ matches: [] }) },
+        ASSISTANT_CHUNKS: {
+          get: async (key) => {
+            if (key === "lexical:metadata") {
+              return [{
+                doc_id: `${source}:weak`,
+                chunk_id: chunkId,
+                title: "موضوع مختلف",
+                section: "موضوع مختلف",
+                summary: overlap,
+                keywords: [overlap],
+                url: `https://example.test/${source}/weak`,
+                source_library: source,
+                semanticDomain: domain,
+              }];
+            }
+            if (key === chunkId) {
+              return {
+                doc_id: `${source}:weak`,
+                chunk_id: chunkId,
+                title: "موضوع مختلف",
+                url: `https://example.test/${source}/weak`,
+                text: "Unrelated source-backed content.",
+                source_library: source,
+                semanticDomain: domain,
+              };
+            }
+            if (key.startsWith("lexical:")) return [];
+            return null;
+          },
+        },
+      },
+      query,
+    );
+
+    expect(chunks).toEqual([]);
   });
   test("only admits cartoon vectors and lexical overlays for explicit cartoon intent", async () => {
     const queryOptions: unknown[] = [];
@@ -1478,7 +1652,8 @@ describe("retrieveChunks", () => {
       },
     });
     expect(requestedKeys).toContain("lexical:facet:cartoon");
-    expect(requestedKeys).toContain("lexical:metadata:cartoon");
+    expect(requestedKeys).toContain("lexical:metadata");
+    expect(requestedKeys).not.toContain("lexical:metadata:cartoon");
   });
   test("matches Arabic title tokens with leading article variants", async () => {
     const chunks = await retrieveChunks(

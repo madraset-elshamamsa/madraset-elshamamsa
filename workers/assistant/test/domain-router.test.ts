@@ -144,4 +144,9 @@ describe("routeRetrievalDomains", () => {
     expect(route.domains).toContain("ta3lim");
     expect(route.domains).toContain("bible");
   });
+  test("routes saint commemoration vocabulary to saints", () => {
+    expect(routeRetrievalDomains("امتى عيد استشهاد مارجرجس؟").domains).toContain("saints");
+    expect(routeRetrievalDomains("متى كانت نياحة الأنبا أنطونيوس؟").domains).toContain("saints");
+    expect(routeRetrievalDomains("تذكار انتقال القديسة دميانة").domains).toContain("saints");
+  });
 });

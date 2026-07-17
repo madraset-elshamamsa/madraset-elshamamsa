@@ -3,3 +3,4 @@
 {"id":"seneksar-core-003","tier":"core","query":"إيه المذكور عن استشهاد القديسة دميانة في السنكسار؟","expected_title":"13 طوبه","expected_source_ref":"day-21.mdx","tests":"Martyr commemoration"}
 {"id":"seneksar-core-004","tier":"core","query":"إمتى تذكار تكريس كنيسة مار مينا العجائبي بمريوط؟","expected_title":"15 بؤونه","expected_source_ref":"day-173.mdx","tests":"Saint and feast date"}
 {"id":"seneksar-core-005","tier":"core","query":"إيه اللي حصل في 8 طوبه حسب السنكسار؟","expected_title":"8 طوبه","expected_source_ref":"day-16.mdx","tests":"Coptic date events"}
+{"id":"seneksar-core-006","tier":"core","query":"امتى عيد استشهاد مارجرجس؟","expected_title":"23 برموده","expected_source_ref":"day-121.mdx","tests":"Saint name and commemoration aliases"}

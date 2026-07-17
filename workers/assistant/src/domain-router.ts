@@ -141,6 +141,10 @@ export function routeRetrievalDomains(query: string): DomainRoute {
     scores.ta3lim = Math.max(scores.ta3lim, 1);
   }
 
+  if (hasSaintCommemorationIntent(normalized)) {
+    scores.saints += 6;
+  }
+
   const hasBroadFeastTerm = NORMALIZED_BROAD_FEAST_TERMS.some((term) =>
     normalized.includes(term),
   );
@@ -216,6 +220,18 @@ function boostHistoryAndSaints(
   const score = Math.max(scores.tari5, scores.saints) + boost;
   scores.tari5 = score;
   scores.saints = score;
+}
+
+function hasSaintCommemorationIntent(normalized: string): boolean {
+  const directEvents = ["استشهاد", "نياحه", "تذكار"];
+  if (directEvents.some((term) => normalized.includes(term))) {
+    return true;
+  }
+
+  const contextualEvents = ["شهاده", "موت", "انتقال"];
+  const saintTitles = ["قديس", "قديسه", "شهيد", "شهيده", "انبا", "البابا", "مار"];
+  return contextualEvents.some((term) => normalized.includes(term)) &&
+    saintTitles.some((term) => normalized.includes(term));
 }
 
 function hasMonasticismIntent(normalized: string): boolean {

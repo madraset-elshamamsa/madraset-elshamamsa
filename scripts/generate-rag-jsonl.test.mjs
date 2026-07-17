@@ -1007,6 +1007,38 @@ test("generator ingests Ma3lomat with category-driven semantic domains and facet
 });
 
 
+
+test("generator enriches the Old Testament panorama with its pre-exile prophets", () => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rag-json-ma3lomat-panorama-"));
+  const outDir = path.join(fixtureRoot, "out");
+  const annotationPath = path.join(
+    repoRoot,
+    "scripts",
+    "rag",
+    "annotations",
+    "ma3lomat",
+    "OldTestamentPanorama.rag.json",
+  );
+
+  execFileSync(
+    process.execPath,
+    [generatorPath, "--library", "ma3lomat", "--outDir", outDir],
+    { cwd: repoRoot, stdio: "pipe" },
+  );
+
+  const rows = JSON.parse(fs.readFileSync(path.join(outDir, "ma3lomat.json"), "utf8"));
+  const chunk = rows.find((row) => row.chunk_id === "ma3lomat:OldTestamentPanorama:0");
+  const annotations = JSON.parse(fs.readFileSync(annotationPath, "utf8"));
+
+  assert.ok(chunk);
+  assert.equal(chunk.semanticDomain, "bible");
+  assert.ok(chunk.text.length > 0);
+  assert.equal(chunk.events.length, 1);
+  assert.equal(chunk.enriched_terms.length, 2);
+  assert.ok(chunk.entities.length >= 12);
+  assert.equal(annotations.chunks["0"].entities.length, 12);
+});
+
 test("generator ingests Tari5 articles with history and saints semantic domains", () => {
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rag-json-tari5-"));
   const metadataPath = path.join(fixtureRoot, "metadata.json");

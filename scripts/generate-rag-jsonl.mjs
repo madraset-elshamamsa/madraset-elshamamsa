@@ -59,7 +59,7 @@ const LIBRARY_DEFAULTS = {
     mdxDir:
       "C:/Users/Yoga/OneDrive/Desktop/madraset-elshamamsa-content/content/blog/ma3lomat",
     htmlDir: path.join(repoRoot, "cdn", "content", "articles", "Ma3lomat"),
-    annotationsDir: "",
+    annotationsDir: path.join(repoRoot, "scripts", "rag", "annotations", "ma3lomat"),
   },
   taqs: {
     metadata: path.join(
