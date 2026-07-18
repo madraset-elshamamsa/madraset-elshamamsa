@@ -11,6 +11,8 @@ export default ({ env }) => {
           './**/*.php',
           './frontend/**/*.js',
           './js/**/*.js',
+          './chatbot/**/*.js',
+          '../cdn/content/chatbot/**/*.html',
           './node_modules/mdb-ui-kit/js/mdb.es.min.js',
         ], {
           ignore: ['node_modules/**']
@@ -27,6 +29,9 @@ export default ({ env }) => {
             'was-validated',
             'navbar-toggler',
             'navbar-collapse',
+            'odd',
+            'even',
+            'sorting_1',
           ],
           deep: [
             /dropdown-menu/,
@@ -49,6 +54,7 @@ export default ({ env }) => {
             /^navbar-/,
             /^link-/,
             /^table-/,
+            /^dataTable/,
             /^list-group-item-/,
             /^shadow-/,
             /^ripple-/,

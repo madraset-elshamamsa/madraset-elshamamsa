@@ -15,9 +15,12 @@
 </div>
 
 <!-- Chatbot -->
-<button class="chatbot-toggler animated pulse infinite d-print-none" aria-labelledby="chatbot">
-    <span class="material-symbols-rounded"><i class="fa-solid fa-comments fa-lg"></i></span>
-    <span class="material-symbols-outlined"><i class="fa-solid fa-circle-xmark fa-lg"></i></span>
+<button class="chatbot-toggler animated pulse infinite d-print-none" aria-controls="chatbot" aria-expanded="false"
+    aria-label="افتح ذيكو">
+    <img class="chatbot-toggler-avatar" src="https://assets.madraset-elshamamsa.com/images/chatbot/ZicoAvatarSmall.png"
+        width="44" height="44" alt="" loading="lazy">
+    <span class="chatbot-toggler-close material-symbols-outlined" aria-hidden="true"><i
+            class="fa-solid fa-circle-xmark fa-lg"></i></span>
 </button>
 <div class="chatbot" id="chatbot">
     <header>

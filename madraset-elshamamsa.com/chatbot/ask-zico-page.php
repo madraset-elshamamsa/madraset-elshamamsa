@@ -45,7 +45,7 @@ if (!function_exists('esc')) {
     echo '<meta name="description" content="' . $pageDescription . '">'; ?>
     <meta property="og:url" content="https://madraset-elshamamsa.com/ask-zico.php" />
     <meta property="og:image" content="https://assets.madraset-elshamamsa.com/images/chatbot/ZicoAvatarFull.png" />
-    <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.css?v=13">
+    <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.css?v=17">
 </head>
 
 <body class="ai-beta-view-page ask-zico-page">
@@ -74,12 +74,12 @@ if (!function_exists('esc')) {
                             </div>
                         </div>
                         <p class="lead fw-normal text-center">
-                            اسأل ذيكو عن الحاجات الموجودة على الموقع (حالياً الكتاب المقدس و الطقس و تاريخ الكنيسة)،
+                            اسأل ذيكو عن الحاجات الموجودة على الموقع
                             ولو الإجابة موجودة هيقولها مع مراجع تساعدك تكمل قراءة ومراجعة.
                         </p>
                         <ul class="ai-beta-usage-list" aria-label="طريقة استخدام Ask Zico">
-                            <li><i class="fas fa-search" aria-hidden="true"></i><span>اسأل أسئلة في الطقس و الكتاب
-                                    المقدس و تاريخ الكنيسة.</span></li>
+                            <li><i class="fas fa-search" aria-hidden="true"></i><span>اسأل أسئلة في مواضيع و مكتبات
+                                    المدرسة</span></li>
                             <li><i class="fas fa-link" aria-hidden="true"></i><span>راجع المصادر التي بتظهر مع الإجابة
                                     للمزيد من السياق.</span></li>
                             <li><i class="fas fa-info-circle" aria-hidden="true"></i><span>لو المعلومة مش موجودة أو مش
@@ -212,7 +212,7 @@ if (!function_exists('esc')) {
         window.MadrasetAssistantBeta = <?php echo json_encode($assistantConfig, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
     </script>
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
-    <script src="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.js?v=13" defer></script>
+    <script src="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.js?v=17" defer></script>
 </body>
 
 </html>

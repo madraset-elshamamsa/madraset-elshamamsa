@@ -35,8 +35,8 @@ test("public Ask Zico route exposes page view, chat view, controls, inline feedb
   has(askZicoPagePhp, "contact-us-form.php");
   has(askZicoPagePhp, "validate-forms.js");
   has(askZicoPagePhp, "id=\"aiBetaSoundToggle\"");
-  has(askZicoPagePhp, "ai-beta.css?v=13");
-  has(askZicoPagePhp, "ai-beta.js?v=13");
+  has(askZicoPagePhp, "ai-beta.css?v=15");
+  has(askZicoPagePhp, "ai-beta.js?v=15");
   lacks(askZicoPagePhp, "contactus.php?source=ai-chat#contact-form");
 });
 
@@ -145,9 +145,9 @@ test("Ask Zico page gives users a retrieval-quality hint without pinning it belo
   has(askZicoPagePhp, "ai-beta-context-hint");
   has(askZicoPagePhp, "ai-beta-welcome-hint");
   lacks(askZicoPagePhp, "ai-beta-persistent-warning");
-  has(askZicoPagePhp, "اسم");
-  has(askZicoPagePhp, "سفر");
-  has(askZicoPagePhp, "مكان");
+  has(askZicoPagePhp, "Ø§Ø³Ù…");
+  has(askZicoPagePhp, "Ø³ÙØ±");
+  has(askZicoPagePhp, "Ù…ÙƒØ§Ù†");
 });
 
 test("Ask Zico new chat control starts a fresh chat", () => {
@@ -171,7 +171,7 @@ test("Ask Zico does not default to following up and explains independent questio
   lacks(aiBetaJs, "setFollowUpFromStoredConversation");
   has(aiBetaJs, "renderFollowUpControls");
   has(aiBetaJs, "renderStoredFollowUpControls");
-  has(aiBetaJs, "السؤال الجديد مستقل");
+  has(aiBetaJs, "Ø§Ù„Ø³Ø¤Ø§Ù„ Ø§Ù„Ø¬Ø¯ÙŠØ¯ Ù…Ø³ØªÙ‚Ù„");
   has(aiBetaCss, ".ai-beta-follow-up-context:not(.is-active)");
   lacks(aiBetaCss, ".ai-beta-follow-up-button span {\n    position: absolute");
 });
@@ -213,7 +213,25 @@ test("Ask Zico checks quota status on load and can lock the composer", () => {
   has(askZicoMessagePhp, "api/assistant/quota-status");
 });
 
+test("Ask Zico refreshes the quota after every completed question", () => {
+  has(aiBetaJs, "async function refreshQuotaStatus(options)");
+  has(aiBetaJs, "await refreshQuotaStatus()");
+});
+
+test("Ask Zico keeps the quota banner visible after starting a new chat", () => {
+  has(aiBetaJs, "lastQuotaState");
+  has(aiBetaJs, "if (quota) {");
+  has(aiBetaJs, "lastQuotaState = quota");
+  has(aiBetaJs, "updateQuotaBanner(effectiveQuota)");
+  has(aiBetaJs, "const effectiveQuota = quota || lastQuotaState");
+  has(aiBetaJs, "function refreshQuotaBanner()");
+  has(aiBetaJs, "updateQuotaBanner(lastQuotaState)");
+  has(aiBetaJs, "refreshQuotaBanner()");
+});
+
 test("Ask Zico appends quota message after the last allowed answer", () => {
+  has(aiBetaJs, "const effectiveQuota = quota || lastQuotaState");
+  has(aiBetaJs, "if (isQuotaExhausted(effectiveQuota))");
   has(aiBetaJs, "appendQuotaLockedWelcome(data)");
   has(aiBetaJs, "lockQuotaComposer()");
 });
@@ -224,7 +242,17 @@ test("Ask Zico source files keep readable Arabic instead of mojibake or replacem
     ["script", aiBetaJs],
     ["css", aiBetaCss],
   ]) {
-    assert.doesNotMatch(source, /Ø|Ù|Ã|ðŸ|�/, name);
+    assert.doesNotMatch(source, /Ã˜|Ã™|Ãƒ|Ã°Å¸|ï¿½/, name);
     assert.doesNotMatch(source, /\?\?\?\?\?/, name);
   }
+});
+
+test("Ask Zico appends its quota fallback immediately after a quota-status block", () => {
+  const blockedQuotaBranch = aiBetaJs.slice(
+    aiBetaJs.indexOf("if (isQuotaBlocked(data))"),
+    aiBetaJs.indexOf("if (isQuotaExhausted(effectiveQuota))"),
+  );
+
+  assert.match(blockedQuotaBranch, /appendQuotaLockedWelcome\(data\)/);
+  assert.doesNotMatch(blockedQuotaBranch, /options && options\.initial/);
 });

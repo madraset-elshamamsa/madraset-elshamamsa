@@ -140,7 +140,7 @@ setcookie(
 header('Content-Type: application/json');
 
 $cdnBaseUrl = "https://assets.madraset-elshamamsa.com/content/chatbot/";
-$chatbot_response = @file_get_contents($cdnBaseUrl . $ChatbotState . ".html");
+$chatbot_response = @file_get_contents($cdnBaseUrl . $ChatbotState . ".html?v=2");
 
 // If file doesn't exist or fetch fails, fallback to state 0
 if ($chatbot_response === false) {
@@ -152,7 +152,7 @@ if ($chatbot_response === false) {
         '/',
         '.madraset-elshamamsa.com'
     );
-    $chatbot_response = @file_get_contents($cdnBaseUrl . $ChatbotState . ".html");
+    $chatbot_response = @file_get_contents($cdnBaseUrl . $ChatbotState . ".html?v=2");
 }
 
 print json_encode(array('message' => $chatbot_response, 'code' => 1, 'next_url' => $nextUrl, 'ChatbotState' => $ChatbotState));

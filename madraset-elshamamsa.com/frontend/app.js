@@ -94,7 +94,7 @@ async function initializeSharedAssets() {
 }
 
 async function initializeDeferredAssets() {
-  await import('../js/onesignal.js');
+  void import('../js/onesignal.js').catch(() => {});
 
   void loadExternalScript('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js', {
     id: 'onesignal-sdk',
@@ -102,7 +102,7 @@ async function initializeDeferredAssets() {
   });
 
   if (document.querySelector('.chatbot-toggler') && document.querySelector('.chatbot')) {
-    await import('../chatbot/chatbot.js');
+    await import('../chatbot/chatbot.js?v=1');
   }
 }
 

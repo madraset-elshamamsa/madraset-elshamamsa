@@ -1,9 +1,15 @@
-* {
-  /* For the title section */
-  margin: 0;
-  padding: 0;
+.chatbot,
+.chatbot *,
+.chatbot-toggler,
+.chatbot-toggler * {
+  box-sizing: border-box;
+}
 
-  box-sizing: border-box; /* important */
+.chatbot header,
+.chatbot .chatbox,
+.chatbot .chatbox .chat,
+.chatbot .chatbox p {
+  margin: 0;
 }
 
 /***/
@@ -22,21 +28,32 @@
   justify-content: center;
   border-radius: 50%;
   background: #386bc0;
-  transition: all 0.2s ease;
+  overflow: hidden;
+  transition: background 0.2s ease;
   z-index: 1000000; /* to appear in front of the footer */
 }
-body.show-chatbot .chatbot-toggler { /* Clicking the button */
-  transform: rotate(90deg);
+.chatbot-toggler-avatar {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  transition: opacity 0.2s ease;
 }
-.chatbot-toggler span { /* The icon inside the circle */
-  color: #fff;
-  position: absolute;
-}
-.chatbot-toggler span:last-child,
-body.show-chatbot .chatbot-toggler span:first-child  { /* Hide the white icon of message when clicked */
+body.show-chatbot .chatbot-toggler-avatar {
   opacity: 0;
 }
-body.show-chatbot .chatbot-toggler span:last-child { /* Display the x icon of message when clicked */
+.chatbot-toggler-close { /* The close icon inside the launcher */
+  color: #fff;
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+body.show-chatbot .chatbot-toggler-avatar {
+  opacity: 0;
+}
+body.show-chatbot .chatbot-toggler-close {
   opacity: 1;
 }
 /***/
@@ -47,7 +64,8 @@ body.show-chatbot .chatbot-toggler span:last-child { /* Display the x icon of me
   position: fixed;
   right: 35px;
   bottom: 90px;
-  width: 420px;
+  width: min(420px, calc(100vw - 40px));
+  max-height: calc(100dvh - 110px);
   background: #FBFBFB;
   border-radius: 15px;
   overflow: hidden;
@@ -87,7 +105,7 @@ body.show-chatbot .chatbot { /* Show animation */
 /* Scrolling */
 .chatbot .chatbox {
   overflow-y: auto;
-  height: 510px;
+  height: min(510px, calc(100dvh - 190px));
   padding: 30px 20px 100px;
 }
 .chatbot :where(.chatbox, textarea)::-webkit-scrollbar {
@@ -116,16 +134,13 @@ body.show-chatbot .chatbot { /* Show animation */
 .incoming { /* To user */
   justify-content: flex-end;
 }
-.chatbox .incoming span { /* To user */
-  width: 32px;
-  height: 32px;
-  color: #fff;
-  cursor: default;
-  text-align: center;
-  line-height: 32px;
-  /*align-self: flex-start;*/
-  /*background: #386bc0;;*/
-  border-radius: 4px;
+.chatbox .incoming .chatbot-zico-avatar {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  align-self: flex-end;
+  object-fit: cover;
+  border-radius: 50%;
   margin: 0 10px 0 0;
 }
 .chatbox .chat p { /* From user */
@@ -147,6 +162,44 @@ body.show-chatbot .chatbot { /* Show animation */
 .chatbox .incoming p {
   color: #000;
   background: #f2f2f2;
+}
+.chatbox .chatbot-ask-zico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+.chatbox .chatbot-sparkle {
+  display: inline-grid;
+  place-items: center;
+  width: 1.55em;
+  height: 1.55em;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: #7a5200;
+  background: #fff3cd;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 55%), 0 2px 7px rgb(36 58 81 / 22%);
+  font-size: 0.76em;
+  line-height: 1;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.chatbox .chatbot-ask-zico:hover .chatbot-sparkle,
+.chatbox .chatbot-ask-zico:focus-visible .chatbot-sparkle {
+  transform: rotate(10deg) scale(1.12);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 70%), 0 3px 10px rgb(36 58 81 / 28%);
+}
+.chatbox .chatbot-ask-zico:focus-visible {
+  outline: 3px solid #243a51;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chatbox .chatbot-sparkle {
+    transition: none;
+  }
+  .chatbox .chatbot-ask-zico:hover .chatbot-sparkle,
+  .chatbox .chatbot-ask-zico:focus-visible .chatbot-sparkle {
+    transform: none;
+  }
 }
 
 /***/

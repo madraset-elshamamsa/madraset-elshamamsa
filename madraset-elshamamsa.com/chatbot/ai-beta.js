@@ -42,6 +42,7 @@
   let activeFollowUp = null;
   let followUpBanner = null;
   let quotaBanner = null;
+  let lastQuotaState = null;
   let quotaLocked = false;
   let quotaWelcomeShown = false;
   let isTypingAssistantAnswer = false;
@@ -147,7 +148,10 @@
         assistantCreatedAt: assistantCreatedAt,
       });
       renderHistoryList();
-      applyQuotaState(data, { initial: false });
+      const quotaRefreshed = await refreshQuotaStatus();
+      if (!quotaRefreshed) {
+        applyQuotaState(data, { initial: false });
+      }
       playAssistantCue("receive");
     } catch (_error) {
       loadingMessage.remove();
@@ -260,6 +264,7 @@
     syncInputHeight();
     updateCharacterCounter();
     renderHistoryList();
+    refreshQuotaBanner();
     closeHistoryDrawer();
     applyBetaView("chat", { focusInput: true, persist: true });
   }
@@ -680,8 +685,12 @@
   }
 
   async function initializeQuotaStatus() {
+    await refreshQuotaStatus({ initial: true });
+  }
+
+  async function refreshQuotaStatus(options) {
     if (!messageEndpoint) {
-      return;
+      return false;
     }
 
     try {
@@ -698,32 +707,41 @@
       });
 
       if (!response.ok) {
-        return;
+        return false;
       }
 
       const data = await response.json();
-      applyQuotaState(data, { initial: true });
+      applyQuotaState(data, options);
+      return true;
     } catch (_error) {
       // Fail open: quota status is helpful UX, but the chat should remain usable if the status check fails.
+      return false;
     }
   }
 
   function applyQuotaState(data, options) {
     const quota = data && data.quota ? data.quota : null;
-    updateQuotaBanner(quota);
+    if (quota) {
+      lastQuotaState = quota;
+    }
+
+    const effectiveQuota = quota || lastQuotaState;
+    updateQuotaBanner(effectiveQuota);
 
     if (isQuotaBlocked(data)) {
+      appendQuotaLockedWelcome(data);
       lockQuotaComposer();
-      if (options && options.initial) {
-        appendQuotaLockedWelcome(data);
-      }
       return;
     }
 
-    if (isQuotaExhausted(quota)) {
+    if (isQuotaExhausted(effectiveQuota)) {
       appendQuotaLockedWelcome(data);
       lockQuotaComposer();
     }
+  }
+
+  function refreshQuotaBanner() {
+    updateQuotaBanner(lastQuotaState);
   }
 
   function updateQuotaBanner(quota) {
@@ -731,7 +749,8 @@
       return;
     }
 
-    const window = quota && quota.device_daily;
+    const effectiveQuota = quota || lastQuotaState;
+    const window = effectiveQuota && effectiveQuota.device_daily;
     if (!window || !isFiniteNumber(window.limit)) {
       quotaBanner.hidden = true;
       quotaBanner.textContent = "";
