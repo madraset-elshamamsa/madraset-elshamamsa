@@ -1,493 +1,263 @@
-﻿# Agentic Chatbot Architecture
+# Ask Zico Architecture
 
-  Last updated: 2026-06-15 | Status: Draft
+> Last updated: 2026-07-21 | Status: Active
 
 ## Summary
 
-Build a private-beta, Arabic-first, cite-bound public guide for
-`madraset-elshamamsa.com`.
+Ask Zico is the launched Arabic-first, citation-bound assistant for
+`madraset-elshamamsa.com`. The browser talks only to a site-owned PHP proxy.
+That proxy establishes trusted caller and quota identities, then calls a
+Cloudflare Worker that owns retrieval, model routing, citation validation,
+fallback behavior, feedback, and observability.
 
-The first version should answer questions from public site content, cite trusted
-pages, suggest next links, and optionally prefill contact handoff text. It should not send emails, access user accounts, or replace the existing site-wide menu chatbot until private-beta evaluation is strong enough for rollout.
+This document describes the production architecture. The original private-beta
+design, rejected Cloudflare AI Search experiment, and early evaluation records
+remain indexed in [Ask Zico Historical Record](ask-zico-history.md).
 
-NotebookLM or similar tools can help with internal exploration, but they should
-not be treated as the production website assistant. They do not provide the
-site-owned UX, safe tools, telemetry, model routing, and evaluation workflow
-needed here.
+## Product Boundary
 
-## Context
+The public PHP application owns the page, session context, Turnstile challenge,
+and server-to-server Worker credential. The browser never receives a Worker
+credential and cannot select evaluator-only controls or provide trusted quota
+identities.
 
-The current site already has:
+The Assistant Worker owns:
 
-- A PHP/MySQL application hosted behind Cloudflare.
-- Static/media delivery through Cloudflare and Cloudflare R2.
-- An Algolia-backed public search page.
-- Resend email integration for transactional messages.
-- A legacy `madraset-elshamamsa.com/chatbot/` menu chatbot that returns canned
-  HTML and navigation URLs.
+- caller-role authorization and capability checks;
+- actor and network burst limits;
+- exact model-quota reservation;
+- Arabic normalization and semantic-domain routing;
+- controlled vector, lexical, and metadata retrieval;
+- hydration of original source text by stable `chunk_id`;
+- answer-provider routing and server-side citation validation;
+- conservative source-card, search, or handoff fallback;
+- feedback, query events, provider attempts, quota outcomes, and CPU timing.
 
-The chatbot should therefore start as an additive private-beta surface instead
-of replacing existing UX. The first release should prove retrieval quality,
-grounded answers, citations, and safe handoff behavior before becoming
-site-wide.
-
-## Architecture
-
-Use a workflow-first RAG service rather than a free-form multi-agent system.
-
-Component diagram:
+## Production Architecture
 
 ```mermaid
-flowchart TD
-    User[Website user] --  Widget[Private beta chat UI]
-    Widget --  API[Cloudflare Worker Assistant API]
+flowchart TB
+    subgraph site["Madraset El Shamamsa"]
+        visitor["Website visitor"] --> ui["Ask Zico Arabic UI"]
+        ui --> proxy["PHP proxy<br/>session, identity, Turnstile"]
+    end
 
-    API --  BetaAccess[Beta token and request validation]
-    BetaAccess --  RateLimit[Cloudflare rate limits]
-    RateLimit --  Router[Intent router and workflow controller]
+    subgraph worker["Cloudflare Assistant Worker"]
+        proxy --> access["Caller role and capability checks"]
+        access --> limits["Burst limits and exact quota reservation"]
+        limits --> route["Normalize Arabic and route semantic domains"]
+        route --> retrieve["Controlled hybrid retrieval"]
+        retrieve --> context["Hydrate original text by stable chunk ID"]
+        context --> answer["Grounded answer provider router"]
+        answer --> validate["Validate cited IDs against retrieved context"]
+        validate --> outcome["Answer, source cards, site search, or handoff"]
+    end
 
-    Router --  Retriever[Controlled retriever]
-    Retriever --  Vectorize[Cloudflare Vectorize]
-    Retriever --  Lexical[Lexical fallback]
-    Retriever --  ChunkLookup[Chunk lookup store]
-    Retriever --  Metadata[Algolia export metadata]
-    Retriever --  Corpus[Public content chunks]
+    subgraph evidence["Evidence plane"]
+        sources["Public site content"] --> ingest["Deploy-time extraction and chunking"]
+        ingest --> vector["Workers AI embeddings + Vectorize"]
+        ingest --> kv["KV lexical shards + hydrated chunks"]
+        vector --> retrieve
+        kv --> retrieve
+    end
 
-    Router --  LLM[Answer provider router]
-    LLM --  Gemini[Direct Gemini API quota-aware free-tier pool]
-    Gemini -- |provider failure| GeminiLadder[Next direct Gemini model with D1 quota capacity]
-    GeminiLadder -- |ladder exhausted| OpenRouter[OpenRouter Gemini 2.5 Flash-Lite fallback]
+    subgraph providers["Answer providers"]
+        answer --> gemini["Quota-aware direct Gemini model ladder"]
+        gemini -->|"provider failure or no capacity"| openrouter["OpenRouter fallback"]
+        gemini --> answer
+        openrouter --> answer
+    end
 
-    Router --  Guardrails[Grounding and action guardrails]
-    Guardrails --  Response[Answer with citations and suggested actions]
-    Response --  Widget
+    subgraph operations["Operational state"]
+        limits --> d1["D1 quotas, feedback, query events, provider attempts"]
+        validate --> d1
+        d1 --> admin["Protected observability summary and dashboard"]
+    end
 
-    Widget --  Feedback[Thumbs feedback]
-    Feedback --  D1Observability[D1 query and feedback events]
-    D1Observability --  Dashboard[Admin observability dashboard]
-    D1Observability -. later .-  Braintrust[Braintrust traces, evals, online scoring]
-
-    Ingest[Deploy-time ingestion job] --  Metadata
-    Ingest --  Corpus
-    Ingest --  Vectorize
-    Ingest --  ChunkLookup
-
-    PublicSources[Public articles, lessons, HTML, JSON] --  Ingest
+    outcome --> proxy
+    proxy --> ui
 ```
 
-P0 request flow:
+The runtime is workflow-first RAG, not a free-form multi-agent system. Each
+request crosses explicit application-owned boundaries, and an unsupported
+answer cannot bypass retrieval or citation validation.
 
-1. Browser sends the user message, optionally the current page context, and beta access token to the assistant API.
-2. API validates the beta token and request shape.
-3. API normalizes the Arabic query.
-4. Retrieval searches public site content.
-5. The answer model writes a concise Arabic response using only retrieved
+## Caller Roles And Public Proxy
+
+The Worker distinguishes callers by server-held credentials:
+
+- `proxy`: public traffic forwarded by
+  `madraset-elshamamsa.com/chatbot/ask-zico-message.php`;
+- `eval`: retrieval and answer evaluation tooling with separate credentials and
+  separate provider capacity;
+- legacy beta access: temporary migration compatibility only.
+
+The PHP proxy derives a privacy-preserving actor ID and network ID from trusted
+server context. It ignores browser attempts to supply evaluator controls or
+trusted identities. It also handles Turnstile verification when the network
+burst limit requires a challenge.
+
+Evaluator-only capabilities include retrieval-only responses, custom normalized
+queries, and detailed retrieval debugging. The public proxy role cannot enable
+them.
+
+## Runtime Request Flow
+
+For a normal public message:
+
+1. The browser posts the message and optional follow-up context to the PHP
+   proxy.
+2. PHP validates and sanitizes the request, resolves the trusted client network,
+   derives actor/network identities, and forwards the request with the private
+   proxy token.
+3. The Worker authenticates the caller, rejects disallowed capabilities, and
+   enforces actor/network burst limits.
+4. D1 atomically reserves the applicable actor, network, evaluator, and global
+   model-quota windows before model work. A failed or unavailable reservation
+   returns the configured non-model fallback.
+5. The Worker normalizes the Arabic query, routes semantic domains, retrieves
+   candidates, and hydrates original source text.
+6. The answer provider receives a compact context built only from hydrated
    evidence.
-6. Minimal guardrails check source coverage and citation validity.
-7. API returns the answer, citations, suggested links, and confidence.
-
-P1 now adds D1 query observability and a small admin dashboard before any
-Braintrust dependency. Later phases can add Braintrust traces, model escalation,
-and tool-specific workflows.
-
-Recommended runtime:
-
-- Cloudflare Worker for `POST /api/assistant/message`.
-- Private beta route, such as `/chatbot/ai-beta`.
-- Use the controlled retrieval stack selected in P0.3 and expanded in P0.6:
-  Direct Vectorize for semantic candidates, internal semantic-domain routing, a
-  lean lexical fallback for exact terms, fusion/reranking by stable `chunk_id`,
-  and lookup-store hydration from original `text`.
-- Cloudflare AI Search is retained only as rejected P0 evidence, not as the
-  primary retrieval layer.
-- Direct Google Gemini API as the primary P0 answer provider, with an optional
-  direct Gemini model ladder for provider-layer failures. OpenRouter Gemini 2.5
-  Flash-Lite is only a fallback after the direct Gemini ladder is exhausted by
-  quota/rate-limit, transient-provider, fetch, or malformed-provider-response
-  failures. Escalation beyond that remains deferred until real beta traces show
-  where it is needed.
-- D1 observability first for beta query, answer, source, and feedback trends.
-  Braintrust comes later for offline evals, online scoring, and trace-level
-  debugging after the thin loop is proven.
-
-Upstash Vector remains a contingency if Cloudflare Vectorize quality,
-metadata filtering, or ingestion ergonomics regress on broader corpora. Algolia
-remains the metadata/search spine and a possible future lexical source, but the
-Worker currently uses generated lean KV lexical shards grouped by semantic
-domain.
-
-Current deployed retrieval shape after P0.6:
-
-- One shared Cloudflare Vectorize index for Wa3zat and Bible Summary.
-- Vector IDs equal stable `chunk_id` values.
-- Vector metadata includes `semanticDomain`.
-- Worker query routing selects one or more internal domains before retrieval.
-- Vectorize is queried with `semanticDomain` filtering, with a fallback to
-  unfiltered vector search if the binding rejects the filter.
-- KV stores full hydrated chunks by `chunk_id`.
-- KV also stores lean lexical shards as `lexical:domain:<semanticDomain `.
-- Lexical records contain metadata and `chunk_id`, not full `text` or full
-  `search_text`.
-- Source libraries remain ingestion/provenance labels, not user-facing required
-  filters.
-- The active domain taxonomy is documented in
-  `docs/features/assistant-semantic-domain-taxonomy.md`.
-
-## Knowledge Sources
-
-MVP source scope:
-
-- Public article pages.
-- Bible Summary pages.
-- [Optionally] Public e-learning lesson pages.
-- Public search metadata from existing Algolia export files.
-- Public page titles, URLs, libraries, sections, summaries, and extracted body
-  text.
-
-Excluded from the public index:
-
-- Internal docs and platform plans.
-- SQL files and migration notes.
-- Deployment configuration.
-- Private account/session data.
-- Repo-only operational scripts.
-
-Indexing should start with a hybrid approach:
-
-1. Use Algolia exports as the canonical metadata spine.
-2. Enrich high-value public libraries with full extracted text from HTML, JSON,
-   or source files.
-3. Chunk text by article section where possible.
-4. Add `content_type` metadata such as `hymn`, `article`, `lesson`, `quote`,
-   or `bible_summary`.
-5. Add `semanticDomain` and optional `facets` according to
-   `docs/features/assistant-semantic-domain-taxonomy.md`.
-6. Store both a `text` field (original, formatted Arabic with tashkeel intact)
-   and a `search_text` field (normalized: tashkeel stripped, alef/ya/ta marbuta
-   variants standardized). Feed `search_text` to the embedding model and search
-   index for high recall. Feed `text` to the LLM and surface it in citation
-   snippets so responses contain readable, correctly formatted Arabic.
-
-The first indexing cadence should be full re-index on deploy. Incremental
-hash-based syncing should wait until full re-indexing becomes too slow.
-
-## API Shape
-
-Assistant message endpoint:
-
-```http
-POST /api/assistant/message
-```
-
-Input:
-
-```json
-{
-  "conversation_id": "uuid-or-client-token",
-  "message": "user message",
-  "page_context": {
-    "url": "https://madraset-elshamamsa.com/search.php",
-    "title": "optional current page title"
-  },
-  "locale": "ar"
-}
-```
-
-Output:
-
-```json
-{
-  "message_id": "assistant message id",
-  "answer": "short Arabic answer",
-  "citations": [
-    {
-      "title": "source page title",
-      "url": "https://madraset-elshamamsa.com/...",
-      "snippet": "short supporting snippet"
-    }
-  ],
-  "suggested_actions": [
-    {
-      "type": "navigate_to_url",
-      "label": "open source page",
-      "url": "https://madraset-elshamamsa.com/..."
-    }
-  ],
-  "confidence": "high", // can be replaced by confidence = retrieval_score + citation_coverage + chunk_consensus
-  "trace_id": "optional trace id after feedback logging exists"
-}
-```
-
-P0 feedback endpoint:
-
-```http
-POST /api/assistant/feedback
-```
-
-Input:
-
-```json
-{
-  "session_id": "beta session id",
-  "message_id": "assistant message id",
-  "rating": "up",
-  "created_at": "ISO timestamp"
-}
-```
-
-P0 feedback should be stored in a small Cloudflare D1 table. D1 is preferred
-over KV because feedback is write-heavy per event and rarely read by the
-application runtime, and SQL aggregate queries (such as counting downvotes per
-`doc_id`) make it straightforward to identify which chunks produce poor or
-hallucinated answers. Braintrust trace linkage is deferred until D1 beta data
-shows the need for trace-level tooling.
-
-P1 observability endpoint and dashboard:
-
-```http
-GET /api/assistant/observability/summary?range=24h|7d|30d
-GET /admin/assistant/observability?range=7d&token=<ASSISTANT_ADMIN_TOKEN 
-```
-
-The Worker logs each valid assistant message to D1 with query text, optional
-site user ID, timestamp, page context, answer state, reference retrieval state,
-citation state, semantic domains, source IDs, confidence, failure reason, and
-latency. Feedback remains in `assistant_feedback` and is mirrored onto the query
-event by `message_id` for dashboard reads.
-
-Chunk schema:
-
-```json
-{
-  "doc_id": "stable document id",
-  "chunk_id": "stable chunk id",
-  "url": "public URL",
-  "title": "page title",
-  "library": "content library",
-  "content_type": "hymn",
-  "section": "optional section heading",
-  "language": "ar",
-  "source_hash": "hash of source text",
-  "text": "original chunk text with tashkeel and correct Arabic letters intact",
-  "search_text": "normalized chunk text for embedding and search",
-  "updated_at": "ISO timestamp"
-}
-```
-
-## Tools
-
-Allowed P0 behavior:
-
-- `navigate_to_url`: return a link or browser action for the user to click.
-
-Deferred tools:
-
-- `show_search_results`: fold broad discovery into citations and suggested
-  links until real usage shows this needs a separate tool.
-- `prefill_contact_message`: add after basic RAG works.
-
-Disallowed P0 tools:
-
-- Direct email sending.
-- Account or progress access.
-- Database writes.
-- Content mutation.
-- Admin-only lookups.
-- Anything that uses private repo docs as public answer evidence.
-
-Later versions can add confirmed email sending, logged-in learning help,
-translation, and lesson-progress-aware recommendations after public RAG behavior
-is stable.
-
-## Guardrails
-
-- Answer only from retrieved public sources.
-- Cite 2 to 4 source pages for normal answers.
-- Refuse or hand off when sources are insufficient. For religious and
-  liturgical content â€” rites, fast dates, hymn timing, sacramental details â€”
-  the system prompt must weight refusal heavily over speculation. If retrieved
-  chunks do not explicitly support an answer, the model must default to the
-  handoff message rather than synthesize a plausible-sounding answer from
-  pre-training knowledge. A wrong answer about a rite or fast is categorically
-  worse than "I don't know" on a religious education site.
-- Preserve Coptic, hymn, and transliterated terms rather than over-translating
-  them.
-- Never present generated religious or educational claims as site facts without
-  citations.
-- Strip unsafe HTML and scripts during ingestion.
-- Keep all model, vector, Braintrust, and email keys server-side.
-- Rate-limit assistant API routes through Cloudflare.
-- Redact emails, phone numbers, and obvious names from logs where possible.
-
-## Model Strategy
-
-Use a quota-aware provider route in P0:
-
-1. Reserve the first available direct Gemini model in D1, using per-model minute
-   and daily quota windows.
-2. Prefer `gemini-3.1-flash-lite` first, then `gemini-2.5-flash-lite`,
-   `gemini-3-flash-preview`, `gemini-3.5-flash`, and `gemini-2.5-flash`.
-3. Respect configured RPM/RPD/TPM operating limits before making the provider
-   call. The current target pool is 580 direct Gemini requests per day.
-4. If a direct Gemini model has no remaining D1 capacity or fails at the provider
-   layer (`429`, quota/rate-limit, timeout/fetch failure, malformed/empty
-   provider content, or transient `5xx`/retryable response), try the next
-   available direct Gemini model.
-5. If the direct Gemini pool is exhausted or unavailable, call OpenRouter Gemini
-   2.5 Flash-Lite through the existing OpenAI-compatible fallback path.
-6. If OpenRouter also fails, return the conservative retrieval-only/source-card
-   fallback rather than a hard error.
-
-Valid model-level unsupported answers such as `NOT_FOUND_IN_BATCH`, invalid
-citations, or unsupported references do not advance the Gemini pool and do not
-call OpenRouter.
-
-Keep model names and quota limits configurable because provider availability,
-pricing, and free-tier terms can change. Track provider, model name, provider
-attempt JSON, fallback reason, retry count, quota windows, latency, and estimated
-fallback spend in beta observability.
-
-Do not add stronger-model escalation until private-beta traces show repeated
-cases where Gemini 2.5 Flash-Lite returns unsupported model-level answers despite good retrieval.
-
-## Recommended Components
-
-| Area                          | Recommendation                                      | Notes                                                                                                                                                                                                                                                                              |
-| ----------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Worker runtime                | Cloudflare Workers with TypeScript and Wrangler     | Generate runtime/binding types with `wrangler types` so Vectorize, AI, and future bindings stay typed against the actual Worker configuration.                                                                                                                                     |
-| Worker routing                | Hono                                                | Small Worker-native router. Use it for `/api/assistant/message`, health checks, and later feedback/scheduled ingestion hooks.                                                                                                                                                      |
-| Retrieval                     | Controlled Worker retrieval                         | P0.6 uses Direct Vectorize + semantic-domain routing/filtering + lean lexical domain shards + fusion/reranking by `chunk_id` + lookup hydration from original `text`. Remote evals passed: Bible `31/38`, Wa3zat regression `34/40`, mixed-domain `12/12`, invariant failures `0`. |
-| Vector contingency            | Upstash as contingency                              | Direct Vectorize keeps the stack on Cloudflare and lets the Worker hydrate by `chunk_id`. Upstash remains a contingency if Cloudflare Vectorize quality or operations are not good enough on broader corpora.                                                                      |
-| LLM routing                   | Gemini API quota-aware pool, OpenRouter fallback | Reserve D1 quota windows before each direct Gemini API call. Prefer available free-tier Gemini capacity first; use OpenRouter Gemini 2.5 Flash-Lite only after the Gemini pool is exhausted or provider-failing; keep all keys server-side. |
-| Streaming / structured output | Defer Vercel AI SDK decision                        | It may simplify streaming, structured outputs, and Braintrust tracing, but should be proven inside Cloudflare Workers with OpenRouter before becoming a hard dependency.                                                                                                           |
-| Observability and evals       | D1 query events first, Braintrust later             | Store assistant query/response metadata and feedback joins in D1, then expose a small Worker admin dashboard. Add Braintrust later for trace-level debugging, online scoring, and feedback-driven dataset growth once beta data shows the need.                                    |
-| UI                            | Custom lightweight PHP/MDB/vanilla JS beta UI first | Fits the current site and avoids introducing React for a private beta. Reconsider `assistant-ui` only if the chatbot becomes a rich standalone React surface.                                                                                                                      |
-| HTML extraction               | Node script with an HTML parser                     | Prefer structured parsing over regex. Extract article body, headings, title, URL, library, and summary while dropping nav/footer/scripts. Produce both `text` and `search_text` fields during extraction.                                                                          |
-
-Useful ready-made options:
-
-- Cloudflare Workers and Wrangler provide the deployment/runtime base.
-- Hono provides routing without a large framework.
-- Cloudflare AI Search was tested and rejected for P0 because it did not meet
-  the retrieval gate or preserve application chunk identity well enough.
-- Direct Vectorize gives stable IDs; P0.6 adds semantic-domain routing and lean
-  lexical shards for exact Arabic titles, metadata, Coptic, transliterated, and
-  liturgical terms.
-- OpenRouter remains the fallback provider after the direct Gemini API model ladder is exhausted by quota/rate-limit, transient-provider, fetch, or malformed provider content.
-- Braintrust can provide the later eval and trace loop after D1 observability
-  proves which questions and failure modes matter.
-- `assistant-ui` is a good React chat component library, but it is not the
-  right default for the current PHP/MDB private beta unless we choose a
-  separate React app.
-
-## Evaluation
-
-Start with manual evals and D1 observability. Add Braintrust after real beta
-traffic shows which traces, scorers, and eval datasets are worth maintaining.
-
-P0 manual dataset:
-
-- 30 to 40 Arabic questions.
-- Cover hymns, rites, Coptic, Bible summaries, sermons, cartoons, e-learning,
-  search/navigation, and contact handoff.
-- Include negative tests for missing content, private/account requests, and
-  sensitive unsupported claims.
-- Track failures by category
-  | Category | Example |
-  | -------------------- | ---------------------- |
-  | exact title lookup | hymn title |
-  | semantic explanation | â€œÙŠØ¹Ù†ÙŠ Ø§ÙŠÙ‡â€¦â€ |
-  | procedural | â€œØ£Ù‚ÙˆÙ„ Ù„Ø­Ù† Ø§Ù…ØªÙ‰â€ |
-  | comparative | â€œÙØ±Ù‚ Ø¨ÙŠÙ†â€¦â€ |
-  | navigation | â€œÙÙŠÙ† Ø£Ù„Ø§Ù‚ÙŠâ€¦â€ |
-  | ambiguous | short vague questions |
-  | transliterated | Coptic/Franco |
-  | typo-heavy Arabic | user spelling mistakes |
-
-P1 Braintrust dataset:
-
-- Grow toward at least 100 Arabic questions using real private-beta failures and
-  repeated user questions.
-- Add automated scorers for retrieval relevance, citation precision,
-  groundedness, refusal behavior, and link validity.
-
-Launch gates before wider public placement:
-
-| Metric                       | Target |
-| ---------------------------- | ------ |
-| Relevant source in top 5     |  = 85% |
-| Citation precision           |  = 90% |
-| Grounded answer pass rate    |  = 90% |
-| Refusal or handoff pass rate |  = 95% |
-| Tool suggestion validity     |  = 95% |
-
-For citation precision checks: manually verify that the cited URL matches the
-chunk the answer was actually drawn from, not a different chunk that happened to
-be retrieved alongside it.
-
-Private-beta feedback should collect:
-
-- Thumbs up/down stored durably in D1.
-- Optional short reason if the UI can capture it cheaply.
-- Citation clicks once feedback logging exists.
-
-Negative feedback and low-confidence traces become candidates for future eval
-cases and content improvements.
-
-## Rollout
-
-Phase 1: Private beta
-
-- Build private beta UI and Worker endpoint.
-- Ingest a hybrid public-content corpus.
-- Run 30 to 40 manual Arabic eval questions before exposing the beta URL.
-- Share the beta as an unlisted direct link protected by a simple beta token.
-- Keep the existing menu chatbot unchanged.
-
-Phase 2: Limited public placement
-
-- Add the assistant to search/chatbot pages only.
-- Compare feedback, citation clicks, and unresolved questions against beta
-  results.
-- Keep conservative refusal behavior.
-
-Phase 3: Site-wide rollout
-
-- Replace or complement the current floating chatbot only after quality gates,
-  cost limits, and support workflows are proven.
-
-Phase 4: Added-value features
-
-- Translation and multilingual answers.
-- Learning path suggestions.
-- Seasonal guide for feasts, fasts, hymns, rites, articles, and lessons.
-- Support triage and recurring content-gap reports.
-- Logged-in learning help and quiz practice.
-
-## Related Files
-
-- `madraset-elshamamsa.com/chatbot/chatbot.php`
-- `madraset-elshamamsa.com/chatbot/chatbot.js`
-- `madraset-elshamamsa.com/search.php`
-- `madraset-elshamamsa.com/php/algolia/`
-- `madraset-elshamamsa.com/php/resend/send-mail.php`
-- `docs/about/architecture.md`
-- `docs/about/security.md`
-- `docs/Platform/devex-ai-environment.md`
-- `docs/features/agentic-chatbot-implementation-plan.md`
-- `docs/features/assistant-observability.md`
-
-## Open Questions / Risks
-
-- P0.6 retrieval passed on Wa3zat + Bible Summary with semantic-domain routing.
-  The next risk is broader corpus coverage: hymns, lessons, Coptic text,
-  transliterated text, rites, and liturgical keywords may need additional
-  chunking and lexical handling.
-- Full-content extraction needs careful HTML cleanup so chunks do not include
-  navigation, footer, scripts, or unrelated page chrome.
-- PHP should not own model calls. The Worker handles all model, retrieval, and
-  rate-limiting concerns; PHP only renders the page shell.
-- Public rollout should wait until grounded answer quality, citation precision,
-  and refusal behavior meet the launch gates.
-
-
+7. The model returns prose plus cited chunk IDs. The Worker accepts only IDs
+   present in the supplied context and constructs public citation objects from
+   stored metadata.
+8. The response returns through PHP to the browser. Query events and usage are
+   scheduled for D1 without changing the user-facing response contract.
+
+Follow-up questions retrieve again. Previously cited IDs may be hydrated to
+preserve context, but a previous answer is never promoted into evidence.
+
+## Retrieval And Evidence Contract
+
+Retrieval uses application-owned stable identifiers throughout:
+
+1. Normalize the query for Arabic and Egyptian-dialect search.
+2. Route one or more internal semantic domains.
+3. Generate the query embedding through the `ASSISTANT_AI` binding.
+4. Query Vectorize with domain filtering when supported.
+5. Run lean KV lexical and metadata fallback when the query or vector result
+   requires exact-term support.
+6. Fuse candidates by stable `chunk_id` and apply deterministic ranking rules.
+7. Hydrate the selected records from `ASSISTANT_CHUNKS`.
+
+`search_text` is normalized for retrieval. Original readable `text` is the only
+text passed as answer evidence and surfaced in citation snippets. Vector IDs,
+lexical records, follow-up citations, and KV lookup keys all use the same
+application-owned `chunk_id`.
+
+Current semantic-domain routes include Bible material, rites, hymns, history,
+saints, and teaching/content. Feature flags can keep optional libraries quiet
+until their ingestion and evaluation gates pass.
+
+## Answer And Citation Contract
+
+The answer layer is deterministic and evidence-bound:
+
+- Direct Gemini is the primary provider path.
+- D1 model-quota windows select the first configured Gemini model with available
+  capacity.
+- A provider-layer failure or exhausted direct-provider capacity can advance
+  the Gemini ladder and then reach OpenRouter.
+- A valid model-level unsupported result, invalid citation set, or missing
+  evidence does not call another provider in search of a more confident answer.
+- The model returns only `cited_chunk_ids`; it cannot construct trusted citation
+  URLs, titles, or snippets.
+- The Worker validates cited IDs against the exact answer context before
+  constructing the response.
+
+Provider model names and quota limits remain configuration, not architecture.
+See `workers/assistant/wrangler.jsonc` and the ignored/secret environment for the
+active deployment values.
+
+## Conservative Fallback
+
+The system fails closed when any required boundary cannot be satisfied:
+
+- no sufficiently useful retrieved evidence;
+- unavailable or unsafe quota reservation;
+- missing provider configuration;
+- exhausted provider capacity or provider failure;
+- model-level unsupported answer;
+- invalid, missing, or out-of-context citation IDs.
+
+Depending on the failure and configured public mode, the response contains
+retrieved source cards, a site-search action, or a concise handoff answer. An
+unsupported answer is never returned merely because another model sounds more
+confident.
+
+## Feedback, Quotas, And Observability
+
+The public page uses the same PHP proxy for messages, quota-status checks, and
+thumbs feedback. The Worker stores feedback and query events in D1 and links
+them by message/conversation identifiers where available.
+
+D1 also records quota attempts, answer state, retrieval state, citation state,
+semantic domains, source IDs, provider/model attempts, fallback reason, latency,
+and Worker CPU phases. Protected endpoints expose an aggregate JSON summary and
+an administrative dashboard. Evaluation traffic uses a separate caller role and
+provider credentials so it does not silently consume public capacity.
+
+## Ingestion
+
+Ingestion is a deploy-time/offline workflow, not part of the public request:
+
+1. Library generators extract public source material into citation-ready JSONL.
+2. Records retain original `text` and create normalized `search_text`.
+3. KV preparation builds full chunk lookup records, lean domain lexical shards,
+   and metadata records.
+4. Embedding preparation creates Vectorize records whose vector IDs equal
+   `chunk_id`.
+5. Retrieval and answer evals verify each library before feature flags expose it
+   to public routing.
+
+The indexed corpus excludes private account/session data, operational secrets,
+repo-only plans, deployment configuration, and internal scripts.
+
+## Runtime Endpoints
+
+| Endpoint | Caller | Purpose |
+| --- | --- | --- |
+| `GET /health` | operational | Worker health |
+| `POST /api/assistant/message` | proxy, eval | Retrieval and grounded response |
+| `POST /api/assistant/quota-status` | proxy, eval | Current caller quota state |
+| `POST /api/assistant/feedback` | proxy, eval | Message-linked thumbs feedback |
+| `POST /debug/retrieval` | eval/legacy only | Detailed retrieval diagnostics |
+| `GET /api/assistant/observability/summary` | admin | Protected aggregate events |
+| `GET /admin/assistant/observability` | admin | Protected dashboard |
+
+## Current Deployment Status
+
+Ask Zico launched publicly on 2026-07-18 and was announced on 2026-07-19. The
+private-beta architecture is historical context; the PHP proxy is now the
+public boundary, while the Worker remains the single owner of retrieval,
+grounding, quotas, feedback, and operational behavior.
+
+## Sources Of Truth
+
+Treat these as authoritative for current behavior:
+
+- [Ask Zico Technical Overview](../Platform/ask-zico-overview.md)
+- [Ask Zico Operations](../Platform/ask-zico-operations.md)
+- [Ask Zico Security and Quotas](../Platform/ask-zico-security.md)
+- [`workers/assistant/src/index.ts`](../../workers/assistant/src/index.ts)
+- [`workers/assistant/src/retrieval.ts`](../../workers/assistant/src/retrieval.ts)
+- [`workers/assistant/src/answer.ts`](../../workers/assistant/src/answer.ts)
+- [`workers/assistant/wrangler.jsonc`](../../workers/assistant/wrangler.jsonc)
+- [`madraset-elshamamsa.com/chatbot/ask-zico-message.php`](../../madraset-elshamamsa.com/chatbot/ask-zico-message.php)
+- [`scripts/generate-rag-jsonl.mjs`](../../scripts/generate-rag-jsonl.mjs)
+- [`scripts/prepare-assistant-kv-bulk.mjs`](../../scripts/prepare-assistant-kv-bulk.mjs)
+- [`scripts/prepare-vectorize-embeddings.mjs`](../../scripts/prepare-vectorize-embeddings.mjs)
+
+## Open Questions And Risks
+
+- Broader libraries remain gated by ingestion quality, retrieval evaluation, and
+  answer/citation evaluation rather than by code availability alone.
+- Provider model names, quotas, and prices are volatile deployment settings and
+  must not be treated as permanent architectural constants.
+- Exact quota reservation depends on the current D1 migrations being applied;
+  deployment does not apply production SQL automatically.
+- The legacy beta-token path should remain temporary and be removed after every
+  supported caller has migrated to role-specific credentials.
+- This document must be refreshed when the public proxy boundary, caller roles,
+  retrieval contract, supported corpus, or provider/fallback policy changes.
