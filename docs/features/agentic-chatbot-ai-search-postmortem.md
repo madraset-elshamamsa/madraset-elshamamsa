@@ -1,6 +1,6 @@
-# Agentic Chatbot AI Search Postmortem
+﻿# Agentic Chatbot AI Search Postmortem
 
-> Last updated: 2026-06-07 | Status: Draft
+  Last updated: 2026-06-07 | Status: Draft
 
 ## Summary
 
@@ -236,14 +236,14 @@ postmortem.
 
 ```mermaid
 flowchart TD
-    Q["User Arabic / Egyptian query"] --> N["Normalize query"]
-    N --> V["Semantic retrieval: Vectorize"]
-    N --> L["Lexical retrieval: keyword index"]
-    V --> F["Fuse by chunk_id"]
-    L --> F
-    F --> H["Hydrate original text"]
-    H --> R["Rerank top candidates"]
-    R --> A["Answer with citations"]
+    Q["User Arabic / Egyptian query"] --  N["Normalize query"]
+    N --  V["Semantic retrieval: Vectorize"]
+    N --  L["Lexical retrieval: keyword index"]
+    V --  F["Fuse by chunk_id"]
+    L --  F
+    F --  H["Hydrate original text"]
+    H --  R["Rerank top candidates"]
+    R --  A["Answer with citations"]
 ```
 
 Implemented controlled version:
@@ -316,3 +316,5 @@ Promotion criteria and result:
 - [Exploiting Dialect Identification in Automatic Dialectal Text Normalization](https://arxiv.org/abs/2407.03020)
 - [MIRACL: Multilingual Information Retrieval Across a Continuum of Languages](https://arxiv.org/abs/2210.09984)
 - [From BM25 to Corrective RAG](https://arxiv.org/abs/2604.01733)
+
+

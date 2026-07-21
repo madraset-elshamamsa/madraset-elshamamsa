@@ -1,6 +1,6 @@
-# Agentic Chatbot Publication Plan
+﻿# Agentic Chatbot Publication Plan
 
-> Last updated: 2026-06-29 | Status: Draft
+  Last updated: 2026-06-29 | Status: Draft
 
 ## Summary
 
@@ -328,3 +328,5 @@ Evidence already available internally:
 - Pricing and provider comparisons must be rechecked on publication day.
 - The writing should avoid overclaiming religious authority; the safer framing
   is a cited public-content assistant with conservative refusal behavior.
+
+

@@ -1,6 +1,6 @@
-# Agentic Chatbot Implementation Plan
+﻿# Agentic Chatbot Implementation Plan
 
-> Last updated: 2026-06-15 | Status: Draft
+  Last updated: 2026-06-15 | Status: Draft
 
 ## Summary
 
@@ -26,7 +26,7 @@ Operational meaning of private beta:
 
 - The beta page is unlisted and shared by direct link.
 - The Worker endpoint is still publicly reachable, so P0 should require a
-  simple beta access token — a strong random secret stored in the Worker as an
+  simple beta access token â€” a strong random secret stored in the Worker as an
   environment variable and included as a request header by the beta JS widget.
   This prevents casual public access and accidental model spend. A determined
   user could extract the token from the network tab, but the beta audience is
@@ -98,8 +98,8 @@ Implementation:
   - `search_text`: the normalized version used for embedding and search. Apply
     the following transformations to `search_text` only:
     - Strip tashkeel.
-    - Normalize alef variants (أ إ آ → ا).
-    - Normalize ya/alef maqsura (ى → ي).
+    - Normalize alef variants (Ø£ Ø¥ Ø¢ â†’ Ø§).
+    - Normalize ya/alef maqsura (Ù‰ â†’ ÙŠ).
     - Normalize ta marbuta where appropriate for search.
 - Preserve Coptic and transliterated hymn text in `text`. Apply normalization
   to the Arabic portions of `search_text` only; do not strip or alter Coptic
@@ -109,7 +109,7 @@ Implementation:
     `unknown`.
   - `library`, `title`, `url`, `section`, `language`.
 - Chunk by semantic section where possible. For hymns and liturgical material,
-  inspect the source structure before writing the chunker — hymn pages may
+  inspect the source structure before writing the chunker â€” hymn pages may
   interleave Coptic, Arabic, and transliteration line by line, in which case
   naive paragraph-based chunking will produce semantically incoherent chunks.
   Keep tightly coupled hymn text, occasion notes, and explanations together.
@@ -234,7 +234,7 @@ Acceptance criteria:
 Verification:
 
 - `npx.cmd wrangler dev --remote`.
-- `node scripts\run-assistant-worker-retrieval-eval.mjs --endpoint http://localhost:8787/api/assistant/message --token <BETA_ACCESS_TOKEN> --tier core --top 5`.
+- `node scripts\run-assistant-worker-retrieval-eval.mjs --endpoint http://localhost:8787/api/assistant/message --token <BETA_ACCESS_TOKEN  --tier core --top 5`.
 - `npm.cmd test`, `npm.cmd run typecheck`, and `npm.cmd run build` under
   `workers/assistant/`.
 
@@ -261,10 +261,10 @@ Implementation:
   - Answer only from the provided chunks.
   - Refuse to answer if the chunks do not explicitly support the claim.
   - For religious and liturgical questions specifically, never synthesize an
-    answer from general knowledge — return the handoff message instead.
+    answer from general knowledge â€” return the handoff message instead.
   - Preserve Coptic terms, hymn titles, and transliterated text exactly as they
     appear in the source.
-  - Add a “Voice and Tone Contract” to the system prompt. Example conceptually:
+  - Add a â€œVoice and Tone Contractâ€ to the system prompt. Example conceptually:
     - Speak in Egyptian Arabic.
     - Sound friendly and encouraging.
     - Avoid overly formal MSA unless quoting sources.
@@ -360,7 +360,7 @@ Status:
   `docs/features/assistant-semantic-domain-taxonomy.md`.
 - The current physical retrieval shape is one shared Vectorize index plus
   `semanticDomain` metadata filtering, lean KV lexical shards keyed as
-  `lexical:domain:<semanticDomain>`, and KV hydration by stable `chunk_id`.
+  `lexical:domain:<semanticDomain `, and KV hydration by stable `chunk_id`.
 
 P0.6 Bible Summary outcome:
 
@@ -409,17 +409,17 @@ Tari5 P0.6 status:
   rows, and CDN fragments under `cdn/content/articles/Tari5Kenisa`.
 - The RAG generator supports `--library tari5`, emits
   `content_type: "article"`, and assigns `semanticDomain: "saints"` for
-  the `قديسين` category and `semanticDomain: "tari5"` otherwise.
+  the `Ù‚Ø¯ÙŠØ³ÙŠÙ†` category and `semanticDomain: "tari5"` otherwise.
 - R2 download for `content/articles/Tari5Kenisa` completed locally: 44 files
   mapped directly into `cdn/content/articles/Tari5Kenisa` with no duplicated
   prefix nesting.
 - Durable Tari5 MDX generation completed in the external content repo: 17 MDX
   files under `content/blog/tari5`; `Mola5asElMagame3.mdx` also includes the
-  legacy `articles/Mola5asElMagame3/ملخص.php` summary data rendered from
+  legacy `articles/Mola5asElMagame3/Ù…Ù„Ø®Øµ.php` summary data rendered from
   `magma3Card.Characters`.
 - Local RAG corpus generation emitted 23 chunks across 17 documents after the
   Mola5as legacy summary special case, with `semanticDomain` split as `tari5`
-  for history/council/faith-hero content and `saints` for the `قديسين`
+  for history/council/faith-hero content and `saints` for the `Ù‚Ø¯ÙŠØ³ÙŠÙ†`
   category.
 - Local evals passed: Tari5 focused retrieval 8/8 top-5, Wa3zat regression above
   threshold, and routed mixed-domain P0.6 eval with Tari5 16/16 top-5.
@@ -431,7 +431,7 @@ Tari5 P0.6 status:
 - Remote retrieval verification passed when run in resource-safe batches:
   Tari5 8/8 top-5, Wa3zat 40/40 top-5 across four 10-question batches,
   mixed-domain 16/16 top-5 across two 8-question batches, and the Dioskoros
-  title-alias check (`بطل الأرثوذكسية` / `مصباح الأرثوذكسية`) 2/2 top-5 and
+  title-alias check (`Ø¨Ø·Ù„ Ø§Ù„Ø£Ø±Ø«ÙˆØ°ÙƒØ³ÙŠØ©` / `Ù…ØµØ¨Ø§Ø­ Ø§Ù„Ø£Ø±Ø«ÙˆØ°ÙƒØ³ÙŠØ©`) 2/2 top-5 and
   2/2 rank-1. Full single-run remote
   evals can hit Cloudflare Worker resource limits, so retrieval-only eval runs no
   longer write observability events and longer suites should remain batched.
@@ -698,3 +698,4 @@ Assistant cost-control implementation:
   estimated OpenRouter fallback spend in D1 usage counters.
 - Send one budget alert per period, metric, and threshold through the protected
   PHP Resend wrapper when configured.
+

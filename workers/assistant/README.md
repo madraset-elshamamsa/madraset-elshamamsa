@@ -1,6 +1,6 @@
-# Assistant Worker
+﻿# Assistant Worker
 
-Cloudflare Worker POC for P0.4 of the agentic chatbot plan.
+Cloudflare Worker for the launched Ask Zico service. The pre-launch design and experiment record is indexed in `docs/features/ask-zico-history.md`.
 
 This Worker intentionally exposes only:
 
@@ -250,7 +250,7 @@ content-type: application/json
 ```json
 {
   "conversation_id": "optional-client-id",
-  "message": "إيه معنى الطريق الداخلي؟",
+  "message": "Ø¥ÙŠÙ‡ Ù…Ø¹Ù†Ù‰ Ø§Ù„Ø·Ø±ÙŠÙ‚ Ø§Ù„Ø¯Ø§Ø®Ù„ÙŠØŸ",
   "locale": "ar"
 }
 ```
@@ -264,7 +264,7 @@ content-type: application/json
   "answer": "short grounded Arabic answer, or conservative handoff message",
   "citations": [
     {
-      "title": "الطريق الداخلي",
+      "title": "Ø§Ù„Ø·Ø±ÙŠÙ‚ Ø§Ù„Ø¯Ø§Ø®Ù„ÙŠ",
       "url": "https://madraset-elshamamsa.com/articles/wa3zat/ElTariqElDa5ely.php",
       "snippet": "original source text"
     }
@@ -272,15 +272,15 @@ content-type: application/json
   "suggested_actions": [
     {
       "type": "navigate_to_url",
-      "label": "الطريق الداخلي",
+      "label": "Ø§Ù„Ø·Ø±ÙŠÙ‚ Ø§Ù„Ø¯Ø§Ø®Ù„ÙŠ",
       "url": "https://madraset-elshamamsa.com/articles/wa3zat/ElTariqElDa5ely.php"
     }
   ],
   "confidence": "high",
   "retrieved_chunks": [],
   "debug": {
-    "query": "إيه معنى الطريق الداخلي؟",
-    "normalized_query": "ايه معني الطريق الداخلي",
+    "query": "Ø¥ÙŠÙ‡ Ù…Ø¹Ù†Ù‰ Ø§Ù„Ø·Ø±ÙŠÙ‚ Ø§Ù„Ø¯Ø§Ø®Ù„ÙŠØŸ",
+    "normalized_query": "Ø§ÙŠÙ‡ Ù…Ø¹Ù†ÙŠ Ø§Ù„Ø·Ø±ÙŠÙ‚ Ø§Ù„Ø¯Ø§Ø®Ù„ÙŠ",
     "retrieval_mode": "controlled_hybrid"
   }
 }
@@ -313,6 +313,12 @@ That entry should contain a compact array of searchable chunk records with
 `chunk_id`, `text`, `search_text`, title, URL, and citation metadata.
 
 
+## Current documentation
+
+For the current maintenance entry points, see [Ask Zico Technical Overview](../../docs/Platform/ask-zico-overview.md) and [Ask Zico Operations](../../docs/Platform/ask-zico-operations.md).
+
 ## Security and quotas
 
 See [Ask Zico Security and Quotas](../../docs/Platform/ask-zico-security.md) for caller roles, trusted identity, burst limits, daily reservations, evaluation isolation, and rollout.
+
+

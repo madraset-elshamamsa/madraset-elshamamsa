@@ -1,6 +1,6 @@
-# Agentic Chatbot Architecture
+﻿# Agentic Chatbot Architecture
 
-> Last updated: 2026-06-15 | Status: Draft
+  Last updated: 2026-06-15 | Status: Draft
 
 ## Summary
 
@@ -39,40 +39,40 @@ Component diagram:
 
 ```mermaid
 flowchart TD
-    User[Website user] --> Widget[Private beta chat UI]
-    Widget --> API[Cloudflare Worker Assistant API]
+    User[Website user] --  Widget[Private beta chat UI]
+    Widget --  API[Cloudflare Worker Assistant API]
 
-    API --> BetaAccess[Beta token and request validation]
-    BetaAccess --> RateLimit[Cloudflare rate limits]
-    RateLimit --> Router[Intent router and workflow controller]
+    API --  BetaAccess[Beta token and request validation]
+    BetaAccess --  RateLimit[Cloudflare rate limits]
+    RateLimit --  Router[Intent router and workflow controller]
 
-    Router --> Retriever[Controlled retriever]
-    Retriever --> Vectorize[Cloudflare Vectorize]
-    Retriever --> Lexical[Lexical fallback]
-    Retriever --> ChunkLookup[Chunk lookup store]
-    Retriever --> Metadata[Algolia export metadata]
-    Retriever --> Corpus[Public content chunks]
+    Router --  Retriever[Controlled retriever]
+    Retriever --  Vectorize[Cloudflare Vectorize]
+    Retriever --  Lexical[Lexical fallback]
+    Retriever --  ChunkLookup[Chunk lookup store]
+    Retriever --  Metadata[Algolia export metadata]
+    Retriever --  Corpus[Public content chunks]
 
-    Router --> LLM[Answer provider router]
-    LLM --> Gemini[Direct Gemini API quota-aware free-tier pool]
-    Gemini -->|provider failure| GeminiLadder[Next direct Gemini model with D1 quota capacity]
-    GeminiLadder -->|ladder exhausted| OpenRouter[OpenRouter Gemini 2.5 Flash-Lite fallback]
+    Router --  LLM[Answer provider router]
+    LLM --  Gemini[Direct Gemini API quota-aware free-tier pool]
+    Gemini -- |provider failure| GeminiLadder[Next direct Gemini model with D1 quota capacity]
+    GeminiLadder -- |ladder exhausted| OpenRouter[OpenRouter Gemini 2.5 Flash-Lite fallback]
 
-    Router --> Guardrails[Grounding and action guardrails]
-    Guardrails --> Response[Answer with citations and suggested actions]
-    Response --> Widget
+    Router --  Guardrails[Grounding and action guardrails]
+    Guardrails --  Response[Answer with citations and suggested actions]
+    Response --  Widget
 
-    Widget --> Feedback[Thumbs feedback]
-    Feedback --> D1Observability[D1 query and feedback events]
-    D1Observability --> Dashboard[Admin observability dashboard]
-    D1Observability -. later .-> Braintrust[Braintrust traces, evals, online scoring]
+    Widget --  Feedback[Thumbs feedback]
+    Feedback --  D1Observability[D1 query and feedback events]
+    D1Observability --  Dashboard[Admin observability dashboard]
+    D1Observability -. later .-  Braintrust[Braintrust traces, evals, online scoring]
 
-    Ingest[Deploy-time ingestion job] --> Metadata
-    Ingest --> Corpus
-    Ingest --> Vectorize
-    Ingest --> ChunkLookup
+    Ingest[Deploy-time ingestion job] --  Metadata
+    Ingest --  Corpus
+    Ingest --  Vectorize
+    Ingest --  ChunkLookup
 
-    PublicSources[Public articles, lessons, HTML, JSON] --> Ingest
+    PublicSources[Public articles, lessons, HTML, JSON] --  Ingest
 ```
 
 P0 request flow:
@@ -125,7 +125,7 @@ Current deployed retrieval shape after P0.6:
 - Vectorize is queried with `semanticDomain` filtering, with a fallback to
   unfiltered vector search if the binding rejects the filter.
 - KV stores full hydrated chunks by `chunk_id`.
-- KV also stores lean lexical shards as `lexical:domain:<semanticDomain>`.
+- KV also stores lean lexical shards as `lexical:domain:<semanticDomain `.
 - Lexical records contain metadata and `chunk_id`, not full `text` or full
   `search_text`.
 - Source libraries remain ingestion/provenance labels, not user-facing required
@@ -246,7 +246,7 @@ P1 observability endpoint and dashboard:
 
 ```http
 GET /api/assistant/observability/summary?range=24h|7d|30d
-GET /admin/assistant/observability?range=7d&token=<ASSISTANT_ADMIN_TOKEN>
+GET /admin/assistant/observability?range=7d&token=<ASSISTANT_ADMIN_TOKEN 
 ```
 
 The Worker logs each valid assistant message to D1 with query text, optional
@@ -304,7 +304,7 @@ is stable.
 - Answer only from retrieved public sources.
 - Cite 2 to 4 source pages for normal answers.
 - Refuse or hand off when sources are insufficient. For religious and
-  liturgical content — rites, fast dates, hymn timing, sacramental details —
+  liturgical content â€” rites, fast dates, hymn timing, sacramental details â€”
   the system prompt must weight refusal heavily over speculation. If retrieved
   chunks do not explicitly support an answer, the model must default to the
   handoff message rather than synthesize a plausible-sounding answer from
@@ -396,10 +396,10 @@ P0 manual dataset:
   | Category | Example |
   | -------------------- | ---------------------- |
   | exact title lookup | hymn title |
-  | semantic explanation | “يعني ايه…” |
-  | procedural | “أقول لحن امتى” |
-  | comparative | “فرق بين…” |
-  | navigation | “فين ألاقي…” |
+  | semantic explanation | â€œÙŠØ¹Ù†ÙŠ Ø§ÙŠÙ‡â€¦â€ |
+  | procedural | â€œØ£Ù‚ÙˆÙ„ Ù„Ø­Ù† Ø§Ù…ØªÙ‰â€ |
+  | comparative | â€œÙØ±Ù‚ Ø¨ÙŠÙ†â€¦â€ |
+  | navigation | â€œÙÙŠÙ† Ø£Ù„Ø§Ù‚ÙŠâ€¦â€ |
   | ambiguous | short vague questions |
   | transliterated | Coptic/Franco |
   | typo-heavy Arabic | user spelling mistakes |
@@ -415,11 +415,11 @@ Launch gates before wider public placement:
 
 | Metric                       | Target |
 | ---------------------------- | ------ |
-| Relevant source in top 5     | >= 85% |
-| Citation precision           | >= 90% |
-| Grounded answer pass rate    | >= 90% |
-| Refusal or handoff pass rate | >= 95% |
-| Tool suggestion validity     | >= 95% |
+| Relevant source in top 5     |  = 85% |
+| Citation precision           |  = 90% |
+| Grounded answer pass rate    |  = 90% |
+| Refusal or handoff pass rate |  = 95% |
+| Tool suggestion validity     |  = 95% |
 
 For citation precision checks: manually verify that the cited URL matches the
 chunk the answer was actually drawn from, not a different chunk that happened to
@@ -489,3 +489,5 @@ Phase 4: Added-value features
   rate-limiting concerns; PHP only renders the page shell.
 - Public rollout should wait until grounded answer quality, citation precision,
   and refusal behavior meet the launch gates.
+
+

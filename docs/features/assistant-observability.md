@@ -1,6 +1,6 @@
-# Assistant Observability
+﻿# Assistant Observability
 
-> Last updated: 2026-06-27 | Status: Active
+  Last updated: 2026-06-27 | Status: Active
 
 ## Summary
 
@@ -34,7 +34,7 @@ model output.
 The Worker exposes two admin surfaces protected by `ASSISTANT_ADMIN_TOKEN`:
 
 - `GET /api/assistant/observability/summary?range=24h|7d|30d`
-- `GET /admin/assistant/observability?range=7d&token=<ASSISTANT_ADMIN_TOKEN>`
+- `GET /admin/assistant/observability?range=7d&token=<ASSISTANT_ADMIN_TOKEN `
 
 The JSON endpoint accepts `x-assistant-admin-token`. The HTML dashboard also
 accepts the token as a query parameter so it can be opened directly in a browser.
@@ -74,7 +74,7 @@ need to join tables for the common case.
    browser session.
 5. Open `/api/assistant/observability/summary?range=24h` with the
    `x-assistant-admin-token` header and confirm the new rows appear.
-6. Open `/admin/assistant/observability?range=24h&token=<token>` for a manual
+6. Open `/admin/assistant/observability?range=24h&token=<token ` for a manual
    dashboard check.
 7. Like or dislike one answer and confirm the summary count updates.
 
@@ -135,7 +135,7 @@ The frontend also sets `maxlength="800"` and shows the remaining character count
 
 The Worker records lightweight synchronous-phase timing in `debug.worker_cpu`. The target is normal Worker JS CPU below 8 ms per invocation, excluding remote I/O waits where practical. The measured phases include parse/validation, normalization/routing, vector hydration, lexical/metadata scoring, answer context/response build, and observability scheduling.
 
-Requests with `worker_cpu_ms > 8` are flagged in D1 and surfaced in the admin dashboard. Use this as an operational signal; retrieval quality should be checked with evals before changing ranker behavior to reduce CPU.
+Requests with `worker_cpu_ms   8` are flagged in D1 and surfaced in the admin dashboard. Use this as an operational signal; retrieval quality should be checked with evals before changing ranker behavior to reduce CPU.
 
 ## Braintrust Decision
 
@@ -174,3 +174,5 @@ when D1 aggregates are no longer enough to debug prompt/retrieval/model spans.
   analytics may eventually need normalized child tables or an external analytics
   warehouse.
 - Add retention/deletion policy after beta usage volume is clearer.
+
+

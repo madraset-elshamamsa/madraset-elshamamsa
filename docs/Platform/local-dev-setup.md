@@ -1,12 +1,14 @@
-# Local Development Setup
+﻿# Local Development Setup
 
-> Last updated: 2026-05-07 | Status: Active
+> Last updated: 2026-07-20 | Status: Active
 
 ## Summary
 
 Use Docker Compose as the default local development environment. It runs PHP,
 Apache, MySQL, phpMyAdmin, the Vite dev server, and the assistant Worker dev
 server locally.
+
+For the current Ask Zico runtime boundary, caller roles, and maintenance workflow, see [Ask Zico Technical Overview](ask-zico-overview.md) and [Ask Zico Operations](ask-zico-operations.md). The assistant is launched; older private-beta terminology in historical records is not current operating guidance.
 
 This keeps setup small:
 
@@ -369,3 +371,5 @@ Key steps:
 
 Prefer Docker unless you have a specific reason to maintain a native Laragon
 environment.
+
+

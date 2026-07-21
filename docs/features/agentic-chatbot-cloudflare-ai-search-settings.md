@@ -1,6 +1,6 @@
-# Agentic Chatbot Cloudflare AI Search Settings
+﻿# Agentic Chatbot Cloudflare AI Search Settings
 
-> Last updated: 2026-06-07 | Status: Historical diagnostic
+  Last updated: 2026-06-07 | Status: Historical diagnostic
 
 ## Summary
 
@@ -122,7 +122,7 @@ then hydrates:
 
 1. Retrieve hits from AI Search or Vectorize.
 2. Extract `chunk_id` from file key, returned metadata, or vector ID.
-3. Load the full record from `chunk-lookup/<library>.json` in P0, or R2/KV/D1 in
+3. Load the full record from `chunk-lookup/<library .json` in P0, or R2/KV/D1 in
    a deployed setup.
 4. Return hydrated original `text`, `title`, `url`, `section`, and
    `content_type`.
@@ -181,3 +181,5 @@ After any Cloudflare setting or upload-shape change:
 - Some settings, such as the embedding model, are not editable after instance
   creation. If model choice becomes a blocker, create a new instance for a
   retrieval bake-off rather than mutating the active P0 instance blindly.
+
+

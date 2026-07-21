@@ -1,10 +1,10 @@
-# Ask Zico Security and Quotas
+﻿# Ask Zico Security and Quotas
 
-> Last updated: 2026-07-15 | Status: Active rollout
+> Last updated: 2026-07-20 | Status: Active
 
 ## Summary
 
-The public Ask Zico endpoint is PHP. Browsers never call the Worker directly:
+Ask Zico is launched. Its public endpoint is PHP; browsers never call the Worker directly:
 
 ```text
 Browser -> /chatbot/ask-zico-message.php -> Assistant Worker -> model provider
@@ -93,3 +93,5 @@ Evaluation scripts read `ASSISTANT_EVAL_TOKEN`.
 
 - Turnstile widget creation and production secret provisioning are operational steps and are not completed by source changes alone.
 - Legacy-token compatibility remains intentionally permissive until the migration is verified; it must be revoked promptly.
+
+
