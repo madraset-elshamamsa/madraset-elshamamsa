@@ -1,104 +1,92 @@
-# Public Source Readiness Plan
+# Open-Source Readiness Decision
 
-## Summary
+> Last updated: 2026-07-21 | Status: Active decision
 
-Current readiness: **not ready for a public release yet**. The repo is close structurally, but public release is blocked by licensing scope, local-run reproducibility, deployment safety, and documentation accuracy.
+## Decision
 
-Chosen defaults:
+Do **not** publish the complete Madraset El Shamamsa monorepo. Keep it private unless a future, concrete need justifies a separate reassessment.
 
-- Day-one public use: **clone and run locally**
-- License posture: **MIT for code, restricted content/assets/brand**
-- Branding: **keep Madraset El Shamamsa branding, require forks to rebrand**
+Partially open-source the reusable Ask Zico engineering as a clean standalone repository. The authoritative extraction, integration, and publication plan is [Extract and Open-Source Ask Zico](./opensource-zico-open.md).
 
-Important note: with restricted content and branding, describe this as an **open-source code repo with restricted content/brand terms**, not as “everything in this repository is open source.”
+The standalone project should be presented as a maintained Arabic-first, citation-bound RAG reference implementation. It may accept issues and selective pull requests, but it does not promise an SLA, open roadmap governance, or broad community maintenance.
 
-## Current Assessment
+## Why Partial Publication Is Preferred
 
-- **Quality:** PHP/Vite/Docker structure is understandable; `npm audit` reports 0 vulnerabilities; user verified `npm run build` works. Gaps: no PHP lint/static-analysis setup, no tests, mixed legacy `mysqli_query` usage, and a dirty working tree.
-- **Security:** Secret loading exists, `.env` and raw DB dumps are ignored, and targeted history check did not show `.env`, `secrets.php`, or SQL dumps in Git objects. Gaps: deployment workflow auto-runs on `master`, tracked config wrappers conflict with README wording, R2 scripts contain local absolute paths, and legacy auth/security docs overstate full PDO/prepared-statement coverage.
-- **Licensing:** blocker. No `LICENSE`, `NOTICE`, content license, or brand/trademark policy.
-- **Documentation:** useful internal docs exist, but public quickstart is incomplete because Docker currently depends on ignored `2169291_shamamsa.sql`.
-- **Code Style:** no `.editorconfig`, PHP-CS-Fixer, PHPStan/Psalm, ESLint, or formatting policy.
-- **Branding:** hardcoded domains and project identity are expected, but public users need explicit rebranding rules.
+Ask Zico has a clear reusable boundary, substantive automated coverage, and a credible standalone use case. A clean extraction can demonstrate the strongest engineering without publishing Madraset's production content, legacy application surface, operational configuration, or repository history.
 
-## P0: Minimum Public-Safe Release
+Publishing the monorepo would provide limited additional reuse value while creating significantly more legal, security, documentation, and maintenance work. Adding a code license while restricting much of the tracked content would also make the repository's reuse terms difficult to understand and easy to misrepresent.
 
-Implement this before making the repository public.
+## Verified Baseline
 
-- Clean release state:
-  - Resolve or intentionally commit the current dirty working tree.
-  - Create a release branch/tag from a clean state.
-  - Keep private ignored folders and dumps out of Git: `.env`, `2169291_shamamsa.sql`, `manhag/`, `others/`, `analysis/`, `madraset-elshamamsa.com/build/`, `node_modules/`.
+The following checks were run on 2026-07-21:
 
-- Add legal/reuse boundaries:
-  - Create `LICENSE` for MIT-licensed code.
-  - Create `NOTICE.md` explaining that content, curriculum, media, logos, database exports, and brand assets are not covered by MIT.
-  - Create `CONTENT_LICENSE.md` with “all rights reserved unless explicitly stated” for educational/religious content.
-  - Create `BRANDING.md` requiring forks/public deployments to rename the project, domains, logos, and visual identity.
+- `npm.cmd run build` passes in `madraset-elshamamsa.com/`.
+- `npm.cmd audit --audit-level=moderate` reports 0 vulnerabilities in both `madraset-elshamamsa.com/` and `workers/assistant/`.
+- `npm.cmd run typecheck` passes in `workers/assistant/`.
+- `npm.cmd test` passes all 192 Ask Zico tests across 17 test files.
+- The GitHub repository is private and its default branch is `main`.
 
-- Make local use possible without private data:
-  - Add a tracked public sample DB seed, for example `docker/db/init/001_public_seed.sql` or `db_migrations/public_minimal_seed.sql`.
-  - Update `docker-compose.yml` to boot from the tracked sample seed by default.
-  - Document private production dump usage as an optional local override, not the default.
+These results support extracting Ask Zico. They do not establish that the monorepo or its history is safe or legally ready for publication.
 
-- Remove public-release footguns:
-  - Change `.github/workflows/deploy.yml` so it does not deploy automatically on normal public pushes. Prefer `workflow_dispatch` plus protected environment gates.
-  - Update `.github/pull_request_template.md` and add `CONTRIBUTING.md` stating that public contributions are not currently accepted.
-  - Add `SECURITY.md` with a private contact/reporting path.
+## Why The Monorepo Should Remain Private
 
-- Fix docs accuracy:
-  - Update `README.md` for public users: purpose, local setup, required tools, sample DB, env variables, build command, what is excluded, licensing scope, and no-contributions policy.
-  - Update `docs/Platform/local-dev-setup.md` to match the sample DB flow.
-  - Update `docs/about/security.md` so it says the repo is in migration from legacy SQL patterns, rather than claiming full prepared-statement coverage.
+### Legal and provenance boundaries
 
-- Parameterize maintainer tooling:
-  - Update `cdn/scripts/upload_to_r2.py` and `cdn/scripts/download_from_r2.py` to accept source/target/prefix via CLI args or environment variables.
-  - Remove hardcoded Windows user paths from those scripts.
-  - Mark R2 scripts as maintainer-only unless public users need them.
+- The repository has no root `LICENSE`, `NOTICE.md`, `SECURITY.md`, `CONTRIBUTING.md`, content license, or branding policy.
+- Tracked RAG annotations, retrieval evaluations, Algolia records, and religious or educational material require source-by-source provenance and reuse-rights review.
+- Vendored and minified frontend assets require a third-party license inventory before redistribution can be assessed confidently.
+- Madraset names, logos, domains, and visual identity are embedded throughout the site and are not intended to be granted under an open-source code license.
 
-## P1: Public Usability And Confidence
+### Security and operational exposure
 
-- Add `.editorconfig` and minimal style rules for PHP, JS, Markdown, and SQL.
-- Add a non-deploying CI workflow that runs:
-  - `npm ci`
-  - `npm audit --audit-level=moderate`
-  - `npm run build`
-  - `docker compose config`
-  - PHP syntax lint inside Docker if no host PHP is required
-- Add a secret scan step with `gitleaks` or equivalent before public release.
-- Inventory vendored/minified third-party assets and document licenses in `NOTICE.md`.
-- Review the highest-risk write/auth endpoints first: login, signup, reset password, account update, quiz/progress writes, contact/email handlers.
+- Only targeted filename and history inspection has been completed. No full secret scanner such as Gitleaks has been installed and run successfully against the current tree and complete Git history.
+- `workers/assistant/wrangler.jsonc` contains real Cloudflare resource identifiers and site-specific production configuration. These identifiers are not necessarily secrets, but they do not belong in the reusable release.
+- `.github/workflows/deploy.yml` still defines a production-oriented deployment on pushes to `master`. The default branch is `main`, so normal current pushes do not trigger it, but the stale workflow remains a publication footgun and contradicts documentation saying deployment is disabled.
+- The R2 upload and download tools still contain machine-specific default paths and maintainer-specific assumptions.
 
-## P2: Hardening After Public Release
+### Reproducibility and maintenance
 
-- Add PHPStan/Psalm or a lightweight PHP lint/static-analysis workflow.
-- Add focused smoke tests for Docker boot, key public pages, login/session paths, and e-learning API routes.
-- Gradually migrate legacy `mysqli_query` and direct `$_POST`/`$_GET` handlers to the existing PDO/security helper pattern.
-- Add dependency update automation and periodic public-readiness checks.
-- Consider a later white-label mode only if users actually need deployable forks.
+- Docker startup requires the ignored private `2169291_shamamsa.sql` database dump, so a fresh public clone does not provide the documented local runtime.
+- The PHP site includes a large legacy surface with mixed database-access patterns and no comprehensive automated test or static-analysis baseline.
+- Publicly supporting the full site would require sample data, configuration cleanup, security review, contributor documentation, and ongoing issue triage across unrelated legacy and production-specific subsystems.
+- Existing uncommitted Ask Zico documentation work should be completed before extracting a stable public contract, but it is not a reason to expose the rest of the monorepo.
 
-## Public Interfaces To Stabilize
+## Ask Zico Publication Gates
 
-- `.env.example`: canonical list of supported environment variables.
-- `docker-compose.yml`: public local runtime contract.
-- Public sample DB seed: the only required DB input for day-one users.
-- README quickstart: the supported public setup path.
-- License/content/brand docs: the legal reuse contract.
-- R2 script CLI/env options: maintainer tooling contract.
+Keep the standalone Ask Zico repository private until every gate below passes:
 
-## Verification And Acceptance
+- Create it as a clean import without Madraset's Git history.
+- Exclude production content, full corpus artifacts, visitor data, private evaluation responses, credentials, internal endpoints, and operational identifiers.
+- Include only an original or explicitly licensed sample corpus, with its provenance and terms recorded.
+- Replace site-specific paths, URLs, identity, quotas, and Cloudflare resource names with documented configuration.
+- Provide a reproducible local demo that works without production resources and still demonstrates retrieval, structured citations, fallback behavior, feedback, and quotas.
+- Apply MIT to eligible original code only; add separate sample-content terms, branding reservations, third-party notices, `SECURITY.md`, and contribution guidance.
+- Pass fresh-clone setup, dependency audit, full tree-and-history secret scanning, content-provenance review, third-party license review, UTF-8/mojibake checks, tests, type-checking, migrations, and API contract checks.
+- Review the exact release-candidate tree and legal wording with a human before changing repository visibility.
 
-- Fresh clone with no private `.env` and no private SQL dump can run `docker compose up --build`.
-- Site loads at `http://localhost:8080` using sample data.
-- `npm ci`, `npm audit --audit-level=moderate`, and `npm run build` pass.
-- Secret scan over current tree and Git history passes, or all findings are rotated/remediated.
-- Normal push to the public repo cannot trigger production deployment.
-- README, license, content terms, and branding terms clearly tell users what they may run, copy, and reuse.
-- `git status --short` is clean before switching repository visibility to public.
+Detailed implementation, integration, release, and rollback requirements remain in [Extract and Open-Source Ask Zico](./opensource-zico-open.md).
+
+## Deferred Monorepo Reassessment
+
+Do not perform whole-repository public-readiness work now. Reopen that decision only if a specific future goal requires the full site source to be public, such as a funded community-maintenance effort or a formal transparency commitment.
+
+Any reassessment must begin as a separately approved project and, at minimum, cover:
+
+- Complete secret scanning and credential rotation where required.
+- Content, media, database-record, third-party asset, and brand provenance.
+- A precise code/content/brand licensing model reviewed by a human.
+- A public sample database and reproducible clean-clone environment.
+- Removal or isolation of production deployment and Cloudflare configuration.
+- Security review of authentication and write endpoints.
+- CI, PHP linting or static analysis, smoke tests, contribution policy, and maintenance ownership.
+
+Completing those items would make publication technically safer; it would not by itself establish that publishing the monorepo is worthwhile.
 
 ## Assumptions
 
-- Public users do not need production deployment instructions for P0.
-- Public users do not receive production data, private content dumps, or R2 credentials.
-- Security reports may be accepted, but feature/code contributions are not.
-- Any legal wording should be reviewed by a human before publishing.
+- The Madraset monorepo remains private indefinitely unless this decision is explicitly revisited.
+- `plans/opensource-zico-open.md` is the implementation authority for the standalone project.
+- Issues and selective pull requests are supported without promising an SLA or community-led governance.
+- Restricted content and branding are not open source merely because related code is published.
+- Operational identifiers are treated as release-excluded configuration even when they are not credentials.
+- Legal wording and content-provenance conclusions require human review.
