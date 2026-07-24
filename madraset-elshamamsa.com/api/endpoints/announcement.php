@@ -206,15 +206,15 @@ function getAnnouncement($db)
             }
         } else {
             /* Default one at the moment */
-            /*$socialDbName = "Taqs";
+            $socialDbName = "Taqs";
             $socialBgName = "taqs";
             $socialBadgeText = "طقس";
-            $socialMessage = '<a href="https://madraset-elshamamsa.com/articles/Taqs/Odas.php">سنوي</a>';*/
+            $socialMessage = '<a href="https://madraset-elshamamsa.com/articles/Taqs/Odas.php">سنوي</a>';
             // Zico's announcement
-            $socialDbName = "Ma3lomat3amma";
+            /*$socialDbName = "Ma3lomat3amma";
             $socialBgName = "ma3loma";
             $socialBadgeText = "جديد";
-            $socialMessage = 'جربت تسأل <a href="https://madraset-elshamamsa.com/ask-zico.php">ذيكو</a> ؟';
+            $socialMessage = 'جربت تسأل <a href="https://madraset-elshamamsa.com/ask-zico.php">ذيكو</a> ؟';*/
         }
         echo json_encode(
             [

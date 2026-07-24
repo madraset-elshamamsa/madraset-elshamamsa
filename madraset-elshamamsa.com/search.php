@@ -401,6 +401,12 @@
         </section>
         <!-- End title and description -->
 
+        <!-- Ask Zico banner -->
+        <div class="container alert alert-primary text-center my-3">
+            <strong>معلومة سريعة:</strong> لو عندك سؤال عن أي موضوع إجابنه على الموقع، ممكن
+            <a href="/ask-zico.php" class="alert-link">تسأل زيكو</a>.
+        </div>
+
         <div class="container ais-InstantSearch">
             <div class="search-panel d-flex flex-column flex-md-row">
                 <div class="search-panel__filters">
@@ -485,7 +491,7 @@
                         components
                     }) => {
                         let summaryHtml;
-                        
+
                         // Seneksar: make each entry on a new line
                         if (hit.Library === "السنكسار") {
                             const summaryText = hit._highlightResult?.Summary?.value || hit.Summary || "";
@@ -494,7 +500,7 @@
                             // replace with new line
                             const partsWithNewlines = parts.map(p => p.trim()).join('\n- ');
                             summaryHtml = html`${partsWithNewlines}`;
-                        } 
+                        }
                         // Bible: extract summary only, remove She3ar
                         else if (hit.Library === "ملخص الكتاب المقدس") {
                             let mola5as = "";
