@@ -167,7 +167,14 @@ export type AssistantFeedbackResponse =
   };
 
 export type AssistantObservabilityRange = "24h" | "7d" | "30d";
+export type AssistantObservabilityAnswerState = "all" | "answered" | "unanswered";
+export type AssistantObservabilityFeedback = "all" | "up" | "down" | "unrated";
 
+export type AssistantObservabilityFilters = {
+  topic: string | null;
+  answer_state: AssistantObservabilityAnswerState;
+  feedback: AssistantObservabilityFeedback;
+};
 export type AssistantObservabilityTotals = {
   total_queries: number;
   answered_queries: number;
@@ -181,6 +188,8 @@ export type AssistantObservabilityTotals = {
 export type AssistantObservabilitySummary = {
   range: AssistantObservabilityRange;
   since: string;
+  filters: AssistantObservabilityFilters;
+  available_topics: string[];
   totals: AssistantObservabilityTotals;
   cpu: {
     over_budget_queries: number;
@@ -197,6 +206,9 @@ export type AssistantObservabilitySummary = {
     answer_mode: string | null;
     answer_failure_reason: string | null;
     rating: string | null;
+    semantic_domains_json: string;
+    answer_preview: string | null;
+    answer_preview_truncated: number;
     worker_cpu_ms?: number | null;
     worker_cpu_over_budget?: number | null;
     worker_cpu_phases_json?: string | null;

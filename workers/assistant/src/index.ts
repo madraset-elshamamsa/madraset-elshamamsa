@@ -17,7 +17,9 @@ import {
 } from "./feedback";
 import {
   assertAdminAccess,
+  cleanupExpiredAssistantAnswerPreviews,
   getAssistantObservabilitySummary,
+  parseObservabilityQuery,
   renderAssistantObservabilityDashboard,
   storeAssistantQueryEvent,
 } from "./observability";
@@ -504,10 +506,12 @@ app.get("/api/assistant/observability/summary", async (c) => {
     return c.json({ error: access.error }, access.status);
   }
 
-  const summary = await getAssistantObservabilitySummary(
-    c.env,
-    c.req.query("range") ?? null,
-  );
+  const summary = await getAssistantObservabilitySummary(c.env, parseObservabilityQuery({
+    range: c.req.query("range") ?? null,
+    topic: c.req.query("topic") ?? null,
+    answerState: c.req.query("answer_state") ?? null,
+    feedback: c.req.query("feedback") ?? null,
+  }));
   if (!summary) {
     return c.json({ error: "observability_not_configured" }, 500);
   }
@@ -521,15 +525,17 @@ app.get("/admin/assistant/observability", async (c) => {
     return c.html("Missing or invalid assistant admin token.", access.status);
   }
 
-  const summary = await getAssistantObservabilitySummary(
-    c.env,
-    c.req.query("range") ?? null,
-  );
+  const summary = await getAssistantObservabilitySummary(c.env, parseObservabilityQuery({
+    range: c.req.query("range") ?? null,
+    topic: c.req.query("topic") ?? null,
+    answerState: c.req.query("answer_state") ?? null,
+    feedback: c.req.query("feedback") ?? null,
+  }));
   if (!summary) {
     return c.html("Assistant observability is not configured.", 500);
   }
 
-  return c.html(renderAssistantObservabilityDashboard(summary));
+  return c.html(renderAssistantObservabilityDashboard(summary, c.req.query("token") ?? undefined));
 });
 
 app.post("/debug/retrieval", async (c) => {
@@ -558,4 +564,10 @@ app.post("/debug/retrieval", async (c) => {
   return c.json(await debugRetrieveChunks(c.env, normalizedQuery));
 });
 
-export default app;
+const worker = Object.assign(app, {
+  scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): void {
+    ctx.waitUntil(cleanupExpiredAssistantAnswerPreviews(env));
+  },
+});
+
+export default worker;

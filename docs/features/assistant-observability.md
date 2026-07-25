@@ -1,6 +1,6 @@
 ﻿# Assistant Observability
 
-  Last updated: 2026-06-27 | Status: Active
+  Last updated: 2026-07-24 | Status: Active
 
 ## Summary
 
@@ -24,27 +24,29 @@ message request. The row records:
 - mirrored feedback rating when a matching thumbs up/down event arrives
 - Worker JS CPU timing: `worker_cpu_ms`, `worker_cpu_over_budget`, and `worker_cpu_phases_json`
 
-Raw query text is kept for early beta debugging. Full answer text is not stored
-in v1; the response metadata, source IDs, and feedback are enough to diagnose
-most retrieval and answer-quality issues while avoiding unnecessary retention of
-model output.
+Raw query text is kept for early beta debugging. Grounded responses store only a
+1,200-character answer preview and an explicit truncation flag; full answer text
+is never stored. A daily Worker cron clears previews after 90 days while retaining
+the non-text telemetry needed for historical aggregates.
 
 ## Dashboard
 
 The Worker exposes two admin surfaces protected by `ASSISTANT_ADMIN_TOKEN`:
 
-- `GET /api/assistant/observability/summary?range=24h|7d|30d`
+- `GET /api/assistant/observability/summary?range=24h|7d|30d&topic=<domain>&answer_state=all|answered|unanswered&feedback=all|up|down|unrated`
 - `GET /admin/assistant/observability?range=7d&token=<ASSISTANT_ADMIN_TOKEN `
 
 The JSON endpoint accepts `x-assistant-admin-token`. The HTML dashboard also
 accepts the token as a query parameter so it can be opened directly in a browser.
 Treat that URL as sensitive because it may appear in browser history.
 
-Dashboard v1 shows:
+The dashboard uses bookmarkable URL filters, quick views for unanswered and thumbs-down events, and a native collapsible filter sheet on phones. Expanding a recent event reveals its escaped answer preview, reason, topic, rating, and timing.
+
+Dashboard shows:
 
 - total queries, answered count, retrieved-reference count, cited-reference count
 - likes, dislikes, and neutral responses
-- recent events with user ID or `N/A`
+- recent events with user ID or `N/A` and expandable answer previews
 - unanswered queries grouped by failure reason
 - semantic-domain aggregates
 - source aggregates by doc ID JSON
@@ -56,8 +58,9 @@ The D1 migration is:
 
 - `workers/assistant/migrations/0002_create_assistant_observability.sql`
 - `workers/assistant/migrations/0005_add_assistant_cpu_observability.sql`
+- `workers/assistant/migrations/0009_add_assistant_answer_preview.sql`
 
-Do not apply migrations remotely without explicit migration approval. Migration `0005` adds the CPU budget columns used by the dashboard. The Worker logging
+Do not apply migrations remotely without explicit migration approval. Migration `0005` adds the CPU budget columns used by the dashboard; migration `0009` adds answer-preview fields. The Worker logging
 path is best-effort: if D1 is missing or the insert fails, the chat response still
 returns to the user.
 
@@ -77,6 +80,8 @@ need to join tables for the common case.
 6. Open `/admin/assistant/observability?range=24h&token=<token ` for a manual
    dashboard check.
 7. Like or dislike one answer and confirm the summary count updates.
+8. Open the dashboard on desktop and a phone width; test duration, topic, answer state, and feedback filters.
+9. Confirm the daily `17 3 * * *` Worker schedule clears previews older than 90 days without deleting telemetry.
 
 
 ## Cost Controls And Alerts
@@ -159,6 +164,7 @@ when D1 aggregates are no longer enough to debug prompt/retrieval/model spans.
 - `workers/assistant/src/feedback.ts`
 - `workers/assistant/migrations/0002_create_assistant_observability.sql`
 - `workers/assistant/migrations/0005_add_assistant_cpu_observability.sql`
+- `workers/assistant/migrations/0009_add_assistant_answer_preview.sql`
 - `madraset-elshamamsa.com/chatbot/ask-zico-page.php`
 - `madraset-elshamamsa.com/chatbot/ai-beta.js`
 - `madraset-elshamamsa.com/chatbot/ask-zico-message.php`

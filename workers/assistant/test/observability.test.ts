@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import app from "../src/index";
+import { cleanupExpiredAssistantAnswerPreviews } from "../src/observability";
 import type { Env, StoredChunk } from "../src/types";
 
 type RecordedQuery = {
@@ -116,6 +117,8 @@ describe("assistant observability", () => {
       item.query.includes("INSERT INTO assistant_query_events"),
     );
     expect(insert).toBeDefined();
+    expect(insert?.query).toContain("answer_preview");
+    expect(insert?.query).toContain("answer_preview_truncated");
     expect(insert?.values).toEqual(
       expect.arrayContaining([
         "session-1",
@@ -394,6 +397,37 @@ describe("assistant observability", () => {
     });
   });
 
+  test("filters observability events by topic, unanswered state, and thumbs down", async () => {
+    const env = createEnv([], {
+      __TEST_OBSERVABILITY_ROWS: [{ total_queries: 1, answered_queries: 0, retrieved_references: 0, cited_references: 0, likes: 0, dislikes: 1, neutral: 0 }],
+    });
+
+    const response = await app.request(
+      "/api/assistant/observability/summary?range=30d&topic=ta3lim&answer_state=unanswered&feedback=down",
+      { method: "GET", headers: { "x-assistant-admin-token": "admin-token" } },
+      env,
+    );
+
+    expect(response.status).toBe(200);
+    const summaryQuery = env.__TEST_RECORDED_QUERIES?.find((item) => item.query.includes("COUNT(*) AS total_queries"));
+    expect(summaryQuery?.query).toContain("answered = 0");
+    expect(summaryQuery?.query).toContain("rating = ?");
+    expect(summaryQuery?.query).toContain("semantic_domains_json LIKE ?");
+    expect(summaryQuery?.values).toEqual(expect.arrayContaining(["down", "%ta3lim%"]));
+    await expect(response.json()).resolves.toMatchObject({
+      filters: { topic: "ta3lim", answer_state: "unanswered", feedback: "down" },
+    });
+  });
+
+  test("clears only answer previews older than the retention cutoff", async () => {
+    const env = createEnv([]);
+    await cleanupExpiredAssistantAnswerPreviews(env, new Date("2026-07-24T00:00:00.000Z"));
+
+    const cleanup = env.__TEST_RECORDED_QUERIES?.find((item) => item.query.includes("SET answer_preview = NULL"));
+    expect(cleanup?.query).toContain("answer_preview_truncated = 0");
+    expect(cleanup?.query).toContain("created_at < ?");
+    expect(cleanup?.values).toEqual(["2026-04-25T00:00:00.000Z"]);
+  });
   test("logs worker CPU budget fields on query events", async () => {
     const env = createEnv([chunk], {
       ASSISTANT_CHAT_MODEL: "test/model",

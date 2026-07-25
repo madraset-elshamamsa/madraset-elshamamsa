@@ -10,15 +10,9 @@ For current behavior, start with the [Ask Zico Technical Overview](../Platform/a
 
 ## Historical Documents
 
-| Record | Why it is retained |
-| --- | --- |
+| Record                                          | Why it is retained                                       |
+| ----------------------------------------------- | -------------------------------------------------------- |
 | [Architecture](agentic-chatbot-architecture.md) | Original product boundary and workflow-first RAG design. |
-| [Implementation plan](agentic-chatbot-implementation-plan.md) | Phased private-beta and corpus-expansion plan. |
-| [AI Search postmortem](agentic-chatbot-ai-search-postmortem.md) | Project-specific evidence for choosing controlled retrieval. |
-| [AI Search settings](agentic-chatbot-cloudflare-ai-search-settings.md) | Reproducible diagnostic settings from the managed-search experiment. |
-| [Wa3zat retrieval eval](agentic-chatbot-wa3zat-eval.md) | Initial corpus-specific retrieval baseline. |
-| [Publication plan](agentic-chatbot-publication-plan.md) | Pre-launch publishing strategy and evidence checklist. |
-| [Assistant observability](assistant-observability.md) | Early observability design that informed the live operating loop. |
 
 ## Reading Rule
 
