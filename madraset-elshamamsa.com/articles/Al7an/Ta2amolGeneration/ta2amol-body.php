@@ -19,11 +19,11 @@ if (!isset($ta2amolId))
     }
   ],
   "Intro":
-	{
-		"IntroText": "الصوم الكبير مميّز بألحانه الحزايني اللي بتزين القداسات و تعمل ليها طعم تاني ... من ضمن الألحان دي مرد الإبركسيس للأيام (من الإثنين للجمعة) ... لحن شاري إفنوتي",
-		"icon": "info",
-		"iconColor": "primary"
-	},
+    {
+        "IntroText": "الصوم الكبير مميّز بألحانه الحزايني اللي بتزين القداسات و تعمل ليها طعم تاني ... من ضمن الألحان دي مرد الإبركسيس للأيام (من الإثنين للجمعة) ... لحن شاري إفنوتي",
+        "icon": "info",
+        "iconColor": "primary"
+    },
   "Outro": ""
 }
 -->
@@ -50,12 +50,15 @@ if ($articleData["ArticleOutline"] != null) {
     <div class="accordion mb-3" id="bodySection">
         <div class="accordion-item">
             <h2 class="accordion-header" id="headingArticleBody">
-                <button data-mdb-collapse-init class="accordion-button bg-al7an" type="button" data-mdb-toggle="collapse" data-mdb-target="#collapseArticleBody" aria-expanded="true" aria-controls="collapseArticleBody">
+                <button data-mdb-collapse-init class="accordion-button bg-al7an" type="button"
+                    data-mdb-toggle="collapse" data-mdb-target="#collapseArticleBody" aria-expanded="true"
+                    aria-controls="collapseArticleBody">
                     <i class="fas fa-lightbulb me-2"></i>
                     التأمل
                 </button>
             </h2>
-            <div id="collapseArticleBody" class="accordion-collapse collapse show" aria-labelledby="headingArticleBody" data-mdb-parent="#bodySection">
+            <div id="collapseArticleBody" class="accordion-collapse collapse show" aria-labelledby="headingArticleBody"
+                data-mdb-parent="#bodySection">
                 <div class="accordion-body text-large text-readable">
 
                     <?php
@@ -71,7 +74,6 @@ if ($articleData["ArticleOutline"] != null) {
                     }
 
                     for ($i = 0; $i < $nbSections; $i++) {
-                        $currentObj = $outlineArticle[$i];
                         echo '
                             <section id="section' . $i . '">';
                         if ($articleData["ArticleOutline"] != null)
@@ -90,11 +92,11 @@ if ($articleData["ArticleOutline"] != null) {
                                             <p>';
                                 if ($Arba3[$j]->{"Title"} != "")
                                     echo
-                                    $Arba3[$j]->{"Title"} . ':
+                                        $Arba3[$j]->{"Title"} . ':
                                                 <br>';
                                 echo
-                                    '<span class="lead">'.
-                                $Arba3[$j]->{"Text"} . '</span>
+                                    '<span class="lead">' .
+                                    $Arba3[$j]->{"Text"} . '</span>
                                             </p>
                                         </blockquote>
                                         <div class="col-12 text-center" id="col-img-' . $j . '">
