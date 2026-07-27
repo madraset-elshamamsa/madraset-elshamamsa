@@ -1,4 +1,4 @@
-﻿# Assistant Worker
+# Assistant Worker
 
 Cloudflare Worker for the launched Ask Zico service. The pre-launch design and experiment record is indexed in `docs/features/ask-zico-history.md`.
 
@@ -7,15 +7,15 @@ This Worker intentionally exposes only:
 - `GET /health`
 - `POST /api/assistant/message`
 
-It validates a private-beta token, normalizes the Arabic query, retrieves
-candidate chunks through a controlled retrieval boundary, hydrates original
-source text by stable `chunk_id`, sends the original `text` fields to direct
-Google Gemini first, falls back to OpenRouter Gemini when the direct provider is
-quota-limited or transiently unavailable, and returns a grounded answer with
-validated citations. The model returns only `cited_chunk_ids`; the Worker
-hydrates public citation objects from retrieved chunks. If retrieval is weak,
-model configuration is missing, the model call fails, or the model cites chunks
-that were not retrieved, the Worker returns a conservative handoff answer.
+It classifies Arabic and English messages, translates English retrieval queries
+to Arabic, retrieves candidate chunks through a controlled boundary, hydrates
+original source text by stable `chunk_id`, and asks the grounded answer model to
+answer directly in the message language. Direct Google Gemini is the primary
+model provider; OpenRouter Gemini is the provider-failure fallback. The model
+returns only `cited_chunk_ids`, and the Worker hydrates public citation objects
+from retrieved chunks. Weak retrieval, missing configuration, provider failure,
+wrong-language output, or citations outside the retrieved set produce a
+conservative handoff rather than an unsupported answer.
 
 ## Retrieval Direction
 
@@ -85,7 +85,8 @@ The prompt requires the model to:
 - strongly prefer refusal over speculation for rites, fast dates, hymn timing,
   sacramental details, and church practice;
 - preserve Coptic terms, hymn titles, and transliterated text exactly;
-- answer in concise, friendly, respectful Egyptian Arabic;
+- answer in concise, friendly, respectful Arabic or English according to
+  `answer_language`;
 - use only a constrained Markdown subset in `answer`: paragraphs, bullet lists,
   and bold text. Raw HTML, tables, headings, images, and model-generated source
   links are not allowed;
@@ -188,11 +189,17 @@ The public Ask Zico page calls `madraset-elshamamsa.com/chatbot/ask-zico-message
 
 Evaluation scripts call the Worker with `x-assistant-eval-token`. Debug, retrieval-only, and custom normalized-query controls are evaluator-only. `x-assistant-beta-token` remains temporary rollout compatibility and must be revoked after PHP and evaluation environments migrate.
 
+`locale` is only the AR/EN interface locale. It does not select the answer
+language and it is not a proxy for language detection. Proxy callers cannot
+supply `retrieval_query`; translated retrieval queries and translation provider
+diagnostics are restricted to internal/evaluator paths.
+
 ## CPU Budget And Observability
 
-The free-plan target is normal Worker JS CPU below 8 ms per invocation. Responses include `debug.worker_cpu` with `cpu_ms`, `over_budget`, and per-phase timings. D1 observability stores the same fields after migration `0005_add_assistant_cpu_observability.sql`, stores model provider routing after migration `0006_add_assistant_provider_observability.sql`, and stores Gemini quota windows after migration `0007_add_assistant_model_quota_windows.sql`. Use `assistant_query_events.model_provider`, `model_name`, `provider_fallback_reason`, and `provider_attempts_json` to distinguish direct Gemini calls from OpenRouter fallback. The admin dashboard shows the over-budget count, percentage, recent over-budget events, and worst phase.
+The free-plan target is normal Worker JS CPU below 8 ms per invocation. Responses include `debug.worker_cpu` with `cpu_ms`, `over_budget`, and per-phase timings. D1 observability stores the same fields after migration `0005_add_assistant_cpu_observability.sql`, model provider routing after migration `0006_add_assistant_provider_observability.sql`, and Gemini quota windows after migration `0007_add_assistant_model_quota_windows.sql`. Proposed migration `0010_add_assistant_language_observability.sql` adds UI locale, detected language, answer language, translation status, and translation latency. It deliberately does not add a translated-query column; the established normalized query remains the single stored retrieval representation. Translation attempts are included in provider-attempt and economics accounting.
 
-Apply the D1 migration manually only after explicit `SQL_APPROVED`; do not rely on Worker deployment to mutate the production schema.
+Migration `0010` is proposed only. Review and apply D1 migrations manually after
+explicit approval; Worker deployment never mutates the production schema.
 
 ## Cloudflare Configuration
 
@@ -214,9 +221,10 @@ npx wrangler secret put ASSISTANT_EVAL_TOKEN
 npx wrangler secret put BETA_ACCESS_TOKEN
 ```
 
-Set the model API secret:
+Set the direct Gemini key and OpenRouter resilience key:
 
 ```powershell
+npx wrangler secret put ASSISTANT_GEMINI_API_KEY
 npx wrangler secret put ASSISTANT_LLM_API_KEY
 ```
 
@@ -250,10 +258,13 @@ content-type: application/json
 ```json
 {
   "conversation_id": "optional-client-id",
-  "message": "Ø¥ÙŠÙ‡ Ù…Ø¹Ù†Ù‰ Ø§Ù„Ø·Ø±ÙŠÙ‚ Ø§Ù„Ø¯Ø§Ø®Ù„ÙŠØŸ",
-  "locale": "ar"
+  "message": "What does the inner path mean?",
+  "locale": "en"
 }
 ```
+
+Only `ar` and `en` are accepted as UI locale values. The PHP proxy does not
+forward a caller-supplied `retrieval_query`.
 
 ## Response Shape
 
@@ -261,26 +272,28 @@ content-type: application/json
 {
   "message_id": "uuid",
   "conversation_id": "optional-client-id",
-  "answer": "short grounded Arabic answer, or conservative handoff message",
+  "answer": "A short grounded English answer, or a conservative handoff message.",
   "citations": [
     {
-      "title": "Ø§Ù„Ø·Ø±ÙŠÙ‚ Ø§Ù„Ø¯Ø§Ø®Ù„ÙŠ",
+      "title": "الطريق الداخلي",
       "url": "https://madraset-elshamamsa.com/articles/wa3zat/ElTariqElDa5ely.php",
-      "snippet": "original source text"
+      "snippet": "حل مشاكل الحياة يبدأ من الداخل."
     }
   ],
   "suggested_actions": [
     {
       "type": "navigate_to_url",
-      "label": "Ø§Ù„Ø·Ø±ÙŠÙ‚ Ø§Ù„Ø¯Ø§Ø®Ù„ÙŠ",
+      "label": "الطريق الداخلي",
       "url": "https://madraset-elshamamsa.com/articles/wa3zat/ElTariqElDa5ely.php"
     }
   ],
   "confidence": "high",
+  "detected_language": "en",
+  "answer_language": "en",
   "retrieved_chunks": [],
   "debug": {
-    "query": "Ø¥ÙŠÙ‡ Ù…Ø¹Ù†Ù‰ Ø§Ù„Ø·Ø±ÙŠÙ‚ Ø§Ù„Ø¯Ø§Ø®Ù„ÙŠØŸ",
-    "normalized_query": "Ø§ÙŠÙ‡ Ù…Ø¹Ù†ÙŠ Ø§Ù„Ø·Ø±ÙŠÙ‚ Ø§Ù„Ø¯Ø§Ø®Ù„ÙŠ",
+    "query": "What does the inner path mean?",
+    "normalized_query": "what does the inner path mean",
     "retrieval_mode": "controlled_hybrid"
   }
 }
@@ -312,7 +325,6 @@ lexical:wa3zat
 That entry should contain a compact array of searchable chunk records with
 `chunk_id`, `text`, `search_text`, title, URL, and citation metadata.
 
-
 ## Current documentation
 
 For the current maintenance entry points, see [Ask Zico Technical Overview](../../docs/Platform/ask-zico-overview.md) and [Ask Zico Operations](../../docs/Platform/ask-zico-operations.md).
@@ -321,4 +333,44 @@ For the current maintenance entry points, see [Ask Zico Technical Overview](../.
 
 See [Ask Zico Security and Quotas](../../docs/Platform/ask-zico-security.md) for caller roles, trusted identity, burst limits, daily reservations, evaluation isolation, and rollout.
 
+## Multilingual Boundary
 
+Ask Zico accepts Arabic and English messages. Each public response reports
+`detected_language` (`ar`, `en`, or `unsupported`) and `answer_language` (`ar`
+or `en`). Arabic reaches retrieval without a translation call. English is
+translated to an internal Arabic retrieval query using direct Gemini; existing
+OpenRouter credentials are used only after a Gemini provider failure. If
+translation configuration is missing or both providers fail, retrieval does not
+run; an English message receives English retry guidance with
+`detected_language: "en"` and `answer_language: "en"`. Unsupported languages
+also stop before retrieval and any model call, then receive Arabic guidance with
+`detected_language: "unsupported"` and `answer_language: "ar"`.
+
+The grounded answer call produces the final English answer directly, so there is
+no output-translation call. It still receives canonical Arabic `text` and may
+cite only retrieved `chunk_id` values. Coptic terms, hymn titles, names, and
+quoted terms must remain exact. Citation titles, snippets, and original URLs stay
+Arabic in both interface locales; do not translate them in the Worker or client.
+
+Run the static bilingual eval contract without credentials:
+
+```powershell
+node --test ..\..\scripts\run-assistant-worker-retrieval-eval.test.mjs
+```
+
+Run the 25-pair Worker retrieval gate against an evaluator-authorized endpoint:
+
+```powershell
+node ..\..\scripts\run-assistant-worker-retrieval-eval.mjs `
+  --eval ..\..\scripts\evals\assistant-bilingual-retrieval-eval.jsonl `
+  --endpoint http://localhost:8787/api/assistant/message `
+  --token <ASSISTANT_EVAL_TOKEN> `
+  --tier core `
+  --top 5 `
+  --out ..\..\analysis\assistant-ingest\assistant-bilingual-retrieval-eval-results.md
+```
+
+The report passes the bilingual gate only when both questions in every pair
+retrieve their shared expected Arabic source in the top five. The
+`liturgical_refusal` rows verify retrieval parity for prompts whose final answer
+must use the established conservative rites refusal behavior.

@@ -238,7 +238,7 @@ describe("assistant worker", () => {
         },
         body: JSON.stringify({
           conversation_id: "retrieval-eval-1",
-          message: "internal path",
+          message: "يعني إيه internal path؟",
           retrieval_only: true,
         }),
       },
@@ -347,7 +347,7 @@ describe("assistant worker", () => {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          "x-assistant-beta-token": "secret-token",
+          "x-assistant-eval-token": "eval-secret",
         },
         body: JSON.stringify({
           message: "إيه معنى الطريق الداخلي؟",
@@ -366,7 +366,15 @@ describe("assistant worker", () => {
           section: "الحاجة للدخول إلى الأعماق",
           language: "ar",
         },
-      ]),
+      ], {
+        ASSISTANT_EVAL_TOKEN: "eval-secret",
+        ASSISTANT_FEEDBACK_DB: {
+          prepare: () => ({ bind: () => ({
+            run: async () => ({ success: true, meta: { changes: 1 } }),
+            all: async <T = Record<string, unknown>>() => ({ success: true, results: [] as T[] }),
+          }) }),
+        },
+      }),
     );
 
     expect(response.status).toBe(200);
@@ -418,6 +426,30 @@ describe("assistant worker", () => {
     }
   });
 
+  test("rejects caller-supplied retrieval queries for the legacy beta proxy", async () => {
+    for (const payload of [
+      { message: "سؤال", normalized_query: "injected" },
+      { message: "سؤال", retrieval_query: "injected" },
+    ]) {
+      const response = await app.request("/api/assistant/message", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-assistant-beta-token": "secret-token" },
+        body: JSON.stringify(payload),
+      }, createEnv([]));
+      expect(response.status).toBe(403);
+      await expect(response.json()).resolves.toEqual({ error: "caller_capability_forbidden" });
+    }
+  });
+
+  test("rejects the legacy beta proxy on the retrieval debug endpoint", async () => {
+    const response = await app.request("/debug/retrieval", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-assistant-beta-token": "secret-token" },
+      body: JSON.stringify({ message: "اختبار" }),
+    }, createEnv([]));
+    expect(response.status).toBe(403);
+  });
+
   test("allows retrieval controls only for the evaluation role", async () => {
     const response = await app.request(
       "/api/assistant/message",
@@ -428,7 +460,7 @@ describe("assistant worker", () => {
           "x-assistant-eval-token": "eval-secret",
         },
         body: JSON.stringify({
-          message: "internal path",
+          message: "اختبار الطريق الداخلي",
           retrieval_only: true,
           debug: true,
           normalized_query: "internal path",
@@ -446,6 +478,12 @@ describe("assistant worker", () => {
     const env = createEnv([], {
       ASSISTANT_PROXY_TOKEN: "proxy-secret",
       ASSISTANT_EVAL_TOKEN: "eval-secret",
+      ASSISTANT_FEEDBACK_DB: {
+        prepare: () => ({ bind: () => ({
+          run: async () => ({ success: true, meta: { changes: 1 } }),
+          all: async <T = Record<string, unknown>>() => ({ success: true, results: [] as T[] }),
+        }) }),
+      },
     });
     const proxyResponse = await app.request(
       "/debug/retrieval",
@@ -455,7 +493,7 @@ describe("assistant worker", () => {
           "content-type": "application/json",
           "x-assistant-proxy-token": "proxy-secret",
         },
-        body: JSON.stringify({ message: "test" }),
+        body: JSON.stringify({ message: "اختبار" }),
       },
       env,
     );
@@ -469,7 +507,7 @@ describe("assistant worker", () => {
           "content-type": "application/json",
           "x-assistant-eval-token": "eval-secret",
         },
-        body: JSON.stringify({ message: "test" }),
+        body: JSON.stringify({ message: "اختبار" }),
       },
       env,
     );
@@ -503,7 +541,7 @@ describe("assistant worker", () => {
         actor_id: "actor-1",
         network_id: "network-1",
         actor_type: "anonymous",
-        message: "test",
+        message: "What is this?",
       }),
     }, createEnv([], {
       ASSISTANT_PROXY_TOKEN: "proxy-secret",

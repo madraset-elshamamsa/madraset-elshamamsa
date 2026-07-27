@@ -1684,6 +1684,92 @@ section.container.ai-beta-chat {
 
 
 /* Ask Zico page-view identity block. */
+.ai-beta-intro-toolbar {
+  position: relative;
+  min-height: 2.5rem;
+}
+
+.ai-beta-language-switcher {
+  position: absolute;
+  inset-block-start: 0.45rem;
+  inset-inline-end: 0.75rem;
+  display: inline-flex;
+  padding: 0.2rem;
+  border: 1px solid rgba(70, 115, 162, 0.2);
+  border-radius: 999px;
+  background: rgba(70, 115, 162, 0.055);
+  direction: ltr;
+}
+
+.ai-beta-language-switcher button {
+  min-width: 3.75rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.65rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ai-beta-muted, #526176);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.ai-beta-language-switcher button[aria-pressed="true"] {
+  background: var(--madrasa-dark, #243a51);
+  color: #fff;
+  box-shadow: 0 0.15rem 0.35rem rgba(36, 58, 81, 0.18);
+}
+
+.ai-beta-language-switcher button:focus-visible {
+  outline: 2px solid #4c8ac7;
+  outline-offset: 2px;
+}
+
+.ai-beta-feedback-localized-copy {
+  display: grid;
+  gap: 0.55rem;
+  margin-block: 2.5rem 0;
+  padding: 1.25rem clamp(1rem, 3vw, 2rem);
+}
+
+.ai-beta-feedback-localized-copy h2,
+.ai-beta-feedback-localized-copy p {
+  margin: 0;
+}
+
+.ai-beta-feedback-localized-copy p {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.ai-beta-page-feedback > .container:not(.ai-beta-feedback-localized-copy) .lead {
+  display: none;
+}
+
+.ai-beta-page-feedback > .ai-beta-feedback-localized-copy + .container {
+  margin-block-start: 1rem;
+}
+
+.ai-beta-page-feedback > .container:not(.ai-beta-feedback-localized-copy) > .divider-new {
+  display: none;
+}
+
+[data-mdb-theme="dark"] .ai-beta-language-switcher {
+  border-color: rgba(144, 183, 230, 0.28);
+  background: rgba(144, 183, 230, 0.08);
+}
+
+[data-mdb-theme="dark"] .ai-beta-language-switcher button {
+  color: #c7ced8;
+}
+
+[data-mdb-theme="dark"] .ai-beta-language-switcher button[aria-pressed="true"] {
+  background: #d7e6f5;
+  color: #17293b;
+}
+
 .ai-beta-page-zico {
   display: flex;
   align-items: center;

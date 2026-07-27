@@ -79,6 +79,32 @@ const chunk: StoredChunk = {
 };
 
 describe("assistant worker economics gate", () => {
+  test("checks the legacy fallback gate before translating mixed follow-up context", async () => {
+    let modelCalls = 0;
+    const env = createEnv([chunk], {
+      ASSISTANT_DEVICE_DAILY_MODEL_LIMIT: "0",
+      ASSISTANT_GEMINI_API_KEY: "gemini-key",
+      ASSISTANT_LLM_FETCH: async () => { modelCalls += 1; return new Response("unexpected"); },
+    });
+    const response = await app.request("/api/assistant/message", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-assistant-beta-token": "secret-token" },
+      body: JSON.stringify({
+        assistant_device_id: "device-1",
+        session_id: "session-1",
+        message: "ممكن مثال؟",
+        follow_up: {
+          parent_message_id: "message-1",
+          previous_user_message: "What is the inner path?",
+          previous_assistant_answer: "الطريق الداخلي يبدأ من القلب.",
+          previous_cited_chunk_ids: [],
+        },
+      }),
+    }, env);
+    expect(response.status).toBe(200);
+    expect(modelCalls).toBe(0);
+    expect((await response.json() as AssistantMessageResponse).debug?.answer).toMatchObject({ mode: "fallback", reason: "device_daily_quota" });
+  });
   test("returns source fallback without calling the model when device quota is exhausted", async () => {
     const env = createEnv([chunk]);
     const response = await app.request(
@@ -92,7 +118,7 @@ describe("assistant worker economics gate", () => {
         body: JSON.stringify({
           assistant_device_id: "device-1",
           session_id: "session-1",
-          message: "internal path",
+          message: "يعني إيه internal path؟",
         }),
       },
       env,
@@ -125,7 +151,7 @@ describe("assistant worker economics gate", () => {
         body: JSON.stringify({
           assistant_device_id: "device-1",
           session_id: "session-1",
-          message: "internal path",
+          message: "يعني إيه internal path؟",
         }),
       },
       env,
@@ -186,7 +212,7 @@ describe("assistant worker economics gate", () => {
         body: JSON.stringify({
           assistant_device_id: "device-1",
           session_id: "session-1",
-          message: "internal path",
+          message: "يعني إيه internal path؟",
         }),
       },
       env,
@@ -224,7 +250,7 @@ describe("assistant worker economics gate", () => {
         body: JSON.stringify({
           assistant_device_id: "device-1",
           session_id: "session-1",
-          message: "internal path",
+          message: "يعني إيه internal path؟",
         }),
       },
       env,
@@ -260,7 +286,7 @@ describe("assistant worker economics gate", () => {
         },
         body: JSON.stringify({
           assistant_device_id: "device-1",
-          message: "internal path",
+          message: "يعني إيه internal path؟",
         }),
       },
       env,
@@ -293,7 +319,7 @@ describe("assistant worker economics gate", () => {
                     {
                       text: JSON.stringify({
                         status: "ANSWERED",
-                        answer: "Supported answer.",
+                        answer: "إجابة مدعومة من المصدر.",
                         confidence: "high",
                         cited_chunk_ids: ["wa3zat:InternalPath:0"],
                       }),
@@ -318,7 +344,7 @@ describe("assistant worker economics gate", () => {
         body: JSON.stringify({
           assistant_device_id: "device-1",
           session_id: "session-1",
-          message: "internal path",
+          message: "يعني إيه internal path؟",
         }),
       },
       env,

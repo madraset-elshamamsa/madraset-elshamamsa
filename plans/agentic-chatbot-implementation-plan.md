@@ -1,6 +1,6 @@
-﻿# Agentic Chatbot Implementation Plan
+# Agentic Chatbot Implementation Plan
 
-  Last updated: 2026-06-15 | Status: Draft
+> Last updated: 2026-07-26 | Status: Draft
 
 ## Summary
 
@@ -9,8 +9,8 @@ private beta without building the whole assistant platform upfront.
 
 P0 is intentionally thin: prove that public Arabic content can be extracted,
 retrieved, and used to answer questions with citations. P1 adds the operational
-platform pieces after private beta feedback. P2 adds translation and broader
-agentic capabilities.
+platform pieces after private beta feedback. P2 adds AR/EN interface
+localization and message-language answers over the canonical Arabic corpus.
 
 After the Wa3zat beta is working, the next product-risk milestone is not a new
 chat feature. It is proving that the same extraction, retrieval, and grounded
@@ -26,7 +26,7 @@ Operational meaning of private beta:
 
 - The beta page is unlisted and shared by direct link.
 - The Worker endpoint is still publicly reachable, so P0 should require a
-  simple beta access token â€” a strong random secret stored in the Worker as an
+  simple beta access token — a strong random secret stored in the Worker as an
   environment variable and included as a request header by the beta JS widget.
   This prevents casual public access and accidental model spend. A determined
   user could extract the token from the network tab, but the beta audience is
@@ -98,8 +98,8 @@ Implementation:
   - `search_text`: the normalized version used for embedding and search. Apply
     the following transformations to `search_text` only:
     - Strip tashkeel.
-    - Normalize alef variants (Ø£ Ø¥ Ø¢ â†’ Ø§).
-    - Normalize ya/alef maqsura (Ù‰ â†’ ÙŠ).
+    - Normalize alef variants (أ إ آ → ا).
+    - Normalize ya/alef maqsura (ى → ي).
     - Normalize ta marbuta where appropriate for search.
 - Preserve Coptic and transliterated hymn text in `text`. Apply normalization
   to the Arabic portions of `search_text` only; do not strip or alter Coptic
@@ -109,7 +109,7 @@ Implementation:
     `unknown`.
   - `library`, `title`, `url`, `section`, `language`.
 - Chunk by semantic section where possible. For hymns and liturgical material,
-  inspect the source structure before writing the chunker â€” hymn pages may
+  inspect the source structure before writing the chunker — hymn pages may
   interleave Coptic, Arabic, and transliteration line by line, in which case
   naive paragraph-based chunking will produce semantically incoherent chunks.
   Keep tightly coupled hymn text, occasion notes, and explanations together.
@@ -261,10 +261,10 @@ Implementation:
   - Answer only from the provided chunks.
   - Refuse to answer if the chunks do not explicitly support the claim.
   - For religious and liturgical questions specifically, never synthesize an
-    answer from general knowledge â€” return the handoff message instead.
+    answer from general knowledge — return the handoff message instead.
   - Preserve Coptic terms, hymn titles, and transliterated text exactly as they
     appear in the source.
-  - Add a â€œVoice and Tone Contractâ€ to the system prompt. Example conceptually:
+  - Add a “Voice and Tone Contract” to the system prompt. Example conceptually:
     - Speak in Egyptian Arabic.
     - Sound friendly and encouraging.
     - Avoid overly formal MSA unless quoting sources.
@@ -409,17 +409,17 @@ Tari5 P0.6 status:
   rows, and CDN fragments under `cdn/content/articles/Tari5Kenisa`.
 - The RAG generator supports `--library tari5`, emits
   `content_type: "article"`, and assigns `semanticDomain: "saints"` for
-  the `Ù‚Ø¯ÙŠØ³ÙŠÙ†` category and `semanticDomain: "tari5"` otherwise.
+  the `قديسين` category and `semanticDomain: "tari5"` otherwise.
 - R2 download for `content/articles/Tari5Kenisa` completed locally: 44 files
   mapped directly into `cdn/content/articles/Tari5Kenisa` with no duplicated
   prefix nesting.
 - Durable Tari5 MDX generation completed in the external content repo: 17 MDX
   files under `content/blog/tari5`; `Mola5asElMagame3.mdx` also includes the
-  legacy `articles/Mola5asElMagame3/Ù…Ù„Ø®Øµ.php` summary data rendered from
+  legacy `articles/Mola5asElMagame3/ملخص.php` summary data rendered from
   `magma3Card.Characters`.
 - Local RAG corpus generation emitted 23 chunks across 17 documents after the
   Mola5as legacy summary special case, with `semanticDomain` split as `tari5`
-  for history/council/faith-hero content and `saints` for the `Ù‚Ø¯ÙŠØ³ÙŠÙ†`
+  for history/council/faith-hero content and `saints` for the `قديسين`
   category.
 - Local evals passed: Tari5 focused retrieval 8/8 top-5, Wa3zat regression above
   threshold, and routed mixed-domain P0.6 eval with Tari5 16/16 top-5.
@@ -431,7 +431,7 @@ Tari5 P0.6 status:
 - Remote retrieval verification passed when run in resource-safe batches:
   Tari5 8/8 top-5, Wa3zat 40/40 top-5 across four 10-question batches,
   mixed-domain 16/16 top-5 across two 8-question batches, and the Dioskoros
-  title-alias check (`Ø¨Ø·Ù„ Ø§Ù„Ø£Ø±Ø«ÙˆØ°ÙƒØ³ÙŠØ©` / `Ù…ØµØ¨Ø§Ø­ Ø§Ù„Ø£Ø±Ø«ÙˆØ°ÙƒØ³ÙŠØ©`) 2/2 top-5 and
+  title-alias check (`بطل الأرثوذكسية` / `مصباح الأرثوذكسية`) 2/2 top-5 and
   2/2 rank-1. Full single-run remote
   evals can hit Cloudflare Worker resource limits, so retrieval-only eval runs no
   longer write observability events and longer suites should remain batched.
@@ -576,46 +576,81 @@ Acceptance criteria:
 
 ## P2: Translation And Multilingual Answers
 
-Goal: support users who ask in English or other languages while keeping Arabic
-content as the source of truth.
+Goal: add Arabic and English interface localization and message-language answers
+without translating or duplicating the Arabic corpus.
 
-Translation should wait until the Arabic canonical corpus is broader than
-Wa3zat and has passed retrieval and answer-quality checks. It depends on strong
-Arabic retrieval; it should not hide corpus gaps behind translated phrasing.
+Scope and contracts:
 
-Design:
+- The interface supports `ar` and `en` only. First paint uses the best supported
+  `Accept-Language` value unless a saved explicit AR/EN choice exists. The
+  switcher persists that choice and updates document `lang` and `dir`.
+- `POST /api/assistant/message` keeps `locale` as the UI locale (`ar` or `en`).
+  The public response adds `detected_language` (`ar`, `en`, or `unsupported`)
+  and `answer_language` (`ar` or `en`). The language of each message, not the
+  browser locale, selects the answer language.
+- Proxy callers cannot provide `retrieval_query`. Arabic messages pass through
+  to retrieval. English messages are translated to an internal Arabic
+  `retrieval_query` before retrieval. Translation diagnostics and the translated
+  query are restricted to internal/evaluator paths.
+- Unsupported message languages stop before retrieval and before any model call,
+  returning Arabic guidance to retry in Arabic or English.
+- Direct Gemini is the first translation provider. Existing OpenRouter
+  configuration is used only as the resilience fallback for provider failures.
+  Missing configuration or failure of both providers returns a conservative
+  translation-unavailable response and does not retrieve.
+- The existing grounded answer call produces English directly when
+  `answer_language` is `en`; there is no output-translation call. The prompt and
+  answer validation require the selected language.
+- Retrieval and answer context remain canonical Arabic `text`. Citation IDs must
+  be retrieved `chunk_id` values. Source-card titles, snippets, and URLs remain
+  the original Arabic metadata in both UI locales. Coptic terms, hymn titles,
+  names, and quoted terms must be preserved exactly.
+- UI localization covers page chrome, onboarding, placeholders, controls,
+  quota/error/refusal states, feedback, and citation-section labels. It does not
+  translate articles or citation metadata.
+- Migration `0010_add_assistant_language_observability.sql` proposes fields for
+  UI locale, detected language, answer language, translation status, and
+  translation latency. It does not store a second copy of translated text and
+  must be reviewed and applied manually; deployment never executes it.
 
-1. Detect the user's language.
-2. If the message is not Arabic, translate or rewrite the query into Arabic for
-   retrieval.
-3. Retrieve from the Arabic corpus using `search_text`.
-4. Generate the answer in the user's language, using `text` as LLM input.
-5. Cite the original Arabic source pages.
-6. Optionally show original Arabic snippets alongside translated summaries.
+Fallbacks:
 
-Do not create a separate translated knowledge base in P2. That would double
-maintenance and risk content drift. Arabic remains the canonical source; answer
-localization happens at query and response time.
+- Arabic retrieval and answer behavior retain the established conservative
+  weak-retrieval, invalid-citation, quota, and provider fallbacks.
+- English answer fallbacks are English when the message was detected as English.
+  Translation failure occurs before retrieval, returns English retry guidance
+  with `detected_language: "en"` and `answer_language: "en"`, and does not
+  expose the internal query or provider diagnostics.
+- Unsupported languages always receive the Arabic retry message with
+  `detected_language: "unsupported"` and `answer_language: "ar"`.
 
-Implementation:
+Test gates:
 
-- Add `detected_language` and `answer_language` fields to the assistant API.
-- Add query-translation prompts or a small translation model step.
-- Add eval cases where English questions should retrieve Arabic sources.
-- Add UI text for language-aware refusals and citations.
-- Consider curated translated pages only later for high-value content.
+- Worker unit and integration tests cover Arabic pass-through, English
+  translation before retrieval, English grounded answers from Arabic chunks,
+  translator provider fallback, missing/failed translation, unsupported-language
+  short-circuiting, answer-language enforcement, and citation-ID validation.
+- The bilingual retrieval suite contains exactly 25 AR/EN pairs. Both members
+  must retrieve the same expected Arabic source in the top five. Coverage
+  includes Coptic, hymn titles, proper names, weak retrieval, and
+  liturgical-refusal prompts.
+- PHP/client static tests cover `Accept-Language` first paint, saved-language
+  precedence, switcher persistence and accessibility, AR/EN `lang`/`dir`, all
+  localized UI states, per-request UI locale, and unchanged Arabic citation
+  metadata.
+- Release verification runs `npm.cmd test`, `npm.cmd run typecheck`, and
+  `npm.cmd run build` in `workers/assistant`; the site static tests and
+  `npm.cmd run build` in `madraset-elshamamsa.com`; and manual RTL/LTR checks on
+  mobile and desktop.
 
-Acceptance criteria:
+Risks and rollout notes:
 
-- English questions retrieve the same Arabic sources as equivalent Arabic
-  questions.
-- Answers in English cite Arabic pages clearly.
-- Arabic terms, Coptic terms, hymn titles, and proper names are not distorted.
-
-Verification:
-
-- 20 to 30 bilingual eval pairs: Arabic question and English equivalent.
-- Manual review by someone comfortable with the domain vocabulary.
+- Translation adds latency, model calls, and fallback-provider cost. Record its
+  status and latency in observability and include its calls in existing quota and
+  economics monitoring before public rollout.
+- Translation must not hide Arabic corpus gaps or weaken citation grounding.
+  Review the bilingual eval misses and domain terminology manually.
+- Curated translated articles or a translated corpus remain out of scope.
 
 ## P3: Rich Agentic Features
 
