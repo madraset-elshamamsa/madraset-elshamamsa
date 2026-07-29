@@ -6,7 +6,7 @@ Define an AI setup that is actually useful for this repository: safe on legacy c
 
 ## Recommended Baseline Framework
 
-Yes: `obra/superpowers` should be the baseline starting point for this repo's Codex setup, not just an inspiration.
+Use `AGENTS.md` and the committed repo-local skills as the required shared baseline. `obra/superpowers` is a recommended optional enhancement for individual Codex or Claude users, not a contributor prerequisite.
 
 Why:
 
@@ -24,8 +24,8 @@ This repository still needs repo-local additions on top of Superpowers:
 
 Recommended approach:
 
-1. Install `obra/superpowers` for Codex as the base skill/workflow layer.
-2. Add repo-specific skills beside it rather than reinventing the entire system from scratch.
+1. Read `AGENTS.md` and use the committed repo-local skills as the shared workflow layer.
+2. Contributors may install `obra/superpowers` or other personal skills locally, but repository workflows must not depend on them.
 3. Reuse its planning, review, and multi-agent patterns, but adapt them to this repo's operational risks.
 4. Treat strict TDD-oriented flows as strongest for code changes, while allowing lighter verification patterns for docs, content, and migration planning tasks.
 
@@ -465,14 +465,14 @@ If this is implemented incrementally, the best order is:
 ### P0
 
 - Fill this AI environment doc
-- Install and validate `obra/superpowers` in Codex
+- Document optional `obra/superpowers` installation for contributors who choose to use it
 - Add root `AGENTS.md`
 - Add `repo-onboarding` and `docs-architect` skills
 - Add a short list of safe local commands
 
 ### P1
 
-- Enable and test Superpowers multi-agent workflows for safe scoped tasks
+- Document optional multi-agent workflows for contributors who use Superpowers
 - Add `r2-migration-operator` and `sql-change-reviewer`
 - Add verification recipes for build, deploy, and migration work
 - Add a lightweight repo map
@@ -495,6 +495,6 @@ The AI environment is working well when:
 
 ## Bottom Line
 
-For this repository, the best AI setup is not "more AI everywhere". It is `obra/superpowers` as the base workflow plus repo-specific skills, repo mapping, migration awareness, content sensitivity, and operational guardrails.
+For this repository, the best AI setup is a shared, committed policy plus repo-specific skills, repo mapping, migration awareness, content sensitivity, and operational guardrails. Personal tools such as `obra/superpowers` can strengthen an individual workflow but are not required.
 
 The most valuable next step is to turn AI behavior into explicit repo assets: `AGENTS.md`, skills, verification recipes, and role-based multi-agent workflows.

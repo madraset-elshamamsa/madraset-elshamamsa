@@ -107,7 +107,8 @@ Repo-local skills live in `docs/Platform/ai/skills/`. Use the right skill for th
 
 ## AI Setup
 
-- `obra/superpowers` is the base Codex / Claude Code workflow for this repo
+- `AGENTS.md` and the committed repo-local skills are the shared AI policy for this repo
+- `obra/superpowers`, Impeccable, and other personal AI tools are optional local enhancements; do not require them from contributors or CI
 - Repo-local skills: `docs/Platform/ai/skills/`
 - Root guidance: this file + `docs/Platform/devex-ai-environment.md`
 - Use multi-agent workflows only with clear file ownership
