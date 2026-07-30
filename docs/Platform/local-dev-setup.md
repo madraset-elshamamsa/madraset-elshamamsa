@@ -1,12 +1,12 @@
 ﻿# Local Development Setup
 
-> Last updated: 2026-07-27 | Status: Active
+> Last updated: 2026-07-20 | Status: Active
 
 ## Summary
 
 Use Docker Compose as the default local development environment. It runs PHP,
 Apache, MySQL, phpMyAdmin, the Vite dev server, and the assistant Worker dev
-server locally. A normal PHP or frontend contribution does not require Ask Zico credentials.
+server locally.
 
 For the current Ask Zico runtime boundary, caller roles, and maintenance workflow, see [Ask Zico Technical Overview](ask-zico-overview.md) and [Ask Zico Operations](ask-zico-operations.md). The assistant is launched; older private-beta terminology in historical records is not current operating guidance.
 
@@ -26,29 +26,14 @@ Docker avoids host-level PHP, Apache, MySQL, virtual-host, and module setup.
 
 ## Prerequisites
 
-| Requirement | Needed for | How to obtain it |
-| --- | --- | --- |
-| Docker Desktop | Default site environment | Install locally and confirm `docker compose version`. |
-| `2169291_shamamsa.sql` | Full local site/database setup | Request it through approved private file storage; never commit it. |
-| Node.js | Direct host Vite or Worker commands only | Install only if you will not use the Docker service. |
-| Root `.env` | Ask Zico local PHP/Worker integration | Create from `.env.example` and retrieve values from Bitwarden. |
-| `workers/assistant/.dev.vars` | Ask Zico Worker development | Create from `.dev.vars.example` and retrieve values from Bitwarden. |
+- Docker Desktop
+- Node.js only if you plan to run npm commands directly on the host
+- A local SQL dump at the repo root: `2169291_shamamsa.sql`
+- A Cloudflare API token in the ignored root `.env` file if you plan to run the
+  assistant Worker through Docker with remote bindings
 
-See [Secrets and Local Files](secrets-and-local-files.md) for the complete
-handling policy. The SQL dump is ignored by Git and should be refreshed only
-through the approved private file process.
-
-## Clean Clone Setup
-
-1. Clone the repository and read [CONTRIBUTING.md](../../CONTRIBUTING.md).
-2. Request the local SQL dump through approved private file storage and place it
-   at the repository root as `2169291_shamamsa.sql`.
-3. For ordinary PHP/frontend work, run Docker Compose as described below.
-4. Only if changing Ask Zico, create the ignored `.env` and
-   `workers/assistant/.dev.vars` files from their tracked examples, then obtain
-   the required values from Bitwarden.
-5. Confirm `git status` does not show secret files or the database dump before
-   opening a pull request.
+The SQL dump is ignored by Git. Refresh it manually from production when you
+need current data.
 
 ## First Run
 
@@ -123,7 +108,7 @@ Docker sets `SECRETS_ENV_PRECEDENCE=1`, so the environment variables in
 `docker-compose.yml` win even if a local `secrets.php` exists. You do not need to
 move your production/manual `secrets.php` out of the way to run the Docker stack.
 
-Ask Zico is optional for ordinary site work. When changing it, follow [Secrets and Local Files](secrets-and-local-files.md), create a root `.env` file from `.env.example`, and set the PHP-facing secrets:
+For Ask Zico, create a root `.env` file from `.env.example` and set the PHP-facing secrets:
 
 ```text
 ASSISTANT_WORKER_BASE_URL=http://localhost:8787
@@ -159,9 +144,7 @@ still runs locally, but the bindings marked `remote: true` in
 Vectorize, KV, and D1. Writes to those bindings affect the configured remote
 resources.
 
-### Remote-binding risk
- local Ask Zico calls as access to shared cloud services. Do not run ingestion, migrations, broad evaluations, or other write-capable operations without the required approval and a scoped verification plan.
- legacy floating chatbot posts to same-origin `/chatbot/chatbot.php`. This
+The legacy floating chatbot posts to same-origin `/chatbot/chatbot.php`. This
 keeps local Docker pages on `http://localhost:8080` from calling the production
 PHP endpoint and triggering browser CORS preflight failures.
 

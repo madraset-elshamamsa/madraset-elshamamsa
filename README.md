@@ -27,10 +27,6 @@ For the Docker-based local environment:
 docker compose up
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for pull-request expectations and
-[Contributor Workflows](docs/Platform/contributor-workflows.md) for safe
-area-specific development guidance. See [Secrets and Local Files](docs/Platform/secrets-and-local-files.md) for Bitwarden and private-file handling.
-
 ## Deployment Status
 
 GitHub deployment is intentionally not treated as production-ready yet. The current goal is to get the private GitHub repository online safely first, then enable CI/CD through later reviewed PRs.
@@ -45,13 +41,16 @@ Local/server-only files are ignored by Git:
 
 - `.env`
 - `.env.*`
+- `madraset-elshamamsa.com/api/config.php`
+- `madraset-elshamamsa.com/php/Config.php`
 - `madraset-elshamamsa.com/php/secrets.php`
 
 Use these tracked examples as templates:
 
 - `.env.example`
+- `madraset-elshamamsa.com/api/config.example.php`
+- `madraset-elshamamsa.com/php/Config.example.php`
 - `madraset-elshamamsa.com/php/secrets.example.php`
-- `workers/assistant/.dev.vars.example`
 
 Before pushing to GitHub, rotate any DB, R2, OneSignal, or Resend key that has ever been committed, shared, or pasted outside a private local context.
 
