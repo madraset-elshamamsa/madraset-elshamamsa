@@ -35,3 +35,4 @@ plans/done/
 .claude/
 
 scripts/rate_limit_probe.py
+.worktrees/
