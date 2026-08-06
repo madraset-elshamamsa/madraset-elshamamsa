@@ -14,6 +14,7 @@
     --el-secondary: #3d6f8f;
     --el-accent: #c9952f;
     --el-accent-soft: #fff4d7;
+    --el-focus: #245b4f;
     --el-warning: #f18701;
     --el-danger: #b85042;
     --el-bg-light: #f8f9fa;
@@ -24,6 +25,8 @@
 /* Dark Mode Overrides */
 html[data-mdb-theme="dark"],
 [data-bs-theme="dark"] {
+    --el-primary-strong: #b8d7f2;
+    --el-focus: #8ab4df;
     --el-ink: #e0e0e0;
     --el-muted: #9e9e9e;
     --el-surface: #1a1a1a;
@@ -36,6 +39,8 @@ html[data-mdb-theme="dark"],
 /* Fallback for system dark mode (only if not explicitly set to light) */
 @media (prefers-color-scheme: dark) {
     :root:not([data-mdb-theme="light"]) {
+        --el-primary-strong: #b8d7f2;
+        --el-focus: #8ab4df;
         --el-ink: #e0e0e0;
         --el-muted: #9e9e9e;
         --el-surface: #1a1a1a;
@@ -87,8 +92,49 @@ html[data-mdb-theme="dark"],
     100% { background-position: -200% 0; }
 }
 
+/* Catalog search */
+.el-catalog-search {
+    max-width: 42rem;
+    margin-inline: auto;
+}
+
+.el-catalog-search:focus-within {
+    outline: 3px solid var(--el-focus);
+    outline-offset: 3px;
+    border-radius: var(--el-radius);
+}
+
+.el-catalog-search .form-label {
+    color: var(--el-ink);
+}
+.el-empty-search {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.el-empty-search.is-visible {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: var(--bs-alert-padding-y, 1rem) var(--bs-alert-padding-x, 1rem);
+    margin: 1rem 0 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    border: var(--bs-alert-border, 1px solid var(--el-border));
+}
+
+
 /* School Cards */
 .el-school-card {
+    min-width: 0;
     transition: transform 0.2s, box-shadow 0.2s;
     border: 1px solid var(--el-border);
     border-radius: var(--el-radius);
@@ -111,6 +157,7 @@ html[data-mdb-theme="dark"],
 }
 
 .el-course-card {
+    min-width: 0;
     border: 1px solid var(--el-border);
     border-radius: var(--el-radius);
     box-shadow: none;
@@ -121,6 +168,32 @@ html[data-mdb-theme="dark"],
 .el-course-card:hover {
     transform: translateY(-2px);
     box-shadow: var(--el-shadow);
+}
+
+:is(.el-school-card, .el-course-card):focus-within {
+    outline: 3px solid var(--el-focus);
+    outline-offset: 3px;
+}
+
+:is(.el-school-card, .el-course-card) :is(.card-title, .card-text) {
+    overflow-wrap: anywhere;
+}
+
+:is(.el-school-card, .el-course-card) .card-footer {
+    flex-wrap: wrap;
+}
+
+:is(.el-school-card, .el-course-card) .card-footer .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    white-space: normal;
+}
+
+:is(.el-school-card, .el-course-card) .card-footer .btn:focus-visible {
+    outline: 3px solid var(--el-focus);
+    outline-offset: 2px;
 }
 
 .el-course-card__img {
@@ -159,10 +232,20 @@ html[data-mdb-theme="dark"],
 }
 
 .el-lesson-item {
+    flex-wrap: wrap;
+    min-height: 44px;
     background-color: var(--el-surface) !important;
     color: var(--el-ink) !important;
     border-bottom: 1px solid var(--el-border) !important;
-    transition: background-color 0.2s;
+    transition: background-color 0.2s, box-shadow 0.2s;
+    overflow-wrap: anywhere;
+}
+
+.el-lesson-item:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: 3px solid var(--el-focus);
+    outline-offset: -3px;
 }
 
 .el-lesson-item:last-child {
@@ -180,6 +263,31 @@ html[data-mdb-theme="dark"],
     text-transform: uppercase;
     letter-spacing: 0.05rem;
     border-bottom: 1px solid var(--el-border) !important;
+}
+
+@media (max-width: 576px) {
+    :is(.el-school-card, .el-course-card) .card-footer .btn {
+        flex: 1 1 100%;
+    }
+
+    .el-lesson-item > .flex-fill {
+        flex-basis: calc(100% - 4rem);
+        min-width: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .el-school-card,
+    .el-course-card,
+    .el-lesson-item,
+    .el-progress__bar {
+        transition: none;
+    }
+
+    .el-school-card:hover,
+    .el-course-card:hover {
+        transform: none;
+    }
 }
 
 /* Resume Section */

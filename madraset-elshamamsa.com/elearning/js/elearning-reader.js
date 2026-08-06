@@ -5,13 +5,12 @@
     const lessonId = page.lessonId;
     const courseId = page.courseId;
 
-    if (!lessonId || !courseId || !window.ElearningApi) return;
-
     const wrap = document.getElementById('el-reader-wrap');
     const toggleBtn = document.getElementById('el-sidebar-toggle');
     const toggleIcon = document.getElementById('el-sidebar-toggle-icon');
     const closeBtn = document.getElementById('el-sidebar-close');
     const overlay = document.getElementById('el-sidebar-overlay');
+    const sidebar = document.getElementById('el-reader-sidebar');
     const markBtn = document.getElementById('el-mark-complete-btn');
     const loginPrompt = document.getElementById('el-login-prompt');
     const content = document.getElementById('el-lesson-content');
@@ -19,6 +18,100 @@
 
     const LS_KEY = 'el-sidebar-open';
     let inProgressFired = false;
+
+    function normalizeOutlineTitle(value) {
+        return String(value || '')
+            .normalize('NFKD')
+            .replace(/[\u064b-\u065f\u0670]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toLocaleLowerCase('ar');
+    }
+
+    function createHeadingId(heading, index, usedIds) {
+        if (
+            heading.id &&
+            !usedIds.has(heading.id) &&
+            document.querySelectorAll('#' + CSS.escape(heading.id)).length === 1
+        ) {
+            usedIds.add(heading.id);
+            return heading.id;
+        }
+
+        const sourceTitle = heading.getAttribute('data-outline-title') || heading.textContent;
+        const slug = normalizeOutlineTitle(sourceTitle)
+            .replace(/[^\p{Letter}\p{Number}]+/gu, '-')
+            .replace(/^-|-$/g, '');
+        const baseId = 'el-section-' + (slug || String(index + 1));
+        let candidate = baseId;
+        let suffix = 2;
+
+        while (usedIds.has(candidate) || document.getElementById(candidate)) {
+            candidate = baseId + '-' + suffix;
+            suffix += 1;
+        }
+
+        heading.id = candidate;
+        usedIds.add(candidate);
+        return candidate;
+    }
+
+    function initializeOutlineLinks() {
+        const outline = document.getElementById('el-lesson-outline');
+        if (!content || !outline) return;
+
+        const prefersReducedMotion = window.matchMedia(
+            '(prefers-reduced-motion: reduce)'
+        ).matches;
+        const headings = Array.from(content.querySelectorAll('h2, h3'));
+        const headingByTitle = new Map();
+        const usedIds = new Set();
+
+        headings.forEach(function (heading, index) {
+            createHeadingId(heading, index, usedIds);
+            const aliases = [
+                heading.getAttribute('data-outline-title'),
+                heading.textContent
+            ];
+
+            aliases.forEach(function (alias) {
+                const normalized = normalizeOutlineTitle(alias);
+                if (!normalized) return;
+                if (!headingByTitle.has(normalized)) headingByTitle.set(normalized, []);
+                if (!headingByTitle.get(normalized).includes(heading)) {
+                    headingByTitle.get(normalized).push(heading);
+                }
+            });
+        });
+
+        outline.querySelectorAll('a[data-outline-title]').forEach(function (link) {
+            const title = link.getAttribute('data-outline-title');
+            const candidates = headingByTitle.get(normalizeOutlineTitle(title));
+            const heading = candidates && candidates.shift();
+
+            if (!heading) {
+                const fallback = document.createElement('span');
+                fallback.className = 'el-lesson-outline__text';
+                fallback.textContent = link.textContent;
+                link.replaceWith(fallback);
+                return;
+            }
+
+            link.href = '#' + heading.id;
+            heading.setAttribute('tabindex', '-1');
+            link.addEventListener('click', function (event) {
+                event.preventDefault();
+                heading.scrollIntoView({
+                    behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                    block: 'start'
+                });
+                heading.focus({ preventScroll: true });
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', '#' + heading.id);
+                }
+            });
+        });
+    }
 
     /* Update the toggle-tab chevron to reflect the current state */
     function syncToggleIcon() {
@@ -28,6 +121,12 @@
            Closed → left-pointing chevron (← pull open)
            Open   → right-pointing chevron (→ push closed) */
         toggleIcon.className = 'fas fa-chevron-' + (isOpen ? 'right' : 'left');
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(isOpen));
+        if (sidebar) {
+            sidebar.inert = !isOpen;
+            sidebar.setAttribute('aria-hidden', String(!isOpen));
+        }
+        if (overlay) overlay.setAttribute('aria-hidden', String(!isOpen));
     }
 
     function openSidebar() {
@@ -35,20 +134,58 @@
         wrap.classList.add('sidebar-open');
         try { localStorage.setItem(LS_KEY, '1'); } catch (e) { }
         syncToggleIcon();
+        if (closeBtn) closeBtn.focus();
     }
 
-    function closeSidebar() {
+    function closeSidebar(restoreFocus) {
         if (!wrap) return;
         wrap.classList.remove('sidebar-open');
         try { localStorage.removeItem(LS_KEY); } catch (e) { }
         syncToggleIcon();
+        if (restoreFocus && toggleBtn) toggleBtn.focus();
     }
 
     function toggleSidebar() {
         if (wrap && wrap.classList.contains('sidebar-open')) {
-            closeSidebar();
+            closeSidebar(true);
         } else {
             openSidebar();
+        }
+    }
+
+    function trapSidebarFocus(event) {
+        if (
+            event.key !== 'Tab' ||
+            !sidebar ||
+            !wrap ||
+            !wrap.classList.contains('sidebar-open')
+        ) return;
+
+        const focusable = Array.from(sidebar.querySelectorAll(
+            'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter(function (element) {
+            return !element.hidden && element.getAttribute('aria-hidden') !== 'true';
+        });
+
+        if (!focusable.length) {
+            event.preventDefault();
+            return;
+        }
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!sidebar.contains(document.activeElement)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+            return;
+        }
+
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
         }
     }
 
@@ -155,9 +292,19 @@
         }
     }
 
+    initializeOutlineLinks();
+
     if (toggleBtn) toggleBtn.addEventListener('click', toggleSidebar);
-    if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
-    if (overlay) overlay.addEventListener('click', closeSidebar);
+    if (closeBtn) closeBtn.addEventListener('click', function () { closeSidebar(true); });
+    if (overlay) overlay.addEventListener('click', function () { closeSidebar(true); });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && wrap && wrap.classList.contains('sidebar-open')) {
+            closeSidebar(true);
+        }
+        trapSidebarFocus(event);
+    });
+
+    if (!lessonId || !courseId || !window.ElearningApi) return;
 
     window.ElearningApi.loadSession().then(function (session) {
         if (!session.authenticated) {
@@ -265,7 +412,10 @@
                     '</div>',
                     '</div>'
                 ].join('');
-                resultEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                const prefersReducedMotion = window.matchMedia(
+                    '(prefers-reduced-motion: reduce)'
+                ).matches;
+                resultEl.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'nearest' });
             }
             if (submitBtn) {
                 submitBtn.disabled = false;

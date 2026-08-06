@@ -58,15 +58,18 @@ $allLessons = $siblingsStmt->fetchAll(PDO::FETCH_ASSOC);
 // Build prev/next lesson navigation
 $currentIndex = null;
 foreach ($allLessons as $i => $l) {
-    if ((int)$l['id'] === $lessonId) { $currentIndex = $i; break; }
+    if ((int) $l['id'] === $lessonId) {
+        $currentIndex = $i;
+        break;
+    }
 }
 $prevLesson = ($currentIndex > 0) ? $allLessons[$currentIndex - 1] : null;
 $nextLesson = ($currentIndex !== null && $currentIndex < count($allLessons) - 1) ? $allLessons[$currentIndex + 1] : null;
 
 // Section labels for sidebar grouping
 $courseSections = json_decode($lesson['course_sections'] ?? '[]', true) ?: [];
-$outline        = json_decode($lesson['outline'] ?? '[]', true) ?: [];
-$references     = json_decode($lesson['references'] ?? '[]', true) ?: [];
+$outline = json_decode($lesson['outline'] ?? '[]', true) ?: [];
+$references = json_decode($lesson['references'] ?? '[]', true) ?: [];
 
 // Compute lesson content (from CDN/filesystem path or placeholder)
 $lessonContent = '';
@@ -82,253 +85,266 @@ if ($lesson['content_path']) {
     <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/head-includes.php'; ?>
 
     <?php
-    $pageTitle       = htmlspecialchars($lesson['name']) . ' | ' . htmlspecialchars($lesson['course_name']);
+    $pageTitle = htmlspecialchars($lesson['name']) . ' | ' . htmlspecialchars($lesson['course_name']);
     $pageDescription = $lesson['summary'] ?? $lesson['name'];
     $libraryContainer = 'Elearning';
-    $pageShortTitle  = htmlspecialchars($lesson['name']);
+    $pageShortTitle = htmlspecialchars($lesson['name']);
     ?>
 
     <title><?php echo $pageTitle; ?></title>
-    <meta property="og:title"       content="<?php echo $pageTitle; ?>" />
-    <meta name="description"        content="<?php echo htmlspecialchars($pageDescription); ?>">
+    <meta property="og:title" content="<?php echo $pageTitle; ?>" />
+    <meta name="description" content="<?php echo htmlspecialchars($pageDescription); ?>">
     <meta property="og:description" content="<?php echo htmlspecialchars($pageDescription); ?>">
-    <meta property="og:url"         content="https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=<?php echo $lessonId; ?>" />
+    <meta property="og:url"
+        content="https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=<?php echo $lessonId; ?>" />
 
-    <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=2" />
-    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=2" />
+    <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=3" />
+    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=3" />
 </head>
 
 <body>
 
-<header>
-    <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"; ?>
-</header>
+    <header>
+            <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"; ?>
+    </header>
 
-<?php require $_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"; ?>
+        <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"; ?>
 
 
-<div class="el-reader-wrap" id="el-reader-wrap">
+    <div class="el-reader-wrap" id="el-reader-wrap">
 
-    <!-- ===================== MAIN CONTENT ===================== -->
-    <main class="el-reader-main">
+        <!-- ===================== MAIN CONTENT ===================== -->
+        <main class="el-reader-main">
 
-        <!-- Lesson Header -->
-        <header class="mb-4">
-            <h1 class="fw-light mb-1"><?php echo htmlspecialchars($lesson['name']); ?></h1>
-            <div class="text-muted small d-flex align-items-center gap-3 flex-wrap">
-                <span><i class="fas fa-layer-group ms-1"></i> <?php echo htmlspecialchars($lesson['course_name']); ?></span>
-                <?php if ($lesson['estimated_minutes']): ?>
-                <span><i class="fas fa-clock ms-1"></i> <?php echo (int)$lesson['estimated_minutes']; ?> دقيقة</span>
-                <?php endif; ?>
-                <span id="el-reader-status-label" class="badge bg-secondary">بدأت قراءتها</span>
-            </div>
-        </header>
-
-        <!-- Media (if any) -->
-        <?php if ($lesson['media_url']): ?>
-        <div class="ratio ratio-16x9 mb-4 rounded overflow-hidden">
-            <iframe src="<?php echo htmlspecialchars($lesson['media_url']); ?>"
-                    allowfullscreen loading="lazy"
-                    title="<?php echo htmlspecialchars($lesson['name']); ?>"></iframe>
-        </div>
-        <?php endif; ?>
-
-        <!-- Lesson Content -->
-        <article class="el-lesson-content mb-5" id="el-lesson-content">
-            <!-- Outline -->
-            <?php if (!empty($outline)): ?>
-            <div class="card border-0 bg-light p-3 mt-4">
-                <h2 class="h6 fw-bold mb-2"><i class="fas fa-list ms-2"></i> محتويات الدرس</h2>
-                <ol class="mb-0 ps-3">
-                    <?php foreach ($outline as $item): ?>
-                    <li><?php echo htmlspecialchars($item['title'] ?? $item); ?></li>
-                    <?php endforeach; ?>
-                </ol>
-            </div>
-            <?php endif; ?>
-
-            <?php if ($lessonContent): ?>
-                <?php echo $lessonContent; /* trusted CDN content */ ?>
-            <?php elseif ($lesson['summary']): ?>
-                <p class="lead"><?php echo htmlspecialchars($lesson['summary']); ?></p>
-                <p class="text-muted fst-italic">المحتوى التفصيلي لهذا الدرس قيد الإعداد.</p>
-            <?php else: ?>
-                <p class="text-muted fst-italic text-center py-5">
-                    <i class="fas fa-hourglass-half fa-2x d-block mb-3"></i>
-                    محتوى هذا الدرس قيد التحضير.
-                </p>
-            <?php endif; ?>
-
-            <!-- PDF Attachment -->
-            <?php if ($lesson['pdf_path']): ?>
-            <div class="alert alert-light border mt-4">
-                <i class="fas fa-file-pdf text-danger ms-2"></i>
-                <a href="<?php echo htmlspecialchars($lesson['pdf_path']); ?>" target="_blank" rel="noopener">
-                    تحميل ملف PDF للدرس
-                </a>
-            </div>
-            <?php endif; ?>
-
-            <!-- References -->
-            <?php if (!empty($references)): ?>
-            <div class="mt-4">
-                <h2 class="h6 fw-bold mb-2"><i class="fas fa-book ms-2"></i> المصادر والمراجع</h2>
-                <ul class="list-unstyled mb-0">
-                    <?php foreach ($references as $ref): ?>
-                    <li class="mb-1">
-                        <?php if (!empty($ref['url'])): ?>
-                        <a href="<?php echo htmlspecialchars($ref['url']); ?>" target="_blank" rel="noopener">
-                            <?php echo htmlspecialchars($ref['title'] ?? $ref['url']); ?>
-                        </a>
-                        <?php else: ?>
-                        <?php echo htmlspecialchars($ref['title'] ?? $ref); ?>
+            <!-- Lesson Header -->
+            <header class="mb-4">
+                <h1 class="fw-light mb-1"><?php echo htmlspecialchars($lesson['name']); ?></h1>
+                <div class="text-muted small d-flex align-items-center gap-3 flex-wrap">
+                    <span><i class="fas fa-layer-group ms-1"></i>
+                        <?php echo htmlspecialchars($lesson['course_name']); ?></span>
+                        <?php if ($lesson['estimated_minutes']): ?>
+                        <span><i class="fas fa-clock ms-1"></i> <?php echo (int) $lesson['estimated_minutes']; ?>
+                            دقيقة</span>
                         <?php endif; ?>
-                    </li>
-                    <?php endforeach; ?>
-                </ul>
-            </div>
-            <?php endif; ?>
-        </article>
+                    <span id="el-reader-status-label" class="badge bg-secondary">بدأت قراءتها</span>
+                </div>
+            </header>
 
-        <!-- Quiz Panel -->
-        <section id="el-quiz-panel" class="el-quiz-panel container-fluid mb-5" style="display:none;">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body p-4">
-                    <h2 class="h5 mb-4"><i class="fas fa-question-circle ms-2 text-primary"></i>أسئلة مراجعة الدرس</h2>
-                    <div id="el-quiz-content">
-                        <!-- Hydrated by JS -->
-                        <div class="text-center py-3">
-                            <div class="spinner-border text-primary" role="status"></div>
+            <!-- Media (if any) -->
+                <?php if ($lesson['media_url']): ?>
+                <div class="ratio ratio-16x9 mb-4 rounded overflow-hidden">
+                    <iframe src="<?php echo htmlspecialchars($lesson['media_url']); ?>" allowfullscreen loading="lazy"
+                        title="<?php echo htmlspecialchars($lesson['name']); ?>"></iframe>
+                </div>
+                <?php endif; ?>
+
+            <!-- Lesson Content -->
+            <article class="el-lesson-content mb-5" id="el-lesson-content">
+                <!-- Outline -->
+                    <?php if (!empty($outline)): ?>
+                    <nav id="el-lesson-outline" class="el-lesson-outline" aria-label="محتويات الدرس">
+                        <p class="el-lesson-outline__title">
+                            <i class="fas fa-list ms-2" aria-hidden="true"></i>
+                            محتويات الدرس
+                        </p>
+                        <ol class="el-lesson-outline__list">
+                                    <?php foreach ($outline as $item):
+                                        $outlineTitle = is_array($item) ? ($item['title'] ?? '') : (string) $item;
+                                        ?>
+                                <li>
+                                    <a href="#" data-outline-title="<?php echo htmlspecialchars($outlineTitle); ?>">
+                                                    <?php echo htmlspecialchars($outlineTitle); ?>
+                                    </a>
+                                </li>
+                                    <?php endforeach; ?>
+                        </ol>
+                    </nav>
+                    <?php endif; ?>
+
+                    <?php if ($lessonContent): ?>
+                        <?php echo $lessonContent; /* trusted CDN content */ ?>
+                    <?php elseif ($lesson['summary']): ?>
+                    <p class="lead"><?php echo htmlspecialchars($lesson['summary']); ?></p>
+                    <p class="text-muted fst-italic">المحتوى التفصيلي لهذا الدرس قيد الإعداد.</p>
+                    <?php else: ?>
+                    <p class="text-muted fst-italic text-center py-5">
+                        <i class="fas fa-hourglass-half fa-2x d-block mb-3"></i>
+                        محتوى هذا الدرس قيد التحضير.
+                    </p>
+                    <?php endif; ?>
+
+                <!-- PDF Attachment -->
+                    <?php if ($lesson['pdf_path']): ?>
+                    <div class="alert alert-light border mt-4">
+                        <i class="fas fa-file-pdf text-danger ms-2"></i>
+                        <a href="<?php echo htmlspecialchars($lesson['pdf_path']); ?>" target="_blank" rel="noopener">
+                            تحميل ملف PDF للدرس
+                        </a>
+                    </div>
+                    <?php endif; ?>
+
+                <!-- References -->
+                    <?php if (!empty($references)): ?>
+                    <div class="mt-4">
+                        <h2 class="h6 fw-bold mb-2"><i class="fas fa-book ms-2"></i> المصادر والمراجع</h2>
+                        <ul class="list-unstyled mb-0">
+                                    <?php foreach ($references as $ref): ?>
+                                <li class="mb-1">
+                                                <?php if (!empty($ref['url'])): ?>
+                                        <a href="<?php echo htmlspecialchars($ref['url']); ?>" target="_blank" rel="noopener">
+                                                            <?php echo htmlspecialchars($ref['title'] ?? $ref['url']); ?>
+                                        </a>
+                                                <?php else: ?>
+                                                        <?php echo htmlspecialchars($ref['title'] ?? $ref); ?>
+                                                <?php endif; ?>
+                                </li>
+                                    <?php endforeach; ?>
+                        </ul>
+                    </div>
+                    <?php endif; ?>
+            </article>
+
+            <!-- Quiz Panel -->
+            <section id="el-quiz-panel" class="el-quiz-panel container-fluid mb-5" style="display:none;">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h2 class="h5 mb-4"><i class="fas fa-question-circle ms-2 text-primary"></i>أسئلة مراجعة الدرس
+                        </h2>
+                        <div id="el-quiz-content">
+                            <!-- Hydrated by JS -->
+                            <div class="text-center py-3">
+                                <div class="spinner-border text-primary" role="status"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- CTA Footer -->
-        <div class="el-reader-cta">
-            <?php if ($prevLesson): ?>
-            <a href="/elearning/Lessons/reader.php?id=<?php echo (int)$prevLesson['id']; ?>"
-               class="btn btn-outline-secondary">
-                <i class="fas fa-arrow-right ms-1"></i>
-                الدرس السابق
-            </a>
-            <?php endif; ?>
+            <!-- CTA Footer -->
+            <div class="el-reader-cta">
+                    <?php if ($prevLesson): ?>
+                    <a href="/elearning/Lessons/reader.php?id=<?php echo (int) $prevLesson['id']; ?>"
+                        class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-right ms-1"></i>
+                        الدرس السابق
+                    </a>
+                    <?php endif; ?>
 
-            <div class="flex-fill text-center">
-                <!-- Logged-in: Mark as complete button -->
-                <button id="el-mark-complete-btn"
-                        class="btn btn-success btn-lg px-4"
+                <div class="flex-fill text-center">
+                    <!-- Logged-in: Mark as complete button -->
+                    <button id="el-mark-complete-btn" class="btn btn-success btn-lg px-4"
                         data-lesson-id="<?php echo $lessonId; ?>"
-                        data-next-url="<?php echo $nextLesson ? '/elearning/Lessons/reader.php?id=' . (int)$nextLesson['id'] : ''; ?>"
+                        data-next-url="<?php echo $nextLesson ? '/elearning/Lessons/reader.php?id=' . (int) $nextLesson['id'] : ''; ?>"
                         style="display:none;">
-                    <i class="fas fa-check-circle ms-2"></i>
-                    أتممت الدرس وأريد المتابعة
+                        <i class="fas fa-check-circle ms-2"></i>
+                        أتممت الدرس وأريد المتابعة
+                    </button>
+                    <!-- Logged-out: prompt to login -->
+                    <a id="el-login-prompt"
+                        href="/login.php?redirect=<?php echo urlencode('/elearning/Lessons/reader.php?id=' . $lessonId); ?>"
+                        class="btn btn-outline-primary btn-lg px-4" style="display:none;">
+                        <i class="fas fa-sign-in-alt ms-2"></i>
+                        سجّل دخولك لحفظ تقدّمك
+                    </a>
+                </div>
+
+                    <?php if ($nextLesson): ?>
+                    <a href="/elearning/Lessons/reader.php?id=<?php echo (int) $nextLesson['id']; ?>"
+                        class="btn btn-outline-primary">
+                        الدرس القادم
+                        <i class="fas fa-arrow-left me-1"></i>
+                    </a>
+                    <?php endif; ?>
+            </div>
+
+        </main>
+        <!-- ===================== END MAIN CONTENT ===================== -->
+
+        <!-- ===================== SIDEBAR ===================== -->
+        <aside class="el-reader-sidebar" id="el-reader-sidebar" aria-label="قائمة دروس الكورس" aria-hidden="true" inert>
+
+            <!-- Sidebar Header -->
+            <div class="el-sidebar-header">
+                <h2 class="h6 fw-bold"><?php echo htmlspecialchars($lesson['course_name']); ?></h2>
+                <button type="button" class="el-sidebar-close-btn" id="el-sidebar-close" aria-label="إغلاق القائمة"
+                    aria-controls="el-reader-sidebar">
+                    <i class="fas fa-times"></i>
                 </button>
-                <!-- Logged-out: prompt to login -->
-                <a id="el-login-prompt"
-                   href="/login.php?redirect=<?php echo urlencode('/elearning/Lessons/reader.php?id=' . $lessonId); ?>"
-                   class="btn btn-outline-primary btn-lg px-4"
-                   style="display:none;">
-                    <i class="fas fa-sign-in-alt ms-2"></i>
-                    سجّل دخولك لحفظ تقدّمك
+            </div>
+            <!-- Course progress bar: hydrated by JS -->
+            <div class="el-sidebar-meta">
+                <div class="el-progress-wrap" id="el-sidebar-progress-wrap">
+                    <div class="el-skeleton__bar"></div>
+                </div>
+                <small class="el-sidebar-progress-text" id="el-sidebar-progress-text"></small>
+            </div>
+
+            <!-- Lesson List -->
+            <nav>
+                    <?php
+                    $lastSection = null;
+                    foreach ($allLessons as $sib):
+                        $sibSection = $sib['section_id'] ?: '';
+                        if ($sibSection !== $lastSection && $sibSection !== ''):
+                            $lastSection = $sibSection;
+                            ?>
+                        <div class="el-sidebar-section"><?php echo htmlspecialchars($sibSection); ?></div>
+                            <?php endif; ?>
+                    <a href="/elearning/Lessons/reader.php?id=<?php echo (int) $sib['id']; ?>"
+                        class="el-sidebar-lesson<?php echo ((int) $sib['id'] === $lessonId ? ' active' : ''); ?>"
+                        id="el-sidebar-item-<?php echo (int) $sib['id']; ?>"
+                        data-lesson-id="<?php echo (int) $sib['id']; ?>">
+                        <span class="el-sidebar-icon" id="el-sidebar-icon-<?php echo (int) $sib['id']; ?>">
+                                    <?php if ((int) $sib['id'] === $lessonId): ?>
+                                <i class="fas fa-circle-dot text-primary"></i>
+                                    <?php else: ?>
+                                <i class="fas fa-circle text-muted" style="font-size:.5rem;"></i>
+                                    <?php endif; ?>
+                        </span>
+                        <span class="flex-fill"><?php echo htmlspecialchars($sib['name']); ?></span>
+                                <?php if ($sib['estimated_minutes']): ?>
+                            <small class="text-muted"><?php echo (int) $sib['estimated_minutes']; ?>د</small>
+                                <?php endif; ?>
+                    </a>
+                    <?php endforeach; ?>
+            </nav>
+
+            <!-- Back to course link -->
+            <div class="el-sidebar-footer">
+                <a href="/elearning/Lessons/?course_id=<?php echo $courseId; ?>"
+                    class="btn btn-outline-secondary btn-sm w-100">
+                    <i class="fas fa-th-list ms-1"></i>
+                    كل دروس الكورس
                 </a>
             </div>
 
-            <?php if ($nextLesson): ?>
-            <a href="/elearning/Lessons/reader.php?id=<?php echo (int)$nextLesson['id']; ?>"
-               class="btn btn-outline-primary">
-                الدرس القادم
-                <i class="fas fa-arrow-left me-1"></i>
-            </a>
-            <?php endif; ?>
-        </div>
+        </aside>
+        <!-- ===================== END SIDEBAR ===================== -->
 
-    </main>
-    <!-- ===================== END MAIN CONTENT ===================== -->
+        <!-- Unified drawer toggle tab — always visible on the right edge -->
+        <button type="button" class="el-sidebar-toggle-tab" id="el-sidebar-toggle"
+            aria-label="إخفاء أو إظهار قائمة الدروس" aria-controls="el-reader-sidebar" aria-expanded="false">
+            <i class="fas fa-chevron-left" id="el-sidebar-toggle-icon"></i>
+        </button>
 
-    <!-- ===================== SIDEBAR ===================== -->
-    <aside class="el-reader-sidebar" id="el-reader-sidebar" aria-label="قائمة دروس الكورس">
+        <!-- Mobile overlay -->
+        <div class="el-sidebar-overlay" id="el-sidebar-overlay" aria-hidden="true"></div>
 
-        <!-- Sidebar Header -->
-        <div class="el-sidebar-header">
-            <h2 class="h6 fw-bold"><?php echo htmlspecialchars($lesson['course_name']); ?></h2>
-            <button class="el-sidebar-close-btn" id="el-sidebar-close" aria-label="إغلاق القائمة">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-        <!-- Course progress bar: hydrated by JS -->
-        <div class="el-sidebar-meta">
-            <div class="el-progress-wrap" id="el-sidebar-progress-wrap">
-                <div class="el-skeleton__bar"></div>
-            </div>
-            <small class="el-sidebar-progress-text" id="el-sidebar-progress-text"></small>
-        </div>
+    </div><!-- .el-reader-wrap -->
 
-        <!-- Lesson List -->
-        <nav>
-            <?php
-            $lastSection = null;
-            foreach ($allLessons as $sib):
-                $sibSection = $sib['section_id'] ?: '';
-                if ($sibSection !== $lastSection && $sibSection !== ''):
-                    $lastSection = $sibSection;
-            ?>
-            <div class="el-sidebar-section"><?php echo htmlspecialchars($sibSection); ?></div>
-            <?php endif; ?>
-            <a href="/elearning/Lessons/reader.php?id=<?php echo (int)$sib['id']; ?>"
-               class="el-sidebar-lesson<?php echo ((int)$sib['id'] === $lessonId ? ' active' : ''); ?>"
-               id="el-sidebar-item-<?php echo (int)$sib['id']; ?>"
-               data-lesson-id="<?php echo (int)$sib['id']; ?>">
-                <span class="el-sidebar-icon" id="el-sidebar-icon-<?php echo (int)$sib['id']; ?>">
-                    <?php if ((int)$sib['id'] === $lessonId): ?>
-                    <i class="fas fa-circle-dot text-primary"></i>
-                    <?php else: ?>
-                    <i class="fas fa-circle text-muted" style="font-size:.5rem;"></i>
-                    <?php endif; ?>
-                </span>
-                <span class="flex-fill"><?php echo htmlspecialchars($sib['name']); ?></span>
-                <?php if ($sib['estimated_minutes']): ?>
-                <small class="text-muted"><?php echo (int)$sib['estimated_minutes']; ?>د</small>
-                <?php endif; ?>
-            </a>
-            <?php endforeach; ?>
-        </nav>
-
-        <!-- Back to course link -->
-        <div class="el-sidebar-footer">
-            <a href="/elearning/Lessons/?course_id=<?php echo $courseId; ?>"
-               class="btn btn-outline-secondary btn-sm w-100">
-                <i class="fas fa-th-list ms-1"></i>
-                كل دروس الكورس
-            </a>
-        </div>
-
-    </aside>
-    <!-- ===================== END SIDEBAR ===================== -->
-
-    <!-- Unified drawer toggle tab — always visible on the right edge -->
-    <button class="el-sidebar-toggle-tab" id="el-sidebar-toggle" aria-label="إخفاء/إظهار قائمة الدروس">
-        <i class="fas fa-chevron-left" id="el-sidebar-toggle-icon"></i>
-    </button>
-
-    <!-- Mobile overlay -->
-    <div class="el-sidebar-overlay" id="el-sidebar-overlay"></div>
-
-</div><!-- .el-reader-wrap -->
-
-<?php require $_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"; ?>
-<?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
-<script src="/elearning/js/elearning-api.js?v=1"></script>
-<script>
-window.ElearningPage = <?php echo json_encode([
-    'type' => 'reader',
-    'lessonId' => $lessonId,
-    'courseId' => $courseId,
-    'nextUrl' => $nextLesson ? '/elearning/Lessons/reader.php?id=' . (int)$nextLesson['id'] : null,
-    'loginUrl' => '/login.php?redirect=' . urlencode('/elearning/Lessons/reader.php?id=' . $lessonId)
-], JSON_UNESCAPED_SLASHES); ?>;
-</script>
-<script src="/elearning/js/elearning-reader.js?v=2"></script>
+        <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"; ?>
+        <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
+    <script src="/elearning/js/elearning-api.js?v=1"></script>
+    <script>
+        window.ElearningPage = <?php echo json_encode([
+            'type' => 'reader',
+            'lessonId' => $lessonId,
+            'courseId' => $courseId,
+            'nextUrl' => $nextLesson ? '/elearning/Lessons/reader.php?id=' . (int) $nextLesson['id'] : null,
+            'loginUrl' => '/login.php?redirect=' . urlencode('/elearning/Lessons/reader.php?id=' . $lessonId)
+        ], JSON_UNESCAPED_SLASHES); ?>;
+    </script>
+    <script src="/elearning/js/elearning-reader.js?v=3"></script>
 </body>
+
 </html>

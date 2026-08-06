@@ -9,18 +9,19 @@
 .el-reader-wrap {
     position: relative;
     min-height: calc(100vh - 120px);
+    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 /* ── Main Content Area ──────────────────────────────────── */
 .el-reader-main {
     direction: rtl;
     padding: 2rem 2.5rem 0;
+    padding-bottom: 7rem;
 }
 
-/* ── Lesson Header / Content / CTA width cap ────────────── */
-.el-reader-main > header,
-.el-lesson-content,
-.el-reader-cta {
+/* ── Lesson header width cap ────────────────────────────── */
+.el-reader-main > header {
     max-width: 960px;
     margin-inline: auto;
 }
@@ -34,9 +35,15 @@
 /* ── Lesson Content Typography ──────────────────────────── */
 .el-lesson-content {
     max-width: 78ch;
+    margin-inline: auto;
+    background: var(--el-surface, #fff);
+    border-radius: var(--el-radius, .5rem);
+    box-shadow: 0 2px 8px rgba(31, 42, 50, .08);
+    padding: clamp(1.25rem, 3vw, 2.5rem);
     font-size: 1.075rem;
     line-height: 1.9;
     color: var(--el-ink, #1f2a32);
+    overflow-wrap: anywhere;
 }
 .el-lesson-content h2 {
     font-size: 1.35rem;
@@ -50,28 +57,59 @@
     margin-top: 1.5rem;
     color: var(--madrasa-light, #4673a2);
 }
+.el-lesson-content :is(h2, h3) {
+    scroll-margin-top: 6rem;
+}
 .el-lesson-content p { margin-bottom: 1.25rem; }
 
-/* RTL blockquote: accent bar on the RIGHT */
+/* Quiet, full-border quotation surface */
 .el-lesson-content blockquote {
-    border-right: 4px solid var(--el-secondary, #7678ed);
-    border-left: none;
+    border: 1px solid var(--el-border);
     padding: .75rem 1.25rem .75rem 1rem;
     background: var(--el-bg-light);
-    border-radius: 0 6px 6px 0;
+    border-radius: var(--el-radius, .5rem);
     color: var(--madrasa-dark, #243a51);
 }
 
-/* ── Outline / References cards ─────────────────────────── */
-.el-lesson-content .card.bg-light {
-    background: var(--el-bg-light) !important;
-    border: 1px solid var(--el-border) !important;
+/* ── Lesson outline ─────────────────────────────────────── */
+.el-lesson-outline {
+    margin-block: 0 2rem;
+    padding: 1rem 1.25rem;
+    background: var(--el-surface-soft);
+    border: 1px solid var(--el-border);
+    border-radius: var(--el-radius, .5rem);
 }
-.el-lesson-content .card.bg-light h2 {
-    color: var(--madrasa-dark, #243a51);
-    border-bottom: none;
-    padding-bottom: 0;
+.el-lesson-outline__title {
+    display: flex;
+    align-items: center;
+    margin: 0 0 .5rem;
     font-size: 1rem;
+    font-weight: 700;
+    color: var(--madrasa-dark, #243a51);
+}
+.el-lesson-outline__list {
+    margin: 0;
+    padding-inline-start: 1.5rem;
+}
+.el-lesson-outline a,
+.el-lesson-outline__text {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--madrasa-dark, #243a51);
+    text-underline-offset: .2em;
+}
+#el-lesson-outline a:focus-visible {
+    outline: 3px solid var(--el-focus, #245b4f);
+    outline-offset: 3px;
+    border-radius: .25rem;
+}
+.el-lesson-content :is(img, video, iframe, table) {
+    max-width: 100%;
+}
+.el-lesson-content pre {
+    max-width: 100%;
+    overflow-x: auto;
 }
 
 /* ════════════════════════════════════════════════════════
@@ -101,7 +139,7 @@
 /* Open state */
 .el-reader-wrap.sidebar-open .el-reader-sidebar {
     transform: translateX(0);
-    box-shadow: -6px 0 32px rgba(0, 0, 0, .18);
+    box-shadow: -4px 0 8px rgba(0, 0, 0, .18);
 }
 
 /* Sidebar dark header */
@@ -176,10 +214,10 @@
     color: var(--madrasa-dark, #243a51);
 }
 .el-sidebar-lesson.active {
-    background: linear-gradient(90deg, var(--el-bg-light) 0%, var(--el-surface-soft) 100%);
+    background: var(--el-bg-light);
     color: var(--madrasa-dark, #243a51);
     font-weight: 600;
-    border-right: 3px solid var(--el-primary, #3d348b);
+    box-shadow: inset 0 0 0 2px var(--el-primary, #3d348b);
 }
 .el-sidebar-lesson.completed { color: #1a7a4a; }
 
@@ -250,7 +288,6 @@
     inset: 0;
     background: rgba(0,0,0,.42);
     z-index: 1045;  /* between page and drawer */
-    backdrop-filter: blur(1px);
 }
 .el-reader-wrap.sidebar-open .el-sidebar-overlay {
     display: block;
@@ -263,6 +300,8 @@
 
 /* ── Footer CTA Bar ─────────────────────────────────────── */
 .el-reader-cta {
+    max-width: 960px;
+    margin-inline: auto;
     position: sticky;
     bottom: 0;
     background: var(--el-surface);
@@ -312,7 +351,7 @@
 
 /* ── Responsive ─────────────────────────────────────────── */
 @media (max-width: 768px) {
-    .el-reader-main { padding: 1.25rem 1rem 0; }
+    .el-reader-main { padding: 1.25rem 1rem 7rem; }
 
     /* Narrower drawer on small screens */
     .el-reader-sidebar {
@@ -322,6 +361,18 @@
     .el-reader-wrap.sidebar-open .el-sidebar-toggle-tab {
         right: min(300px, 85vw);
     }
+    .el-reader-cta {
+        flex-wrap: wrap;
+        padding: .75rem;
+    }
+    .el-reader-cta > .flex-fill {
+        flex-basis: 100%;
+        order: -1;
+    }
+    .el-reader-cta .btn {
+        min-height: 44px;
+        white-space: normal;
+    }
 }
 
 @media (max-width: 480px) {
@@ -329,5 +380,24 @@
     .el-sidebar-toggle-tab {
         height: 3.5rem;
         width: 1.4rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:focus-within {
+        scroll-behavior: auto;
+    }
+    .el-reader-sidebar {
+        transition: none;
+    }
+    .el-sidebar-toggle-tab {
+        transition: none;
+    }
+    .el-sidebar-toggle-tab i {
+        transition: none;
+    }
+    .el-reader-wrap.sidebar-open .el-sidebar-overlay,
+    #el-quiz-result .alert {
+        animation: none;
     }
 }

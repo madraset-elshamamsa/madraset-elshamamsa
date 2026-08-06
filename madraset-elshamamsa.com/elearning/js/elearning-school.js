@@ -30,7 +30,9 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
             if (emptyState) {
-                emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+                var noResults = visibleCount === 0;
+                emptyState.textContent = noResults ? 'مفيش نتايج مطابقة للبحث.' : '';
+                emptyState.classList.toggle('is-visible', noResults);
             }
         }
 
