@@ -19,9 +19,9 @@ if (!isset($sefrId))
                 <div class="accordion-body text-large">
                     <section id="section0" class="text-large">
                         <h2 class="indigo-text fw-light">كرامة ملك فارس</h2>
-                        <span class="badge bg-success-soft">إصحاح 1 و 2</span>
+                        <span class="badge badge-primary">إصحاح 1 و 2</span>
 
-                        <div class="col-12 text-center">
+                        <div class="col-12 text-center mt-3">
                             <figure class="figure mx-2 mb-3">
                                 <img data-lazysrc="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/1.jpg"
                                     class="img-fluid" alt="" id="img-1">
@@ -209,12 +209,15 @@ if (!isset($sefrId))
                     <hr class="my-5">
                     <section id="section1" class="text-large">
                         <h2 class="indigo-text fw-light">خطّة هامان ضد اليهود</h2>
-                        <span class="badge bg-success-soft">إصحاح 3</span>
-                        <div class="col-12 text-center">
-                            <a href="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/2.jpg">
-                                <img data-lazysrc="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/2.jpg"
-                                    class="img-fluid mx-2 mb-3" alt="">
-                            </a>
+                        <span class="badge badge-primary">إصحاح 3</span>
+
+                        <div class="col-12 text-center mt-3">
+                            <figure class="figure mx-2 mb-3">
+                                <img data-lazysrc="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/2-ara.jpg"
+                                    class="img-fluid" alt="" id="img-1">
+                                <figcaption class="figure-caption text-primary">الصورة من موقع <a
+                                        href="https://bibleproject.com/">Bible Project</a></figcaption>
+                            </figure>
                         </div>
 
                         <div class="text-readable">
@@ -231,14 +234,14 @@ if (!isset($sefrId))
                                 <br>
                                 <li>
                                     <span class="text-primary">
-                                        مردخاي كان كاره هامان لأنه من نسل عماليق
+                                        هامان من نسل عماليق
                                     </span>
                                     بن عيسو (أجاج) اللي أسائوا لبني إسرائيل في الصحراء ... و شاول الملك بعد كده لم يقتل
                                     أجاج رغم أمر ربنا ... و بقيت العداوة بين إسرائيل و عماليق
                                 </li>
                                 <br>
                                 <li>
-                                    بالتالي لم
+                                    بالتالي مردخاي لم
                                     <span class="text-primary">
                                         يُعطي هامان الكرامة المبالغ فيها اللي للملك
                                     </span>
@@ -279,14 +282,15 @@ if (!isset($sefrId))
                     <hr class="my-5">
                     <section id="section2" class="text-large">
                         <h2 class="indigo-text fw-light">صوم و صلاة من أجل إبطال الأمر</h2>
-                        <span class="badge bg-success-soft">إصحاح 4 و 5</span>
+                        <span class="badge badge-primary">إصحاح 4 و 5</span>
                         <div class="clearfix mb-5">
                             <div class="float-md-end col-12 col-md-6 text-center">
-                                <a
-                                    href="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/3.jpg">
-                                    <img data-lazysrc="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/3.jpg"
-                                        class="img-fluid mx-2 mb-3" alt="">
-                                </a>
+                                <figure class="figure mx-2 mb-3">
+                                    <img data-lazysrc="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/3-ara.jpg"
+                                        class="img-fluid" alt="" id="img-1">
+                                    <figcaption class="figure-caption text-primary">الصورة من موقع <a
+                                            href="https://bibleproject.com/">Bible Project</a></figcaption>
+                                </figure>
                             </div>
                             <div class="text-readable">
                                 <h3 class="mt-5 mb-3">
@@ -371,11 +375,12 @@ if (!isset($sefrId))
                         </div>
                         <div class="clearfix mb-5">
                             <div class="float-md-end col-12 col-md-6 text-center">
-                                <a
-                                    href="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/4.JPG">
-                                    <img data-lazysrc="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/4.JPG"
-                                        class="img-fluid mx-2 mb-3" alt="">
-                                </a>
+                                <figure class="figure mx-2 mb-3">
+                                    <img data-lazysrc="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/4.jpg"
+                                        class="img-fluid" alt="" id="img-1">
+                                    <figcaption class="figure-caption text-primary">الصورة من موقع <a
+                                            href="https://bibleproject.com/">Bible Project</a></figcaption>
+                                </figure>
                             </div>
                             <div class="text-readable">
 
@@ -429,14 +434,15 @@ if (!isset($sefrId))
                     <hr class="my-5">
                     <section id="section3" class="text-large">
                         <h2 class="indigo-text fw-light">تدخّل الله</h2>
-                        <span class="badge bg-success-soft">إصحاح 6 ل 8</span>
+                        <span class="badge badge-primary">إصحاح 6 ل 8</span>
                         <div class="clearfix mb-5">
                             <div class="float-md-end col-12 col-md-6 text-center">
-                                <a
-                                    href="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/5.JPG">
-                                    <img data-lazysrc="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/5.JPG"
-                                        class="img-fluid mx-2 mb-3" alt="">
-                                </a>
+                                <figure class="figure mx-2 mb-3">
+                                    <img data-lazysrc="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/5.jpg"
+                                        class="img-fluid" alt="" id="img-1">
+                                    <figcaption class="figure-caption text-primary">الصورة من موقع <a
+                                            href="https://bibleproject.com/">Bible Project</a></figcaption>
+                                </figure>
                             </div>
                             <div class="text-readable">
                                 <h3 class="mt-5 mb-3">
@@ -502,11 +508,12 @@ if (!isset($sefrId))
                         <hr>
                         <div class="clearfix mb-5">
                             <div class="float-md-end col-12 col-md-6 text-center">
-                                <a
-                                    href="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/6.JPG">
-                                    <img data-lazysrc="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/6.JPG"
-                                        class="img-fluid mx-2 mb-3" alt="">
-                                </a>
+                                <figure class="figure mx-2 mb-3">
+                                    <img data-lazysrc="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/6.jpg?v=1"
+                                        class="img-fluid" alt="" id="img-1">
+                                    <figcaption class="figure-caption text-primary">الصورة من موقع <a
+                                            href="https://bibleproject.com/">Bible Project</a></figcaption>
+                                </figure>
                             </div>
                             <div class="text-readable">
                                 <h3 class="mt-5 mb-3">
@@ -610,7 +617,7 @@ if (!isset($sefrId))
                     <hr class="my-5">
                     <section id="section4" class="text-large">
                         <h2 class="indigo-text fw-light">انتصار اليهود</h2>
-                        <span class="badge bg-success-soft">إصحاح 9 و 10</span>
+                        <span class="badge badge-primary">إصحاح 9 و 10</span>
                         <div class="col-12 text-center">
                             <a href="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/8.JPG">
                                 <img data-lazysrc="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/8.JPG"
