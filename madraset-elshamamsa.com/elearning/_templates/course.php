@@ -63,22 +63,23 @@ $level = (int) ($courseData['level'] ?? 0);
     <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/head-includes.php'; ?>
 
     <?php
-    $pageTitle       = htmlspecialchars($courseData['name']) . ' | ' . htmlspecialchars($courseData['school_name'] ?? 'المدرسة الإلكترونية');
+    $pageTitle = htmlspecialchars($courseData['name']) . ' | ' . htmlspecialchars($courseData['school_name'] ?? 'المدرسة الإلكترونية');
     $pageDescription = $courseData['description'] ?? 'دروس كورس ' . $courseData['name'];
     $libraryContainer = 'Elearning';
-    $pageShortTitle  = htmlspecialchars($courseData['name']);
+    $pageShortTitle = htmlspecialchars($courseData['name']);
     ?>
 
     <title><?php echo $pageTitle; ?></title>
-    <meta property="og:title"       content="<?php echo $pageTitle; ?>" />
-    <meta name="description"        content="<?php echo htmlspecialchars($pageDescription); ?>">
+    <meta property="og:title" content="<?php echo $pageTitle; ?>" />
+    <meta name="description" content="<?php echo htmlspecialchars($pageDescription); ?>">
     <meta property="og:description" content="<?php echo htmlspecialchars($pageDescription); ?>">
-    <meta property="og:url"         content="https://madraset-elshamamsa.com/elearning/Lessons/?course_id=<?php echo $courseId; ?>" />
+    <meta property="og:url"
+        content="https://madraset-elshamamsa.com/elearning/Lessons/?course_id=<?php echo $courseId; ?>" />
     <?php if ($courseData['image_url']): ?>
-    <meta property="og:image"       content="<?php echo htmlspecialchars($courseData['image_url']); ?>" />
+        <meta property="og:image" content="<?php echo htmlspecialchars($courseData['image_url']); ?>" />
     <?php endif; ?>
 
-    <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=2" />
+    <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=5" />
 </head>
 
 <body>
@@ -91,16 +92,17 @@ $level = (int) ($courseData['level'] ?? 0);
         <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"; ?>
         <?php include $_SERVER['DOCUMENT_ROOT'] . "/common/announcement.php"; ?>
 
-        <!-- Course Hero Card -->
-        <section class="el-page-band mt-1 mb-4">
-            <div class="container">
+        <div class="container el-main-surface mt-1 mb-5">
+
+            <!-- Course Hero Card -->
+            <section class="el-page-band mb-4">
                 <div class="divider-new">
                     <h1 class="text-center mx-3 fw-light">
                         <?php echo htmlspecialchars($courseData['name']); ?>
                         <?php if ($level && isset($levelLabels[$level])): ?>
-                        <span class="badge bg-<?php echo $levelColors[$level]; ?> fs-6 ms-2 align-middle">
-                            <?php echo $levelLabels[$level]; ?>
-                        </span>
+                            <span class="badge bg-<?php echo $levelColors[$level]; ?> fs-6 ms-2 align-middle">
+                                <?php echo $levelLabels[$level]; ?>
+                            </span>
                         <?php endif; ?>
                     </h1>
                 </div>
@@ -108,16 +110,16 @@ $level = (int) ($courseData['level'] ?? 0);
                 <div class="row">
                     <div class="col-12 col-lg-8 offset-lg-2 text-center">
                         <?php if ($courseData['description']): ?>
-                        <p class="lead fw-normal"><?php echo htmlspecialchars($courseData['description']); ?></p>
+                            <p class="lead fw-normal"><?php echo htmlspecialchars($courseData['description']); ?></p>
                         <?php endif; ?>
 
                         <!-- Back to school link -->
                         <?php if ($courseData['school_url']): ?>
-                        <a href="https://madraset-elshamamsa.com/elearning/<?php echo htmlspecialchars($courseData['school_url']); ?>/"
-                           class="btn btn-outline-secondary btn-sm mb-3">
-                            <i class="fas fa-arrow-right ms-1"></i>
-                            عودة لـ <?php echo htmlspecialchars($courseData['school_name']); ?>
-                        </a>
+                            <a href="https://madraset-elshamamsa.com/elearning/<?php echo htmlspecialchars($courseData['school_url']); ?>/"
+                                class="btn btn-outline-secondary btn-sm mb-3">
+                                <i class="fas fa-arrow-right mx-1"></i>
+                                عودة لـ <?php echo htmlspecialchars($courseData['school_name']); ?>
+                            </a>
                         <?php endif; ?>
 
                         <!-- Overall course progress (logged-in only, AJAX-hydrated) -->
@@ -129,79 +131,82 @@ $level = (int) ($courseData['level'] ?? 0);
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- Lessons List -->
-        <section class="container py-3 mb-5">
-            <?php if (empty($lessons)): ?>
-            <div class="alert alert-info text-center">
-                <i class="fas fa-info-circle ms-2"></i>
-                مفيش دروس في الكورس ده حالياً
-            </div>
-            <?php else: ?>
-
-            <?php
-            // Group lessons by section if sections defined, else flat list
-            $grouped = [];
-            if (!empty($sections)) {
-                foreach ($sections as $sec) {
-                    $grouped[$sec] = [];
-                }
-                $grouped['أخرى'] = [];
-                foreach ($lessons as $lesson) {
-                    $sec = $lesson['section_id'] ?: 'أخرى';
-                    $grouped[$sec][] = $lesson;
-                }
-                // Remove empty section groups
-                $grouped = array_filter($grouped, function($g) { return !empty($g); });
-            } else {
-                $grouped[''] = $lessons; // Single flat group
-            }
-            $lessonNumber = 0;
-            ?>
-
-            <div class="list-group el-lessons-list">
-                <?php foreach ($grouped as $sectionName => $sectionLessons): ?>
-                    <?php if ($sectionName !== ''): ?>
-                    <div class="list-group-item list-group-item-secondary fw-bold py-2 px-3 el-lesson-section-header">
-                        <i class="fas fa-layer-group ms-2"></i>
-                        <?php echo htmlspecialchars($sectionName); ?>
+            <!-- Lessons List -->
+            <section class="py-3">
+                <?php if (empty($lessons)): ?>
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-info-circle mx-2"></i>
+                        مفيش دروس في الكورس ده حالياً
                     </div>
-                    <?php endif; ?>
+                <?php else: ?>
 
-                    <?php foreach ($sectionLessons as $lesson):
-                        $lessonNumber++;
-                        $lessonId = (int) $lesson['id'];
+                    <?php
+                    // Group lessons by section if sections defined, else flat list
+                    $grouped = [];
+                    if (!empty($sections)) {
+                        foreach ($sections as $sec) {
+                            $grouped[$sec] = [];
+                        }
+                        $grouped['أخرى'] = [];
+                        foreach ($lessons as $lesson) {
+                            $sec = $lesson['section_id'] ?: 'أخرى';
+                            $grouped[$sec][] = $lesson;
+                        }
+                        // Remove empty section groups
+                        $grouped = array_filter($grouped, function ($g) {
+                            return !empty($g);
+                        });
+                    } else {
+                        $grouped[''] = $lessons; // Single flat group
+                    }
+                    $lessonNumber = 0;
                     ?>
-                    <a href="https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=<?php echo $lessonId; ?>"
-                       class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3 el-lesson-item"
-                       id="el-lesson-item-<?php echo $lessonId; ?>"
-                       data-lesson-id="<?php echo $lessonId; ?>">
 
-                        <!-- Status Icon: skeleton shown, replaced by JS -->
-                        <span class="el-lesson-status" id="el-lesson-status-<?php echo $lessonId; ?>">
-                            <span class="badge rounded-circle bg-light text-secondary border" style="width:2rem;height:2rem;line-height:1.4rem;font-size:.85rem;">
-                                <?php echo $lessonNumber; ?>
-                            </span>
-                        </span>
+                    <div class="list-group el-lessons-list">
+                        <?php foreach ($grouped as $sectionName => $sectionLessons): ?>
+                            <?php if ($sectionName !== ''): ?>
+                                <div class="list-group-item list-group-item-secondary fw-bold py-2 px-3 el-lesson-section-header">
+                                    <i class="fas fa-layer-group mx-2"></i>
+                                    <?php echo htmlspecialchars($sectionName); ?>
+                                </div>
+                            <?php endif; ?>
 
-                        <span class="flex-fill">
-                            <span class="fw-medium"><?php echo htmlspecialchars($lesson['name']); ?></span>
-                        </span>
-                        <?php if ($lesson['media_url']): ?>
-                        <span class="badge bg-secondary me-1" title="يحتوي على وسائط">
-                            <i class="fas fa-play"></i>
-                        </span>
-                        <?php endif; ?>
+                            <?php foreach ($sectionLessons as $lesson):
+                                $lessonNumber++;
+                                $lessonId = (int) $lesson['id'];
+                                ?>
+                                <a href="https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=<?php echo $lessonId; ?>"
+                                    class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3 el-lesson-item"
+                                    id="el-lesson-item-<?php echo $lessonId; ?>" data-lesson-id="<?php echo $lessonId; ?>">
 
-                        <i class="fas fa-chevron-left text-muted"></i>
-                    </a>
-                    <?php endforeach; ?>
-                <?php endforeach; ?>
-            </div>
-            <?php endif; ?>
-        </section>
+                                    <!-- Status Icon: skeleton shown, replaced by JS -->
+                                    <span class="el-lesson-status" id="el-lesson-status-<?php echo $lessonId; ?>">
+                                        <span class="badge rounded-circle bg-light text-secondary border"
+                                            style="width:2rem;height:2rem;line-height:1.4rem;font-size:.85rem;">
+                                            <?php echo $lessonNumber; ?>
+                                        </span>
+                                    </span>
+
+                                    <span class="flex-fill">
+                                        <span class="fw-medium"><?php echo htmlspecialchars($lesson['name']); ?></span>
+                                    </span>
+                                    <?php if ($lesson['media_url']): ?>
+                                        <span class="badge bg-secondary me-1" title="يحتوي على وسائط">
+                                            <i class="fas fa-play"></i>
+                                        </span>
+                                    <?php endif; ?>
+
+                                    <i class="fas fa-chevron-left text-muted"></i>
+                                </a>
+                            <?php endforeach; ?>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </section>
+
+        </div>
 
         <?php
         $stringForContactUs = "إيه رأيك في كورس " . htmlspecialchars($courseData['name']) . "؟";
@@ -214,9 +219,10 @@ $level = (int) ($courseData['level'] ?? 0);
     <script src="/elearning/js/elearning-api.js?v=1"></script>
 
     <script>
-    window.ElearningPage = <?php echo json_encode(['type' => 'course', 'courseId' => $courseId], JSON_UNESCAPED_SLASHES); ?>;
+        window.ElearningPage = <?php echo json_encode(['type' => 'course', 'courseId' => $courseId], JSON_UNESCAPED_SLASHES); ?>;
     </script>
     <script src="/elearning/js/elearning-course.js?v=1"></script>
 
 </body>
+
 </html>

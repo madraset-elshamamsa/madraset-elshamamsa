@@ -222,7 +222,7 @@
             markBtn.disabled = true;
             markBtn.classList.remove('btn-success');
             markBtn.classList.add('btn-secondary');
-            markBtn.innerHTML = '<i class="fas fa-check-circle ms-2"></i> Lesson completed';
+            markBtn.innerHTML = '<i class="fas fa-check-circle mx-2"></i> Lesson completed';
         }
         const icon = document.getElementById('el-sidebar-icon-' + lessonId);
         if (icon) icon.innerHTML = '<i class="fas fa-check-circle text-success"></i>';
@@ -463,7 +463,7 @@
                     markBtn.disabled = false;
                     markBtn.classList.add('btn-success');
                     markBtn.classList.remove('btn-secondary');
-                    markBtn.innerHTML = '<i class="fas fa-check-circle ms-2"></i> Complete lesson and continue';
+                    markBtn.innerHTML = '<i class="fas fa-check-circle mx-2"></i> Complete lesson and continue';
                     alert('Could not save progress. Check your connection and try again.');
                 });
         });

@@ -1,4 +1,4 @@
-<?php require ("elearning-start.php"); ?>
+<?php require("elearning-start.php"); ?>
 
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -11,10 +11,10 @@
     <!-- Specific parts -->
     <?php
     $pageTitle = "المدرسة الإلكترونية | مدرسة الشمامسة | كنيسة السيدة العذراء بالدقي";
-    
+
     // For breadcrumb
     $libraryContainer = ""; // Top level of eLearning
-    $pageShortTitle = "المدرسة الإلكترونية"; 
+    $pageShortTitle = "المدرسة الإلكترونية";
     $pageDescription = "اتعلّم مناهج طقس وألحان الكنيسة و لغتها القبطية online من مرحلة حضانة لحد ثانوي.";
     ?>
 
@@ -29,107 +29,112 @@
     <!-- Image -->
     <meta property="og:image" content="https://madraset-elshamamsa.com/apple-touch-icon.png" />
 
-    <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=3" />
+    <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=5" />
 </head>
 
 <body>
 
     <header>
-        <?php require ($_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"); ?>
+        <?php require($_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"); ?>
     </header>
 
     <main>
         <!-- Start breadcrumb -->
-        <?php require ($_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"); ?>
+        <?php require($_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"); ?>
         <!-- End breadcrumb -->
-        <?php include ($_SERVER['DOCUMENT_ROOT'] . "/common/announcement.php"); ?>
+        <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/announcement.php"); ?>
 
-        <!-- Start Dashboard Hero Section -->
-        <section class="container mt-2 mb-4">
-            <div class="el-hero py-5 px-3">
-                
-                <!-- Logged-out state -->
-                <div id="el-hero-logged-out" style="display: none;">
-                    <div class="fw-light mb-3 h1">أهلاً بك في المدرسة الإلكترونية</div>
-                    <p class="lead mb-4"><?php echo $pageDescription; ?></p>
-                    <a href="https://madraset-elshamamsa.com/login.php"
-                       class="btn btn-light btn-lg text-primary">
-                        <i class="fas fa-sign-in-alt ms-2"></i>
-                        سجّل دخولك عشان تبدأ
-                    </a>
-                </div>
+        <div class="container el-main-surface mt-2 mb-5">
 
-                <!-- Logged-in state (hidden by default; hydrated via JS) -->
-                <div id="el-hero-logged-in" style="display: none;">
-                    <div class="fw-light mb-3 h1">
-                        أهلاً بك يا <span id="el-user-name"></span> 👋
-                    </div>
-                    <p class="lead mb-0" id="el-hero-summary"></p>
-                </div>
+            <!-- Start Dashboard Hero Section -->
+            <section class="mb-4">
+                <div class="el-hero py-5 px-3">
 
-                <!-- Skeleton Loader -->
-                <div id="el-hero-skeleton">
-                    <div class="spinner-border text-light" role="status">
-                        <span class="visually-hidden">Loading...</span>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-        <!-- End Dashboard Hero Section -->
-
-        <!-- Start "Continue Learning" Widget (Most Critical Block) -->
-        <section class="container mb-5" id="el-resume-section" style="display: none;">
-            <div class="card bg-light border-0 shadow-sm">
-                <div class="card-body p-4 row align-items-center">
-                    <div class="col-12 col-md-3 mb-3 mb-md-0 text-center text-md-end">
-                        <img id="el-resume-img" src="" alt="Lesson Thumbnail" class="img-fluid rounded" style="max-height: 120px;" />
-                    </div>
-                    <div class="col-12 col-md-6 text-center text-md-end">
-                        <h2 class="h5 text-primary mb-1">
-                            <i class="fas fa-play-circle ms-2"></i>
-                            كمّل المنهج من مكان ما وقفت
-                        </h2>
-                        <h3 class="h4 mb-1" id="el-resume-course"></h3>
-                        <p class="text-muted mb-0"><small id="el-resume-school"></small> - <span id="el-resume-lesson"></span></p>
-                    </div>
-                    <div class="col-12 col-md-3 text-center text-md-start mt-3 mt-md-0">
-                        <a id="el-resume-btn" href="#" class="btn btn-primary btn-lg">
-                            كمّل الدرس
-                            <i class="fas fa-arrow-left me-2 text-white"></i>
+                    <!-- Logged-out state -->
+                    <div id="el-hero-logged-out" style="display: none;">
+                        <div class="fw-light mb-3 h1">أهلاً بك في المدرسة الإلكترونية</div>
+                        <p class="lead mb-4"><?php echo $pageDescription; ?></p>
+                        <a href="https://madraset-elshamamsa.com/login.php" class="btn btn-light btn-lg text-primary">
+                            <i class="fas fa-sign-in-alt mx-2"></i>
+                            سجّل دخولك عشان تبدأ
                         </a>
                     </div>
-                </div>
-            </div>
-        </section>
-        <!-- End "Continue Learning" Widget -->
 
-        <!-- Start Schools Catalog -->
-        <section class="container py-3 mb-5">
-            <div class="divider-new">
-                <h2 class="text-center mx-3 fw-light">المدارس</h2>
-            </div>
-           
-            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mt-2">
-                <?php foreach ($schools as $school): ?>
-                    <div class="col">
-                        <?php require "Dashboard/school-card.php"; ?>
+                    <!-- Logged-in state (hidden by default; hydrated via JS) -->
+                    <div id="el-hero-logged-in" style="display: none;">
+                        <div class="fw-light mb-3 h1">
+                            أهلاً بك يا <span id="el-user-name"></span> 👋
+                        </div>
+                        <p class="lead mb-0" id="el-hero-summary"></p>
                     </div>
-                <?php endforeach; ?>
-            </div>
-        </section>
-        <!-- End Schools Catalog -->
+
+                    <!-- Skeleton Loader -->
+                    <div id="el-hero-skeleton">
+                        <div class="spinner-border text-light" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+            <!-- End Dashboard Hero Section -->
+
+            <!-- Start "Continue Learning" Widget (Most Critical Block) -->
+            <section class="mb-5" id="el-resume-section" style="display: none;">
+                <div class="card bg-light border-0 shadow-sm">
+                    <div class="card-body p-4 row align-items-center">
+                        <div class="col-12 col-md-3 mb-3 mb-md-0 text-center text-md-start">
+                            <img id="el-resume-img" src="" alt="Lesson Thumbnail" class="img-fluid rounded"
+                                style="max-height: 120px;" />
+                        </div>
+                        <div class="col-12 col-md-6 text-center text-md-start">
+                            <h2 class="h5 text-primary mb-1">
+                                <i class="fas fa-play-circle mx-2"></i>
+                                كمّل المنهج من مكان ما وقفت
+                            </h2>
+                            <h3 class="h4 mb-1" id="el-resume-course"></h3>
+                            <p class="text-muted mb-0"><small id="el-resume-school"></small> - <span
+                                    id="el-resume-lesson"></span></p>
+                        </div>
+                        <div class="col-12 col-md-3 text-center text-md-start mt-3 mt-md-0">
+                            <a id="el-resume-btn" href="#" class="btn btn-primary btn-lg">
+                                كمّل الدرس
+                                <i class="fas fa-arrow-left mx-2 text-white"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- End "Continue Learning" Widget -->
+
+            <!-- Start Schools Catalog -->
+            <section class="py-3">
+                <div class="divider-new">
+                    <h2 class="text-center mx-3 fw-light">المدارس</h2>
+                </div>
+
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mt-2">
+                    <?php foreach ($schools as $school): ?>
+                        <div class="col">
+                            <?php require "Dashboard/school-card.php"; ?>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+            <!-- End Schools Catalog -->
+
+        </div>
 
         <!-- Start Contact Us Section -->
         <?php
         $stringForContactUs = "إيه رأيك في نظام المدرسة الإلكترونية؟ هل بيساعدك تتعلّم بصورة أفضل؟ ...";
-        require $_SERVER['DOCUMENT_ROOT'] . '/common/contact-us-form.php'; 
+        require $_SERVER['DOCUMENT_ROOT'] . '/common/contact-us-form.php';
         ?>
         <!-- End Contact Us Section-->
 
     </main>
 
-    <?php require ($_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"); ?>
+    <?php require($_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"); ?>
 
     <!-- SCRIPTS -->
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
@@ -140,4 +145,3 @@
 </body>
 
 </html>
-

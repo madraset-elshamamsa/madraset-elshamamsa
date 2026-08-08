@@ -64,7 +64,7 @@ $courses = $coursesStmt->fetchAll(PDO::FETCH_ASSOC);
         <meta property="og:image" content="<?php echo htmlspecialchars($schoolData['image_url']); ?>" />
     <?php endif; ?>
 
-    <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=3" />
+    <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=5" />
 </head>
 
 <body>
@@ -77,9 +77,10 @@ $courses = $coursesStmt->fetchAll(PDO::FETCH_ASSOC);
         <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"; ?>
         <?php include $_SERVER['DOCUMENT_ROOT'] . "/common/announcement.php"; ?>
 
-        <!-- School Hero -->
-        <section class="el-page-band mt-1 mb-4">
-            <div class="container">
+        <div class="container el-main-surface mt-1 mb-5">
+
+            <!-- School Hero -->
+            <section class="el-page-band mb-4">
                 <div class="divider-new">
                     <h1 class="text-center mx-3 fw-light"><?php echo htmlspecialchars($schoolData['name']); ?></h1>
                 </div>
@@ -100,45 +101,46 @@ $courses = $coursesStmt->fetchAll(PDO::FETCH_ASSOC);
                         <?php if ($schoolData['library_url']): ?>
                             <a href="<?php echo htmlspecialchars($schoolData['library_url']); ?>"
                                 class="btn btn-outline-secondary btn-sm" target="_blank" rel="noopener">
-                                <i class="fas fa-book-open ms-1"></i>
-                                المكتبة ذات الصلة
+                                <i class="fas fa-book-open mx-1"></i>
+                                المكتبة
                             </a>
                         <?php endif; ?>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- Courses Grid -->
-        <section class="container py-3 mb-5">
-            <?php if (empty($courses)): ?>
-                <div class="alert alert-info text-center">
-                    <i class="fas fa-info-circle ms-2"></i>
-                    مفيش كورسات في المدرسة دي حالياً
-                </div>
-            <?php else: ?>
-                <div class="container mb-4 px-0 el-catalog-search">
-                    <label id="el-catalog-search-label" class="form-label fw-bold" for="el-catalog-search">
-                        البحث في الكورسات
-                    </label>
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="fas fa-search"></i></span>
-                        <input id="el-catalog-search" class="form-control" type="search"
-                            placeholder="ابحث في كورسات المدرسة" autocomplete="off">
+            <!-- Courses Grid -->
+            <section class="py-3">
+                <?php if (empty($courses)): ?>
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-info-circle mx-2"></i>
+                        مفيش كورسات في المدرسة دي حالياً
                     </div>
-                </div>
-                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-                    <?php foreach ($courses as $course): ?>
-                        <div class="col">
-                            <?php require __DIR__ . "/../Dashboard/course-card.php"; ?>
+                <?php else: ?>
+                    <div class="mb-4 px-0 el-catalog-search">
+                        <label id="el-catalog-search-label" class="form-label fw-bold" for="el-catalog-search">
+                            البحث في الكورسات
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input id="el-catalog-search" class="form-control" type="search"
+                                placeholder="ابحث في كورسات المدرسة" autocomplete="off">
                         </div>
-                    <?php endforeach; ?>
-                </div>
-                <div id="el-empty-search" class="el-empty-search alert alert-light border text-center mt-3" role="status"
-                    aria-live="polite" aria-atomic="true">
-                </div>
-            <?php endif; ?>
-        </section>
+                    </div>
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                        <?php foreach ($courses as $course): ?>
+                            <div class="col">
+                                <?php require __DIR__ . "/../Dashboard/course-card.php"; ?>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <div id="el-empty-search" class="el-empty-search alert alert-light border text-center mt-3"
+                        role="status" aria-live="polite" aria-atomic="true">
+                    </div>
+                <?php endif; ?>
+            </section>
+
+        </div>
 
         <?php
         $stringForContactUs = "إيه رأيك في دورات " . htmlspecialchars($schoolData['name']) . "؟";

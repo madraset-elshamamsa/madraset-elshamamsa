@@ -115,7 +115,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 var completed = data.total_completed_lessons || 0;
                 var inProgress = data.courses_in_progress || 0;
                 var summaryText = 'كمّلت ' + completed + ' درس';
-                if (inProgress > 0) summaryText += ' • ' + inProgress + ' كورس عندك';
+                if (inProgress > 0) summaryText += ' و عندك ' + inProgress + ' كورس شغال فيه';
                 if (heroSummary) heroSummary.textContent = summaryText;
 
                 hydrateResume(data.resume_lesson);

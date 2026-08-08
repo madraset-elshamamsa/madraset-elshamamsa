@@ -9,6 +9,8 @@
     --el-surface: #ffffff;
     --el-surface-soft: #f0f4f8;
     --el-border: #dfe5df;
+    --el-main-surface-bg: var(--el-surface);
+    --el-main-surface-border: var(--el-border);
     --el-primary: #245b4f;
     --el-primary-strong: #164139;
     --el-secondary: #3d6f8f;
@@ -32,6 +34,8 @@ html[data-mdb-theme="dark"],
     --el-surface: #1a1a1a;
     --el-surface-soft: #242424;
     --el-border: #333333;
+    --el-main-surface-bg: #2d2d2d;
+    --el-main-surface-border: #404040;
     --el-bg-light: #1e1e1e;
     --el-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 }
@@ -46,9 +50,18 @@ html[data-mdb-theme="dark"],
         --el-surface: #1a1a1a;
         --el-surface-soft: #242424;
         --el-border: #333333;
+        --el-main-surface-bg: #2d2d2d;
+        --el-main-surface-border: #404040;
         --el-bg-light: #1e1e1e;
         --el-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     }
+}
+
+/* Shared content surface; breadcrumbs and announcements stay on the page background. */
+.el-main-surface {
+    background: var(--el-main-surface-bg);
+    border: 1px solid var(--el-main-surface-border);
+    border-radius: var(--el-radius);
 }
 
 /* Hero Section */
@@ -88,8 +101,13 @@ html[data-mdb-theme="dark"],
 }
 
 @keyframes el-loading {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
 }
 
 /* Catalog search */
@@ -107,6 +125,7 @@ html[data-mdb-theme="dark"],
 .el-catalog-search .form-label {
     color: var(--el-ink);
 }
+
 .el-empty-search {
     position: absolute;
     width: 1px;
@@ -217,7 +236,6 @@ html[data-mdb-theme="dark"],
     padding: 2rem 1rem;
 }
 
-.el-page-band > .container,
 .el-page-band .row {
     max-width: 1140px;
     margin-inline: auto;
@@ -270,13 +288,14 @@ html[data-mdb-theme="dark"],
         flex: 1 1 100%;
     }
 
-    .el-lesson-item > .flex-fill {
+    .el-lesson-item>.flex-fill {
         flex-basis: calc(100% - 4rem);
         min-width: 0;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     .el-school-card,
     .el-course-card,
     .el-lesson-item,
@@ -294,5 +313,5 @@ html[data-mdb-theme="dark"],
 .el-resume-card {
     border-radius: var(--el-radius);
     background-color: var(--el-surface);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }

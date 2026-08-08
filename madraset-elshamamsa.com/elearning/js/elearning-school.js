@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 var wrap = document.getElementById('el-school-progress-wrap');
 
                 if (bar) bar.style.width = pct + '%';
-                if (text) text.textContent = 'أتممت ' + completedCount + ' من ' + totalCount + ' درس (' + pct + '%)';
+                if (text) text.textContent = 'كملت ' + completedCount + ' من ' + totalCount + ' درس (' + pct + '%)';
                 if (wrap) wrap.style.display = 'block';
 
                 // Per-course progress bars
