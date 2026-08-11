@@ -302,7 +302,7 @@ Upload the generated vectors:
 npx wrangler vectorize insert madraset-assistant-wa3zat --file=analysis\assistant-ingest\vectorize\wa3zat-embeddings.ndjson
 ```
 
-If you are already inside `workers/assistant`, use:
+If you are already inside the pinned `.local/ask-zico/worker`, use:
 
 ```powershell
 npx wrangler vectorize insert madraset-assistant-wa3zat --file=..\..\analysis\assistant-ingest\vectorize\wa3zat-embeddings.ndjson
@@ -493,8 +493,8 @@ rewrite by default, and records whether the expected source appears in the top
 results. Use `--retrievalType hybrid|keyword|vector` to isolate whether misses
 come from hybrid fusion, lexical matching, or vector matching.
 
-For P0.3 implementation, prefer the controlled Worker retrieval boundary under
-`workers/assistant/`: Vectorize IDs must equal `chunk_id`, lexical fallback must
+For P0.3 implementation, prefer the controlled retrieval boundary in the standalone
+Ask Zico Worker: Vectorize IDs must equal `chunk_id`, lexical fallback must
 return stable chunk IDs, fusion happens by `chunk_id`, and final citations are
 hydrated from the chunk lookup store using original `text`.
 

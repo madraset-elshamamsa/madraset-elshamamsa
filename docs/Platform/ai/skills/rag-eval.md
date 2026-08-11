@@ -12,7 +12,7 @@
 
 - Worker endpoint, usually `http://localhost:8787/api/assistant/message` locally
   or the deployed Worker URL remotely.
-- Beta token from `workers/assistant/.dev.vars`
+- Evaluation token from `.local/ask-zico/worker/.dev.vars`
 - Eval datasets such as:
   - `scripts/evals/wa3zat-retrieval-eval.jsonl`
   - `scripts/evals/bible-summary-retrieval-eval.jsonl`
@@ -52,7 +52,7 @@ Recent local retrieval gates after P0.6 Bible work:
 
 ## Workflow
 
-1. Start Worker dev from `workers/assistant` when running local Worker evals.
+1. Bootstrap the reviewed Ask Zico pin, then start Worker dev from `.local/ask-zico/worker` when running local Worker evals.
 
 ```bat
 cd workers\assistant
@@ -129,7 +129,7 @@ node -e "const fs=require('fs');const rows=JSON.parse(fs.readFileSync('analysis/
 - `HTTP 400 Invalid Workers Preview configuration` means the Worker preview was
   not ready; rerun after restarting dev.
 - `401 Unauthorized` on every row usually means Worker dev was started without
-  `workers/assistant/.dev.vars`; restart with both `--env-file` flags above.
+  `.local/ask-zico/worker/.dev.vars`; restart with the documented local env files.
 - `503 Worker exceeded resource limits` usually means the Worker is doing too
   much per request. For the assistant retrieval path, inspect lexical fallback
   first: large KV lexical arrays, full `search_text` stored in lexical records,

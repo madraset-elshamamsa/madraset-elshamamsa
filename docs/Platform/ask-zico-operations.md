@@ -1,6 +1,6 @@
 ﻿# Ask Zico Operations
 
-> Last updated: 2026-07-20 | Status: Active
+> Last updated: 2026-08-09 | Status: Active
 
 ## Summary
 
@@ -11,12 +11,12 @@ This runbook covers safe maintenance of the launched Ask Zico service: the PHP i
 Use Docker Compose for the integrated PHP and Worker environment:
 
 ```powershell
-docker compose up
+docker compose --profile ask-zico-worker up
 ```
 
-Open `http://localhost:8080/chatbot/ask-zico-page.php`. The Worker is reachable at `http://localhost:8787`; see [Local Development Setup](local-dev-setup.md) and the Worker README for remote-binding credentials.
+Open `http://localhost:8080/chatbot/ask-zico-page.php`. The Worker is reachable from the host at `http://localhost:8787` and from PHP at `http://assistant-worker:8787`; see [Repository Integration](ask-zico-integration.md) and [Local Development Setup](local-dev-setup.md).
 
-Before changing Worker behavior, run from `workers/assistant`:
+Before changing Worker behavior, bootstrap the reviewed standalone pin and run from `.local/ask-zico/worker`:
 
 ```powershell
 npm test
@@ -25,7 +25,7 @@ npm run typecheck
 
 ## Caller Roles and Secrets
 
-The PHP proxy uses `ASSISTANT_PROXY_TOKEN`. Evaluation scripts use `ASSISTANT_EVAL_TOKEN`. `BETA_ACCESS_TOKEN` is temporary legacy rollout compatibility and must not be introduced in new integrations. Never put these values, provider keys, or D1 credentials in tracked files, screenshots, or portfolio evidence.
+The PHP proxy uses `ASSISTANT_PROXY_TOKEN`. Evaluation scripts use a separate `ASSISTANT_EVAL_TOKEN`. The removed beta token/header must not be reintroduced. Never put these values, provider keys, or D1 credentials in tracked files, screenshots, or portfolio evidence.
 
 See [Ask Zico Security and Quotas](ask-zico-security.md) before changing caller identity, rate limits, quota policy, CORS, or an endpoint exposed by PHP.
 
@@ -63,4 +63,5 @@ Use the protected observability summary and dashboard to inspect request volume,
 - [Ask Zico Technical Overview](ask-zico-overview.md)
 - [Ask Zico Security and Quotas](ask-zico-security.md)
 - [Local Development Setup](local-dev-setup.md)
-- [Assistant Worker README](../../workers/assistant/README.md)
+- [Repository Integration](ask-zico-integration.md)
+- [Standalone Worker README](https://github.com/madraset-elshamamsa/ask-zico)

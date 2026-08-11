@@ -1,6 +1,7 @@
 <?php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/secrets_loader.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/assistant_security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/ask_zico_worker_client.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -14,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $workerBaseUrl = rtrim((string) site_secret('ASSISTANT_WORKER_BASE_URL', 'http://localhost:8787'), '/');
-$workerToken = (string) site_secret('ASSISTANT_PROXY_TOKEN', site_secret('ASSISTANT_BETA_ACCESS_TOKEN', ''));
+$workerToken = (string) site_secret('ASSISTANT_PROXY_TOKEN', '');
 if ($workerBaseUrl === '' || $workerToken === '') {
     respond_json(['error' => 'assistant_not_configured'], 500);
 }
@@ -253,66 +254,9 @@ function sanitize_string_array($value, int $maxItems, int $maxChars = 160): arra
 
 function proxy_worker_json(string $url, string $token, array $payload): void
 {
-    $body = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-    if ($body === false) {
-        respond_json(['error' => 'invalid_request'], 400);
-    }
-
-    $headers = [
-        'Content-Type: application/json',
-        'Accept: application/json',
-        'x-assistant-proxy-token: ' . $token,
-    ];
-
-    if (function_exists('curl_init')) {
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_POSTFIELDS => $body,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HEADER => false,
-            CURLOPT_TIMEOUT => 45,
-        ]);
-        $responseBody = curl_exec($ch);
-        $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-        $error = curl_error($ch);
-        curl_close($ch);
-
-        if ($responseBody === false) {
-            respond_json(['error' => 'worker_request_failed', 'detail' => $error], 502);
-        }
-        http_response_code($status ?: 502);
-        echo $responseBody;
-        exit;
-    }
-
-    $context = stream_context_create([
-        'http' => [
-            'method' => 'POST',
-            'header' => implode("\r\n", $headers),
-            'content' => $body,
-            'timeout' => 45,
-            'ignore_errors' => true,
-        ],
-    ]);
-    $responseBody = file_get_contents($url, false, $context);
-    $status = 502;
-    if (isset($http_response_header) && is_array($http_response_header)) {
-        foreach ($http_response_header as $header) {
-            if (preg_match('/^HTTP\/\S+\s+(\d+)/', $header, $matches)) {
-                $status = (int) $matches[1];
-                break;
-            }
-        }
-    }
-
-    if ($responseBody === false) {
-        respond_json(['error' => 'worker_request_failed'], 502);
-    }
-
-    http_response_code($status);
-    echo $responseBody;
+    $response = ask_zico_worker_request($url, $token, $payload, ASK_ZICO_CONTRACT_VERSION);
+    http_response_code($response['status']);
+    echo $response['body'];
     exit;
 }
 
@@ -322,5 +266,4 @@ function respond_json(array $payload, int $status = 200): void
     echo json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit;
 }
-
 

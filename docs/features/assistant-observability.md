@@ -56,9 +56,9 @@ Dashboard shows:
 
 The D1 migration is:
 
-- `workers/assistant/migrations/0002_create_assistant_observability.sql`
-- `workers/assistant/migrations/0005_add_assistant_cpu_observability.sql`
-- `workers/assistant/migrations/0009_add_assistant_answer_preview.sql`
+- `worker/migrations/0002_create_assistant_observability.sql` in the standalone Ask Zico repository
+- `worker/migrations/0005_add_assistant_cpu_observability.sql` in the standalone Ask Zico repository
+- `worker/migrations/0009_add_assistant_answer_preview.sql` in the standalone Ask Zico repository
 
 Do not apply migrations remotely without explicit migration approval. Migration `0005` adds the CPU budget columns used by the dashboard; migration `0009` adds answer-preview fields. The Worker logging
 path is best-effort: if D1 is missing or the insert fails, the chat response still
@@ -159,12 +159,10 @@ when D1 aggregates are no longer enough to debug prompt/retrieval/model spans.
 
 ## Related Files
 
-- `workers/assistant/src/observability.ts`
-- `workers/assistant/src/index.ts`
-- `workers/assistant/src/feedback.ts`
-- `workers/assistant/migrations/0002_create_assistant_observability.sql`
-- `workers/assistant/migrations/0005_add_assistant_cpu_observability.sql`
-- `workers/assistant/migrations/0009_add_assistant_answer_preview.sql`
+- [Standalone Ask Zico repository](https://github.com/madraset-elshamamsa/ask-zico)
+- `.local/ask-zico/worker/src/observability.ts` in a bootstrapped local checkout
+- `.local/ask-zico/worker/src/index.ts` in a bootstrapped local checkout
+- `.local/ask-zico/worker/src/feedback.ts` in a bootstrapped local checkout
 - `madraset-elshamamsa.com/chatbot/ask-zico-page.php`
 - `madraset-elshamamsa.com/chatbot/ai-beta.js`
 - `madraset-elshamamsa.com/chatbot/ask-zico-message.php`
@@ -180,5 +178,4 @@ when D1 aggregates are no longer enough to debug prompt/retrieval/model spans.
   analytics may eventually need normalized child tables or an external analytics
   warehouse.
 - Add retention/deletion policy after beta usage volume is clearer.
-
 

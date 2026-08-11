@@ -1,12 +1,12 @@
 ﻿# Local Development Setup
 
-> Last updated: 2026-07-27 | Status: Active
+> Last updated: 2026-08-09 | Status: Active
 
 ## Summary
 
 Use Docker Compose as the default local development environment. It runs PHP,
-Apache, MySQL, phpMyAdmin, the Vite dev server, and the assistant Worker dev
-server locally. A normal PHP or frontend contribution does not require Ask Zico credentials.
+Apache, MySQL, phpMyAdmin, and the Vite dev server. The pinned Ask Zico Worker is an
+optional Compose profile; a normal PHP or frontend contribution does not require its credentials.
 
 For the current Ask Zico runtime boundary, caller roles, and maintenance workflow, see [Ask Zico Technical Overview](ask-zico-overview.md) and [Ask Zico Operations](ask-zico-operations.md). The assistant is launched; older private-beta terminology in historical records is not current operating guidance.
 
@@ -18,7 +18,7 @@ Browser
   -> Docker Apache + PHP
   -> Docker MySQL seeded from 2169291_shamamsa.sql
   -> Docker Vite at http://localhost:5173 for frontend assets
-  -> Docker Wrangler at http://localhost:8787 for assistant API calls
+  -> optional Docker Wrangler at http://localhost:8787 with --profile ask-zico-worker
 ```
 
 Laragon can still work, but it is no longer the recommended first path because
@@ -32,7 +32,7 @@ Docker avoids host-level PHP, Apache, MySQL, virtual-host, and module setup.
 | `2169291_shamamsa.sql` | Full local site/database setup | Request it through approved private file storage; never commit it. |
 | Node.js | Direct host Vite or Worker commands only | Install only if you will not use the Docker service. |
 | Root `.env` | Ask Zico local PHP/Worker integration | Create from `.env.example` and retrieve values from Bitwarden. |
-| `workers/assistant/.dev.vars` | Ask Zico Worker development | Create from `.dev.vars.example` and retrieve values from Bitwarden. |
+| `.local/ask-zico/worker/.dev.vars` | Ask Zico Worker development | Bootstrap the pinned standalone checkout, create from `.dev.vars.example`, and retrieve values from Bitwarden. |
 
 See [Secrets and Local Files](secrets-and-local-files.md) for the complete
 handling policy. The SQL dump is ignored by Git and should be refreshed only
@@ -44,9 +44,10 @@ through the approved private file process.
 2. Request the local SQL dump through approved private file storage and place it
    at the repository root as `2169291_shamamsa.sql`.
 3. For ordinary PHP/frontend work, run Docker Compose as described below.
-4. Only if changing Ask Zico, create the ignored `.env` and
-   `workers/assistant/.dev.vars` files from their tracked examples, then obtain
-   the required values from Bitwarden.
+4. Only if changing Ask Zico, run the bootstrap command in
+   [Repository Integration](ask-zico-integration.md), then create
+   the ignored `.env` and `.local/ask-zico/worker/.dev.vars` files from their
+   tracked examples and obtain required values from Bitwarden.
 5. Confirm `git status` does not show secret files or the database dump before
    opening a pull request.
 
@@ -64,7 +65,7 @@ Open:
 - phpMyAdmin: `http://localhost:8081`
 - MySQL from host tools: `localhost:3307`
 - Vite dev server: `http://localhost:5173`
-- Assistant Worker: `http://localhost:8787/health`
+- Assistant Worker when its profile is enabled: `http://localhost:8787/health`
 
 The Compose stack creates:
 
@@ -74,7 +75,7 @@ The Compose stack creates:
 | `db`               | MySQL 8 local database        | `localhost:3307`        |
 | `phpmyadmin`       | Database inspection           | `http://localhost:8081` |
 | `vite`             | Vite-managed frontend assets  | `http://localhost:5173` |
-| `assistant-worker` | Assistant Worker via Wrangler | `http://localhost:8787` |
+| `assistant-worker` | Optional pinned Worker via `--profile ask-zico-worker` | `http://localhost:8787` |
 
 The Node services use Docker-managed `node_modules` volumes so native packages
 such as Wrangler's `workerd` and esbuild are installed for Linux inside the
@@ -126,7 +127,7 @@ move your production/manual `secrets.php` out of the way to run the Docker stack
 Ask Zico is optional for ordinary site work. When changing it, follow [Secrets and Local Files](secrets-and-local-files.md), create a root `.env` file from `.env.example`, and set the PHP-facing secrets:
 
 ```text
-ASSISTANT_WORKER_BASE_URL=http://localhost:8787
+ASSISTANT_WORKER_BASE_URL=http://assistant-worker:8787
 ASSISTANT_PROXY_TOKEN=<strong random PHP proxy token>
 ASSISTANT_IDENTITY_SECRET=<strong random HMAC secret>
 ```
@@ -136,10 +137,10 @@ The root `.env` file is ignored by Git. Turnstile keys are optional in local dev
 The Worker also needs its own ignored local secrets file:
 
 ```powershell
-Copy-Item workers\assistant\.dev.vars.example workers\assistant\.dev.vars
+Copy-Item .local\ask-zico\worker\.dev.vars.example .local\ask-zico\worker\.dev.vars
 ```
 
-Set `ASSISTANT_PROXY_TOKEN` to the same value as PHP, use a different `ASSISTANT_EVAL_TOKEN`, and configure separate public/evaluation provider credentials. Keep `BETA_ACCESS_TOKEN` only during the rollout migration; normal browser traffic never receives any Worker token.
+Set `ASSISTANT_PROXY_TOKEN` to the same value as PHP, use a different `ASSISTANT_EVAL_TOKEN`, and configure separate public/evaluation provider credentials. The removed beta-token header is not supported; normal browser traffic never receives any Worker token.
 
 Because the Docker `assistant-worker` service runs Wrangler inside a container,
 host `wrangler login` credentials are not available inside that container by
@@ -150,12 +151,12 @@ CLOUDFLARE_ACCOUNT_ID=<your account id>
 CLOUDFLARE_API_TOKEN=<worker/vectorize/kv/d1 capable dev token>
 ```
 
-If you run `npm run dev` directly from `workers/assistant` on the host instead,
+If you run `npm run dev` directly from `.local/ask-zico/worker` on the host instead,
 normal `npx wrangler login` is enough.
 
 The Worker uses Wrangler remote bindings for local development. The Worker code
 still runs locally, but the bindings marked `remote: true` in
-`workers/assistant/wrangler.jsonc` connect to real Cloudflare resources for AI,
+`.local/ask-zico/worker/wrangler.jsonc` connect to real Cloudflare resources for AI,
 Vectorize, KV, and D1. Writes to those bindings affect the configured remote
 resources.
 
@@ -244,34 +245,15 @@ The safer default is a local database seeded from a production export.
 `docker compose up` starts a local Wrangler dev server only. It does not deploy
 the Worker to Cloudflare.
 
-To deploy the Worker:
+Ask Zico owns Worker source and deployment in the standalone repository. Initial production
+deployment is manual; this website repository never deploys it. Follow the pinned release's
+`docs/deployment.md`, review every D1 migration separately, and obtain the required
+`DEPLOY_APPROVED` gate before a production Wrangler command. Future CI/CD belongs behind a
+protected environment in the standalone repository.
 
-```powershell
-cd workers\assistant
-npm install
-npm run build
-npx wrangler login
-npx wrangler secret put BETA_ACCESS_TOKEN
-npx wrangler secret put ASSISTANT_LLM_API_KEY
-npx wrangler deploy
-```
-
-Apply the feedback D1 migration only when you are ready to create/use the remote
-D1 database:
-
-```powershell
-npx wrangler d1 migrations apply madraset-assistant-feedback --remote
-```
-
-After deploy, Wrangler prints the Worker URL. With the current
-`workers/assistant/wrangler.jsonc` name, the workers.dev URL has this shape:
-
-```text
-https://madraset-elshamamsa-assistant.<your-cloudflare-subdomain>.workers.dev
-```
-
-You can also find it in Cloudflare Dashboard under Workers & Pages,
-`madraset-elshamamsa-assistant`, then Settings, Domains & Routes.
+After an approved deploy, record the Worker URL in the website's secret configuration and
+run the deterministic contract integration plus a production smoke test through the PHP
+proxy. Do not change `scripts/ask-zico-pin.json` merely to match an unreviewed deployment.
 
 For AwardSpace/PHP deployment, set these values in
 `madraset-elshamamsa.com/php/secrets.php`:
@@ -327,10 +309,11 @@ Frontend sessions:
 Ask Zico sessions:
 
 - [ ] Copy `.env.example` to `.env` and set `ASSISTANT_PROXY_TOKEN` plus `ASSISTANT_IDENTITY_SECRET`.
-- [ ] Copy `workers\assistant\.dev.vars.example` to
-      `workers\assistant\.dev.vars`.
+- [ ] Run the bootstrap command in [Repository Integration](ask-zico-integration.md).
+- [ ] Copy `.local\ask-zico\worker\.dev.vars.example` to
+      `.local\ask-zico\worker\.dev.vars`.
 - [ ] Set the same proxy token in both files; use a separate evaluation token.
-- [ ] Run `docker compose up`.
+- [ ] Run `docker compose --profile ask-zico-worker up`.
 - [ ] Open `http://localhost:8080/chatbot/ask-zico-page.php`.
 
 ## Troubleshooting
@@ -345,7 +328,7 @@ Ask Zico sessions:
 | CSS/JS points to CDN during frontend work                  | Vite marker missing                                                              | Create `madraset-elshamamsa.com/.vite-dev`                                                                          |
 | Vite errors during Docker startup                          | Node dependencies are still installing or port `5173` is in use                  | Wait for install to finish, or stop the other Vite process                                                          |
 | Assistant says settings are missing                        | Root `.env` proxy or identity secret is missing                                  | Set `ASSISTANT_PROXY_TOKEN` and `ASSISTANT_IDENTITY_SECRET`, then restart `web`                                              |
-| Assistant Worker rejects requests                          | Worker `ASSISTANT_PROXY_TOKEN` does not match PHP                                | Match `.env` and `workers/assistant/.dev.vars`, then restart Compose                                                        |
+| Assistant Worker rejects requests                          | Worker `ASSISTANT_PROXY_TOKEN` does not match PHP                                | Match `.env` and `.local/ask-zico/worker/.dev.vars`, then restart Compose                                                   |
 | Assistant Worker cannot start in Docker                    | Wrangler is not authenticated inside the container                               | Provide `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` through ignored root `.env`                              |
 | Worker or Vite reports missing native binaries             | Docker `node_modules` volume is stale or was created before dependency isolation | Run `docker compose down`, remove the affected `*_node_modules` Docker volume, then run `docker compose up --build` |
 | Worker logs `workerd: not found` or spawn `workerd ENOENT` | The Worker is running in an Alpine/musl image or an old dependency volume        | Use the Debian-based Compose image, then recreate `assistant_worker_node_modules`                                   |
@@ -388,5 +371,3 @@ Key steps:
 
 Prefer Docker unless you have a specific reason to maintain a native Laragon
 environment.
-
-
