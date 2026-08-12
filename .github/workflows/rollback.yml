@@ -1,0 +1,43 @@
+name: Roll back production
+
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_run_id:
+        description: Successful Deploy production workflow run ID to restore
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+jobs:
+  resolve-release:
+    runs-on: ubuntu-latest
+    outputs:
+      commit_sha: ${{ steps.release.outputs.commit_sha }}
+    steps:
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.deployment_run_id }}
+        run: |
+          run="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}")"
+          test "$(jq -r '.conclusion' <<<"$run")" = success
+          test "$(jq -r '.path' <<<"$run")" = .github/workflows/deploy.yml
+          echo "commit_sha=$(jq -r '.head_sha' <<<"$run")" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: resolve-release
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/deploy-release.yml
+    with:
+      commit_sha: ${{ needs.resolve-release.outputs.commit_sha }}
+      artifact_run_id: ${{ inputs.deployment_run_id }}

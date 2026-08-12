@@ -71,4 +71,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Lint changed PHP files
-        run: git diff --name-only '${{ github.event.pull_request.base.sha }}' '${{ github.event.pull_request.head.sha }}' -- '*.php' | xargs -r -n1 php -l
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: git diff --diff-filter=ACMR --name-only -z "$BASE_SHA" "$HEAD_SHA" -- '*.php' | xargs -0 -r -n1 php -l

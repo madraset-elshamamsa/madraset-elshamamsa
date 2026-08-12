@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Copy the files to be deployed to Awardspace to the release directory
+set -euo pipefail
+source_dir="$1"
+release_dir="$2"
+mkdir -p "$release_dir/build"
+rsync -a --exclude '.git/' --exclude '.github/' --exclude 'build/' --exclude 'node_modules/' --exclude '**/*.jpg' --exclude '**/*.jpeg' --exclude '**/*.png' --exclude '**/*.gif' --exclude '**/*.webp' --exclude '**/*.svg' --exclude '**/*.mp4' --exclude '**/*.mp3' --exclude '**/*.pdf' --exclude '**/*.zip' --exclude '**/*.docx' --exclude '**/*.xlsx' --exclude '**/*.pptx' --exclude '**/*.rar' --exclude '__OLD__/' "$source_dir/" "$release_dir/"
+cp "$source_dir/build/manifest.json" "$release_dir/build/manifest.json"

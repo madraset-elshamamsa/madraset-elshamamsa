@@ -558,10 +558,12 @@ if (!isset($sefrId))
 
                         <hr>
                         <div class="col-12 text-center">
-                            <a href="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/7.jpg">
-                                <img data-lazysrc="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/7.jpg"
-                                    class="img-fluid mx-2 mb-3" alt="">
-                            </a>
+                            <figure class="figure mx-2 mb-3">
+                                <img data-lazysrc="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/7-ara.jpg"
+                                    class="img-fluid" alt="" id="img-1">
+                                <figcaption class="figure-caption text-primary">الصورة من موقع <a
+                                        href="https://bibleproject.com/">Bible Project</a></figcaption>
+                            </figure>
                         </div>
 
                         <div class="text-readable">
@@ -618,11 +620,13 @@ if (!isset($sefrId))
                     <section id="section4" class="text-large">
                         <h2 class="indigo-text fw-light">انتصار اليهود</h2>
                         <span class="badge badge-primary">إصحاح 9 و 10</span>
-                        <div class="col-12 text-center">
-                            <a href="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/8.JPG">
-                                <img data-lazysrc="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/8.JPG"
-                                    class="img-fluid mx-2 mb-3" alt="">
-                            </a>
+                        <div class="col-12 text-center mt-3">
+                            <figure class="figure mx-2 mb-3">
+                                <img data-lazysrc="https://assets.madraset-elshamamsa.com/images/articles/SefrSummary/Esther/8.jpg?v=1"
+                                    class="img-fluid" alt="" id="img-1">
+                                <figcaption class="figure-caption text-primary">الصورة من موقع <a
+                                        href="https://bibleproject.com/">Bible Project</a></figcaption>
+                            </figure>
                         </div>
                         <div class="text-readable">
                             <h3 class="mt-5 mb-3">
@@ -678,7 +682,7 @@ if (!isset($sefrId))
                                 </li>
                                 <br>
                                 <li>
-                                    و بنقرا في تتمة أستير 1 و 2، إن مردخاي افتكر رؤيا كان شافها و إزاي الرؤيا تحققت بإن
+                                    و بنقرا في تتمة أستير 1 و 2 (إصحاح 11 و 12)، إن مردخاي افتكر رؤيا كان شافها و إزاي الرؤيا تحققت بإن
                                     أستير تزايدت في العظمة و صارت ملكة ... و إزاي ربنا أعطاه هو و شعبه النصر على هامان.
                                 </li>
                             </ul>
