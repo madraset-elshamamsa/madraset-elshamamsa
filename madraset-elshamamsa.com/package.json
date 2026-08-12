@@ -4,7 +4,7 @@
   "type": "module",
   "dependencies": {
     "jquery": "^3.7.1",
-    "mdb-ui-kit": "^8.2.0"
+    "mdb-ui-kit": "^9.3.0"
   },
   "scripts": {
     "dev": "vite",
