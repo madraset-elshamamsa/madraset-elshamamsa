@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "jquery": "^3.7.1",
+    "jquery": "^4.0.0",
     "mdb-ui-kit": "^8.2.0"
   },
   "scripts": {
