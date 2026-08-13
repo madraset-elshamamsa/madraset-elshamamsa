@@ -70,6 +70,9 @@ function getAnnouncement($db)
             } else if ($rowSocial['Library'] == "AqwalAba2" && $articleIdForSocial != 0) {
                 $socialDbName = "AqwalAba2";
                 $socialIdColumnName = "QuoteID";
+            } else if ($rowSocial['Library'] == "Coptic" && $articleIdForSocial != 0) {
+                $socialDbName = "CopticLessons";
+                $socialIdColumnName = "DarsID";
             }
 
             if ($socialDbName != "") {
@@ -199,6 +202,15 @@ function getAnnouncement($db)
                 $socialBadgeText = "قول";
                 if ($articleIdForSocial != 0) {
                     $socialMessage = '<a href = "' . $rowSocialDetail['URL'] . '">' . $rowSocialDetail['Author'] . '</a>
+                        - ' . $rowSocial['Comment'];
+                } else {
+                    $socialMessage = $rowSocial['Comment'];
+                }
+            } else if ($rowSocial['Library'] == "Coptic") {
+                $socialBgName = "coptic";
+                $socialBadgeText = "درس";
+                if ($articleIdForSocial != 0) {
+                    $socialMessage = '<a href = "' . $rowSocialDetail['URL'] . '">' . $rowSocialDetail['DarsTitle'] . '</a>
                         - ' . $rowSocial['Comment'];
                 } else {
                     $socialMessage = $rowSocial['Comment'];
