@@ -38,6 +38,7 @@ jobs:
       actions: read
       contents: read
     uses: ./.github/workflows/deploy-release.yml
+    secrets: inherit
     with:
       commit_sha: ${{ needs.resolve-release.outputs.commit_sha }}
       artifact_run_id: ${{ inputs.deployment_run_id }}

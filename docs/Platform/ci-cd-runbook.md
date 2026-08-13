@@ -1,6 +1,6 @@
 # CI/CD Runbook
 
-> Last updated: 2026-08-11 | Status: Active
+> Last updated: 2026-08-12 | Status: Active
 
 ## Production environment
 
@@ -21,11 +21,11 @@ Variables:
 - `PUBLIC_SITE_URL`: `https://madraset-elshamamsa.com`
 - `SFTP_HOST`: `p24-preview.awardspace.net`
 - `SFTP_PORT`: `221`
-- `SFTP_REMOTE_DIR`: `/home/www/madraset-elshamamsa.com/`
+- `SFTP_REMOTE_DIR`: `/madraset-elshamamsa.com/`
 
-AwardSpace documents `/home/www/<domain>/` as the website directory and `/` or
-`/home/www/` as valid FTP starting directories. Confirm the directory with an
-SFTP listing before the first production deployment.
+The AwardSpace SFTP account is jailed at `/`; its root directly contains the
+hosted domain directories. This path was confirmed with `pwd` and `ls` over
+SFTP before the first production deployment.
 
 ## Release flow
 
