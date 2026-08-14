@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Security Helper
  * Provides input sanitization, output escaping, and security utilities
