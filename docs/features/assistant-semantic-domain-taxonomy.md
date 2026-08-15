@@ -91,7 +91,7 @@ Examples:
 
 - `scripts/generate-rag-jsonl.mjs`
 - `scripts/prepare-assistant-kv-bulk.mjs`
-- `workers/assistant/src/domain-router.ts`
-- `workers/assistant/src/retrieval.ts`
+- [Standalone domain router](https://github.com/madraset-elshamamsa/ask-zico/blob/main/worker/src/domain-router.ts)
+- [Standalone retrieval](https://github.com/madraset-elshamamsa/ask-zico/blob/main/worker/src/retrieval.ts)
 - `docs/Platform/ai/skills/rag-ingestion.md`
 - `docs/Platform/ai/skills/rag-library-onboarding.md`

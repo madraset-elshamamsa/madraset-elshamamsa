@@ -1,6 +1,6 @@
 ﻿# Ask Zico Technical Overview
 
-> Last updated: 2026-07-20 | Status: Active
+> Last updated: 2026-08-09 | Status: Active
 
 ## Summary
 
@@ -35,9 +35,10 @@ The Worker exposes `GET /health`, message and feedback endpoints, a quota-status
 
 - [Ask Zico Operations](ask-zico-operations.md) for local work, rollout, evals, triage, and verification.
 - [Ask Zico Security and Quotas](ask-zico-security.md) for caller roles, identity, rate limits, and rollout security.
-- [Assistant Worker README](../../workers/assistant/README.md) for endpoints, configuration, and local Worker commands.
+- [Repository Integration](ask-zico-integration.md) for the pinned standalone checkout, contract tests, and ownership boundary.
+- [Standalone Worker README](https://github.com/madraset-elshamamsa/ask-zico) for endpoints, configuration, deployment, and Worker commands.
 - [Ask Zico Historical Record](../features/ask-zico-history.md) for the original private-beta plan, AI Search diagnostic, and early eval evidence.
 
 ## Maintenance Rule
 
-Treat current Worker code, `wrangler.jsonc`, the security guide, and evaluated corpus artifacts as sources of truth for operational claims. Update this overview when a public boundary, retrieval contract, caller role, supported corpus, or production rollout state changes.
+Treat the pinned standalone Worker release, its OpenAPI contract, the security guide, and evaluated corpus artifacts as sources of truth for operational claims. Update this overview when a public boundary, retrieval contract, caller role, supported corpus, repository pin, or production rollout state changes.

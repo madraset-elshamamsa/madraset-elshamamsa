@@ -7,6 +7,7 @@ const askZicoPagePhp = readFileSync(new URL("../chatbot/ask-zico-page.php", impo
 const aiBetaJs = readFileSync(new URL("../chatbot/ai-beta.js", import.meta.url), "utf8");
 const aiBetaCss = readFileSync(new URL("../chatbot/ai-beta.css", import.meta.url), "utf8");
 const askZicoMessagePhp = readFileSync(new URL("../chatbot/ask-zico-message.php", import.meta.url), "utf8");
+const askZicoWorkerClientPhp = readFileSync(new URL("../php/ask_zico_worker_client.php", import.meta.url), "utf8");
 const assistantSecurityPhp = readFileSync(new URL("../php/assistant_security.php", import.meta.url), "utf8");
 const contactPhp = readFileSync(new URL("../contactus.php", import.meta.url), "utf8");
 
@@ -35,8 +36,8 @@ test("public Ask Zico route exposes page view, chat view, controls, inline feedb
   has(askZicoPagePhp, "contact-us-form.php");
   has(askZicoPagePhp, "validate-forms.js");
   has(askZicoPagePhp, "id=\"aiBetaSoundToggle\"");
-  has(askZicoPagePhp, "ai-beta.css?v=15");
-  has(askZicoPagePhp, "ai-beta.js?v=15");
+  has(askZicoPagePhp, "ai-beta.css?v=17");
+  has(askZicoPagePhp, "ai-beta.js?v=17");
   lacks(askZicoPagePhp, "contactus.php?source=ai-chat#contact-form");
 });
 
@@ -130,7 +131,8 @@ test("Ask Zico proxy sanitizes prompts and keeps the worker token server-side", 
   has(askZicoMessagePhp, "const MAX_MESSAGE_CHARS = 400;");
   has(askZicoMessagePhp, "strip_tags");
   has(askZicoMessagePhp, "preg_replace");
-  has(askZicoMessagePhp, "x-assistant-proxy-token");
+  has(askZicoWorkerClientPhp, "x-assistant-proxy-token");
+  has(askZicoWorkerClientPhp, "x-ask-zico-contract-version");
   has(askZicoMessagePhp, "actor_id");
   has(askZicoMessagePhp, "network_id");
   lacks(askZicoMessagePhp, "resolve_user_id");
@@ -145,9 +147,9 @@ test("Ask Zico page gives users a retrieval-quality hint without pinning it belo
   has(askZicoPagePhp, "ai-beta-context-hint");
   has(askZicoPagePhp, "ai-beta-welcome-hint");
   lacks(askZicoPagePhp, "ai-beta-persistent-warning");
-  has(askZicoPagePhp, "Ø§Ø³Ù…");
-  has(askZicoPagePhp, "Ø³ÙØ±");
-  has(askZicoPagePhp, "Ù…ÙƒØ§Ù†");
+  has(askZicoPagePhp, "اسم");
+  has(askZicoPagePhp, "السفر");
+  has(askZicoPagePhp, "المكان");
 });
 
 test("Ask Zico new chat control starts a fresh chat", () => {
@@ -171,7 +173,7 @@ test("Ask Zico does not default to following up and explains independent questio
   lacks(aiBetaJs, "setFollowUpFromStoredConversation");
   has(aiBetaJs, "renderFollowUpControls");
   has(aiBetaJs, "renderStoredFollowUpControls");
-  has(aiBetaJs, "Ø§Ù„Ø³Ø¤Ø§Ù„ Ø§Ù„Ø¬Ø¯ÙŠØ¯ Ù…Ø³ØªÙ‚Ù„");
+  has(aiBetaJs, "السؤال الجديد مستقل");
   has(aiBetaCss, ".ai-beta-follow-up-context:not(.is-active)");
   lacks(aiBetaCss, ".ai-beta-follow-up-button span {\n    position: absolute");
 });

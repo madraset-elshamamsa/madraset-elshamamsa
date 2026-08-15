@@ -2,15 +2,15 @@
 
 ## Summary
 
-Create `github.com/3omdawy/ask-zico` as a maintained, branded production reference implementation for Arabic-first, citation-bound RAG on Cloudflare.
+Create `github.com/madraset-elshamamsa/ask-zico` as a maintained, branded production reference implementation for Arabic-first, citation-bound RAG on Cloudflare.
 
-Ask Zico is a worthwhile open-source candidate: its 5.6k lines of modular Worker code, 6.5k lines of tests, 192 passing tests, and clean type-checking demonstrate substantial reusable engineering. It is not release-ready today because configuration, ingestion paths, sample data, licensing, documentation, and standalone setup remain tied to Madraset.
+Ask Zico is a worthwhile open-source candidate: its modular Worker code, extensive tests, executable v1 contract, and clean type-checking demonstrate substantial reusable engineering. Private `v1.0.0-rc.4` is now technically release-ready with 193 Worker tests and zero npm audit findings; public visibility still requires the integration, legal/content-rights, and explicit publication gates below.
 
 The separate repository—not the Madraset monorepo—will own the Worker and its releases. Madraset will retain its production content, branded UI, PHP security proxy, and deployment-specific integration.
 
 ## Repository and Integration Changes
 
-### New `3omdawy/ask-zico` repository
+### New `madraset-elshamamsa/ask-zico` repository
 
 Create a private staging repository with a clean initial commit containing:
 
@@ -41,8 +41,8 @@ Edit the Madraset repository to:
 
 - Remove `workers/assistant/**` only after the standalone release is integrated and verified.
 - Keep the production PHP proxy, Turnstile/identity logic, branded UI, full corpus sources, annotations, and site-specific ingestion wrappers.
-- Update `docker-compose.yml` to use a pinned Ask Zico development image from GHCR, configurable through an `ASK_ZICO_VERSION` value.
-- Store a pinned copy/version of the public API contract and run PHP/client compatibility tests against it.
+- Update `docker-compose.yml` to use an ignored standalone checkout pinned by immutable tag plus full SHA under `.local/ask-zico`.
+- Run PHP/client compatibility tests against the pinned repository's executable v1 contract stub and fixtures.
 - Update `.env.example` and current Ask Zico documentation to reference the external repository and tagged release.
 - Keep production corpus wrappers capable of invoking the standalone manifest/tooling contract without copying its implementation back into the monorepo.
 - Delete obsolete duplicated Worker documentation and scripts only after ownership has moved and all references have been updated.
@@ -54,8 +54,8 @@ No Git submodules or source mirrors will be introduced.
 - Preserve existing endpoint paths and response behavior for the initial extraction.
 - Make the OpenAPI document and JSON fixtures the authoritative integration contract.
 - Follow semantic versioning; incompatible API changes require a major release.
-- Publish tagged source releases and a versioned GHCR development image.
-- On release, a narrowly scoped GitHub workflow sends a repository dispatch to Madraset and proposes a PR updating the pinned version and contract fixtures.
+- Publish tagged source releases. A versioned image and release notification automation are deferred until the future CI/CD phase.
+- In the future, a narrowly scoped workflow may propose a Madraset PR updating the reviewed tag plus SHA pin.
 - Cross-repo PRs run compatibility tests but never deploy production automatically.
 - Cloudflare production deployment remains a manual workflow using a protected GitHub environment and a reviewed tag.
 - The website can roll back by restoring its previous pinned Ask Zico version.
@@ -64,7 +64,7 @@ No Git submodules or source mirrors will be introduced.
 
 ### Automated verification
 
-- Existing 192 Worker tests remain passing.
+- Existing 193 Worker tests remain passing.
 - Type-checking and Wrangler configuration validation pass.
 - D1 migrations apply successfully to a fresh local database.
 - Sample ingestion produces deterministic lookup, lexical, and evaluation artifacts.
@@ -78,10 +78,10 @@ No Git submodules or source mirrors will be introduced.
 
 1. Finish and commit the current dirty Ask Zico documentation work in Madraset.
 2. Freeze and document the current API contract.
-3. Create the private `3omdawy/ask-zico` clean import.
+3. Create the private `madraset-elshamamsa/ask-zico` clean import.
 4. Complete configuration, sample corpus, local demo, legal, security, and documentation work.
 5. Run fresh-clone, secret-history, copyright/content-rights, dependency, and third-party asset audits.
-6. Publish `v1.0.0-rc.1` privately and integrate it into a Madraset staging environment.
+6. Publish a private release candidate (`v1.0.0-rc.4` currently) and integrate its exact tag/SHA into Madraset.
 7. Test release notification, update PR, production deployment, and rollback paths.
 8. Obtain a separate human publication approval after reviewing the exact release tree and legal text.
 9. Publish `v1.0.0`, change repository visibility to public, and enable issues plus selective pull requests.
@@ -105,7 +105,7 @@ No Git submodules or source mirrors will be introduced.
 
 ## Assumptions and Approval Gates
 
-- Repository owner: `3omdawy`; repository name: `ask-zico`.
+- Repository owner: `madraset-elshamamsa`; repository name: `ask-zico`.
 - The project is a living reference application with issues and selective PRs.
 - Code uses MIT; sample content receives a separate explicit license; branding remains reserved.
 - The public repository begins with a clean initial import and no monorepo Git history.

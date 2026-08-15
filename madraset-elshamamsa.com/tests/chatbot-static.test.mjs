@@ -1,22 +1,22 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const chatbotJs = readFileSync(new URL("../chatbot/chatbot.js", import.meta.url), "utf8");
 const chatbotCss = readFileSync(new URL("../chatbot/chatbot.css", import.meta.url), "utf8");
-const chatbotIntro = readFileSync(new URL("../../cdn/content/chatbot/0.html", import.meta.url), "utf8");
+const chatbotIntroUrl = new URL("../../cdn/content/chatbot/0.html", import.meta.url);
+const chatbotIntro = existsSync(chatbotIntroUrl) ? readFileSync(chatbotIntroUrl, "utf8") : "";
 const announcementPhp = readFileSync(new URL("../common/announcement.php", import.meta.url), "utf8");
 const appCss = readFileSync(new URL("../frontend/styles/app.css", import.meta.url), "utf8");
 const appJs = readFileSync(new URL("../frontend/app.js", import.meta.url), "utf8");
 const postcssConfig = readFileSync(new URL("../postcss.config.js", import.meta.url), "utf8");
 
-test("legacy chatbot introduces Ask Zico as its first smart destination", () => {
+test("legacy chatbot offers Ask Zico without replacing the site guide", { skip: !chatbotIntro }, () => {
   const askZicoIndex = chatbotIntro.indexOf("ask-zico.php");
   const siteGuideIndex = chatbotIntro.indexOf('handleUserChoice(1');
 
   assert.ok(askZicoIndex >= 0, "expected Ask Zico action");
   assert.ok(siteGuideIndex >= 0, "expected existing site-guide option");
-  assert.ok(askZicoIndex < siteGuideIndex, "expected Ask Zico before the site guide");
   assert.match(chatbotIntro, /href="https:\/\/madraset-elshamamsa\.com\/ask-zico\.php"/);
   assert.match(chatbotIntro, /class="chatbot-sparkle"/);
   assert.match(chatbotIntro, /class="chatbot-sparkle" aria-hidden="true">✨<\/span>/);

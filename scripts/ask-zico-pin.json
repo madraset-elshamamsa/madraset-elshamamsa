@@ -1,0 +1,7 @@
+{
+  "repository": "https://github.com/madraset-elshamamsa/ask-zico.git",
+  "tag": "v1.0.0-rc.4",
+  "commit": "d2674011145d383eb26d4600766b31f2b5914ab5",
+  "contractVersion": "1.0.0",
+  "checkout": ".local/ask-zico"
+}

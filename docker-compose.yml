@@ -12,19 +12,32 @@ services:
       - CHOKIDAR_USEPOLLING=true
 
   assistant-worker:
+    profiles: ["ask-zico-worker"]
     build:
-      context: ./workers/assistant
+      context: ./.local/ask-zico/worker
       dockerfile: Dockerfile.dev
     working_dir: /app
     command: sh -c "npm install && npm run dev:docker"
     ports:
       - "8787:8787"
     volumes:
-      - ./workers/assistant:/app
+      - ./.local/ask-zico/worker:/app
       - assistant_worker_node_modules:/app/node_modules
     environment:
       - CLOUDFLARE_ACCOUNT_ID=${CLOUDFLARE_ACCOUNT_ID:-}
       - CLOUDFLARE_API_TOKEN=${CLOUDFLARE_API_TOKEN:-}
+
+  ask-zico-contract-stub:
+    image: node:22-bookworm-slim
+    profiles: ["ask-zico-contract"]
+    working_dir: /app
+    command: node tools/contract-stub.mjs
+    volumes:
+      - ./.local/ask-zico:/app:ro
+    environment:
+      - ASK_ZICO_STUB_HOST=0.0.0.0
+      - ASK_ZICO_STUB_PORT=8790
+      - ASK_ZICO_STUB_PROXY_TOKEN=${ASK_ZICO_STUB_PROXY_TOKEN:-stub-proxy-token}
 
   web:
     build:
@@ -42,19 +55,16 @@ services:
       - DB_NAME=shamamsa_db
       - SECRETS_ENV_PRECEDENCE=1
       - VITE_DEV_SERVER=${VITE_DEV_SERVER:-1}
-      - ASSISTANT_WORKER_BASE_URL=${ASSISTANT_WORKER_BASE_URL:-http://localhost:8787}
+      - ASSISTANT_WORKER_BASE_URL=${ASSISTANT_WORKER_BASE_URL:-http://assistant-worker:8787}
       - ASSISTANT_PROXY_TOKEN=${ASSISTANT_PROXY_TOKEN:-}
       - ASSISTANT_IDENTITY_SECRET=${ASSISTANT_IDENTITY_SECRET:-}
       - ASSISTANT_TURNSTILE_SITE_KEY=${ASSISTANT_TURNSTILE_SITE_KEY:-}
       - ASSISTANT_TURNSTILE_SECRET_KEY=${ASSISTANT_TURNSTILE_SECRET_KEY:-}
       - ASSISTANT_TURNSTILE_HOSTNAME=${ASSISTANT_TURNSTILE_HOSTNAME:-madraset-elshamamsa.com}
-      - ASSISTANT_BETA_ACCESS_TOKEN=${ASSISTANT_BETA_ACCESS_TOKEN:-}
     depends_on:
       db:
         condition: service_healthy
       vite:
-        condition: service_started
-      assistant-worker:
         condition: service_started
 
   db:

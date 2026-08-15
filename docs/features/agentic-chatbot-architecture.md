@@ -167,7 +167,7 @@ The answer layer is deterministic and evidence-bound:
   constructing the response.
 
 Provider model names and quota limits remain configuration, not architecture.
-See `workers/assistant/wrangler.jsonc` and the ignored/secret environment for the
+See `.local/ask-zico/worker/wrangler.jsonc` and the ignored/secret environment for the
 active deployment values.
 
 ## Conservative Fallback
@@ -240,10 +240,8 @@ Treat these as authoritative for current behavior:
 - [Ask Zico Technical Overview](../Platform/ask-zico-overview.md)
 - [Ask Zico Operations](../Platform/ask-zico-operations.md)
 - [Ask Zico Security and Quotas](../Platform/ask-zico-security.md)
-- [`workers/assistant/src/index.ts`](../../workers/assistant/src/index.ts)
-- [`workers/assistant/src/retrieval.ts`](../../workers/assistant/src/retrieval.ts)
-- [`workers/assistant/src/answer.ts`](../../workers/assistant/src/answer.ts)
-- [`workers/assistant/wrangler.jsonc`](../../workers/assistant/wrangler.jsonc)
+- [Standalone Worker](https://github.com/madraset-elshamamsa/ask-zico)
+- [Repository Integration](../Platform/ask-zico-integration.md)
 - [`madraset-elshamamsa.com/chatbot/ask-zico-message.php`](../../madraset-elshamamsa.com/chatbot/ask-zico-message.php)
 - [`scripts/generate-rag-jsonl.mjs`](../../scripts/generate-rag-jsonl.mjs)
 - [`scripts/prepare-assistant-kv-bulk.mjs`](../../scripts/prepare-assistant-kv-bulk.mjs)

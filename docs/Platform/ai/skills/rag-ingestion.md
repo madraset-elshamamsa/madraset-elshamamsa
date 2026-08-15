@@ -10,7 +10,7 @@
 
 ## Scope And Risk
 
-Subsystem: `scripts/`, `analysis/assistant-ingest/`, `workers/assistant`
+Subsystem: `scripts/`, `analysis/assistant-ingest/`, and the pinned `.local/ask-zico/worker`
 
 Risk: High for remote cleanup. Deleting KV keys or Vectorize vectors temporarily
 breaks assistant retrieval until the upload finishes. Require explicit approval
@@ -25,8 +25,8 @@ unless the user explicitly approves that step.
 - Top-level `.env` must contain Cloudflare API values:
   - `CLOUDFLARE_ACCOUNT_ID`
   - `CLOUDFLARE_API_TOKEN` or `CLOUDFLARE_AUTH_TOKEN`
-- `workers/assistant/.dev.vars` contains local Worker runtime secrets:
-  - `BETA_ACCESS_TOKEN`
+- `.local/ask-zico/worker/.dev.vars` contains local Worker runtime secrets:
+  - `ASSISTANT_EVAL_TOKEN`
   - `ASSISTANT_LLM_API_KEY` or `OPENROUTER_API_KEY`
 
 Use `node --env-file=.env ...` for Node scripts that call Cloudflare APIs.
@@ -41,9 +41,9 @@ Use `--env-file .env` for Wrangler commands run from repo root.
 - Chunk target: `--maxChars 7000`
 - Embedding model: `@cf/baai/bge-m3`
 - Current Vectorize index: `madraset-assistant-wa3zat`
-- Worker config: `workers/assistant/wrangler.jsonc`
+- Worker config: `.local/ask-zico/worker/wrangler.jsonc`
 - KV binding: `ASSISTANT_CHUNKS`
-- KV namespace id is defined in `workers/assistant/wrangler.jsonc`
+- KV namespace id is defined in `.local/ask-zico/worker/wrangler.jsonc`
 
 ## Library Model
 
@@ -212,7 +212,7 @@ Before deploying Worker retrieval changes:
 
 - Run the relevant script tests for corpus/KV/Vectorize generation.
 - Run `npm.cmd test -- --run`, `npm.cmd run build`, and `npm.cmd run typecheck`
-  under `workers/assistant/`.
+  under `.local/ask-zico/worker/`.
 - Confirm generated KV and Vectorize artifacts match the intended corpus version.
 - Record the deployed Worker version ID in the task notes or implementation doc.
 
