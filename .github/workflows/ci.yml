@@ -19,6 +19,7 @@ jobs:
       frontend: ${{ steps.classify.outputs.frontend }}
       php: ${{ steps.classify.outputs.php }}
       ask_zico: ${{ steps.classify.outputs.ask_zico }}
+      deployment: ${{ steps.classify.outputs.deployment }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -40,6 +41,11 @@ jobs:
             echo 'php=true' >> "$GITHUB_OUTPUT"
           else
             echo 'php=false' >> "$GITHUB_OUTPUT"
+          fi
+          if printf '%s\n' "$files" | grep -Eq '^scripts/ci/|^\.github/workflows/'; then
+            echo 'deployment=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'deployment=false' >> "$GITHUB_OUTPUT"
           fi
 
   frontend:
@@ -66,6 +72,31 @@ jobs:
           path: madraset-elshamamsa.com/build
           if-no-files-found: error
           retention-days: 14
+
+  deployment:
+    name: Deployment script tests
+    needs: changes
+    if: needs.changes.outputs.deployment == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Test deployment planners and workflows
+        run: node --test scripts/ci/test-*.mjs
+      - name: Test SFTP and smoke-check scripts
+        run: |
+          for test_file in scripts/ci/test-*.sh; do
+            bash "$test_file"
+          done
+      - name: Validate Bash syntax
+        run: |
+          for script_file in scripts/ci/*.sh; do
+            bash -n "$script_file"
+          done
 
   php:
     name: PHP syntax lint
