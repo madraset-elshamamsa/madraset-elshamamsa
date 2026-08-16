@@ -5,6 +5,13 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 test_root="$(mktemp -d)"
 trap 'rm -rf "$test_root"' EXIT
 mkdir -p "$test_root/bin" "$test_root/work"
+manifest_file="$test_root/release-manifest.json"
+cat > "$manifest_file" <<'JSON'
+{
+  "frontend/app.js": {"file":"app-123.js","css":["app-123.css"]},
+  "_chunk.js": {"file":"chunk-123.js"}
+}
+JSON
 
 cat > "$test_root/bin/curl" <<'EOF'
 #!/usr/bin/env bash
@@ -15,12 +22,7 @@ case "$url" in
     printf '%s' "${MOCK_HOME_STATUS:-200}"
     ;;
   "$PUBLIC_SITE_URL/build/manifest.json")
-    cat <<'JSON'
-{
-  "frontend/app.js": {"file":"app-123.js","css":["app-123.css"]},
-  "_chunk.js": {"file":"chunk-123.js"}
-}
-JSON
+    printf '%s' "${MOCK_MANIFEST_STATUS:-200}"
     ;;
   "$ASSET_BASE_URL"/*)
     printf '%s\n' "$url" >> "$ASSET_LOG"
@@ -41,21 +43,25 @@ export PUBLIC_SITE_URL='https://madraset-elshamamsa.com'
 export ASSET_BASE_URL='https://assets.madraset-elshamamsa.com/static-js-css'
 export ASSET_LOG="$test_root/assets.log"
 export MOCK_HOME_STATUS='403'
+export MOCK_MANIFEST_STATUS='403'
 
 (
   cd "$test_root/work"
-  bash "$repo_root/scripts/ci/smoke-check.sh"
+  bash "$repo_root/scripts/ci/smoke-check.sh" "$manifest_file"
 ) 2> "$test_root/warnings.log"
 grep -F 'homepage returned HTTP 403' "$test_root/warnings.log" > /dev/null
+grep -F 'manifest returned HTTP 403' "$test_root/warnings.log" > /dev/null
 grep -Fx "$ASSET_BASE_URL/app-123.js" "$ASSET_LOG" > /dev/null
 grep -Fx "$ASSET_BASE_URL/app-123.css" "$ASSET_LOG" > /dev/null
 grep -Fx "$ASSET_BASE_URL/chunk-123.js" "$ASSET_LOG" > /dev/null
+test ! -e "$test_root/work/deployed-assets.txt"
 
 export MOCK_HOME_STATUS='200'
+export MOCK_MANIFEST_STATUS='200'
 export MOCK_FAIL_ASSET='chunk-123.js'
 if (
   cd "$test_root/work"
-  bash "$repo_root/scripts/ci/smoke-check.sh"
+  bash "$repo_root/scripts/ci/smoke-check.sh" "$manifest_file"
 ) > /dev/null 2>&1; then
   echo 'A missing manifest-referenced asset must fail the smoke check.' >&2
   exit 1
