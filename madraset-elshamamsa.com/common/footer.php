@@ -28,9 +28,15 @@
                 </a>
             </li>
             <li class="list-inline-item">
-                <a class="btn btn-warning btn-lg btn-floating lift-landkit text-white" role="button" href="https://soundcloud.com/shamamsa-mef"
-                    aria-label="Soundcloud">
+                <a class="btn btn-warning btn-lg btn-floating lift-landkit text-white" role="button"
+                    href="https://soundcloud.com/shamamsa-mef" aria-label="Soundcloud">
                     <i class="fab fa-lg fa-soundcloud"> </i>
+                </a>
+            </li>
+            <li class="list-inline-item">
+                <a class="btn btn-dark btn-lg btn-floating lift-landkit" role="button"
+                    href="https://github.com/madraset-elshamamsa/" aria-label="GitHub – source code">
+                    <i class="fab fa-lg fa-github"> </i>
                 </a>
             </li>
         </ul>
