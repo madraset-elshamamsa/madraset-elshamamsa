@@ -1,6 +1,6 @@
 # CI/CD Runbook
 
-> Last updated: 2026-08-14 | Status: Active
+> Last updated: 2026-08-16 | Status: Active
 
 ## Production environment
 
@@ -46,17 +46,20 @@ renamed deployable site files. A deleted or renamed tracked file is removed by
 an explicit path-specific SFTP command. The deployment never enables broad
 mirror deletion, so untracked server-managed files are preserved.
 
-The marker advances only after the production manifest and all assets it
-references pass smoke checks. If the marker is missing, malformed, or no longer
-available in Git history, the workflow performs a full safe upload without
-remote deletion and establishes the marker after verification. Therefore, the
-first deployment after enabling incremental uploads is expected to be a full
+The marker advances only after the workflow downloads
+`/build/manifest.json` over SFTP, verifies that it exactly matches the release
+artifact, and confirms that every asset referenced by that manifest is
+available from R2. If the marker is missing, malformed, or no longer available
+in Git history, the workflow performs a full safe upload without remote
+deletion and establishes the marker after verification. Therefore, the first
+deployment after enabling incremental uploads is expected to be a full
 bootstrap upload.
 
-The homepage check uses a browser-like user agent. An HTTP 403 returned only to
-the GitHub-hosted runner is logged as a warning because AwardSpace or Cloudflare
-may filter automated runner traffic. The deployed manifest and every referenced
-R2 asset remain strict checks and must all succeed.
+AwardSpace or Cloudflare can return HTTP 403 to GitHub-hosted runner addresses
+even while the same public URLs work for normal visitors. The homepage and
+public manifest checks use a browser-like user agent and log runner-only 403
+responses as warnings. SFTP manifest equality and the concrete R2 asset URLs
+remain strict deployment checks and must all succeed.
 
 ## Rollback
 

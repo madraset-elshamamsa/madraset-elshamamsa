@@ -9,6 +9,7 @@ test('reusable deployment reads state, uploads a delta, smokes, then advances st
   const readMarker = workflow.indexOf('read-site-deployment-marker.sh');
   const prepareDelta = workflow.indexOf('prepare-site-delta.mjs');
   const deployDelta = workflow.indexOf('deploy-site-sftp.sh release/site-delta release/deletions.json');
+  const verifyManifest = workflow.indexOf('verify-site-manifest-sftp.sh release/site/build/manifest.json');
   const smoke = workflow.indexOf('smoke-check.sh');
   const markSuccessful = workflow.indexOf('mark-site-deployed-sftp.sh');
 
@@ -18,6 +19,7 @@ test('reusable deployment reads state, uploads a delta, smokes, then advances st
     readMarker,
     prepareDelta,
     deployDelta,
+    verifyManifest,
     smoke,
     markSuccessful,
   })) {
@@ -27,8 +29,10 @@ test('reusable deployment reads state, uploads a delta, smokes, then advances st
   assert.ok(fullHistory < readMarker);
   assert.ok(readMarker < prepareDelta);
   assert.ok(prepareDelta < deployDelta);
-  assert.ok(deployDelta < smoke);
+  assert.ok(deployDelta < verifyManifest);
+  assert.ok(verifyManifest < smoke);
   assert.ok(smoke < markSuccessful);
+  assert.match(workflow, /smoke-check\.sh release\/site\/build\/manifest\.json/);
 });
 
 test('rollback uses current deployment scripts while targeting retained old artifacts', () => {

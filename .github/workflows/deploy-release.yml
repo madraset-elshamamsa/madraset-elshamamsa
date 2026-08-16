@@ -84,11 +84,20 @@ jobs:
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
         run: bash scripts/ci/deploy-site-sftp.sh release/site-delta release/deletions.json
 
+      - name: Verify deployed manifest over SFTP
+        env:
+          SFTP_HOST: ${{ vars.SFTP_HOST }}
+          SFTP_PORT: ${{ vars.SFTP_PORT }}
+          SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+        run: bash scripts/ci/verify-site-manifest-sftp.sh release/site/build/manifest.json
+
       - name: Smoke check production
         env:
           PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
           ASSET_BASE_URL: ${{ vars.ASSET_BASE_URL }}
-        run: bash scripts/ci/smoke-check.sh
+        run: bash scripts/ci/smoke-check.sh release/site/build/manifest.json
 
       - name: Record successful production commit
         env:
