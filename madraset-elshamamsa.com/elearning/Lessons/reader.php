@@ -100,6 +100,8 @@ if ($lesson['content_path']) {
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=5" />
     <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=4" />
+    <link rel="stylesheet"
+        href="https://assets.madraset-elshamamsa.com/content/elearning/elearning-content.css" />
 </head>
 
 <body>

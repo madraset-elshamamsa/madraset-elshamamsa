@@ -2,3 +2,4 @@
 - migrations are reviewed manually
 - SQL is never auto-executed by AI
 - each migration needs purpose, rollback note, and date
+- `006_elearning_curriculum_pilot.sql` is a generated review artifact. It keeps all pilot rows inactive and must not be executed as part of the pilot implementation.
