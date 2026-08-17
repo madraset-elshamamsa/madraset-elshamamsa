@@ -55,6 +55,12 @@ deletion and establishes the marker after verification. Therefore, the first
 deployment after enabling incremental uploads is expected to be a full
 bootstrap upload.
 
+AwardSpace does not allow an SFTP rename to replace the existing marker. The
+marker update therefore replaces `.deploy-sha` with `put -e` and reads it back
+to verify the exact commit. If replacement is interrupted after the old marker
+is removed, the next run sees no valid marker and falls back to a full safe
+upload.
+
 AwardSpace or Cloudflare can return HTTP 403 to GitHub-hosted runner addresses
 even while the same public URLs work for normal visitors. The homepage and
 public manifest checks use a browser-like user agent and log runner-only 403
