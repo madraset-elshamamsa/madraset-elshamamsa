@@ -1,8 +1,121 @@
+# Dependabot: Low-interference, low-risk update strategy
+# Policy: docs/Platform/dependency-maintenance-policy.md
+#
+# Cooldowns:    patch ≥7 d, minor ≥14 d, major baseline ≥30 d (routine majors excluded)
+# Schedule:     monthly, Tuesday 03:00 Cairo time (UTC+2 → UTC 01:00)
+# Security:     not subject to cooldown or allow-list restrictions
+# Auto-merge:   disabled — reconsider only after branch-protection rulesets are enforceable
 version: 2
+
 updates:
-  - package-ecosystem: github-actions
-    directory: /
-    schedule: { interval: weekly }
+  # ── npm ──────────────────────────────────────────────────────────────────────
+  # Production and development updates are kept in separate groups so a
+  # regression in a dev tool cannot be confused with a runtime issue.
   - package-ecosystem: npm
     directory: /madraset-elshamamsa.com
-    schedule: { interval: weekly }
+    schedule:
+      interval: monthly
+      day: tuesday
+      time: "01:00"       # 03:00 Cairo (UTC+2)
+      timezone: UTC
+    open-pull-requests-limit: 2
+    # Routine updates: patch and minor only; security updates bypass this list.
+    allow:
+      - dependency-type: direct
+        update-types:
+          - semver:patch
+          - semver:minor
+    groups:
+      npm-production-patch-minor:
+        dependency-type: production
+        update-types:
+          - patch
+          - minor
+      npm-development-patch-minor:
+        dependency-type: development
+        update-types:
+          - patch
+          - minor
+    commit-message:
+      prefix: "deps(npm)"
+    labels:
+      - dependencies
+      - javascript
+
+  # ── GitHub Actions ────────────────────────────────────────────────────────
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      day: tuesday
+      time: "01:00"
+      timezone: UTC
+    open-pull-requests-limit: 1
+    allow:
+      - dependency-type: direct
+        update-types:
+          - semver:patch
+          - semver:minor
+    groups:
+      actions-patch-minor:
+        patterns:
+          - "*"
+        update-types:
+          - patch
+          - minor
+    commit-message:
+      prefix: "deps(actions)"
+    labels:
+      - dependencies
+      - github-actions
+
+  # ── Python (pip) ─────────────────────────────────────────────────────────
+  # Covers the R2 CDN upload scripts in cdn/scripts/.
+  - package-ecosystem: pip
+    directory: /cdn/scripts
+    schedule:
+      interval: monthly
+      day: tuesday
+      time: "01:00"
+      timezone: UTC
+    open-pull-requests-limit: 1
+    allow:
+      - dependency-type: direct
+        update-types:
+          - semver:patch
+          - semver:minor
+    groups:
+      pip-patch-minor:
+        patterns:
+          - "*"
+        update-types:
+          - patch
+          - minor
+    commit-message:
+      prefix: "deps(pip)"
+    labels:
+      - dependencies
+      - python
+
+  # ── Docker ────────────────────────────────────────────────────────────────
+  # Docker images are intentionally NOT grouped: the vite/node, php/apache,
+  # mysql, and phpmyadmin images serve unrelated components; a regression in
+  # one must not obscure a regression in another.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+      day: tuesday
+      time: "01:00"
+      timezone: UTC
+    open-pull-requests-limit: 1
+    allow:
+      - dependency-type: direct
+        update-types:
+          - semver:patch
+          - semver:minor
+    commit-message:
+      prefix: "deps(docker)"
+    labels:
+      - dependencies
+      - docker

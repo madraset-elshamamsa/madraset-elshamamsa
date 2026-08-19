@@ -1,6 +1,30 @@
+# Docker image pins — explicit patch tags + immutable digests.
+# Digests fetched from Docker Hub on 2026-08-19.
+# Update monthly after Dependabot raises an isolated Docker PR and CI passes.
+# Each image is intentionally NOT grouped (see .github/dependabot.yml).
+#
+# To refresh digests locally (requires Docker Desktop running):
+#   docker pull <image>:<tag> && docker inspect <image>:<tag> --format '{{index .RepoDigests 0}}'
+#
+# node:22.17.1-bookworm-slim
+#   digest sha256:2fa754a9ba4d7adbd2a51d182eaabbe355c82b673624035a38c0d42b08724854
+#   last pushed 2025-07-22 (multi-arch index)
+#
+# mysql:8.0.42
+#   digest sha256:63823b8e2cbe4ae0c558155e02d00beba56130fbc3d147efccbdb328ae2dbb9e
+#   last pushed 2025-07-17
+#
+# php:8.4.22-apache
+#   digest sha256:8207906b8ebcd6c969dca3ee9e6d4527dc176a0f7b5713e827429be073796d05
+#   last pushed 2026-06-25
+#
+# phpmyadmin/phpmyadmin:5.2.2
+#   digest sha256:95e01f723b5e55fabf16d0473f1df2354c4c6352b35902b51d6a6245e074aee4
+#   last pushed 2025-01-24
+
 services:
   vite:
-    image: node:22-bookworm-slim
+    image: node:22.17.1-bookworm-slim@sha256:2fa754a9ba4d7adbd2a51d182eaabbe355c82b673624035a38c0d42b08724854
     working_dir: /app
     command: sh -c "npm install && npm run dev:docker"
     ports:
@@ -28,7 +52,7 @@ services:
       - CLOUDFLARE_API_TOKEN=${CLOUDFLARE_API_TOKEN:-}
 
   ask-zico-contract-stub:
-    image: node:22-bookworm-slim
+    image: node:22.17.1-bookworm-slim@sha256:2fa754a9ba4d7adbd2a51d182eaabbe355c82b673624035a38c0d42b08724854
     profiles: ["ask-zico-contract"]
     working_dir: /app
     command: node tools/contract-stub.mjs
@@ -68,7 +92,7 @@ services:
         condition: service_started
 
   db:
-    image: mysql:8.0
+    image: mysql:8.0.42@sha256:63823b8e2cbe4ae0c558155e02d00beba56130fbc3d147efccbdb328ae2dbb9e
     restart: always
     environment:
       MYSQL_DATABASE: shamamsa_db
@@ -89,7 +113,7 @@ services:
       start_period: 30s
 
   phpmyadmin:
-    image: phpmyadmin/phpmyadmin
+    image: phpmyadmin/phpmyadmin:5.2.2@sha256:95e01f723b5e55fabf16d0473f1df2354c4c6352b35902b51d6a6245e074aee4
     ports:
       - "8081:80"
     environment:
