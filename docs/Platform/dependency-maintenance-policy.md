@@ -28,11 +28,12 @@ Dependabot opens grouped patch/minor PRs on the **first day of each month, at 03
 
 ### 2.2 Cooldowns (routine only; security updates bypass all cooldowns)
 
-| Update type | Minimum age before PR |
-|---|---|
-| Patch | 7 days |
-| Minor | 14 days |
-| Major (baseline) | 30 days — but see §4 below |
+| Ecosystem | Patch | Minor | Major handling |
+|---|---:|---:|---|
+| npm, Python | 7 days | 14 days | Excluded from routine PRs; review after at least 30 days (§4) |
+| GitHub Actions, Docker | 14 days | 14 days | Excluded from routine PRs; review after at least 30 days (§4) |
+
+GitHub Actions and Docker support only an ecosystem-wide default cooldown, so both eligible patch and minor releases use 14 days. Security updates bypass all cooldowns.
 
 ### 2.3 PR volume limits
 

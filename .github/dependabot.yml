@@ -1,7 +1,7 @@
 # Dependabot: Low-interference, low-risk update strategy
 # Policy: docs/Platform/dependency-maintenance-policy.md
 #
-# Cooldowns:    patch ≥7 d, minor ≥14 d, major baseline ≥30 d (routine majors excluded)
+# Cooldowns:    npm/pip patch ≥7 d and minor ≥14 d; Actions/Docker default ≥14 d
 # Schedule:     monthly, first day at 03:00 Cairo time
 # Security:     not subject to cooldown or allow-list restrictions
 # Auto-merge:   disabled — reconsider only after branch-protection rulesets are enforceable
@@ -51,10 +51,8 @@ updates:
       time: "03:00"
       timezone: Africa/Cairo
     cooldown:
-      default-days: 7
-      semver-major-days: 30
-      semver-minor-days: 14
-      semver-patch-days: 7
+      # GitHub Actions supports only the ecosystem-wide default cooldown.
+      default-days: 14
     open-pull-requests-limit: 1
     allow:
       - dependency-name: "*"
@@ -111,10 +109,8 @@ updates:
       time: "03:00"
       timezone: Africa/Cairo
     cooldown:
-      default-days: 7
-      semver-major-days: 30
-      semver-minor-days: 14
-      semver-patch-days: 7
+      # Docker supports only the ecosystem-wide default cooldown.
+      default-days: 14
     open-pull-requests-limit: 1
     allow:
       - dependency-name: "*"

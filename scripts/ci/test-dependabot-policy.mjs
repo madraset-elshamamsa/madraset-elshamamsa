@@ -23,10 +23,11 @@ test('Dependabot uses valid monthly schedules, update types, and cooldowns', () 
   assert.equal(occurrences(dependabot, /version-update:semver-patch/g), 4);
   assert.equal(occurrences(dependabot, /version-update:semver-minor/g), 4);
   assert.equal(occurrences(dependabot, /^\s+cooldown:/gm), 4);
-  assert.equal(occurrences(dependabot, /default-days: 7/g), 4);
-  assert.equal(occurrences(dependabot, /semver-major-days: 30/g), 4);
-  assert.equal(occurrences(dependabot, /semver-minor-days: 14/g), 4);
-  assert.equal(occurrences(dependabot, /semver-patch-days: 7/g), 4);
+  assert.equal(occurrences(dependabot, /default-days: 7/g), 2);
+  assert.equal(occurrences(dependabot, /default-days: 14/g), 2);
+  assert.equal(occurrences(dependabot, /semver-major-days: 30/g), 2);
+  assert.equal(occurrences(dependabot, /semver-minor-days: 14/g), 2);
+  assert.equal(occurrences(dependabot, /semver-patch-days: 7/g), 2);
 });
 
 test('npm exact pins match the root package-lock metadata', () => {
