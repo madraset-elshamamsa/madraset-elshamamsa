@@ -1,7 +1,7 @@
 # Dependency Maintenance Policy
 
-**Last revised:** 2026-08-19  
-**Status:** Active  
+**Last revised:** 2026-08-20
+**Status:** Active
 **Scope:** All managed ecosystems — npm, GitHub Actions, Python (pip), Docker
 
 ---
@@ -22,7 +22,7 @@
 
 ### 2.1 Routine window
 
-Dependabot opens grouped patch/minor PRs on the **first Tuesday of each month, at 03:00 Cairo time** (UTC 01:00).
+Dependabot opens grouped patch/minor PRs on the **first day of each month, at 03:00 Cairo time**. The configuration uses the `Africa/Cairo` timezone so daylight-saving changes do not require manual UTC adjustments.
 
 > **No action is required if the window produces no PRs.** An empty window means all current versions are within their cooldown or within the allowed-type boundary.
 
@@ -57,21 +57,27 @@ Security PRs are never grouped with routine updates and are not subject to coold
 
 > **Never mix a security remediation into the same merge as a routine upgrade.**
 
+### 3.1 Required repository settings
+
+The dependency graph, Dependabot alerts, and Dependabot security updates must remain enabled in the repository settings. The `dependabot.yml` file customizes update behavior but does not enable the Dependabot security updates repository setting.
+
 ---
 
 ## 4. Major-Version Policy
 
-Major upgrades (e.g., jQuery 3 → 4, Vite 8 → 9) are explicitly excluded from routine grouped PRs. Dependabot may still open individual major PRs; they must be deferred to the **quarterly review cycle**.
+Major upgrades (e.g., jQuery 3 → 4, Vite 8 → 9) are excluded from routine Dependabot version-update PRs and reviewed manually during the **quarterly review cycle**. Security updates remain eligible even when remediation requires a major version.
 
 ### Quarterly review checklist (run once per quarter)
 
-- [ ] List open major-version PRs from Dependabot.
+- [ ] Run `npm outdated` in `madraset-elshamamsa.com/` and record available majors.
+- [ ] Check available `boto3` and `botocore` releases with `python -m pip index versions <package>`.
+- [ ] Compare pinned Docker image tags and GitHub Action version comments with their official upstream releases.
 - [ ] Confirm each major has been in the ecosystem for **≥ 30 days** since its stable release.
 - [ ] Read the upstream changelog and breaking-changes section.
 - [ ] Review the diff for the dependency PR itself.
 - [ ] Run targeted compatibility tests for the affected feature area.
 - [ ] Merge **one major at a time** via squash merge; do not batch.
-- [ ] Close any Dependabot major PRs that are not ready; let Dependabot re-raise them next quarter.
+- [ ] Record deferred majors in the next quarterly review rather than leaving standing PRs open.
 
 **Current deferred majors (as of 2026-08-19):** jQuery major, MDB UI Kit major, image-tooling major, and major GitHub Actions upgrades.
 
@@ -79,7 +85,7 @@ Major upgrades (e.g., jQuery 3 → 4, Vite 8 → 9) are explicitly excluded from
 
 ## 5. Monthly Maintenance Checklist
 
-Run this checklist on or immediately after the first Tuesday of each month.
+Run this checklist on or immediately after the first day of each month.
 
 ### 5.1 Before merging anything
 
@@ -149,7 +155,7 @@ boto3>=1.34.0
 ### 6.4 Docker
 
 - `docker-compose.yml` uses explicit patch-level tags plus immutable SHA-256 digests.
-- The `Dockerfile` PHP_VERSION ARG default must be a specific patch version.
+- The `Dockerfile` base image must use an explicit patch-level tag plus an immutable SHA-256 digest.
 - No floating tags (`:latest`, `:8`, `:8.0`, etc.).
 
 ```yaml
@@ -196,7 +202,7 @@ docker inspect <image>:<tag> --format '{{index .RepoDigests 0}}'
 | Grouped npm PR obscures regression source | Split production/dev groups; CI must pass before merge |
 | npm merge triggers production deploy | `deploy.yml` only triggers on `main`; require CI green before squash-merge |
 | Security update arrives mid-cycle | Security PRs bypass all cooldowns; handle per §3 SLA regardless of window |
-| Major PR opened by Dependabot in routine window | Major type is excluded from the allow-list; close and defer to quarterly review |
+| Major upgrades are not surfaced as routine PRs | Run the explicit quarterly npm, Python, Docker, and Actions discovery checklist |
 
 ---
 
@@ -205,7 +211,7 @@ docker inspect <image>:<tag> --format '{{index .RepoDigests 0}}'
 ### npm rollback
 
 ```bash
-# Revert package.json and package-lock.json to the previous commit, then force-push a revert PR
+# Create a revert commit and open or update a normal pull request
 git revert <merge-commit-sha>
 # OR restore an exact version:
 npm install --save-exact <package>@<previous-version>

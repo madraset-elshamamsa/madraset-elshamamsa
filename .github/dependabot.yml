@@ -2,7 +2,7 @@
 # Policy: docs/Platform/dependency-maintenance-policy.md
 #
 # Cooldowns:    patch ≥7 d, minor ≥14 d, major baseline ≥30 d (routine majors excluded)
-# Schedule:     monthly, Tuesday 03:00 Cairo time (UTC+2 → UTC 01:00)
+# Schedule:     monthly, first day at 03:00 Cairo time
 # Security:     not subject to cooldown or allow-list restrictions
 # Auto-merge:   disabled — reconsider only after branch-protection rulesets are enforceable
 version: 2
@@ -15,16 +15,20 @@ updates:
     directory: /madraset-elshamamsa.com
     schedule:
       interval: monthly
-      day: tuesday
-      time: "01:00"       # 03:00 Cairo (UTC+2)
-      timezone: UTC
+      time: "03:00"
+      timezone: Africa/Cairo
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 14
+      semver-patch-days: 7
     open-pull-requests-limit: 2
     # Routine updates: patch and minor only; security updates bypass this list.
     allow:
-      - dependency-type: direct
+      - dependency-name: "*"
         update-types:
-          - semver:patch
-          - semver:minor
+          - version-update:semver-patch
+          - version-update:semver-minor
     groups:
       npm-production-patch-minor:
         dependency-type: production
@@ -38,24 +42,25 @@ updates:
           - minor
     commit-message:
       prefix: "deps(npm)"
-    labels:
-      - dependencies
-      - javascript
 
   # ── GitHub Actions ────────────────────────────────────────────────────────
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
-      day: tuesday
-      time: "01:00"
-      timezone: UTC
+      time: "03:00"
+      timezone: Africa/Cairo
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 14
+      semver-patch-days: 7
     open-pull-requests-limit: 1
     allow:
-      - dependency-type: direct
+      - dependency-name: "*"
         update-types:
-          - semver:patch
-          - semver:minor
+          - version-update:semver-patch
+          - version-update:semver-minor
     groups:
       actions-patch-minor:
         patterns:
@@ -65,9 +70,6 @@ updates:
           - minor
     commit-message:
       prefix: "deps(actions)"
-    labels:
-      - dependencies
-      - github-actions
 
   # ── Python (pip) ─────────────────────────────────────────────────────────
   # Covers the R2 CDN upload scripts in cdn/scripts/.
@@ -75,15 +77,19 @@ updates:
     directory: /cdn/scripts
     schedule:
       interval: monthly
-      day: tuesday
-      time: "01:00"
-      timezone: UTC
+      time: "03:00"
+      timezone: Africa/Cairo
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 14
+      semver-patch-days: 7
     open-pull-requests-limit: 1
     allow:
-      - dependency-type: direct
+      - dependency-name: "*"
         update-types:
-          - semver:patch
-          - semver:minor
+          - version-update:semver-patch
+          - version-update:semver-minor
     groups:
       pip-patch-minor:
         patterns:
@@ -93,9 +99,6 @@ updates:
           - minor
     commit-message:
       prefix: "deps(pip)"
-    labels:
-      - dependencies
-      - python
 
   # ── Docker ────────────────────────────────────────────────────────────────
   # Docker images are intentionally NOT grouped: the vite/node, php/apache,
@@ -105,17 +108,18 @@ updates:
     directory: /
     schedule:
       interval: monthly
-      day: tuesday
-      time: "01:00"
-      timezone: UTC
+      time: "03:00"
+      timezone: Africa/Cairo
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 14
+      semver-patch-days: 7
     open-pull-requests-limit: 1
     allow:
-      - dependency-type: direct
+      - dependency-name: "*"
         update-types:
-          - semver:patch
-          - semver:minor
+          - version-update:semver-patch
+          - version-update:semver-minor
     commit-message:
       prefix: "deps(docker)"
-    labels:
-      - dependencies
-      - docker

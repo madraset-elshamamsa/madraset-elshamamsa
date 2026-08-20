@@ -44,7 +44,7 @@ jobs:
           else
             echo 'php=false' >> "$GITHUB_OUTPUT"
           fi
-          if printf '%s\n' "$files" | grep -Eq '^scripts/ci/|^\.github/workflows/'; then
+          if printf '%s\n' "$files" | grep -Eq '^scripts/ci/|^\.github/workflows/|^\.github/dependabot\.yml$'; then
             echo 'deployment=true' >> "$GITHUB_OUTPUT"
           else
             echo 'deployment=false' >> "$GITHUB_OUTPUT"
@@ -150,7 +150,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install pinned requirements
-        run: pip install --require-hashes --no-deps -r cdn/scripts/requirements.txt || pip install -r cdn/scripts/requirements.txt
+        run: python -m pip install -r cdn/scripts/requirements.txt
+      - name: Verify the installed dependency graph
+        run: python -m pip check
       - name: Verify boto3 and botocore are importable
         run: python -c "import boto3; import botocore; print('boto3', boto3.__version__, '/ botocore', botocore.__version__)"
       - name: Compile R2 scripts (syntax check)
@@ -168,5 +170,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Validate Compose configuration
         run: docker compose config --quiet
+      - name: Pull pinned service images
+        run: docker compose pull vite ask-zico-contract-stub db phpmyadmin
       - name: Build PHP web image
-        run: docker compose build web
+        run: docker compose build --pull web
