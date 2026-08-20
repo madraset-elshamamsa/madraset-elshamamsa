@@ -45,6 +45,8 @@ The first pilot defines these course keys:
 - `coptic-primary-1-2`
 - `al7an-e3dady`
 
+When an approved curriculum lesson is identical to an existing first-party library lesson, the manifest may use `delivery: "canonical-library"` with an HTTPS `contentPath` on `madraset-elshamamsa.com`. Course and sidebar links then open that canonical page directly; no duplicate lesson fragment is built or published.
+
 Each course resolves its school by the school `url`. The existing `el_courses.url` column is the durable `courseKey` mapping.
 
 ## CDN and Rendering
@@ -71,7 +73,7 @@ Article and lesson upload/delete manifests are calculated independently. An eLea
 
 `pending` means a lesson cannot be promoted or emitted to a database manifest. `approved` requires explicit source-page, deduplication, asset, and Coptic decisions. Included non-decorative images additionally require reviewed alt text.
 
-The four pilot lessons were approved with all extracted images intentionally excluded. No alt text or summary was invented.
+The initial pilot excluded extracted images. Post-deployment review approved the Taqs lesson illustrations and the Coptic handwriting/context images. Instructional images carry reviewed alt text; redundant contextual illustrations are marked decorative.
 
 ## Database Handoff
 
