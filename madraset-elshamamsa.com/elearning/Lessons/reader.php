@@ -15,6 +15,7 @@
  *   NOT_STARTED → IN_PROGRESS (scroll past 70%) → COMPLETED (CTA click)
  */
 require __DIR__ . '/../elearning-start.php';
+require_once __DIR__ . '/../lesson-routing.php';
 
 // --- Validate lesson ID ---
 $lessonId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
@@ -43,11 +44,17 @@ if (!$lesson || !$lesson['to_publish']) {
     exit;
 }
 
+$externalContentUrl = elearning_external_content_url($lesson['content_path'] ?? null);
+if ($externalContentUrl) {
+    header('Location: ' . $externalContentUrl, true, 302);
+    exit;
+}
+
 $courseId = (int) $lesson['course_id'];
 
 // --- Fetch ALL lessons in this course (for sidebar) ---
 $siblingsStmt = $db_pdo->prepare(
-    'SELECT id, name, url, section_id, sort_order, estimated_minutes
+    'SELECT id, name, url, section_id, sort_order, content_path, estimated_minutes
      FROM el_lessons
      WHERE course_id = :cid AND to_publish = 1
      ORDER BY sort_order ASC, id ASC'
@@ -292,7 +299,7 @@ if ($lesson['content_path']) {
                         ?>
                         <div class="el-sidebar-section"><?php echo htmlspecialchars($sibSection); ?></div>
                     <?php endif; ?>
-                    <a href="/elearning/Lessons/reader.php?id=<?php echo (int) $sib['id']; ?>"
+                    <a href="<?php echo htmlspecialchars(elearning_lesson_href($sib)); ?>"
                         class="el-sidebar-lesson<?php echo ((int) $sib['id'] === $lessonId ? ' active' : ''); ?>"
                         id="el-sidebar-item-<?php echo (int) $sib['id']; ?>"
                         data-lesson-id="<?php echo (int) $sib['id']; ?>">

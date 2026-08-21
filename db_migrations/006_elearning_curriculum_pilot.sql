@@ -35,7 +35,7 @@ WHERE s.url = 'al7an'
 SELECT required.course_key AS missing_course FROM (SELECT 'taqs-primary-1-2' AS course_key UNION ALL SELECT 'taqs-e3dady' AS course_key UNION ALL SELECT 'coptic-primary-1-2' AS course_key UNION ALL SELECT 'al7an-e3dady' AS course_key) required LEFT JOIN el_courses c ON c.url = required.course_key WHERE c.id IS NULL;
 
 INSERT INTO el_lessons (course_id, section_id, name, url, image_url, summary, content_path, media_url, pdf_path, outline, `references`, tags, social, counters, to_publish, publish_date, sort_order, estimated_minutes)
-SELECT c.id, 'المنهج', 'أجيوس الحزايني', 'al7an-e3dady-agios-sorrowful', NULL, NULL, 'elearning/al7an-e3dady/al7an-e3dady-agios-sorrowful.html', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 10, NULL
+SELECT c.id, 'المنهج', 'أجيوس الحزايني', 'al7an-e3dady-agios-sorrowful', NULL, NULL, 'https://madraset-elshamamsa.com/al7an/php/Osbo3ElAlam/Agios.php', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, 10, NULL
 FROM el_courses c
 WHERE c.url = 'al7an-e3dady'
   AND NOT EXISTS (SELECT 1 FROM el_lessons existing WHERE existing.url = 'al7an-e3dady-agios-sorrowful');

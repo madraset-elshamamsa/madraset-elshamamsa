@@ -40,13 +40,14 @@ if (!$courseData) {
 
 // --- Fetch all lessons for this course (ordered) ---
 $lessonsStmt = $db_pdo->prepare(
-    'SELECT id, name, url, section_id, sort_order, media_url, estimated_minutes
+    'SELECT id, name, url, section_id, sort_order, content_path, media_url, estimated_minutes
      FROM el_lessons
      WHERE course_id = :cid AND to_publish = 1
      ORDER BY sort_order ASC, id ASC'
 );
 $lessonsStmt->execute([':cid' => $courseId]);
 $lessons = $lessonsStmt->fetchAll(PDO::FETCH_ASSOC);
+require_once __DIR__ . '/../lesson-routing.php';
 
 // --- Parse sections for grouping ---
 $sections = json_decode($courseData['sections'] ?? '[]', true) ?: [];
@@ -177,7 +178,7 @@ $level = (int) ($courseData['level'] ?? 0);
                                 $lessonNumber++;
                                 $lessonId = (int) $lesson['id'];
                                 ?>
-                                <a href="https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=<?php echo $lessonId; ?>"
+                                <a href="<?php echo htmlspecialchars(elearning_lesson_href($lesson)); ?>"
                                     class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3 el-lesson-item"
                                     id="el-lesson-item-<?php echo $lessonId; ?>" data-lesson-id="<?php echo $lessonId; ?>">
 
