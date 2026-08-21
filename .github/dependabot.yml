@@ -1,8 +1,121 @@
+# Dependabot: Low-interference, low-risk update strategy
+# Policy: docs/Platform/dependency-maintenance-policy.md
+#
+# Cooldowns:    npm/pip patch ≥7 d and minor ≥14 d; Actions/Docker default ≥14 d
+# Schedule:     monthly, first day at 03:00 Cairo time
+# Security:     not subject to cooldown or allow-list restrictions
+# Auto-merge:   disabled — reconsider only after branch-protection rulesets are enforceable
 version: 2
+
 updates:
-  - package-ecosystem: github-actions
-    directory: /
-    schedule: { interval: weekly }
+  # ── npm ──────────────────────────────────────────────────────────────────────
+  # Production and development updates are kept in separate groups so a
+  # regression in a dev tool cannot be confused with a runtime issue.
   - package-ecosystem: npm
     directory: /madraset-elshamamsa.com
-    schedule: { interval: weekly }
+    schedule:
+      interval: monthly
+      time: "03:00"
+      timezone: Africa/Cairo
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 14
+      semver-patch-days: 7
+    open-pull-requests-limit: 2
+    # Routine updates: patch and minor only; security updates bypass this list.
+    allow:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-patch
+          - version-update:semver-minor
+    groups:
+      npm-production-patch-minor:
+        dependency-type: production
+        update-types:
+          - patch
+          - minor
+      npm-development-patch-minor:
+        dependency-type: development
+        update-types:
+          - patch
+          - minor
+    commit-message:
+      prefix: "deps(npm)"
+
+  # ── GitHub Actions ────────────────────────────────────────────────────────
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      time: "03:00"
+      timezone: Africa/Cairo
+    cooldown:
+      # GitHub Actions supports only the ecosystem-wide default cooldown.
+      default-days: 14
+    open-pull-requests-limit: 1
+    allow:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-patch
+          - version-update:semver-minor
+    groups:
+      actions-patch-minor:
+        patterns:
+          - "*"
+        update-types:
+          - patch
+          - minor
+    commit-message:
+      prefix: "deps(actions)"
+
+  # ── Python (pip) ─────────────────────────────────────────────────────────
+  # Covers the R2 CDN upload scripts in cdn/scripts/.
+  - package-ecosystem: pip
+    directory: /cdn/scripts
+    schedule:
+      interval: monthly
+      time: "03:00"
+      timezone: Africa/Cairo
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 14
+      semver-patch-days: 7
+    open-pull-requests-limit: 1
+    allow:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-patch
+          - version-update:semver-minor
+    groups:
+      pip-patch-minor:
+        patterns:
+          - "*"
+        update-types:
+          - patch
+          - minor
+    commit-message:
+      prefix: "deps(pip)"
+
+  # ── Docker ────────────────────────────────────────────────────────────────
+  # Docker images are intentionally NOT grouped: the vite/node, php/apache,
+  # mysql, and phpmyadmin images serve unrelated components; a regression in
+  # one must not obscure a regression in another.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+      time: "03:00"
+      timezone: Africa/Cairo
+    cooldown:
+      # Docker supports only the ecosystem-wide default cooldown.
+      default-days: 14
+    open-pull-requests-limit: 1
+    allow:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-patch
+          - version-update:semver-minor
+    commit-message:
+      prefix: "deps(docker)"
