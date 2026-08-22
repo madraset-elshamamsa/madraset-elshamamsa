@@ -220,8 +220,8 @@ function getAnnouncement($db)
             /* Default one at the moment */
             $socialDbName = "Taqs";
             $socialBgName = "taqs";
-            $socialBadgeText = "صوم";
-            $socialMessage = '<a href="https://madraset-elshamamsa.com/articles/Taqs/SomEl3adra.php">صوم العدرا</a>';
+            $socialBadgeText = "طقس";
+            $socialMessage = '<a href="https://madraset-elshamamsa.com/articles/Taqs/Odas.php">سنوي</a>';
             // Zico's announcement
             /*$socialDbName = "Ma3lomat3amma";
             $socialBgName = "ma3loma";
