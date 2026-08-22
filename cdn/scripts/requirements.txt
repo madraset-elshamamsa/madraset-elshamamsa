@@ -1,2 +1,6 @@
-boto3>=1.34.0
-botocore>=1.34.0
+# Direct dependency pins for cdn/scripts/upload_to_r2.py and download_from_r2.py.
+# Replace open-ended >= constraints with exact direct pins.
+# Update monthly after Dependabot raises a grouped pip PR and CI passes.
+# Transitive locking (pip-compile / uv lock) is intentionally deferred.
+boto3==1.42.49
+botocore==1.42.49
