@@ -16,6 +16,7 @@
  */
 require __DIR__ . '/../elearning-start.php';
 require_once __DIR__ . '/../lesson-routing.php';
+require_once __DIR__ . '/../hymn-lesson-content.php';
 
 // --- Validate lesson ID ---
 $lessonId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
@@ -80,7 +81,16 @@ $references = json_decode($lesson['references'] ?? '[]', true) ?: [];
 
 // Compute lesson content (from CDN/filesystem path or placeholder)
 $lessonContent = '';
-if ($lesson['content_path']) {
+$hymnSourceId = elearning_hymn_source_id($lesson['content_path'] ?? null);
+if ($hymnSourceId !== null) {
+    try {
+        $hymn = elearning_fetch_hymn_lesson($db_pdo, $hymnSourceId) ?? [];
+    } catch (Throwable $error) {
+        error_log('Unable to load eLearning hymn source ' . $hymnSourceId . ': ' . $error->getMessage());
+        $hymn = [];
+    }
+    $lessonContent = elearning_render_hymn_lesson($hymn);
+} elseif ($lesson['content_path']) {
     $lessonPath = 'https://assets.madraset-elshamamsa.com/content/' . ltrim($lesson['content_path']);
     $lessonContent = file_get_contents($lessonPath);
 }
@@ -106,7 +116,7 @@ if ($lesson['content_path']) {
         content="https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=<?php echo $lessonId; ?>" />
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=5" />
-    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=4" />
+    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=5" />
     <link rel="stylesheet"
         href="https://assets.madraset-elshamamsa.com/content/elearning/elearning-content.css" />
 </head>

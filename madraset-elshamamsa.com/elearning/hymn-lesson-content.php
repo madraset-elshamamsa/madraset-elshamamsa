@@ -1,0 +1,140 @@
+<?php
+
+function elearning_hymn_escape(mixed $value): string
+{
+    return htmlspecialchars(is_scalar($value) ? (string) $value : '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function elearning_hymn_text_array(mixed $value): array
+{
+    if (!is_array($value)) {
+        return [];
+    }
+
+    return array_map(
+        static fn(mixed $item): string => is_scalar($item) ? trim((string) $item) : '',
+        array_values($value)
+    );
+}
+
+function elearning_hymn_safe_library_path(string $path): bool
+{
+    $decodedPath = rawurldecode($path);
+    return str_starts_with($decodedPath, '/al7an/')
+        && !str_contains($decodedPath, '\\')
+        && !preg_match('#(?:^|/)\.\.(?:/|$)#', $decodedPath)
+        && !preg_match('/[\x00-\x1F\x7F]/', $decodedPath);
+}
+
+function elearning_hymn_canonical_url(mixed $value): string
+{
+    $url = is_string($value) ? trim($value) : '';
+    $relativeParts = parse_url($url);
+    if (str_starts_with($url, '/')
+        && !str_starts_with($url, '//')
+        && is_array($relativeParts)
+        && elearning_hymn_safe_library_path($relativeParts['path'] ?? '')) {
+        return 'https://madraset-elshamamsa.com' . $url;
+    }
+
+    if (filter_var($url, FILTER_VALIDATE_URL)) {
+        $parts = parse_url($url);
+        $host = strtolower($parts['host'] ?? '');
+        if (($parts['scheme'] ?? '') === 'https'
+            && in_array($host, ['madraset-elshamamsa.com', 'www.madraset-elshamamsa.com'], true)
+            && elearning_hymn_safe_library_path($parts['path'] ?? '')) {
+            return $url;
+        }
+    }
+
+    return 'https://madraset-elshamamsa.com/al7an/';
+}
+
+function elearning_hymn_text_class(string $text): string
+{
+    return preg_match('/[\x{2C80}-\x{2CFF}]/u', $text)
+        ? 'el-hymn-coptic el-coptic-block'
+        : 'el-hymn-coptic el-hymn-coptic-legacy';
+}
+
+function elearning_fetch_hymn_lesson(object $database, int $hymnId): ?array
+{
+    if ($hymnId <= 0) {
+        return null;
+    }
+
+    $statement = $database->prepare(
+        'SELECT La7nID, La7nTitle, la7nText, URL FROM Al7an WHERE La7nID = :id AND toPublish = 1 LIMIT 1'
+    );
+    $statement->execute([':id' => $hymnId]);
+    $hymn = $statement->fetch();
+
+    return is_array($hymn) ? $hymn : null;
+}
+
+function elearning_render_hymn_rows(array $coptic, array $transliteration, array $arabic): string
+{
+    $rowCount = max(count($coptic), count($transliteration), count($arabic));
+    $html = '';
+
+    for ($index = 0; $index < $rowCount; $index++) {
+        $parts = [];
+        $copticText = $coptic[$index] ?? '';
+        if ($copticText !== '') {
+            $parts[] = '<p class="' . elearning_hymn_text_class($copticText) . '" lang="cop" dir="ltr">'
+                . elearning_hymn_escape($copticText) . '</p>';
+        }
+        if (($transliteration[$index] ?? '') !== '') {
+            $parts[] = '<p class="el-hymn-transliteration">' . elearning_hymn_escape($transliteration[$index]) . '</p>';
+        }
+        if (($arabic[$index] ?? '') !== '') {
+            $parts[] = '<p class="el-hymn-arabic">' . elearning_hymn_escape($arabic[$index]) . '</p>';
+        }
+        if ($parts) {
+            $html .= '<section class="el-hymn-verse">' . implode('', $parts) . '</section>';
+        }
+    }
+
+    return $html;
+}
+
+function elearning_render_hymn_lesson(array $hymn): string
+{
+    $canonicalUrl = elearning_hymn_canonical_url($hymn['URL'] ?? '');
+    $decoded = json_decode((string) ($hymn['la7nText'] ?? ''), true);
+    $body = '';
+
+    if (is_array($decoded)) {
+        $body .= elearning_render_hymn_rows(
+            elearning_hymn_text_array($decoded['la7nCoptic'] ?? []),
+            elearning_hymn_text_array($decoded['la7nMo3arrab'] ?? []),
+            elearning_hymn_text_array($decoded['la7nArabic'] ?? [])
+        );
+
+        $other = $decoded['OtherLanguage'] ?? null;
+        if (is_array($other)) {
+            $language = trim((string) ($other['Language'] ?? 'لغة أخرى'));
+            $otherRows = elearning_render_hymn_rows(
+                elearning_hymn_text_array($other['OtherLanguageText'] ?? []),
+                elearning_hymn_text_array($other['OtherLanguageMo3arrabText'] ?? []),
+                elearning_hymn_text_array($other['OtherLanguageArabicText'] ?? ($decoded['la7nArabic'] ?? []))
+            );
+            if ($otherRows !== '') {
+                $body .= '<h2 class="h5 el-hymn-language-title">' . elearning_hymn_escape($language) . '</h2>' . $otherRows;
+            }
+        }
+    }
+
+    if ($body === '') {
+        $body = '<p class="alert alert-light border">تعذر تحميل نص اللحن هنا. يمكنك فتح صفحة اللحن الكاملة للاستماع والمتابعة.</p>';
+    }
+
+    return '<div class="el-hymn-lesson">'
+        . '<h2 class="h5 mb-3">نص اللحن</h2>'
+        . $body
+        . '<div class="el-hymn-listen-cta">'
+        . '<a class="btn btn-al7an btn-lg" href="' . elearning_hymn_escape($canonicalUrl) . '" target="_blank" rel="noopener">'
+        . '<i class="fas fa-headphones mx-2" aria-hidden="true"></i>اسمع اللحن وتابع الحفظ'
+        . '</a><p class="small text-muted mb-0 mt-2">تفتح مكتبة الألحان في نافذة جديدة، ويظل هذا الدرس مفتوحًا لتسجيل إتمامه.</p>'
+        . '</div></div>';
+}
