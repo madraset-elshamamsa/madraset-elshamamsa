@@ -5,6 +5,14 @@
    container-based navbar + breadcrumb.
    ════════════════════════════════════════════════════════ */
 
+@font-face {
+    font-family: "Avva Shenouda";
+    src: url("https://assets.madraset-elshamamsa.com/fonts/Avva_Shenouda/avva_shenouda-webfont.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
 /* ── Page wrapper ───────────────────────────────────────── */
 .el-reader-wrap {
     position: relative;
@@ -66,6 +74,71 @@
 
 .el-lesson-content p {
     margin-bottom: 1.25rem;
+}
+
+/* ── Embedded hymn lesson ──────────────────────────────── */
+.el-hymn-lesson {
+    --el-hymn-accent: #7e4296;
+}
+
+.el-hymn-verse {
+    border-inline-start: .25rem solid var(--el-hymn-accent);
+    margin-block: 0 1.25rem;
+    padding: .5rem 1rem;
+}
+
+.el-hymn-verse p {
+    margin: 0;
+    padding-block: .3rem;
+}
+
+.el-hymn-coptic {
+    direction: ltr;
+    font-size: 1.12em;
+    line-height: 1.9;
+    text-align: right;
+    unicode-bidi: isolate;
+}
+
+.el-hymn-coptic-legacy {
+    font-family: "Avva Shenouda", sans-serif;
+    letter-spacing: .02em;
+}
+
+.el-hymn-transliteration {
+    color: var(--madrasa-light, #4673a2);
+}
+
+.el-hymn-language-title {
+    margin-block-start: 2rem;
+}
+
+.el-hymn-listen-cta {
+    border-top: 1px solid var(--el-border, #d1d5db);
+    margin-block-start: 2rem;
+    padding-block-start: 1.25rem;
+    text-align: center;
+}
+
+.el-hymn-listen-cta .btn-al7an {
+    background: var(--el-hymn-accent);
+    color: #fff;
+}
+
+.el-hymn-listen-cta .btn-al7an:is(:hover, :focus-visible) {
+    background: #603273;
+    color: #fff;
+}
+
+[data-bs-theme="dark"] .el-hymn-verse,
+[data-mdb-theme="dark"] .el-hymn-verse {
+    background: #2d2530;
+    color: #e0e0e0;
+}
+
+[data-bs-theme="dark"] .el-hymn-transliteration,
+[data-mdb-theme="dark"] .el-hymn-transliteration {
+    color: #b9d8f5;
 }
 
 /* Quiet, full-border quotation surface */

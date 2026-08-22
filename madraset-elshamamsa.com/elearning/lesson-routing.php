@@ -15,6 +15,15 @@ function elearning_external_content_url(?string $contentPath): ?string
     return $contentPath;
 }
 
+function elearning_hymn_source_id(?string $contentPath): ?int
+{
+    if (!$contentPath || !preg_match('/^al7an:([1-9][0-9]*)$/', $contentPath, $matches)) {
+        return null;
+    }
+
+    return (int) $matches[1];
+}
+
 function elearning_lesson_href(array $lesson): string
 {
     return elearning_external_content_url($lesson['content_path'] ?? null)

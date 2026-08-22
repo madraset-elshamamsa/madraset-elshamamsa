@@ -1,6 +1,6 @@
 # eLearning Content Pipeline
 
-> Last updated: 2026-08-13 | Status: Active pilot
+> Last updated: 2026-08-21 | Status: Active pilot
 
 ## Summary
 
@@ -45,7 +45,9 @@ The first pilot defines these course keys:
 - `coptic-primary-1-2`
 - `al7an-e3dady`
 
-When an approved curriculum lesson is identical to an existing first-party library lesson, the manifest may use `delivery: "canonical-library"` with an HTTPS `contentPath` on `madraset-elshamamsa.com`. Course and sidebar links then open that canonical page directly; no duplicate lesson fragment is built or published.
+When an approved curriculum lesson is identical to an existing hymn-library entry, its database `content_path` may use the typed source `al7an:<La7nID>`. The reader loads the published `Al7an` record, renders its language rows in a compact top-down lesson flow, and links to the canonical library page for audio and continued hymn study. The eLearning reader remains open so its sidebar, previous/next navigation, and completion tracking still work. No duplicate lesson fragment is built or published.
+
+Absolute first-party HTTPS content paths remain supported for lessons whose intended delivery is a direct canonical-library page. Typed hymn sources are preferred when the curriculum requires the reader progress experience.
 
 Each course resolves its school by the school `url`. The existing `el_courses.url` column is the durable `courseKey` mapping.
 
