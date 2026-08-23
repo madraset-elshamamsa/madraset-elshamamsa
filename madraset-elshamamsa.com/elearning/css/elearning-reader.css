@@ -32,6 +32,11 @@
 .el-reader-main>header {
     max-width: 960px;
     margin-inline: auto;
+    text-align: center;
+}
+
+.el-reader-main>header .text-muted {
+    justify-content: center;
 }
 
 /* ── Lesson Header ──────────────────────────────────────── */
