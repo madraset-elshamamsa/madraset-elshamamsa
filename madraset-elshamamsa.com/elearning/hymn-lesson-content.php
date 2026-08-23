@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/legacy-coptic-converter.php';
+
 function elearning_hymn_escape(mixed $value): string
 {
     return htmlspecialchars(is_scalar($value) ? (string) $value : '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -57,6 +59,15 @@ function elearning_hymn_text_class(string $text): string
         : 'el-hymn-coptic el-hymn-coptic-legacy';
 }
 
+function elearning_hymn_coptic_display(string $text): array
+{
+    $converted = elearning_convert_avva_shenouda($text);
+
+    $displayText = $converted ?? $text;
+
+    return [$displayText, elearning_hymn_text_class($displayText)];
+}
+
 function elearning_fetch_hymn_lesson(object $database, int $hymnId): ?array
 {
     if ($hymnId <= 0) {
@@ -81,8 +92,9 @@ function elearning_render_hymn_rows(array $coptic, array $transliteration, array
         $parts = [];
         $copticText = $coptic[$index] ?? '';
         if ($copticText !== '') {
-            $parts[] = '<p class="' . elearning_hymn_text_class($copticText) . '" lang="cop" dir="ltr">'
-                . elearning_hymn_escape($copticText) . '</p>';
+            [$displayText, $textClass] = elearning_hymn_coptic_display($copticText);
+            $parts[] = '<p class="' . $textClass . '" lang="cop" dir="ltr">'
+                . elearning_hymn_escape($displayText) . '</p>';
         }
         if (($transliteration[$index] ?? '') !== '') {
             $parts[] = '<p class="el-hymn-transliteration">' . elearning_hymn_escape($transliteration[$index]) . '</p>';
@@ -135,6 +147,6 @@ function elearning_render_hymn_lesson(array $hymn): string
         . '<div class="el-hymn-listen-cta">'
         . '<a class="btn btn-al7an btn-lg" href="' . elearning_hymn_escape($canonicalUrl) . '" target="_blank" rel="noopener">'
         . '<i class="fas fa-headphones mx-2" aria-hidden="true"></i>اسمع اللحن وتابع الحفظ'
-        . '</a><p class="small text-muted mb-0 mt-2">تفتح مكتبة الألحان في نافذة جديدة، ويظل هذا الدرس مفتوحًا لتسجيل إتمامه.</p>'
+        . '</a><p class="small text-muted mb-0 mt-2">يفتح مكتبة الألحان في نافذة جديدة، ويخلي الصفحة دي مفتوحة عشان تسجّل إنهاء الدرس.</p>'
         . '</div></div>';
 }

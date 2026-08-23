@@ -116,7 +116,7 @@ if ($hymnSourceId !== null) {
         content="https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=<?php echo $lessonId; ?>" />
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=5" />
-    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=5" />
+    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=6" />
     <link rel="stylesheet"
         href="https://assets.madraset-elshamamsa.com/content/elearning/elearning-content.css" />
 </head>
