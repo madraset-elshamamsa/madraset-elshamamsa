@@ -161,8 +161,8 @@ function sanitize_locale($value): ?string
     if (!is_string($value)) {
         return null;
     }
-    $value = trim($value);
-    return preg_match('/^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{2,8})?$/', $value) ? $value : null;
+    $value = strtolower(trim($value));
+    return in_array($value, ['ar', 'en'], true) ? $value : null;
 }
 
 function sanitize_page_context($value): ?array
@@ -266,4 +266,3 @@ function respond_json(array $payload, int $status = 200): void
     echo json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit;
 }
-

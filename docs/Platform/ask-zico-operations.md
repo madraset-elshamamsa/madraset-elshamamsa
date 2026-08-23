@@ -1,6 +1,6 @@
 ﻿# Ask Zico Operations
 
-> Last updated: 2026-08-09 | Status: Active
+> Last updated: 2026-08-23 | Status: Active
 
 ## Summary
 
@@ -53,6 +53,25 @@ node scripts\run-assistant-worker-retrieval-eval.mjs `
 ```
 
 When model secrets are configured, run `scripts\run-assistant-worker-answer-eval.mjs` with the same endpoint, evaluator token, tier, and top-k setting. Record the corpus, tier, date, result count, and evaluation definition beside any release or public claim.
+
+For the v1.1 multilingual release, run the 25-pair bilingual retrieval evaluation from the
+standalone Ask Zico repository after the D1 migration and Worker deployment. Each English
+question must retrieve the same expected canonical Arabic source in the top five as its
+Arabic equivalent. Run with at least 1500 ms between requests to protect shared limits.
+
+## Multilingual rollout checkpoint
+
+1. Apply the reviewed language-observability migration manually; deploying the Worker must
+   not apply SQL.
+2. Deploy Ask Zico `v1.1.0-rc.1`, then verify `/health` reports contract `1.1.0`.
+3. Run the bilingual retrieval and grounded-answer gates with evaluator credentials.
+4. Deploy the website consumer only after those gates pass.
+5. Roll out gradually and monitor translation failures, translation latency and model usage,
+   provider fallback rate, quota failures, and Arabic/English retrieval parity.
+
+Stop or roll back if the contract header differs, translation failure rises materially,
+English retrieval misses its Arabic paired source, citations reference anything outside the
+retrieved set, or latency/cost exceeds the agreed release threshold.
 
 ## Observability and Feedback Triage
 

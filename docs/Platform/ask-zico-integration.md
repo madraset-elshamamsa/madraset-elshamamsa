@@ -37,7 +37,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-ask-zico-inte
 This starts the pinned Ask Zico v1 contract stub in Compose and runs
 `madraset-elshamamsa.com/tests/ask-zico-contract-integration.php` in the PHP image. It covers
 message, quota-status, feedback, invalid-token, invalid-payload, unavailable-upstream,
-Unicode JSON, the private proxy header, and `x-ask-zico-contract-version: 1.0.0` enforcement.
+Unicode JSON, the private proxy header, and `x-ask-zico-contract-version: 1.1.0` enforcement.
 The static Node test also
 verifies the repo pin, Compose boundary, removal of the duplicate Worker, and absence of the
 legacy beta-token fallback.
@@ -63,8 +63,12 @@ testing the real Worker.
 
 The v1 contract header is deliberately enforced by PHP. To avoid a mixed-version outage,
 manually deploy the reviewed standalone Worker first, verify `/health` returns contract
-version `1.0.0`, then deploy the website proxy change. Roll back the website first if the
+version `1.1.0`, then deploy the website proxy change. Roll back the website first if the
 Worker header check fails. Neither rollout step is performed by the source changes here.
+
+The reviewed consumer pin for this rollout is prerelease `v1.1.0-rc.1` at commit
+`217c59f76723d3917b76feb21263fc460791d153`. Promote the Worker release only after the
+multilingual production evaluation passes; update both tag and SHA when promoting it.
 
 The website never deploys Ask Zico. Worker deployment is initially manual from the standalone
 repository and requires its own production approval. Future CI/CD belongs to Ask Zico and

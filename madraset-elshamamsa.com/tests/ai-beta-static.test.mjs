@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
@@ -24,6 +25,39 @@ function lacks(source, text) {
   assert.equal(source.includes(text), false, "expected source not to include: " + text);
 }
 
+function extractFunction(source, name, dependencies = {}) {
+  const declaration = extractDeclaration(source, name);
+  const names = Object.keys(dependencies);
+  return Function(...names, declaration + "; return " + name + ";")(...names.map((key) => dependencies[key]));
+}
+
+function extractDeclaration(source, name) {
+  const start = source.indexOf("function " + name + "(");
+  assert.notEqual(start, -1, "missing function " + name);
+  const brace = source.indexOf("{", start);
+  let depth = 0;
+  let quote = "";
+  let escaped = false;
+  for (let index = brace; index < source.length; index += 1) {
+    const character = source[index];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (character === "\\") escaped = true;
+      else if (character === quote) quote = "";
+      continue;
+    }
+    if (character === '"' || character === "'" || character === "`") {
+      quote = character;
+      continue;
+    }
+    if (character === "{") depth += 1;
+    if (character === "}" && --depth === 0) {
+      return source.slice(start, index + 1);
+    }
+  }
+  throw new Error("unterminated function " + name);
+}
+
 test("public Ask Zico route exposes page view, chat view, controls, inline feedback, and sound toggle", () => {
   has(askZicoPhp, "/chatbot/ask-zico-page.php");
   has(askZicoPagePhp, "Ask Zico");
@@ -36,8 +70,8 @@ test("public Ask Zico route exposes page view, chat view, controls, inline feedb
   has(askZicoPagePhp, "contact-us-form.php");
   has(askZicoPagePhp, "validate-forms.js");
   has(askZicoPagePhp, "id=\"aiBetaSoundToggle\"");
-  has(askZicoPagePhp, "ai-beta.css?v=17");
-  has(askZicoPagePhp, "ai-beta.js?v=17");
+  has(askZicoPagePhp, "ai-beta.css?v=18");
+  has(askZicoPagePhp, "ai-beta.js?v=18");
   lacks(askZicoPagePhp, "contactus.php?source=ai-chat#contact-form");
 });
 
@@ -147,7 +181,7 @@ test("Ask Zico page gives users a retrieval-quality hint without pinning it belo
   has(askZicoPagePhp, "ai-beta-context-hint");
   has(askZicoPagePhp, "ai-beta-welcome-hint");
   lacks(askZicoPagePhp, "ai-beta-persistent-warning");
-  has(askZicoPagePhp, "اسم");
+  has(askZicoPagePhp, "اسم الشخص");
   has(askZicoPagePhp, "السفر");
   has(askZicoPagePhp, "المكان");
 });
@@ -173,7 +207,7 @@ test("Ask Zico does not default to following up and explains independent questio
   lacks(aiBetaJs, "setFollowUpFromStoredConversation");
   has(aiBetaJs, "renderFollowUpControls");
   has(aiBetaJs, "renderStoredFollowUpControls");
-  has(aiBetaJs, "السؤال الجديد مستقل");
+  has(aiBetaJs, "followUpIndependent");
   has(aiBetaCss, ".ai-beta-follow-up-context:not(.is-active)");
   lacks(aiBetaCss, ".ai-beta-follow-up-button span {\n    position: absolute");
 });
@@ -182,8 +216,8 @@ test("Ask Zico history keeps the last 50 conversations and uses better dates", (
   has(aiBetaJs, "maxStoredConversations = 50");
   has(aiBetaJs, "historyStorageKeyPrefix");
   has(aiBetaJs, "conversationStorageKeyPrefix");
-  has(aiBetaJs, "Intl.RelativeTimeFormat(\"ar-EG\"");
-  has(aiBetaJs, "Intl.DateTimeFormat(\"ar-EG\"");
+  has(aiBetaJs, "Intl.RelativeTimeFormat(localeTag()");
+  has(aiBetaJs, "Intl.DateTimeFormat(localeTag()");
   has(aiBetaJs, "dateStyle: \"medium\"");
   has(aiBetaJs, "timeStyle: \"short\"");
   has(aiBetaJs, "ai-beta-message-time");
@@ -244,7 +278,7 @@ test("Ask Zico source files keep readable Arabic instead of mojibake or replacem
     ["script", aiBetaJs],
     ["css", aiBetaCss],
   ]) {
-    assert.doesNotMatch(source, /Ã˜|Ã™|Ãƒ|Ã°Å¸|ï¿½/, name);
+    assert.doesNotMatch(source, /[\u00c2\u00c3\u00d8\u00d9\ufffd]/, name);
     assert.doesNotMatch(source, /\?\?\?\?\?/, name);
   }
 });
@@ -257,4 +291,213 @@ test("Ask Zico appends its quota fallback immediately after a quota-status block
 
   assert.match(blockedQuotaBranch, /appendQuotaLockedWelcome\(data\)/);
   assert.doesNotMatch(blockedQuotaBranch, /options && options\.initial/);
+});
+
+test("Ask Zico negotiates the first UI locale from weighted Accept-Language values", () => {
+  has(askZicoPagePhp, "function assistant_negotiate_locale");
+  has(askZicoPagePhp, "HTTP_ACCEPT_LANGUAGE");
+  has(askZicoPagePhp, "preg_split");
+  has(askZicoPagePhp, "q=");
+  has(askZicoPagePhp, "['ar', 'en']");
+  lacks(askZicoPagePhp, 'str_starts_with($assistantLocaleHeader, "en")');
+});
+
+test("Ask Zico exposes an accessible AR and EN locale switcher with localized first paint", () => {
+  has(askZicoPagePhp, 'class="ai-beta-language-switcher"');
+  has(askZicoPagePhp, 'role="group"');
+  has(askZicoPagePhp, 'data-ai-beta-locale="ar"');
+  has(askZicoPagePhp, 'data-ai-beta-locale="en"');
+  has(askZicoPagePhp, "$assistantMessages");
+  has(askZicoPagePhp, "$assistantCopy");
+  has(askZicoPagePhp, 'data-ai-beta-i18n="introTitle"');
+  has(askZicoPagePhp, 'data-ai-beta-i18n-aria-label="languageSwitcher"');
+  has(askZicoPagePhp, "'messages' => $assistantMessages");
+  has(aiBetaCss, ".ai-beta-language-switcher");
+  has(aiBetaCss, '[aria-pressed="true"]');
+  has(aiBetaCss, "inset-inline-end");
+});
+
+test("Ask Zico persists either explicit locale and applies lang, dir, and all catalog copy", () => {
+  has(aiBetaJs, 'const localePreferenceKey = "madraset-ask-zico-locale"');
+  has(aiBetaJs, 'savedLocale === "ar" || savedLocale === "en"');
+  has(aiBetaJs, "localStorage.setItem(localePreferenceKey, normalizeLocale(locale))");
+  has(aiBetaJs, 'document.documentElement.setAttribute("lang", locale)');
+  has(aiBetaJs, 'document.documentElement.setAttribute("dir", localeDirection(locale))');
+  has(aiBetaJs, '[data-ai-beta-i18n]');
+  has(aiBetaJs, '[data-ai-beta-i18n-aria-label]');
+  has(aiBetaJs, "function translate(key, replacements)");
+  lacks(aiBetaJs, "(function () {\n  const config = window.MadrasetAssistantBeta || {}, key");
+});
+
+test("Ask Zico sends the active UI locale and localizes dynamic chat chrome", () => {
+  has(aiBetaJs, "buildMessageRequestPayload");
+  has(aiBetaJs, "locale: currentLocale");
+  lacks(aiBetaJs, 'locale: "ar"');
+  for (const key of [
+    "settingsError", "messageTooLong", "networkError", "historyConfirmClear",
+    "historyFallbackTitle", "historyDelete", "quotaRemaining", "quotaPlaceholder",
+    "sourcesTitle", "sourceFallback", "openSource", "followUpAction",
+    "followUpIndependent", "followUpActive", "feedbackLabel", "feedbackUseful",
+    "feedbackNotUseful", "feedbackSaved", "feedbackFailed", "characterRemaining",
+  ]) {
+    has(aiBetaJs, key + ":");
+    has(aiBetaJs, 'translate("' + key + '"');
+  }
+});
+
+test("Ask Zico leaves canonical Arabic citation metadata and URLs untouched in both UI locales", () => {
+  has(aiBetaJs, "citation.title");
+  has(aiBetaJs, "citation.snippet");
+  has(aiBetaJs, "citation.url");
+  lacks(aiBetaJs, "translateCitation");
+  lacks(aiBetaJs, "translated_title");
+  lacks(aiBetaJs, "translated_snippet");
+});
+
+test("Ask Zico parses provider errors and only displays approved Worker guidance", () => {
+  const responseParse = aiBetaJs.indexOf("await response.json()");
+  const responseCheck = aiBetaJs.indexOf("if (!response.ok)", aiBetaJs.indexOf("async function submitMessage"));
+  assert.ok(responseParse < responseCheck, "response JSON must be parsed before the non-2xx check");
+  has(aiBetaJs, "safeAssistantErrorMessage");
+  has(aiBetaJs, '"unsupported_language"');
+  has(aiBetaJs, '"translation_unavailable"');
+
+  const safeMessage = extractFunction(aiBetaJs, "safeAssistantErrorMessage", {
+    translate: () => "generic",
+  });
+  assert.equal(safeMessage({ error: "unsupported_language", message: "اكتب بالعربي أو الإنجليزي" }), "اكتب بالعربي أو الإنجليزي");
+  assert.equal(safeMessage({ error: "translation_unavailable", message: "حاول تاني" }), "حاول تاني");
+  assert.equal(safeMessage({ error: "internal_error", message: "secret detail" }), "generic");
+  assert.equal(safeMessage({ error: "unsupported_language", message: "" }), "generic");
+});
+
+test("Ask Zico feedback localization keeps structured copy and owns localized form status UI", () => {
+  has(askZicoPagePhp, "ai-beta-feedback-localized-copy");
+  has(askZicoPagePhp, 'data-ai-beta-i18n="feedbackIntro"');
+  has(askZicoPagePhp, 'data-ai-beta-i18n="feedbackLike"');
+  has(askZicoPagePhp, 'data-ai-beta-i18n="feedbackImprove"');
+  has(aiBetaCss, ".ai-beta-feedback-localized-copy");
+  has(aiBetaCss, ".ai-beta-page-feedback > .container:not(.ai-beta-feedback-localized-copy) .lead");
+  lacks(aiBetaJs, "feedbackIntro.textContent");
+  lacks(aiBetaJs, "notification.replaceChildren");
+  has(aiBetaJs, "handleAskZicoFeedbackSubmit");
+  has(aiBetaJs, "renderContactStatus");
+  for (const key of ["contactValidationName", "contactValidationEmail", "contactValidationMessage", "contactSending", "contactSuccess", "contactFailed"]) {
+    has(aiBetaJs, key + ":");
+    has(aiBetaJs, 'translate("' + key + '"');
+  }
+});
+
+test("Ask Zico localizes only quota-owned search and library actions", () => {
+  has(aiBetaJs, "localizedQuotaActionLabel");
+  has(aiBetaJs, 'renderSuggestedActions(quotaFallbackActions(data), { quota: true })');
+  has(aiBetaJs, "new URL(action.url, window.location.origin)");
+  const browserWindow = { location: { origin: "https://madraset-elshamamsa.com" } };
+  const quotaActionLocaleKey = extractFunction(aiBetaJs, "quotaActionLocaleKey", { window: browserWindow });
+  const label = extractFunction(aiBetaJs, "localizedQuotaActionLabel", {
+    translate: (key) => ({ searchSite: "Search", libraries: "Libraries" })[key],
+    quotaActionLocaleKey,
+  });
+  assert.equal(label({ url: "/search.php", label: "بحث في الموقع" }), "Search");
+  assert.equal(label({ url: "/#categoriesSection", label: "المكتبات" }), "Libraries");
+  assert.equal(label({ url: "https://madraset-elshamamsa.com/search.php?q=mark", label: "بحث في الموقع" }), "Search");
+  assert.equal(label({ url: "https://madraset-elshamamsa.com/#categoriesSection", label: "المكتبات" }), "Libraries");
+  assert.equal(label({ url: "https://example.test/search.php", label: "بحث خارجي" }), "بحث خارجي");
+  assert.equal(label({ url: "/articles/saint.php", label: "القديس مارمرقس" }), "القديس مارمرقس");
+});
+
+test("Ask Zico server-localizes visible shared contact controls before English first paint", () => {
+  has(askZicoPagePhp, "function assistant_localize_contact_html");
+  has(askZicoPagePhp, "ob_start()");
+  has(askZicoPagePhp, "ob_get_clean()");
+  has(askZicoPagePhp, "assistant_localize_contact_html($assistantContactHtml, $assistantCopy)");
+  for (const [key, english] of [
+    ["contactName", "Name"],
+    ["contactMessage", "Message"],
+    ["contactSend", "Send"],
+    ["contactNotifications", "Want to hear about new content?"],
+    ["contactNotificationsLink", "Subscribe to notifications here"],
+  ]) {
+    has(askZicoPagePhp, "'" + key + "' => '" + english + "'");
+    has(askZicoPagePhp, "$copy['" + key + "']");
+  }
+  has(askZicoPagePhp, '<i class="fas fa-user me-1"></i>');
+  has(askZicoPagePhp, 'class="fas fa-pencil-alt me-1"');
+});
+
+test("saved locale preference executes for both AR and EN", () => {
+  const config = { locale: "en" };
+  const normalizeLocale = extractFunction(aiBetaJs, "normalizeLocale");
+  const readWith = (saved) => extractFunction(aiBetaJs, "readLocalePreference", {
+    config,
+    normalizeLocale,
+    localePreferenceKey: "locale-key",
+    localStorage: { getItem: () => saved },
+  })();
+  assert.equal(readWith("ar"), "ar");
+  assert.equal(readWith("en"), "en");
+  assert.equal(readWith("fr"), "en");
+
+  const writes = [];
+  const persistLocalePreference = extractFunction(aiBetaJs, "persistLocalePreference", {
+    localePreferenceKey: "locale-key",
+    localStorage: { setItem: (key, value) => writes.push([key, value]) },
+    normalizeLocale,
+  });
+  persistLocalePreference("ar");
+  persistLocalePreference("en");
+  assert.deepEqual(writes, [["locale-key", "ar"], ["locale-key", "en"]]);
+  has(aiBetaJs, "persistLocalePreference(locale)");
+});
+
+test("locale helpers execute lang, dir, request-locale, and citation-preservation contracts", () => {
+  const normalizeLocale = extractFunction(aiBetaJs, "normalizeLocale");
+  const localeDirection = extractFunction(aiBetaJs, "localeDirection", { normalizeLocale });
+  assert.equal(normalizeLocale("en"), "en");
+  assert.equal(normalizeLocale("ar"), "ar");
+  assert.equal(normalizeLocale("fr"), "ar");
+  assert.equal(localeDirection("en"), "ltr");
+  assert.equal(localeDirection("ar"), "rtl");
+
+  const buildMessageRequestPayload = extractFunction(aiBetaJs, "buildMessageRequestPayload");
+  const payload = buildMessageRequestPayload({ sessionId: "s", conversationId: "c", message: "Hello", locale: "en", pageUrl: "/ask", pageTitle: "Ask" });
+  assert.equal(payload.locale, "en");
+
+  const sanitizeStoredCitations = extractFunction(aiBetaJs, "sanitizeStoredCitations", { translate: () => "Source" });
+  const citation = { title: "مارمرقس", snippet: "نص عربي", url: "https://example.test/ar" };
+  assert.deepEqual(sanitizeStoredCitations([citation]), [citation]);
+});
+
+test("weighted Accept-Language negotiation is table-driven when PHP is available", (t) => {
+  const cases = [
+    ["en-US,en;q=0.9,ar;q=0.8", "en"],
+    ["en;q=0.4, ar-EG;q=0.9", "ar"],
+    ["fr-FR, en;q=0.7", "en"],
+    ["fr-FR, *;q=0.8", "ar"],
+    ["en;q=0, ar;q=0.5", "ar"],
+    ["en;q=0.8, ar;q=0.8", "en"],
+    ["ar;q=0.8, en;q=0.8", "ar"],
+  ];
+  const declaration = extractDeclaration(askZicoPagePhp, "assistant_negotiate_locale");
+  const code = declaration + '; $cases = json_decode(base64_decode($argv[1]), true); foreach ($cases as $case) { echo assistant_negotiate_locale($case[0]) . "\\n"; }';
+  const result = spawnSync("php", ["-r", code, Buffer.from(JSON.stringify(cases)).toString("base64")], { encoding: "utf8" });
+  if (result.error && result.error.code === "ENOENT") {
+    t.skip("PHP CLI is not installed in this workspace");
+    return;
+  }
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.stdout.trim().split(/\r?\n/), cases.map((item) => item[1]));
+});
+
+test("dynamic UI-only messages carry locale refresh markers", () => {
+  has(aiBetaJs, "refreshLocalizedDynamicUi");
+  has(aiBetaJs, "aiBetaLocaleMessageKey");
+  has(aiBetaJs, "aiBetaLocaleActionKey");
+  has(aiBetaJs, "aiBetaTimestamp");
+  has(aiBetaJs, "aiBetaContactStatus");
+});
+
+test("Ask Zico proxy only forwards supported UI locales and never accepts retrieval overrides", () => {
+  has(askZicoMessagePhp, "in_array($value, ['ar', 'en'], true)");
+  lacks(askZicoMessagePhp, "retrieval_query");
 });
