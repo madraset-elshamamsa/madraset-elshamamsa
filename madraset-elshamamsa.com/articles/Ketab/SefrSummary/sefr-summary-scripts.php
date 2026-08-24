@@ -22,8 +22,9 @@
     // Social counters placeholders
     var nbLikes = 0, nbFb = 0, nbTwitter = 0, nbWhatsapp = 0, nbDownload = 0, nbViews = 0;
 
-    function initializePage() {
+    async function initializePage() {
         // Hydration handled by module below
+        checkImagesSizes();
     }
 
     let imageResized = false;
@@ -47,10 +48,6 @@
             }
         }
         // Loading here is done => we can change classes here
-    }
-
-    async function incrementViewsCounter() {
-        await performStatsAction('bible', sefrId, 'view');
     }
 
     // Like
