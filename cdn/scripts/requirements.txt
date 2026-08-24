@@ -2,5 +2,5 @@
 # Replace open-ended >= constraints with exact direct pins.
 # Update monthly after Dependabot raises a grouped pip PR and CI passes.
 # Transitive locking (pip-compile / uv lock) is intentionally deferred.
-boto3==1.42.49
-botocore==1.42.49
+boto3==1.43.66
+botocore==1.43.66

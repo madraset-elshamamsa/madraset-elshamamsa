@@ -41,6 +41,37 @@ expectContains('target="_blank"', $html, 'preserve reader in current tab');
 expectNotContains('<table', $html, 'no book table layout');
 expectNotContains('<script>', $html, 'no executable source markup');
 
+$legacyAgios = elearning_convert_avva_shenouda("`Ajioc `o)eoc");
+if ($legacyAgios !== 'Ⲁⲅⲓⲟⲥ ⲟⲐⲉⲟⲥ') {
+    fwrite(STDERR, "legacy Coptic conversion: unexpected output\n");
+    exit(1);
+}
+if (elearning_convert_avva_shenouda('Ajioc8') !== null) {
+    fwrite(STDERR, "legacy Coptic conversion: unsupported characters must use the safe fallback\n");
+    exit(1);
+}
+
+$legacyHtml = elearning_render_hymn_lesson([
+    'La7nTitle' => 'أجيوس',
+    'URL' => '/al7an/php/Osbo3ElAlam/Agios.php',
+    'la7nText' => json_encode([
+        'la7nCoptic' => ["`Ajioc `o)eoc"],
+        'la7nMo3arrab' => ['أجيوس أوثيؤس'],
+        'la7nArabic' => ['قدوس الله'],
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+]);
+expectContains('Ⲁⲅⲓⲟⲥ ⲟⲐⲉⲟⲥ', $legacyHtml, 'legacy hymn renders as Unicode Coptic');
+expectContains('class="el-hymn-coptic el-coptic-block"', $legacyHtml, 'converted hymn uses Unicode font class');
+expectNotContains('Ajioc', $legacyHtml, 'legacy font encoding is not exposed when conversion succeeds');
+expectContains('يفتح مكتبة الألحان في نافذة جديدة، ويخلي الصفحة دي مفتوحة عشان تسجّل إنهاء الدرس.', $legacyHtml, 'reader continuation guidance');
+
+$unsupportedLegacyHtml = elearning_render_hymn_lesson([
+    'URL' => '/al7an/',
+    'la7nText' => json_encode(['la7nCoptic' => ['Ajioc8']]),
+]);
+expectContains('Ajioc8', $unsupportedLegacyHtml, 'unsupported legacy source is preserved');
+expectContains('class="el-hymn-coptic el-hymn-coptic-legacy"', $unsupportedLegacyHtml, 'unsupported source uses legacy font fallback');
+
 $fallback = elearning_render_hymn_lesson([
     'La7nTitle' => 'أجيوس',
     'URL' => '/al7an/php/Osbo3ElAlam/Agios.php',
@@ -109,7 +140,7 @@ expectContains("require_once __DIR__ . '/../hymn-lesson-content.php'", $reader, 
 expectContains('elearning_hymn_source_id', $reader, 'reader resolves hymn source');
 expectContains('elearning_fetch_hymn_lesson', $reader, 'reader fetches library hymn');
 expectContains('elearning_render_hymn_lesson', $reader, 'reader renders hymn within lesson shell');
-expectContains('/elearning/css/elearning-reader.css?v=5', $reader, 'reader CSS cache version');
+expectContains('/elearning/css/elearning-reader.css?v=6', $reader, 'reader CSS cache version');
 
 $migration = file_get_contents(__DIR__ . '/../db_migrations/007_elearning_pilot_content_corrections.sql');
 expectContains("SET content_path = 'al7an:46'", $migration, 'migration selects embedded hymn source');
@@ -120,6 +151,8 @@ expectContains('.el-hymn-verse', $readerCss, 'hymn verse flow styling');
 expectContains('.el-hymn-coptic-legacy', $readerCss, 'legacy library font support');
 expectContains('font-family: "Avva Shenouda"', $readerCss, 'legacy source uses its matching font');
 expectContains('text-align: right', $readerCss, 'LTR hymn aligns with surrounding Arabic');
+expectContains('text-align: center', $readerCss, 'lesson heading is centered');
+expectContains('justify-content: center', $readerCss, 'lesson metadata is centered');
 expectContains('.btn-al7an', $readerCss, 'hymn CTA uses library wayfinding color');
 expectContains('[data-bs-theme="dark"] .el-hymn-verse', $readerCss, 'dark hymn contrast');
 

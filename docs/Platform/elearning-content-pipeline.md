@@ -69,6 +69,8 @@ Published objects are isolated from article objects:
 
 The HTML fragments use stable `.el-content-*` classes, RTL markup, semantic tables, Unicode Coptic, and no executable scripts. Coptic text uses the vendored Noto Sans Coptic WOFF2 through `.el-coptic`.
 
+Embedded hymn-library lessons normalize recognized Avva Shenouda keyboard encoding to Unicode Coptic at render time, so they use the same readable Unicode font while remaining LTR within the surrounding RTL lesson. If a source contains an unsupported character, the renderer preserves the original text and uses the legacy Avva Shenouda font instead of dropping or guessing content. The conversion mapping is adapted from `@stmarkus/coptic-font-unicode-converter` under its ISC license.
+
 Article and lesson upload/delete manifests are calculated independently. An eLearning deletion cannot delete an article object, and an article synchronization cannot delete an eLearning object.
 
 ## QA States
