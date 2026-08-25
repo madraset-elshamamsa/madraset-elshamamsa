@@ -7,6 +7,7 @@
  *   GET  /api/elearning/progress   → get_progress.php
  *   POST /api/elearning/mark       → mark_progress.php
  *   GET  /api/elearning/dashboard  → get_dashboard_stats.php
+ *   POST /api/elearning/gamification_goal → set_gamification_goal.php
  *
  * $elearning_endpoint is set by api/index.php before requiring this file.
  */
@@ -35,6 +36,10 @@ switch ($elearning_endpoint) {
 
     case 'submit_quiz':
         require __DIR__ . '/submit_quiz.php';
+        break;
+
+    case 'gamification_goal':
+        require __DIR__ . '/set_gamification_goal.php';
         break;
 
     default:

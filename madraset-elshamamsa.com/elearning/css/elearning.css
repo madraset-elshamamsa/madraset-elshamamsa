@@ -89,7 +89,191 @@ html[data-mdb-theme="dark"],
 .el-progress__bar {
     height: 100%;
     background-color: var(--el-accent);
-    transition: width 0.6s ease;
+}
+
+/* Weekly learning goal and private achievements */
+.el-gamification {
+    color: var(--el-ink);
+    background: var(--el-surface);
+    border: 1px solid var(--el-border);
+    border-radius: var(--el-radius);
+    overflow: hidden;
+}
+
+.el-gamification[hidden] {
+    display: none;
+}
+
+.el-gamification__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    color: #ffffff;
+    background: var(--el-primary);
+}
+
+.el-gamification__header p {
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.el-streak-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    font-size: 1rem;
+}
+
+.el-streak-summary .fa-fire {
+    color: var(--el-accent-soft);
+    margin-inline-end: 0.25rem;
+}
+
+.el-gamification__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(17rem, 0.9fr);
+}
+
+.el-weekly-goal,
+.el-achievements {
+    padding: 1.5rem;
+}
+
+.el-achievements {
+    background: var(--el-surface-soft);
+    border-inline-start: 1px solid var(--el-border);
+}
+
+.el-gamification__muted,
+.el-badge-item__description {
+    color: var(--el-muted);
+}
+
+.el-weekly-goal__count {
+    color: var(--el-primary-strong);
+    font-size: 1rem;
+}
+
+.el-weekly-message.is-met {
+    color: var(--el-primary-strong);
+    font-weight: 700;
+}
+
+.el-goal-form .form-select {
+    width: auto;
+    min-width: 8.5rem;
+    min-height: 44px;
+    color: var(--el-ink);
+    background-color: var(--el-surface);
+    border-color: var(--el-border);
+}
+
+.el-goal-form .btn {
+    min-height: 44px;
+}
+
+.el-goal-form :is(.form-select, .btn):focus-visible {
+    outline: 3px solid var(--el-focus);
+    outline-offset: 2px;
+}
+
+.el-badge-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.el-badge-item {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: var(--el-surface);
+    border: 1px solid var(--el-border);
+    border-radius: var(--el-radius);
+}
+
+.el-badge-item__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--el-muted);
+    background: var(--el-surface-soft);
+    border-radius: 50%;
+}
+
+.el-badge-item.is-earned .el-badge-item__icon {
+    color: #6d4c41;
+    background: var(--el-accent-soft);
+}
+
+.el-badge-item.is-locked {
+    opacity: 0.7;
+}
+
+.el-badge-item__description {
+    display: block;
+    margin-top: 0.1rem;
+    font-size: 1rem;
+}
+
+.el-achievement-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    z-index: 1080;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    width: min(25rem, calc(100vw - 2rem));
+    padding: 0.9rem 1rem;
+    color: #ffffff;
+    background: var(--el-primary);
+    border-radius: var(--el-radius);
+    opacity: 0;
+    transform: translate(-50%, 0.75rem);
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+}
+
+.el-achievement-toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.el-achievement-toast[hidden] {
+    display: none;
+}
+
+.el-achievement-toast__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 2.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: #6d4c41;
+    background: var(--el-accent-soft);
+    border-radius: 50%;
+}
+
+@media (max-width: 768px) {
+    .el-gamification__header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .el-gamification__body {
+        grid-template-columns: 1fr;
+    }
+
+    .el-achievements {
+        border-inline-start: 0;
+        border-top: 1px solid var(--el-border);
+    }
 }
 
 /* Skeleton Loading Animation */
@@ -300,6 +484,12 @@ html[data-mdb-theme="dark"],
     .el-course-card,
     .el-lesson-item,
     .el-progress__bar {
+        transition: none;
+    }
+
+    .el-achievement-toast,
+    .el-achievement-toast.is-visible {
+        transform: translate(-50%, 0);
         transition: none;
     }
 

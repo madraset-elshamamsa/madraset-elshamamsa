@@ -30,6 +30,8 @@
 
 include_once $_SERVER['DOCUMENT_ROOT'] . '/api/config.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/GamificationService.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/PdoGamificationRepository.php';
 
 header('Content-Type: application/json');
 
@@ -144,6 +146,15 @@ try {
         $courseProgress[(string) $row['course_id']] = $pct;
     }
 
+    $gamification = null;
+    try {
+        $service = new GamificationService(new PdoGamificationRepository($db));
+        $gamificationResult = $service->getSummary($userId);
+        $gamification = $gamificationResult['gamification'];
+    } catch (Throwable $error) {
+        error_log('E-learning dashboard gamification reconciliation failed: ' . $error->getMessage());
+    }
+
     // --- Build and return response ---
     echo json_encode([
         'user_first_name'          => $firstName,
@@ -154,6 +165,7 @@ try {
             'schools' => $schoolProgress,
             'courses' => $courseProgress,
         ],
+        'gamification'             => $gamification,
     ]);
 
 } catch (Exception $e) {
