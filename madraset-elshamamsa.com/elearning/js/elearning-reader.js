@@ -15,6 +15,9 @@
     const loginPrompt = document.getElementById('el-login-prompt');
     const content = document.getElementById('el-lesson-content');
     const statusLabel = document.getElementById('el-reader-status-label');
+    const achievementToast = document.getElementById('el-achievement-toast');
+    const achievementToastName = document.getElementById('el-achievement-toast-name');
+    const achievementToastIcon = document.getElementById('el-achievement-toast-icon');
 
     const LS_KEY = 'el-sidebar-open';
     let inProgressFired = false;
@@ -277,6 +280,35 @@
         });
     }
 
+    function showBadgeCelebration(badges) {
+        if (!achievementToast || !badges || badges.length === 0) return false;
+
+        const first = badges[0];
+        const extraCount = badges.length - 1;
+        if (achievementToastName) {
+            achievementToastName.textContent = (first.name_ar || 'إنجاز جديد')
+                + (extraCount > 0 ? ' و ' + extraCount + ' إنجازات أخرى' : '');
+        }
+        if (achievementToastIcon) {
+            achievementToastIcon.className = /^fas fa-[a-z0-9-]+$/.test(first.icon_class || '')
+                ? first.icon_class
+                : 'fas fa-award';
+        }
+
+        achievementToast.hidden = false;
+        requestAnimationFrame(function () {
+            achievementToast.classList.add('is-visible');
+        });
+        window.setTimeout(function () {
+            achievementToast.classList.remove('is-visible');
+            window.setTimeout(function () {
+                achievementToast.hidden = true;
+            }, 220);
+        }, 5000);
+
+        return true;
+    }
+
     function checkScrollProgress() {
         if (inProgressFired || !content) return;
 
@@ -400,6 +432,7 @@
             quiz_id: quizId,
             answers: answers,
         }).then(function (result) {
+            showBadgeCelebration(result.new_badges || []);
             if (resultEl) {
                 resultEl.style.display = 'block';
                 resultEl.className = 'alert ' + (result.passed ? 'alert-success' : 'alert-warning') + ' border-0 shadow-sm';
@@ -450,12 +483,13 @@
             markBtn.innerHTML = '<span class="spinner-border spinner-border-sm ms-2"></span> Saving...';
 
             markProgress('completed')
-                .then(function () {
+                .then(function (result) {
                     setCompletedUi();
+                    const hasCelebration = showBadgeCelebration(result.new_badges || []);
                     if (page.nextUrl) {
                         setTimeout(function () {
                             window.location.href = page.nextUrl;
-                        }, 900);
+                        }, hasCelebration ? 2200 : 900);
                     }
                 })
                 .catch(function (error) {

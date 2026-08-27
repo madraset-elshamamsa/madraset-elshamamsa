@@ -29,7 +29,7 @@
     <!-- Image -->
     <meta property="og:image" content="https://madraset-elshamamsa.com/apple-touch-icon.png" />
 
-    <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=5" />
+    <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
 </head>
 
 <body>
@@ -78,6 +78,8 @@
                 </div>
             </section>
             <!-- End Dashboard Hero Section -->
+
+            <?php require "Dashboard/gamification-panel.php"; ?>
 
             <!-- Start "Continue Learning" Widget (Most Critical Block) -->
             <section class="mb-5" id="el-resume-section" style="display: none;">
@@ -141,7 +143,7 @@
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
     <script src="/elearning/js/elearning-api.js?v=1"></script>
 
-    <script src="/elearning/js/elearning-dashboard.js?v=1"></script>
+    <script src="/elearning/js/elearning-dashboard.js?v=2"></script>
 </body>
 
 </html>

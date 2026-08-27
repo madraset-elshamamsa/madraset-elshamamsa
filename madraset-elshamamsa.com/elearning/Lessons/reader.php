@@ -115,7 +115,7 @@ if ($hymnSourceId !== null) {
     <meta property="og:url"
         content="https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=<?php echo $lessonId; ?>" />
 
-    <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=5" />
+    <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
     <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=6" />
     <link rel="stylesheet"
         href="https://assets.madraset-elshamamsa.com/content/elearning/elearning-content.css" />
@@ -351,6 +351,16 @@ if ($hymnSourceId !== null) {
 
     </div><!-- .el-reader-wrap -->
 
+    <div id="el-achievement-toast" class="el-achievement-toast" role="status" aria-live="polite" hidden>
+        <span class="el-achievement-toast__icon" aria-hidden="true">
+            <i id="el-achievement-toast-icon" class="fas fa-award"></i>
+        </span>
+        <span>
+            <strong>إنجاز جديد</strong>
+            <span id="el-achievement-toast-name" class="d-block"></span>
+        </span>
+    </div>
+
     <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"; ?>
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
     <script src="/elearning/js/elearning-api.js?v=1"></script>
@@ -363,7 +373,7 @@ if ($hymnSourceId !== null) {
             'loginUrl' => '/login.php?redirect=' . urlencode('/elearning/Lessons/reader.php?id=' . $lessonId)
         ], JSON_UNESCAPED_SLASHES); ?>;
     </script>
-    <script src="/elearning/js/elearning-reader.js?v=4"></script>
+    <script src="/elearning/js/elearning-reader.js?v=5"></script>
 </body>
 
 </html>

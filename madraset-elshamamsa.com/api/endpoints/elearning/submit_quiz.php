@@ -2,6 +2,8 @@
 include_once $_SERVER['DOCUMENT_ROOT'] . '/api/config.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/csrf.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/GamificationService.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/PdoGamificationRepository.php';
 
 header('Content-Type: application/json');
 
@@ -36,7 +38,13 @@ if ($quizId <= 0 || empty($answers)) {
 
 $db = connect();
 
-$quizStmt = $db->prepare('SELECT id, pass_percentage FROM el_quizzes WHERE id = :id LIMIT 1');
+$quizStmt = $db->prepare(
+    'SELECT q.id, q.pass_percentage
+     FROM el_quizzes q
+     JOIN el_lessons l ON l.id = q.lesson_id
+     WHERE q.id = :id AND l.to_publish = 1
+     LIMIT 1'
+);
 $quizStmt->execute([':id' => $quizId]);
 $quiz = $quizStmt->fetch(PDO::FETCH_ASSOC);
 
@@ -85,8 +93,25 @@ $attemptStmt->execute([
     ':answers_json' => json_encode($answers),
 ]);
 
+$gamification = null;
+$newBadges = [];
+try {
+    $service = new GamificationService(new PdoGamificationRepository($db));
+    $result = $service->recordQuizResult(
+        (int) $session['user_id'],
+        $quizId,
+        new DateTimeImmutable('now', new DateTimeZone('Africa/Cairo'))
+    );
+    $gamification = $result['gamification'];
+    $newBadges = $result['new_badges'];
+} catch (Throwable $error) {
+    error_log('E-learning quiz gamification evaluation failed: ' . $error->getMessage());
+}
+
 echo json_encode([
     'success' => true,
     'score_percentage' => $score,
     'passed' => $passed,
+    'gamification' => $gamification,
+    'new_badges' => $newBadges,
 ]);

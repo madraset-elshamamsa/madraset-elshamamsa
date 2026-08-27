@@ -20,6 +20,8 @@
 include_once $_SERVER['DOCUMENT_ROOT'] . '/api/config.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/csrf.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/GamificationService.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/PdoGamificationRepository.php';
 
 header('Content-Type: application/json');
 
@@ -59,8 +61,8 @@ if ($lessonId <= 0 || !in_array($status, ['in_progress', 'completed'], true)) {
 try {
     $db = connect();
 
-    // Verify the lesson exists
-    $check = $db->prepare('SELECT id FROM el_lessons WHERE id = :id');
+    // Only published lessons can accept learner progress.
+    $check = $db->prepare('SELECT id FROM el_lessons WHERE id = :id AND to_publish = 1');
     $check->execute([':id' => $lessonId]);
     if (!$check->fetch()) {
         http_response_code(404);
@@ -68,7 +70,8 @@ try {
         exit;
     }
 
-    $completedAt = ($status === 'completed') ? date('Y-m-d H:i:s') : null;
+    $now = new DateTimeImmutable('now', new DateTimeZone('Africa/Cairo'));
+    $completedAt = ($status === 'completed') ? $now->format('Y-m-d H:i:s') : null;
 
     // Upsert: insert new record or upgrade in_progress -> completed
     // Note: we never downgrade a 'completed' lesson back to 'in_progress'
@@ -86,7 +89,50 @@ try {
         ':completed_at' => $completedAt,
     ]);
 
-    echo json_encode(['success' => true, 'status' => $status]);
+    // Re-read the canonical timestamp after the upsert. Concurrent replays then
+    // resolve to the same learning date, including at the Cairo midnight boundary.
+    $canonicalStatement = $db->prepare(
+        'SELECT status, completed_at FROM el_user_progress
+         WHERE user_id = :user_id AND lesson_id = :lesson_id'
+    );
+    $canonicalStatement->execute([
+        ':user_id' => $userId,
+        ':lesson_id' => $lessonId,
+    ]);
+    $canonicalProgress = $canonicalStatement->fetch(PDO::FETCH_ASSOC);
+
+    $gamification = null;
+    $newBadges = [];
+    if (
+        $canonicalProgress
+        && $canonicalProgress['status'] === 'completed'
+        && $canonicalProgress['completed_at'] !== null
+    ) {
+        try {
+            $service = new GamificationService(new PdoGamificationRepository($db));
+            $completionTime = new DateTimeImmutable(
+                $canonicalProgress['completed_at'],
+                new DateTimeZone('Africa/Cairo')
+            );
+            $result = $service->recordLessonCompletion(
+                $userId,
+                $lessonId,
+                $completionTime,
+                $now
+            );
+            $gamification = $result['gamification'];
+            $newBadges = $result['new_badges'];
+        } catch (Throwable $error) {
+            error_log('E-learning gamification evaluation failed: ' . $error->getMessage());
+        }
+    }
+
+    echo json_encode([
+        'success' => true,
+        'status' => $canonicalProgress['status'] ?? $status,
+        'gamification' => $gamification,
+        'new_badges' => $newBadges,
+    ]);
 
 } catch (Exception $e) {
     http_response_code(500);
