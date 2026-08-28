@@ -79,8 +79,12 @@ try {
         'INSERT INTO el_user_progress (user_id, lesson_id, status, completed_at)
          VALUES (:uid, :lid, :status, :completed_at)
          ON DUPLICATE KEY UPDATE
-             status       = IF(status = "completed", "completed", VALUES(status)),
-             completed_at = IF(status = "completed", completed_at, VALUES(completed_at))'
+             completed_at = CASE
+                 WHEN status = "completed"
+                 THEN COALESCE(completed_at, updated_at)
+                 ELSE VALUES(completed_at)
+             END,
+             status = IF(status = "completed", "completed", VALUES(status))'
     );
     $stmt->execute([
         ':uid'          => $userId,

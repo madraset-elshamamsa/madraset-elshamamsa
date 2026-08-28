@@ -92,6 +92,41 @@ test('e-learning endpoints expose the compatible gamification contract', async (
     }
 });
 
+test('lesson completion preserves a timestamp and reconciles legacy null timestamps', async () => {
+    const [mark, repository] = await Promise.all([
+        readFile(
+            path.join(siteRoot, 'api', 'endpoints', 'elearning', 'mark_progress.php'),
+            'utf8'
+        ),
+        readFile(
+            path.join(siteRoot, 'php', 'elearning', 'PdoGamificationRepository.php'),
+            'utf8'
+        ),
+    ]);
+
+    const completedAtAssignment = mark.indexOf('completed_at = CASE');
+    const statusAssignment = mark.indexOf('status = IF', completedAtAssignment);
+
+    assert.notEqual(
+        completedAtAssignment,
+        -1,
+        'the upsert must resolve completed_at explicitly'
+    );
+    assert.ok(
+        statusAssignment > completedAtAssignment,
+        'completed_at must be resolved before status is mutated'
+    );
+    assert.match(
+        mark,
+        /WHEN status = "completed"\s+THEN COALESCE\(completed_at, updated_at\)/s
+    );
+    assert.match(
+        repository,
+        /COALESCE\(p\.completed_at, p\.updated_at\)/
+    );
+    assert.doesNotMatch(repository, /p\.completed_at IS NOT NULL/);
+});
+
 test('dashboard and reader expose an accessible RTL gamification experience', async () => {
     const [dashboardPage, dashboardPartial, dashboardScript, readerPage, readerScript, styles] = await Promise.all([
         readFile(path.join(siteRoot, 'elearning', 'index.php'), 'utf8'),
