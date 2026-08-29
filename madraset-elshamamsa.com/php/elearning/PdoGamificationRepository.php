@@ -84,15 +84,18 @@ final class PdoGamificationRepository
         $statement = $this->db->prepare(
             "INSERT IGNORE INTO el_learning_days
                 (user_id, activity_date, first_lesson_id, created_at)
-             SELECT p.user_id, DATE(p.completed_at), p.lesson_id, p.completed_at
+             SELECT
+                p.user_id,
+                DATE(COALESCE(p.completed_at, p.updated_at)),
+                p.lesson_id,
+                COALESCE(p.completed_at, p.updated_at)
              FROM el_user_progress p
              JOIN el_lessons published_lesson
                ON published_lesson.id = p.lesson_id
               AND published_lesson.to_publish = 1
              WHERE p.user_id = :user_id
                AND p.status = 'completed'
-               AND p.completed_at IS NOT NULL
-             ORDER BY p.completed_at, p.lesson_id"
+             ORDER BY COALESCE(p.completed_at, p.updated_at), p.lesson_id"
         );
         $statement->execute([':user_id' => $userId]);
     }
