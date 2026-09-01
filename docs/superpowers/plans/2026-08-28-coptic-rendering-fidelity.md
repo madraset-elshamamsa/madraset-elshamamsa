@@ -97,4 +97,4 @@
 - [x] Run PHP tests/lint and the site Vite production build.
 - [x] Inspect local rendered examples `ⲫ̀ⲓⲱⲧ` and `Ϧⲉⲛ`, merged tables, colors, and both font settings at mobile/desktop and light/dark sizes.
 - [x] Review git diffs, run mojibake checks, and commit checkpointed changes separately in each repository.
-- [ ] Present artifacts for `CONTENT_REVIEW_APPROVED` and `COPTIC_REVIEW_APPROVED`; do not upload R2 or execute SQL.
+- [x] Present artifacts for `CONTENT_REVIEW_APPROVED` and `COPTIC_REVIEW_APPROVED`; do not upload R2 or execute SQL.
