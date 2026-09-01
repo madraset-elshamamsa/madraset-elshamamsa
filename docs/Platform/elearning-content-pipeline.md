@@ -1,6 +1,6 @@
 # eLearning Content Pipeline
 
-> Last updated: 2026-08-21 | Status: Active pilot
+> Last updated: 2026-08-31 | Status: Active pilot
 
 ## Summary
 
@@ -17,6 +17,7 @@ The content pipeline commands are:
 ```text
 npm run extract:elearning -- --source-dir <manhag> --books <list>
 npm run promote:elearning -- --lesson <slug>
+npm run promote:elearning -- --lesson <approved-slug> --replace-approved
 npm run validate:elearning
 npm run manifest:elearning
 npm run sql:elearning -- --output <migration.sql>
@@ -24,6 +25,8 @@ npm run test:elearning
 ```
 
 Extraction evidence remains under ignored `.generated/elearning/`. Only human-approved lessons are promoted under `content/elearning/<courseKey>/<slug>.mdx`.
+
+Promotion refuses to overwrite an existing lesson by default. `--replace-approved` is the explicit regeneration path for a slug already present in the approved review record; it does not bypass the source-page, asset, retention, or Coptic approvals.
 
 ## Lesson Contract
 
@@ -67,9 +70,11 @@ Published objects are isolated from article objects:
 | Lesson CSS | `content/elearning/elearning-content.css` | 5 minutes |
 | Hash-named media/fonts | `content/elearning/assets/<sha256>.<ext>` | 1 year, immutable |
 
-The HTML fragments use stable `.el-content-*` classes, RTL markup, semantic tables, Unicode Coptic, and no executable scripts. Coptic text uses the vendored Noto Sans Coptic WOFF2 through `.el-coptic`.
+The HTML fragments use stable `.el-content-*` classes, RTL markup, semantic tables, Unicode Coptic, and no executable scripts. OOXML `gridSpan` and vertical merge evidence is promoted to semantic `colSpan` and `rowSpan`. Valid six-digit Word run colors are retained as a small, accessible set of semantic Coptic tone classes; malformed, automatic, or theme-only values are ignored.
 
-Embedded hymn-library lessons normalize recognized Avva Shenouda keyboard encoding to Unicode Coptic at render time, so they use the same readable Unicode font while remaining LTR within the surrounding RTL lesson. If a source contains an unsupported character, the renderer preserves the original text and uses the legacy Avva Shenouda font instead of dropping or guessing content. The conversion mapping is adapted from `@stmarkus/coptic-font-unicode-converter` under its ISC license.
+Coptic text remains Unicode and searchable in every display mode. The reader defaults to the unmodified, hash-named FreeSerifAvvaShenouda TTF and offers Noto Sans Coptic as a persistent alternative. The selector changes only the CSS font family. Coptic passages and Coptic-only table cells form one LTR bidi isolate so combining marks such as U+0300 stay attached to their intended base character inside the surrounding RTL page.
+
+Embedded hymn-library lessons normalize recognized Avva Shenouda keyboard encoding to Unicode Coptic at render time, so they use the same selected Unicode font while remaining LTR within the surrounding RTL lesson. A legacy backtick is held as a pending genkem marker and emitted as U+0300 immediately after the next converted Coptic base. If a source contains an unsupported character, the renderer preserves the original text and uses the legacy Avva Shenouda font instead of dropping or guessing content. The conversion mapping is adapted from `@stmarkus/coptic-font-unicode-converter` under its ISC license.
 
 Article and lesson upload/delete manifests are calculated independently. An eLearning deletion cannot delete an article object, and an article synchronization cannot delete an eLearning object.
 

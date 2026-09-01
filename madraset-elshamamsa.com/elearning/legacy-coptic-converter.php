@@ -32,12 +32,18 @@ function elearning_convert_avva_shenouda(string $text): ?string
     }
 
     $converted = '';
+    $pendingGenkem = false;
     foreach ($characters as $character) {
         if ($character === '`') {
+            $pendingGenkem = true;
             continue;
         }
         if (isset($mapping[$character])) {
             $converted .= $mapping[$character];
+            if ($pendingGenkem) {
+                $converted .= "\u{0300}";
+                $pendingGenkem = false;
+            }
             continue;
         }
         if (preg_match('/^\s$/u', $character) || preg_match('/^[\p{P}\p{S}]$/u', $character)) {
