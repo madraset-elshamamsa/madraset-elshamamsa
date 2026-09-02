@@ -1,4 +1,4 @@
-FROM php:8.4.22-apache@sha256:8207906b8ebcd6c969dca3ee9e6d4527dc176a0f7b5713e827429be073796d05
+FROM php:8.5.0-apache@sha256:1d825469e3c69b10baf6a8a63b1e766b81c6edb44a01f91509fc148bfd0e5f3e
 
 # Install system dependencies and PHP extensions in one layer to reduce image size
 RUN apt-get update && apt-get install -y \
