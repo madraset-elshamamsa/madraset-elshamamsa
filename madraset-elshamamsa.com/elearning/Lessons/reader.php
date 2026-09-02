@@ -94,6 +94,9 @@ if ($hymnSourceId !== null) {
     $lessonPath = 'https://assets.madraset-elshamamsa.com/content/' . ltrim($lesson['content_path']);
     $lessonContent = file_get_contents($lessonPath);
 }
+$lessonContent = is_string($lessonContent) ? $lessonContent : '';
+$hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
+    || str_contains($lessonContent, 'el-coptic');
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -116,7 +119,7 @@ if ($hymnSourceId !== null) {
         content="https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=<?php echo $lessonId; ?>" />
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
-    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=6" />
+    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=7" />
     <link rel="stylesheet"
         href="https://assets.madraset-elshamamsa.com/content/elearning/elearning-content.css" />
 </head>
@@ -130,7 +133,7 @@ if ($hymnSourceId !== null) {
     <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"; ?>
 
 
-    <div class="el-reader-wrap" id="el-reader-wrap">
+    <div class="el-reader-wrap" id="el-reader-wrap" data-el-coptic-font="avva">
 
         <!-- ===================== MAIN CONTENT ===================== -->
         <main class="container el-reader-main el-main-surface">
@@ -147,6 +150,15 @@ if ($hymnSourceId !== null) {
                     <?php endif; ?>
                     <span id="el-reader-status-label" class="badge bg-secondary">بدأت قراءتها</span>
                 </div>
+                <?php if ($hasCopticContent): ?>
+                    <div class="el-coptic-font-preference mt-3">
+                        <label for="el-coptic-font-select">خط اللغة القبطية</label>
+                        <select id="el-coptic-font-select" class="form-select form-select-sm">
+                            <option value="avva">FreeSerif Avva Shenouda — تقليدي</option>
+                            <option value="noto">Noto Sans Coptic — حديث</option>
+                        </select>
+                    </div>
+                <?php endif; ?>
             </header>
 
             <!-- Media (if any) -->
@@ -373,7 +385,7 @@ if ($hymnSourceId !== null) {
             'loginUrl' => '/login.php?redirect=' . urlencode('/elearning/Lessons/reader.php?id=' . $lessonId)
         ], JSON_UNESCAPED_SLASHES); ?>;
     </script>
-    <script src="/elearning/js/elearning-reader.js?v=5"></script>
+    <script src="/elearning/js/elearning-reader.js?v=6"></script>
 </body>
 
 </html>

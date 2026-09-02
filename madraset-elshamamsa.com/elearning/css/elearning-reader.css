@@ -15,10 +15,15 @@
 
 /* ── Page wrapper ───────────────────────────────────────── */
 .el-reader-wrap {
+    --el-coptic-font-family: "FreeSerifAvvaShenouda", "Noto Sans Coptic", serif;
     position: relative;
     min-height: calc(100vh - 120px);
     overflow-x: hidden;
     overflow-x: clip;
+}
+
+.el-reader-wrap[data-el-coptic-font="noto"] {
+    --el-coptic-font-family: "Noto Sans Coptic", sans-serif;
 }
 
 /* ── Main Content Area ──────────────────────────────────── */
@@ -37,6 +42,25 @@
 
 .el-reader-main>header .text-muted {
     justify-content: center;
+}
+
+.el-coptic-font-preference {
+    align-items: center;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    justify-content: center;
+}
+
+.el-coptic-font-preference label {
+    color: var(--el-ink, #1f2a32);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.el-coptic-font-preference select {
+    min-height: 44px;
+    width: min(100%, 18rem);
 }
 
 /* ── Lesson Header ──────────────────────────────────────── */
@@ -99,6 +123,7 @@
 
 .el-hymn-coptic {
     direction: ltr;
+    font-family: var(--el-coptic-font-family);
     font-size: 1.12em;
     line-height: 1.9;
     text-align: right;

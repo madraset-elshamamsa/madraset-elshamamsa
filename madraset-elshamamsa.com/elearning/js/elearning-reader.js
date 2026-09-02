@@ -18,9 +18,38 @@
     const achievementToast = document.getElementById('el-achievement-toast');
     const achievementToastName = document.getElementById('el-achievement-toast-name');
     const achievementToastIcon = document.getElementById('el-achievement-toast-icon');
+    const copticFontSelect = document.getElementById('el-coptic-font-select');
 
     const LS_KEY = 'el-sidebar-open';
+    const COPTIC_FONT_KEY = 'el-coptic-font';
+    const COPTIC_FONT_VALUES = ['avva', 'noto'];
     let inProgressFired = false;
+
+    function applyCopticFont(value) {
+        const font = COPTIC_FONT_VALUES.includes(value) ? value : 'avva';
+        if (wrap) wrap.dataset.elCopticFont = font;
+        if (copticFontSelect) copticFontSelect.value = font;
+        return font;
+    }
+
+    let savedCopticFont = 'avva';
+    try {
+        savedCopticFont = window.localStorage.getItem(COPTIC_FONT_KEY) || 'avva';
+    } catch (error) {
+        savedCopticFont = 'avva';
+    }
+    applyCopticFont(savedCopticFont);
+
+    if (copticFontSelect) {
+        copticFontSelect.addEventListener('change', function () {
+            const font = applyCopticFont(copticFontSelect.value);
+            try {
+                window.localStorage.setItem(COPTIC_FONT_KEY, font);
+            } catch (error) {
+                // The selection still applies for this page when storage is unavailable.
+            }
+        });
+    }
 
     function normalizeOutlineTitle(value) {
         return String(value || '')
