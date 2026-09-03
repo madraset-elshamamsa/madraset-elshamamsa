@@ -3,6 +3,107 @@
   const messageEndpoint = String(config.messageEndpoint || "/chatbot/ask-zico-message.php");
   const maxMessageChars = Number(config.maxMessageChars) || 400;
   const turnstileSiteKey = String(config.turnstileSiteKey || "");
+  const localePreferenceKey = "madraset-ask-zico-locale";
+  const configuredMessages = config.messages && typeof config.messages === "object" ? config.messages : {};
+  const uiMessages = {
+    ar: {
+      ...(configuredMessages.ar || {}),
+      settingsError: "فيه مشكلة في الإعدادات.",
+      messageTooLong: "الرسالة أطول من الحد المسموح. من فضلك اختصرها شوية.",
+      networkError: "معلش حصلت مشكلة. جرّب تاني كمان شوية واتأكد إنك متصل بالإنترنت.",
+      historyConfirmClear: "مسح كل محادثات Ask Zico المحفوظة على الجهاز ده؟",
+      historyFallbackTitle: "سؤال قديم",
+      historyDelete: "مسح السؤال",
+      historyNow: "دلوقتي",
+      historyAgo: "من {amount} {unit}",
+      quotaRemaining: "فاضل {remaining} من {limit} أسئلة النهاردة",
+      quotaPlaceholder: "استخدم بحث الموقع لحد ما يتجدد الحد اليومي",
+      quotaFallbackAnswer: "وصلت للحد المتاح من الأسئلة دلوقتي. تقدر تستخدم بحث الموقع لحد ما يتجدد الحد.",
+      searchSite: "بحث في الموقع",
+      libraries: "المكتبات",
+      noGroundedAnswer: "مش لاقي في المصادر المتاحة إجابة مؤكدة على السؤال ده. الأفضل تراجع صفحة المصدر أو تسأل خادم مختص عشان المعلومة تكون دقيقة.",
+      sourcesTitle: "المصادر",
+      sourceFallback: "مصدر",
+      openSource: "افتح المصدر",
+      followUpAction: "متابعة على الإجابة دي",
+      followUpCancel: "إلغاء المتابعة",
+      followUpNewQuestion: "سؤال جديد",
+      followUpIndependent: "السؤال الجديد مستقل. لو عايز تربطه بإجابة، اضغط متابعة على الإجابة دي.",
+      followUpActive: "متابعة على الإجابة السابقة",
+      followUpPlaceholder: "اكتب سؤالك كمتابعة للإجابة اللي فاتت...",
+      feedbackLabel: "تقييم الإجابة",
+      feedbackUseful: "إجابة مفيدة",
+      feedbackNotUseful: "إجابة غير مفيدة",
+      feedbackSaved: "اتسجل التقييم",
+      feedbackFailed: "التقييم متسجلش",
+      characterRemaining: "فاضل {remaining} من {limit} حرف",
+      soundOn: "الصوت شغال",
+      soundOff: "الصوت مقفول",
+      soundEnable: "تشغيل الصوت",
+      soundDisable: "إيقاف الصوت",
+      contactTitle: "كلّمنا",
+      contactName: "الاسم (ثنائي)",
+      contactMessage: "الرسالة",
+      contactSend: "ابعت",
+      contactNotifications: "حابب يوصلك كل جديد؟",
+      contactNotificationsLink: "اشترك في الإشعارات من هنا",
+      contactValidationName: "من فضلك اكتب اسمك ثنائي.",
+      contactValidationEmail: "من فضلك اكتب بريد إلكتروني صحيح.",
+      contactValidationMessage: "من فضلك اكتب رسالة من 10 إلى 500 حرف.",
+      contactSending: "بنبعت الرسالة...",
+      contactSuccess: "شكراً ليك على رسالتك، هانرد عليك في أقرب وقت :)",
+      contactFailed: "معلش حصلت مشكلة وماعرفناش نبعت الرسالة. حاول كمان شوية.",
+    },
+    en: {
+      ...(configuredMessages.en || {}),
+      settingsError: "There is a problem with the assistant settings.",
+      messageTooLong: "Your message is over the allowed length. Please shorten it.",
+      networkError: "Something went wrong. Try again shortly and check your internet connection.",
+      historyConfirmClear: "Clear every Ask Zico chat saved on this device?",
+      historyFallbackTitle: "Older question",
+      historyDelete: "Delete question",
+      historyNow: "Just now",
+      historyAgo: "{amount} {unit} ago",
+      quotaRemaining: "{remaining} of {limit} questions left today",
+      quotaPlaceholder: "Use site search until your daily limit renews",
+      quotaFallbackAnswer: "You have reached the available question limit. You can use site search until it renews.",
+      searchSite: "Search the site",
+      libraries: "Libraries",
+      noGroundedAnswer: "I could not find a confirmed answer in the available sources. Review a source page or ask a knowledgeable servant for an accurate answer.",
+      sourcesTitle: "Sources",
+      sourceFallback: "Source",
+      openSource: "Open source",
+      followUpAction: "Follow up on this answer",
+      followUpCancel: "Cancel follow-up",
+      followUpNewQuestion: "New question",
+      followUpIndependent: "A new question is independent. To connect it to an answer, choose Follow up on this answer.",
+      followUpActive: "Following up on the previous answer",
+      followUpPlaceholder: "Write a follow-up question about the previous answer...",
+      feedbackLabel: "Rate this answer",
+      feedbackUseful: "Helpful answer",
+      feedbackNotUseful: "Unhelpful answer",
+      feedbackSaved: "Rating saved",
+      feedbackFailed: "Rating was not saved",
+      characterRemaining: "{remaining} of {limit} characters left",
+      soundOn: "Sound on",
+      soundOff: "Sound off",
+      soundEnable: "Turn sound on",
+      soundDisable: "Turn sound off",
+      contactTitle: "Contact us",
+      contactName: "Name",
+      contactMessage: "Message",
+      contactSend: "Send",
+      contactNotifications: "Want to hear about new content?",
+      contactNotificationsLink: "Subscribe to notifications here",
+      contactValidationName: "Please enter at least your first and last name.",
+      contactValidationEmail: "Please enter a valid email address.",
+      contactValidationMessage: "Please write a message between 10 and 500 characters.",
+      contactSending: "Sending your message...",
+      contactSuccess: "Thank you for your message. We will reply as soon as we can.",
+      contactFailed: "We could not send your message. Please try again shortly.",
+    },
+  };
+  let currentLocale = readLocalePreference();
   let userId = normalizeUserId(config.userId);
   const thread = document.getElementById("aiBetaThread");
   const form = document.getElementById("aiBetaForm");
@@ -29,7 +130,6 @@
   const conversationStorageKeyPrefix = "madraset-ask-zico-conversation-id";
   const maxStoredConversations = 50;
   const maxStoredAnswerChars = 4200;
-  const defaultPlaceholder = input ? input.getAttribute("placeholder") || "" : "";
 
   if (!thread || !form || !input) {
     return;
@@ -54,6 +154,7 @@
   let isSending = false;
   let currentConversation = getStoredConversation(conversationId) || createConversation(conversationId);
 
+  initializeLocaleSwitcher();
   initializeFollowUpBanner();
   initializeSoundToggle();
   initializeViewToggle();
@@ -83,6 +184,164 @@
     }
   });
 
+  function readLocalePreference() {
+    let locale = normalizeLocale(config.locale);
+    try {
+      const savedLocale = localStorage.getItem(localePreferenceKey);
+      if (savedLocale === "ar" || savedLocale === "en") {
+        locale = savedLocale;
+      }
+    } catch (_error) {
+      // The server-negotiated locale remains available when storage is blocked.
+    }
+    return locale;
+  }
+
+  function normalizeLocale(value) {
+    return value === "en" ? "en" : "ar";
+  }
+
+  function localeDirection(locale) {
+    return normalizeLocale(locale) === "en" ? "ltr" : "rtl";
+  }
+
+  function persistLocalePreference(locale) {
+    try {
+      localStorage.setItem(localePreferenceKey, normalizeLocale(locale));
+    } catch (_error) {
+      // The selection still applies for this page view when storage is blocked.
+    }
+  }
+
+  function localeTag() {
+    return currentLocale === "en" ? "en-US" : "ar-EG";
+  }
+
+  function translate(key, replacements) {
+    const catalog = uiMessages[currentLocale] || uiMessages.ar;
+    const fallback = uiMessages.ar || {};
+    let value = String(catalog[key] ?? fallback[key] ?? key);
+    Object.entries(replacements || {}).forEach(function (entry) {
+      value = value.replaceAll("{" + entry[0] + "}", String(entry[1]));
+    });
+    return value;
+  }
+
+  function initializeLocaleSwitcher() {
+    applyLocale(currentLocale);
+    document.querySelectorAll("[data-ai-beta-locale]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        const locale = normalizeLocale(button.dataset.aiBetaLocale);
+        persistLocalePreference(locale);
+        applyLocale(locale);
+      });
+    });
+  }
+
+  function applyLocale(locale) {
+    currentLocale = normalizeLocale(locale);
+    locale = currentLocale;
+    config.locale = currentLocale;
+    document.documentElement.setAttribute("lang", locale);
+    document.documentElement.setAttribute("dir", localeDirection(locale));
+    document.title = translate("pageTitle");
+    const description = document.querySelector('meta[name="description"]');
+    if (description) description.setAttribute("content", translate("description"));
+
+    document.querySelectorAll("[data-ai-beta-locale]").forEach(function (button) {
+      button.setAttribute("aria-pressed", String(button.dataset.aiBetaLocale === currentLocale));
+    });
+    document.querySelectorAll("[data-ai-beta-i18n]").forEach(function (element) {
+      element.textContent = translate(element.dataset.aiBetaI18n);
+    });
+    document.querySelectorAll("[data-ai-beta-i18n-aria-label]").forEach(function (element) {
+      element.setAttribute("aria-label", translate(element.dataset.aiBetaI18nAriaLabel));
+    });
+    document.querySelectorAll("[data-ai-beta-i18n-title]").forEach(function (element) {
+      element.setAttribute("title", translate(element.dataset.aiBetaI18nTitle));
+    });
+    document.querySelectorAll("[data-ai-beta-i18n-placeholder]").forEach(function (element) {
+      element.setAttribute("placeholder", translate(element.dataset.aiBetaI18nPlaceholder));
+    });
+    document.querySelectorAll("[data-ai-beta-i18n-alt]").forEach(function (element) {
+      element.setAttribute("alt", translate(element.dataset.aiBetaI18nAlt));
+    });
+
+    localizeContactForm();
+    refreshLocalizedDynamicUi();
+    renderHistoryList();
+    updateSoundToggle();
+    updateCharacterCounter();
+    updateFollowUpBanner();
+    if (quotaLocked) input.setAttribute("placeholder", translate("quotaPlaceholder"));
+    refreshQuotaBanner();
+  }
+
+  function localizeContactForm() {
+    if (!pageFeedback) {
+      return;
+    }
+    const contactTitle = pageFeedback.querySelector(".divider-new h1");
+    const nameLabel = pageFeedback.querySelector('label[for="form-contact-name"]');
+    const messageLabel = pageFeedback.querySelector('label[for="form-contact-message"]');
+    const sendButton = document.getElementById("contact-form-button");
+    const notification = pageFeedback.querySelector(".alert-light");
+    if (contactTitle) setLocalizedControlText(contactTitle.querySelector("strong") || contactTitle, "contactTitle");
+    if (nameLabel) setLocalizedControlText(nameLabel, "contactName");
+    if (messageLabel) setLocalizedControlText(messageLabel, "contactMessage");
+    if (sendButton) sendButton.textContent = translate("contactSend");
+    if (notification) {
+      const notificationLink = notification.querySelector("a");
+      let notificationCopy = notification.querySelector(".ai-beta-contact-notification-copy");
+      if (!notificationCopy) {
+        notificationCopy = createElement("span", "ai-beta-contact-notification-copy");
+        notificationCopy.dataset.aiBetaI18n = "contactNotifications";
+        Array.from(notification.childNodes).forEach(function (node) {
+          if (node.nodeType === Node.TEXT_NODE) node.remove();
+        });
+        notification.insertBefore(notificationCopy, notificationLink || null);
+      }
+      notificationCopy.textContent = translate("contactNotifications") + " ";
+      if (notificationLink) {
+        notificationLink.dataset.aiBetaI18n = "contactNotificationsLink";
+        notificationLink.textContent = translate("contactNotificationsLink");
+      }
+    }
+  }
+
+  function setLocalizedControlText(element, key) {
+    let copy = element.querySelector("[data-ai-beta-contact-copy]");
+    if (!copy) {
+      copy = createElement("span", "");
+      copy.dataset.aiBetaContactCopy = "true";
+      copy.dataset.aiBetaI18n = key;
+      Array.from(element.childNodes).forEach(function (node) {
+        if (node.nodeType === Node.TEXT_NODE) node.remove();
+      });
+      element.appendChild(copy);
+    }
+    copy.textContent = translate(key);
+  }
+
+  function refreshLocalizedDynamicUi() {
+    document.querySelectorAll("[data-ai-beta-locale-message-key]").forEach(function (element) {
+      const message = translate(element.dataset.aiBetaLocaleMessageKey);
+      if (element.classList.contains("ai-beta-typed-answer")) {
+        element.replaceChildren(renderMarkdown(message));
+      } else {
+        element.textContent = message;
+      }
+    });
+    document.querySelectorAll("[data-ai-beta-locale-action-key]").forEach(function (element) {
+      element.textContent = translate(element.dataset.aiBetaLocaleActionKey);
+    });
+    document.querySelectorAll("[data-ai-beta-timestamp]").forEach(function (element) {
+      element.textContent = formatExactTimestamp(element.dataset.aiBetaTimestamp);
+    });
+    const contactStatus = document.querySelector("[data-ai-beta-contact-status]");
+    if (contactStatus) renderContactStatus(contactStatus.dataset.aiBetaContactStatus);
+  }
+
   async function submitMessage() {
     const message = input.value.trim();
     if (!message || isSending || quotaLocked) {
@@ -90,12 +349,12 @@
     }
 
     if (!messageEndpoint) {
-      appendAssistantError("فيه مشكلة في ال settings.");
+      appendAssistantError(translate("settingsError"), "settingsError");
       return;
     }
 
     if (message.length > maxMessageChars) {
-      appendAssistantError("الرسالة أطول من الحد المسموح. من فضلك اختصرها شوية.");
+      appendAssistantError(translate("messageTooLong"), "messageTooLong");
       return;
     }
 
@@ -113,17 +372,15 @@
     const loadingMessage = appendLoadingMessage();
 
     try {
-      const requestPayload = {
-        session_id: sessionId,
-        conversation_id: conversationId,
+      const requestPayload = buildMessageRequestPayload({
+        sessionId: sessionId,
+        conversationId: conversationId,
         message: message,
-        ...(followUpForRequest ? { follow_up: followUpForRequest } : {}),
-        page_context: {
-          url: window.location.href,
-          title: document.title,
-        },
-        locale: "ar",
-      };
+        followUp: followUpForRequest,
+        pageUrl: window.location.href,
+        pageTitle: document.title,
+        locale: currentLocale,
+      });
       let response = await postAssistant(requestPayload);
       if (response.status === 429 && turnstileSiteKey) {
         const challenge = await response.clone().json().catch(function () { return null; });
@@ -133,11 +390,16 @@
         }
       }
 
+      const data = await response.json().catch(function () { return null; });
       if (!response.ok) {
-        throw new Error("message_request_failed");
+        const requestError = new Error("message_request_failed");
+        requestError.userMessage = safeAssistantErrorMessage(data);
+        requestError.assistantMessageKey = requestError.userMessage === translate("networkError") ? "networkError" : "";
+        throw requestError;
       }
-
-      const data = await response.json();
+      if (!data) {
+        throw new Error("invalid_message_response");
+      }
       lastResponse = data;
       loadingMessage.remove();
       clearFollowUpContext();
@@ -155,7 +417,10 @@
       playAssistantCue("receive");
     } catch (_error) {
       loadingMessage.remove();
-      appendAssistantError("معلش حصلت مشكلة، جرّب تاني كمان شوية و اتأكد إنك واصل بالإنترنت.");
+      const hasUserMessage = Boolean(_error && _error.userMessage);
+      const messageKey = hasUserMessage ? _error.assistantMessageKey : "networkError";
+      const message = hasUserMessage ? _error.userMessage : translate(messageKey);
+      appendAssistantError(message, messageKey);
       playAssistantCue("error");
     } finally {
       isSending = false;
@@ -164,6 +429,25 @@
         input.focus();
       }
     }
+  }
+
+  function safeAssistantErrorMessage(data) {
+    const allowedErrors = new Set(["unsupported_language", "translation_unavailable"]);
+    if (data && allowedErrors.has(data.error) && typeof data.message === "string" && data.message.trim()) {
+      return data.message.trim().slice(0, 600);
+    }
+    return translate("networkError");
+  }
+
+  function buildMessageRequestPayload(input) {
+    return {
+      session_id: input.sessionId,
+      conversation_id: input.conversationId,
+      message: input.message,
+      ...(input.followUp ? { follow_up: input.followUp } : {}),
+      page_context: { url: input.pageUrl, title: input.pageTitle },
+      locale: input.locale,
+    };
   }
 
   function initializeHistoryDrawer() {
@@ -191,7 +475,7 @@
           return;
         }
 
-        if (!window.confirm("مسح كل محادثات Ask Zico المحفوظة على الجهاز ده؟")) {
+        if (!window.confirm(translate("historyConfirmClear"))) {
           return;
         }
 
@@ -325,7 +609,7 @@
       });
 
       const title = createElement("span", "ai-beta-history-item-title");
-      title.textContent = conversation.title || "سؤال قديم";
+      title.textContent = conversation.title || translate("historyFallbackTitle");
       openButton.appendChild(title);
 
       const meta = createElement("span", "ai-beta-history-item-meta");
@@ -335,7 +619,7 @@
       const deleteButton = document.createElement("button");
       deleteButton.type = "button";
       deleteButton.className = "ai-beta-history-delete";
-      deleteButton.setAttribute("aria-label", "مسح السؤال");
+      deleteButton.setAttribute("aria-label", translate("historyDelete"));
       deleteButton.innerHTML = '<i class="fas fa-trash" aria-hidden="true"></i>';
       deleteButton.addEventListener("click", function () {
         deleteConversation(conversation.id);
@@ -423,7 +707,8 @@
     const reply = document.createElement("button");
     reply.type = "button";
     reply.className = "ai-beta-follow-up-button";
-    reply.innerHTML = '<i class="fas fa-reply" aria-hidden="true"></i><span>متابعة على الإجابة دي</span>';
+    reply.innerHTML = '<i class="fas fa-reply" aria-hidden="true"></i><span>' + escapeHtml(translate("followUpAction")) + '</span>';
+    reply.querySelector("span").dataset.aiBetaI18n = "followUpAction";
     reply.addEventListener("click", function () {
       setStoredFollowUpContext(message, previousUserMessage);
     });
@@ -537,7 +822,7 @@
   function trimConversationTitle(value) {
     const text = String(value || "").replace(/\s+/g, " ").trim();
     if (text.length <= 56) {
-      return text || "سؤال قديم";
+      return text || translate("historyFallbackTitle");
     }
     return text.slice(0, 53).trim() + "...";
   }
@@ -550,7 +835,7 @@
 
     const ageMs = Math.max(0, Date.now() - timestamp);
     if (ageMs < 60 * 1000) {
-      return "دلوقتي";
+      return translate("historyNow");
     }
 
     const units = [
@@ -563,9 +848,9 @@
     const amount = Math.max(1, Math.floor(ageMs / unit.ms));
 
     try {
-      return new Intl.RelativeTimeFormat("ar-EG", { numeric: "auto" }).format(-amount, unit.name);
+      return new Intl.RelativeTimeFormat(localeTag(), { numeric: "auto" }).format(-amount, unit.name);
     } catch (_error) {
-      return "من " + amount + " " + unit.name;
+      return translate("historyAgo", { amount: amount, unit: unit.name });
     }
   }
 
@@ -576,7 +861,7 @@
     }
 
     try {
-      return new Intl.DateTimeFormat("ar-EG", {
+      return new Intl.DateTimeFormat(localeTag(), {
         dateStyle: "medium",
         timeStyle: "short",
       }).format(date);
@@ -588,7 +873,7 @@
   function sanitizeStoredCitations(citations) {
     return (Array.isArray(citations) ? citations : []).slice(0, 4).map(function (citation) {
       return {
-        title: String(citation && citation.title || "مصدر").slice(0, 140),
+        title: String(citation && citation.title || translate("sourceFallback")).slice(0, 140),
         url: String(citation && citation.url || ""),
         snippet: String(citation && citation.snippet || "").slice(0, 500),
       };
@@ -599,7 +884,7 @@
     return (Array.isArray(actions) ? actions : []).slice(0, 3).map(function (action) {
       return {
         type: action && action.type,
-        label: String(action && action.label || "افتح المصدر").slice(0, 90),
+        label: String(action && action.label || translate("openSource")).slice(0, 90),
         url: String(action && action.url || ""),
       };
     }).filter(function (action) { return action.type === "navigate_to_url" && action.url; });
@@ -608,7 +893,7 @@
   function answerTextFromData(data) {
     return typeof data.answer === "string" && data.answer.trim()
       ? data.answer
-      : "مش لاقي في المصادر المتاحة إجابة مؤكدة على السؤال ده. الأفضل تراجع صفحة المصدر أو تسأل خادم مختص عشان المعلومة تكون دقيقة.";
+      : translate("noGroundedAnswer");
   }
   function postAssistant(payload) {
     return fetch(messageEndpoint, {
@@ -761,14 +1046,14 @@
     const limit = Math.max(0, Number(window.limit) || 0);
     quotaBanner.hidden = false;
     quotaBanner.classList.toggle("is-empty", remaining <= 0);
-    quotaBanner.textContent = "فاضل " + remaining + " من " + limit + " أسئلة النهاردة";
+    quotaBanner.textContent = translate("quotaRemaining", { remaining: remaining, limit: limit });
   }
 
   function lockQuotaComposer() {
     quotaLocked = true;
     clearFollowUpContext();
     input.value = "";
-    input.setAttribute("placeholder", "استخدم بحث الموقع لحد ما يتجدد الحد اليومي");
+    input.setAttribute("placeholder", translate("quotaPlaceholder"));
     syncInputHeight();
     updateCharacterCounter();
     setFormDisabled(false);
@@ -783,9 +1068,10 @@
     const article = createElement("article", "ai-beta-message ai-beta-message-assistant ai-beta-message-quota");
     const body = createElement("div", "ai-beta-message-body");
     const answer = createElement("div", "ai-beta-typed-answer");
-    answer.appendChild(renderMarkdown("وصلت للحد اليومي للأسئلة. تقدر تستخدم بحث الموقع أو ترجع للمكتبات لغاية بكرة."));
+    answer.dataset.aiBetaLocaleMessageKey = "quotaFallbackAnswer";
+    answer.appendChild(renderMarkdown(translate("quotaFallbackAnswer")));
     body.appendChild(answer);
-    body.appendChild(renderSuggestedActions(quotaFallbackActions(data)));
+    body.appendChild(renderSuggestedActions(quotaFallbackActions(data), { quota: true }));
     article.appendChild(body);
     appendToThread(article);
   }
@@ -796,8 +1082,8 @@
       return actions;
     }
     return [
-      { type: "navigate_to_url", label: "بحث في الموقع", url: "/search.php" },
-      { type: "navigate_to_url", label: "المكتبات", url: "/#categoriesSection" },
+      { type: "navigate_to_url", label: translate("searchSite"), url: "/search.php" },
+      { type: "navigate_to_url", label: translate("libraries"), url: "/#categoriesSection" },
     ];
   }
 
@@ -961,6 +1247,88 @@
     if (subject) {
       subject.value = "Ask Zico feedback";
     }
+    window.validateContactForm = handleAskZicoFeedbackSubmit;
+  }
+
+  async function handleAskZicoFeedbackSubmit(event) {
+    if (event) event.preventDefault();
+    const contactForm = document.getElementById("contact-form");
+    const name = document.getElementById("form-contact-name");
+    const email = document.getElementById("form-contact-email");
+    const subject = document.getElementById("form-contact-subject");
+    const message = document.getElementById("form-contact-message");
+    const csrf = contactForm && contactForm.querySelector('input[name="csrf_token"]');
+    const button = document.getElementById("contact-form-button");
+    if (!contactForm || !name || !email || !message || !button) return false;
+
+    const fullName = name.value.trim();
+    if (fullName.split(/\s+/).filter(function (part) { return part.length >= 2; }).length < 2) {
+      renderContactStatus("validationName");
+      return false;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+      renderContactStatus("validationEmail");
+      return false;
+    }
+    const messageText = message.value.trim();
+    if (messageText.length < 10 || messageText.length > 500) {
+      renderContactStatus("validationMessage");
+      return false;
+    }
+
+    button.disabled = true;
+    renderContactStatus("sending");
+    try {
+      const response = await fetch("/php/send-contact-email.php", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: fullName,
+          email: email.value.trim(),
+          subject: subject ? subject.value.trim() : "Ask Zico feedback",
+          message: messageText,
+          csrf_token: csrf ? csrf.value : "",
+        }),
+      });
+      const responseCode = (await response.text()).trim();
+      if (!response.ok || responseCode !== "0") throw new Error("contact_request_failed");
+      renderContactStatus("success");
+      message.disabled = true;
+    } catch (_error) {
+      renderContactStatus("failed");
+      button.disabled = false;
+    }
+    return false;
+  }
+
+  function renderContactStatus(status) {
+    const toast = document.getElementById("contact-form-toast");
+    const message = document.getElementById("contact-form-toast-message");
+    if (!toast || !message || !status) return;
+    toast.dataset.aiBetaContactStatus = status;
+    toast.classList.remove("d-none", "alert-danger", "alert-info", "alert-success");
+    const isSuccess = status === "success";
+    const isSending = status === "sending";
+    toast.classList.add(isSuccess ? "alert-success" : isSending ? "alert-info" : "alert-danger");
+    message.replaceChildren();
+    const icon = createElement("i", isSuccess
+      ? "fas fa-check me-2"
+      : isSending ? "spinner-border spinner-border-sm me-2" : "fas fa-exclamation-triangle me-2");
+    icon.setAttribute("aria-hidden", "true");
+    const copy = createElement("span", "fw-bold");
+    copy.textContent = contactStatusText(status);
+    message.appendChild(icon);
+    message.appendChild(copy);
+  }
+
+  function contactStatusText(status) {
+    if (status === "validationName") return translate("contactValidationName");
+    if (status === "validationEmail") return translate("contactValidationEmail");
+    if (status === "validationMessage") return translate("contactValidationMessage");
+    if (status === "sending") return translate("contactSending");
+    if (status === "success") return translate("contactSuccess");
+    return translate("contactFailed");
   }
 
   function initializeSoundToggle() {
@@ -985,10 +1353,10 @@
     }
 
     soundToggle.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
-    soundToggle.setAttribute("aria-label", soundEnabled ? "إيقاف الصوت" : "تشغيل الصوت");
+    soundToggle.setAttribute("aria-label", soundEnabled ? translate("soundDisable") : translate("soundEnable"));
     soundToggle.innerHTML = soundEnabled
-      ? '<i class="fas fa-volume-up" aria-hidden="true"></i><span>الصوت شغال</span>'
-      : '<i class="fas fa-volume-mute" aria-hidden="true"></i><span>الصوت مقفول</span>';
+      ? '<i class="fas fa-volume-up" aria-hidden="true"></i><span>' + escapeHtml(translate("soundOn")) + '</span>'
+      : '<i class="fas fa-volume-mute" aria-hidden="true"></i><span>' + escapeHtml(translate("soundOff")) + '</span>';
   }
 
   function readSoundPreference() {
@@ -1097,7 +1465,7 @@
     const remaining = Math.max(0, maxMessageChars - input.value.length);
     const usageRatio = maxMessageChars > 0 ? input.value.length / maxMessageChars : 0;
     characterCounter.hidden = usageRatio <= 0.75 && remaining > 0;
-    characterCounter.textContent = "فاضل " + remaining + " من " + maxMessageChars + " حرف";
+    characterCounter.textContent = translate("characterRemaining", { remaining: remaining, limit: maxMessageChars });
     characterCounter.classList.toggle("is-over-limit", remaining <= 0);
   }
 
@@ -1158,9 +1526,10 @@
     }
   }
 
-  function appendAssistantError(message) {
+  function appendAssistantError(message, messageKey) {
     const article = createElement("article", "ai-beta-message ai-beta-message-assistant ai-beta-message-error");
     const body = createElement("div", "ai-beta-message-body");
+    if (messageKey) body.dataset.aiBetaLocaleMessageKey = messageKey;
     body.textContent = message;
     article.appendChild(body);
     appendToThread(article);
@@ -1202,7 +1571,8 @@
   function renderCitations(citations) {
     const section = createElement("section", "ai-beta-citations");
     const title = createElement("h2", "");
-    title.textContent = "المصادر";
+    title.dataset.aiBetaI18n = "sourcesTitle";
+    title.textContent = translate("sourcesTitle");
     section.appendChild(title);
 
     citations.slice(0, 4).forEach(function (citation) {
@@ -1216,7 +1586,8 @@
       link.rel = "noopener";
 
       const label = createElement("strong", "");
-      label.textContent = citation.title || "مصدر";
+      label.textContent = citation.title || translate("sourceFallback");
+      if (!citation.title) label.dataset.aiBetaI18n = "sourceFallback";
       link.appendChild(label);
 
       if (citation.snippet) {
@@ -1231,7 +1602,7 @@
     return section;
   }
 
-  function renderSuggestedActions(actions) {
+  function renderSuggestedActions(actions, options) {
     const section = createElement("section", "ai-beta-suggested");
     actions.slice(0, 3).forEach(function (action) {
       if (!action || action.type !== "navigate_to_url" || !action.url) {
@@ -1242,10 +1613,37 @@
       link.href = action.url;
       link.target = "_blank";
       link.rel = "noopener";
-      link.textContent = action.label || "افتح المصدر";
+      const quotaActionKey = options && options.quota ? quotaActionLocaleKey(action) : "";
+      link.textContent = options && options.quota
+        ? localizedQuotaActionLabel(action)
+        : action.label || translate("openSource");
+      if (quotaActionKey) {
+        link.dataset.aiBetaLocaleActionKey = quotaActionKey;
+      } else if (!action.label) {
+        link.dataset.aiBetaI18n = "openSource";
+      }
       section.appendChild(link);
     });
     return section;
+  }
+
+  function localizedQuotaActionLabel(action) {
+    const key = quotaActionLocaleKey(action);
+    if (key) return translate(key);
+    return action && action.label || translate("openSource");
+  }
+
+  function quotaActionLocaleKey(action) {
+    if (!action || typeof action.url !== "string") return "";
+    try {
+      const target = new URL(action.url, window.location.origin);
+      if (target.origin !== window.location.origin) return "";
+      if (target.pathname === "/search.php") return "searchSite";
+      if (target.pathname === "/" && target.hash === "#categoriesSection") return "libraries";
+    } catch (_error) {
+      return "";
+    }
+    return "";
   }
 
   function initializeFollowUpBanner() {
@@ -1259,8 +1657,9 @@
     const clearButton = document.createElement("button");
     clearButton.type = "button";
     clearButton.className = "ai-beta-follow-up-clear";
-    clearButton.setAttribute("aria-label", "إلغاء المتابعة");
-    clearButton.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i><span>سؤال جديد</span>';
+    clearButton.setAttribute("aria-label", translate("followUpCancel"));
+    clearButton.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i><span>' + escapeHtml(translate("followUpNewQuestion")) + '</span>';
+    clearButton.querySelector("span").dataset.aiBetaI18n = "followUpNewQuestion";
     clearButton.addEventListener("click", clearFollowUpContext);
     followUpBanner.appendChild(clearButton);
 
@@ -1273,7 +1672,8 @@
     const reply = document.createElement("button");
     reply.type = "button";
     reply.className = "ai-beta-follow-up-button";
-    reply.innerHTML = '<i class="fas fa-reply" aria-hidden="true"></i><span>متابعة على الإجابة دي</span>';
+    reply.innerHTML = '<i class="fas fa-reply" aria-hidden="true"></i><span>' + escapeHtml(translate("followUpAction")) + '</span>';
+    reply.querySelector("span").dataset.aiBetaI18n = "followUpAction";
     reply.addEventListener("click", function () {
       setFollowUpContext(data, userMessage, answer);
     });
@@ -1310,29 +1710,32 @@
 
     const label = followUpBanner.querySelector(".ai-beta-follow-up-text");
     const clearButton = followUpBanner.querySelector(".ai-beta-follow-up-clear");
+    if (clearButton) {
+      clearButton.setAttribute("aria-label", translate("followUpCancel"));
+    }
 
     if (!activeFollowUp) {
       followUpBanner.classList.remove("is-active");
       if (label) {
-        label.textContent = "السؤال الجديد مستقل. لو عايز تربطه بإجابة، اضغط متابعة على الإجابة دي.";
+        label.textContent = translate("followUpIndependent");
       }
       if (clearButton) {
         clearButton.hidden = true;
       }
       followUpBanner.hidden = false;
-      input.setAttribute("placeholder", defaultPlaceholder);
+      input.setAttribute("placeholder", translate("placeholder"));
       return;
     }
 
     followUpBanner.classList.add("is-active");
     if (label) {
-      label.textContent = "متابعة على الإجابة السابقة";
+      label.textContent = translate("followUpActive");
     }
     if (clearButton) {
       clearButton.hidden = false;
     }
     followUpBanner.hidden = false;
-    input.setAttribute("placeholder", "اكتب سؤالك كمتابعة للإجابة اللي فاتت...");
+    input.setAttribute("placeholder", translate("followUpPlaceholder"));
   }
 
   function citedChunkIdsFromResponse(data) {
@@ -1360,16 +1763,18 @@
 
     const time = createElement("time", "ai-beta-message-time");
     time.dateTime = new Date(Date.parse(createdAt)).toISOString();
+    time.dataset.aiBetaTimestamp = createdAt;
     time.textContent = label;
     body.appendChild(time);
   }
 
   function renderFeedbackControls(data) {
     const controls = createElement("div", "ai-beta-feedback");
-    controls.setAttribute("aria-label", "تقييم الإجابة");
+    controls.dataset.aiBetaI18nAriaLabel = "feedbackLabel";
+    controls.setAttribute("aria-label", translate("feedbackLabel"));
 
-    const up = createFeedbackButton("up", "إجابة مفيدة", "fas fa-thumbs-up", data);
-    const down = createFeedbackButton("down", "إجابة غير مفيدة", "fas fa-thumbs-down", data);
+    const up = createFeedbackButton("up", translate("feedbackUseful"), "fas fa-thumbs-up", data);
+    const down = createFeedbackButton("down", translate("feedbackNotUseful"), "fas fa-thumbs-down", data);
     controls.appendChild(up);
     controls.appendChild(down);
     return controls;
@@ -1380,6 +1785,7 @@
     button.type = "button";
     button.className = "ai-beta-feedback-button";
     button.setAttribute("aria-label", label);
+    button.dataset.aiBetaI18nAriaLabel = rating === "up" ? "feedbackUseful" : "feedbackNotUseful";
     button.innerHTML = '<i class="' + iconClass + '" aria-hidden="true"></i>';
     button.addEventListener("click", function () {
       void sendFeedback(button, rating, data);
@@ -1427,7 +1833,8 @@
       }
 
       const saved = createElement("span", "ai-beta-feedback-status");
-      saved.textContent = "اتسجل التقييم";
+      saved.dataset.aiBetaI18n = "feedbackSaved";
+      saved.textContent = translate("feedbackSaved");
       controls.appendChild(saved);
     } catch (_error) {
       buttons.forEach(function (item) {
@@ -1435,7 +1842,8 @@
         item.classList.remove("is-selected");
       });
       const failed = createElement("span", "ai-beta-feedback-status is-error");
-      failed.textContent = "التقييم متسجلش";
+      failed.dataset.aiBetaI18n = "feedbackFailed";
+      failed.textContent = translate("feedbackFailed");
       controls.appendChild(failed);
     }
   }

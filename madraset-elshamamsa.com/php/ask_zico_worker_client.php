@@ -1,6 +1,6 @@
 <?php
 
-const ASK_ZICO_CONTRACT_VERSION = '1.0.0';
+const ASK_ZICO_CONTRACT_VERSION = '1.1.0';
 
 /**
  * Send a JSON request to the standalone Ask Zico Worker and enforce its API contract.

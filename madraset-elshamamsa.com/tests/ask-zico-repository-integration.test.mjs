@@ -12,9 +12,9 @@ const integrationDoc = readFileSync(new URL("docs/Platform/ask-zico-integration.
 
 test("Ask Zico is pinned by organization repository, immutable tag, and full SHA", () => {
   assert.equal(pin.repository, "https://github.com/madraset-elshamamsa/ask-zico.git");
-  assert.match(pin.tag, /^v\d+\.\d+\.\d+(?:-rc\.\d+)?$/);
-  assert.match(pin.commit, /^[0-9a-f]{40}$/);
-  assert.equal(pin.contractVersion, "1.0.0");
+  assert.equal(pin.tag, "v1.1.0-rc.1");
+  assert.equal(pin.commit, "217c59f76723d3917b76feb21263fc460791d153");
+  assert.equal(pin.contractVersion, "1.1.0");
   assert.equal(pin.checkout, ".local/ask-zico");
 });
 
@@ -31,6 +31,7 @@ test("PHP proxy enforces the v1 contract and has no legacy beta-token fallback",
   assert.doesNotMatch(proxy, /ASSISTANT_BETA_ACCESS_TOKEN/);
   assert.match(client, /x-ask-zico-contract-version/i);
   assert.match(client, /contract_version_mismatch/);
+  assert.match(client, /ASK_ZICO_CONTRACT_VERSION = '1\.1\.0'/);
 });
 
 test("PHP dependencies used by the JSON proxy do not emit a UTF-8 BOM", () => {
