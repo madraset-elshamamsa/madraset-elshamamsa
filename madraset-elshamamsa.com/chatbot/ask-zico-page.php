@@ -2,6 +2,8 @@
 include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/secrets_loader.php';
 
+const ASSISTANT_ASSET_REVISION = '19';
+
 if (!function_exists('esc')) {
     function esc($string)
     {
@@ -196,7 +198,7 @@ $zicoAvatarFullUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/Zico
     echo '<meta name="description" content="' . esc($pageDescription) . '">'; ?>
     <meta property="og:url" content="https://madraset-elshamamsa.com/ask-zico.php" />
     <meta property="og:image" content="https://assets.madraset-elshamamsa.com/images/chatbot/ZicoAvatarFull.png" />
-    <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.css?v=18">
+    <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.css?v=<?php echo ASSISTANT_ASSET_REVISION; ?>">
 </head>
 
 <body class="ai-beta-view-page ask-zico-page">
@@ -302,6 +304,18 @@ $zicoAvatarFullUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/Zico
                     </div>
                     <div
                         class="ai-beta-chat-actions ai-beta-chat-actions-secondary d-flex align-items-center justify-content-start gap-2">
+                        <div class="ai-beta-language-switcher ai-beta-language-switcher-chat" role="group"
+                            data-ai-beta-i18n-aria-label="languageSwitcher"
+                            aria-label="<?php echo esc($assistantCopy['languageSwitcher']); ?>">
+                            <button type="button" data-ai-beta-locale="ar"
+                                data-ai-beta-i18n-aria-label="arabic"
+                                aria-label="<?php echo esc($assistantCopy['arabic']); ?>"
+                                aria-pressed="<?php echo $assistantInitialLocale === 'ar' ? 'true' : 'false'; ?>">ع</button>
+                            <button type="button" data-ai-beta-locale="en"
+                                data-ai-beta-i18n-aria-label="english"
+                                aria-label="<?php echo esc($assistantCopy['english']); ?>"
+                                aria-pressed="<?php echo $assistantInitialLocale === 'en' ? 'true' : 'false'; ?>">EN</button>
+                        </div>
                         <button class="ai-beta-sound-toggle" id="aiBetaSoundToggle" type="button" aria-pressed="false">
                             <i class="fas fa-volume-mute" aria-hidden="true"></i>
                             <span data-ai-beta-i18n="soundOff"><?php echo esc($assistantCopy['soundOff']); ?></span>
@@ -309,7 +323,8 @@ $zicoAvatarFullUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/Zico
                         <button class="ai-beta-close-chat" id="aiBetaCloseChat" type="button"
                             data-ai-beta-i18n-aria-label="backToPage" data-ai-beta-i18n-title="backToPage"
                             aria-label="<?php echo esc($assistantCopy['backToPage']); ?>" title="<?php echo esc($assistantCopy['backToPage']); ?>">
-                            <i class="fas fa-times" aria-hidden="true"></i>
+                            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                            <span data-ai-beta-i18n="backToPage"><?php echo esc($assistantCopy['backToPage']); ?></span>
                         </button>
                     </div>
                 </div>
@@ -384,7 +399,7 @@ $zicoAvatarFullUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/Zico
         window.MadrasetAssistantBeta = <?php echo json_encode($assistantConfig, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
     </script>
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
-    <script src="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.js?v=18" defer></script>
+    <script src="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.js?v=<?php echo ASSISTANT_ASSET_REVISION; ?>" defer></script>
 </body>
 
 </html>

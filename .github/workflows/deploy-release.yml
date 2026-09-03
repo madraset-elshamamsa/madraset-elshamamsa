@@ -54,6 +54,17 @@ jobs:
           AWS_DEFAULT_REGION: auto
         run: bash scripts/ci/upload-r2-assets.sh release/build
 
+      - name: Upload Ask Zico page assets to R2
+        env:
+          R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          bash scripts/ci/upload-site-cdn-assets.sh release/site --dry-run
+          bash scripts/ci/upload-site-cdn-assets.sh release/site
+
       - name: Install SFTP client
         run: sudo apt-get update && sudo apt-get install --yes lftp
 
@@ -97,7 +108,7 @@ jobs:
         env:
           PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
           ASSET_BASE_URL: ${{ vars.ASSET_BASE_URL }}
-        run: bash scripts/ci/smoke-check.sh release/site/build/manifest.json
+        run: bash scripts/ci/smoke-check.sh release/site/build/manifest.json release/site
 
       - name: Record successful production commit
         env:
