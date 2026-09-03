@@ -6,6 +6,8 @@ test('reusable deployment reads state, uploads a delta, smokes, then advances st
   const workflow = readFileSync('.github/workflows/deploy-release.yml', 'utf8');
   const checkout = workflow.indexOf('actions/checkout@');
   const fullHistory = workflow.indexOf('fetch-depth: 0', checkout);
+  const dryRunPageAssets = workflow.indexOf('upload-site-cdn-assets.sh release/site --dry-run');
+  const uploadPageAssets = workflow.indexOf('upload-site-cdn-assets.sh release/site', dryRunPageAssets + 1);
   const readMarker = workflow.indexOf('read-site-deployment-marker.sh');
   const prepareDelta = workflow.indexOf('prepare-site-delta.mjs');
   const deployDelta = workflow.indexOf('deploy-site-sftp.sh release/site-delta release/deletions.json');
@@ -16,6 +18,8 @@ test('reusable deployment reads state, uploads a delta, smokes, then advances st
   for (const [name, position] of Object.entries({
     checkout,
     fullHistory,
+    dryRunPageAssets,
+    uploadPageAssets,
     readMarker,
     prepareDelta,
     deployDelta,
@@ -26,13 +30,17 @@ test('reusable deployment reads state, uploads a delta, smokes, then advances st
     assert.notEqual(position, -1, `Missing workflow operation: ${name}`);
   }
   assert.ok(checkout < fullHistory);
+  assert.ok(fullHistory < dryRunPageAssets);
+  assert.ok(dryRunPageAssets < uploadPageAssets);
+  assert.ok(fullHistory < uploadPageAssets);
+  assert.ok(uploadPageAssets < readMarker);
   assert.ok(fullHistory < readMarker);
   assert.ok(readMarker < prepareDelta);
   assert.ok(prepareDelta < deployDelta);
   assert.ok(deployDelta < verifyManifest);
   assert.ok(verifyManifest < smoke);
   assert.ok(smoke < markSuccessful);
-  assert.match(workflow, /smoke-check\.sh release\/site\/build\/manifest\.json/);
+  assert.match(workflow, /smoke-check\.sh release\/site\/build\/manifest\.json release\/site/);
 });
 
 test('rollback uses current deployment scripts while targeting retained old artifacts', () => {

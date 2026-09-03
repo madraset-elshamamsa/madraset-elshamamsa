@@ -70,8 +70,8 @@ test("public Ask Zico route exposes page view, chat view, controls, inline feedb
   has(askZicoPagePhp, "contact-us-form.php");
   has(askZicoPagePhp, "validate-forms.js");
   has(askZicoPagePhp, "id=\"aiBetaSoundToggle\"");
-  has(askZicoPagePhp, "ai-beta.css?v=18");
-  has(askZicoPagePhp, "ai-beta.js?v=18");
+  has(askZicoPagePhp, "ai-beta.css?v=<?php echo ASSISTANT_ASSET_REVISION; ?>");
+  has(askZicoPagePhp, "ai-beta.js?v=<?php echo ASSISTANT_ASSET_REVISION; ?>");
   lacks(askZicoPagePhp, "contactus.php?source=ai-chat#contact-form");
 });
 
@@ -303,18 +303,47 @@ test("Ask Zico negotiates the first UI locale from weighted Accept-Language valu
 });
 
 test("Ask Zico exposes an accessible AR and EN locale switcher with localized first paint", () => {
-  has(askZicoPagePhp, 'class="ai-beta-language-switcher"');
+  assert.equal((askZicoPagePhp.match(/class="ai-beta-language-switcher/g) || []).length, 2);
+  has(askZicoPagePhp, 'class="ai-beta-language-switcher ai-beta-language-switcher-chat"');
   has(askZicoPagePhp, 'role="group"');
-  has(askZicoPagePhp, 'data-ai-beta-locale="ar"');
-  has(askZicoPagePhp, 'data-ai-beta-locale="en"');
+  assert.equal((askZicoPagePhp.match(/data-ai-beta-locale="ar"/g) || []).length, 2);
+  assert.equal((askZicoPagePhp.match(/data-ai-beta-locale="en"/g) || []).length, 2);
   has(askZicoPagePhp, "$assistantMessages");
   has(askZicoPagePhp, "$assistantCopy");
   has(askZicoPagePhp, 'data-ai-beta-i18n="introTitle"');
   has(askZicoPagePhp, 'data-ai-beta-i18n-aria-label="languageSwitcher"');
   has(askZicoPagePhp, "'messages' => $assistantMessages");
   has(aiBetaCss, ".ai-beta-language-switcher");
+  has(aiBetaCss, ".ai-beta-language-switcher-chat");
+  has(aiBetaCss, "position: static");
   has(aiBetaCss, '[aria-pressed="true"]');
   has(aiBetaCss, "inset-inline-end");
+});
+
+test("Ask Zico labels the chat exit as navigation instead of an unexplained close icon", () => {
+  has(askZicoPagePhp, 'class="fas fa-arrow-left"');
+  has(askZicoPagePhp, '<span data-ai-beta-i18n="backToPage"');
+  has(aiBetaCss, '[dir="rtl"] .ai-beta-close-chat i');
+});
+
+test("Ask Zico keeps toolbar controls separated on narrow phones", () => {
+  has(aiBetaCss, "@media (max-width: 420px)");
+  has(aiBetaCss, 'grid-template-areas: "center center" "left right"');
+});
+
+test("Ask Zico history follows the active document direction", () => {
+  has(aiBetaCss, ".ai-beta-history-drawer {\n  direction: inherit;");
+  has(aiBetaCss, ".ai-beta-history-panel {\n  direction: inherit;");
+  has(aiBetaCss, '[dir="rtl"] .ai-beta-history-panel');
+  has(aiBetaCss, "ai-beta-history-panel-in-rtl");
+  lacks(aiBetaCss, ".ai-beta-history-drawer {\n  direction: ltr;");
+  lacks(aiBetaCss, ".ai-beta-history-panel {\n  direction: rtl;");
+});
+
+test("Ask Zico references a fresh CDN revision for its mutable page assets", () => {
+  has(askZicoPagePhp, "const ASSISTANT_ASSET_REVISION = '19';");
+  has(askZicoPagePhp, "ai-beta.css?v=<?php echo ASSISTANT_ASSET_REVISION; ?>");
+  has(askZicoPagePhp, "ai-beta.js?v=<?php echo ASSISTANT_ASSET_REVISION; ?>");
 });
 
 test("Ask Zico persists either explicit locale and applies lang, dir, and all catalog copy", () => {
