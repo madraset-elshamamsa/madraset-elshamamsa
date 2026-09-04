@@ -967,6 +967,7 @@ body.ai-beta-view-chat .chatbot {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   width: 100%;
 }
 
@@ -1669,7 +1670,7 @@ section.container.ai-beta-chat {
   }
 }
 
-[dir="rtl"] .ai-beta-history-panel {
+[data-ai-beta-localized-surface][dir="rtl"] .ai-beta-history-panel {
   animation-name: ai-beta-history-panel-in-rtl;
 }
 
@@ -1775,37 +1776,37 @@ section.container.ai-beta-chat {
   white-space: nowrap;
 }
 
-[dir="rtl"] .ai-beta-close-chat i {
+[data-ai-beta-localized-surface][dir="rtl"] .ai-beta-close-chat i {
   transform: rotate(180deg);
 }
 
-.ai-beta-feedback-localized-copy {
+.ai-beta-feedback-copy {
   display: grid;
   gap: 0.55rem;
   margin-block: 2.5rem 0;
   padding: 1.25rem clamp(1rem, 3vw, 2rem);
 }
 
-.ai-beta-feedback-localized-copy h2,
-.ai-beta-feedback-localized-copy p {
+.ai-beta-feedback-copy h2,
+.ai-beta-feedback-copy p {
   margin: 0;
 }
 
-.ai-beta-feedback-localized-copy p {
+.ai-beta-feedback-copy p {
   display: flex;
   align-items: flex-start;
   gap: 0.55rem;
 }
 
-.ai-beta-page-feedback > .container:not(.ai-beta-feedback-localized-copy) .lead {
+.ai-beta-page-feedback > .container:not(.ai-beta-feedback-copy) .lead {
   display: none;
 }
 
-.ai-beta-page-feedback > .ai-beta-feedback-localized-copy + .container {
+.ai-beta-page-feedback > .ai-beta-feedback-copy + .container {
   margin-block-start: 1rem;
 }
 
-.ai-beta-page-feedback > .container:not(.ai-beta-feedback-localized-copy) > .divider-new {
+.ai-beta-page-feedback > .container:not(.ai-beta-feedback-copy) > .divider-new {
   display: none;
 }
 
