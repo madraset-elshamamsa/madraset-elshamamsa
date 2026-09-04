@@ -123,6 +123,7 @@
   const historyEmpty = document.getElementById("aiBetaHistoryEmpty");
   const historyClear = document.getElementById("aiBetaHistoryClear");
   const pageFeedback = document.getElementById("ai-beta-page-feedback");
+  const localizedSurfaces = Array.from(document.querySelectorAll("[data-ai-beta-localized-surface]"));
   const soundPreferenceKey = "madraset-ask-zico-sound-enabled";
   const betaViewPreferenceKey = "madraset-ask-zico-view";
   const legacyHistoryStorageKey = "madraset-assistant-chat-history-v1";
@@ -242,32 +243,30 @@
     currentLocale = normalizeLocale(locale);
     locale = currentLocale;
     config.locale = currentLocale;
-    document.documentElement.setAttribute("lang", locale);
-    document.documentElement.setAttribute("dir", localeDirection(locale));
-    document.title = translate("pageTitle");
-    const description = document.querySelector('meta[name="description"]');
-    if (description) description.setAttribute("content", translate("description"));
+    localizedSurfaces.forEach(function (surface) {
+      surface.setAttribute("lang", locale);
+      surface.setAttribute("dir", localeDirection(locale));
+    });
 
-    document.querySelectorAll("[data-ai-beta-locale]").forEach(function (button) {
+    forEachLocalizedElement("[data-ai-beta-locale]", function (button) {
       button.setAttribute("aria-pressed", String(button.dataset.aiBetaLocale === currentLocale));
     });
-    document.querySelectorAll("[data-ai-beta-i18n]").forEach(function (element) {
+    forEachLocalizedElement("[data-ai-beta-i18n]", function (element) {
       element.textContent = translate(element.dataset.aiBetaI18n);
     });
-    document.querySelectorAll("[data-ai-beta-i18n-aria-label]").forEach(function (element) {
+    forEachLocalizedElement("[data-ai-beta-i18n-aria-label]", function (element) {
       element.setAttribute("aria-label", translate(element.dataset.aiBetaI18nAriaLabel));
     });
-    document.querySelectorAll("[data-ai-beta-i18n-title]").forEach(function (element) {
+    forEachLocalizedElement("[data-ai-beta-i18n-title]", function (element) {
       element.setAttribute("title", translate(element.dataset.aiBetaI18nTitle));
     });
-    document.querySelectorAll("[data-ai-beta-i18n-placeholder]").forEach(function (element) {
+    forEachLocalizedElement("[data-ai-beta-i18n-placeholder]", function (element) {
       element.setAttribute("placeholder", translate(element.dataset.aiBetaI18nPlaceholder));
     });
-    document.querySelectorAll("[data-ai-beta-i18n-alt]").forEach(function (element) {
+    forEachLocalizedElement("[data-ai-beta-i18n-alt]", function (element) {
       element.setAttribute("alt", translate(element.dataset.aiBetaI18nAlt));
     });
 
-    localizeContactForm();
     refreshLocalizedDynamicUi();
     renderHistoryList();
     updateSoundToggle();
@@ -277,54 +276,14 @@
     refreshQuotaBanner();
   }
 
-  function localizeContactForm() {
-    if (!pageFeedback) {
-      return;
-    }
-    const contactTitle = pageFeedback.querySelector(".divider-new h1");
-    const nameLabel = pageFeedback.querySelector('label[for="form-contact-name"]');
-    const messageLabel = pageFeedback.querySelector('label[for="form-contact-message"]');
-    const sendButton = document.getElementById("contact-form-button");
-    const notification = pageFeedback.querySelector(".alert-light");
-    if (contactTitle) setLocalizedControlText(contactTitle.querySelector("strong") || contactTitle, "contactTitle");
-    if (nameLabel) setLocalizedControlText(nameLabel, "contactName");
-    if (messageLabel) setLocalizedControlText(messageLabel, "contactMessage");
-    if (sendButton) sendButton.textContent = translate("contactSend");
-    if (notification) {
-      const notificationLink = notification.querySelector("a");
-      let notificationCopy = notification.querySelector(".ai-beta-contact-notification-copy");
-      if (!notificationCopy) {
-        notificationCopy = createElement("span", "ai-beta-contact-notification-copy");
-        notificationCopy.dataset.aiBetaI18n = "contactNotifications";
-        Array.from(notification.childNodes).forEach(function (node) {
-          if (node.nodeType === Node.TEXT_NODE) node.remove();
-        });
-        notification.insertBefore(notificationCopy, notificationLink || null);
-      }
-      notificationCopy.textContent = translate("contactNotifications") + " ";
-      if (notificationLink) {
-        notificationLink.dataset.aiBetaI18n = "contactNotificationsLink";
-        notificationLink.textContent = translate("contactNotificationsLink");
-      }
-    }
-  }
-
-  function setLocalizedControlText(element, key) {
-    let copy = element.querySelector("[data-ai-beta-contact-copy]");
-    if (!copy) {
-      copy = createElement("span", "");
-      copy.dataset.aiBetaContactCopy = "true";
-      copy.dataset.aiBetaI18n = key;
-      Array.from(element.childNodes).forEach(function (node) {
-        if (node.nodeType === Node.TEXT_NODE) node.remove();
-      });
-      element.appendChild(copy);
-    }
-    copy.textContent = translate(key);
+  function forEachLocalizedElement(selector, callback) {
+    localizedSurfaces.forEach(function (surface) {
+      surface.querySelectorAll(selector).forEach(callback);
+    });
   }
 
   function refreshLocalizedDynamicUi() {
-    document.querySelectorAll("[data-ai-beta-locale-message-key]").forEach(function (element) {
+    forEachLocalizedElement("[data-ai-beta-locale-message-key]", function (element) {
       const message = translate(element.dataset.aiBetaLocaleMessageKey);
       if (element.classList.contains("ai-beta-typed-answer")) {
         element.replaceChildren(renderMarkdown(message));
@@ -332,14 +291,12 @@
         element.textContent = message;
       }
     });
-    document.querySelectorAll("[data-ai-beta-locale-action-key]").forEach(function (element) {
+    forEachLocalizedElement("[data-ai-beta-locale-action-key]", function (element) {
       element.textContent = translate(element.dataset.aiBetaLocaleActionKey);
     });
-    document.querySelectorAll("[data-ai-beta-timestamp]").forEach(function (element) {
+    forEachLocalizedElement("[data-ai-beta-timestamp]", function (element) {
       element.textContent = formatExactTimestamp(element.dataset.aiBetaTimestamp);
     });
-    const contactStatus = document.querySelector("[data-ai-beta-contact-status]");
-    if (contactStatus) renderContactStatus(contactStatus.dataset.aiBetaContactStatus);
   }
 
   async function submitMessage() {
@@ -1323,12 +1280,13 @@
   }
 
   function contactStatusText(status) {
-    if (status === "validationName") return translate("contactValidationName");
-    if (status === "validationEmail") return translate("contactValidationEmail");
-    if (status === "validationMessage") return translate("contactValidationMessage");
-    if (status === "sending") return translate("contactSending");
-    if (status === "success") return translate("contactSuccess");
-    return translate("contactFailed");
+    const catalog = uiMessages.ar;
+    if (status === "validationName") return catalog.contactValidationName;
+    if (status === "validationEmail") return catalog.contactValidationEmail;
+    if (status === "validationMessage") return catalog.contactValidationMessage;
+    if (status === "sending") return catalog.contactSending;
+    if (status === "success") return catalog.contactSuccess;
+    return catalog.contactFailed;
   }
 
   function initializeSoundToggle() {
@@ -1584,6 +1542,8 @@
       link.href = citation.url;
       link.target = "_blank";
       link.rel = "noopener";
+      link.setAttribute("lang", "ar");
+      link.setAttribute("dir", "rtl");
 
       const label = createElement("strong", "");
       label.textContent = citation.title || translate("sourceFallback");

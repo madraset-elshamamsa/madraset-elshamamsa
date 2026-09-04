@@ -2,63 +2,12 @@
 include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/secrets_loader.php';
 
-const ASSISTANT_ASSET_REVISION = '19';
+const ASSISTANT_ASSET_REVISION = '20';
 
 if (!function_exists('esc')) {
     function esc($string)
     {
         return htmlspecialchars((string) $string, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    }
-}
-
-if (!function_exists('assistant_negotiate_locale')) {
-    function assistant_negotiate_locale(string $header): string
-    {
-        $supported = ['ar', 'en'];
-        $candidates = [];
-        foreach (preg_split('/\s*,\s*/', strtolower($header), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $position => $entry) {
-            $parts = preg_split('/\s*;\s*/', $entry) ?: [];
-            $language = explode('-', trim((string) ($parts[0] ?? '')))[0];
-            if (!in_array($language, $supported, true)) {
-                continue;
-            }
-            $quality = 1.0;
-            foreach (array_slice($parts, 1) as $parameter) {
-                if (str_starts_with($parameter, 'q=')) {
-                    $quality = max(0.0, min(1.0, (float) substr($parameter, 2)));
-                }
-            }
-            if ($quality > 0 && (!isset($candidates[$language]) || $quality > $candidates[$language]['quality'])) {
-                $candidates[$language] = ['quality' => $quality, 'position' => $position];
-            }
-        }
-        uasort($candidates, static function (array $left, array $right): int {
-            return $right['quality'] <=> $left['quality'] ?: $left['position'] <=> $right['position'];
-        });
-        return (string) (array_key_first($candidates) ?? 'ar');
-    }
-}
-
-if (!function_exists('assistant_localize_contact_html')) {
-    function assistant_localize_contact_html(string $html, array $copy): string
-    {
-        return str_replace(
-            [
-                'حابب يوصلك كل جديد؟',
-                '>اشترك في ال Notifications من هنا</a>',
-                '<i class="fas fa-user me-1"></i>الاسم (ثنائي)</label>',
-                'class="fas fa-pencil-alt me-1"></i>الرسالة</label>',
-                '>ابعت</button>',
-            ],
-            [
-                esc($copy['contactNotifications']),
-                '>' . esc($copy['contactNotificationsLink']) . '</a>',
-                '<i class="fas fa-user me-1"></i>' . esc($copy['contactName']) . '</label>',
-                'class="fas fa-pencil-alt me-1"></i>' . esc($copy['contactMessage']) . '</label>',
-                '>' . esc($copy['contactSend']) . '</button>',
-            ],
-            $html
-        );
     }
 }
 
@@ -72,7 +21,7 @@ if (isset($session) && is_array($session) && isset($session['user_id'])) {
         $assistantUserId = null;
     }
 }
-$assistantInitialLocale = assistant_negotiate_locale((string) ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''));
+$assistantInitialLocale = 'ar';
 $assistantMessages = [
     'ar' => [
         'pageTitle' => 'Ask Zico | مدرسة الشمامسة | كنيسة السيدة العذراء بالدقي',
@@ -182,8 +131,7 @@ $zicoAvatarFullUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/Zico
 ?>
 
 <!DOCTYPE html>
-<html lang="<?php echo $assistantInitialLocale; ?>"
-    dir="<?php echo $assistantInitialLocale === "en" ? "ltr" : "rtl"; ?>">
+<html lang="ar" dir="rtl">
 
 <head>
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/head-includes.php'; ?>
@@ -210,7 +158,7 @@ $zicoAvatarFullUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/Zico
         <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/breadcrumb.php'; ?>
         <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/announcement.php'; ?>
         <div class="ai-beta-page-view" id="aiBetaPageView">
-            <section class="container card mt-1 mb-3 ai-beta-intro">
+            <section class="container card mt-1 mb-3 ai-beta-intro" data-ai-beta-localized-surface lang="ar" dir="rtl">
                 <div class="ai-beta-intro-toolbar">
                     <div class="ai-beta-language-switcher" role="group"
                         data-ai-beta-i18n-aria-label="languageSwitcher"
@@ -251,7 +199,7 @@ $zicoAvatarFullUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/Zico
                         <div class="text-center mt-3">
                             <button class="btn btn-dark bg-dark-blue btn-rounded btn-lg fw-bold ai-beta-start-chat"
                                 id="aiBetaStartChat" type="button">
-                                <i class="fas fa-comments me-1" aria-hidden="true"></i>
+                                <i class="fas fa-comments" aria-hidden="true"></i>
                                 <span data-ai-beta-i18n="startChat"><?php echo esc($assistantCopy['startChat']); ?></span>
                             </button>
                         </div>
@@ -259,25 +207,22 @@ $zicoAvatarFullUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/Zico
                 </div>
             </section>
             <section class="ai-beta-page-feedback" id="ai-beta-page-feedback"
-                data-ai-beta-i18n-aria-label="feedbackSection" aria-label="<?php echo esc($assistantCopy['feedbackSection']); ?>">
-                <div class="container card ai-beta-feedback-localized-copy" aria-labelledby="aiBetaFeedbackCopyTitle">
-                    <h2 class="h4" id="aiBetaFeedbackCopyTitle" data-ai-beta-i18n="feedbackSection"><?php echo esc($assistantCopy['feedbackSection']); ?></h2>
-                    <p><span aria-hidden="true">🤔</span><span data-ai-beta-i18n="feedbackIntro"><?php echo esc($assistantCopy['feedbackIntro']); ?></span></p>
-                    <p><span aria-hidden="true">🥰</span><span data-ai-beta-i18n="feedbackLike"><?php echo esc($assistantCopy['feedbackLike']); ?></span></p>
-                    <p><span aria-hidden="true">💡</span><span data-ai-beta-i18n="feedbackImprove"><?php echo esc($assistantCopy['feedbackImprove']); ?></span></p>
-                    <p class="text-success fw-bold"><span data-ai-beta-i18n="feedbackValue"><?php echo esc($assistantCopy['feedbackValue']); ?></span></p>
+                aria-label="<?php echo esc($assistantMessages['ar']['feedbackSection']); ?>">
+                <div class="container card ai-beta-feedback-copy" aria-labelledby="aiBetaFeedbackCopyTitle">
+                    <h2 class="h4" id="aiBetaFeedbackCopyTitle"><?php echo esc($assistantMessages['ar']['feedbackSection']); ?></h2>
+                    <p><span aria-hidden="true">🤔</span><span><?php echo esc($assistantMessages['ar']['feedbackIntro']); ?></span></p>
+                    <p><span aria-hidden="true">🥰</span><span><?php echo esc($assistantMessages['ar']['feedbackLike']); ?></span></p>
+                    <p><span aria-hidden="true">💡</span><span><?php echo esc($assistantMessages['ar']['feedbackImprove']); ?></span></p>
+                    <p class="text-success fw-bold"><span><?php echo esc($assistantMessages['ar']['feedbackValue']); ?></span></p>
                 </div>
                 <?php
-                $stringForContactUs = $assistantCopy['feedbackIntro'];
-                ob_start();
-                include $_SERVER['DOCUMENT_ROOT'] . '/common/contact-us-form.php';
-                $assistantContactHtml = (string) ob_get_clean();
-                echo assistant_localize_contact_html($assistantContactHtml, $assistantCopy); ?>
+                $stringForContactUs = $assistantMessages['ar']['feedbackIntro'];
+                include $_SERVER['DOCUMENT_ROOT'] . '/common/contact-us-form.php'; ?>
             </section>
         </div>
 
         <div class="ai-beta-chat-view" id="aiBetaChatView" hidden>
-            <section class="container card p-0 mb-5 ai-beta-chat" data-ai-beta-i18n-aria-label="chatLabel"
+            <section class="container card p-0 mb-5 ai-beta-chat" data-ai-beta-localized-surface lang="ar" dir="rtl" data-ai-beta-i18n-aria-label="chatLabel"
                 aria-label="<?php echo esc($assistantCopy['chatLabel']); ?>">
                 <div class="ai-beta-chat-tools align-items-center" data-ai-beta-i18n-aria-label="chatTools"
                     aria-label="<?php echo esc($assistantCopy['chatTools']); ?>">
