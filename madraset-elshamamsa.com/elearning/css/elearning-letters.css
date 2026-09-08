@@ -86,6 +86,34 @@
 .el-letters button.el-letters__primary:hover:not(:disabled) { background:#650a3b; }
 .el-letters button.el-letters__primary:disabled { background:#e9e3e6; color:#63565d; }
 .el-letters button.el-letters__restart { display:block; margin:.75rem auto 0; border:0; text-decoration:underline; text-underline-offset:4px; font-size:.9rem; }
+/* The shared dark theme styles element text directly; keep text and surfaces paired. */
+[data-mdb-theme="dark"] .el-letters { --letters-ink:#e0e0e0; --letters-accent:#f48fb1; --letters-soft:#392b34; background:#1a1a1a; }
+[data-mdb-theme="dark"] .el-letters :is(p,li,span,bdi,small,figcaption) { color:inherit; }
+/* Required to override the shared theme's important heading/strong colors. */
+[data-mdb-theme="dark"] .el-letters :is(h2,h3) { color:var(--letters-accent) !important; }
+[data-mdb-theme="dark"] .el-letters strong { color:inherit !important; }
+[data-mdb-theme="dark"] .el-letters :is(.el-letters__tile-glyph,.el-letters__keepsake span,.el-letters__eyebrow) { color:var(--letters-accent); }
+[data-mdb-theme="dark"] .el-letters .el-letters__tile-status { color:#d5c3cc; }
+[data-mdb-theme="dark"] .el-letters :is(.el-letters__session,.el-letters__together) { background:#243a51; }
+[data-mdb-theme="dark"] .el-letters :is(.el-letters__detail,.el-letters__tile,.el-letters__tracing,.el-letters__source) { border-color:#987d8c; }
+[data-mdb-theme="dark"] .el-letters .el-letters__tile:hover { background:#4d3543; }
+[data-mdb-theme="dark"] .el-letters button { background:#2d2d2d; border-color:#987d8c; }
+[data-mdb-theme="dark"] .el-letters button:hover:not(:disabled) { background:#4d3543; }
+[data-mdb-theme="dark"] .el-letters button.el-letters__primary { background:var(--letters-accent); color:#301020; }
+[data-mdb-theme="dark"] .el-letters button.el-letters__primary:hover:not(:disabled) { background:#ffb2ce; }
+[data-mdb-theme="dark"] .el-letters button.el-letters__primary:disabled { background:#3b3438; color:#cfc3c9; }
+[data-mdb-theme="dark"] .el-letters button[aria-pressed="true"],
+[data-mdb-theme="dark"] .el-letters .el-letters__tile[data-explored="true"] { background:#193e2b; color:#b7f1ca; border-color:#86dca6; }
+[data-mdb-theme="dark"] .el-letters button[aria-pressed="true"] { box-shadow:inset 0 -4px 0 #86dca6; }
+[data-mdb-theme="dark"] .el-letters .el-letters__tile[data-explored="true"] :is(.el-letters__tile-glyph,.el-letters__tile-status),
+[data-mdb-theme="dark"] .el-letters .el-letters__tile[data-explored="true"]::before,
+[data-mdb-theme="dark"] .el-letters [data-trace-feedback][data-result="close"] { color:#b7f1ca; }
+[data-mdb-theme="dark"] .el-letters :is(button,a,summary,h2,h3):focus-visible { outline-color:#9ec5ff; }
+[data-mdb-theme="dark"] .el-letters .el-letters__welcome-art span { color:var(--letters-accent); }
+[data-mdb-theme="dark"] .el-letters .el-letters__welcome-art span:nth-child(2) { color:#9ec5ff; }
+[data-mdb-theme="dark"] .el-letters .el-letters__welcome-art span:nth-child(3) { color:#86dca6; }
+[data-mdb-theme="dark"] .el-letters .el-letters__welcome-art span:nth-child(4) { color:#f5bf75; }
+[data-mdb-theme="dark"] .el-letters .el-letters__welcome-art span:nth-child(5) { color:#d5a7ed; }
 ::view-transition-old(el-letters-panel) { animation:el-letters-out .16s ease-out both; }
 ::view-transition-new(el-letters-panel) { animation:el-letters-in .22s ease-out both; }
 ::view-transition-group(el-letter-glyph) { animation-duration:.25s; animation-timing-function:ease-out; }

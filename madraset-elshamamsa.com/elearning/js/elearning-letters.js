@@ -39,7 +39,7 @@
             const metrics = model.measureText(glyph);
             const ascent = metrics.actualBoundingBoxAscent || 160;
             const descent = metrics.actualBoundingBoxDescent || 0;
-            model.fillStyle = '#d8bfd0';
+            model.fillStyle = '#92758a';
             model.fillText(glyph, 180, 150 + (ascent - descent) / 2);
             clear();
         }
