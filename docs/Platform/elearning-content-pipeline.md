@@ -97,6 +97,51 @@ The initial pilot excluded extracted images. Post-deployment review approved the
 
 The SQL is not executed by the content pipeline or this implementation.
 
+## Interactive Letters release (lesson 1003)
+
+> Prepared 2026-09-07. Not yet published; production cutover requires `MIGRATION_APPROVED`.
+
+The website prototype is `content/elearning/activities/letters.html`, with scoped
+`elearning-letters.css` and `elearning-letters.js` under the site's eLearning folder.
+The reader loads these assets only for `data-elearning-activity="letters"` and omits
+the legacy outline for that activity. The grid supplies navigation instead.
+
+The content repository holds the same fragment at `content/elearning/activities/letters.html`.
+Its postprocessor applies this override **after** ordinary HTML extraction, at
+`out/elearning/coptic-primary-1-2/coptic-primary-1-2-letters.html`. This preserves
+the nested letter sections and leaves the approved MDX source unchanged. Updates
+or removal of the override schedule an upload to the canonical lesson key;
+removal restores the MDX output and never deletes the lesson.
+
+Release order:
+
+1. Commit the reviewed website/content changes separately, excluding unrelated work.
+2. Deploy the reader, CSS and JS through the existing website release pipeline.
+   Verify both static assets return 200 before switching the content.
+3. Upload only the interactive fragment to bucket `site-assets`, key
+   `content/elearning/coptic-primary-1-2/coptic-primary-1-2-letters.html`.
+   The dry-run target inspection confirmed this key exists (47,707 bytes,
+   ETag `42e01d57ab82cc07bb126c6a8973b5b8`, modified 2026-09-03).
+   Use `text/html; charset=utf-8`; verify effective cache headers and purge only
+   this CDN URL and the lesson URL if stale. No SQL or lesson-ID change is needed.
+4. Verify `/elearning/Lessons/reader.php?id=1003`: 32 grid entries, word pictures,
+   matching/counting, optional tracing, Back navigation, and reduced motion.
+
+Rollback: restore the saved original CDN fragment first (SHA-256
+`b0b9a1fd41661375ae309c8e957c60fe2464f454a38244bb9d15364b97044980`).
+The reader assets can remain since their loading is conditional. Remove the
+content-repository override and rebuild to make the rollback durable. The
+original object's cache metadata was `public, max-age=300` and
+`text/html; charset=utf-8`.
+
+Validation: source comparison retained 181 text blocks, all 32 writing images,
+and 29 word-picture placements. Browser tests cover all entries and tracing;
+content tests verify complete override output and safe publish-set mapping.
+The full content build compiled and typechecked, but its static export failed
+on unrelated category-page timeouts (`الأسفار القانونية التانية`, after three
+attempts). The targeted Letters postprocessor/publish tests pass. Use the
+verified single-fragment release rather than running a whole-content sync.
+
 ## Related Files
 
 - [`reader.php`](../../madraset-elshamamsa.com/elearning/Lessons/reader.php)
