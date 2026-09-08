@@ -126,7 +126,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
         <link rel="stylesheet" href="/elearning/css/elearning-alpha.css?v=1" />
     <?php endif; ?>
     <?php if ($hasLettersActivity): ?>
-        <link rel="stylesheet" href="/elearning/css/elearning-letters.css?v=1" />
+        <link rel="stylesheet" href="/elearning/css/elearning-letters.css?v=2" />
     <?php endif; ?>
     <link rel="stylesheet"
         href="https://assets.madraset-elshamamsa.com/content/elearning/elearning-content.css" />
@@ -398,7 +398,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
         <script src="/elearning/js/elearning-alpha.js?v=1" defer></script>
     <?php endif; ?>
     <?php if ($hasLettersActivity): ?>
-        <script src="/elearning/js/elearning-letters.js?v=1" defer></script>
+        <script src="/elearning/js/elearning-letters.js?v=2" defer></script>
     <?php endif; ?>
 </body>
 

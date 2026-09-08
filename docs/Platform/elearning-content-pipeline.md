@@ -99,7 +99,7 @@ The SQL is not executed by the content pipeline or this implementation.
 
 ## Interactive Letters release (lesson 1003)
 
-> Prepared 2026-09-07. Not yet published; production cutover requires `MIGRATION_APPROVED`.
+> Last updated: 2026-09-08. Published to lesson 1003 with `MIGRATION_APPROVED` and explicit CDN upload approval.
 
 The website prototype is `content/elearning/activities/letters.html`, with scoped
 `elearning-letters.css` and `elearning-letters.js` under the site's eLearning folder.
@@ -112,6 +112,8 @@ Its postprocessor applies this override **after** ordinary HTML extraction, at
 the nested letter sections and leaves the approved MDX source unchanged. Updates
 or removal of the override schedule an upload to the canonical lesson key;
 removal restores the MDX output and never deletes the lesson.
+
+Published website PR #89 and content PR #6 before uploading the single canonical R2 object. The live CDN SHA-256 is `93addcdf999c25927f7b709d6e734cd3a2ee41115b316dd86700163428cfec66` (229,715 bytes). Live mobile verification confirmed 32 entries, loaded images, optional tracing, visible book context, and a green checked tile after completing a tour. Both CDN and reader served fresh content; no cache purge was needed. Returning visitors may need a hard refresh of the reader (its browser cache lifetime is one hour).
 
 Release order:
 
@@ -141,6 +143,31 @@ The full content build compiled and typechecked, but its static export failed
 on unrelated category-page timeouts (`الأسفار القانونية التانية`, after three
 attempts). The targeted Letters postprocessor/publish tests pass. Use the
 verified single-fragment release rather than running a whole-content sync.
+
+## Reusable interactive-lesson guidance
+
+Lessons learned from the Letters release and contrast follow-up (2026-09-08):
+
+- Choose activities from the learning objective and approved source. Letter matching, word hunts, sequencing, and meaning discovery are options, not a mandatory slide template.
+- Use hints, unlimited retries, encouraging Arabic, and an optional adult participation step. Optional canvas practice must not gate progress; geometric similarity is not handwriting mastery or stroke-order assessment.
+- Distinguish activity exploration from official lesson completion and site points. Keep that distinction in state storage, UI wording, and integration tests.
+- Keep source context visible beside its example. Preserve readable content without JavaScript, keyboard/touch access, Coptic direction and fonts, and reduced motion.
+- Test the actual reader style stack. Global dark-theme rules can override descendant text even when the activity root sets its own color. Pair foreground and background colors for every state.
+- Check all lesson entries, not only Alpha: body and large text contrast, normal/hover/focus/selected/completed/disabled states, tracing, mobile/desktop, and content fallback. Text targets are 4.5:1 normally and 3:1 for large text; essential visual controls and focus indicators need 3:1.
+
+Candidate shared tokens for the next lesson (not yet a shared stylesheet/API):
+
+| Role | Light | Dark |
+| --- | --- | --- |
+| Main surface / text | `#ffffff` / `#243a51` | `#1a1a1a` / `#e0e0e0` |
+| Coptic accent / soft surface | `#880e4f` / `#f9edf3` | `#f48fb1` / `#392b34` |
+| Secondary text | `#65535e` | `#d5c3cc` |
+| Context surface | `#edf4fa` | `#243a51` |
+| Success surface / text | `#d2efd9` / `#185b42` | `#193e2b` / `#b7f1ca` |
+| Focus indicator | `#245c99` | `#9ec5ff` |
+| Minimum touch target | 44px | 44px |
+
+Keep subject accents configurable; Coptic burgundy should not become every subject's identity. Cairo for Arabic and the reader's Coptic font variable are existing conventions. Extract shared tokens when a second lesson validates the roles; keep content-specific stages and illustration choices local. Motion must respect reduced motion, and decorative sequences must stop rather than loop indefinitely.
 
 ## Related Files
 

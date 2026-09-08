@@ -17,7 +17,7 @@ if ($lessonContent === false) {
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
     <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=7">
     <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/content/elearning/elearning-content.css">
-    <link rel="stylesheet" href="/elearning/css/elearning-letters.css?v=1">
+    <link rel="stylesheet" href="/elearning/css/elearning-letters.css?v=2">
 </head>
 <body>
     <main class="el-reader-wrap" data-el-coptic-font="avva">
@@ -25,6 +25,6 @@ if ($lessonContent === false) {
             <?php echo $lessonContent; /* trusted repository fragment */ ?>
         </article>
     </main>
-    <script src="/elearning/js/elearning-letters.js?v=1" defer></script>
+    <script src="/elearning/js/elearning-letters.js?v=2" defer></script>
 </body>
 </html>
