@@ -95,6 +95,8 @@ if ($hymnSourceId !== null) {
     $lessonContent = file_get_contents($lessonPath);
 }
 $lessonContent = is_string($lessonContent) ? $lessonContent : '';
+$hasAlphaActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])alpha\1/', $lessonContent) === 1;
+$hasLettersActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])letters\1/', $lessonContent) === 1;
 $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
     || str_contains($lessonContent, 'el-coptic');
 ?>
@@ -120,6 +122,12 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
     <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=7" />
+    <?php if ($hasAlphaActivity): ?>
+        <link rel="stylesheet" href="/elearning/css/elearning-alpha.css?v=1" />
+    <?php endif; ?>
+    <?php if ($hasLettersActivity): ?>
+        <link rel="stylesheet" href="/elearning/css/elearning-letters.css?v=1" />
+    <?php endif; ?>
     <link rel="stylesheet"
         href="https://assets.madraset-elshamamsa.com/content/elearning/elearning-content.css" />
 </head>
@@ -172,7 +180,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
             <!-- Lesson Content -->
             <article class="el-lesson-content mb-5" id="el-lesson-content">
                 <!-- Outline -->
-                <?php if (!empty($outline)): ?>
+                <?php if (!empty($outline) && !$hasLettersActivity): ?>
                     <nav id="el-lesson-outline" class="el-lesson-outline" aria-label="محتويات الدرس">
                         <p class="el-lesson-outline__title">
                             <i class="fas fa-list mx-2" aria-hidden="true"></i>
@@ -386,6 +394,12 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
         ], JSON_UNESCAPED_SLASHES); ?>;
     </script>
     <script src="/elearning/js/elearning-reader.js?v=6"></script>
+    <?php if ($hasAlphaActivity): ?>
+        <script src="/elearning/js/elearning-alpha.js?v=1" defer></script>
+    <?php endif; ?>
+    <?php if ($hasLettersActivity): ?>
+        <script src="/elearning/js/elearning-letters.js?v=1" defer></script>
+    <?php endif; ?>
 </body>
 
 </html>
