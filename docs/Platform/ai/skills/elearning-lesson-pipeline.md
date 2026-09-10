@@ -1,0 +1,140 @@
+---
+name: elearning-lesson-pipeline
+description: Use when selecting, extracting, reviewing, promoting, rendering, publishing, or preparing SQL for DOCX-sourced eLearning lessons across the site and content repositories.
+---
+
+# Skill: eLearning Lesson Pipeline
+
+## Overview
+
+Move canonical curriculum lessons through evidence, human review, promotion, rendering,
+and handoff without collapsing distinct approval boundaries. A technically valid lesson
+is not automatically approved content, an upload plan is not upload permission, and a
+generated SQL file is never permission to execute SQL.
+
+Read [`../../elearning-content-pipeline.md`](../../elearning-content-pipeline.md) for
+the storage and reader contracts and use
+[`../../elearning-test-checklist.md`](../../elearning-test-checklist.md) as the review
+record for each batch.
+
+## When To Use
+
+- Inventorying canonical DOCX curriculum books for eLearning candidates
+- Extracting lesson evidence or promoting reviewed MDX
+- Deciding between an HTML fragment, `al7an:<La7nID>`, or a canonical first-party link
+- Reviewing Arabic, Coptic, OOXML tables, images, alt text, fonts, or bidi behavior
+- Generating eLearning manifests, review-only SQL, or an R2 upload plan
+
+Do not use this skill for ordinary PHP reader work that does not change lesson content;
+use `php-site-maintainer` instead.
+
+## Repository Ownership
+
+| Repository | Owns |
+| --- | --- |
+| `madraset-elshamamsa-content` | DOCX extraction evidence, review decisions, promoted MDX, rendered fragments, manifests, assets, and no-delete R2 publishing |
+| `MadrasetElShamamsa-2021` | PHP lesson reader, pipeline documentation, and review-only SQL handoff artifacts |
+
+Use separate worktrees and branches. Give each subtask a disjoint file set; do not let
+two workers edit the same review record, manifest, migration, or pipeline document.
+
+## Required Sequence And Stops
+
+| Stage | Work allowed | Stop condition |
+| --- | --- | --- |
+| Inventory | Read canonical sources; propose 5–10 balanced candidates with book, pages, course, slug, complexity, and deduplication notes | Explicit content selection approval before extraction/promotion work |
+| Extract | Write only ignored `.generated/elearning/` evidence and review scaffolds | Human source-page and lesson-boundary review |
+| Review | Record deduplication, retention, asset, image/alt-text, and Coptic decisions | Every required decision must be explicit; `pending` cannot advance |
+| Promote | Promote only reviewed lessons; use `--replace-approved` only for intentional regeneration of an already approved slug | Validation and rendered-output review |
+| Handoff | Generate the manifest from `draft: false`, `qaStatus: approved` lessons | Exact `SQL_APPROVED` before generating, reviewing, or proposing inactive SQL; never execute it |
+| Publish | Build and inspect the exact no-delete upload plan | Exact `MIGRATION_APPROVED` immediately before any R2 upload |
+
+Earlier plan or architecture approval does not satisfy later content, Coptic, SQL, or
+migration stops. Schedule pressure, a green test suite, or a previously tested publisher
+does not waive them.
+
+Content, image, and Coptic approvals do not have reserved repository keywords. They must
+be an explicit user decision naming the lessons/samples approved, then be recorded with
+date and scope in the content repository's eLearning review decisions and the completed
+batch checklist. Silence, a general “looks good,” or approval of a different stage is not
+sufficient. Use the exact `ARCHITECTURE_APPROVED` keyword when a batch introduces a new
+course/storage contract or changes canonical delivery behavior; an already documented
+per-lesson Al7an choice is still recorded in the content review decision.
+
+## Lesson Review Contract
+
+For every candidate:
+
+1. Confirm the canonical DOCX, source hash, page range, course key, section, and lesson
+   boundary against extraction evidence.
+2. Check for an existing canonical lesson or hymn. Prefer `al7an:<La7nID>` when the
+   curriculum should remain inside the lesson reader and the published Al7an record is
+   the canonical content. Use an absolute first-party HTTPS link only when direct library
+   delivery is intentional. Do not build a duplicate fragment for either choice.
+3. Decide explicitly which images are retained. Give instructional images reviewed alt
+   text; mark genuinely redundant context images decorative; exclude unapproved media.
+4. Review tables and merges against the source, including `gridSpan`, vertical merges,
+   headers, reading order, and any meaningful run colors.
+5. Preserve real Unicode Arabic and Coptic. Compare every promoted Coptic passage and
+   Coptic-only table cell to the canonical source. Keep them in an LTR bidi isolate inside
+   the RTL lesson and verify combining marks stay with their base characters.
+6. Prefer the unmodified FreeSerifAvvaShenouda lesson font, with Noto Sans Coptic as the
+   persistent alternative. For embedded Al7an content, convert only recognized legacy
+  encoding; preserve the original and use the legacy font when a character is unsupported.
+
+For batch balance, prefer coverage across at least two subjects and two grade bands when
+the approved canonical sources allow it. Avoid selecting only lessons with the same
+delivery type, and keep enough low/medium-complexity lessons that one unresolved Coptic,
+media, or table-heavy lesson cannot block the entire batch. Explain any exception in the
+candidate proposal rather than forcing artificial balance.
+
+## No-Delete R2 Contract
+
+Use `r2-migration-operator` for the operational review. The eLearning publisher must:
+
+- default to dry-run;
+- accept only a safe relative prefix such as `content/elearning`;
+- enumerate exact HTML, CSS, font/license, and hash-named asset keys;
+- upload with individual `aws s3 cp` operations;
+- never run `sync`, `rm`, `--delete`, or consume deletion/tombstone lists;
+- use short cache control for HTML/CSS and immutable cache control for every approved
+  file under `assets/`; media/fonts remain hash-named and their licenses travel with them;
+- require both `--execute` and `--yes` in addition to the external
+  `MIGRATION_APPROVED` checkpoint.
+
+The publisher may upload changed or complete eLearning output, but it never deletes or
+prunes R2 objects. A generated deletion list is evidence for separate review, not authority.
+
+## Example Batch Handoff
+
+```text
+Candidate: coptic-e3dady-example
+Source: canonical-book.docx, pages 12–14, recorded SHA-256
+Delivery: rendered fragment (not a canonical Al7an duplicate)
+Reviews: boundary approved; two images retained with alt text; Coptic approved
+State: draft=false, qaStatus=approved
+SQL: generated for review only; not executed
+R2: dry-run plan recorded; upload awaits MIGRATION_APPROVED; deletes=0
+```
+
+## Red Flags And Common Mistakes
+
+| Red flag | Required response |
+| --- | --- |
+| “The overall batch was already approved” | Check the stage-specific approval; stop if it is absent |
+| “The converter probably supports this character” | Preserve the original and use the legacy fallback; do not guess |
+| “This hymn is short, so duplicating it is harmless” | Check typed Al7an or canonical-link delivery first |
+| “The manifest contains deletes, so apply them” | Do not delete; deletion evidence is not authorization |
+| “SQL generation passed, so run it” | Never execute SQL; provide only the review artifact |
+| “The image is obvious” | Record reviewed alt text or an explicit decorative decision |
+
+## Definition Of Done
+
+- The completed checklist and dated content-repository review decisions record evidence
+  and explicit approvals for every lesson
+- Only approved lessons are promoted and emitted to production manifests
+- Rendered Arabic/Coptic, tables, images, fonts, and canonical routing are spot-checked
+- Tests and validation pass in the content worktree
+- SQL remains review-only and unexecuted
+- Any R2 action has an exact reviewed upload inventory, separate migration approval, and
+  a reported delete count of zero

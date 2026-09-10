@@ -91,6 +91,7 @@ Repo-local skills live in `docs/Platform/ai/skills/`. Use the right skill for th
 | `docs-architect`         | Creating or updating docs under `docs/`           |
 | `content-ops`            | Editing `content/`, `manhag/`, or `others/`       |
 | `frontend-polish`        | Vite/UI work and visual cleanup                   |
+| `elearning-lesson-pipeline` | DOCX lesson selection, review, promotion, handoff, and publishing |
 | `rag-library-onboarding` | Creating durable MDX for a new assistant library  |
 | `rag-ingestion`          | Regenerating assistant RAG corpus, KV, Vectorize  |
 | `rag-eval`               | Running assistant retrieval/answer evals          |
@@ -104,6 +105,7 @@ Repo-local skills live in `docs/Platform/ai/skills/`. Use the right skill for th
 | R2 scripts        | `python upload_to_r2.py --dry-run`                      |
 | SQL changes       | Review via `sql-change-reviewer` skill; no auto-execute |
 | Docs / links      | Manual spot-check before merging                        |
+| eLearning lessons | Complete `docs/Platform/elearning-test-checklist.md` and run content-repo validation/build/tests |
 
 ## AI Setup
 
