@@ -188,6 +188,8 @@ verified single-fragment release rather than running a whole-content sync.
 
 ## Reusable interactive-lesson guidance
 
+The next local activity is [Coptic conversation](elearning-conversation-activity.md), with nine source-mapped phrases, accessible matching, everyday scenes and optional recordings. It remains unpublished; implementation approval does not authorize its release.
+
 Lessons learned from the Letters release and contrast follow-up (2026-09-08):
 
 - Choose activities from the learning objective and approved source. Letter matching, word hunts, sequencing, and meaning discovery are options, not a mandatory slide template.

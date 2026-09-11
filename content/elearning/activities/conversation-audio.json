@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "clips": [
+    {
+      "phraseId": "hello",
+      "coptic": "Ϧⲉⲛ ⲟⲩϯⲙⲁϯ",
+      "originalFilename": "Ϧⲉⲛ ⲟⲩϯⲙⲁϯ.mp3",
+      "sha256": "f402c447cd928455dcf5c109d44b1649bd23424a53db4b555a89647ddf520eb9",
+      "assetPath": "elearning/assets/f402c447cd928455dcf5c109d44b1649bd23424a53db4b555a89647ddf520eb9.mp3"
+    },
+    {
+      "phraseId": "goodbye",
+      "coptic": "ⲟⲩϫⲁⲓ",
+      "originalFilename": "ⲟⲩϫⲁⲓ.mp3",
+      "sha256": "5f74e2af74904bd015ab74ffa6a7920b6dff5dd39a480801aab8babb97f73de1",
+      "assetPath": "elearning/assets/5f74e2af74904bd015ab74ffa6a7920b6dff5dd39a480801aab8babb97f73de1.mp3"
+    },
+    {
+      "phraseId": "thanks",
+      "coptic": "ⲟⲩϣⲉⲡ ϩ̀ⲙⲟⲧ",
+      "originalFilename": "ⲟⲩϣⲉⲡ ϩ̀ⲙⲟⲧ.mp3",
+      "sha256": "74d297719480fcde572d181d269ca3414a5ad654d1f3368283fd187dc5f87552",
+      "assetPath": "elearning/assets/74d297719480fcde572d181d269ca3414a5ad654d1f3368283fd187dc5f87552.mp3"
+    },
+    {
+      "phraseId": "morning",
+      "coptic": "Ⲛⲁⲛⲉ ⲧⲟⲟⲩⲓ",
+      "originalFilename": "Ⲛⲁⲛⲉ ⲧⲟⲟⲩⲓ.mp3",
+      "sha256": "5900e533692c258f479285130223b721703af985baa4345788d5d7a5d713718b",
+      "assetPath": "elearning/assets/5900e533692c258f479285130223b721703af985baa4345788d5d7a5d713718b.mp3"
+    },
+    {
+      "phraseId": "night",
+      "coptic": "Ⲛⲟϥⲣⲓ ⲉ̀ϫⲱⲣϩ",
+      "originalFilename": "Ⲛⲟϥⲣⲓ ⲉ̀ϫⲱⲣϩ.mp3",
+      "sha256": "1b4bbda63ef40bfc3ab1934ec833e50cdd682edf8d4cd88b80f833baa751fd89",
+      "assetPath": "elearning/assets/1b4bbda63ef40bfc3ab1934ec833e50cdd682edf8d4cd88b80f833baa751fd89.mp3"
+    },
+    {
+      "phraseId": "excuse-boy",
+      "coptic": "Ϧⲁ ⲡⲉⲕϩⲱⲛ",
+      "originalFilename": "Ϧⲁ ⲡⲉⲕϩⲱⲛ.mp3",
+      "sha256": "0af88d113dda8e8da57f60da0928f504ed8e0019135581b70f6ec5b058bfd701",
+      "assetPath": "elearning/assets/0af88d113dda8e8da57f60da0928f504ed8e0019135581b70f6ec5b058bfd701.mp3"
+    },
+    {
+      "phraseId": "excuse-girl",
+      "coptic": "Ϧⲁ ⲡⲉϩⲱⲛ",
+      "originalFilename": "Ϧⲁ ⲡⲉϩⲱⲛ.mp3",
+      "sha256": "412562a300eed3dc29b9331daf6e8f72b230b82d24e741984f6c005e2a70c75f",
+      "assetPath": "elearning/assets/412562a300eed3dc29b9331daf6e8f72b230b82d24e741984f6c005e2a70c75f.mp3"
+    }
+  ],
+  "unmappedFiles": [
+    "Nofri shay.mp3"
+  ]
+}
