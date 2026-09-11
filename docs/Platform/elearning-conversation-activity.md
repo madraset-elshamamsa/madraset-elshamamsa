@@ -1,6 +1,6 @@
 # Interactive Coptic conversation lesson
 
-> Last updated: 2026-09-11 | Status: Local implementation with seven supplied recordings; publication pending
+> Last updated: 2026-09-11 | Status: Published and verified on lesson 1010
 
 ## Behavior and approved scope
 
@@ -66,7 +66,7 @@ For additional recordings:
 2. Store reviewed delivery files under `content/elearning/assets/<sha256>.<extension>` in the content checkout. Keep filenames and content hashes consistent with the existing immutable-asset contract.
 3. Add a native `audio` element inside the corresponding `article[data-phrase]` in both copies of the fragment. Set `controls`, `preload="none"`, a descriptive Arabic `aria-label`, and `src` to the exact asset URL under `https://assets.madraset-elshamamsa.com/content/elearning/assets/`. Include fallback text. Do not add `autoplay`.
 4. The script adds countdown and stop controls only when an audio source exists. A user click counts ١، ٢، ٣, then attempts playback. A blocked attempt focuses the native player with a direct-play instruction. A new recording stops the previous one; stop, hidden-tab and page-exit events cancel countdown/playback. Failed audio leaves all learning content available.
-5. Test real recordings, replay, native playback, mobile browser activation restrictions and no-JavaScript native controls before the separately approved release. This work has not published any files.
+5. Test real recordings, replay, native playback, mobile browser activation restrictions and no-JavaScript native controls before releasing additional recordings.
 
 ## Verification and release boundary
 
@@ -78,4 +78,8 @@ Test the actual reader with its full shared styles at desktop/mobile sizes and b
 
 Verified locally on 2026-09-11: eight browser/reader tests and twelve content pipeline tests pass; PHP syntax checks pass for the reader, preview and CLI fixture. The asset build passes. Desktop and mobile dark-mode screenshots were inspected. Cartoon checks cover finite playback, keyboard replay and reduced-motion changes. Audio tests include decoding and playing all seven actual MP3s, countdown playback, stop/reset and blocked-playback handling.
 
-Publication is separate. Deploy and verify website assets before replacing only the canonical fragment and any reviewed audio assets. Pipeline-code changes currently trigger broad full-sync flags, so do not blindly run a whole-content publish; prepare a reviewed isolated publish set. Save the current canonical object before upload. Rollback restores that object, then removes the override to restore MDX output durably. See [the pipeline guide](elearning-content-pipeline.md).
+The authorized release merged [website PR #92](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/92) and [content PR #7](https://github.com/madraset-elshamamsa/madraset-elshamamsa-content/pull/7). [Production deployment 34629023032](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/34629023032) succeeded for website commit `0f7f0abda393f3da68fba33adcca37815d660d9a`. Both reader assets returned HTTP 200 before the lesson was replaced.
+
+Wrangler uploaded exactly seven immutable MP3 objects and the canonical lesson HTML to `site-assets`, with no deletions or broad content sync. The content publisher now recognizes `audio/mpeg`. The lesson object is 29,658 bytes with ETag `5c1f97510087ebfdf18842d875159f88` and retains `text/html; charset=utf-8` and `public, max-age=300`. Live checks verified all seven audio hashes, both saint images, nine phrases, matching, countdown playback and mobile overflow. Desktop and mobile screenshots were inspected. No cache purge or database change was needed.
+
+For future releases, deploy and verify website assets before replacing the canonical fragment. Pipeline-code changes trigger broad full-sync flags; use an isolated publish set. Rollback restores `.worktrees/conversation-release/original.html` with the original cache metadata, then removes the content override to restore MDX output durably. See [the pipeline guide](elearning-content-pipeline.md).
