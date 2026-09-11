@@ -97,6 +97,7 @@ if ($hymnSourceId !== null) {
 $lessonContent = is_string($lessonContent) ? $lessonContent : '';
 $hasAlphaActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])alpha\1/', $lessonContent) === 1;
 $hasLettersActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])letters\1/', $lessonContent) === 1;
+$hasConversationActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])conversation\1/', $lessonContent) === 1;
 $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
     || str_contains($lessonContent, 'el-coptic');
 ?>
@@ -127,6 +128,9 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
     <?php endif; ?>
     <?php if ($hasLettersActivity): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-letters.css?v=2" />
+    <?php endif; ?>
+    <?php if ($hasConversationActivity): ?>
+        <link rel="stylesheet" href="/elearning/css/elearning-conversation.css?v=1" />
     <?php endif; ?>
     <link rel="stylesheet"
         href="https://assets.madraset-elshamamsa.com/content/elearning/elearning-content.css" />
@@ -180,7 +184,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
             <!-- Lesson Content -->
             <article class="el-lesson-content mb-5" id="el-lesson-content">
                 <!-- Outline -->
-                <?php if (!empty($outline) && !$hasLettersActivity): ?>
+                <?php if (!empty($outline) && !$hasLettersActivity && !$hasConversationActivity): ?>
                     <nav id="el-lesson-outline" class="el-lesson-outline" aria-label="محتويات الدرس">
                         <p class="el-lesson-outline__title">
                             <i class="fas fa-list mx-2" aria-hidden="true"></i>
@@ -399,6 +403,9 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
     <?php endif; ?>
     <?php if ($hasLettersActivity): ?>
         <script src="/elearning/js/elearning-letters.js?v=2" defer></script>
+    <?php endif; ?>
+    <?php if ($hasConversationActivity): ?>
+        <script src="/elearning/js/elearning-conversation.js?v=1" defer></script>
     <?php endif; ?>
 </body>
 
