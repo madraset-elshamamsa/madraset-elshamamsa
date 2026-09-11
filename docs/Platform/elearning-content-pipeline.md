@@ -188,7 +188,7 @@ verified single-fragment release rather than running a whole-content sync.
 
 ## Reusable interactive-lesson guidance
 
-The next local activity is [Coptic conversation](elearning-conversation-activity.md), with nine source-mapped phrases, accessible matching, everyday scenes and optional recordings. It remains unpublished; implementation approval does not authorize its release.
+[Coptic conversation](elearning-conversation-activity.md) was published to lesson 1010 on 2026-09-11 after explicit release authorization. It includes nine source-mapped phrases, accessible matching, everyday scenes, seven supplied recordings and the selected Saint George/Saint Mary images. Website PR #92 and content PR #7 preserve the implementation; the release uploaded only the canonical lesson and seven MP3 objects. The linked release record contains verification and rollback details.
 
 Lessons learned from the Letters release and contrast follow-up (2026-09-08):
 
