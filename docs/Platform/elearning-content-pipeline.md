@@ -228,3 +228,24 @@ Keep subject accents configurable; Coptic burgundy should not become every subje
 - The migration remains inactive until a later, separately approved rollout.
 - Content must reach R2 before any database rows are activated.
 - Future included media requires explicit asset review and alt text before promotion.
+
+## Interactive persistence and publication guard (2026-09-12)
+
+Letters completed tours now use the stable local-storage key `el-letters-completed-v1`.
+Only completed IDs persist across visits; navigation remains in `el-letters-session-v1`.
+Existing session completions migrate, replay preserves checks, and other tabs merge
+completed IDs. Storage failures fall back to usable in-memory activity state. This is
+browser/device-local progress, shared by users of that browser, not official completion.
+
+The content repository owns canonical interactive HTML alongside its reviewed MDX.
+The website fragment is a preview mirror. Follow `INTERACTIVE-LESSONS.md` in the content
+repository for source review, mirror refresh, and publication. Teaching changes require
+review of both MDX and the interactive presentation; there is no automatic semantic merge.
+The final output must exactly match the registered canonical activity. The content
+publisher and workflow now verify this before allowing registered lesson uploads.
+An intentional rollback must explicitly remove the registration as well as the override.
+
+The live Letters activity was absent when investigated; both source fragments were
+identical and the normal build already contained the override. The historical upload
+that replaced it was not identified. The new guard prevents stale/base output from
+passing the supported publishing paths; external tools that bypass them are not covered.

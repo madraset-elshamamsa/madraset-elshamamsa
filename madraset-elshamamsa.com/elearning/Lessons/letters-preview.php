@@ -25,6 +25,6 @@ if ($lessonContent === false) {
             <?php echo $lessonContent; /* trusted repository fragment */ ?>
         </article>
     </main>
-    <script src="/elearning/js/elearning-letters.js?v=2" defer></script>
+    <script src="/elearning/js/elearning-letters.js?v=3" defer></script>
 </body>
 </html>
