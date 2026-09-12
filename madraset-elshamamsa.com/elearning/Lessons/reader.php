@@ -402,7 +402,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
         <script src="/elearning/js/elearning-alpha.js?v=1" defer></script>
     <?php endif; ?>
     <?php if ($hasLettersActivity): ?>
-        <script src="/elearning/js/elearning-letters.js?v=2" defer></script>
+        <script src="/elearning/js/elearning-letters.js?v=3" defer></script>
     <?php endif; ?>
     <?php if ($hasConversationActivity): ?>
         <script src="/elearning/js/elearning-conversation.js?v=1" defer></script>

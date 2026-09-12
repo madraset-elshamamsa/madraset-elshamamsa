@@ -1,6 +1,8 @@
 (function () {
     'use strict';
     const storageKey = 'el-letters-session-v1';
+    // Stable across asset releases; only completed tours persist between visits.
+    const completionKey = 'el-letters-completed-v1';
     function initTracing(panel) {
         const canvas = panel.querySelector('canvas');
         if (canvas.dataset.ready) return;
@@ -124,6 +126,13 @@
         const details = Array.from(root.querySelectorAll('[data-letter]'));
         const tiles = Array.from(root.querySelectorAll('[data-letter-link]'));
         const states = Object.create(null);
+        function readCompleted() {
+            try {
+                const value = JSON.parse(localStorage.getItem(completionKey));
+                return new Set(Array.isArray(value) ? value.filter(id => typeof id === 'string' && details.some(detail => detail.dataset.letter === id)) : []);
+            } catch (_) { return new Set(); }
+        }
+        const completed = readCompleted();
         let saved = {};
         try { saved = JSON.parse(sessionStorage.getItem(storageKey)) || {}; } catch (_) { /* Optional tab-local memory. */ }
         let homeScroll = Number.isFinite(saved.homeScroll) ? saved.homeScroll : 0;
@@ -155,7 +164,7 @@
                 step: Number.isInteger(previous.step) ? Math.max(0, Math.min(5, previous.step)) : 0,
                 matched: previous.matched === true,
                 found: new Set(found),
-                completed: previous.completed === true,
+                completed: previous.completed === true || completed.has(id),
                 visited: previous.visited === true
             };
             // Saved progress cannot bypass unfinished activities.
@@ -219,6 +228,13 @@
             });
         });
         function save() {
+            // Merge before writing so another tab's completed tours are retained.
+            const completed = readCompleted();
+            Object.keys(states).forEach(id => {
+                if (completed.has(id)) states[id].completed = true;
+                if (states[id].completed) completed.add(id);
+            });
+            try { localStorage.setItem(completionKey, JSON.stringify([...completed].sort())); } catch (_) { /* Storage may be blocked or full. */ }
             const letters = {};
             Object.keys(states).forEach(id => { letters[id] = { ...states[id], found: Array.from(states[id].found) }; });
             try { sessionStorage.setItem(storageKey, JSON.stringify({ letters, homeScroll, lastLetter })); } catch (_) { /* Activity works without storage. */ }
@@ -249,7 +265,7 @@
             });
             const count = Object.values(states).filter(state => state.completed).length;
             root.querySelector('[data-session-summary]').textContent = count
-                ? `اكتشفنا ${numbers.format(count)} من ٣٢ في الزيارة دي` : '٣٢ اكتشاف مستنيينك';
+                ? `اكتشفنا ${numbers.format(count)} من ٣٢ على المتصفح ده` : '٣٢ اكتشاف مستنيينك';
         }
         function show(id, focus = true) {
             const target = details.find(detail => detail.dataset.letter === id);
@@ -312,6 +328,11 @@
             show(match ? match[1] : '', focus);
         }
         root.dataset.lettersReady = 'true';
+        window.addEventListener('storage', event => {
+            if (event.key !== completionKey) return;
+            readCompleted().forEach(id => { states[id].completed = true; });
+            updateHome();
+        });
         window.addEventListener('popstate', () => readLocation());
         window.addEventListener('hashchange', () => readLocation());
         readLocation(false);

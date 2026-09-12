@@ -12,8 +12,9 @@ async function fixture(options = {}) {
     const js = await readFile(script, 'utf8');
     const sharedTheme = await readFile(new URL('../css/shamamsa-dark-theme.css', import.meta.url), 'utf8');
     const browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' ? { channel: 'msedge' } : {}) });
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', ...options });
-    await page.route('**/*', route => route.request().url().startsWith('http://letters.test/')
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', ...options });
+    const page = await context.newPage();
+    await page.context().route('**/*', route => route.request().url().startsWith('http://letters.test/')
         ? route.fulfill({ contentType: 'text/html', body: `<html lang="ar" dir="rtl"><meta charset="utf-8"><style>${sharedTheme}\n${css}</style>${html}<script>${js}</script></html>` })
         : route.abort());
     await page.goto('http://letters.test/');
@@ -202,4 +203,41 @@ test('Light and dark themes retain AA text contrast across all tours and answer 
             }
         }
     } finally { await browser.close(); }
+});
+
+test('Completed letters survive a new tab, migrate from session storage, and merge across tabs', async () => {
+    const { browser, page } = await fixture();
+    try {
+        await page.evaluate(() => sessionStorage.setItem('el-letters-session-v1', JSON.stringify({ letters: { alpha: { completed: true } } })));
+        await page.reload();
+        assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('el-letters-completed-v1'))), ['alpha']);
+        await page.evaluate(() => sessionStorage.clear());
+        const next = await page.context().newPage();
+        // Reopening the lesson starts a fresh session with only durable storage.
+        await page.reload();
+        assert.equal(await page.locator('[data-letter-link="alpha"]').getAttribute('data-explored'), 'true');
+        await next.goto('http://letters.test/');
+        assert.equal(await next.locator('[data-letter-link="alpha"]').getAttribute('data-explored'), 'true');
+        await next.evaluate(() => localStorage.setItem('el-letters-completed-v1', JSON.stringify(['alpha', 'vita', 'unknown'])));
+        await page.waitForFunction(() => document.querySelector('[data-letter-link="vita"]').dataset.explored === 'true');
+        await page.locator('[data-letter-link="alpha"]').click();
+        await page.locator('[data-letter="alpha"] [data-replay]').click();
+        assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('el-letters-completed-v1'))), ['alpha', 'vita']);
+        await page.close();
+        await next.close();
+    } finally { await browser.close(); }
+});
+
+test('Malformed or blocked durable storage does not prevent learning', async () => {
+    for (const blocked of [false, true]) {
+        const { browser, page } = await fixture();
+        try {
+            if (blocked) await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Blocked', 'SecurityError'); } }));
+            else await page.evaluate(() => localStorage.setItem('el-letters-completed-v1', '{invalid'));
+            await page.reload();
+            await page.locator('[data-letter-link="alpha"]').click();
+            await page.locator('[data-letter="alpha"] [data-next]').click();
+            assert.equal(await page.locator('[data-letter="alpha"] [data-stage="1"]').isVisible(), true);
+        } finally { await browser.close(); }
+    }
 });
