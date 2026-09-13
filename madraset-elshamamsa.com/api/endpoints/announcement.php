@@ -218,9 +218,9 @@ function getAnnouncement($db)
             }
         } else {
             /* Default one at the moment */
-            $socialDbName = "Taqs";
-            $socialBgName = "taqs";
-            $socialBadgeText = "طقس";
+            $socialDbName = "Al7an";
+            $socialBgName = "la7n";
+            $socialBadgeText = "ألحان";
             $socialMessage = '<a href="https://madraset-elshamamsa.com/al7an/Nayroz.php">النيروز</a>';
             // Zico's announcement
             /*$socialDbName = "Ma3lomat3amma";
