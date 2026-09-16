@@ -1,0 +1,60 @@
+/* MDB owns components, spacing, surfaces and theme colors. Local rules cover
+   the pasture, Coptic typography and interactive states within the reader. */
+.el-numbers { font:1.05rem/1.85 Cairo,sans-serif; color:var(--mdb-body-color); background:var(--mdb-body-bg); }
+.el-numbers [hidden] { display:none !important; }
+.el-lesson-content:has(> .el-numbers) { max-width:1160px; padding:clamp(.75rem,2vw,1.5rem); }
+.el-numbers :is(h2,h3,h4,h5) { font-family:inherit; padding:0; border:0; line-height:1.6; }
+/* The site's dark stylesheet forces heading/strong colors. Keep each on its component surface. */
+[data-mdb-theme] .el-numbers :is(h2,h3,h4,h5,strong) { color:inherit !important; }
+.el-numbers :is(section[id],article) { scroll-margin-top:6rem; }
+.el-numbers .card { color:var(--mdb-body-color); background:var(--mdb-body-bg); }
+.el-numbers .btn { text-transform:none; font-family:inherit; font-size:1rem; min-height:44px; touch-action:manipulation; white-space:normal; }
+.el-numbers .btn-outline-primary { color:var(--mdb-body-color); border-color:var(--mdb-primary-text-emphasis); }
+.el-numbers .btn-outline-primary:hover { background:var(--mdb-primary-bg-subtle); color:var(--mdb-body-color); }
+.el-numbers button[aria-pressed="true"] { outline:3px solid var(--el-focus,var(--mdb-primary)); outline-offset:2px; }
+.el-numbers :is(button,a,summary):focus-visible { outline:3px solid var(--el-focus,var(--mdb-primary)); outline-offset:4px; }
+.el-numbers button[data-matched="true"], .el-numbers button[data-correct="true"] { background:var(--mdb-success-bg-subtle); color:var(--mdb-success-text-emphasis); border-color:var(--mdb-success-text-emphasis); }
+.el-numbers button[data-matched="true"]::after { content:' ✓'; }
+.el-numbers [data-group-check] { color:var(--mdb-success-text-emphasis); }
+.el-numbers__cop { display:inline-block; font:1.8rem/1.9 var(--el-coptic-font-family,"FreeSerifAvvaShenouda","Noto Sans Coptic",serif); direction:ltr; unicode-bidi:isolate; color:inherit; }
+.el-numbers__digit { display:block; font-size:4rem; line-height:1.5; }
+.el-numbers__context { background:var(--mdb-tertiary-bg); color:var(--mdb-body-color); }
+.el-numbers [role="status"] { min-height:2em; margin-top:1rem; }
+.el-numbers summary { cursor:pointer; min-height:44px; }
+.el-numbers__pasture { position:relative; isolation:isolate; background:var(--mdb-info-bg-subtle); color:var(--mdb-body-color); }
+.el-numbers__scenery { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; border-radius:inherit; }
+.el-numbers .ns-sun { fill:var(--mdb-warning); opacity:.35; }
+.el-numbers .ns-cloud { fill:var(--mdb-body-bg); opacity:.65; }
+.el-numbers .ns-hill { fill:var(--mdb-success-bg-subtle); }
+.el-numbers .ns-meadow { fill:var(--mdb-success-bg-subtle); }
+.el-numbers .ns-fence { fill:none; stroke:var(--mdb-success-text-emphasis); stroke-width:4; opacity:.12; }
+.el-numbers .ns-grass { fill:none; stroke:var(--mdb-success-text-emphasis); stroke-width:3; stroke-linecap:round; opacity:.25; }
+.el-numbers__pasture.is-celebrating .el-numbers__sheep svg { animation:numbers-hop .6s ease-in-out 2; }
+.el-numbers__pasture.is-celebrating .el-numbers__sheep:nth-child(even) svg { animation-delay:.12s; }
+.el-numbers__flock { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem .6rem; align-content:center; min-height:280px; }
+.el-numbers__sheep { position:relative; display:block; width:100%; padding:.2rem; border:2px solid transparent; background:transparent; border-radius:var(--mdb-border-radius-lg); cursor:pointer; touch-action:manipulation; min-height:76px; }
+.el-numbers__sheep:hover { border-color:var(--mdb-success-text-emphasis); }
+.el-numbers__sheep[data-counted] { border-color:var(--mdb-success-text-emphasis); border-style:dashed; }
+.el-numbers__sheep svg { display:block; width:100%; max-width:140px; margin:auto; height:auto; }
+.el-numbers__sheep-number { position:absolute; top:0; inset-inline-start:0; font:700 1.2rem/1.2 Cairo,sans-serif; min-width:1.8rem; }
+.el-numbers .ns-shadow { fill:var(--mdb-success-text-emphasis); opacity:.16; }
+.el-numbers .ns-wool { fill:var(--mdb-light); stroke:var(--mdb-dark); stroke-width:1.5; }
+.el-numbers .ns-ink, .el-numbers .ns-pupil { fill:var(--mdb-dark); }
+.el-numbers .ns-eye { fill:var(--mdb-light); }
+.el-numbers .ns-smile { fill:none; stroke:var(--mdb-light); stroke-width:2; stroke-linecap:round; }
+.el-numbers__sheep.is-playing svg { animation:numbers-hop .5s ease-out 1; }
+.el-numbers__sheep.is-grazing svg { transform-origin:50% 85%; animation:numbers-graze 1.8s ease-in-out 1; }
+@keyframes numbers-graze { 0%,100% { transform:rotate(0); } 35% { transform:rotate(5deg) translateY(3px); } 65% { transform:rotate(-2deg); } }
+.el-numbers[data-motion-enabled="false"] .el-numbers__sheep svg { animation:none !important; }
+.el-numbers__mini-flock { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.25rem; }
+.el-numbers__mini-flock svg { display:block; width:100%; height:auto; }
+.el-numbers__pocket { display:none; }
+/* Keep a compact copy of the number card beside the flock on narrow screens.
+   The full card and its live announcement remain accessible below the scene. */
+@media(max-width:991px) {
+    .el-numbers__pocket { display:flex; position:sticky; top:.5rem; z-index:1; gap:.25rem; }
+    .el-numbers__pocket .el-numbers__cop { font-size:1.4rem; line-height:1.5; }
+}
+@keyframes numbers-hop { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px) rotate(-3deg); } }
+@media(min-width:768px) { .el-numbers__flock { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(prefers-reduced-motion:reduce) { .el-numbers, .el-numbers *, .el-numbers *::before, .el-numbers *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }

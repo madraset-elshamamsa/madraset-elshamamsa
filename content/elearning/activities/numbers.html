@@ -1,0 +1,489 @@
+<div class="el-numbers" data-elearning-activity="numbers" dir="rtl" lang="ar">
+<header class="card shadow-0 border-0 mb-4"><div class="card-body p-3 p-md-4">
+<p class="small fw-bold mb-2">نكتشف الأرقام بالقبطي · من ١ إلى ١٠</p>
+<h2 class="display-6 fw-bold mb-3">يلا نعدّ الخراف!</h2>
+<p class="lead mb-3">المس كل خروف مرة، وشوف العدد بيكبر. وبعدها نكتشف الأرقام بالقبطي مع بعض.</p>
+<nav class="d-flex flex-wrap gap-2" aria-label="أجزاء الدرس">
+<a class="btn btn-outline-primary" href="#numbers-count">نعدّ مع بعض</a>
+<a class="btn btn-outline-primary" href="#numbers-compare">نتعرّف على الأرقام</a>
+<a class="btn btn-outline-primary" href="#numbers-practice">نوصّل ونجرّب</a>
+</nav></div></header>
+<section id="numbers-count" class="mb-5" aria-labelledby="numbers-count-title">
+<h3 id="numbers-count-title" class="h4 fw-bold">١. نعدّ مع بعض</h3>
+<p>اختار جولة، وبعدها المس الخراف بأي ترتيب. الرقم يفضل على الخروف علشان تعرف إنك عدّيته.</p>
+<div data-counting hidden>
+<div class="row g-2 mb-3" aria-label="مجموعات العدّ">
+<div class="col-12 col-md-4"><div class="card shadow-0 border h-100"><div class="card-body p-3"><p class="small fw-bold" data-group="1-3">من ١ إلى ٣ <span data-group-check hidden>✓ تمّت المجموعة</span></p><div class="d-flex gap-2 flex-wrap"><button type="button" class="btn btn-outline-primary" data-herd="1" aria-pressed="false" aria-label="جولة ١">١</button><button type="button" class="btn btn-outline-primary" data-herd="2" aria-pressed="false" aria-label="جولة ٢">٢</button><button type="button" class="btn btn-outline-primary" data-herd="3" aria-pressed="false" aria-label="جولة ٣">٣</button></div></div></div></div>
+<div class="col-12 col-md-4"><div class="card shadow-0 border h-100"><div class="card-body p-3"><p class="small fw-bold" data-group="4-6">من ٤ إلى ٦ <span data-group-check hidden>✓ تمّت المجموعة</span></p><div class="d-flex gap-2 flex-wrap"><button type="button" class="btn btn-outline-primary" data-herd="4" aria-pressed="false" aria-label="جولة ٤">٤</button><button type="button" class="btn btn-outline-primary" data-herd="5" aria-pressed="false" aria-label="جولة ٥">٥</button><button type="button" class="btn btn-outline-primary" data-herd="6" aria-pressed="false" aria-label="جولة ٦">٦</button></div></div></div></div>
+<div class="col-12 col-md-4"><div class="card shadow-0 border h-100"><div class="card-body p-3"><p class="small fw-bold" data-group="7-10">من ٧ إلى ١٠ <span data-group-check hidden>✓ تمّت المجموعة</span></p><div class="d-flex gap-2 flex-wrap"><button type="button" class="btn btn-outline-primary" data-herd="7" aria-pressed="false" aria-label="جولة ٧">٧</button><button type="button" class="btn btn-outline-primary" data-herd="8" aria-pressed="false" aria-label="جولة ٨">٨</button><button type="button" class="btn btn-outline-primary" data-herd="9" aria-pressed="false" aria-label="جولة ٩">٩</button><button type="button" class="btn btn-outline-primary" data-herd="10" aria-pressed="false" aria-label="جولة ١٠">١٠</button></div></div></div></div>
+</div>
+<div class="row g-3 align-items-stretch">
+<div class="col-12 col-lg-8"><div class="el-numbers__pasture border rounded-4 h-100 p-3">
+<svg class="el-numbers__scenery" viewBox="0 0 600 500" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+<circle class="ns-sun" cx="510" cy="48" r="28"/>
+<path class="ns-cloud" d="M45 65c-15-25 10-44 27-30 4-25 41-24 46 0 30-10 44 28 16 30Z M290 45c-12-20 8-36 22-24 4-21 34-20 38 0 25-8 36 24 13 24Z"/>
+<path class="ns-hill" d="M0 155Q140 55 330 160T600 125V500H0Z"/>
+<path class="ns-meadow" d="M0 210Q270 105 600 235V500H0Z"/>
+<path class="ns-fence" d="M0 180H600M0 196H600M25 170V210M85 170V210M145 170V210M205 170V210M265 170V210M325 170V210M385 170V210M445 170V210M505 170V210M565 170V210"/>
+<path class="ns-grass" d="m30 460-5-12m5 12 6-9m105-30-5-12m5 12 6-9m105 52-5-12m5 12 6-9m105-30-5-12m5 12 6-9m105 30-5-12m5 12 6-9"/>
+</svg>
+<div class="d-flex justify-content-between align-items-center mb-3"><span class="badge badge-primary p-2" data-herd-label></span><span class="small">كل خروف مرة واحدة</span></div>
+<div class="d-flex flex-wrap gap-2 mb-3"><button type="button" class="btn btn-outline-primary" data-sound aria-pressed="true">إيقاف أصوات العدّ</button><button type="button" class="btn btn-outline-primary" data-celebrate hidden>نفرح تاني!</button></div>
+<div class="d-flex flex-wrap gap-2 mb-3"><button type="button" class="btn btn-outline-primary" data-motion aria-pressed="true">إيقاف حركة الخراف</button><button type="button" class="btn btn-outline-primary" data-ambience aria-pressed="false">تشغيل أصوات الخراف</button></div>
+<div class="el-numbers__pocket card shadow-0 border px-3 py-2 mb-2" aria-hidden="true"><span data-pocket-label>ابدأ بأول خروف</span> <bdi class="el-numbers__cop" lang="cop" dir="ltr" data-pocket-word></bdi></div>
+<div class="el-numbers__flock" data-flock role="group" aria-label="الخراف التي نعدّها"></div>
+<p class="small mb-0 mt-3">المس خروف عدّيته لو عايز تشوف رقمه تاني.</p>
+</div></div>
+<div class="col-12 col-lg-4"><div class="card border h-100 shadow-0"><div class="card-body p-3 p-md-4">
+<p class="small fw-bold mb-1">بطاقة العدد</p>
+<div data-count-card hidden><strong class="el-numbers__digit" data-current-number></strong>
+<p class="mb-1">الرمز القبطي <bdi class="el-numbers__cop" lang="cop" dir="ltr" data-current-symbol></bdi></p>
+<p class="small mb-0">صيغة المذكر</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-current-word></bdi><p data-current-pronunciation></p></div>
+<p data-count-empty>ابدأ بأول خروف تختاره.</p>
+<p class="small mb-0" data-total-label></p><span data-total hidden>0</span>
+<p role="status" aria-live="polite" aria-atomic="true" data-count-status></p>
+<div class="d-flex flex-wrap gap-2"><button type="button" class="btn btn-outline-primary" data-recount>نعدّ تاني</button><button type="button" class="btn btn-primary" data-next hidden>الجولة اللي بعدها</button></div>
+</div></div></div></div>
+<p class="small mt-3 mb-0">علامات المجموعات محفوظة على المتصفح ده. دي تدريبات نقدر نعيدها في أي وقت.</p>
+</div>
+<noscript><p>تقدر تتعلّم الأرقام وصيغها والأمثلة هنا. فعّل JavaScript لو حابب تجرّب عدّ الخراف.</p></noscript>
+</section>
+<section id="numbers-compare" class="mb-5" aria-labelledby="numbers-compare-title">
+<h3 id="numbers-compare-title" class="h4 fw-bold">٢. نتعرّف على الأرقام</h3>
+<p>لكل عدد صيغة للمذكر وصيغة للمؤنث. شوف الاتنين جنب بعض، واقرأ الأمثلة اللي بنسمعها في الكنيسة.</p>
+<div class="row g-3">
+<div class="col-12 col-md-6"><article class="card border h-100 shadow-0" data-number="1"><div class="card-body p-3 p-md-4">
+<h4 class="h5 d-flex align-items-center gap-3"><span class="badge badge-primary p-3">١</span> <bdi class="el-numbers__cop" lang="cop" dir="ltr" data-symbol>ⲁ̅</bdi> <span class="visually-hidden">العدد ١</span></h4>
+<div class="row g-2"><div class="col-6"><p class="small mb-1">مذكر</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-masculine>ⲟⲩⲁⲓ</bdi><p data-masculine-pronunciation>أوّاي</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/328d446805474e0418ad80691e3ad8c34f58e5317a2e81127dd804279b8381ad.mp3" data-form="masculine" aria-label="اسمع المذكر للعدد ١" hidden>اسمع المذكر</button></div>
+<div class="col-6"><p class="small mb-1">مؤنث</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-feminine>ⲟⲩⲓ̀</bdi><p data-feminine-pronunciation>أووي</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/297b836d9ebd466bfb44f7951c48ebb55b220fe83d8547461de3095ccc084507.mp3" data-form="feminine" aria-label="اسمع المؤنث للعدد ١" hidden>اسمع المؤنث</button></div></div>
+<p class="el-numbers__context rounded p-3 small mb-0" data-context>زي ما بنقول في أوشية الراقدين (بي أواي بي أواي) ... يعني كل واحد و واحد</p>
+</div></article></div>
+<div class="col-12 col-md-6"><article class="card border h-100 shadow-0" data-number="2"><div class="card-body p-3 p-md-4">
+<h4 class="h5 d-flex align-items-center gap-3"><span class="badge badge-primary p-3">٢</span> <bdi class="el-numbers__cop" lang="cop" dir="ltr" data-symbol>ⲃ̅</bdi> <span class="visually-hidden">العدد ٢</span></h4>
+<div class="row g-2"><div class="col-6"><p class="small mb-1">مذكر</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-masculine>ⲥ̀ⲛⲁⲩ</bdi><p data-masculine-pronunciation>إسناڤ</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/9c9a6c4d6fd962c89feaa39368f9f7f3eeb86fcb260c89476351e08fbc8b2064.mp3" data-form="masculine" aria-label="اسمع المذكر للعدد ٢" hidden>اسمع المذكر</button></div>
+<div class="col-6"><p class="small mb-1">مؤنث</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-feminine>ⲥ̀ⲛⲟⲩϯ</bdi><p data-feminine-pronunciation>إسنوتي</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/aa6f0189f030c8a1277119580bfeb6f38de13ccc1c44a9b3eda76a62a6088223.mp3" data-form="feminine" aria-label="اسمع المؤنث للعدد ٢" hidden>اسمع المؤنث</button></div></div>
+<p class="el-numbers__context rounded p-3 small mb-0" data-context>زي ما بنقول في ذكصولوجية باكر للعدرا (تي ماه إسنوتي إن إسكيني) ... يعني القبة الثانية</p>
+</div></article></div>
+<div class="col-12 col-md-6"><article class="card border h-100 shadow-0" data-number="3"><div class="card-body p-3 p-md-4">
+<h4 class="h5 d-flex align-items-center gap-3"><span class="badge badge-primary p-3">٣</span> <bdi class="el-numbers__cop" lang="cop" dir="ltr" data-symbol>ⲅ̅</bdi> <span class="visually-hidden">العدد ٣</span></h4>
+<div class="row g-2"><div class="col-6"><p class="small mb-1">مذكر</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-masculine>ϣⲟⲙⲧ</bdi><p data-masculine-pronunciation>شومت</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/d258b74716dbe4f7f84440bb9aee934f03469c358e981592664617f5a4abc670.mp3" data-form="masculine" aria-label="اسمع المذكر للعدد ٣" hidden>اسمع المذكر</button></div>
+<div class="col-6"><p class="small mb-1">مؤنث</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-feminine>ϣⲟⲙϯ</bdi><p data-feminine-pronunciation>شومتي</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/70bf36817cf520a6504ee4d8937bc572aaf158843208d87408ad658757428a6d.mp3" data-form="feminine" aria-label="اسمع المؤنث للعدد ٣" hidden>اسمع المؤنث</button></div></div>
+<p class="el-numbers__context rounded p-3 small mb-0" data-context>زي ما بنقول (بي شومت إن آلو إن أجيوس) ... يعني ال3 فتية القديسين</p>
+</div></article></div>
+<div class="col-12 col-md-6"><article class="card border h-100 shadow-0" data-number="4"><div class="card-body p-3 p-md-4">
+<h4 class="h5 d-flex align-items-center gap-3"><span class="badge badge-primary p-3">٤</span> <bdi class="el-numbers__cop" lang="cop" dir="ltr" data-symbol>ⲇ̅</bdi> <span class="visually-hidden">العدد ٤</span></h4>
+<div class="row g-2"><div class="col-6"><p class="small mb-1">مذكر</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-masculine>ϥ̀ⲧⲟⲩ</bdi><p data-masculine-pronunciation>إفتو</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/ceb1a1e1729e685dd8400ed380101d6ef00f3d50bff08aa267fbef7b6d0cae76.mp3" data-form="masculine" aria-label="اسمع المذكر للعدد ٤" hidden>اسمع المذكر</button></div>
+<div class="col-6"><p class="small mb-1">مؤنث</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-feminine>ϥ̀ⲧⲉ</bdi><p data-feminine-pronunciation>إفتي</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/f48505e7a26f4d9d65b1b804ccadc3aae67b660f5778b1758f3906757ba32686.mp3" data-form="feminine" aria-label="اسمع المؤنث للعدد ٤" hidden>اسمع المؤنث</button></div></div>
+<p class="el-numbers__context rounded p-3 small mb-0" data-context>زي ما بنقول (بي إفتوو إن زوؤزن إن أسوماطوس) ... يعني ال4 كائنات الغير متجسّدين</p>
+</div></article></div>
+<div class="col-12 col-md-6"><article class="card border h-100 shadow-0" data-number="5"><div class="card-body p-3 p-md-4">
+<h4 class="h5 d-flex align-items-center gap-3"><span class="badge badge-primary p-3">٥</span> <bdi class="el-numbers__cop" lang="cop" dir="ltr" data-symbol>ⲉ̅</bdi> <span class="visually-hidden">العدد ٥</span></h4>
+<div class="row g-2"><div class="col-6"><p class="small mb-1">مذكر</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-masculine>ⲧ̀ⲓⲟⲩ</bdi><p data-masculine-pronunciation>إتيو</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/81aa674095daac856a140763d70aa480c90f3113eaa3b759b3dfc4ef2a1a55a2.mp3" data-form="masculine" aria-label="اسمع المذكر للعدد ٥" hidden>اسمع المذكر</button></div>
+<div class="col-6"><p class="small mb-1">مؤنث</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-feminine>ϯ</bdi><p data-feminine-pronunciation>تي</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/61524a82b618f9ed1bb03cef5f6c110ac718d7b1e70c58980081121fc8b205c6.mp3" data-form="feminine" aria-label="اسمع المؤنث للعدد ٥" hidden>اسمع المؤنث</button></div></div>
+</div></article></div>
+<div class="col-12 col-md-6"><article class="card border h-100 shadow-0" data-number="6"><div class="card-body p-3 p-md-4">
+<h4 class="h5 d-flex align-items-center gap-3"><span class="badge badge-primary p-3">٦</span> <bdi class="el-numbers__cop" lang="cop" dir="ltr" data-symbol>ⲋ̅</bdi> <span class="visually-hidden">العدد ٦</span></h4>
+<div class="row g-2"><div class="col-6"><p class="small mb-1">مذكر</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-masculine>ⲥⲟⲟⲩ</bdi><p data-masculine-pronunciation>سوو</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/244db22e554f1faadae731d9d362e3a7b06302b425038a6c7d8cc7b0718bc67c.mp3" data-form="masculine" aria-label="اسمع المذكر للعدد ٦" hidden>اسمع المذكر</button></div>
+<div class="col-6"><p class="small mb-1">مؤنث</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-feminine>Ⲥⲟ</bdi><p data-feminine-pronunciation>سو</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/9f4086e408d163921d3e10ec76b7980552a777feb74442e440d06c407fe10194.mp3" data-form="feminine" aria-label="اسمع المؤنث للعدد ٦" hidden>اسمع المؤنث</button></div></div>
+<p class="el-numbers__context rounded p-3 small mb-0" data-context>زي ما بنقول (بابا كيرلس بي ما سوو) ... يعني البابا كيرلس السادس</p>
+</div></article></div>
+<div class="col-12 col-md-6"><article class="card border h-100 shadow-0" data-number="7"><div class="card-body p-3 p-md-4">
+<h4 class="h5 d-flex align-items-center gap-3"><span class="badge badge-primary p-3">٧</span> <bdi class="el-numbers__cop" lang="cop" dir="ltr" data-symbol>ⲍ̅</bdi> <span class="visually-hidden">العدد ٧</span></h4>
+<div class="row g-2"><div class="col-6"><p class="small mb-1">مذكر</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-masculine>ϣⲁϣϥ</bdi><p data-masculine-pronunciation>شاشف</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/dc7ae7365f63d747d7d45f2c190f48d69a3d0ac52f1c242f339c2bcbb05971d3.mp3" data-form="masculine" aria-label="اسمع المذكر للعدد ٧" hidden>اسمع المذكر</button></div>
+<div class="col-6"><p class="small mb-1">مؤنث</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-feminine>ϣⲁϣϥⲓ</bdi><p data-feminine-pronunciation>شاشفي</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/5f520b1069b1080f938555c88026c0ccf62a57a88ca376aafa95334d8b4ce620.mp3" data-form="feminine" aria-label="اسمع المؤنث للعدد ٧" hidden>اسمع المؤنث</button></div></div>
+<p class="el-numbers__context rounded p-3 small mb-0" data-context>زي ما بنقول (شاشف إن أرشي أنجيلوس) ... يعني 7 رؤساء ملايكة</p>
+</div></article></div>
+<div class="col-12 col-md-6"><article class="card border h-100 shadow-0" data-number="8"><div class="card-body p-3 p-md-4">
+<h4 class="h5 d-flex align-items-center gap-3"><span class="badge badge-primary p-3">٨</span> <bdi class="el-numbers__cop" lang="cop" dir="ltr" data-symbol>ⲏ̅</bdi> <span class="visually-hidden">العدد ٨</span></h4>
+<div class="row g-2"><div class="col-6"><p class="small mb-1">مذكر</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-masculine>ϣ̀ⲙⲏⲛ</bdi><p data-masculine-pronunciation>إشمين</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/71615aff2bb43a5a5e874fb32c9c99b2e7067f7f9f972057fe35989402120845.mp3" data-form="masculine" aria-label="اسمع المذكر للعدد ٨" hidden>اسمع المذكر</button></div>
+<div class="col-6"><p class="small mb-1">مؤنث</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-feminine>ϣ̀ⲙⲏⲛⲓ</bdi><p data-feminine-pronunciation>إشميني</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/5386922dd1ffbea758c1a7d4dab5ff1213b8a1fa1a7629299f676a2eb5e2bbd8.mp3" data-form="feminine" aria-label="اسمع المؤنث للعدد ٨" hidden>اسمع المؤنث</button></div></div>
+<p class="el-numbers__context rounded p-3 small mb-0" data-context>زي ما بنقول في مجمع القداس (بي شومت شيه ميت إشمين) ... يعني 318 (على المجتمعين بمجمع نيقية)</p>
+</div></article></div>
+<div class="col-12 col-md-6"><article class="card border h-100 shadow-0" data-number="9"><div class="card-body p-3 p-md-4">
+<h4 class="h5 d-flex align-items-center gap-3"><span class="badge badge-primary p-3">٩</span> <bdi class="el-numbers__cop" lang="cop" dir="ltr" data-symbol>ⲑ̅</bdi> <span class="visually-hidden">العدد ٩</span></h4>
+<div class="row g-2"><div class="col-6"><p class="small mb-1">مذكر</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-masculine>Ⲯⲓⲧ</bdi><p data-masculine-pronunciation>إبسيت</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/1bed453c9e88294b3bf74fde159803bb0388dca3f19dee0f9b5d0da481f74f3e.mp3" data-form="masculine" aria-label="اسمع المذكر للعدد ٩" hidden>اسمع المذكر</button></div>
+<div class="col-6"><p class="small mb-1">مؤنث</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-feminine>Ⲯⲓϯ</bdi><p data-feminine-pronunciation>إبسيتي</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/b3603ee00450eb17c7f418356ea86d203ba18e42be3c19abe7d613d54aa9d99c.mp3" data-form="feminine" aria-label="اسمع المؤنث للعدد ٩" hidden>اسمع المؤنث</button></div></div>
+<p class="el-numbers__context rounded p-3 small mb-0" data-context>زي ما بنقول في قطع الساعة التاسعة (أجب إبسيتي) ... يعني الساعة التاسعة</p>
+</div></article></div>
+<div class="col-12 col-md-6"><article class="card border h-100 shadow-0" data-number="10"><div class="card-body p-3 p-md-4">
+<h4 class="h5 d-flex align-items-center gap-3"><span class="badge badge-primary p-3">١٠</span> <bdi class="el-numbers__cop" lang="cop" dir="ltr" data-symbol>ⲓ̅</bdi> <span class="visually-hidden">العدد ١٠</span></h4>
+<div class="row g-2"><div class="col-6"><p class="small mb-1">مذكر</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-masculine>ⲙⲏⲧ</bdi><p data-masculine-pronunciation>ميت</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/04aa32e550e7719033e804d3cae9b2d178dde114c51aea972b56c6bcaac3fe02.mp3" data-form="masculine" aria-label="اسمع المذكر للعدد ١٠" hidden>اسمع المذكر</button></div>
+<div class="col-6"><p class="small mb-1">مؤنث</p><bdi class="el-numbers__cop" lang="cop" dir="ltr" data-feminine>ⲙⲏϯ</bdi><p data-feminine-pronunciation>ميتي</p><button type="button" class="btn btn-outline-primary mb-3" data-recording="https://assets.madraset-elshamamsa.com/content/elearning/assets/a74fe6de12fafc66b86edcc2c53e4d98170f76c09c28ae4fad391630ffdb00ea.mp3" data-form="feminine" aria-label="اسمع المؤنث للعدد ١٠" hidden>اسمع المؤنث</button></div></div>
+</div></article></div>
+</div></section>
+<section id="numbers-practice" aria-labelledby="numbers-practice-title">
+<h3 id="numbers-practice-title" class="h4 fw-bold">٣. نوصّل ونجرّب</h3>
+<p>وصّل العدد بصيغته المذكرة بالقبطي. اختار بطاقة من كل ناحية، أو اسحب واحدة للتانية.</p>
+<div data-practice hidden><div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="جولات التوصيل">
+<button class="btn btn-outline-primary" type="button" data-match-nav="0" aria-pressed="false">١–٣</button>
+<button class="btn btn-outline-primary" type="button" data-match-nav="1" aria-pressed="false">٤–٦</button>
+<button class="btn btn-outline-primary" type="button" data-match-nav="2" aria-pressed="false">٧–١٠</button>
+</div>
+<div data-match-round="0" hidden><div class="row g-3"><div class="col-6"><h4 class="h6">العدد</h4><div class="d-flex flex-column gap-2">
+<button type="button" class="btn btn-outline-primary" data-side="quantity" data-pair="1" aria-pressed="false">١</button>
+<button type="button" class="btn btn-outline-primary" data-side="quantity" data-pair="2" aria-pressed="false">٢</button>
+<button type="button" class="btn btn-outline-primary" data-side="quantity" data-pair="3" aria-pressed="false">٣</button>
+</div></div><div class="col-6"><h4 class="h6">بالقبطي · مذكر</h4><div class="d-flex flex-column gap-2">
+<button type="button" class="btn btn-outline-primary" data-side="coptic" data-pair="2" aria-pressed="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ⲥ̀ⲛⲁⲩ</bdi></button>
+<button type="button" class="btn btn-outline-primary" data-side="coptic" data-pair="3" aria-pressed="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ϣⲟⲙⲧ</bdi></button>
+<button type="button" class="btn btn-outline-primary" data-side="coptic" data-pair="1" aria-pressed="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ⲟⲩⲁⲓ</bdi></button>
+</div></div></div></div>
+<div data-match-round="1" hidden><div class="row g-3"><div class="col-6"><h4 class="h6">العدد</h4><div class="d-flex flex-column gap-2">
+<button type="button" class="btn btn-outline-primary" data-side="quantity" data-pair="4" aria-pressed="false">٤</button>
+<button type="button" class="btn btn-outline-primary" data-side="quantity" data-pair="5" aria-pressed="false">٥</button>
+<button type="button" class="btn btn-outline-primary" data-side="quantity" data-pair="6" aria-pressed="false">٦</button>
+</div></div><div class="col-6"><h4 class="h6">بالقبطي · مذكر</h4><div class="d-flex flex-column gap-2">
+<button type="button" class="btn btn-outline-primary" data-side="coptic" data-pair="5" aria-pressed="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ⲧ̀ⲓⲟⲩ</bdi></button>
+<button type="button" class="btn btn-outline-primary" data-side="coptic" data-pair="6" aria-pressed="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ⲥⲟⲟⲩ</bdi></button>
+<button type="button" class="btn btn-outline-primary" data-side="coptic" data-pair="4" aria-pressed="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ϥ̀ⲧⲟⲩ</bdi></button>
+</div></div></div></div>
+<div data-match-round="2" hidden><div class="row g-3"><div class="col-6"><h4 class="h6">العدد</h4><div class="d-flex flex-column gap-2">
+<button type="button" class="btn btn-outline-primary" data-side="quantity" data-pair="7" aria-pressed="false">٧</button>
+<button type="button" class="btn btn-outline-primary" data-side="quantity" data-pair="8" aria-pressed="false">٨</button>
+<button type="button" class="btn btn-outline-primary" data-side="quantity" data-pair="9" aria-pressed="false">٩</button>
+<button type="button" class="btn btn-outline-primary" data-side="quantity" data-pair="10" aria-pressed="false">١٠</button>
+</div></div><div class="col-6"><h4 class="h6">بالقبطي · مذكر</h4><div class="d-flex flex-column gap-2">
+<button type="button" class="btn btn-outline-primary" data-side="coptic" data-pair="8" aria-pressed="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ϣ̀ⲙⲏⲛ</bdi></button>
+<button type="button" class="btn btn-outline-primary" data-side="coptic" data-pair="9" aria-pressed="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >Ⲯⲓⲧ</bdi></button>
+<button type="button" class="btn btn-outline-primary" data-side="coptic" data-pair="10" aria-pressed="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ⲙⲏⲧ</bdi></button>
+<button type="button" class="btn btn-outline-primary" data-side="coptic" data-pair="7" aria-pressed="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ϣⲁϣϥ</bdi></button>
+</div></div></div></div>
+<p role="status" aria-live="polite" data-match-status></p><button class="btn btn-outline-primary mb-4" type="button" data-match-reset>نعيد التوصيل</button><h4 class="h5">شوف العدد واختار</h4><p>عدّ الخراف الصغيرة، وبعدها اختار صيغة العدد المذكرة بالقبطي. لو محتاج، ارجع لجولة العدّ فوق.</p><div class="row g-3">
+<div class="col-12 col-md-6"><div class="card border h-100 shadow-0" data-question="2"><div class="card-body p-3"><h5 class="h6">كام خروف هنا؟</h5><div class="el-numbers__mini-flock" role="img" aria-label="٢ خراف"><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg></div><div class="d-flex flex-wrap gap-2 mt-3">
+<button class="btn btn-outline-primary" type="button" data-choice="3" data-answer="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ϣⲟⲙⲧ</bdi></button>
+<button class="btn btn-outline-primary" type="button" data-choice="2" data-answer="true"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ⲥ̀ⲛⲁⲩ</bdi></button>
+<button class="btn btn-outline-primary" type="button" data-choice="1" data-answer="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ⲟⲩⲁⲓ</bdi></button>
+<p class="w-100 mb-0" role="status" aria-live="polite"></p></div></div></div></div>
+<div class="col-12 col-md-6"><div class="card border h-100 shadow-0" data-question="4"><div class="card-body p-3"><h5 class="h6">كام خروف هنا؟</h5><div class="el-numbers__mini-flock" role="img" aria-label="٤ خراف"><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg></div><div class="d-flex flex-wrap gap-2 mt-3">
+<button class="btn btn-outline-primary" type="button" data-choice="4" data-answer="true"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ϥ̀ⲧⲟⲩ</bdi></button>
+<button class="btn btn-outline-primary" type="button" data-choice="6" data-answer="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ⲥⲟⲟⲩ</bdi></button>
+<button class="btn btn-outline-primary" type="button" data-choice="3" data-answer="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ϣⲟⲙⲧ</bdi></button>
+<p class="w-100 mb-0" role="status" aria-live="polite"></p></div></div></div></div>
+<div class="col-12 col-md-6"><div class="card border h-100 shadow-0" data-question="6"><div class="card-body p-3"><h5 class="h6">كام خروف هنا؟</h5><div class="el-numbers__mini-flock" role="img" aria-label="٦ خراف"><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg></div><div class="d-flex flex-wrap gap-2 mt-3">
+<button class="btn btn-outline-primary" type="button" data-choice="5" data-answer="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ⲧ̀ⲓⲟⲩ</bdi></button>
+<button class="btn btn-outline-primary" type="button" data-choice="7" data-answer="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ϣⲁϣϥ</bdi></button>
+<button class="btn btn-outline-primary" type="button" data-choice="6" data-answer="true"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ⲥⲟⲟⲩ</bdi></button>
+<p class="w-100 mb-0" role="status" aria-live="polite"></p></div></div></div></div>
+<div class="col-12 col-md-6"><div class="card border h-100 shadow-0" data-question="8"><div class="card-body p-3"><h5 class="h6">كام خروف هنا؟</h5><div class="el-numbers__mini-flock" role="img" aria-label="٨ خراف"><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg></div><div class="d-flex flex-wrap gap-2 mt-3">
+<button class="btn btn-outline-primary" type="button" data-choice="9" data-answer="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >Ⲯⲓⲧ</bdi></button>
+<button class="btn btn-outline-primary" type="button" data-choice="8" data-answer="true"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ϣ̀ⲙⲏⲛ</bdi></button>
+<button class="btn btn-outline-primary" type="button" data-choice="7" data-answer="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ϣⲁϣϥ</bdi></button>
+<p class="w-100 mb-0" role="status" aria-live="polite"></p></div></div></div></div>
+<div class="col-12 col-md-6"><div class="card border h-100 shadow-0" data-question="10"><div class="card-body p-3"><h5 class="h6">كام خروف هنا؟</h5><div class="el-numbers__mini-flock" role="img" aria-label="١٠ خراف"><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg></div><div class="d-flex flex-wrap gap-2 mt-3">
+<button class="btn btn-outline-primary" type="button" data-choice="8" data-answer="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ϣ̀ⲙⲏⲛ</bdi></button>
+<button class="btn btn-outline-primary" type="button" data-choice="9" data-answer="false"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >Ⲯⲓⲧ</bdi></button>
+<button class="btn btn-outline-primary" type="button" data-choice="10" data-answer="true"><bdi class="el-numbers__cop" lang="cop" dir="ltr" >ⲙⲏⲧ</bdi></button>
+<p class="w-100 mb-0" role="status" aria-live="polite"></p></div></div></div></div>
+</div></div><p class="mt-4">جرّب تعدّ من ١ إلى ١٠ مع حد من أسرتك، وبعدها اختاروا عدد وشوفوا صيغته المذكرة والمؤنثة.</p></section>
+<template data-sheep-template><button type="button" class="el-numbers__sheep" data-sheep aria-pressed="false"><svg viewBox="0 0 150 120" aria-hidden="true" focusable="false">
+<ellipse class="ns-shadow" cx="75" cy="108" rx="47" ry="7"/>
+<path class="ns-ink" d="M39 76h12v29q-6 7-12 0zm48 0h12v29q-6 7-12 0z"/>
+<path class="ns-wool" d="M34 82C12 80 12 54 26 48C18 29 35 17 48 25C52 8 74 9 82 21C101 11 113 26 108 39C129 43 126 65 112 71C116 94 93 99 82 89C65 103 47 95 45 87Z"/>
+<ellipse class="ns-ink" cx="111" cy="62" rx="23" ry="29"/>
+<path class="ns-ink" d="M95 47Q74 25 78 49L94 61M126 47Q144 28 144 47L130 61"/>
+<circle class="ns-eye" cx="105" cy="58" r="4"/><circle class="ns-eye" cx="121" cy="58" r="4"/>
+<circle class="ns-pupil" cx="106" cy="59" r="1.8"/><circle class="ns-pupil" cx="122" cy="59" r="1.8"/>
+<path class="ns-smile" d="M108 75q6 6 11-1"/>
+<path class="ns-wool" d="M94 35q2-13 13-9q11-9 15 3q14-1 11 13l-13-1l-15 2Z"/>
+</svg><span class="el-numbers__sheep-number badge badge-primary" data-sheep-number hidden></span></button></template>
+<p class="small" role="status" aria-live="polite" data-audio-status></p></div>
