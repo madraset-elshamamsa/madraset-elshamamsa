@@ -43,8 +43,11 @@
 .el-numbers .ns-eye { fill:var(--mdb-light); }
 .el-numbers .ns-smile { fill:none; stroke:var(--mdb-light); stroke-width:2; stroke-linecap:round; }
 .el-numbers__sheep.is-playing svg { animation:numbers-hop .5s ease-out 1; }
-.el-numbers__sheep.is-grazing svg { transform-origin:50% 85%; animation:numbers-graze 1.8s ease-in-out 1; }
-@keyframes numbers-graze { 0%,100% { transform:rotate(0); } 35% { transform:rotate(5deg) translateY(3px); } 65% { transform:rotate(-2deg); } }
+.el-numbers__pasture:not(.is-celebrating) .el-numbers__sheep:not(.is-playing) svg { transform-origin:50% 85%; animation:numbers-idle 2s ease-in-out infinite; }
+.el-numbers__pasture:not(.is-celebrating) .el-numbers__sheep:nth-child(2n):not(.is-playing) svg { animation-delay:-.3s; }
+.el-numbers__pasture:not(.is-celebrating) .el-numbers__sheep:nth-child(3n):not(.is-playing) svg { animation-delay:-.6s; }
+@keyframes numbers-idle { 0%,100% { transform:translateY(0) rotate(-1deg); } 50% { transform:translateY(-4px) rotate(2deg); } }
+.el-numbers[data-meadow-visible="false"] .el-numbers__sheep svg { animation-play-state:paused; }
 .el-numbers[data-motion-enabled="false"] .el-numbers__sheep svg { animation:none !important; }
 .el-numbers__mini-flock { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.25rem; }
 .el-numbers__mini-flock svg { display:block; width:100%; height:auto; }

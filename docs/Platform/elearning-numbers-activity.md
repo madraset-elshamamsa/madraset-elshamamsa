@@ -199,3 +199,14 @@ with two source-inventory tests skipped, both build regressions passed, and cont
 validation/output guards passed. Website build and eight browser tests were exercised,
 including real recording decode and deterministic ambient/motion behavior. Independent
 review found a motion-toggle gap; it was fixed with a regression assertion.
+
+## Meadow refinement (2026-09-16)
+
+Following live feedback, sheep now move continuously with staggered, gentle idle motion.
+Selection hops return to idle motion afterward. Reduced-motion and the motion switch
+still stop all animation. Settings are collapsed under `إعدادات الصوت والحركة`.
+Ambient bleats are enabled by default, unlocked by the first sheep click, and recur
+roughly every 3–5 seconds while visible, yielding to Coptic pronunciation. Offscreen
+playback stops. The tone is slightly louder while remaining below the spoken recordings.
+The existing recordings and teaching content are unchanged. Eight browser regressions,
+five content checks, canonical output verification and the website build passed.

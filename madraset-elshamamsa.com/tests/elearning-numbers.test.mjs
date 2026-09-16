@@ -5,7 +5,7 @@ import { chromium } from '@playwright/test';
 import { startPreview } from './helpers/numbers-preview-server.mjs';
 import { contrastFailures } from './helpers/numbers-contrast.mjs';
 
-test('Meadow ambience is optional, pauses for speech and offscreen, and motion can be stopped', async () => {
+test('Continuous sheep motion and frequent ambience retain unobtrusive pause controls', async () => {
   const preview = await startPreview();
   const browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' ? { channel: 'msedge' } : {}) });
   try {
@@ -18,7 +18,9 @@ test('Meadow ambience is optional, pauses for speech and offscreen, and motion c
     });
     await page.clock.install();
     await page.goto(preview.url);
-    await page.locator('[data-ambience]').scrollIntoViewIfNeeded();
+    await page.locator('[data-meadow-settings]').scrollIntoViewIfNeeded();
+    assert.equal(await page.locator('[data-sound]').isVisible(), false);
+    await page.locator('[data-meadow-settings] summary').click();
     await page.evaluate(() => new Promise(resolve => {
       const observer = new IntersectionObserver(entries => {
         if (entries[0].isIntersecting) { observer.disconnect(); resolve(); }
@@ -26,19 +28,16 @@ test('Meadow ambience is optional, pauses for speech and offscreen, and motion c
       observer.observe(document.querySelector('.el-numbers__pasture'));
     }));
     await page.clock.runFor(100);
-    assert.equal(await page.locator('[data-ambience]').getAttribute('aria-pressed'), 'false');
-    await page.clock.runFor(8000);
-    assert.equal(await page.locator('[data-sheep].is-grazing').count(), 1);
+    assert.equal(await page.locator('[data-ambience]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('[data-sheep] svg').first().evaluate(el => getComputedStyle(el).animationIterationCount), 'infinite');
+    await page.locator('[data-sound]').click();
     await page.locator('[data-motion]').click();
-    assert.equal(await page.locator('[data-sheep].is-grazing').count(), 0);
     await page.locator('[data-sheep]').first().click();
     assert.equal(await page.locator('[data-sheep] svg').first().evaluate(el => getComputedStyle(el).animationName), 'none');
-    await page.clock.fastForward(16000);
-    assert.equal(await page.locator('[data-sheep].is-grazing').count(), 0);
     await page.locator('[data-recount]').click();
     await page.locator('[data-ambience]').click();
     assert.equal(await page.locator('[data-ambience]').getAttribute('aria-pressed'), 'true');
-    await page.clock.runFor(24000);
+    await page.clock.runFor(3100);
     assert.equal(await page.evaluate(() => window.bleatVoices), 2, 'one quiet bleat plus its vibrato');
     await page.locator('[data-ambience]').click();
     assert.equal(await page.locator('[data-ambience]').getAttribute('aria-pressed'), 'false');
@@ -47,13 +46,14 @@ test('Meadow ambience is optional, pauses for speech and offscreen, and motion c
       Object.defineProperty(HTMLMediaElement.prototype, 'paused', { get: () => false });
       HTMLMediaElement.prototype.play = () => Promise.resolve();
     });
+    await page.locator('[data-sound]').click();
     await page.locator('[data-ambience]').click();
     await page.locator('[data-sheep]').first().click();
-    await page.clock.runFor(24000);
+    await page.clock.runFor(5100);
     assert.equal(await page.evaluate(() => window.bleatVoices), 2, 'no ambience during narration');
     await page.locator('#numbers-practice').scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => document.querySelector('[data-ambience]').getAttribute('aria-pressed') === 'false');
-    await page.clock.runFor(24000);
+    await page.waitForFunction(() => document.querySelector('.el-numbers').dataset.meadowVisible === 'false');
+    await page.clock.runFor(5100);
     assert.equal(await page.evaluate(() => window.bleatVoices), 2, 'no ambience offscreen');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.waitForFunction(() => document.querySelector('[data-motion]').disabled);
@@ -76,6 +76,7 @@ test('Counting sound defaults on without autoplay, mute stops playback, and cele
       };
     });
     await page.goto(preview.url);
+    await page.locator('[data-meadow-settings] summary').click();
     assert.equal(await page.locator('[data-sound]').getAttribute('aria-pressed'), 'true');
     await page.locator('[data-sound]').click();
     await page.locator('[data-herd="1"]').click();
@@ -118,6 +119,7 @@ test('Supplied recordings decode, follow the selected word, never overlap and fa
       };
     });
     await page.goto(preview.url);
+    await page.locator('[data-meadow-settings] summary').click();
     const decoded = await page.evaluate(async () => {
       const context = new AudioContext();
       try {
