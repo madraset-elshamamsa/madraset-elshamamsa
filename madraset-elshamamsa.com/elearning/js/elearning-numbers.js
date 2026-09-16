@@ -109,9 +109,8 @@
     const ambienceButton = one('[data-ambience]');
     const motionButton = one('[data-motion]');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let ambienceEnabled = false, ambienceRequest = 0, meadowVisible = false;
-    let motionEnabled = !reducedMotion.matches, meadowTimer, grazingTimer;
-    let nextBleat = 0;
+    let ambienceEnabled = true, ambienceRequest = 0, meadowVisible = false;
+    let motionEnabled = !reducedMotion.matches, meadowTimer;
     const stopAmbience = () => {
         ambienceRequest++;
         ambienceEnabled = false;
@@ -122,17 +121,12 @@
         for (const voice of voices) { try { voice.stop(); } catch {} }
         voices.clear();
     };
-    const stopGrazing = () => {
-        clearTimeout(grazingTimer);
-        all('.is-grazing').forEach(sheep => sheep.classList.remove('is-grazing'));
-    };
     const updateMotion = () => {
         root.dataset.motionEnabled = String(motionEnabled && !reducedMotion.matches);
         if (!motionButton) return;
         motionButton.disabled = reducedMotion.matches;
         motionButton.setAttribute('aria-pressed', String(motionEnabled && !reducedMotion.matches));
         motionButton.textContent = motionEnabled && !reducedMotion.matches ? 'إيقاف حركة الخراف' : 'تشغيل حركة الخراف';
-        stopGrazing();
     };
     motionButton?.addEventListener('click', () => { motionEnabled = !motionEnabled; updateMotion(); });
     reducedMotion.addEventListener('change', () => { motionEnabled = !reducedMotion.matches; updateMotion(); });
@@ -148,8 +142,8 @@
         vibrato.connect(depth).connect(voice.frequency);
         filter.type = 'lowpass'; filter.frequency.value = 750; filter.Q.value = .6;
         envelope.gain.setValueAtTime(0, now);
-        envelope.gain.linearRampToValueAtTime(.025, now + .14);
-        envelope.gain.linearRampToValueAtTime(.014, now + .5);
+        envelope.gain.linearRampToValueAtTime(.04, now + .14);
+        envelope.gain.linearRampToValueAtTime(.025, now + .5);
         envelope.gain.linearRampToValueAtTime(0, now + .85);
         voice.connect(filter).connect(envelope).connect(audioContext.destination);
         voices.add(voice); voices.add(vibrato);
@@ -162,18 +156,9 @@
         if (!meadowVisible || document.hidden) return;
         meadowTimer = setTimeout(() => {
             if (!meadowVisible || document.hidden) return;
-            const sheep = all('[data-sheep]');
-            if (motionEnabled && !reducedMotion.matches && !one('.is-celebrating') && sheep.length) {
-                stopGrazing();
-                sheep[Math.floor(Math.random() * sheep.length)].classList.add('is-grazing');
-                grazingTimer = setTimeout(stopGrazing, 1900);
-            }
-            if (ambienceEnabled && Date.now() >= nextBleat) {
-                bleat();
-                nextBleat = Date.now() + 18000 + Math.random() * 12000;
-            }
+            if (ambienceEnabled) bleat();
             scheduleMeadow();
-        }, 8000 + Math.random() * 6000);
+        }, 3000 + Math.random() * 2000);
     };
     if (ambienceButton) {
         ambienceButton.disabled = !AudioContextClass;
@@ -186,7 +171,6 @@
                 await audioContext.resume();
                 if (request !== ambienceRequest || document.hidden) return;
                 ambienceEnabled = true;
-                nextBleat = Date.now() + 18000;
                 ambienceButton.setAttribute('aria-pressed', 'true');
                 ambienceButton.textContent = 'إيقاف أصوات الخراف';
             } catch { stopAmbience(); reportAudio('تعذّر تشغيل أصوات الخراف. جرّب تاني.'); }
@@ -194,11 +178,15 @@
         });
         new IntersectionObserver(entries => {
             meadowVisible = entries[0].isIntersecting;
-            if (!meadowVisible) { stopGrazing(); stopAmbience(); }
+            root.dataset.meadowVisible = String(meadowVisible);
+            if (!meadowVisible) {
+                for (const voice of voices) { try { voice.stop(); } catch {} }
+                voices.clear();
+            }
             scheduleMeadow();
         }).observe(one('.el-numbers__pasture'));
     }
-    const pauseMeadow = () => { stopAmbience(); stopGrazing(); clearTimeout(meadowTimer); };
+    const pauseMeadow = () => { stopAmbience(); clearTimeout(meadowTimer); };
     document.addEventListener('visibilitychange', () => { if (document.hidden) pauseMeadow(); else scheduleMeadow(); });
     window.addEventListener('pagehide', pauseMeadow);
     const playRecording = async (url, button) => {
@@ -282,7 +270,6 @@
     function startHerd(number) {
         clearTimeout(celebrationTimer);
         stopSounds();
-        stopGrazing();
         pasture.classList.remove('is-celebrating');
         one('[data-celebrate]').hidden = true;
         herd = number;
@@ -307,7 +294,10 @@
     flock.addEventListener('click', event => {
         const sheep = event.target.closest('[data-sheep]');
         if (!sheep || !flock.contains(sheep)) return;
-        stopGrazing();
+        // Browsers require a gesture before ambient audio; the first sheep tap supplies it.
+        if (ambienceEnabled && AudioContextClass) {
+            try { audioContext ||= new AudioContextClass(); audioContext.resume().catch(() => {}); } catch { /* Counting still works. */ }
+        }
         let assigned = Number(sheep.dataset.counted);
         const fresh = !assigned;
         if (fresh) {
@@ -334,6 +324,9 @@
             status.textContent = `${fresh ? 'عدّينا' : 'بنراجع'} ${ar(assigned)}: ${numbers.get(assigned).pronunciation}. المجموع ${ar(counted)} من ${ar(herd)}.`;
         }
         if (soundEnabled) playRecording(numbers.get(assigned).recording);
+    });
+    flock.addEventListener('animationend', event => {
+        if (event.animationName === 'numbers-hop') event.target.closest('[data-sheep]')?.classList.remove('is-playing');
     });
     all('[data-herd]').forEach(button => button.addEventListener('click', () => startHerd(Number(button.dataset.herd))));
     one('[data-recount]').addEventListener('click', () => startHerd(herd));
