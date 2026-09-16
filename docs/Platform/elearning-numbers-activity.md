@@ -1,6 +1,6 @@
 # Interactive Coptic numbers
 
-> Last updated: 2026-09-16 | Status: Release requested for lesson 1018; scoped content publication pending
+> Last updated: 2026-09-16 | Status: Deployed and verified on lesson 1018
 
 ## Behavior
 
@@ -113,7 +113,33 @@ reading, both actually loaded Coptic fonts, 360/768/1280px layouts, reduced moti
 light/dark text contrast. Local screenshots are ignored under `.worktrees/numbers-review`.
 A reviewer identified lost focus on Next; the regression was reproduced and fixed.
 
-## Release remains separate
+## Production release
+
+The user explicitly requested deployment of this Numbers presentation to lesson 1018,
+then supplied the main-worktree environment location for the scoped R2 publish.
+Website [PR #95](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/95)
+merged as `d623ec89dd79c76399ed1cf4529421a3e5094693`;
+[production CD](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/35116944727)
+completed successfully. Content [PR #10](https://github.com/madraset-elshamamsa/madraset-elshamamsa-content/pull/10)
+merged as `4d28d6ad0e5d000da5c8d18f196368fdd4249687`.
+
+After runtime deployment, the reviewed scoped publisher uploaded 21 objects to
+`site-assets/content/elearning`: one Numbers HTML fragment and 20 immutable MP3s;
+zero objects were deleted. The existing fragment was backed up before upload.
+No database, workflow, original curriculum or original audio files were changed.
+
+Published fragment SHA-256:
+`6187421074a3d9881d50f7d9def4967b2b99e4a897f24861b60809edc7065ba2`.
+Previous fragment backup SHA-256:
+`407fafc8b195da7f22b8af900f0cee8408f6b263325ebb04cb3db6e9aa932efb`.
+
+Live browser verification at reader ID 1018 confirmed ten sheep, counting pronunciation
+enabled without autoplay, actual first-click audio playback, twenty listen buttons,
+independent optional ambience, motion-off behavior and a 360px layout without overflow.
+Every published recording returned HTTP 200, `audio/mpeg`, immutable caching and the
+expected SHA-256. The public fragment hash matches the reviewed source and preview.
+
+The remaining text below preserves the release procedure and source-review context.
 
 The user requested deployment to reader ID 1018. Its live title and existing number
 table match this lesson. Content key:
