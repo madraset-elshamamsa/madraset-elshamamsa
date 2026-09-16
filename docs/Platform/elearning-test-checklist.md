@@ -151,6 +151,15 @@ For each lesson:
 Remaining operational boundary: the generated SQL is review-only and remains deliberately
 unexecuted. Database activation is outside this batch workflow.
 
+## Local implementation review: Numbers
+
+The user selected one interactive lesson, **الأرقام** (Primary 1–2), instead of a new
+multi-lesson extraction batch. The completed local checks, source evidence, remaining
+approval gates and release limitations are in
+[the Numbers handoff](elearning-numbers-activity.md) and the content checkout's
+`migration/elearning/numbers-activity-review.md`. Local implementation is verified;
+presentation/Coptic sign-off and publication checks are deliberately still pending.
+
 ## Related Files
 
 - [eLearning content pipeline](elearning-content-pipeline.md)
