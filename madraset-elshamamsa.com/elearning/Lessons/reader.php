@@ -134,7 +134,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
         <link rel="stylesheet" href="/elearning/css/elearning-conversation.css?v=1" />
     <?php endif; ?>
     <?php if ($hasNumbersActivity): ?>
-        <link rel="stylesheet" href="/elearning/css/elearning-numbers.css?v=2" />
+        <link rel="stylesheet" href="/elearning/css/elearning-numbers.css?v=3" />
     <?php endif; ?>
     <link rel="stylesheet"
         href="https://assets.madraset-elshamamsa.com/content/elearning/elearning-content.css" />

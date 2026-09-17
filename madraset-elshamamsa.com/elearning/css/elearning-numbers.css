@@ -1,8 +1,8 @@
 /* MDB owns components, spacing, surfaces and theme colors. Local rules cover
    the pasture, Coptic typography and interactive states within the reader. */
-.el-numbers { font:1.05rem/1.85 Cairo,sans-serif; color:var(--mdb-body-color); background:var(--mdb-body-bg); }
+.el-numbers { font:1.05rem/1.85 Cairo,sans-serif; color:var(--mdb-body-color); background:var(--mdb-body-bg); padding:clamp(.75rem,2vw,1.5rem); border-radius:inherit; }
 .el-numbers [hidden] { display:none !important; }
-.el-lesson-content:has(> .el-numbers) { max-width:1160px; padding:clamp(.75rem,2vw,1.5rem); }
+.el-lesson-content:has(> .el-numbers) { max-width:1160px; padding:0; }
 .el-numbers :is(h2,h3,h4,h5) { font-family:inherit; padding:0; border:0; line-height:1.6; }
 /* The site's dark stylesheet forces heading/strong colors. Keep each on its component surface. */
 [data-mdb-theme] .el-numbers :is(h2,h3,h4,h5,strong) { color:inherit !important; }
