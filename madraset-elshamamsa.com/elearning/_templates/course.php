@@ -40,7 +40,7 @@ if (!$courseData) {
 
 // --- Fetch all lessons for this course (ordered) ---
 $lessonsStmt = $db_pdo->prepare(
-    'SELECT id, name, url, section_id, sort_order, content_path, media_url, estimated_minutes
+    'SELECT id, name, url, image_url, summary, section_id, sort_order, content_path, media_url, estimated_minutes
      FROM el_lessons
      WHERE course_id = :cid AND to_publish = 1
      ORDER BY sort_order ASC, id ASC'
@@ -48,12 +48,71 @@ $lessonsStmt = $db_pdo->prepare(
 $lessonsStmt->execute([':cid' => $courseId]);
 $lessons = $lessonsStmt->fetchAll(PDO::FETCH_ASSOC);
 require_once __DIR__ . '/../lesson-routing.php';
+require_once __DIR__ . '/../journeys/course-journeys.php';
+
+$journeyConfig = elearning_course_journey((string) $courseData['url']);
 
 // --- Parse sections for grouping ---
 $sections = json_decode($courseData['sections'] ?? '[]', true) ?: [];
 $levelLabels = [1 => 'مبتدئ', 2 => 'متوسط', 3 => 'متقدّم'];
 $levelColors = [1 => 'success', 2 => 'warning', 3 => 'danger'];
 $level = (int) ($courseData['level'] ?? 0);
+
+// Group lessons once so the enhanced and standard views share the same order.
+$grouped = [];
+if (!empty($sections)) {
+    foreach ($sections as $sec) {
+        $grouped[$sec] = [];
+    }
+    $grouped['أخرى'] = [];
+    foreach ($lessons as $lesson) {
+        $sec = $lesson['section_id'] ?: 'أخرى';
+        $grouped[$sec][] = $lesson;
+    }
+    $grouped = array_filter($grouped, static function ($group) {
+        return !empty($group);
+    });
+} else {
+    $grouped[''] = $lessons;
+}
+
+$journeyLessons = [];
+if ($journeyConfig) {
+    $route = array_column($journeyConfig['curriculum'], 'point');
+    $fallback = $journeyConfig['fallback'];
+    $usedPoints = [];
+    foreach ($lessons as $index => $lesson) {
+        $unit = elearning_journey_match_unit($journeyConfig, $lesson);
+        $presentation = $unit ?? $fallback;
+        $point = $unit['point'] ?? null;
+        $pointKey = $point ? $point['x'] . ':' . $point['y'] : '';
+        if (!$point || isset($usedPoints[$pointKey])) {
+            foreach ($route as $candidate) {
+                $candidateKey = $candidate['x'] . ':' . $candidate['y'];
+                if (!isset($usedPoints[$candidateKey])) {
+                    $point = $candidate;
+                    $pointKey = $candidateKey;
+                    break;
+                }
+            }
+        }
+        $point ??= ['x' => 50, 'y' => 50];
+        $usedPoints[$pointKey] = true;
+        $journeyLessons[] = [
+            'id' => (int) $lesson['id'],
+            'slug' => (string) $lesson['url'],
+            'name' => (string) $lesson['name'],
+            'summary' => (string) ($lesson['summary'] ?? ''),
+            'section' => (string) ($lesson['section_id'] ?? ''),
+            'minutes' => (int) ($lesson['estimated_minutes'] ?? 0),
+            'href' => elearning_lesson_href($lesson),
+            'landmark' => (string) $presentation['landmark'],
+            'shortLabel' => (string) ($presentation['shortLabel'] ?? $lesson['name']),
+            'x' => (int) $point['x'],
+            'y' => (int) $point['y'],
+        ];
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -81,9 +140,110 @@ $level = (int) ($courseData['level'] ?? 0);
     <?php endif; ?>
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=5" />
+    <?php if ($journeyConfig): ?>
+        <link rel="stylesheet" href="/elearning/css/elearning-journey.css?v=2" />
+    <?php endif; ?>
 </head>
 
-<body>
+<body<?php echo $journeyConfig ? ' class="el-journey-page"' : ''; ?>>
+
+    <?php if ($journeyConfig): ?>
+        <?php
+        $worldDay = htmlspecialchars($journeyConfig['worlds']['day'], ENT_QUOTES, 'UTF-8');
+        $worldNight = htmlspecialchars($journeyConfig['worlds']['night'], ENT_QUOTES, 'UTF-8');
+        $palette = $journeyConfig['palette'];
+        ?>
+        <main id="el-journey" class="el-journey<?php echo count($journeyLessons) > count($journeyConfig['curriculum']) ? ' is-long' : ''; ?>" style="--el-journey-world-day:url(<?php echo $worldDay; ?>);--el-journey-world-night:url(<?php echo $worldNight; ?>);--el-journey-coptic:<?php echo htmlspecialchars($palette['coptic'], ENT_QUOTES, 'UTF-8'); ?>;--el-journey-school:<?php echo htmlspecialchars($palette['school'], ENT_QUOTES, 'UTF-8'); ?>;--el-journey-gold:<?php echo htmlspecialchars($palette['gold'], ENT_QUOTES, 'UTF-8'); ?>;--el-journey-leaf:<?php echo htmlspecialchars($palette['leaf'], ENT_QUOTES, 'UTF-8'); ?>;">
+            <header class="el-journey__bar">
+                <a class="el-journey__back" href="/elearning/<?php echo htmlspecialchars((string) ($courseData['school_url'] ?? '')); ?>/">
+                    <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    <span class="el-journey__back-label">الرجوع إلى <?php echo htmlspecialchars((string) ($courseData['school_name'] ?? 'المدرسة الإلكترونية')); ?></span>
+                </a>
+                <div class="el-journey__identity">
+                    <p class="el-journey__eyebrow">مدرسة الشمامسة</p>
+                    <h1 class="el-journey__title"><?php echo htmlspecialchars($courseData['name']); ?></h1>
+                </div>
+                <div class="el-journey__tools" aria-label="أدوات الرحلة">
+                    <button id="el-journey-list-toggle" class="el-journey__tool" type="button" aria-controls="el-journey-list" aria-expanded="false" aria-pressed="false">
+                        <i class="fas fa-list" aria-hidden="true"></i>
+                        <span class="el-journey__tool-label">قائمة الدروس</span>
+                    </button>
+                    <button id="el-journey-sound" class="el-journey__tool" type="button" aria-controls="el-journey-sound-panel" aria-expanded="false" aria-pressed="false" aria-label="تشغيل صوت الرحلة">
+                        <i class="fas fa-volume-mute" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div id="el-journey-sound-panel" class="el-journey__sound-panel" hidden>
+                <label for="el-journey-volume">مستوى الصوت</label>
+                <input id="el-journey-volume" class="el-journey__volume" type="range" min="0" max="1" step="0.05" value="<?php echo htmlspecialchars((string) $journeyConfig['soundscape']['defaultVolume']); ?>">
+            </div>
+
+            <div class="el-journey__progress">
+                <span id="el-journey-progress-text">ابدأ أول محطة</span>
+                <div class="el-journey__progress-track" role="progressbar" aria-label="تقدم الكورس" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div id="el-journey-progress-bar" class="el-journey__progress-bar"></div>
+                </div>
+            </div>
+
+            <?php if (empty($journeyLessons)): ?>
+                <section class="el-journey__list-panel" aria-live="polite">
+                    <p class="mb-0 text-center">مفيش دروس في الكورس ده حالياً</p>
+                </section>
+            <?php else: ?>
+                <section id="el-journey-map" class="el-journey__map" aria-label="خريطة رحلة الدروس">
+                    <svg class="el-journey__route" aria-hidden="true" preserveAspectRatio="none">
+                        <path id="el-journey-route-path"></path>
+                    </svg>
+                    <?php foreach ($journeyLessons as $index => $journeyLesson): ?>
+                        <a class="el-journey-stop" href="<?php echo htmlspecialchars($journeyLesson['href']); ?>"
+                            data-lesson-id="<?php echo $journeyLesson['id']; ?>"
+                            data-journey-label="المحطة <?php echo $index + 1; ?>: <?php echo htmlspecialchars($journeyLesson['name']); ?>"
+                            style="--journey-x:<?php echo $journeyLesson['x']; ?>;--journey-y:<?php echo $journeyLesson['y']; ?>;--journey-index:<?php echo $index; ?>;"
+                            aria-label="المحطة <?php echo $index + 1; ?>: <?php echo htmlspecialchars($journeyLesson['name']); ?>">
+                            <img class="el-journey-stop__art" src="<?php echo htmlspecialchars($journeyLesson['landmark']); ?>" alt="" width="256" height="256"<?php echo $index > 1 ? ' loading="lazy"' : ''; ?>>
+                            <span class="el-journey-stop__copy">
+                                <span class="el-journey-stop__number"><?php echo $index + 1; ?></span>
+                                <span class="el-journey-stop__title"><?php echo htmlspecialchars($journeyLesson['name']); ?></span>
+                                <?php if ($journeyLesson['minutes'] > 0): ?>
+                                    <span class="el-journey-stop__meta"><?php echo $journeyLesson['minutes']; ?> دقائق</span>
+                                <?php endif; ?>
+                                <span class="el-journey-stop__status" data-journey-status>متاح</span>
+                            </span>
+                        </a>
+                    <?php endforeach; ?>
+                </section>
+            <?php endif; ?>
+
+            <section id="el-journey-list" class="el-journey__list-panel" aria-label="قائمة الدروس">
+                <h2 class="h5 mb-3">كل محطات الرحلة</h2>
+                <div class="list-group el-lessons-list">
+                    <?php foreach ($journeyLessons as $index => $journeyLesson): ?>
+                        <a href="<?php echo htmlspecialchars($journeyLesson['href']); ?>" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3 el-lesson-item" id="el-lesson-item-<?php echo $journeyLesson['id']; ?>" data-lesson-id="<?php echo $journeyLesson['id']; ?>">
+                            <span class="el-lesson-status" id="el-lesson-status-<?php echo $journeyLesson['id']; ?>">
+                                <span class="badge rounded-circle bg-light text-secondary border"><?php echo $index + 1; ?></span>
+                            </span>
+                            <span class="flex-fill fw-medium"><?php echo htmlspecialchars($journeyLesson['name']); ?></span>
+                            <i class="fas fa-chevron-left text-muted" aria-hidden="true"></i>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+
+            <section id="el-journey-start" class="el-journey__start" hidden aria-labelledby="el-journey-start-title">
+                <div class="el-journey__start-card">
+                    <h2 id="el-journey-start-title">جاهز نبدأ؟</h2>
+                    <p>امشِ بين محطات القبطي واسمع أصوات الحديقة الهادية.</p>
+                    <button id="el-journey-start-button" class="el-journey__start-button" type="button">
+                        <i class="fas fa-play" aria-hidden="true"></i>
+                        ابدأ الرحلة
+                    </button>
+                </div>
+            </section>
+            <p id="el-journey-live" class="el-journey__live" aria-live="polite"></p>
+        </main>
+
+    <?php else: ?>
 
     <header>
         <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"; ?>
@@ -143,27 +303,7 @@ $level = (int) ($courseData['level'] ?? 0);
                     </div>
                 <?php else: ?>
 
-                    <?php
-                    // Group lessons by section if sections defined, else flat list
-                    $grouped = [];
-                    if (!empty($sections)) {
-                        foreach ($sections as $sec) {
-                            $grouped[$sec] = [];
-                        }
-                        $grouped['أخرى'] = [];
-                        foreach ($lessons as $lesson) {
-                            $sec = $lesson['section_id'] ?: 'أخرى';
-                            $grouped[$sec][] = $lesson;
-                        }
-                        // Remove empty section groups
-                        $grouped = array_filter($grouped, function ($g) {
-                            return !empty($g);
-                        });
-                    } else {
-                        $grouped[''] = $lessons; // Single flat group
-                    }
-                    $lessonNumber = 0;
-                    ?>
+                    <?php $lessonNumber = 0; ?>
 
                     <div class="list-group el-lessons-list">
                         <?php foreach ($grouped as $sectionName => $sectionLessons): ?>
@@ -216,13 +356,26 @@ $level = (int) ($courseData['level'] ?? 0);
     </main>
 
     <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"; ?>
+    <?php endif; ?>
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
     <script src="/elearning/js/elearning-api.js?v=1"></script>
 
-    <script>
-        window.ElearningPage = <?php echo json_encode(['type' => 'course', 'courseId' => $courseId], JSON_UNESCAPED_SLASHES); ?>;
-    </script>
-    <script src="/elearning/js/elearning-course.js?v=1"></script>
+    <?php if ($journeyConfig): ?>
+        <script>
+            window.ElearningJourney = <?php echo json_encode([
+                'courseId' => $courseId,
+                'courseSlug' => $courseData['url'],
+                'soundscape' => $journeyConfig['soundscape'],
+                'lessons' => $journeyLessons,
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+        </script>
+        <script src="/elearning/js/elearning-journey.js?v=2"></script>
+    <?php else: ?>
+        <script>
+            window.ElearningPage = <?php echo json_encode(['type' => 'course', 'courseId' => $courseId], JSON_UNESCAPED_SLASHES); ?>;
+        </script>
+        <script src="/elearning/js/elearning-course.js?v=1"></script>
+    <?php endif; ?>
 
 </body>
 

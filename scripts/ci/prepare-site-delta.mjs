@@ -44,6 +44,7 @@ function isDeployable(relativePath) {
   if (!normalized || normalized.startsWith('/') || parts.includes('..')) return false;
   if (parts.some((part) => ['.git', '.github', 'node_modules', '__OLD__'].includes(part))) return false;
   if (parts[0] === 'build') return false;
+  if (/^elearning\/assets\/journeys\/coptic-primary-1-2\/[^/]+\.webp$/.test(normalized)) return true;
   return !EXCLUDED_EXTENSIONS.has(path.posix.extname(normalized).toLowerCase());
 }
 
