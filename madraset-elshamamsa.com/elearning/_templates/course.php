@@ -108,8 +108,8 @@ if ($journeyConfig) {
             'href' => elearning_lesson_href($lesson),
             'landmark' => (string) $presentation['landmark'],
             'shortLabel' => (string) ($presentation['shortLabel'] ?? $lesson['name']),
-            'x' => (int) $point['x'],
-            'y' => (int) $point['y'],
+            'x' => max(0, min(100, (float) $point['x'])),
+            'y' => max(0, min(100, (float) $point['y'])),
         ];
     }
 }
@@ -141,7 +141,7 @@ if ($journeyConfig) {
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=5" />
     <?php if ($journeyConfig): ?>
-        <link rel="stylesheet" href="/elearning/css/elearning-journey.css?v=2" />
+        <link rel="stylesheet" href="/elearning/css/elearning-journey.css?v=3" />
     <?php endif; ?>
 </head>
 
@@ -365,11 +365,12 @@ if ($journeyConfig) {
             window.ElearningJourney = <?php echo json_encode([
                 'courseId' => $courseId,
                 'courseSlug' => $courseData['url'],
+                'worldGeometry' => $journeyConfig['worldGeometry'],
                 'soundscape' => $journeyConfig['soundscape'],
                 'lessons' => $journeyLessons,
             ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
         </script>
-        <script src="/elearning/js/elearning-journey.js?v=2"></script>
+        <script src="/elearning/js/elearning-journey.js?v=3"></script>
     <?php else: ?>
         <script>
             window.ElearningPage = <?php echo json_encode(['type' => 'course', 'courseId' => $courseId], JSON_UNESCAPED_SLASHES); ?>;
