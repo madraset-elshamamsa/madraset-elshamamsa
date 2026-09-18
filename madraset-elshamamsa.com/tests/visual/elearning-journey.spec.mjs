@@ -25,11 +25,68 @@ const scenarios = [
   { name: "mobile-night", width: 390, height: 844, theme: "dark" },
 ];
 
+for (const viewport of [{ width: 1920, height: 1080 }, { width: 3440, height: 1440 }, { width: 768, height: 1024 }]) {
+  test(`landmarks share background coordinates at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setContent(markup('light'));
+    await page.addStyleTag({ path: journeyCss });
+    await page.evaluate(() => {
+      window.ElearningJourney = { courseId: 42, worldGeometry: { width: 1672, height: 941 } };
+    });
+    await page.addScriptTag({ path: journeyJs });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    for (const art of await page.locator('.el-journey-stop__art').all()) await expect(art).toHaveCSS('transform', 'none');
+    const geometry = await page.evaluate(() => {
+      const root = document.querySelector('#el-journey');
+      const world = root.getBoundingClientRect();
+      const scale = Math.max(world.width / 1672, world.height / 941);
+      return { vertical: root.classList.contains('is-vertical'), points: [...root.querySelectorAll('.el-journey-stop')].map(stop => {
+        const art = stop.querySelector('img').getBoundingClientRect();
+        return { actualX: art.left + art.width / 2, actualY: art.bottom,
+          expectedX: world.left + (world.width - 1672 * scale) / 2 + (1 - Number(stop.style.getPropertyValue('--journey-x')) / 100) * 1672 * scale,
+          expectedY: world.top + (world.height - 941 * scale) / 2 + Number(stop.style.getPropertyValue('--journey-y')) / 100 * 941 * scale };
+      }) };
+    });
+    if (viewport.width === 768) {
+      expect(geometry.vertical).toBe(true);
+      await expect(page.locator('#el-journey-route-path')).toHaveAttribute('d', '');
+    } else {
+      expect(geometry.vertical).toBe(false);
+      for (const point of geometry.points) {
+        expect(Math.abs(point.actualX - point.expectedX)).toBeLessThan(2);
+        expect(Math.abs(point.actualY - point.expectedY)).toBeLessThan(2);
+      }
+      const route = await page.locator('#el-journey-route-path').getAttribute('d');
+      expect(route).toMatch(/^M /);
+      const map = await page.locator('#el-journey-map').boundingBox();
+      const start = route.match(/^M ([\d.-]+) ([\d.-]+)/);
+      expect(Math.abs(Number(start[1]) + map.x - geometry.points[0].actualX)).toBeLessThan(2);
+      expect(Math.abs(Number(start[2]) + map.y - geometry.points[0].actualY)).toBeLessThan(2);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('#el-journey-route-path')).toHaveAttribute('d', '');
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await expect(page.locator('#el-journey')).not.toHaveClass(/is-vertical/);
+    await expect(page.locator('#el-journey-route-path')).toHaveAttribute('d', /^M /);
+    await page.screenshot({ fullPage: true, animations: 'disabled', path: test.info().outputPath('alignment-wide.png') });
+  });
+}
+
+test('labelled journey controls have comfortable horizontal padding', async ({ page }) => {
+  await page.setContent(markup('light'));
+  await page.addStyleTag({ path: journeyCss });
+  for (const selector of ['.el-journey__back', '#el-journey-list-toggle']) {
+    const padding = await page.locator(selector).evaluate(node => parseFloat(getComputedStyle(node).paddingInlineStart));
+    expect(padding).toBeGreaterThanOrEqual(16);
+  }
+});
+
 test('first-visit sound control reflects playback', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setContent(markup('light'));
   await page.addStyleTag({ path: journeyCss });
-  await page.evaluate(() => { window.ElearningJourney = { courseId: 42 }; });
+  await page.evaluate(() => { window.ElearningJourney = { courseId: 42, worldGeometry: { width: 1672, height: 941 } }; });
   await page.addScriptTag({ path: journeyJs });
   await page.getByRole('button', { name: 'ابدأ الرحلة' }).click();
   await expect(page.locator('#el-journey-sound')).toHaveAttribute('aria-pressed', 'true');
@@ -41,7 +98,7 @@ test('reduced motion stops root atmosphere and long-course start stays in the vi
   await page.setViewportSize({ width: 390, height: 844 });
   await page.setContent(markup('light', 16));
   await page.addStyleTag({ path: journeyCss });
-  await page.evaluate(() => { window.ElearningJourney = { courseId: 42 }; });
+  await page.evaluate(() => { window.ElearningJourney = { courseId: 42, worldGeometry: { width: 1672, height: 941 } }; });
   await page.addScriptTag({ path: journeyJs });
   const motion = await page.locator('#el-journey').evaluate((root) => {
     const style = getComputedStyle(root, '::after');
@@ -58,7 +115,7 @@ for (const failure of [false, true]) {
     await page.addStyleTag({ path: journeyCss });
     await expect(page.locator('#el-journey-list')).toBeVisible();
     await page.evaluate((failure) => {
-      window.ElearningJourney = { courseId: 42 };
+      window.ElearningJourney = { courseId: 42, worldGeometry: { width: 1672, height: 941 } };
       window.ElearningApi = {
         loadSession: () => Promise.resolve({ authenticated: true }),
         getJson: () => failure ? Promise.reject(new Error('offline')) : Promise.resolve({ completed_lessons: [101], in_progress_lessons: [102] }),
@@ -83,7 +140,7 @@ test('returning muted zero-volume visit persists preferences and survives unavai
     localStorage.setItem('elJourneyAudio:v1', JSON.stringify({ started: true, muted: true, volume: 0 }));
     window.AudioContext = undefined;
     window.webkitAudioContext = undefined;
-    window.ElearningJourney = { courseId: 42 };
+    window.ElearningJourney = { courseId: 42, worldGeometry: { width: 1672, height: 941 } };
   });
   await page.addScriptTag({ path: journeyJs });
   await expect(page.locator('#el-journey-start')).toBeHidden();
@@ -104,7 +161,7 @@ for (const scenario of scenarios) {
     await page.addStyleTag({ path: journeyCss });
     await page.evaluate(() => {
       window.ElearningJourney = {
-        courseId: 42,
+        courseId: 42, worldGeometry: { width: 1672, height: 941 },
         courseSlug: "coptic-primary-1-2",
         soundscape: { defaultVolume: 0.25, breeze: 0, birds: 0, bells: 0 },
       };
@@ -135,12 +192,12 @@ for (const scenario of scenarios) {
     await page.evaluate(({ purpose, numbers }) => {
       const map = document.querySelector('#el-journey-map');
       const stop = (key, title, image, x, y, id) => `<a class="el-journey-stop" href="/lesson/${key}" data-lesson-id="${id}" style="--journey-x:${x};--journey-y:${y}" aria-label="${title}"><img class="el-journey-stop__art" src="${image}" alt=""><span class="el-journey-stop__copy"><span class="el-journey-stop__title">${title}</span><span data-journey-status class="el-journey-stop__status">متاح</span></span></a>`;
-      map.querySelector('.el-journey-stop').insertAdjacentHTML('beforebegin', stop('purpose', 'ليه أتعلم قبطي؟', purpose, 22, 74, 100));
-      map.insertAdjacentHTML('beforeend', stop('numbers', 'الأرقام بالقبطي', numbers, 82, 23, 103));
+      map.querySelector('.el-journey-stop').insertAdjacentHTML('beforebegin', stop('purpose', 'ليه أتعلم قبطي؟', purpose, 23.68, 86.29, 100));
+      map.insertAdjacentHTML('beforeend', stop('numbers', 'الأرقام بالقبطي', numbers, 85.29, 26.89, 103));
       const nodes = map.querySelectorAll('.el-journey-stop');
-      nodes[1].style.cssText = '--journey-x:43;--journey-y:61';
-      nodes[2].style.cssText = '--journey-x:73;--journey-y:39';
-      window.ElearningJourney = { courseId: 42, soundscape: { defaultVolume: 0.25 } };
+      nodes[1].style.cssText = '--journey-x:40.61;--journey-y:60.68';
+      nodes[2].style.cssText = '--journey-x:69.86;--journey-y:37.62';
+      window.ElearningJourney = { courseId: 42, worldGeometry: { width: 1672, height: 941 }, soundscape: { defaultVolume: 0.25 } };
       window.ElearningApi = { loadSession: () => Promise.resolve({ authenticated: false }) };
     }, images);
     await page.addStyleTag({ path: journeyCss });
@@ -159,7 +216,7 @@ for (const width of [1366, 390]) {
     await page.setContent(markup("light", 6));
     await page.addStyleTag({ path: journeyCss });
     await page.evaluate(() => {
-      window.ElearningJourney = { courseId: 42, soundscape: { defaultVolume: 0.25 } };
+      window.ElearningJourney = { courseId: 42, worldGeometry: { width: 1672, height: 941 }, soundscape: { defaultVolume: 0.25 } };
       window.ElearningApi = { loadSession: () => Promise.resolve({ authenticated: false }) };
     });
     await page.addScriptTag({ path: journeyJs });
@@ -184,10 +241,11 @@ for (const width of [1366, 390]) {
 function markup(theme, count = 2) {
   const extras = Array.from({ length: Math.max(0, count - 2) }, (_, index) => {
     const number = index + 3;
-    return `<a class="el-journey-stop" href="/lesson/extra-${number}" data-lesson-id="${100 + number}" style="--journey-x:40;--journey-y:63" aria-label="المحطة ${number}: درس إضافي ${number}"><img class="el-journey-stop__art" src="${images.generic}" alt=""><span class="el-journey-stop__copy"><span class="el-journey-stop__number">${number}</span><span class="el-journey-stop__title">درس إضافي ${number}</span><span class="el-journey-stop__status" data-journey-status>متاح</span></span></a>`;
+    return `<a class="el-journey-stop" href="/lesson/extra-${number}" data-lesson-id="${100 + number}" style="--journey-x:40.61;--journey-y:60.68" aria-label="المحطة ${number}: درس إضافي ${number}"><img class="el-journey-stop__art" src="${images.generic}" alt=""><span class="el-journey-stop__copy"><span class="el-journey-stop__number">${number}</span><span class="el-journey-stop__title">درس إضافي ${number}</span><span class="el-journey-stop__status" data-journey-status>متاح</span></span></a>`;
   }).join("");
   return `<!doctype html>
   <html lang="ar" dir="rtl" data-mdb-theme="${theme}">
+  <head><style>*, *::before, *::after { box-sizing: border-box; }</style></head>
   <body class="el-journey-page">
     <main id="el-journey" class="el-journey${count > 4 ? " is-long" : ""}" style="--el-journey-world-day:url('${images.day}');--el-journey-world-night:url('${images.night}')">
       <header class="el-journey__bar">
@@ -202,8 +260,8 @@ function markup(theme, count = 2) {
       <div class="el-journey__progress"><span id="el-journey-progress-text">ابدأ أول محطة</span><div class="el-journey__progress-track" role="progressbar" aria-label="تقدم الكورس" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="el-journey-progress-bar" class="el-journey__progress-bar"></div></div></div>
       <section id="el-journey-map" class="el-journey__map" aria-label="خريطة رحلة الدروس">
         <svg class="el-journey__route" aria-hidden="true" preserveAspectRatio="none"><path id="el-journey-route-path"></path></svg>
-        <a class="el-journey-stop" href="/lesson/letters" data-lesson-id="101" style="--journey-x:40;--journey-y:63" aria-label="المحطة 1: الحروف القبطية"><img class="el-journey-stop__art" src="${images.letters}" alt=""><span class="el-journey-stop__copy"><span class="el-journey-stop__number">1</span><span class="el-journey-stop__title">الحروف القبطية</span><span class="el-journey-stop__meta">12 دقيقة</span><span class="el-journey-stop__status" data-journey-status>متاح</span></span></a>
-        <a class="el-journey-stop" href="/lesson/conversation" data-lesson-id="102" style="--journey-x:75;--journey-y:35" aria-label="المحطة 2: كلمات للمحادثة"><img class="el-journey-stop__art" src="${images.conversation}" alt=""><span class="el-journey-stop__copy"><span class="el-journey-stop__number">2</span><span class="el-journey-stop__title">كلمات للمحادثة</span><span class="el-journey-stop__meta">10 دقائق</span><span class="el-journey-stop__status" data-journey-status>متاح</span></span></a>
+        <a class="el-journey-stop" href="/lesson/letters" data-lesson-id="101" style="--journey-x:40.61;--journey-y:60.68" aria-label="المحطة 1: الحروف القبطية"><img class="el-journey-stop__art" src="${images.letters}" alt=""><span class="el-journey-stop__copy"><span class="el-journey-stop__number">1</span><span class="el-journey-stop__title">الحروف القبطية</span><span class="el-journey-stop__meta">12 دقيقة</span><span class="el-journey-stop__status" data-journey-status>متاح</span></span></a>
+        <a class="el-journey-stop" href="/lesson/conversation" data-lesson-id="102" style="--journey-x:69.86;--journey-y:37.62" aria-label="المحطة 2: كلمات للمحادثة"><img class="el-journey-stop__art" src="${images.conversation}" alt=""><span class="el-journey-stop__copy"><span class="el-journey-stop__number">2</span><span class="el-journey-stop__title">كلمات للمحادثة</span><span class="el-journey-stop__meta">10 دقائق</span><span class="el-journey-stop__status" data-journey-status>متاح</span></span></a>
         ${count === 4 ? '' : extras}
       </section>
       <section id="el-journey-list" class="el-journey__list-panel" aria-label="قائمة الدروس"><h2>كل محطات الرحلة</h2><a href="/lesson/letters">الحروف القبطية</a><a href="/lesson/conversation">كلمات للمحادثة</a></section>

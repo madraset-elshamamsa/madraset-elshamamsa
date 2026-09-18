@@ -130,6 +130,7 @@ html[data-mdb-theme="dark"] .el-journey,
 
 .el-journey__back,
 .el-journey__tool {
+    padding: 0.5rem 1rem;
     color: var(--el-journey-ink);
     background: var(--el-journey-panel-muted);
 }
@@ -445,8 +446,9 @@ html[data-mdb-theme="dark"] .el-journey,
 
     .el-journey-stop {
         position: absolute;
-        inset-inline-start: calc(var(--journey-x) * 1%);
-        inset-block-start: calc(var(--journey-y) * 1%);
+        inset-inline: auto;
+        left: var(--journey-anchor-x, 50%);
+        top: var(--journey-anchor-y, 50%);
         display: block;
         width: 10.5rem;
         min-height: 0;
@@ -455,7 +457,7 @@ html[data-mdb-theme="dark"] .el-journey,
         background: transparent;
         border-radius: 0;
         box-shadow: none;
-        transform: translate(50%, -50%);
+        transform: translate(-50%, -8.5rem);
     }
 
     .el-journey-stop:nth-of-type(even) {
@@ -463,6 +465,8 @@ html[data-mdb-theme="dark"] .el-journey,
     }
 
     .el-journey-stop__art {
+        display: block;
+        margin-inline: auto;
         width: 8.5rem;
         height: 8.5rem;
         transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -491,7 +495,7 @@ html[data-mdb-theme="dark"] .el-journey,
     }
 
     .el-journey-stop:hover {
-        transform: translate(50%, calc(-50% - 4px));
+        transform: translate(-50%, calc(-8.5rem - 4px));
         box-shadow: none;
     }
 
@@ -500,11 +504,13 @@ html[data-mdb-theme="dark"] .el-journey,
     }
 
     /* Additional published lessons remain ordered instead of sharing map points. */
-    .el-journey.is-long {
+    .el-journey.is-long,
+    .el-journey.is-vertical {
         background-attachment: fixed;
     }
 
-    .el-journey.is-long .el-journey__map {
+    .el-journey.is-long .el-journey__map,
+    .el-journey.is-vertical .el-journey__map {
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -516,11 +522,13 @@ html[data-mdb-theme="dark"] .el-journey,
         padding: 1rem 0;
     }
 
-    .el-journey.is-long .el-journey__route {
+    .el-journey.is-long .el-journey__route,
+    .el-journey.is-vertical .el-journey__route {
         display: none;
     }
 
-    .el-journey.is-long .el-journey-stop {
+    .el-journey.is-long .el-journey-stop,
+    .el-journey.is-vertical .el-journey-stop {
         position: relative;
         inset: auto;
         display: grid;
@@ -536,39 +544,45 @@ html[data-mdb-theme="dark"] .el-journey,
         transform: none;
     }
 
-    .el-journey.is-long .el-journey-stop:nth-of-type(even) {
+    .el-journey.is-long .el-journey-stop:nth-of-type(even),
+    .el-journey.is-vertical .el-journey-stop:nth-of-type(even) {
         align-self: flex-end;
     }
 
-    .el-journey.is-long .el-journey-stop__copy {
+    .el-journey.is-long .el-journey-stop__copy,
+    .el-journey.is-vertical .el-journey-stop__copy {
         margin: 0;
         padding: 0;
         background: transparent;
         box-shadow: none;
     }
 
-    .el-journey.is-long .el-journey-stop__meta {
+    .el-journey.is-long .el-journey-stop__meta,
+    .el-journey.is-vertical .el-journey-stop__meta {
         display: block;
     }
 
-    .el-journey.is-long .el-journey-stop.is-next {
+    .el-journey.is-long .el-journey-stop.is-next,
+    .el-journey.is-vertical .el-journey-stop.is-next {
         animation: none;
         box-shadow: 0 0 0 4px var(--el-journey-gold), 0 5px 8px rgba(26, 61, 65, 0.22);
     }
 
-    .el-journey.is-long .el-journey-stop.is-next .el-journey-stop__copy {
+    .el-journey.is-long .el-journey-stop.is-next .el-journey-stop__copy,
+    .el-journey.is-vertical .el-journey-stop.is-next .el-journey-stop__copy {
         box-shadow: none;
     }
 
-    .el-journey.is-long .el-journey-stop:hover {
+    .el-journey.is-long .el-journey-stop:hover,
+    .el-journey.is-vertical .el-journey-stop:hover {
         transform: translateY(-4px);
         box-shadow: 0 7px 8px rgba(26, 61, 65, 0.28);
     }
 }
 
 @keyframes el-journey-breathe-desktop {
-    0%, 100% { transform: translate(50%, -50%); }
-    50% { transform: translate(50%, calc(-50% - 5px)); }
+    0%, 100% { transform: translate(-50%, -8.5rem); }
+    50% { transform: translate(-50%, calc(-8.5rem - 5px)); }
 }
 
 @media (pointer: coarse) {
@@ -604,8 +618,7 @@ html[data-mdb-theme="dark"] .el-journey,
     .el-journey *::before,
     .el-journey *::after {
         scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+        animation: none !important;
+        transition: none !important;
     }
 }
