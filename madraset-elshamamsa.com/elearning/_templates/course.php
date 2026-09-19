@@ -141,7 +141,7 @@ if ($journeyConfig) {
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=5" />
     <?php if ($journeyConfig): ?>
-        <link rel="stylesheet" href="/elearning/css/elearning-journey.css?v=3" />
+        <link rel="stylesheet" href="/elearning/css/elearning-journey.css?v=4" />
     <?php endif; ?>
 </head>
 
@@ -370,7 +370,7 @@ if ($journeyConfig) {
                 'lessons' => $journeyLessons,
             ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
         </script>
-        <script src="/elearning/js/elearning-journey.js?v=3"></script>
+        <script src="/elearning/js/elearning-journey.js?v=4"></script>
     <?php else: ?>
         <script>
             window.ElearningPage = <?php echo json_encode(['type' => 'course', 'courseId' => $courseId], JSON_UNESCAPED_SLASHES); ?>;
