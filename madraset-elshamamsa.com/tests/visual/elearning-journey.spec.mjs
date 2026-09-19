@@ -25,6 +25,71 @@ const scenarios = [
   { name: "mobile-night", width: 390, height: 844, theme: "dark" },
 ];
 
+for (const viewport of [
+  { width: 1280, height: 720, theme: "light" },
+  { width: 1366, height: 768, theme: "light" },
+  { width: 1440, height: 732, theme: "dark" },
+  { width: 2560, height: 1080, theme: "dark" },
+]) {
+  test(`three-lesson journey keeps illustrated landmarks at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: viewport.theme });
+    await page.setContent(markup(viewport.theme));
+    await page.evaluate(({ numbers }) => {
+      const map = document.querySelector("#el-journey-map");
+      map.insertAdjacentHTML("beforeend", `<a class="el-journey-stop" href="/lesson/numbers" data-lesson-id="103" style="--journey-x:85.29;--journey-y:26.89" aria-label="المحطة 3: الأرقام"><img class="el-journey-stop__art" src="${numbers}" alt=""><span class="el-journey-stop__copy"><span class="el-journey-stop__number">3</span><span class="el-journey-stop__title">الأرقام</span><span class="el-journey-stop__status" data-journey-status>متاح</span></span></a>`);
+      window.ElearningJourney = { courseId: 42, worldGeometry: { width: 1672, height: 941 } };
+    }, images);
+    await page.addStyleTag({ path: journeyCss });
+    await page.addScriptTag({ path: journeyJs });
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+    const root = page.locator("#el-journey");
+    await expect(root).not.toHaveClass(/is-vertical/);
+    await expect(page.locator("#el-journey-route-path")).toHaveAttribute("d", /^M /);
+
+    const landmarkSizes = await page.locator(".el-journey-stop__art").evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().height)
+    );
+    const expectedSize = Math.min(136, Math.max(80, viewport.height * 0.1));
+    for (const size of landmarkSizes) expect(Math.abs(size - expectedSize)).toBeLessThan(1);
+
+    if (viewport.width === 1280 || viewport.width === 1440) {
+      await page.getByRole("button", { name: "ابدأ الرحلة" }).click();
+      await page.screenshot({
+        fullPage: true,
+        animations: "disabled",
+        path: test.info().outputPath(`short-wide-${viewport.theme}.png`),
+      });
+    }
+  });
+}
+
+test("short-wide landmarks retain next-stop motion and hover lift", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setContent(markup("light"));
+  await page.evaluate(({ numbers }) => {
+    const map = document.querySelector("#el-journey-map");
+    map.insertAdjacentHTML("beforeend", `<a class="el-journey-stop" href="/lesson/numbers" data-lesson-id="103" style="--journey-x:85.29;--journey-y:26.89" aria-label="المحطة 3: الأرقام"><img class="el-journey-stop__art" src="${numbers}" alt=""><span class="el-journey-stop__copy"><span class="el-journey-stop__number">3</span><span class="el-journey-stop__title">الأرقام</span><span class="el-journey-stop__status" data-journey-status>متاح</span></span></a>`);
+    window.ElearningJourney = { courseId: 42, worldGeometry: { width: 1672, height: 941 } };
+    window.ElearningApi = { loadSession: () => Promise.resolve({ authenticated: false }) };
+  }, images);
+  await page.addStyleTag({ path: journeyCss });
+  await page.addScriptTag({ path: journeyJs });
+  await expect(page.locator("#el-journey")).not.toHaveClass(/is-vertical/);
+
+  const nextStop = page.locator(".el-journey-stop.is-next");
+  await expect(nextStop).toHaveCount(1);
+  await expect(nextStop).toHaveCSS("animation-name", "el-journey-breathe-desktop");
+  await page.getByRole("button", { name: "ابدأ الرحلة" }).click();
+
+  const availableStop = page.locator(".el-journey-stop").nth(1);
+  const beforeHover = await availableStop.boundingBox();
+  await availableStop.hover();
+  await expect.poll(async () => (await availableStop.boundingBox()).y).toBeLessThan(beforeHover.y - 3);
+});
+
 for (const viewport of [{ width: 1920, height: 1080 }, { width: 3440, height: 1440 }, { width: 768, height: 1024 }]) {
   test(`landmarks share background coordinates at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
