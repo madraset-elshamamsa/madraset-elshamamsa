@@ -285,8 +285,8 @@
                 <h2><i class="fas fa-hands-helping me-1"></i>راعي خدمتنا</h2>
                 <div class="text-center">
                     <figure class="figure mx-auto mb-3">
-                        <img src="https://assets.madraset-elshamamsa.com/images/5odam/AbonaYasho3.jpeg" class="figure-img img-fluid rounded shadow-3"
-                            alt="صورة أبونا يشوع تيمور - راعي خدمتنا" />
+                        <img src="https://assets.madraset-elshamamsa.com/images/5odam/AbonaYasho3.jpeg"
+                            class="figure-img img-fluid rounded shadow-3" alt="صورة أبونا يشوع تيمور - راعي خدمتنا" />
                         <figcaption class="figure-caption">أبونا يشوع تيمور - راعي خدمتنا</figcaption>
                     </figure>
                 </div>
@@ -297,7 +297,8 @@
                     <div class="carousel-inner">
                         <div class="carousel-item active text-center">
                             <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/FrancisAbadir.jpg" class="figure-img img-fluid rounded shadow-3"
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/FrancisAbadir.jpg"
+                                    class="figure-img img-fluid rounded shadow-3"
                                     alt="صورة الدياكون فرنسيس أبادير - أمين خدمتنا" />
                                 <figcaption class="figure-caption text-start">الدياكون فرنسيس أبادير - أمين خدمتنا
                                 </figcaption>
@@ -305,8 +306,8 @@
                         </div>
                         <div class="carousel-item text-center">
                             <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/MiriamAsaad.jpeg" class="figure-img img-fluid rounded shadow-3"
-                                    alt="صورة ميس ميريام أسعد" />
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/MiriamAsaad.jpeg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة ميس ميريام أسعد" />
                                 <figcaption class="figure-caption text-start">
                                     ميس ميريام أسعد - مساعد أمين خدمتنا
                                 </figcaption>
@@ -361,13 +362,6 @@
                         </div>
                         <div class="carousel-item text-center">
                             <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Al7an/BeshoyYasser.jpg"
-                                    class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل بيشوي ياسر" />
-                                <figcaption class="figure-caption text-start">أنكل بيشوي ياسر</figcaption>
-                            </figure>
-                        </div>
-                        <div class="carousel-item text-center">
-                            <figure class="figure mb-3">
                                 <img src="https://assets.madraset-elshamamsa.com/images/5odam/Al7an/MathiewBotros.jpeg"
                                     class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل ماتيو بطرس" />
                                 <figcaption class="figure-caption text-start">أنكل ماتيو بطرس</figcaption>
@@ -392,13 +386,6 @@
                                 <img src="https://assets.madraset-elshamamsa.com/images/5odam/Al7an/MarianReda.jpg"
                                     class="figure-img img-fluid rounded shadow-3" alt="صورة ميس ماريان رضا" />
                                 <figcaption class="figure-caption text-start">ميس ماريان رضا</figcaption>
-                            </figure>
-                        </div>
-                        <div class="carousel-item text-center">
-                            <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Al7an/ArsanyOsama.jpg"
-                                    class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل أرساني أسامة" />
-                                <figcaption class="figure-caption text-start">أنكل أرساني أسامة</figcaption>
                             </figure>
                         </div>
                         <div class="carousel-item text-center">
@@ -444,13 +431,6 @@
                         </div>
                         <div class="carousel-item text-center">
                             <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Coptic/TasoniMonica.jpg"
-                                    class="figure-img img-fluid rounded shadow-3" alt="صورة تاسوني مونيكا" />
-                                <figcaption class="figure-caption text-start">تاسوني مونيكا</figcaption>
-                            </figure>
-                        </div>
-                        <div class="carousel-item text-center">
-                            <figure class="figure mb-3">
                                 <img src="https://assets.madraset-elshamamsa.com/images/5odam/Coptic/AmalMikhail.jpg"
                                     class="figure-img img-fluid rounded shadow-3" alt="صورة ميس أمال ميخائيل" />
                                 <figcaption class="figure-caption text-start">ميس أمال ميخائيل</figcaption>
@@ -461,6 +441,13 @@
                                 <img src="https://assets.madraset-elshamamsa.com/images/5odam/Coptic/MargyYoussef.jpg"
                                     class="figure-img img-fluid rounded shadow-3" alt="صورة ميس مارجي يوسف" />
                                 <figcaption class="figure-caption text-start">ميس مارجي يوسف</figcaption>
+                            </figure>
+                        </div>
+                        <div class="carousel-item text-center">
+                            <figure class="figure mb-3">
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Nezam/SaraSelim.jpg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة ميس سارة سليم" />
+                                <figcaption class="figure-caption text-start">ميس سارة سليم</figcaption>
                             </figure>
                         </div>
                         <div class="carousel-item text-center">
@@ -497,7 +484,8 @@
                     <div class="carousel-inner">
                         <div class="carousel-item active text-center">
                             <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/JohnAdel.jpg" class="figure-img img-fluid rounded shadow-3"
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/JohnAdel.jpg"
+                                    class="figure-img img-fluid rounded shadow-3"
                                     alt="صورة أنكل جون عادل - قائد فريق الطقس" />
                                 <figcaption class="figure-caption text-start">أنكل جون عادل - قائد فريق الطقس
                                 </figcaption>
@@ -512,13 +500,6 @@
                         </div>
                         <div class="carousel-item text-center">
                             <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/MarioYousry.jpg"
-                                    class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل ماريو يسري" />
-                                <figcaption class="figure-caption text-start">أنكل ماريو يسري</figcaption>
-                            </figure>
-                        </div>
-                        <div class="carousel-item text-center">
-                            <figure class="figure mb-3">
                                 <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/RamezIbrahim.jpg"
                                     class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل رامز إبراهيم" />
                                 <figcaption class="figure-caption text-start">أنكل رامز إبراهيم</figcaption>
@@ -526,44 +507,9 @@
                         </div>
                         <div class="carousel-item text-center">
                             <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Coptic/SimaHany.jpg"
-                                    class="figure-img img-fluid rounded shadow-3" alt="صورة ميس سيما هاني" />
-                                <figcaption class="figure-caption text-start">ميس سيما هاني</figcaption>
-                            </figure>
-                        </div>
-                        <div class="carousel-item text-center">
-                            <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/KirollosMagdi.jpg"
-                                    class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل كيرلس مجدي" />
-                                <figcaption class="figure-caption text-start">أنكل كيرلس مجدي</figcaption>
-                            </figure>
-                        </div>
-                        <div class="carousel-item text-center">
-                            <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/KirolosSamy.jpg"
-                                    class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل كيرلس سامي" />
-                                <figcaption class="figure-caption text-start">أنكل كيرلس سامي</figcaption>
-                            </figure>
-                        </div>
-                        <div class="carousel-item text-center">
-                            <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/HelanaAtef.jpg"
-                                    class="figure-img img-fluid rounded shadow-3" alt="صورة ميس هيلانة عاطف" />
-                                <figcaption class="figure-caption text-start">ميس هيلانة عاطف</figcaption>
-                            </figure>
-                        </div>
-                        <div class="carousel-item text-center">
-                            <figure class="figure mb-3">
                                 <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/DianaKhairy.jpg"
                                     class="figure-img img-fluid rounded shadow-3" alt="صورة ميس ديانا خيري" />
                                 <figcaption class="figure-caption text-start">ميس ديانا خيري</figcaption>
-                            </figure>
-                        </div>
-                        <div class="carousel-item text-center">
-                            <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/MadonnaBassem.jpg"
-                                    class="figure-img img-fluid rounded shadow-3" alt="صورة ميس مادونا باسم" />
-                                <figcaption class="figure-caption text-start">ميس مادونا باسم</figcaption>
                             </figure>
                         </div>
                     </div>
@@ -586,8 +532,8 @@
                     <div class="carousel-inner">
                         <div class="carousel-item active text-center">
                             <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/MiriamAsaad.jpeg" class="figure-img img-fluid rounded shadow-3"
-                                    alt="صورة ميس ميريام أسعد" />
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/MiriamAsaad.jpeg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة ميس ميريام أسعد" />
                                 <figcaption class="figure-caption text-start">
                                     ميس ميريام أسعد
                                 </figcaption>
@@ -639,8 +585,8 @@
                         </div>
                         <div class="carousel-item text-center">
                             <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Al7an/FadyEhab.jpg" class="figure-img img-fluid rounded shadow-3"
-                                    alt="صورة أنكل فادي إيهاب" />
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Al7an/FadyEhab.jpg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل فادي إيهاب" />
                                 <figcaption class="figure-caption text-start">أنكل فادي إيهاب - أحد مؤسسي المدرسة ... و
                                     في
                                     كلمة: مثل أعلى لينا دايماً</figcaption>
@@ -659,14 +605,78 @@
                             <figure class="figure mb-3">
                                 <img src="https://assets.madraset-elshamamsa.com/images/5odam/Al7an/MekhailAtef.jpg"
                                     class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل ميخائيل عاطف" />
-                                <figcaption class="figure-caption text-start">أنكل ميخائيل عاطف - دور رائع في تسجيل و تجميع
+                                <figcaption class="figure-caption text-start">أنكل ميخائيل عاطف - دور رائع في تسجيل و
+                                    تجميع
                                     الألحان و في كتب المدرسة</figcaption>
                             </figure>
                         </div>
                         <div class="carousel-item text-center">
                             <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/MinaAdel.jpg" class="figure-img img-fluid rounded shadow-3"
-                                    alt="صورة أنكل مينا عادل" />
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Coptic/TasoniMonica.jpg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة تاسوني مونيكا" />
+                                <figcaption class="figure-caption text-start">تاسوني مونيكا</figcaption>
+                            </figure>
+                        </div>
+                        <div class="carousel-item text-center">
+                            <figure class="figure mb-3">
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/MadonnaBassem.jpg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة ميس مادونا باسم" />
+                                <figcaption class="figure-caption text-start">ميس مادونا باسم</figcaption>
+                            </figure>
+                        </div>
+                        <div class="carousel-item text-center">
+                            <figure class="figure mb-3">
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/HelanaAtef.jpg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة ميس هيلانة عاطف" />
+                                <figcaption class="figure-caption text-start">ميس هيلانة عاطف</figcaption>
+                            </figure>
+                        </div>
+                        <div class="carousel-item text-center">
+                            <figure class="figure mb-3">
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Coptic/SimaHany.jpg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة ميس سيما هاني" />
+                                <figcaption class="figure-caption text-start">ميس سيما هاني</figcaption>
+                            </figure>
+                        </div>
+                        <div class="carousel-item text-center">
+                            <figure class="figure mb-3">
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/MarioYousry.jpg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل ماريو يسري" />
+                                <figcaption class="figure-caption text-start">أنكل ماريو يسري</figcaption>
+                            </figure>
+                        </div>
+                        <div class="carousel-item text-center">
+                            <figure class="figure mb-3">
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/KirollosMagdi.jpg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل كيرلس مجدي" />
+                                <figcaption class="figure-caption text-start">أنكل كيرلس مجدي</figcaption>
+                            </figure>
+                        </div>
+                        <div class="carousel-item text-center">
+                            <figure class="figure mb-3">
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/KirolosSamy.jpg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل كيرلس سامي" />
+                                <figcaption class="figure-caption text-start">أنكل كيرلس سامي</figcaption>
+                            </figure>
+                        </div>
+                        <div class="carousel-item text-center">
+                            <figure class="figure mb-3">
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Al7an/ArsanyOsama.jpg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل أرساني أسامة" />
+                                <figcaption class="figure-caption text-start">أنكل أرساني أسامة</figcaption>
+                            </figure>
+                        </div>
+                        <div class="carousel-item text-center">
+                            <figure class="figure mb-3">
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Al7an/BeshoyYasser.jpg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل بيشوي ياسر" />
+                                <figcaption class="figure-caption text-start">أنكل بيشوي ياسر</figcaption>
+                            </figure>
+                        </div>
+                        <div class="carousel-item text-center">
+                            <figure class="figure mb-3">
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/MinaAdel.jpg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل مينا عادل" />
                                 <figcaption class="figure-caption text-start">أنكل مينا عادل</figcaption>
                             </figure>
                         </div>
@@ -717,13 +727,6 @@
                                 <img src="https://assets.madraset-elshamamsa.com/images/5odam/Al7an/MariaRaouf.jpg"
                                     class="figure-img img-fluid rounded shadow-3" alt="صورة ميس ماريا رؤوف" />
                                 <figcaption class="figure-caption text-start">ميس ماريا رؤوف</figcaption>
-                            </figure>
-                        </div>
-                        <div class="carousel-item text-center">
-                            <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Nezam/SaraSelim.jpg"
-                                    class="figure-img img-fluid rounded shadow-3" alt="صورة ميس سارة سليم" />
-                                <figcaption class="figure-caption text-start">ميس سارة سليم</figcaption>
                             </figure>
                         </div>
                         <div class="carousel-item text-center">
@@ -852,8 +855,8 @@
                         </div>
                         <div class="carousel-item text-center">
                             <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/MiraAtia.jpg" class="figure-img img-fluid rounded shadow-3"
-                                    alt="صورة ميس ميرا عطية" />
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/MiraAtia.jpg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة ميس ميرا عطية" />
                                 <figcaption class="figure-caption text-start">ميس ميرا عطية</figcaption>
                             </figure>
                         </div>
@@ -908,8 +911,8 @@
                         </div>
                         <div class="carousel-item text-center">
                             <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/MinaFawzy.jpg" class="figure-img img-fluid rounded shadow-3"
-                                    alt="صورة أنكل مينا فوزي" />
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/MinaFawzy.jpg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل مينا فوزي" />
                                 <figcaption class="figure-caption text-start">أنكل مينا فوزي</figcaption>
                             </figure>
                         </div>
@@ -922,8 +925,8 @@
                         </div>
                         <div class="carousel-item text-center">
                             <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/RamyHany.jpg" class="figure-img img-fluid rounded shadow-3"
-                                    alt="صورة أنكل رامي هاني" />
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/RamyHany.jpg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل رامي هاني" />
                                 <figcaption class="figure-caption text-start">أنكل رامي هاني</figcaption>
                             </figure>
                         </div>
@@ -971,8 +974,8 @@
                         </div>
                         <div class="carousel-item text-center">
                             <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Nezam/MinaNagy.jpg" class="figure-img img-fluid rounded shadow-3"
-                                    alt="صورة أنكل مينا ناجي" />
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Nezam/MinaNagy.jpg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل مينا ناجي" />
                                 <figcaption class="figure-caption text-start">أنكل مينا ناجي</figcaption>
                             </figure>
                         </div>
@@ -992,8 +995,8 @@
                         </div>
                         <div class="carousel-item text-center">
                             <figure class="figure mb-3">
-                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/AlaaSayed.jpg" class="figure-img img-fluid rounded shadow-3"
-                                    alt="صورة أنكل علاء سيد" />
+                                <img src="https://assets.madraset-elshamamsa.com/images/5odam/Taqs/AlaaSayed.jpg"
+                                    class="figure-img img-fluid rounded shadow-3" alt="صورة أنكل علاء سيد" />
                                 <figcaption class="figure-caption text-start">أنكل علاء سيد</figcaption>
                             </figure>
                         </div>
