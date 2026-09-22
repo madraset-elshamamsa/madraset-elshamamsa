@@ -74,8 +74,9 @@ test('configured course template progressively enhances the existing lesson list
     assert.match(template, /id="el-journey-list-toggle"/);
     assert.match(template, /id="el-journey-list"/);
     assert.match(template, /window\.ElearningJourney\s*=/);
-    assert.match(template, /elearning-journey\.css\?v=2/);
-    assert.match(template, /elearning-journey\.js\?v=2/);
+    assert.match(template, /elearning-journey\.css\?v=4/);
+    assert.match(template, /elearning-journey\.js\?v=4/);
+    assert.match(template, /'worldGeometry' => \$journeyConfig\['worldGeometry'\]/);
     assert.match(template, /elearning_lesson_href\(\$lesson\)/);
     assert.doesNotMatch(template, /Ø|Ù|Ã|�|\\u[0-9a-f]{4}/i);
 });
@@ -97,6 +98,7 @@ test('journey styles cover responsive RTL, themes, touch, focus, and reduced mot
     assert.match(styles, /--el-journey-world-day/);
     assert.match(styles, /--el-journey-world-night/);
     assert.match(styles, /@media \(min-width:\s*768px\)/);
+    assert.match(styles, /--el-journey-landmark-size:\s*clamp\(5rem,\s*10svh,\s*8\.5rem\)/);
     assert.match(styles, /@media \(pointer:\s*coarse\)/);
     assert.match(styles, /min-(?:width|height):\s*44px/);
     assert.match(styles, /:focus-visible/);

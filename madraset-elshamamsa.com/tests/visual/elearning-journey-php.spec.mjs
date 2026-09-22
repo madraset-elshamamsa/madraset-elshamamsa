@@ -16,6 +16,8 @@ test('real PHP template emits four curriculum stops, assets and normal routing',
   expect(await page.locator('.el-journey-stop img').evaluateAll((images) => images.every((img) => img.complete && img.naturalWidth > 0))).toBe(true);
   const contract = await page.evaluate(() => window.ElearningJourney);
   expect(contract.courseSlug).toBe('coptic-primary-1-2');
+  expect(contract.worldGeometry).toEqual({ width: 1672, height: 941 });
+  expect(contract.lessons[1].x).toBe(40.61);
   expect(contract.lessons).toHaveLength(4);
   expect(contract.lessons[0].landmark).toContain('landmark-why-coptic.webp');
   expect(contract.lessons[3].landmark).toContain('landmark-numbers.webp');

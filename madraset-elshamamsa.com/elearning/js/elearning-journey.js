@@ -31,8 +31,9 @@
     if (listPanel) listPanel.hidden = true;
     if (volumeInput) volumeInput.value = String(audioPreference.volume);
     updateSoundButton();
-    drawRoute();
-    window.addEventListener('resize', debounce(drawRoute, 120));
+    refreshWorld();
+    window.addEventListener('resize', debounce(refreshWorld, 120));
+    if (document.fonts) document.fonts.ready.then(refreshWorld);
 
     if (!audioPreference.started && startPanel) {
         startPanel.hidden = false;
@@ -59,6 +60,7 @@
             listToggle.setAttribute('aria-expanded', String(opening));
             listToggle.setAttribute('aria-pressed', String(opening));
             if (opening) listPanel.querySelector('a, button')?.focus();
+            refreshWorld();
         });
     }
 
@@ -183,23 +185,64 @@
             progressBar.parentElement?.setAttribute('aria-valuenow', String(pct));
         }
         if (progressText) progressText.textContent = completedCount + ' من ' + stops.length + ' دروس';
+        refreshWorld();
+    }
+
+    function refreshWorld() {
+        if (!map || !routePath) return;
+        root.classList.remove('is-vertical');
+        routePath.setAttribute('d', '');
+        // Allow the responsive stage and scrollbar to settle before measuring.
+        window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(drawRoute);
+        });
     }
 
     function drawRoute() {
-        if (!map || !routePath || window.innerWidth < 768) return;
+        if (!map || !routePath) return;
+        routePath.setAttribute('d', '');
+        if (window.innerWidth < 768) return;
+        if (root.classList.contains('is-vertical')) return;
         if (root.classList.contains('is-long')) {
-            routePath.setAttribute('d', '');
             return;
         }
+        var geometry = page.worldGeometry;
+        if (!geometry || !(geometry.width > 0) || !(geometry.height > 0)) {
+            root.classList.add('is-vertical');
+            return;
+        }
+        var worldRect = root.getBoundingClientRect();
         var mapRect = map.getBoundingClientRect();
+        var barBottom = root.querySelector('.el-journey__bar').getBoundingClientRect().bottom;
+        var scale = Math.max(worldRect.width / geometry.width, worldRect.height / geometry.height);
+        var width = geometry.width * scale;
+        var height = geometry.height * scale;
+        var offsetX = worldRect.left + (worldRect.width - width) / 2 - mapRect.left;
+        var offsetY = worldRect.top + (worldRect.height - height) / 2 - mapRect.top;
         var stops = Array.from(map.querySelectorAll('.el-journey-stop'));
         var points = stops.map(function (stop) {
-            var rect = stop.getBoundingClientRect();
-            return {
-                x: rect.left + rect.width / 2 - mapRect.left,
-                y: rect.top + rect.height / 2 - mapRect.top
-            };
+            var x = offsetX + (1 - Number(stop.style.getPropertyValue('--journey-x')) / 100) * width;
+            var y = offsetY + Number(stop.style.getPropertyValue('--journey-y')) / 100 * height;
+            stop.style.setProperty('--journey-anchor-x', x + 'px');
+            stop.style.setProperty('--journey-anchor-y', y + 'px');
+            var art = stop.querySelector('.el-journey-stop__art');
+            return { x: x, y: y, left: x - stop.offsetWidth / 2,
+                right: x + stop.offsetWidth / 2, top: y - art.offsetHeight,
+                bottom: y - art.offsetHeight + stop.offsetHeight };
         });
+        // A cropped or crowded world must never hide a published destination.
+        var unsafe = points.some(function (point, index) {
+            return point.left < 12 || point.right > mapRect.width - 12
+                || point.top < barBottom - mapRect.top + 8 || point.bottom > worldRect.bottom - mapRect.top - 8
+                || points.slice(0, index).some(function (other) {
+                    return point.left < other.right + 12 && point.right + 12 > other.left
+                        && point.top < other.bottom + 12 && point.bottom + 12 > other.top;
+                });
+        });
+        if (unsafe) {
+            root.classList.add('is-vertical');
+            return;
+        }
         if (points.length < 2) {
             routePath.setAttribute('d', '');
             return;
