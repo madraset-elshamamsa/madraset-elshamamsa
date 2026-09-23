@@ -18,7 +18,7 @@ $csp .= "style-src 'self' 'unsafe-inline' https://cdn.datatables.net https://use
 $csp .= "img-src 'self' data: https://madraset-elshamamsa.com https://assets.madraset-elshamamsa.com https://onesignal.com https://www.googletagmanager.com; ";
 $csp .= "font-src 'self' https://use.fontawesome.com https://fonts.gstatic.com https://assets.madraset-elshamamsa.com https://madraset-elshamamsa.com; ";
 $csp .= "connect-src 'self' https://madraset-elshamamsa.com https://assets.madraset-elshamamsa.com https://onesignal.com http://localhost:5173 ws://localhost:5173 https://www.google-analytics.com https://api.onesignal.com https://ibyn6j0rv7-dsn.algolia.net https://ibyn6j0rv7-1.algolianet.com https://ibyn6j0rv7-2.algolianet.com https://ibyn6j0rv7-3.algolianet.com https://insights.algolia.io https://cdn.onesignal.com https://challenges.cloudflare.com https://connect.facebook.net; ";
-$csp .= "frame-src 'self' https://www.youtube.com https://sketchfab.com https://challenges.cloudflare.com; ";
+$csp .= "frame-src 'self' https://www.youtube.com https://sketchfab.com https://challenges.cloudflare.com https://www.youtube-nocookie.com/; ";
 $csp .= "manifest-src 'self' https://madraset-elshamamsa.com; ";
 
 if (!headers_sent()) {
