@@ -13,13 +13,30 @@ elif [[ "$mode" != 'apply' ]]; then
   exit 2
 fi
 
-for asset in chatbot/ai-beta.css chatbot/ai-beta.js; do
-  source_file="${site_root%/}/${asset}"
+manifest_file="${site_root%/}/site-cdn-assets.json"
+assets=()
+
+if [[ -f "$manifest_file" ]]; then
+  script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  manifest_rows="$(node "$script_dir/read-site-cdn-assets.mjs" "$manifest_file")"
+  mapfile -t assets <<< "$manifest_rows"
+else
+  # Retained releases created before the manifest existed still need the two
+  # original Ask Zico assets during rollback.
+  assets=(
+    $'chatbot/ai-beta.css\tstatic-js-css/chatbot/ai-beta.css\ttext/css; charset=utf-8\tpublic, max-age=14400'
+    $'chatbot/ai-beta.js\tstatic-js-css/chatbot/ai-beta.js\ttext/javascript; charset=utf-8\tpublic, max-age=14400'
+  )
+fi
+
+for asset in "${assets[@]}"; do
+  IFS=$'\t' read -r source_path r2_key content_type cache_control <<< "$asset"
+  source_file="${site_root%/}/${source_path}"
   [[ -f "$source_file" ]] || { echo "Missing page asset: $source_file" >&2; exit 1; }
-  aws s3 cp "$source_file" "s3://${R2_BUCKET}/static-js-css/${asset}" \
+  aws s3 cp "$source_file" "s3://${R2_BUCKET}/${r2_key}" \
     --endpoint-url "$R2_ENDPOINT" \
-    --cache-control 'public, max-age=14400' \
-    --content-type "$(case "$asset" in *.css) printf 'text/css; charset=utf-8' ;; *) printf 'text/javascript; charset=utf-8' ;; esac)" \
+    --cache-control "$cache_control" \
+    --content-type "$content_type" \
     --only-show-errors \
     "${dry_run[@]}"
 done

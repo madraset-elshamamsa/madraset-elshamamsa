@@ -2,6 +2,12 @@
 !cdn/scripts/
 !cdn/scripts/**
 !cdn/README.md
+!cdn/images/
+/cdn/images/*
+!cdn/images/elearning/
+/cdn/images/elearning/*
+!cdn/images/elearning/ready-for-liturgy/
+!cdn/images/elearning/ready-for-liturgy/**
 
 madraset-elshamamsa.com/build/
 madraset-elshamamsa.com/node_modules/
