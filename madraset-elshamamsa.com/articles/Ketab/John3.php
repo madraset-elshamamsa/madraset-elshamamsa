@@ -11,7 +11,7 @@ $sefrId = 34;
 <?php include("SefrSummary/sefr-summary-head.php"); ?>
 <!-- Head start, depends on its ID ;) -->
 
-<body onload="incrementViewsCounter();">
+<body onload="initializePage();">
     <!-- Body start -->
 
     <header>

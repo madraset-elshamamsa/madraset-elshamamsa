@@ -11,7 +11,7 @@ $sefrId = 22;
 <?php include("SefrSummary/sefr-summary-head.php"); ?>
 <!-- Head start, depends on its ID ;) -->
 
-<body onload="incrementViewsCounter();">
+<body onload="initializePage();">
     <!-- Body start -->
 
     <header>
@@ -25,14 +25,14 @@ $sefrId = 22;
         <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/announcement.php"); ?>
 
         <?php include("SefrSummary/sefr-summary-intro.php"); ?>
-        
+
         <?php include("SefrSummary/sefr-summary-disclaimer.php"); ?>
 
         <?php include("SefrSummary/sefr-summary-about.php"); ?>
 
         <?php include("SefrSummary/sefr-summary-tartib.php"); ?>
 
-        <?php include("SefrSummary/Corinth2/corinth2-body.php"); ?>        
+        <?php include("SefrSummary/Corinth2/corinth2-body.php"); ?>
 
         <?php include("SefrSummary/sefr-summary-references.php"); ?>
 
