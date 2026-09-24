@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "source": "chatbot/ai-beta.css",
+      "r2Key": "static-js-css/chatbot/ai-beta.css",
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "chatbot/ai-beta.js",
+      "r2Key": "static-js-css/chatbot/ai-beta.js",
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "elearning/css/elearning-ready-for-liturgy.css",
+      "r2Key": "static-js-css/elearning/elearning-ready-for-liturgy.css",
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "elearning/js/elearning-ready-for-liturgy.js",
+      "r2Key": "static-js-css/elearning/elearning-ready-for-liturgy.js",
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
+    }
+  ]
+}
