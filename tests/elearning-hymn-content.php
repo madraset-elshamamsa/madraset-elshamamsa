@@ -58,6 +58,17 @@ if (elearning_convert_avva_shenouda('Ajioc8') !== null) {
     fwrite(STDERR, "legacy Coptic conversion: unsupported characters must use the safe fallback\n");
     exit(1);
 }
+if (elearning_convert_avva_shenouda('`anal398yin') !== "ⲁ̀ⲛⲁⲗⲏⲯⲓⲛ") {
+    fwrite(STDERR, "legacy Coptic conversion: reviewed ascent ligature was not converted\n");
+    exit(1);
+}
+
+$amenHtml = elearning_render_hymn_lesson([
+    'URL' => '/al7an/php/Odas/AminAminBemawtek.php',
+    'la7nText' => json_encode(['la7nCoptic' => ['ke t3n `anal398yin cov `nt3c ovranic']], JSON_UNESCAPED_UNICODE),
+]);
+expectContains('class="el-hymn-coptic el-coptic-block"', $amenHtml, 'Amen uses the Unicode Coptic font');
+expectContains('ⲁ̀ⲛⲁⲗⲏⲯⲓⲛ', $amenHtml, 'Amen preserves the reviewed Coptic word');
 
 $legacyHtml = elearning_render_hymn_lesson([
     'La7nTitle' => 'أجيوس',
