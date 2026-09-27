@@ -24,6 +24,18 @@
       "r2Key": "static-js-css/elearning/elearning-ready-for-liturgy.js",
       "contentType": "text/javascript; charset=utf-8",
       "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "elearning/css/elearning-service-vestments.css",
+      "r2Key": "static-js-css/elearning/elearning-service-vestments.css",
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "elearning/js/elearning-service-vestments.js",
+      "r2Key": "static-js-css/elearning/elearning-service-vestments.js",
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
     }
   ]
 }

@@ -160,9 +160,168 @@ approval gates and release limitations are in
 `migration/elearning/numbers-activity-review.md`. Local implementation is verified;
 presentation/Coptic sign-off and publication checks are deliberately still pending.
 
+## Local implementation review: Service Vestments (1013)
+
+Implementation authorized on 2026-09-26 with `PLAN_APPROVED` and
+`ARCHITECTURE_APPROVED`. Isolated website/content bases: `622d445` / `c764b17`.
+Original main worktrees, curriculum files and unrelated edits were preserved.
+
+- [x] Updated MDX from `L2-Primary-1&2.docx`, SHA-256
+      `6ba8747d1722ab10e35931f5fc2c0448d17a9352918be0a2434bc220578bb053`;
+      visual comparison edition `L2-Primary-1&2_v4.pdf`, SHA-256
+      `62aefe779c86c2b506e0ab4754d45b3230c71007634d56d5549f979c1471a37e`,
+      printed page 20 / PDF page 21. Both psalms, all teaching paragraphs,
+      garment meanings, preparation timing, blessings and bishop/patriarch
+      details remain readable. Three source illustrations and confirmed alt
+      descriptions are retained; the third object is reused.
+- [x] Seven markers and matching labelled controls open six unique cards.
+      Four freely accessible stages include complete reading, matching,
+      meaning/timing questions, hints, explanations and unlimited retries.
+- [x] Real PHP-reader fixture tests cover 360, 768 and 1280px in both themes,
+      keyboard-origin visible focus, native touch, minimum 44px controls,
+      text contrast, overflow, reduced motion and JavaScript disabled.
+      Every source/generated image loads in the no-JavaScript reader.
+- [x] Shared-player lifecycle checks cover repeated selections, replay,
+      stop, mute, missing recordings, illustration/stage changes, page hiding
+      and pagehide. No narration starts before a user action.
+- [x] Practice-only persistence, malformed/unavailable storage, reload and
+      cross-tab updates are checked. Practice never sends an official
+      `completed` request; the existing reader's `in_progress` request is
+      preserved. No practice points or official completion changes occur.
+- [x] Website build and PHP syntax checks pass. Six lesson-specific content
+      tests and three manifest checks pass. Both build-regression checks pass.
+      Content validation passes for 20 records, six courses and ten Coptic reviews.
+- [x] Read-only code review completed. Portable content-root configuration,
+      historical approval preservation and pending updated-edition review are
+      checked. The loader's existing published-record flags remain intact;
+      they do not grant updated-edition/presentation approval.
+- [x] Exact inventory in the content checkout's
+      `migration/elearning/service-vestments-media.json` contains six available
+      image objects and six unavailable recording objects, plus two code assets
+      and one canonical HTML object. Website/content fragment hashes match.
+- [x] The scoped publisher test plans one HTML object, HTML UTF-8 content type,
+      five-minute caching and no deletes. Pipeline-script edits still set broad
+      sync flags: **do not dispatch the ordinary content publication workflow**.
+      Use the existing publisher against the isolated one-file source set after
+      full-output verification and exact `MIGRATION_APPROVED`.
+- [x] Actual eLearning route build passes (15 lesson fragments), followed by
+      the existing postprocessor and `verify-interactive.mjs --require-all`.
+      All five canonical interactive outputs match, including the four previous
+      lessons. The two versioned source images use existing native MDX
+      figure/image markup; the global hash-only `Figure` validator is unchanged.
+- [ ] Standard full content build remains blocked by unrelated blog/category
+      export timeouts on this Windows host. A retry with two workers and a
+      300-second timeout also timed out and was stopped. The temporary local
+      performance settings were removed; original configuration bytes match Git.
+      The installed Next selective-build glob ignores the `src/` prefix;
+      eLearning verification used its existing `NEXT_PRIVATE_APP_PATHS` route
+      selector and `--experimental-app-only`, without source/config changes.
+- [ ] Full eLearning suite: 71 passed / one unrelated existing local source
+      mismatch (`L5-E3dady.docx` contains 36 Heading 2 lessons; test expects 37).
+      Curriculum and that test remain unchanged.
+- [x] The verified generated lesson was copied into an isolated source directory.
+      The existing publisher's dry run contains exactly one HTML object,
+      `content/elearning/taqs-primary-1-2/taqs-primary-1-2-service-vestments.html`,
+      UTF-8 HTML, five-minute caching, and zero deletes. No R2 operation ran.
+- [x] Read-only backup of the existing published lesson and response metadata
+      saved locally; SHA-256
+      `7ad6cca4060a4f62f5f89de67cbcc7afd44bddb54db02c2c8620c1761426cac2`.
+      Revalidate its ETag/hash before any future replacement.
+- [ ] Explicit lesson-scoped approval of updated teaching presentation,
+      retained source images and garment depictions remains pending. The
+      previous edition's human decision is preserved in `revisionHistory`;
+      updated edition review is pending in the existing review-decision gate.
+- [ ] Six supplied MP3s must be mapped, hashed, decoded and reviewed. The six
+      full-card Arabic scripts are recorded in the media inventory; no audio
+      has been fabricated or marked reviewed.
+- [ ] Separate reviewed website/content PRs, merge/CD, exact media migration
+      approval and individual uploads, lesson-object/metadata backup, isolated
+      content migration approval, publication and production hash checks remain
+      pending. No upload, SQL operation, merge or deployment occurred.
+
+Rollback restores the backed-up lesson fragment and metadata first, retains
+versioned media, and then uses reviewed restoration of the previous MDX plus
+coordinated removal of this override, mapping, registry and reader integration.
+Exact rollback and backup requirements are in the lesson media inventory.
+
+The necessary existing manifest test assertion was updated from page 19 to 20
+alongside the approved source-edition change; no SQL file was created or changed.
+
+Local review command (from the website's `madraset-elshamamsa.com/` directory):
+set `PHP_BINARY` to a local PHP executable and, when needed,
+`VESTMENTS_CONTENT_ROOT` to the content checkout; run
+`node tests/helpers/service-vestments-preview-server.mjs`.
+The resulting reader uses fixture data and mock APIs, never SQL or production APIs.
+
+### Service Vestments browser-review revision — 2026-09-26
+
+The user approved a revision plan covering all 23 browser comments, then
+explicitly requested white socks for the deacon, priest and pope. This revision
+supersedes the earlier settings, mute/stop, hints, dropdowns, check-answer buttons,
+visible device-progress text and repeated Understand-card checks above.
+
+- [x] Deacon is the initial numbered figure; no garment/card is selected until
+      a marker or labelled button is activated. Numbered figure navigation and
+      bottom CTAs lead through all three figures and the remaining stages.
+- [x] Hero uses the requested Arabic introduction and the same boy/girl with
+      the lesson deacon on the easel. The priest and pope have broad continuous
+      breastpieces based on supplied references, with the pope's icon visible.
+      All three figures and the easel deacon wear white socks.
+- [x] All source teaching and both psalms remain readable without JavaScript.
+      The three source illustrations/descriptions remain in MDX; the interactive
+      book-image panel is removed. Understand retains shared preparation teaching
+      without repeating the six garment cards.
+- [x] Native MDB answer buttons provide immediate feedback and explanations for
+      both practice activities, with unlimited retries. Completed activity IDs
+      remain browser-local; no official completion or points request is added.
+- [x] Shared narration starts only on a garment/replay action and stops on card
+      close, figure/stage changes, page hiding and navigation. Missing recordings
+      leave all card teaching readable and offer replay/retry. Settings and the
+      dedicated stop button have been removed as requested.
+- [x] Mobile cards are scrollable non-modal panels over the image bottom; their
+      height preserves visibility of the selected marker and focus ring. Close
+      and Escape restore focus, including Escape immediately after marker entry.
+      An actual in-app browser check confirms the compact title/close layout.
+- [x] Six content lesson tests, content validation, two build regressions,
+      website build and all five canonical fragment checks pass after revision.
+- [x] Final responsive suite covers 360, 544, 768 and 1280px, both themes,
+      keyboard/touch, focused-marker hit testing, Escape, overflow, contrast,
+      responsive panel relocation and no JavaScript.
+- [ ] Teaching/artwork approval and six supplied/reviewed recordings remain
+      pending. Implementation approval does not authorize publication. Existing
+      unrelated full-content build/suite limitations above remain unchanged.
+
+Revised assets and code/fragment hashes, user reference hashes and generation
+prompts are recorded in `migration/elearning/service-vestments-media.json` in the
+isolated content checkout. No curriculum file, main worktree, production object,
+SQL, deployment workflow or publication mechanism was changed.
+
 ## Related Files
 
 - [eLearning content pipeline](elearning-content-pipeline.md)
 - [eLearning lesson pipeline skill](ai/skills/elearning-lesson-pipeline.md)
 - [R2 migration operator skill](ai/skills/r2-migration-operator.md)
 - [SQL change reviewer skill](ai/skills/sql-change-reviewer.md)
+
+### Service Vestments review and recordings — 2026-09-27
+
+- [x] Masculine يلبسه for البطرشيل والتاج; priest tunic marker on the white sleeve; priest headgear and bishop crown markers left with leader lines, keeping faces visible.
+- [x] Stage two is اعرف الوقت. Removed its introductory overview and the bishop-icon practice question; all teaching, preparation, blessings, both psalms and source images remain in source MDX.
+- [x] Nine MCQs reuse Conversation 1010's MDB question containers, answer buttons and immediate explanatory feedback. The convention is documented in frontend-polish and elearning-lesson-pipeline skills.
+- [x] Six numbered user recordings mapped in order to tunic, deacon stole, priest headgear, priest breastpiece, bishop crown and bishop breastpiece. Original audio-only MP4 files untouched; MP3 copies inventoried with source/output hashes. Full FFmpeg and browser decoding pass; actual gesture playback advances and stops on figure change.
+- [x] Browser checks cover all seven markers, retries/storage, keyboard/touch, 360/544/768/1280px, both themes, reduced motion, no JS and mobile panels. Theme contrast measurement waits for the reader's existing theme transition. PHP syntax, website build, six lesson tests, validation, two build regressions and all five canonical fragment checks pass.
+- [ ] Human listening, recording-to-card content review and final teaching/artwork approval remain pending. No production upload, merge or deployment. Earlier unrelated full-content build and suite blockers remain unchanged.
+
+The previously requested test/helper/fixture deliverables remain scoped to the original approved implementation plan. Additional audio verification is ignored local-only under test-results, outside release inputs.
+
+### Service Vestments simplified deacon artwork — 2026-09-27
+
+- [x] Approved three-comment revision: remove routine audio loading/playing/ended messages from all cards; retain playback failure and retry feedback.
+- [x] Deacon stole now uses only one repeated golden cross motif; tunic hem has no embroidery. Hero easel matches, retaining boy/girl identities and white socks.
+- [x] Actual reader checks pass for all seven markers, shared narration/error handling and responsive layouts at 360/544/768/1280px in both themes, keyboard/touch, reduced motion and no JavaScript.
+- [x] Six content lesson checks and all five canonical interactive fragments pass. Updated code and media hashes match the exact existing publication inventory.
+- [ ] Revised artwork and recording content await human review; no upload, deployment or curriculum change.
+
+### Release handoff — 2026-09-27
+
+User approved the reviewed lesson and supplied media with “Seems good, time to make a PR and deploy?”. This supersedes the human review checkpoints above. Separate website/content PRs are requested; exact MIGRATION_APPROVED remains required before production uploads. Original approvals and source files remain preserved. Do not dispatch the broad content publication workflow. Full-content build/suite limitations above remain explicit release review items.
