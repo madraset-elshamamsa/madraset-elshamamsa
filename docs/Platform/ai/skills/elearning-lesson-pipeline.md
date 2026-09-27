@@ -88,6 +88,29 @@ delivery type, and keep enough low/medium-complexity lessons that one unresolved
 media, or table-heavy lesson cannot block the entire batch. Explain any exception in the
 candidate proposal rather than forcing artificial balance.
 
+## Interactive Question And Narration Handoff
+
+For MCQs, reuse the Conversation lesson (`reader.php?id=1010`) question,
+native MDB answer-button and immediate-feedback pattern. Follow the shared
+[frontend-polish MCQ convention](frontend-polish.md); use existing MDB utilities
+and paired theme tokens before introducing documented minimal scoped exceptions.
+Keep explanations, keyboard/touch access, retries and browser-local practice
+separate from official LMS completion. Do not commit/upload new agent verification
+cases unless the user explicitly requests them as deliverables.
+
+Give recordings a simple numbered handoff map before receiving them. For Service
+Vestments (`1013`), `1`–`6` map to tunic, deacon stole, priest headgear, priest
+breastpiece, bishop crown and bishop breastpiece. Audio-only MP4/M4A sources are
+acceptable. Preserve originals; record source hashes and generate only scoped
+publication copies under website `cdn/audio/`. Record the exact destination,
+hash, format, duration, decode result and card script. Correct grammatical gender
+in card labels and scripts together: `يلبسه` for البطرشيل and التاج.
+
+File presence and successful decode do not prove the recording reads the correct
+card. Verify browser decoding/playback and retain a separate explicit human
+listening/content review checkpoint; never mark recordings approved merely
+because they were supplied. Publication still requires its exact migration stop.
+
 ## No-Delete R2 Contract
 
 Use `r2-migration-operator` for the operational review. The eLearning publisher must:

@@ -24,6 +24,39 @@ Ensures that frontend changes are modern, high-quality, and align with the platf
 8.  **Build and Validate**: Always run the Vite build process to ensure manifest generation and asset bundling work correctly.
 9.  **PurgeCSS Safety**: If adding new dynamic classes or using new MDB components, ensure they are not accidentally purged by checking `vite.config.js` or `postcss.config.js`.
 
+## Interactive eLearning MCQ Convention
+
+Use Conversation, reader `1010`, as the reference for multiple-choice questions:
+[`conversation.html`](../../../../content/elearning/activities/conversation.html),
+[`elearning-conversation.js`](../../../../madraset-elshamamsa.com/elearning/js/elearning-conversation.js),
+and [`elearning-conversation.css`](../../../../madraset-elshamamsa.com/elearning/css/elearning-conversation.css).
+
+- Keep each question in a labelled group, with native `button type="button"`
+  answers using `btn btn-outline-primary`. Use MDB `d-flex flex-wrap gap-2`
+  for choices and MDB padding, rounding, tertiary surfaces and border utilities
+  for the question container. Keep at least 44px touch targets and visible focus.
+- Give immediate feedback in an existing `role="status" aria-live="polite"`
+  region. Keep focus on the selected answer, allow unlimited retries, and pair
+  the correct answer's `--mdb-success-bg-subtle` background with
+  `--mdb-success-text-emphasis` text and border. Use words as well as color.
+- Preserve the complete explanation. Do not add an end-of-form check button,
+  dropdown selector, or lesson-specific question theme when this pattern fits.
+  Hints and narration are lesson-specific choices, not mandatory components.
+- Use MDB's theme variables in both modes. Minimal scoped exceptions may cover
+  equal wrapping answer widths, subject-token mapping, dataset-driven selected/
+  correct states, live-region empty spacing, or inherited important dark-theme
+  overrides. Document each exception; do not copy an entire standalone theme.
+- Arabic stays RTL; any real Unicode Coptic uses the existing LTR isolate/font
+  mechanism. Practice persistence remains separate from official LMS completion.
+- Keep new verification cases in an ignored local directory outside release
+  inputs unless the user explicitly requests tests as deliverables. Preserve
+  existing repository tests.
+
+Service Vestments, reader `1013`, applies this same pattern with Arabic answer
+labels. Its additional CSS for physical image-marker coordinates, proportional
+leader lines and a scrollable mobile image overlay is a documented exception:
+MDB does not provide anatomical hotspots or non-modal image-attached panels.
+
 ## Safe / Unsafe Areas
 
 | Area                                   | Status                                                                |

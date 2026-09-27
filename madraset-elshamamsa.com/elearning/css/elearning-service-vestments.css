@@ -1,0 +1,97 @@
+.el-vestments {
+  --vest-surface: var(--mdb-body-bg, #fff);
+  --vest-text: var(--mdb-body-color, #243a51);
+  --vest-border: var(--mdb-border-color, #c6c6c6);
+  --vest-accent-bg: var(--mdb-primary-bg-subtle, #e3f2fd);
+  --vest-accent-text: var(--mdb-primary-text-emphasis, #243a51);
+  color: var(--vest-text); background: var(--vest-surface);
+  font: 1.05rem/1.8 Cairo, Arial, sans-serif;
+  padding: clamp(.5rem, 2vw, 1.25rem);
+}
+.el-lesson-content:has(> .el-vestments) { max-width: 1120px; padding: 0; }
+.el-vestments [hidden] { display: none !important; }
+.el-vestments :is(h2,h3,h4,strong) { color: inherit; font-family: inherit; }
+.el-vestments :is(section,article) { scroll-margin-top: 6rem; }
+.el-vestments :is(button,a,summary,input,select):focus-visible { outline: 3px solid var(--madrasa-light, #4673a2); outline-offset: 4px; }
+.el-vestments .card { color: var(--vest-text); background: var(--vest-surface); border: 1px solid var(--vest-border); box-shadow: none; border-radius: var(--mdb-border-radius-lg, 12px); margin-block: 1rem; }
+.el-vestments .card-body { padding: clamp(1.1rem, 3vw, 1.75rem); }
+.el-vestments .btn { min-height: 48px; padding: .65rem 1rem; text-transform: none; white-space: normal; font: 700 1rem/1.5 Cairo, Arial, sans-serif; touch-action: manipulation; }
+.el-vestments .btn-outline-primary { color: var(--vest-accent-text); border-color: var(--madrasa-light, #4673a2); }
+.el-vestments .btn-outline-primary:is(:hover,[aria-pressed="true"]) { background: var(--vest-accent-bg); color: var(--vest-accent-text); }
+.el-vestments__hero { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 1.5rem; padding: clamp(1.25rem,3vw,2rem); background: var(--vest-accent-bg) !important; color: var(--vest-accent-text) !important; }
+.el-vestments__hero h2 { font-size: clamp(1.8rem,4vw,2.7rem); }
+.el-vestments__hero img { width: 100%; height: auto; border-radius: 12px; }
+.el-vestments__eyebrow { font-size: .9rem; font-weight: 700; margin-block-end: .6rem; }
+.el-vestments__route { position: sticky; top: 0; z-index: 10; background: var(--vest-surface); border: 1px solid var(--vest-border); border-radius: 10px; padding: .4rem; }
+.el-vestments__route ol { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .3rem; list-style: none; padding: 0; margin: 0; }
+.el-vestments__route a { min-height: 48px; display: flex; align-items: center; justify-content: center; text-align: center; padding: .45rem; color: var(--vest-text); text-decoration: none; border-radius: 7px; font-weight: 700; }
+.el-vestments__route a:is(:hover,[aria-current="step"]) { background: var(--vest-accent-bg); color: var(--vest-accent-text); }
+.el-vestments__explorer { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: clamp(1rem,3vw,2rem); align-items: start; }
+.el-vestments__figure-tabs, .el-vestments__labels, .el-vestments__audio { display: flex; flex-wrap: wrap; gap: .65rem; }
+.el-vestments__figure-tabs { margin-block-end: 1rem; }
+.el-vestments figure { margin: 0; }
+.el-vestments__illustration { position: relative; width: min(100%,360px); margin-inline: auto; direction: ltr; container-type: inline-size; }
+.el-vestments__illustration > img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.el-vestments__marker { position: absolute; transform: translate(-50%,-50%); width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 3px solid #fff; background: #243a51; color: #fff; font: 700 1.1rem Cairo,Arial,sans-serif; box-shadow: 0 0 0 2px #243a51; touch-action: manipulation; }
+.el-vestments__marker[aria-pressed="true"] { background: #fff; color: #243a51; border-color: #243a51; box-shadow: 0 0 0 2px #fff; }
+.el-vestments__marker span { color: inherit !important; }
+.el-vestments__marker::after { content: ""; position: absolute; top: 50%; left: 100%; width: 18px; border-block-start: 3px solid #243a51; pointer-events: none; }
+.el-vestments__marker--deacon-1 { left: 58%; top: 42%; }
+.el-vestments__marker--deacon-2 { left: 25%; top: 56%; }
+.el-vestments__marker--priest-1 { left: 20%; top: 40%; }
+.el-vestments__marker--priest-2 { left: 28%; top: 8%; }
+.el-vestments__marker--priest-2::after { width: calc(13cqw - 24px); }
+.el-vestments__marker--priest-3 { left: 38%; top: 49%; }
+.el-vestments__marker--bishop-1 { left: 22%; top: 9%; }
+.el-vestments__marker--bishop-1::after { width: calc(15cqw - 24px); }
+.el-vestments__marker--bishop-2 { left: 27%; top: 35%; }
+.el-vestments__labels { margin-block: 1rem; }
+.el-vestments__cards { min-width: 0; }
+.el-vestments__close { margin-block-end: .6rem; }
+.el-vestments__next { margin-block: 1.3rem; }
+/* Conversation 1010 MCQ pattern: MDB supplies containers, spacing and feedback.
+   Only subject-token mapping, equal wrapping basis and dynamic button states
+   need scoped rules; MDB has no 180px flex-basis/dataset state utility. */
+.el-vestments [data-mcq] { --mdb-border-color: var(--taqs, var(--madrasa-light, #4673a2)); }
+.el-vestments [data-scene-choices] .btn { flex: 1 1 180px; color: var(--mdb-body-color); background: var(--mdb-body-bg); }
+.el-vestments [data-answer-feedback] { min-height: 2em; font-weight: 400; }
+.el-vestments [data-answer-feedback]:empty { min-height: 1.5em; margin: .25rem 0 !important; padding: 0 !important; background: transparent !important; }
+/* Shared dark-theme button overrides are important; pair foreground/background
+   at the same priority so correct answers retain Conversation's success state. */
+.el-vestments [data-mcq] [data-scene-choices] .btn[data-correct="true"] { border: 2px solid var(--mdb-success-text-emphasis); background: var(--mdb-success-bg-subtle) !important; color: var(--mdb-success-text-emphasis) !important; }
+.el-vestments__cards .card:first-of-type { margin-block-start: 0; }
+.el-vestments__card h4 { font-size: 1.6rem; line-height: 1.6; }
+.el-vestments [data-card-teaching] ul { margin: 0; padding-inline-start: 1.4rem; }
+.el-vestments [data-card-teaching] li { margin-block: .65rem; padding-inline-start: .2rem; }
+.el-vestments__audio { border-block-start: 1px solid var(--vest-border); padding-block-start: 1rem; margin-block-start: 1.4rem; }
+.el-vestments__audio p { flex-basis: 100%; margin: 0; min-height: 1.8em; }
+.el-vestments__psalms { padding-inline-start: 1.7rem; border-inline-start: 4px solid var(--madrasa-light, #4673a2); }
+.el-vestments__psalms li { padding: .7rem; }
+.el-vestments fieldset { min-width: 0; }
+.el-vestments legend { font-size: 1.05rem; font-weight: 700; }
+.el-vestments fieldset label { display: flex; align-items: center; gap: .65rem; min-height: 48px; cursor: pointer; padding: .4rem; }
+.el-vestments [data-explanation] { padding: .8rem; background: var(--vest-accent-bg); color: var(--vest-accent-text); border-radius: 8px; margin-block-start: .65rem; }
+.el-vestments[data-current-stage]:not([data-current-stage="explore"]) .el-vestments__hero { display: none; }
+[data-mdb-theme="dark"] .el-vestments .btn-outline-primary { color: var(--mdb-body-color, #e0e0e0) !important; }
+[data-mdb-theme="dark"] .el-vestments .btn-outline-primary:is(:hover,[aria-pressed="true"]) { background: var(--vest-accent-bg) !important; color: var(--vest-accent-text) !important; }
+@media (max-width: 767px) {
+  .el-vestments__hero, .el-vestments__explorer { grid-template-columns: 1fr; }
+  .el-vestments__hero img { max-width: 330px; margin-inline: auto; }
+  .el-vestments__route a { font-size: .82rem; padding: .3rem .15rem; }
+  .el-vestments__figure-tabs .btn { flex: 1 1 auto; }
+  .el-vestments[data-initialized="true"] .el-vestments__cards {
+    position: absolute; inset: auto .35rem .35rem; z-index: 3;
+    /* Keep the lowest marker (56%) and its keyboard focus ring above the panel. */
+    max-height: calc(44% - 32px); overflow-y: auto; overscroll-behavior: contain;
+    padding: .6rem; border: 2px solid var(--vest-border); border-radius: 12px;
+    background: var(--vest-surface); color: var(--vest-text); direction: rtl;
+    box-shadow: 0 -4px 16px rgb(0 0 0 / .18);
+  }
+  .el-vestments[data-initialized="true"] .el-vestments__close { position: sticky; top: 0; float: left; z-index: 1; background: var(--vest-surface); min-height: 44px; padding: .35rem .6rem; margin: 0 .4rem .3rem 0; font-size: .85rem; }
+  .el-vestments[data-initialized="true"] .el-vestments__cards .card { display: block; margin: 0; border: 0; }
+  .el-vestments[data-initialized="true"] .el-vestments__cards .card-body { padding: .25rem; }
+  .el-vestments[data-initialized="true"] [data-figure="bishop"] .el-vestments__cards { max-height: 55%; }
+  .el-vestments[data-initialized="true"] .el-vestments__cards h4 { font-size: 1.25rem; margin-block: .3rem; }
+  .el-vestments[data-initialized="true"] .el-vestments__cards .el-vestments__eyebrow { font-size: .8rem; margin-block: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .el-vestments *, .el-vestments *::before, .el-vestments *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
