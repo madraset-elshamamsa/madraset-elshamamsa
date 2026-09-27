@@ -12,8 +12,8 @@ function elearning_convert_avva_shenouda(string $text): ?string
     }
 
     // The reviewed Amen hymn writes psi as 98y; the font converter resolves
-    // that sequence to the same letter as y. Normalize only this exact sequence.
-    $text = str_replace('98y', 'y', $text);
+    // that sequence to the same letter as y. Normalize only reviewed sequences below.
+    $text = str_replace(['98y', 'I_119=3c'], ['y', 'I3covc'], $text);
 
     $mapping = [
         '0' => 'ⲑ', '2' => 'ϣ', '3' => 'ⲏ', '4' => 'ϥ', '5' => 'ϯ', '6' => 'ⲋ', '7' => 'ⲝ',
