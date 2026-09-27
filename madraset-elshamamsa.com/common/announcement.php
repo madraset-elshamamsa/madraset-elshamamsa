@@ -11,7 +11,8 @@
 </div>
 -->
 
-<div id="fetch-announcement" style="min-height: 80px;">
+<div id="fetch-announcement" class="announcement-banner container position-relative px-0 mx-auto mb-3 d-print-none" dir="rtl"
+    role="region" aria-label="إعلانات الأسبوع" aria-busy="true">
 </div>
 
 <!-- Chatbot -->

@@ -74,6 +74,8 @@ Treat these as review-first areas:
 - Keep changes scoped; avoid broad cleanup passes unless explicitly requested.
 - Do not mass-edit binary or media-heavy folders blindly.
 - Do not edit `node_modules/`.
+- Use MDB styles, utilities, and components for frontend design. Add custom styles only when MDB cannot express the required behavior; keep each exception minimal and document why it is needed.
+- Do not commit or upload agent-created TDD or verification test cases (including new files under `tests/` and `*.spec.mjs`) unless the user explicitly requests them as deliverables. Keep temporary checks in an ignored local directory outside release inputs. Preserve existing repository tests.
 - Keep documentation aligned with migration, deployment, or structural changes.
 - Prefer diff/review mode before risky operational changes.
 - When adding Arabic/Coptic text fixtures or docs, write the real UTF-8 characters directly. Do not commit mojibake markers such as `Ø...`, `Ù...`, or `Ã...`, question-mark replacement text, or `\uXXXX` escapes for readable content.

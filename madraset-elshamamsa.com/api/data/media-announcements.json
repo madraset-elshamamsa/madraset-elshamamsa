@@ -1,0 +1,14 @@
+{
+  "youtube": {
+    "enabled": true,
+    "title": "تين ثينو - الجزء الأول",
+    "description": "كورس تسبحة نصف الليل",
+    "url": "https://www.youtube.com/watch?v=U4XlOPJHW3U&list=PLIfli4c_UHRE&index=1"
+  },
+  "soundcloud": {
+    "enabled": true,
+    "title": "ترجمات الكتاب المقدس",
+    "description": "من وعظات اجتماع الشمامسة",
+    "url": "https://soundcloud.com/shamamsa-mef/bible-translations"
+  }
+}
