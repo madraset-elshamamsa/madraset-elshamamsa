@@ -17,7 +17,7 @@ Ensures that frontend changes are modern, high-quality, and align with the platf
 1.  **Analyze current UI**: Use browser tools or subagents to inspect current layout, spacing, and colors.
 2.  **Match existing page patterns first**: Inspect nearby or analogous pages before designing. Reuse the site's normal `header`, `breadcrumb`, `announcement`, `container`, `card`, `divider-new`, `note-*`, `badge`, `btn`, and MDB class patterns unless the user explicitly asks for a different product surface.
 3.  **Use Design System Tokens**: Prefer existing variables and classes from `shamamsa-mef-common.css`, `shamamsa-dark-theme.css`, MDB, and `frontend/app.scss` before introducing ad-hoc colors. If custom component colors are unavoidable, define a small scoped variable set and map dark mode to the existing dark-theme palette.
-4.  **Avoid one-off visual systems**: Do not create large standalone CSS themes for a page that should belong to the site. Keep scoped CSS focused on behavior/layout that existing MDB/site classes do not cover.
+4.  **MDB first (required)**: Use MDB styles, utilities, and components. Do not add custom styles unless the required behavior cannot be expressed with MDB. Check the bundled MDB version first, keep any exception minimal, and document the missing capability. Reuse existing site category styles rather than recreating them.
 5.  **Verify RTL Support**: This is an Arabic-first platform. Every UI change must be verified in RTL mode. Check for proper mirroring of margins, padding, and icons.
 6.  **Audit Responsiveness**: Test on mobile, tablet, and desktop breakpoints.
 7.  **Run visual verification**: Use browser automation or Playwright screenshots for non-trivial UI changes. Check both light and dark modes, and compare against the intended site pattern before declaring done.
@@ -52,6 +52,7 @@ Verify that `build/manifest.json` is updated and contains the correct asset mapp
 - Verify that common color variables from `shamamsa-mef-common.css` are preserved.
 - For new page or component layouts, capture desktop and mobile screenshots in both light and dark mode when tooling is available.
 - Use `npm run dev` for HMR-based rapid iteration if the local environment allows.
+- Keep agent-created TDD/browser verification files in an ignored local directory outside release inputs. Do not commit or upload new `tests/` files or `*.spec.mjs` unless the user explicitly requests test deliverables. Existing repository tests remain unchanged.
 
 ## Editing Rules
 

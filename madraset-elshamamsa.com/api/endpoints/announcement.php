@@ -218,25 +218,83 @@ function getAnnouncement($db)
             }
         } else {
             /* Default one at the moment */
-            $socialDbName = "Al7an";
-            $socialBgName = "la7n";
-            $socialBadgeText = "ألحان";
-            $socialMessage = '<a href="https://madraset-elshamamsa.com/al7an/Nayroz.php">النيروز</a>';
+            $socialDbName = "Taqs";
+            $socialBgName = "taqs";
+            $socialBadgeText = "طقس";
+            $socialMessage = '<a href="https://madraset-elshamamsa.com/articles/Taqs/Odas.php">سنوي</a>';
             // Zico's announcement
             /*$socialDbName = "Ma3lomat3amma";
             $socialBgName = "ma3loma";
             $socialBadgeText = "جديد";
             $socialMessage = 'جربت تسأل <a href="https://madraset-elshamamsa.com/ask-zico.php">ذيكو</a> ؟';*/
         }
-        echo json_encode(
+        echo json_encode(buildAnnouncementResponse(
             [
                 "socialDbName" => $socialDbName,
                 "socialBgName" => $socialBgName,
                 "socialBadgeText" => $socialBadgeText,
                 "socialMessage" => $socialMessage
-            ]
-        );
+            ],
+            __DIR__ . '/../data/media-announcements.json'
+        ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     } catch (Exception $e) {
         die("DB error: " . $e->getMessage());
     }
+}
+
+// Preserve the legacy fields for clients deployed before the multi-item banner.
+function buildAnnouncementResponse($legacy, $mediaPath)
+{
+    $legacy['items'] = array_merge([
+        [
+            'type' => 'site',
+            'socialBgName' => $legacy['socialBgName'],
+            'socialBadgeText' => $legacy['socialBadgeText'],
+            'socialMessage' => $legacy['socialMessage'],
+        ],
+    ], readMediaAnnouncements($mediaPath));
+    return $legacy;
+}
+
+function readMediaAnnouncements($path)
+{
+    if (!is_readable($path)) {
+        return [];
+    }
+    $contents = @file_get_contents($path);
+    $data = $contents === false ? null : json_decode($contents, true);
+    if (!is_array($data)) {
+        return [];
+    }
+
+    $items = [];
+    $platformHosts = [
+        'youtube' => ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'],
+        'soundcloud' => ['soundcloud.com', 'www.soundcloud.com', 'm.soundcloud.com', 'on.soundcloud.com'],
+    ];
+    foreach ($platformHosts as $type => $hosts) {
+        $entry = $data[$type] ?? null;
+        if (!is_array($entry) || ($entry['enabled'] ?? false) !== true
+            || !is_string($entry['title'] ?? null) || trim($entry['title']) === ''
+            || !is_string($entry['url'] ?? null)
+            || (isset($entry['description']) && !is_string($entry['description']))) {
+            continue;
+        }
+        $url = trim($entry['url']);
+        $parts = parse_url($url);
+        if (!filter_var($url, FILTER_VALIDATE_URL) || !is_array($parts)
+            || strtolower($parts['scheme'] ?? '') !== 'https'
+            || !in_array(strtolower($parts['host'] ?? ''), $hosts, true)
+            || isset($parts['user']) || isset($parts['pass'])
+            || (isset($parts['port']) && $parts['port'] !== 443)) {
+            continue;
+        }
+        $items[] = [
+            'type' => $type,
+            'title' => trim($entry['title']),
+            'description' => trim($entry['description'] ?? ''),
+            'url' => $url,
+        ];
+    }
+    return $items;
 }
