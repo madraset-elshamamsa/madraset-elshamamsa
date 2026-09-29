@@ -7,16 +7,6 @@
     const all = selector => [...root.querySelectorAll(selector)];
     const digits = new Intl.NumberFormat('ar-EG', { useGrouping: false });
     const ar = value => digits.format(value);
-    const groups = ['1-3', '4-6', '7-10'];
-    const storageKey = 'el-numbers-completed-v1';
-    const parseGroups = raw => {
-        try { const value = JSON.parse(raw); return Array.isArray(value) ? value.filter(id => groups.includes(id)) : []; }
-        catch { return []; }
-    };
-    let stored = [];
-    try { stored = parseGroups(localStorage.getItem(storageKey)); } catch { /* Private/blocked storage. */ }
-    const completedGroups = new Set(stored);
-    const completedRounds = new Set();
     const numbers = new Map(all('[data-number]').map(card => [Number(card.dataset.number), {
         word: card.querySelector('[data-masculine]').textContent,
         pronunciation: card.querySelector('[data-masculine-pronunciation]').textContent,
@@ -24,30 +14,15 @@
         recording: card.querySelector('[data-form="masculine"]')?.dataset.recording,
     }]));
     if (numbers.size !== 10 || !one('[data-sheep-template]')) return;
-    const showGroups = () => all('[data-group]').forEach(label => {
-        const done = completedGroups.has(label.dataset.group);
-        label.dataset.completed = String(done);
-        label.querySelector('[data-group-check]').hidden = !done;
-    });
-    const rememberRound = number => {
-        completedRounds.add(number);
-        for (const group of groups) {
-            const [start, end] = group.split('-').map(Number);
-            if (Array.from({ length: end - start + 1 }, (_, i) => start + i).every(n => completedRounds.has(n))) completedGroups.add(group);
-        }
-        try {
-            parseGroups(localStorage.getItem(storageKey)).forEach(group => completedGroups.add(group));
-            localStorage.setItem(storageKey, JSON.stringify(groups.filter(group => completedGroups.has(group))));
-        } catch { /* Practice remains usable in memory. */ }
-        showGroups();
-    };
-    window.addEventListener('storage', event => {
-        if (event.key !== storageKey) return;
-        parseGroups(event.newValue).forEach(group => completedGroups.add(group));
-        showGroups();
-    });
-
-    let herd = 1, counted = 0;
+    // Keep the deployed reader usable while older CDN fragments are still cached.
+    one('[aria-label="مجموعات العدّ"]')?.remove();
+    one('[data-next]')?.remove();
+    const countingIntro = one('#numbers-count > p');
+    if (countingIntro) countingIntro.textContent = 'المس الخراف العشرة بأي ترتيب. الرقم يفضل على الخروف علشان تعرف إنك عدّيته.';
+    const practiceNote = one('[data-counting] > p');
+    if (practiceNote) practiceNote.textContent = 'دي تدريبات نقدر نعيدها في أي وقت.';
+    const herd = 10;
+    let counted = 0;
     const flock = one('[data-flock]');
     const status = one('[data-count-status]');
     const soundButton = one('[data-sound]');
@@ -267,12 +242,11 @@
         one('[data-pocket-label]').textContent = `${ar(number)} · ${entry.pronunciation}`;
         one('[data-pocket-word]').textContent = `${entry.symbol} · ${entry.word}`;
     };
-    function startHerd(number) {
+    function startHerd() {
         clearTimeout(celebrationTimer);
         stopSounds();
         pasture.classList.remove('is-celebrating');
         one('[data-celebrate]').hidden = true;
-        herd = number;
         counted = 0;
         flock.replaceChildren();
         for (let i = 0; i < herd; i++) {
@@ -281,11 +255,9 @@
             sheep.setAttribute('aria-label', `خروف ${ar(i + 1)}، لسه ما عدّيناهوش`);
             flock.append(sheep);
         }
-        all('[data-herd]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.herd) === herd)));
-        one('[data-herd-label]').textContent = `جولة ${ar(herd)}`;
+        one('[data-herd-label]').textContent = `نعدّ ${ar(herd)} خراف`;
         one('[data-count-card]').hidden = true;
         one('[data-count-empty]').hidden = false;
-        one('[data-next]').hidden = true;
         one('[data-pocket-label]').textContent = 'ابدأ بأول خروف';
         one('[data-pocket-word]').textContent = '';
         status.textContent = '';
@@ -317,9 +289,7 @@
         if (fresh && counted === herd) {
             one('[data-celebrate]').hidden = false;
             celebrate(false);
-            rememberRound(herd);
             status.textContent = `برافو! عدّينا ${ar(herd)}. كل خروف مرة واحدة.`;
-            one('[data-next]').hidden = herd === 10;
         } else {
             status.textContent = `${fresh ? 'عدّينا' : 'بنراجع'} ${ar(assigned)}: ${numbers.get(assigned).pronunciation}. المجموع ${ar(counted)} من ${ar(herd)}.`;
         }
@@ -328,13 +298,7 @@
     flock.addEventListener('animationend', event => {
         if (event.animationName === 'numbers-hop') event.target.closest('[data-sheep]')?.classList.remove('is-playing');
     });
-    all('[data-herd]').forEach(button => button.addEventListener('click', () => startHerd(Number(button.dataset.herd))));
-    one('[data-recount]').addEventListener('click', () => startHerd(herd));
-    one('[data-next]').addEventListener('click', () => {
-        if (herd >= 10) return;
-        startHerd(herd + 1);
-        flock.querySelector('[data-sheep]').focus();
-    });
+    one('[data-recount]').addEventListener('click', startHerd);
 
     let matchRound = 0, selected = null, dragging = null;
     const matchStatus = one('[data-match-status]');
@@ -406,8 +370,7 @@
             ? `صح! العدد ${ar(Number(question.dataset.question))}. برافو!`
             : 'جرّب تاني. عدّ الخراف واحدة واحدة، وخلي بالك ما تعدّش نفس الخروف مرتين.';
     }));
-    showGroups();
-    startHerd(10);
+    startHerd();
     showMatch(0);
     one('[data-counting]').hidden = false;
     one('[data-practice]').hidden = false;

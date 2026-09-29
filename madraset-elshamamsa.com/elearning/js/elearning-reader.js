@@ -20,7 +20,6 @@
     const achievementToastIcon = document.getElementById('el-achievement-toast-icon');
     const copticFontSelect = document.getElementById('el-coptic-font-select');
 
-    const LS_KEY = 'el-sidebar-open';
     const COPTIC_FONT_KEY = 'el-coptic-font';
     const COPTIC_FONT_VALUES = ['avva', 'noto'];
     let inProgressFired = false;
@@ -164,7 +163,6 @@
     function openSidebar() {
         if (!wrap) return;
         wrap.classList.add('sidebar-open');
-        try { localStorage.setItem(LS_KEY, '1'); } catch (e) { }
         syncToggleIcon();
         if (closeBtn) closeBtn.focus();
     }
@@ -172,7 +170,6 @@
     function closeSidebar(restoreFocus) {
         if (!wrap) return;
         wrap.classList.remove('sidebar-open');
-        try { localStorage.removeItem(LS_KEY); } catch (e) { }
         syncToggleIcon();
         if (restoreFocus && toggleBtn) toggleBtn.focus();
     }
@@ -221,15 +218,9 @@
         }
     }
 
-    /* Restore sidebar state from localStorage on load */
-    (function restoreState() {
-        try {
-            if (localStorage.getItem(LS_KEY) === '1') {
-                if (wrap) wrap.classList.add('sidebar-open');
-            }
-        } catch (e) { }
-        syncToggleIcon();
-    }());
+    /* Each destination starts with its content visible, including history restores. */
+    closeSidebar(false);
+    window.addEventListener('pageshow', function () { closeSidebar(false); });
 
     function clearSkeletons() {
         const progress = document.getElementById('el-sidebar-progress-wrap');
@@ -254,7 +245,7 @@
             markBtn.disabled = true;
             markBtn.classList.remove('btn-success');
             markBtn.classList.add('btn-secondary');
-            markBtn.innerHTML = '<i class="fas fa-check-circle mx-2"></i> Lesson completed';
+            markBtn.innerHTML = '<i class="fas fa-check-circle mx-2"></i> كملت الدرس';
         }
         const icon = document.getElementById('el-sidebar-icon-' + lessonId);
         if (icon) icon.innerHTML = '<i class="fas fa-check-circle text-success"></i>';
@@ -358,6 +349,14 @@
     if (toggleBtn) toggleBtn.addEventListener('click', toggleSidebar);
     if (closeBtn) closeBtn.addEventListener('click', function () { closeSidebar(true); });
     if (overlay) overlay.addEventListener('click', function () { closeSidebar(true); });
+    if (sidebar) sidebar.addEventListener('click', function (event) {
+        const link = event.target.closest('a[href]');
+        if (link && !event.defaultPrevented && event.button === 0 &&
+            !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey &&
+            !link.hasAttribute('download') && (!link.target || link.target === '_self')) {
+            closeSidebar(false);
+        }
+    });
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape' && wrap && wrap.classList.contains('sidebar-open')) {
             closeSidebar(true);
@@ -509,7 +508,7 @@
     if (markBtn) {
         markBtn.addEventListener('click', function () {
             markBtn.disabled = true;
-            markBtn.innerHTML = '<span class="spinner-border spinner-border-sm ms-2"></span> Saving...';
+            markBtn.innerHTML = '<span class="spinner-border spinner-border-sm ms-2"></span> بنحفظ...';
 
             markProgress('completed')
                 .then(function (result) {
@@ -526,7 +525,7 @@
                     markBtn.disabled = false;
                     markBtn.classList.add('btn-success');
                     markBtn.classList.remove('btn-secondary');
-                    markBtn.innerHTML = '<i class="fas fa-check-circle mx-2"></i> Complete lesson and continue';
+                    markBtn.innerHTML = '<i class="fas fa-check-circle mx-2"></i> كملت الدرس';
                     alert('Could not save progress. Check your connection and try again.');
                 });
         });
