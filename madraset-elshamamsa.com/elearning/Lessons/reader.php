@@ -125,7 +125,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
         content="https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=<?php echo $lessonId; ?>" />
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
-    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=7" />
+    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=8" />
     <?php if ($hasAlphaActivity): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-alpha.css?v=1" />
     <?php endif; ?>
@@ -164,7 +164,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
 
             <!-- Lesson Header -->
             <header class="mb-4">
-                <h1 class="fw-light mb-1"><?php echo htmlspecialchars($lesson['name']); ?></h1>
+                <h1 class="display-5 fw-bold mb-1"><?php echo htmlspecialchars($lesson['name']); ?></h1>
                 <div class="text-muted small d-flex align-items-center gap-3 flex-wrap">
                     <span><i class="fas fa-layer-group mx-1"></i>
                         <?php echo htmlspecialchars($lesson['course_name']); ?></span>
@@ -279,35 +279,35 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
             <div class="el-reader-cta">
                 <?php if ($prevLesson): ?>
                     <a href="/elearning/Lessons/reader.php?id=<?php echo (int) $prevLesson['id']; ?>"
-                        class="btn btn-outline-secondary">
-                        <i class="fas fa-arrow-right mx-1"></i>
-                        الدرس السابق
+                        class="btn btn-outline-secondary px-2 px-md-4" aria-label="الدرس السابق">
+                        <i class="fas fa-arrow-right mx-1" aria-hidden="true"></i>
+                        <span class="d-none d-md-inline">الدرس السابق</span>
                     </a>
                 <?php endif; ?>
 
                 <div class="flex-fill text-center">
                     <!-- Logged-in: Mark as complete button -->
-                    <button id="el-mark-complete-btn" class="btn btn-success btn-lg px-4"
+                    <button id="el-mark-complete-btn" class="btn btn-success btn-lg px-2 px-md-4"
                         data-lesson-id="<?php echo $lessonId; ?>"
                         data-next-url="<?php echo $nextLesson ? '/elearning/Lessons/reader.php?id=' . (int) $nextLesson['id'] : ''; ?>"
                         style="display:none;">
                         <i class="fas fa-check-circle mx-2"></i>
-                        كملت الدرس و عايز أكمل
+                        كملت الدرس
                     </button>
                     <!-- Logged-out: prompt to login -->
                     <a id="el-login-prompt"
                         href="/login.php?redirect=<?php echo urlencode('/elearning/Lessons/reader.php?id=' . $lessonId); ?>"
-                        class="btn btn-outline-primary btn-lg px-4" style="display:none;">
+                        class="btn btn-outline-primary btn-lg px-2 px-md-4" style="display:none;">
                         <i class="fas fa-sign-in-alt mx-2"></i>
-                        سجّل دخولك لحفظ تقدّمك
+                        سجّل دخولك<span class="d-none d-md-inline"> لحفظ تقدّمك</span>
                     </a>
                 </div>
 
                 <?php if ($nextLesson): ?>
                     <a href="/elearning/Lessons/reader.php?id=<?php echo (int) $nextLesson['id']; ?>"
-                        class="btn btn-outline-primary">
-                        الدرس القادم
-                        <i class="fas fa-arrow-left mx-1"></i>
+                        class="btn btn-outline-primary px-2 px-md-4" aria-label="الدرس القادم">
+                        <span class="d-none d-md-inline">الدرس القادم</span>
+                        <i class="fas fa-arrow-left mx-1" aria-hidden="true"></i>
                     </a>
                 <?php endif; ?>
             </div>
@@ -409,7 +409,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
             'loginUrl' => '/login.php?redirect=' . urlencode('/elearning/Lessons/reader.php?id=' . $lessonId)
         ], JSON_UNESCAPED_SLASHES); ?>;
     </script>
-    <script src="/elearning/js/elearning-reader.js?v=6"></script>
+    <script src="/elearning/js/elearning-reader.js?v=7"></script>
     <?php if ($hasAlphaActivity): ?>
         <script src="/elearning/js/elearning-alpha.js?v=1" defer></script>
     <?php endif; ?>
@@ -417,7 +417,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
         <script src="/elearning/js/elearning-letters.js?v=3" defer></script>
     <?php endif; ?>
     <?php if ($hasNumbersActivity): ?>
-        <script src="/elearning/js/elearning-numbers.js?v=2" defer></script>
+        <script src="/elearning/js/elearning-numbers.js?v=3" defer></script>
     <?php endif; ?>
     <?php if ($hasConversationActivity): ?>
         <script src="/elearning/js/elearning-conversation.js?v=1" defer></script>
