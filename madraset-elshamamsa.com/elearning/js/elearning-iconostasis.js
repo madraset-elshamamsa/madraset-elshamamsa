@@ -29,10 +29,7 @@
   let cameraAnimation = null, cameraRevision = 0, cameraDimensions = '';
   const transformFor = (area, maximum = 1.7) => {
     const width = cameraViewport.clientWidth, imageHeight = width * 2 / 3;
-    const mobile = window.matchMedia('(max-width: 767px)').matches;
-    const freeHeight = mobile && !panel.hidden
-      ? Math.max(80, cameraViewport.clientHeight - panel.offsetHeight - 12)
-      : cameraViewport.clientHeight;
+    const freeHeight = cameraViewport.clientHeight;
     const [x, y, w, h] = area;
     const scale = Math.max(1, Math.min(maximum, width * .84 / (width * w / 100), freeHeight * .88 / (imageHeight * h / 100)));
     const tx = Math.max(width * (1 - scale), Math.min(0, width / 2 - width * (x + w / 2) / 100 * scale));
@@ -125,8 +122,7 @@
     one('[data-stop-position]').textContent = `محطة ${cards.indexOf(card) + 1} من ${cards.length}`;
     if (focus) {
       title.tabIndex = -1; title.focus({ preventScroll: true });
-      const target = window.matchMedia('(max-width: 767px)').matches ? one('.el-iconostasis__explorer') : panel;
-      target.scrollIntoView({ block: target === panel ? 'nearest' : 'start', behavior: 'instant' });
+      panel.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     }
     refreshTourNavigation(); moveCamera(id); play(card);
   };
@@ -167,13 +163,24 @@
   document.addEventListener('click', event => { if (event.target.closest('a[href]')) stopAudio(); });
   all('[data-answer-choice]').forEach(button => button.addEventListener('click', () => {
     const question = button.closest('[data-mcq]');
-    const correct = button.dataset.answerChoice === question.dataset.answer;
-    question.dataset.correct = String(correct);
+    delete question.dataset.correct;
     question.querySelectorAll('[data-answer-choice]').forEach(choice => {
-      choice.setAttribute('aria-pressed', String(choice === button)); delete choice.dataset.correct;
+      choice.setAttribute('aria-pressed', String(choice === button));
+      delete choice.dataset.correct;
+      delete choice.dataset.evaluated;
     });
-    if (correct) button.dataset.correct = 'true';
-    question.querySelector('[data-answer-feedback]').textContent = `${correct ? 'بالظبط! ' : 'جرّب تاني. '}${question.querySelector('[data-explanation]').textContent}`;
+    question.querySelector('[data-check-answer]').disabled = false;
+    question.querySelector('[data-answer-feedback]').textContent = '';
+  }));
+  all('[data-check-answer]').forEach(button => button.addEventListener('click', () => {
+    const question = button.closest('[data-mcq]');
+    const choice = question.querySelector('[data-answer-choice][aria-pressed="true"]');
+    if (!choice) return;
+    const correct = choice.dataset.answerChoice === question.dataset.answer;
+    question.dataset.correct = String(correct);
+    choice.dataset.evaluated = correct ? 'correct' : 'wrong';
+    if (correct) choice.dataset.correct = 'true';
+    question.querySelector('[data-answer-feedback]').textContent = `${correct ? 'بالظبط! ' : 'جرّب إجابة تانية. '}${question.querySelector('[data-explanation]').textContent}`;
     if (all('[data-mcq]').every(item => item.dataset.correct === 'true')) {
       readProgress().forEach(id => completed.add(id)); completed.add('understand');
       try { localStorage.setItem(storageKey, JSON.stringify([...completed].sort())); } catch { /* In-memory practice is still usable. */ }

@@ -78,6 +78,13 @@ $nextLesson = ($currentIndex !== null && $currentIndex < count($allLessons) - 1)
 $courseSections = json_decode($lesson['course_sections'] ?? '[]', true) ?: [];
 $outline = json_decode($lesson['outline'] ?? '[]', true) ?: [];
 $references = json_decode($lesson['references'] ?? '[]', true) ?: [];
+if ($lessonId === 1020) {
+    // This legacy article is intentionally removed from the interactive Iconostasis lesson.
+    $references = array_values(array_filter($references, static function ($reference) {
+        return !is_array($reference)
+            || ($reference['url'] ?? $reference['target'] ?? '') !== 'https://madraset-elshamamsa.com/articles/Ma3lomat/7amelElAyqonat.php';
+    }));
+}
 
 // Compute lesson content (from CDN/filesystem path or placeholder)
 $lessonContent = '';
