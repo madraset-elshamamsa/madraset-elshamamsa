@@ -101,6 +101,7 @@ $hasConversationActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])c
 $hasNumbersActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])numbers\1/', $lessonContent) === 1;
 $hasReadyForLiturgyActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])ready-for-liturgy\1/', $lessonContent) === 1;
 $hasServiceVestmentsActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])service-vestments\1/', $lessonContent) === 1;
+$hasIconostasisActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])iconostasis\1/', $lessonContent) === 1;
 $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
     || str_contains($lessonContent, 'el-coptic');
 ?>
@@ -143,6 +144,9 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
     <?php endif; ?>
     <?php if ($hasServiceVestmentsActivity): ?>
         <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-service-vestments.css?v=1" />
+    <?php endif; ?>
+    <?php if ($hasIconostasisActivity): ?>
+        <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-iconostasis.css?v=1" />
     <?php endif; ?>
     <link rel="stylesheet"
         href="https://assets.madraset-elshamamsa.com/content/elearning/elearning-content.css" />
@@ -196,7 +200,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
             <!-- Lesson Content -->
             <article class="el-lesson-content mb-5" id="el-lesson-content">
                 <!-- Outline -->
-                <?php if (!empty($outline) && !$hasLettersActivity && !$hasConversationActivity && !$hasNumbersActivity && !$hasReadyForLiturgyActivity && !$hasServiceVestmentsActivity): ?>
+                <?php if (!empty($outline) && !$hasLettersActivity && !$hasConversationActivity && !$hasNumbersActivity && !$hasReadyForLiturgyActivity && !$hasServiceVestmentsActivity && !$hasIconostasisActivity): ?>
                     <nav id="el-lesson-outline" class="el-lesson-outline" aria-label="محتويات الدرس">
                         <p class="el-lesson-outline__title">
                             <i class="fas fa-list mx-2" aria-hidden="true"></i>
@@ -427,6 +431,9 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
     <?php endif; ?>
     <?php if ($hasServiceVestmentsActivity): ?>
         <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-service-vestments.js?v=1" defer></script>
+    <?php endif; ?>
+    <?php if ($hasIconostasisActivity): ?>
+        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-iconostasis.js?v=1" defer></script>
     <?php endif; ?>
 </body>
 

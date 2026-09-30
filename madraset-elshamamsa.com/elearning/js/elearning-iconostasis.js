@@ -1,0 +1,191 @@
+/* Browser-local practice only; official LMS completion remains in the reader. */
+(() => {
+  'use strict';
+  const root = document.querySelector('[data-elearning-activity="iconostasis"]');
+  if (!root || root.dataset.initialized) return;
+  root.dataset.initialized = 'true';
+  const all = selector => [...root.querySelectorAll(selector)];
+  const one = selector => root.querySelector(selector);
+  const stages = new Set(['start', 'tour', 'practice', 'review']);
+  const views = all('[data-gallery-view]');
+  const sourceCards = all('[data-stop-card]');
+  const cards = sourceCards.filter(card => card.dataset.stopCard !== 'about');
+  const homes = new Map(sourceCards.map(card => {
+    const anchor = document.createComment('Retained source card position');
+    card.before(anchor); return [card, anchor];
+  }));
+  const panel = one('[data-explanation-panel]');
+  const cardSlot = one('[data-card-slot]');
+  // One physical scene: artwork, leaders and markers share the same camera.
+  const cameraScene = one('[data-gallery-view] .parish-scene');
+  const cameraViewport = one('[data-gallery-view] .parish-viewport');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const cameraAreas = {
+    cross: [38, 12, 25, 27], supper: [38, 36, 24, 17],
+    apostles: [6, 8, 87, 48], north: [23, 51, 19, 25],
+    south: [58, 51, 19, 25], doors: [8, 48, 84, 43],
+    lamps: [76, 6, 20, 48], eggs: [18, 15, 24, 41]
+  };
+  let cameraAnimation = null, cameraRevision = 0, cameraDimensions = '';
+  const transformFor = (area, maximum = 1.7) => {
+    const width = cameraViewport.clientWidth, imageHeight = width * 2 / 3;
+    const mobile = window.matchMedia('(max-width: 767px)').matches;
+    const freeHeight = mobile && !panel.hidden
+      ? Math.max(80, cameraViewport.clientHeight - panel.offsetHeight - 12)
+      : cameraViewport.clientHeight;
+    const [x, y, w, h] = area;
+    const scale = Math.max(1, Math.min(maximum, width * .84 / (width * w / 100), freeHeight * .88 / (imageHeight * h / 100)));
+    const tx = Math.max(width * (1 - scale), Math.min(0, width / 2 - width * (x + w / 2) / 100 * scale));
+    const ty = Math.max(Math.min(0, freeHeight - imageHeight * scale), Math.min(0, freeHeight / 2 - imageHeight * (y + h / 2) / 100 * scale));
+    return { transform: `translate(${tx}px, ${ty}px) scale(${scale})`, scale };
+  };
+  const moveCamera = (id, instant = false) => {
+    const revision = ++cameraRevision;
+    const from = window.getComputedStyle(cameraScene).transform;
+    cameraAnimation?.cancel(); cameraAnimation = null;
+    cameraDimensions = `${cameraViewport.clientWidth}:${cameraViewport.clientHeight}`;
+    root.style.setProperty('--tour-photo-height', `${cameraViewport.clientHeight}px`);
+    const to = id ? transformFor(cameraAreas[id]) : { transform: 'translate(0px, 0px) scale(1)', scale: 1 };
+    cameraScene.style.transform = to.transform;
+    cameraScene.style.setProperty('--camera-marker-scale', String(1 / to.scale));
+    delete root.dataset.cameraMoving;
+    const previousStop = root.dataset.cameraStop;
+    root.dataset.cameraStop = id || '';
+    if (instant || reducedMotion.matches || !cameraScene.animate) return;
+    const frames = [{ transform: from === 'none' ? 'translate(0px, 0px) scale(1)' : from, offset: 0 }];
+    frames.push({ transform: to.transform, offset: 1 });
+    root.dataset.cameraMoving = 'true';
+    cameraAnimation = cameraScene.animate(frames, { duration: previousStop && id ? 850 : 650, easing: 'cubic-bezier(.4,0,.2,1)' });
+    cameraAnimation.finished.then(() => {
+      if (revision === cameraRevision) { cameraAnimation = null; delete root.dataset.cameraMoving; }
+    }).catch(() => { /* A newer navigation owns the camera. */ });
+  };
+  const refreshTourNavigation = () => {
+    const index = cards.indexOf(selected);
+    all('[data-stop-shift="-1"]').forEach(button => { button.disabled = index <= 0; });
+    all('[data-stop-shift="1"]').forEach(button => {
+      button.textContent = index === cards.length - 1 ? 'أجرّب اللي اتعلّمته ←' : 'المحطة التالية ←';
+    });
+  };
+  const refreshCameraLayout = () => { moveCamera(selected?.dataset.stopCard, true); };
+  if (window.ResizeObserver) new ResizeObserver(() => {
+    if (cameraDimensions !== `${cameraViewport.clientWidth}:${cameraViewport.clientHeight}`) refreshCameraLayout();
+  }).observe(cameraViewport);
+  reducedMotion.addEventListener?.('change', refreshCameraLayout);
+
+  const storageKey = 'el-iconostasis-completed-v1';
+  const practiceIds = ['understand'];
+  const parse = raw => {
+    try { const value = JSON.parse(raw); return new Set(Array.isArray(value) ? value.filter(id => practiceIds.includes(id)) : []); }
+    catch { return new Set(); }
+  };
+  const readProgress = () => { try { return parse(localStorage.getItem(storageKey)); } catch { return new Set(); } };
+  let completed = readProgress(), selected = null, origin = null, stage = 'start', player = null, audioTicket = 0;
+  const recording = card => card?.dataset.recording;
+  const stopAudio = () => {
+    audioTicket++;
+    if (player) { player.pause(); player.removeAttribute('src'); player.load(); }
+    all('[data-audio-status]').forEach(status => { status.textContent = ''; });
+  };
+  const play = card => {
+    stopAudio();
+    if (!recording(card)) return;
+    if (!player) { player = document.createElement('audio'); player.preload = 'none'; root.append(player); }
+    const ticket = audioTicket;
+    const status = card.querySelector('[data-audio-status]');
+    const failed = () => { if (ticket === audioTicket && status) status.textContent = 'مش قادرين نشغّل التسجيل. تقدر تقرأ البطاقة وتضغط اسمع تاني.'; };
+    player.onerror = failed;
+    player.onended = () => { if (ticket === audioTicket && status) status.textContent = ''; };
+    player.src = recording(card);
+    try { Promise.resolve(player.play()).catch(failed); } catch { failed(); }
+  };
+  const refreshProgress = () => {
+    all('[data-practice-state]').forEach(item => { item.textContent = completed.has(item.dataset.practiceState) ? 'جرّبتها ✓' : ''; });
+  };
+  const restoreCards = () => {
+    sourceCards.forEach(card => { homes.get(card).after(card); card.hidden = card.dataset.stopCard !== 'about'; });
+  };
+  const clearCard = (resetCamera = true) => {
+    stopAudio(); restoreCards(); selected = null; delete root.dataset.currentStop; panel.hidden = true;
+    all('[data-open-stop]').forEach(control => { control.setAttribute('aria-pressed', 'false'); });
+    if (resetCamera) moveCamera(null, true); refreshTourNavigation();
+  };
+  const showView = id => {
+    views.forEach(view => { view.hidden = view.dataset.galleryView !== id; });
+    all('[data-view-choice]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.viewChoice === id)));
+  };
+  const openCard = (id, control, focus = true) => {
+    const card = cards.find(item => item.dataset.stopCard === id);
+    if (!card) return;
+    clearCard(false); selected = card; root.dataset.currentStop = id; origin = control || origin;
+    if (card.dataset.view) showView(card.dataset.view);
+    card.hidden = false; cardSlot.append(card); panel.hidden = false; panel.scrollTop = 0;
+    const title = card.querySelector('h4'); panel.setAttribute('aria-labelledby', title.id);
+    all('[data-open-stop]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.openStop === id)));
+    one('[data-stop-position]').textContent = `محطة ${cards.indexOf(card) + 1} من ${cards.length}`;
+    if (focus) {
+      title.tabIndex = -1; title.focus({ preventScroll: true });
+      const target = window.matchMedia('(max-width: 767px)').matches ? one('.el-iconostasis__explorer') : panel;
+      target.scrollIntoView({ block: target === panel ? 'nearest' : 'start', behavior: 'instant' });
+    }
+    refreshTourNavigation(); moveCamera(id); play(card);
+  };
+  const chooseStage = (id, focus = true) => {
+    if (!stages.has(id)) return;
+    clearCard(); stage = id; root.dataset.currentStage = id;
+    all('[data-stage]').forEach(section => { section.hidden = section.dataset.stage !== id; });
+    all('[data-stage-link]').forEach(link => { if (link.dataset.stageLink === id) link.setAttribute('aria-current', 'step'); else link.removeAttribute('aria-current'); });
+    if (focus) { const heading = one(`[data-stage="${id}"] h3`); heading.tabIndex = -1; heading.focus({ preventScroll: true }); heading.scrollIntoView({ block: 'start', behavior: 'instant' }); }
+  };
+  all('[data-stage-link]').forEach(link => link.addEventListener('click', event => {
+    event.preventDefault();
+    const hash = `#iconostasis-${link.dataset.stageLink}`;
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    chooseStage(link.dataset.stageLink);
+    if (link.dataset.beginTour) openCard('cross', one('[data-stop-list] [data-open-stop="cross"]'));
+  }));
+  const stageFromHash = () => { const id = location.hash ? location.hash.replace(/^#iconostasis-/, '') : 'start'; if (stages.has(id) && id !== stage) chooseStage(id); };
+  window.addEventListener('hashchange', stageFromHash);
+  all('[data-view-choice]').forEach(button => button.addEventListener('click', () => { clearCard(); showView(button.dataset.viewChoice); }));
+  all('[data-open-stop]').forEach(button => button.addEventListener('click', () => openCard(button.dataset.openStop, button)));
+  const closePanel = () => { const control = origin; clearCard(); if (control?.getClientRects().length) control.focus(); else one('[data-stop-list] button').focus(); };
+  one('[data-close-card]').addEventListener('click', closePanel);
+  root.addEventListener('keydown', event => { if (event.key === 'Escape' && selected) { event.preventDefault(); closePanel(); } });
+  all('[data-stop-shift]').forEach(button => button.addEventListener('click', () => {
+    const index = cards.indexOf(selected), shift = Number(button.dataset.stopShift);
+    if (index === cards.length - 1 && shift === 1) {
+      history.pushState(null, '', '#iconostasis-practice'); chooseStage('practice'); return;
+    }
+    const next = cards[Math.max(0, Math.min(cards.length - 1, index + shift))];
+    openCard(next.dataset.stopCard, one(`[data-stop-list] [data-open-stop="${next.dataset.stopCard}"]`));
+  }));
+  all('[data-replay]').forEach(button => button.addEventListener('click', () => play(button.closest('[data-recording]'))));
+  all('[data-stop-audio]').forEach(button => button.addEventListener('click', stopAudio));
+  all('[data-audio-controls]').forEach(controls => { controls.hidden = !recording(controls.closest('[data-stop-card], [data-welcome-audio]')); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopAudio(); });
+  window.addEventListener('pagehide', stopAudio);
+  document.addEventListener('click', event => { if (event.target.closest('a[href]')) stopAudio(); });
+  all('[data-answer-choice]').forEach(button => button.addEventListener('click', () => {
+    const question = button.closest('[data-mcq]');
+    const correct = button.dataset.answerChoice === question.dataset.answer;
+    question.dataset.correct = String(correct);
+    question.querySelectorAll('[data-answer-choice]').forEach(choice => {
+      choice.setAttribute('aria-pressed', String(choice === button)); delete choice.dataset.correct;
+    });
+    if (correct) button.dataset.correct = 'true';
+    question.querySelector('[data-answer-feedback]').textContent = `${correct ? 'بالظبط! ' : 'جرّب تاني. '}${question.querySelector('[data-explanation]').textContent}`;
+    if (all('[data-mcq]').every(item => item.dataset.correct === 'true')) {
+      readProgress().forEach(id => completed.add(id)); completed.add('understand');
+      try { localStorage.setItem(storageKey, JSON.stringify([...completed].sort())); } catch { /* In-memory practice is still usable. */ }
+      refreshProgress();
+    }
+  }));
+  window.addEventListener('storage', event => { if (event.key === storageKey) { parse(event.newValue).forEach(id => completed.add(id)); refreshProgress(); } });
+  all('[data-gallery-view] img').forEach(img => {
+    const failed = () => { img.closest('figure').querySelector('[data-image-error]').hidden = false; };
+    img.addEventListener('error', failed);
+    if (img.complete && !img.naturalWidth) failed();
+  });
+  all('[data-enhanced]').forEach(item => { item.hidden = false; });
+  root.dataset.enhanced = 'true'; showView('overview'); chooseStage('start', false); stageFromHash(); refreshProgress();
+})();

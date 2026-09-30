@@ -36,6 +36,18 @@
       "r2Key": "static-js-css/elearning/elearning-service-vestments.js",
       "contentType": "text/javascript; charset=utf-8",
       "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "elearning/css/elearning-iconostasis.css",
+      "r2Key": "static-js-css/elearning/elearning-iconostasis.css",
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "elearning/js/elearning-iconostasis.js",
+      "r2Key": "static-js-css/elearning/elearning-iconostasis.js",
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
     }
   ]
 }
