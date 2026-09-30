@@ -88,6 +88,30 @@ delivery type, and keep enough low/medium-complexity lessons that one unresolved
 media, or table-heavy lesson cannot block the entire batch. Explain any exception in the
 candidate proposal rather than forcing artificial balance.
 
+## Children’s Visual Practice
+
+For children’s lessons, make practice picture-led: present a clear, relevant
+image and ask the child to identify, count, compare, or explain what they see.
+An image must support answering the question; do not add a decorative picture
+to a text-only quiz. Keep prompts short and concrete, with native MDB answer
+buttons, immediate explanatory feedback and unlimited retries. Reuse reviewed
+lesson artwork or authentic photographs and existing character identities.
+Never generate replacement saint faces or invent inscriptions.
+
+Center photographic icon artwork within its frame, preserve proportions and
+complete identifying features, and exclude unrelated borders or flowers when
+requested. Make details legible on the narrowest supported screen. Provide
+useful alt text and a readable fallback when an image fails; do not rely on
+color, dragging, hover, or inaccessible image-only controls. Check visual
+questions and feedback in both themes, on keyboard and touch. Keep all source
+teaching paragraphs intact and separate practice progress from LMS completion.
+
+In a gallery, keep introductory teaching outside the guided stop sequence.
+For mobile photo details, inspect the prior lesson’s photo-anchored bottom
+overlay pattern before introducing another interaction. Keep the selected
+detail visible, make long explanations scrollable, and retain Close/Escape
+and a visible focus return.
+
 ## Interactive Question And Narration Handoff
 
 For MCQs, reuse the Conversation lesson (`reader.php?id=1010`) question,
