@@ -68,6 +68,27 @@ function elearning_hymn_coptic_display(string $text): array
     return [$displayText, elearning_hymn_text_class($displayText)];
 }
 
+function elearning_hymn_abbreviation_markup(string $text): string
+{
+    // In the legacy font, = marks a shortened Coptic word with an overline.
+    // Escape every segment; only converted Coptic tokens containing = gain markup.
+    $tokens = preg_split('/([\p{L}\p{M}=]+)/u', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+    if ($tokens === false) {
+        return elearning_hymn_escape($text);
+    }
+
+    $markup = '';
+    foreach ($tokens as $token) {
+        if (str_contains($token, '=') && preg_match('/[\x{2C80}-\x{2CFF}]/u', $token)) {
+            $letters = str_replace('=', '', $token);
+            $markup .= '<span style="text-decoration: overline">' . elearning_hymn_escape($letters) . '</span>';
+        } else {
+            $markup .= nl2br(elearning_hymn_escape($token), false);
+        }
+    }
+    return $markup;
+}
+
 function elearning_fetch_hymn_lesson(object $database, int $hymnId): ?array
 {
     if ($hymnId <= 0) {
@@ -83,7 +104,7 @@ function elearning_fetch_hymn_lesson(object $database, int $hymnId): ?array
     return is_array($hymn) ? $hymn : null;
 }
 
-function elearning_render_hymn_rows(array $coptic, array $transliteration, array $arabic): string
+function elearning_render_hymn_rows(array $coptic, array $transliteration, array $arabic, bool $renderAbbreviations = false): string
 {
     $rowCount = max(count($coptic), count($transliteration), count($arabic));
     $html = '';
@@ -94,7 +115,7 @@ function elearning_render_hymn_rows(array $coptic, array $transliteration, array
         if ($copticText !== '') {
             [$displayText, $textClass] = elearning_hymn_coptic_display($copticText);
             $parts[] = '<p class="' . $textClass . '" lang="cop" dir="ltr">'
-                . elearning_hymn_escape($displayText) . '</p>';
+                . ($renderAbbreviations ? elearning_hymn_abbreviation_markup($displayText) : elearning_hymn_escape($displayText)) . '</p>';
         }
         if (($transliteration[$index] ?? '') !== '') {
             $parts[] = '<p class="el-hymn-transliteration">' . elearning_hymn_escape($transliteration[$index]) . '</p>';
@@ -115,12 +136,14 @@ function elearning_render_hymn_lesson(array $hymn): string
     $canonicalUrl = elearning_hymn_canonical_url($hymn['URL'] ?? '');
     $decoded = json_decode((string) ($hymn['la7nText'] ?? ''), true);
     $body = '';
+    $renderAbbreviations = in_array((int) ($hymn['La7nID'] ?? 0), [34, 138, 8], true);
 
     if (is_array($decoded)) {
         $body .= elearning_render_hymn_rows(
             elearning_hymn_text_array($decoded['la7nCoptic'] ?? []),
             elearning_hymn_text_array($decoded['la7nMo3arrab'] ?? []),
-            elearning_hymn_text_array($decoded['la7nArabic'] ?? [])
+            elearning_hymn_text_array($decoded['la7nArabic'] ?? []),
+            $renderAbbreviations
         );
 
         $other = $decoded['OtherLanguage'] ?? null;
@@ -129,7 +152,8 @@ function elearning_render_hymn_lesson(array $hymn): string
             $otherRows = elearning_render_hymn_rows(
                 elearning_hymn_text_array($other['OtherLanguageText'] ?? []),
                 elearning_hymn_text_array($other['OtherLanguageMo3arrabText'] ?? []),
-                elearning_hymn_text_array($other['OtherLanguageArabicText'] ?? ($decoded['la7nArabic'] ?? []))
+                elearning_hymn_text_array($other['OtherLanguageArabicText'] ?? ($decoded['la7nArabic'] ?? [])),
+                $renderAbbreviations
             );
             if ($otherRows !== '') {
                 $body .= '<h2 class="h5 el-hymn-language-title">' . elearning_hymn_escape($language) . '</h2>' . $otherRows;
