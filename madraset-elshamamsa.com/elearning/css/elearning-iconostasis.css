@@ -30,6 +30,15 @@
 .el-iconostasis [data-open-stop][aria-pressed="true"]:not(.el-iconostasis__marker) { background: var(--mdb-primary-bg-subtle); color: var(--mdb-primary-text-emphasis); border-color: var(--mdb-primary-text-emphasis); }
 .el-iconostasis [data-answer-choice][data-correct="true"] { background: var(--mdb-success-bg-subtle); color: var(--mdb-success-text-emphasis); border-color: var(--mdb-success-text-emphasis); }
 .el-iconostasis [data-answer-choice][aria-pressed="true"]:not([data-correct="true"]) { background: var(--mdb-primary-bg-subtle); color: var(--mdb-primary-text-emphasis); }
+.el-iconostasis [data-answer-choice][data-evaluated="wrong"] { background: var(--mdb-danger-bg-subtle); color: var(--mdb-danger-text-emphasis); border-color: var(--mdb-danger-text-emphasis); }
+.el-iconostasis .parish-answer-choices button { display: flex; align-items: center; gap: .75rem; width: 100%; text-align: start; padding: .75rem 1rem; font-size: 1rem; line-height: 1.5; }
+.el-iconostasis .parish-answer-choices [data-answer-choice],
+.el-iconostasis .parish-answer-choices [data-answer-choice][aria-pressed="true"],
+.el-iconostasis .parish-answer-choices [data-answer-choice][data-correct="true"],
+.el-iconostasis .parish-answer-choices [data-answer-choice][data-evaluated="wrong"] { color: var(--icon-text); }
+.el-iconostasis .parish-answer-choices button::before { content: ""; flex: none; width: 1.15rem; height: 1.15rem; border: 2px solid currentColor; border-radius: 50%; }
+.el-iconostasis .parish-answer-choices button[aria-pressed="true"]::before { box-shadow: inset 0 0 0 3px var(--icon-surface); background: currentColor; }
+.el-iconostasis[data-enhanced="true"] [data-mcq] details { display: none; }
 .el-iconostasis [data-audio-status]:empty, .el-iconostasis [data-answer-feedback]:empty { display: none; }
 .el-iconostasis__source-image { display: block; width: min(100%, 520px); height: auto; margin-inline: auto; border-radius: var(--mdb-border-radius-lg); }
 .el-iconostasis[data-enhanced="true"] [data-fallback-title] { display: none; }
@@ -66,7 +75,7 @@
 .el-iconostasis[data-current-stop="doors"] [data-leader-stop="doors"]{visibility:visible}
 .el-iconostasis[data-current-stop="lamps"] [data-leader-stop="lamps"]{visibility:visible}
 .el-iconostasis[data-current-stop="eggs"] [data-leader-stop="eggs"]{visibility:visible}
-.parish-tour-navigation{gap:.5rem;margin-block:1rem}
+.parish-tour-navigation{gap:.5rem;margin-block:.75rem}
 .parish-tour-navigation button{min-height:44px}
 .el-iconostasis[data-enhanced="true"] [data-explanation-panel]{height:var(--tour-photo-height,32rem);overflow-y:auto;overscroll-behavior:contain}
 .el-iconostasis[data-enhanced="true"] [data-explanation-panel]>.card-body>div:first-child{position:sticky;top:0;z-index:2;background:var(--icon-surface)}
@@ -83,26 +92,9 @@
 .parish-view-doors{aspect-ratio:3/1.5}
 .parish-view-doors .parish-scene{top:-30%}
 @media(max-width:767px){.parish-viewport{aspect-ratio:3/2}.parish-scene{width:100%;left:0;top:0}}
-/* Same bottom-of-illustration card treatment as Service Vestments. MDB has no photo-anchored responsive explanation panel. */
+/* The mobile explanation follows the photo and tour controls in document order. */
 @media(max-width:767px){
-  .el-iconostasis[data-enhanced="true"] .el-iconostasis__explorer{position:relative;display:block}
-  .el-iconostasis[data-enhanced="true"] .el-iconostasis__explorer:has([data-explanation-panel]:not([hidden])) figure{margin-bottom:0!important}
-  .el-iconostasis[data-enhanced="true"] .el-iconostasis__explorer:has([data-explanation-panel]:not([hidden])) .parish-viewport{aspect-ratio:1}
-  .el-iconostasis[data-enhanced="true"] .el-iconostasis__explorer:has([data-explanation-panel]:not([hidden])) figcaption{display:none}
-  .el-iconostasis[data-enhanced="true"] [data-explanation-panel]{position:absolute;inset:auto .3rem .3rem;z-index:5;height:48%;max-height:48%;overflow-y:auto;overscroll-behavior:contain;background:var(--icon-surface);color:var(--icon-text);border:1px solid var(--icon-border)}
-  .el-iconostasis[data-enhanced="true"] [data-explanation-panel]>.card-body{padding:0!important}
-  .el-iconostasis[data-enhanced="true"] [data-explanation-panel]>.card-body>div:first-child{position:sticky;top:0;z-index:2;background:var(--icon-surface);padding:.2rem .4rem}
-  .el-iconostasis[data-enhanced="true"] [data-explanation-panel] article .card-body{padding:.4rem .6rem!important;font-size:.95rem;line-height:1.65}
-  .el-iconostasis[data-enhanced="true"] [data-explanation-panel] h4{font-size:1.1rem;margin-bottom:.5rem!important}
-  .el-iconostasis[data-current-stop] [data-gallery-view] .el-iconostasis__marker:not([aria-pressed="true"]){visibility:hidden}
-  .el-iconostasis[data-current-stop] .parish-marker-leaders{visibility:hidden}
-  .el-iconostasis[data-current-stop="cross"] [data-leader-stop="cross"]{visibility:visible}
-.el-iconostasis[data-current-stop="supper"] [data-leader-stop="supper"]{visibility:visible}
-.el-iconostasis[data-current-stop="apostles"] [data-leader-stop="apostles"]{visibility:visible}
-.el-iconostasis[data-current-stop="north"] [data-leader-stop="north"]{visibility:visible}
-.el-iconostasis[data-current-stop="south"] [data-leader-stop="south"]{visibility:visible}
-.el-iconostasis[data-current-stop="doors"] [data-leader-stop="doors"]{visibility:visible}
-.el-iconostasis[data-current-stop="lamps"] [data-leader-stop="lamps"]{visibility:visible}
-.el-iconostasis[data-current-stop="eggs"] [data-leader-stop="eggs"]{visibility:visible}
+  .el-iconostasis[data-enhanced="true"] [data-explanation-panel]{height:auto;max-height:none;overflow:visible}
+  .el-iconostasis[data-enhanced="true"] [data-explanation-panel]>.card-body>div:first-child{position:static}
   .parish-practice-scene .parish-viewport{aspect-ratio:3/2}.parish-practice-scene .parish-scene{width:100%;left:0;top:0}
 }
