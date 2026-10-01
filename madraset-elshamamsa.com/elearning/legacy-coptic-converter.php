@@ -5,8 +5,16 @@
  * @stmarkus/coptic-font-unicode-converter (ISC license).
  */
 
+function elearning_normalize_source_breaks(string $text): string
+{
+    // The library stores line breaks as literal HTML tags inside text fields.
+    // Recognize only break tags; every other tag remains text for later escaping.
+    return preg_replace('/<br\s*\/?>/iu', "\n", $text) ?? $text;
+}
+
 function elearning_convert_avva_shenouda(string $text): ?string
 {
+    $text = elearning_normalize_source_breaks($text);
     if (preg_match('/[\x{2C80}-\x{2CFF}]/u', $text)) {
         return $text;
     }
