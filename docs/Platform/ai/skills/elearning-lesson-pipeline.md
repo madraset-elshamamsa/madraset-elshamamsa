@@ -80,7 +80,12 @@ For every candidate:
    the RTL lesson and verify combining marks stay with their base characters.
 6. Prefer the unmodified FreeSerifAvvaShenouda lesson font, with Noto Sans Coptic as the
    persistent alternative. For embedded Al7an content, convert only recognized legacy
-  encoding; preserve the original and use the legacy font when a character is unsupported.
+   encoding; preserve the original and use the legacy font when a character is unsupported.
+7. Treat literal `<br>`, `<br/>`, and `<br />` in canonical Al7an text fields as
+   intentional newlines. Normalize them before legacy Coptic conversion and render one
+   real line break in each Coptic, pronunciation, Arabic, or alternate-language line.
+   Never display an escaped break marker or convert `br` into Coptic letters; escape
+   all other source markup. Compare complete hymn passages and break counts live.
 
 For batch balance, prefer coverage across at least two subjects and two grade bands when
 the approved canonical sources allow it. Avoid selecting only lessons with the same

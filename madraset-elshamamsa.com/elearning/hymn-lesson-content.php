@@ -7,6 +7,11 @@ function elearning_hymn_escape(mixed $value): string
     return htmlspecialchars(is_scalar($value) ? (string) $value : '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function elearning_hymn_escape_lines(string $text): string
+{
+    return nl2br(elearning_hymn_escape(elearning_normalize_source_breaks($text)), false);
+}
+
 function elearning_hymn_text_array(mixed $value): array
 {
     if (!is_array($value)) {
@@ -61,9 +66,10 @@ function elearning_hymn_text_class(string $text): string
 
 function elearning_hymn_coptic_display(string $text): array
 {
-    $converted = elearning_convert_avva_shenouda($text);
+    $sourceText = elearning_normalize_source_breaks($text);
+    $converted = elearning_convert_avva_shenouda($sourceText);
 
-    $displayText = $converted ?? $text;
+    $displayText = $converted ?? $sourceText;
 
     return [$displayText, elearning_hymn_text_class($displayText)];
 }
@@ -74,7 +80,7 @@ function elearning_hymn_abbreviation_markup(string $text): string
     // Escape every segment; only converted Coptic tokens containing = gain markup.
     $tokens = preg_split('/([\p{L}\p{M}=]+)/u', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
     if ($tokens === false) {
-        return elearning_hymn_escape($text);
+        return elearning_hymn_escape_lines($text);
     }
 
     $markup = '';
@@ -115,13 +121,13 @@ function elearning_render_hymn_rows(array $coptic, array $transliteration, array
         if ($copticText !== '') {
             [$displayText, $textClass] = elearning_hymn_coptic_display($copticText);
             $parts[] = '<p class="' . $textClass . '" lang="cop" dir="ltr">'
-                . ($renderAbbreviations ? elearning_hymn_abbreviation_markup($displayText) : elearning_hymn_escape($displayText)) . '</p>';
+                . ($renderAbbreviations ? elearning_hymn_abbreviation_markup($displayText) : elearning_hymn_escape_lines($displayText)) . '</p>';
         }
         if (($transliteration[$index] ?? '') !== '') {
-            $parts[] = '<p class="el-hymn-transliteration">' . elearning_hymn_escape($transliteration[$index]) . '</p>';
+            $parts[] = '<p class="el-hymn-transliteration">' . elearning_hymn_escape_lines($transliteration[$index]) . '</p>';
         }
         if (($arabic[$index] ?? '') !== '') {
-            $parts[] = '<p class="el-hymn-arabic">' . elearning_hymn_escape($arabic[$index]) . '</p>';
+            $parts[] = '<p class="el-hymn-arabic">' . elearning_hymn_escape_lines($arabic[$index]) . '</p>';
         }
         if ($parts) {
             $html .= '<section class="el-hymn-verse">' . implode('', $parts) . '</section>';

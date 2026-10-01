@@ -1,6 +1,6 @@
 # eLearning Content Pipeline
 
-> Last updated: 2026-09-04 | Status: Active
+> Last updated: 2026-10-01 | Status: Active
 
 ## Summary
 
@@ -79,7 +79,7 @@ The HTML fragments use stable `.el-content-*` classes, RTL markup, semantic tabl
 
 Coptic text remains Unicode and searchable in every display mode. The reader defaults to the unmodified, hash-named FreeSerifAvvaShenouda TTF and offers Noto Sans Coptic as a persistent alternative. The selector changes only the CSS font family. Coptic passages and Coptic-only table cells form one LTR bidi isolate so combining marks such as U+0300 stay attached to their intended base character inside the surrounding RTL page.
 
-Embedded hymn-library lessons normalize recognized Avva Shenouda keyboard encoding to Unicode Coptic at render time, so they use the same selected Unicode font while remaining LTR within the surrounding RTL lesson. A legacy backtick is held as a pending genkem marker and emitted as U+0300 immediately after the next converted Coptic base. If a source contains an unsupported character, the renderer preserves the original text and uses the legacy Avva Shenouda font instead of dropping or guessing content. The conversion mapping is adapted from `@stmarkus/coptic-font-unicode-converter` under its ISC license.
+Embedded hymn-library lessons normalize recognized Avva Shenouda keyboard encoding to Unicode Coptic at render time, so they use the same selected Unicode font while remaining LTR within the surrounding RTL lesson. A legacy backtick is held as a pending genkem marker and emitted as U+0300 immediately after the next converted Coptic base. If a source contains an unsupported character, the renderer preserves the original text and uses the legacy Avva Shenouda font instead of dropping or guessing content. The conversion mapping is adapted from `@stmarkus/coptic-font-unicode-converter` under its ISC license. Literal `<br>` variants in canonical Al7an text fields are source newlines, not letters or trusted HTML. The shared reader normalizes them before Coptic conversion and renders the resulting breaks in Coptic, pronunciation, Arabic, and alternate-language rows after escaping the remaining text. Other HTML-like source strings stay escaped.
 
 Article and lesson upload/delete manifests are calculated independently. An eLearning deletion cannot delete an article object, and an article synchronization cannot delete an eLearning object.
 

@@ -1,6 +1,6 @@
 # eLearning Lesson Test Checklist
 
-> Last updated: 2026-09-09 | Status: Active
+> Last updated: 2026-10-01 | Status: Active
 
 ## Summary
 
@@ -64,6 +64,7 @@ For each lesson:
 - [ ] FreeSerifAvvaShenouda is the default lesson font and Noto Sans Coptic remains selectable.
 - [ ] Recognized legacy Al7an encoding converts to Unicode correctly.
 - [ ] Unsupported legacy characters preserve the original text and activate the legacy-font fallback.
+- [ ] Canonical Al7an `<br>` variants become one actual line break before Coptic conversion in every Coptic, pronunciation, Arabic, and alternate-language line; no escaped or Coptic-converted `br` marker is visible, and other source markup stays escaped.
 - [ ] The Coptic/font decision is explicitly approved before promotion.
 - [ ] Content/image/Coptic approvals identify the lessons or samples and are recorded with date and scope.
 
