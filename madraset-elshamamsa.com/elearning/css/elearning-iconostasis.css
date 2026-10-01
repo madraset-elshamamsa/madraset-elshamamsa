@@ -77,6 +77,12 @@
 .el-iconostasis[data-current-stop="eggs"] [data-leader-stop="eggs"]{visibility:visible}
 .parish-tour-navigation{gap:.5rem;margin-block:.75rem}
 .parish-tour-navigation button{min-height:44px}
+.el-iconostasis .parish-tour-navigation .btn-outline-primary{color:var(--icon-text)}
+.el-iconostasis .parish-tour-navigation .btn-outline-primary:hover{color:var(--mdb-white,#fff)}
+.parish-tour-navigation [data-stop-shift]{flex:1 1 0;min-width:0;padding-inline:.5rem}
+.parish-tour-navigation [data-stop-shift="-1"]{display:inline-flex;align-items:center;justify-content:center;gap:.35rem}
+.parish-tour-navigation [data-audio-toggle]{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;padding-inline:.65rem}
+.parish-tour-navigation [data-audio-toggle] svg{display:block;width:1.35rem;height:1.35rem}
 .el-iconostasis[data-enhanced="true"] [data-explanation-panel]{height:var(--tour-photo-height,32rem);overflow-y:auto;overscroll-behavior:contain}
 .el-iconostasis[data-enhanced="true"] [data-explanation-panel]>.card-body>div:first-child{position:sticky;top:0;z-index:2;background:var(--icon-surface)}
 .parish-icon-window{box-shadow:inset 0 0 0 1px rgb(116 72 25 / .24)}

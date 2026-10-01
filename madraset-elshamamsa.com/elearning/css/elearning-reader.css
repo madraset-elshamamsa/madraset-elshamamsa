@@ -453,6 +453,18 @@
     box-shadow: 0 -4px 16px rgba(61, 52, 139, .1);
 }
 
+.el-reader-cta .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.el-reader-cta .btn > .fas {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+}
+
 /* ── Status badge ────────────────────────────────────────── */
 #el-reader-status-label {
     font-size: .8rem;
