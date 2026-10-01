@@ -77,20 +77,36 @@
     catch { return new Set(); }
   };
   const readProgress = () => { try { return parse(localStorage.getItem(storageKey)); } catch { return new Set(); } };
-  let completed = readProgress(), selected = null, origin = null, stage = 'start', player = null, audioTicket = 0;
+  let completed = readProgress(), selected = null, origin = null, stage = 'start', player = null, audioTicket = 0, audioEnabled = true;
   const recording = card => card?.dataset.recording;
+  const audioToggle = one('[data-audio-toggle]');
+  const refreshAudioToggle = () => {
+    if (!audioToggle) return;
+    audioToggle.setAttribute('aria-pressed', String(audioEnabled));
+    const label = audioEnabled ? 'إيقاف الشرح الصوتي' : 'تشغيل الشرح الصوتي';
+    audioToggle.setAttribute('aria-label', label);
+    audioToggle.title = label;
+    audioToggle.querySelector('[data-audio-on]').hidden = !audioEnabled;
+    audioToggle.querySelector('[data-audio-off]').hidden = audioEnabled;
+  };
   const stopAudio = () => {
     audioTicket++;
     if (player) { player.pause(); player.removeAttribute('src'); player.load(); }
     all('[data-audio-status]').forEach(status => { status.textContent = ''; });
+    all('[data-audio-retry]').forEach(button => { button.hidden = true; });
   };
   const play = card => {
     stopAudio();
-    if (!recording(card)) return;
+    if (!audioEnabled || !recording(card)) return;
     if (!player) { player = document.createElement('audio'); player.preload = 'none'; root.append(player); }
     const ticket = audioTicket;
     const status = card.querySelector('[data-audio-status]');
-    const failed = () => { if (ticket === audioTicket && status) status.textContent = 'مش قادرين نشغّل التسجيل. تقدر تقرأ البطاقة وتضغط اسمع تاني.'; };
+    const retry = card.querySelector('[data-audio-retry]');
+    const failed = () => {
+      if (ticket !== audioTicket || !status) return;
+      status.textContent = 'مش قادرين نشغّل التسجيل. تقدر تقرأ الشرح أو تحاول تاني.';
+      if (retry) retry.hidden = false;
+    };
     player.onerror = failed;
     player.onended = () => { if (ticket === audioTicket && status) status.textContent = ''; };
     player.src = recording(card);
@@ -155,9 +171,14 @@
     const next = cards[Math.max(0, Math.min(cards.length - 1, index + shift))];
     openCard(next.dataset.stopCard, one(`[data-stop-list] [data-open-stop="${next.dataset.stopCard}"]`));
   }));
-  all('[data-replay]').forEach(button => button.addEventListener('click', () => play(button.closest('[data-recording]'))));
-  all('[data-stop-audio]').forEach(button => button.addEventListener('click', stopAudio));
-  all('[data-audio-controls]').forEach(controls => { controls.hidden = !recording(controls.closest('[data-stop-card], [data-welcome-audio]')); });
+  audioToggle?.addEventListener('click', () => {
+    audioEnabled = !audioEnabled;
+    refreshAudioToggle();
+    if (audioEnabled && selected) play(selected);
+    else stopAudio();
+  });
+  refreshAudioToggle();
+  all('[data-audio-retry]').forEach(button => button.addEventListener('click', () => play(button.closest('[data-recording]'))));
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopAudio(); });
   window.addEventListener('pagehide', stopAudio);
   document.addEventListener('click', event => { if (event.target.closest('a[href]')) stopAudio(); });
