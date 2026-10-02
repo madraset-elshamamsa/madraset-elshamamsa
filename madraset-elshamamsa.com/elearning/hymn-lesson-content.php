@@ -95,6 +95,31 @@ function elearning_hymn_abbreviation_markup(string $text): string
     return $markup;
 }
 
+function elearning_hymn_reviewed_coptic_rows(int $hymnId, array $rows): array
+{
+    if ($hymnId !== 64) {
+        return $rows;
+    }
+
+    // Match the complete published legacy text before using the Unicode
+    // transcription checked against https://tasbeha.org/hymn_library/view/406
+    // and the site's Coptic abbreviations lesson.
+    $source = [
+        'Pa,u I=3c P=xc : f3eta4twn4 `ebol qen n3e0mwovt : qen pi`ehoov `mmah2omt ek`etovnocten qen tekgom',
+        'Nixerovbim nem niCerafim niajjeloc nem niarx3ajjeloc : nictrati`a nem nie987ovci`a ni`0ronoc nimetsoic nigom',
+        'Evw2 ebol evgw `mmoc ge `xo998vab ovoh `xo998vab : `xo998vab P1u `nni`ewn `xrictoc `anect3 eknekrwn',
+    ];
+    if ($rows !== $source) {
+        return $rows;
+    }
+
+    return [
+        'Ⲡⲁ⳪ Ⲓ=ⲏⲥ Ⲡ=ⲭⲥ : ⲫⲏⲉ̀ⲧⲁϥⲧⲱⲛϥ ⲉ̀ⲃⲟⲗ ϧⲉⲛ ⲛⲏⲉⲑⲙⲱⲟⲩⲧ : ϧⲉⲛ ⲡⲓⲉ̀ϩⲟⲟⲩ ⲙ̀ⲙⲁϩϣⲟⲙⲧ ⲉⲕⲉ̀ⲧⲟⲩⲛⲟⲥⲧⲉⲛ ϧⲉⲛ ⲧⲉⲕϫⲟⲙ',
+        'Ⲛⲓⲭⲉⲣⲟⲩⲃⲓⲙ ⲛⲉⲙ Ⲛⲓⲥⲉⲣⲁⲫⲓⲙ ⲛⲓⲁⲅⲅⲉⲗⲟⲥ ⲛⲉⲙ ⲛⲓⲁⲣⲭⲏⲁⲅⲅⲉⲗⲟⲥ : ⲛⲓⲥ̀ⲧⲣⲁⲧⲓⲁ ⲛⲉⲙ ⲛⲓⲉⲝⲟⲩⲥⲓⲁ ⲛⲓⲑ̀ⲣⲟⲛⲟⲥ ⲛⲓⲙⲉⲧϭⲟⲓⲥ ⲛⲓϫⲟⲙ',
+        'Ⲉⲩⲱϣ ⲉ̀ⲃⲟⲗ ⲉⲩϫⲱ ⲙ̀ⲙⲟⲥ ϫⲉ ⲭ̀ⲟⲩⲁⲃ ⲟⲩⲟϩ ⲭ̀ⲟⲩⲁⲃ : ⲭ̀ⲟⲩⲁⲃ Ⲡ̀ϭⲟⲓⲥ ⲛ̀ⲛⲓⲉ̀ⲱⲛ Ⲭ̀ⲣⲓⲥⲧⲟⲥ ⲁ̀ⲛⲉⲥⲧⲏ ⲉⲕ ⲛⲉⲕⲣⲱⲛ',
+    ];
+}
+
 function elearning_fetch_hymn_lesson(object $database, int $hymnId): ?array
 {
     if ($hymnId <= 0) {
@@ -142,11 +167,13 @@ function elearning_render_hymn_lesson(array $hymn): string
     $canonicalUrl = elearning_hymn_canonical_url($hymn['URL'] ?? '');
     $decoded = json_decode((string) ($hymn['la7nText'] ?? ''), true);
     $body = '';
-    $renderAbbreviations = in_array((int) ($hymn['La7nID'] ?? 0), [34, 138, 8], true);
+    $hymnId = (int) ($hymn['La7nID'] ?? 0);
+    $renderAbbreviations = in_array($hymnId, [34, 138, 8, 64], true);
 
     if (is_array($decoded)) {
+        $copticRows = elearning_hymn_reviewed_coptic_rows($hymnId, elearning_hymn_text_array($decoded['la7nCoptic'] ?? []));
         $body .= elearning_render_hymn_rows(
-            elearning_hymn_text_array($decoded['la7nCoptic'] ?? []),
+            $copticRows,
             elearning_hymn_text_array($decoded['la7nMo3arrab'] ?? []),
             elearning_hymn_text_array($decoded['la7nArabic'] ?? []),
             $renderAbbreviations
