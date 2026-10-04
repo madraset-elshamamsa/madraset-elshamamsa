@@ -1,6 +1,6 @@
 # Iconostasis interactive gallery — lesson 1020
 
-Status: illustrated lesson 1020 published on 2026-09-30; the mobile/practice follow-up merged and website CD completed. The audio/content follow-up is under review as of 2026-10-01.
+Status: illustrated lesson 1020 and its eight tour recordings published; the 2026-10-04 audio-button clarity follow-up is under review.
 
 ## Source and ownership
 
@@ -22,9 +22,13 @@ MDB 8.2.0 cards, grids, badges, buttons, and spacing are reused. Scoped CSS supp
 
 ## Exact media candidate
 
+The 2026-10-04 control refinement keeps narration enabled at the start of each visit and uses a slashed speaker icon when disabled. The enabled state has a subtle theme-token background. Both lesson fragments must remain byte-identical; this refinement adds no recording or image.
+
+Entering the tour first shows the full labelled iconostasis. The guided Next control then starts stop 1, while every marker and stop-list button remains directly selectable.
+
 Three original 2048×1360 parish JPEGs remain unchanged. Full-frame WebP delivery derivatives are `gallery-overview-v1.webp`, `gallery-upper-v1.webp`, and `gallery-doors-v1.webp`. An empty-frame architectural PNG, `gallery-illustrated-v1.png`, and the existing-boy/girl derivative `guides-tour-v1.png` complete the published image set. All five live under website `cdn/images/elearning/iconostasis/`; the media record has filenames, hashes, bytes, alt text, source provenance, and `images/elearning/iconostasis/` R2 keys. Supplementary St-Takla icon candidates are recorded but excluded; temporary news/social/search links are never runtime dependencies.
 
-The user supplied eight AAC-only `1.m4a.mp4`–`8.m4a.mp4` recordings on 2026-10-01 and explicitly approved their order-to-stop mapping and publication. Delivery copies are MP3 `03-cross-v1.mp3`–`10-eggs-v1.mp3` under website `cdn/audio/elearning/iconostasis/`, mapped in the order of the eight tour stops. Source files are untouched; hashes and byte sizes are recorded in `migration/elearning/iconostasis-media.json`. The introductory `01` and `02` scripts remain silent. A single lazy player interrupts playback on stop/stage/navigation/hidden-page/page-exit; an error exposes Retry while text remains available. All eight delivery files decode and local browser playback/interruption passed; production playback still needs verification after an exact scoped media upload.
+The user supplied eight AAC-only `1.m4a.mp4`–`8.m4a.mp4` recordings on 2026-10-01 and explicitly approved their order-to-stop mapping and publication. Delivery copies are MP3 `03-cross-v1.mp3`–`10-eggs-v1.mp3` under website `cdn/audio/elearning/iconostasis/`, mapped in the order of the eight tour stops. Source files are untouched; hashes and byte sizes are recorded in `migration/elearning/iconostasis-media.json`. The introductory `01` and `02` scripts remain silent. A single lazy player interrupts playback on stop/stage/navigation/hidden-page/page-exit; an error exposes Retry while text remains available. All eight delivery files decode and local browser playback/interruption passed; production playback of the revised Last Supper clip was verified on 2026-10-04.
 
 ## Verification and release boundaries
 
@@ -32,7 +36,7 @@ Temporary checks and preview helpers stay ignored outside release inputs; no age
 
 The 2026-09-30 initial release completed in three boundaries: reviewed website PR and CD, five exact media uploads, then the isolated lesson HTML upload. All six public object hashes and R2 headers were verified; deletion count was zero.
 
-For the audio follow-up, review and merge the website PR first. Its existing CD will upload changed unbundled CSS/JS with the normal manifest and generated Vite inventory; review that exact inventory before merge. Then upload only the eight approved audio keys, with no deletions. Finally review the separate content PR, build and guard complete output, back up the current production lesson bytes and metadata, and use the existing no-delete publisher for only the updated canonical Iconostasis HTML. Do not dispatch the broad content workflow. Each production R2 upload set needs its own exact reviewed inventory and `MIGRATION_APPROVED` immediately before execution.
+The audio follow-up completed on 2026-10-04 with eight scoped audio uploads and one no-delete lesson HTML upload. For the current control and tour-entry refinement, review the website PR first; its existing CD will upload the changed unbundled CSS/JS with the normal manifest and generated Vite inventory. Then review the separate content PR, build and guard complete output, back up the current production lesson bytes and metadata, and use the existing no-delete publisher for only the updated canonical Iconostasis HTML. No new media upload is needed. Do not dispatch the broad content workflow. Each production R2 upload set needs its own exact reviewed inventory and `MIGRATION_APPROVED` immediately before execution.
 
 The user accepted the finished illustrated preview and silent release on 2026-09-30. `ARCHITECTURE_APPROVED` covered the original scoped integration; this follow-up does not change storage, workflow, or LMS contracts.
 

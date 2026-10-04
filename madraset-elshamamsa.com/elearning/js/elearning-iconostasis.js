@@ -61,7 +61,7 @@
     const index = cards.indexOf(selected);
     all('[data-stop-shift="-1"]').forEach(button => { button.disabled = index <= 0; });
     all('[data-stop-shift="1"]').forEach(button => {
-      button.textContent = index === cards.length - 1 ? 'أجرّب اللي اتعلّمته ←' : 'المحطة التالية ←';
+      button.textContent = index < 0 ? 'ابدأ الجولة ←' : index === cards.length - 1 ? 'أجرّب اللي اتعلّمته ←' : 'المحطة التالية ←';
     });
   };
   const refreshCameraLayout = () => { moveCamera(selected?.dataset.stopCard, true); };
@@ -86,8 +86,8 @@
     const label = audioEnabled ? 'إيقاف الشرح الصوتي' : 'تشغيل الشرح الصوتي';
     audioToggle.setAttribute('aria-label', label);
     audioToggle.title = label;
-    audioToggle.querySelector('[data-audio-on]').hidden = !audioEnabled;
-    audioToggle.querySelector('[data-audio-off]').hidden = audioEnabled;
+    audioToggle.querySelector('[data-audio-on]').toggleAttribute('hidden', !audioEnabled);
+    audioToggle.querySelector('[data-audio-off]').toggleAttribute('hidden', audioEnabled);
   };
   const stopAudio = () => {
     audioTicket++;
@@ -154,7 +154,6 @@
     const hash = `#iconostasis-${link.dataset.stageLink}`;
     if (location.hash !== hash) history.pushState(null, '', hash);
     chooseStage(link.dataset.stageLink);
-    if (link.dataset.beginTour) openCard('cross', one('[data-stop-list] [data-open-stop="cross"]'));
   }));
   const stageFromHash = () => { const id = location.hash ? location.hash.replace(/^#iconostasis-/, '') : 'start'; if (stages.has(id) && id !== stage) chooseStage(id); };
   window.addEventListener('hashchange', stageFromHash);
