@@ -1,14 +1,14 @@
 {
   "youtube": {
     "enabled": true,
-    "title": "تين ثينو - الجزء الأول",
+    "title": "تين ثينو - الجزء التاني",
     "description": "كورس تسبحة نصف الليل",
-    "url": "https://www.youtube.com/watch?v=U4XlOPJHW3U&list=PLIfli4c_UHRE&index=1"
+    "url": "https://www.youtube.com/watch?v=sm_wOH610IE&list=PLIfli4c_UHRE&index=3"
   },
   "soundcloud": {
     "enabled": true,
-    "title": "ترجمات الكتاب المقدس",
+    "title": "استحالة تحريف الكتاب المقدس",
     "description": "من وعظات اجتماع الشمامسة",
-    "url": "https://soundcloud.com/shamamsa-mef/bible-translations"
+    "url": "https://soundcloud.com/shamamsa-mef/bible-truthness"
   }
 }
