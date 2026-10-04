@@ -44,8 +44,25 @@
 .el-iconostasis[data-enhanced="true"] [data-fallback-title] { display: none; }
 .el-iconostasis__panel { min-width: 0; }
 .el-iconostasis__panel .card-body { overflow-wrap: anywhere; }
-@media (max-width: 767px) {
+@media (max-width: 991px) {
   .el-iconostasis__explorer { grid-template-columns: minmax(0, 1fr); }
+  /* Keep a 44px touch target while shrinking the number over small icon details. */
+  .parish-scene .el-iconostasis__marker {
+    display: grid; place-items: center; width: 44px; height: 44px;
+    border: 0; background: transparent; box-shadow: none; color: #fff;
+  }
+  .parish-scene .el-iconostasis__marker > span {
+    display: grid; place-items: center; width: 36px; height: 36px;
+    border: 2px solid #fff; border-radius: 50%;
+    background: #243a51; box-shadow: 0 0 0 1px #243a51;
+  }
+  .parish-scene .el-iconostasis__marker:is(:hover,[aria-pressed="true"]) > span {
+    background: #fff; color: #243a51 !important; border-color: #243a51;
+  }
+  .parish-scene .el-iconostasis__marker:focus-visible { box-shadow: 0 0 0 2px #243a51; }
+}
+@media (max-width: 767px) {
+  .parish-scene .el-iconostasis__marker > span { width: 30px; height: 30px; font-size: .85rem; }
   .el-iconostasis__marker[data-compact-hide] { display: none; }
   .el-iconostasis__guides { max-width: 180px; }
   .el-iconostasis__route { gap: .25rem !important; }
@@ -99,9 +116,11 @@
 .parish-view-doors{aspect-ratio:3/1.5}
 .parish-view-doors .parish-scene{top:-30%}
 @media(max-width:767px){.parish-viewport{aspect-ratio:3/2}.parish-scene{width:100%;left:0;top:0}}
-/* The mobile explanation follows the photo and tour controls in document order. */
+/* Phone practice crops and tablet/phone explanations follow the tour controls. */
 @media(max-width:767px){
+  .parish-practice-scene .parish-viewport{aspect-ratio:3/2}.parish-practice-scene .parish-scene{width:100%;left:0;top:0}
+}
+@media(max-width:991px){
   .el-iconostasis[data-enhanced="true"] [data-explanation-panel]{height:auto;max-height:none;overflow:visible}
   .el-iconostasis[data-enhanced="true"] [data-explanation-panel]>.card-body>div:first-child{position:static}
-  .parish-practice-scene .parish-viewport{aspect-ratio:3/2}.parish-practice-scene .parish-scene{width:100%;left:0;top:0}
 }
