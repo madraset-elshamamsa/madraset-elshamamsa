@@ -440,7 +440,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
         <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-service-vestments.js?v=1" defer></script>
     <?php endif; ?>
     <?php if ($hasIconostasisActivity): ?>
-        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-iconostasis.js?v=4" defer></script>
+        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-iconostasis.js?v=5" defer></script>
     <?php endif; ?>
 </body>
 
