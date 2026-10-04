@@ -102,10 +102,30 @@
     });
   };
   const scrollToTourNavigation = () => {
-    const visibleBottom = window.visualViewport
-      ? window.visualViewport.offsetTop + window.visualViewport.height
-      : window.innerHeight;
-    const delta = tourNavigation.getBoundingClientRect().bottom - visibleBottom + 12;
+    const visibleTop = window.visualViewport?.offsetTop || 0;
+    const visibleBottom = visibleTop + (window.visualViewport?.height || window.innerHeight);
+    const siteHeader = document.querySelector('body > header .fixed-top');
+    const headerBottom = siteHeader?.getBoundingClientRect().bottom || visibleTop;
+    const top = Math.max(visibleTop, Math.min(visibleBottom, headerBottom));
+    const readerCta = document.querySelector('.el-reader-cta');
+    const ctaRect = readerCta?.getBoundingClientRect();
+    const bottom = ctaRect && ctaRect.top < visibleBottom && ctaRect.bottom > visibleTop
+      ? Math.min(visibleBottom, ctaRect.top) : visibleBottom;
+    const gap = 12;
+    // On very short screens, scale the scene down so its full height and the
+    // navigation still fit between the reader's fixed header and sticky CTA.
+    cameraViewport.style.maxWidth = '';
+    cameraViewport.style.marginInline = '';
+    let photoRect = cameraViewport.getBoundingClientRect();
+    const belowPhoto = tourNavigation.getBoundingClientRect().bottom - photoRect.bottom;
+    const roomForPhoto = bottom - top - gap * 2 - belowPhoto;
+    if (roomForPhoto > 0 && photoRect.height > roomForPhoto) {
+      cameraViewport.style.maxWidth = `${Math.floor(photoRect.width * roomForPhoto / photoRect.height)}px`;
+      cameraViewport.style.marginInline = 'auto';
+      photoRect = cameraViewport.getBoundingClientRect();
+      moveCamera(selected?.dataset.stopCard, true);
+    }
+    const delta = photoRect.top - (top + gap);
     window.scrollTo({ top: Math.max(0, window.scrollY + delta), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
   };
   const refreshCameraLayout = () => { moveCamera(selected?.dataset.stopCard, true); };
