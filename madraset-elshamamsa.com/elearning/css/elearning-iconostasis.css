@@ -95,7 +95,7 @@
 .parish-tour-navigation{gap:.5rem;margin-block:.75rem}
 .parish-tour-navigation button{min-height:44px}
 .el-iconostasis .parish-tour-navigation .btn-outline-primary{color:var(--icon-text)}
-.el-iconostasis .parish-tour-navigation .btn-outline-primary:hover{color:var(--mdb-white,#fff)}
+.el-iconostasis .parish-tour-navigation .btn-outline-primary:hover{color:var(--icon-text)}
 .parish-tour-navigation [data-stop-shift]{flex:1 1 0;min-width:0;padding-inline:.5rem}
 .parish-tour-navigation [data-stop-shift="-1"]{display:inline-flex;align-items:center;justify-content:center;gap:.35rem}
 .parish-tour-navigation [data-audio-toggle]{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;padding-inline:.65rem}
