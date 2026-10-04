@@ -19,6 +19,36 @@
   // One physical scene: artwork, leaders and markers share the same camera.
   const cameraScene = one('[data-gallery-view] .parish-scene');
   const cameraViewport = one('[data-gallery-view] .parish-viewport');
+  // The SVG source retains a no-JS fallback. HTML strokes avoid iPhone's
+  // non-scaling SVG stroke rendering inside the transformed camera.
+  const leaderSvg = cameraScene.querySelector('.parish-marker-leaders');
+  const leaderViewBox = leaderSvg?.viewBox.baseVal;
+  const leaders = leaderViewBox ? [...leaderSvg.querySelectorAll('[data-leader-stop]')].map(group => {
+    const line = group.querySelector('line');
+    const element = document.createElement('div');
+    element.className = 'parish-html-leader';
+    element.dataset.leaderStop = group.dataset.leaderStop;
+    element.setAttribute('aria-hidden', 'true');
+    cameraScene.append(element);
+    return { element, x1: Number(line.getAttribute('x1')), y1: Number(line.getAttribute('y1')),
+      x2: Number(line.getAttribute('x2')), y2: Number(line.getAttribute('y2')) };
+  }) : [];
+  const drawLeaders = id => {
+    const width = cameraScene.offsetWidth, height = cameraScene.offsetHeight;
+    if (!width || !height || !leaders.length) return;
+    for (const leader of leaders) {
+      const x1 = leader.x1 / leaderViewBox.width * width;
+      const y1 = leader.y1 / leaderViewBox.height * height;
+      const dx = (leader.x2 - leader.x1) / leaderViewBox.width * width;
+      const dy = (leader.y2 - leader.y1) / leaderViewBox.height * height;
+      leader.element.style.left = `${x1}px`;
+      leader.element.style.top = `${y1}px`;
+      leader.element.style.width = `${Math.hypot(dx, dy)}px`;
+      leader.element.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
+      leader.element.hidden = Boolean(id && id !== leader.element.dataset.leaderStop);
+    }
+    root.dataset.htmlLeaders = 'true';
+  };
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const cameraAreas = {
     cross: [38, 12, 25, 27], supper: [38, 36, 24, 17],
@@ -40,6 +70,7 @@
     const revision = ++cameraRevision;
     const from = window.getComputedStyle(cameraScene).transform;
     cameraAnimation?.cancel(); cameraAnimation = null;
+    drawLeaders(id);
     cameraDimensions = `${cameraViewport.clientWidth}:${cameraViewport.clientHeight}`;
     root.style.setProperty('--tour-photo-height', `${cameraViewport.clientHeight}px`);
     const to = id ? transformFor(cameraAreas[id]) : { transform: 'translate(0px, 0px) scale(1)', scale: 1 };
