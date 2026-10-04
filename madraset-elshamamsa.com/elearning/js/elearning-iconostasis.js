@@ -16,6 +16,11 @@
   }));
   const panel = one('[data-explanation-panel]');
   const cardSlot = one('[data-card-slot]');
+  const tourNavigation = one('.parish-tour-navigation');
+  const navigationStatus = document.createElement('span');
+  navigationStatus.className = 'visually-hidden';
+  navigationStatus.setAttribute('role', 'status');
+  tourNavigation.append(navigationStatus);
   // One physical scene: artwork, leaders and markers share the same camera.
   const cameraScene = one('[data-gallery-view] .parish-scene');
   const cameraViewport = one('[data-gallery-view] .parish-viewport');
@@ -50,6 +55,7 @@
     root.dataset.htmlLeaders = 'true';
   };
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const compactTour = window.matchMedia('(max-width: 991px)');
   const cameraAreas = {
     cross: [38, 12, 25, 27], supper: [38, 36, 24, 17],
     apostles: [6, 8, 87, 48], north: [23, 51, 19, 25],
@@ -94,6 +100,13 @@
     all('[data-stop-shift="1"]').forEach(button => {
       button.textContent = index < 0 ? 'ابدأ الجولة ←' : index === cards.length - 1 ? 'أجرّب اللي اتعلّمته ←' : 'المحطة التالية ←';
     });
+  };
+  const scrollToTourNavigation = () => {
+    const visibleBottom = window.visualViewport
+      ? window.visualViewport.offsetTop + window.visualViewport.height
+      : window.innerHeight;
+    const delta = tourNavigation.getBoundingClientRect().bottom - visibleBottom + 12;
+    window.scrollTo({ top: Math.max(0, window.scrollY + delta), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
   };
   const refreshCameraLayout = () => { moveCamera(selected?.dataset.stopCard, true); };
   if (window.ResizeObserver) new ResizeObserver(() => {
@@ -199,7 +212,12 @@
       history.pushState(null, '', '#iconostasis-practice'); chooseStage('practice'); return;
     }
     const next = cards[Math.max(0, Math.min(cards.length - 1, index + shift))];
-    openCard(next.dataset.stopCard, one(`[data-stop-list] [data-open-stop="${next.dataset.stopCard}"]`));
+    openCard(next.dataset.stopCard, one(`[data-stop-list] [data-open-stop="${next.dataset.stopCard}"]`), !compactTour.matches);
+    if (compactTour.matches) {
+      (button.disabled ? one('[data-stop-shift="1"]') : button).focus({ preventScroll: true });
+      navigationStatus.textContent = `محطة ${cards.indexOf(next) + 1} من ${cards.length}: ${next.querySelector('h4').textContent.trim()}`;
+      requestAnimationFrame(() => { if (selected === next) scrollToTourNavigation(); });
+    }
   }));
   audioToggle?.addEventListener('click', () => {
     audioEnabled = !audioEnabled;
