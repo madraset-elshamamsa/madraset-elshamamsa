@@ -97,6 +97,13 @@ function elearning_hymn_abbreviation_markup(string $text): string
 
 function elearning_hymn_reviewed_coptic_rows(int $hymnId, array $rows): array
 {
+    // The published morning doxology has one stray trailing > in verse six.
+    // Limit the correction to that exact reviewed source row.
+    if ($hymnId === 123 && ($rows[5] ?? null) === 'Ete fai pe I3covc : pimici ebolqen `fiwt : avmac4 nan ebol`nq35 : a4er penjenoc `nremhe >') {
+        $rows[5] = 'Ete fai pe I3covc : pimici ebolqen `fiwt : avmac4 nan ebol`nq35 : a4er penjenoc `nremhe';
+        return $rows;
+    }
+
     if ($hymnId !== 64) {
         return $rows;
     }
@@ -168,7 +175,7 @@ function elearning_render_hymn_lesson(array $hymn): string
     $decoded = json_decode((string) ($hymn['la7nText'] ?? ''), true);
     $body = '';
     $hymnId = (int) ($hymn['La7nID'] ?? 0);
-    $renderAbbreviations = in_array($hymnId, [34, 138, 8, 64], true);
+    $renderAbbreviations = in_array($hymnId, [34, 138, 8, 64, 78], true);
 
     if (is_array($decoded)) {
         $copticRows = elearning_hymn_reviewed_coptic_rows($hymnId, elearning_hymn_text_array($decoded['la7nCoptic'] ?? []));
