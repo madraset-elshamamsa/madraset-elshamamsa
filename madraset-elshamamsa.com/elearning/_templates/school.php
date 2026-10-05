@@ -97,14 +97,6 @@ $courses = $coursesStmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div id="el-school-progress-bar" class="el-progress__bar" style="width:0%"></div>
                             </div>
                         </div>
-
-                        <?php if ($schoolData['library_url']): ?>
-                            <a href="<?php echo htmlspecialchars($schoolData['library_url']); ?>"
-                                class="btn btn-outline-secondary btn-sm" target="_blank" rel="noopener">
-                                <i class="fas fa-book-open mx-1"></i>
-                                المكتبة
-                            </a>
-                        <?php endif; ?>
                     </div>
                 </div>
             </section>
@@ -117,6 +109,7 @@ $courses = $coursesStmt->fetchAll(PDO::FETCH_ASSOC);
                         مفيش كورسات في المدرسة دي حالياً
                     </div>
                 <?php else: ?>
+                    <!--
                     <div class="mb-4 px-0 el-catalog-search">
                         <label id="el-catalog-search-label" class="form-label fw-bold" for="el-catalog-search">
                             البحث في الكورسات
@@ -127,6 +120,7 @@ $courses = $coursesStmt->fetchAll(PDO::FETCH_ASSOC);
                                 placeholder="ابحث في كورسات المدرسة" autocomplete="off">
                         </div>
                     </div>
+                -->
                     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
                         <?php foreach ($courses as $course): ?>
                             <div class="col">
@@ -139,6 +133,14 @@ $courses = $coursesStmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 <?php endif; ?>
             </section>
+
+            <?php if ($schoolData['library_url']): ?>
+                <a href="<?php echo htmlspecialchars($schoolData['library_url']); ?>"
+                    class="btn btn-outline-secondary btn-lg btn-block" target="_blank" rel="noopener">
+                    <i class="fas fa-book-open mx-1"></i>
+                    المكتبة
+                </a>
+            <?php endif; ?>
 
         </div>
 
