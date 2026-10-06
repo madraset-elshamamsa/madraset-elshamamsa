@@ -48,6 +48,18 @@
       "r2Key": "static-js-css/elearning/elearning-iconostasis.js",
       "contentType": "text/javascript; charset=utf-8",
       "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "elearning/css/elearning-incense.css",
+      "r2Key": "static-js-css/elearning/elearning-incense.css",
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "elearning/js/elearning-incense.js",
+      "r2Key": "static-js-css/elearning/elearning-incense.js",
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
     }
   ]
 }

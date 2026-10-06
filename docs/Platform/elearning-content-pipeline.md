@@ -213,6 +213,10 @@ Candidate shared tokens for the next lesson (not yet a shared stylesheet/API):
 
 Keep subject accents configurable; Coptic burgundy should not become every subject's identity. Cairo for Arabic and the reader's Coptic font variable are existing conventions. Extract shared tokens when a second lesson validates the roles; keep content-specific stages and illustration choices local. Motion must respect reduced motion, and decorative sequences must stop rather than loop indefinitely.
 
+### Incense interactive review — 2026-10-05
+
+The approved Incense implementation retains the existing Primary 1–2 MDX and canonical path. See [the Incense review record](elearning-incense-activity.md). Four free stages, eight guided stops and five short visual MCQs use MDB and Conversation's immediate-feedback convention. The content repository owns the inert canonical fragment, retention ledger, pending media/narration reviews and guarded override; the website mirror is identical. Media belongs under website `cdn/`, and unbundled CSS/JS use the existing asset manifest. This is local review work only: no PR, production upload or publication is authorized. Website CD, exact media and isolated single-lesson HTML publication have separate reviewed migration checkpoints; never dispatch broad content synchronization.
+
 ## Related Files
 
 - [`reader.php`](../../madraset-elshamamsa.com/elearning/Lessons/reader.php)

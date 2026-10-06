@@ -326,3 +326,98 @@ The previously requested test/helper/fixture deliverables remain scoped to the o
 ### Release handoff — 2026-09-27
 
 User approved the reviewed lesson and supplied media with “Seems good, time to make a PR and deploy?”. This supersedes the human review checkpoints above. Separate website/content PRs are requested; exact MIGRATION_APPROVED remains required before production uploads. Original approvals and source files remain preserved. Do not dispatch the broad content publication workflow. Full-content build/suite limitations above remain explicit release review items.
+
+
+### Incense local implementation — 2026-10-05
+
+- [x] Separate site/content worktrees; both main checkouts and original curriculum preserved. Previously approved MDX retained unchanged.
+- [x] All 22 teaching units, five objectives, four headings, complete lists/emphasis/excerpts, reference and byte-identical source photograph retained. Canonical fragment and website mirror match.
+- [x] Four free stages, eight guided stops and six native MDB visual MCQs; immediate complete explanations, focus retention and unlimited retries. No activity LMS completion/points calls.
+- [x] Chromium checks at 360/768/1280px in both themes, keyboard, touch at 844×390, fixed-header/sticky-footer clearance, no overflow, local persistence/storage denial/filtered cross-tab progress, image failure and no-JavaScript source retention.
+- [x] One lazy player, no opening autoplay, gesture playback attempts, mute/replay/retry, readable missing-audio fallback, stale-failure invalidation and interruption on navigation/page exit. Reduced motion and runtime preference changes checked.
+- [x] Secondary-button contrast measured 6.76:1 light and 8.82:1 dark; scoped existing-token correction. MDB desktop image/teaching columns verified.
+- [x] PHP syntax, website build, content validation and both article regression tests passed. Scoped 15-lesson build/postprocessing and all seven registered canonical outputs passed.
+- [x] Existing publisher dry run stages exactly one canonical Incense HTML key; no deletes. Temporary verification helpers remain ignored outside release inputs.
+- [ ] Full content build remains blocked by unrelated category-export timeouts; existing eLearning suite has 71 passes and one L5 Heading 2 count failure (36 actual/37 expected). These are not waived or hidden.
+- [ ] Human teaching/question, artwork/alt-text and script review; eight supplied recordings, decode/playback and independent listening approval.
+- [ ] Further browser/assistive-technology review, production reader identity and prior-object backup. Separate reviewed website CD, exact media uploads and single-lesson content publication; each upload set requires its own MIGRATION_APPROVED.
+
+See [the Incense implementation and release record](elearning-incense-activity.md). No commit, PR, upload, publication, deployment or SQL change occurred.
+
+
+### Incense approved revision 2 — 2026-10-05
+
+- [x] Image-free opening; objectives expanded; no † in presentation. Complete source reader retains all 22 units, four headings, reference and original photograph; unchanged MDX and identical website mirror.
+- [x] Eight distinct scenes, thumbnail gallery above the image, matching short text/narration, real RTL touch swipe, keyboard arrows/Home/End, selected-thumbnail visibility and retained thumbnail focus.
+- [x] Three animated censer SVGs and brief illustrative SVG smoke/glow; still reduced-motion states. Five short two-choice MCQs with immediate explanations and unlimited retries; retired progress IDs filtered.
+- [x] Real-reader checks in both themes at 360/768/1280, touch/short landscape 844×390, header/footer clearance, missing-image/audio fallback, no additional LMS marks and no-JS source retention. Website build, retention/pipeline checks, content validation, both existing regression tests and seven canonical guards passed.
+- [x] Five generated PNG/WebP decoded-pixel hashes match; active nine-image inventory updated, retired assets retained and excluded from the revised upload set.
+- [ ] New teaching/artwork/alt-text/script review and eight supplied/listened-to recordings. Existing full-content export and L5 count blockers remain. No commit, PR, upload, publication or deployment.
+
+Revision 2 final check: all 11 existing scoped publication tests passed; one-lesson publisher dry run planned one object, no deletes. Nothing uploaded.
+
+
+### Incense corrected artwork revision 3 — 2026-10-05
+
+- [x] All eight requested compositions replaced with versioned v3 assets. Actual Iconostasis photo and existing priest white-taylasana reference used; congregation sides follow the photo's nave-facing-sanctuary viewpoint. Right-handed deacon, real censer/stand, house setting, sanctuary-facing priest and Tabernacle furniture inspected. Initial lamp/bread count errors corrected before integration.
+- [x] Eight PNG/WebP decoded-RGBA hashes match. Prompts, reference/source/output hashes, dimensions, bytes and pending review recorded. Prior assets retained and excluded from active upload inventory.
+- [x] Full source/MDX retention and mirror checks, all five questions, local progress/storage filtering, one-player failure/interruption checks and pipeline guards pass. Real-reader Chromium checks pass at 360/768/1280 in both themes, RTL touch swipe, keyboard arrows/Home/End, image matching, selected thumbnail visibility, reduced motion, no JS, short landscape 844×390 and image/audio fallback.
+- [x] Website build, content validation, all seven canonical outputs and all 11 existing scoped publication tests pass. Publisher dry run remains exactly one Incense HTML object, no deletes.
+- [ ] Human artwork/teaching/alt-text/script and recording/listening review. Prior full-content export and L5 count limitations remain unchanged. No commit, PR, upload, publication, deployment or curriculum/main-checkout edit.
+
+
+### Incense revision 4 — local reference artwork checks (2026-10-05)
+
+- [x] Three reference-guided v4 images decode; linked thumbnails and incense question show the replacements.
+- [x] Original MDX, all 22 teaching units, mirror and source-photo bytes retained.
+- [x] Website build, content validation, seven canonical-output guards and 11 existing scoped tests pass.
+- [x] Actual local reader: mobile/tablet/desktop, both themes, RTL touch/keyboard, finite/reduced motion, media failure, five short MCQs and separate local progress pass.
+- [x] Existing no-delete publisher dry run remains exactly one lesson HTML object.
+- [ ] Human artwork/alt/script/listening approval and production release checks.
+
+Earlier unrelated full-content build timeout and L5 count failure remain unchanged. No temporary agent-created checks are committed or uploaded.
+
+
+### Incense revision 5 — local review (2026-10-06)
+
+- [x] Exact requested eight-stop order; thumbnail/navigation/numbering/recording scripts match.
+- [x] Five new v5 scenes decode; corrected hand arrangement, white socks and reference compositions inspected. Human approval pending.
+- [x] 22 source units, canonical/mirror and original photograph retained; approved MDX unchanged.
+- [x] Both themes, mobile/tablet/desktop/short landscape, RTL touch/keyboard, short practice, audio/storage/media failure and no-JS checks pass.
+- [x] Four-second scene-aligned motion changes visibly, settles, and disables under reduced motion.
+- [x] Website build, content validation, seven canonical guards, 11 existing scoped tests and exact one-object/no-delete dry run pass.
+- [ ] Human artwork/alt/script/listening approval; eight recordings absent.
+- [ ] Separate reviewed release sets and MIGRATION_APPROVED for each production upload.
+
+Unrelated full-content build timeout and L5 count limitation remain unchanged. Temporary checks are not release deliverables.
+
+
+### Incense revision 6 — local review
+
+- [x] Top-hook grips, altar/deacon placement and rear-facing liturgy inspected.
+- [x] Two versioned replacements linked to thumbnails/practice; previous artwork retained.
+- [x] 22 source units, source photo and MDX preserved.
+- [x] Website build, content validation, seven canonical guards and 11 scoped tests pass.
+- [x] Both themes, mobile/tablet/desktop, RTL touch/keyboard, finite/reduced motion, narration/storage/media failures and no-JS source reading pass.
+- [ ] Human artwork/alt/script/listening approval and separately reviewed production upload sets.
+
+
+### Incense revision 7 — local review
+
+- [x] Reference altar/apse and Iconostasis framing inspected; close rear liturgy contains only the priest.
+- [x] Two versioned scenes, linked thumbnails/practice, alt/script and finite smoke updated; previous artwork retained.
+- [x] 22 source units, original photo and approved MDX preserved.
+- [x] Website build, validation, seven output guards and 11 scoped publication tests pass.
+- [x] Both themes, mobile/tablet/desktop/landscape, narration/media failures, local-only practice, no-JS reading and reduced motion pass.
+- [x] Existing publisher dry-run contains exactly one lesson HTML and no deletes.
+- [ ] Human artwork/alt/script/listening approval and separately reviewed production upload sets.
+
+
+### Incense revision 8 — local review
+
+- [x] Priest/deacon close at altar right edge, eyes toward censer/box; rear hair covered by taylasana.
+- [x] Versioned replacements, thumbnails/practice, alt text and smoke linked; v7 preserved.
+- [x] Build, validation, canonical guards, 22-unit source retention and mobile/tablet/both-theme reader checks pass.
+- [x] Finite/reduced motion, narration/media failure, local-only progress and no-JS reading pass.
+- [x] Existing publisher dry-run contains one HTML and no deletes.
+- [ ] Human artwork/alt/script/listening approval and separately reviewed production upload sets.
