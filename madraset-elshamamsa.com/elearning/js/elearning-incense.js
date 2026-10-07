@@ -212,7 +212,8 @@
   root.dataset.enhanced = 'true';
   navigation.hidden = false;
   all('[data-audio-tools]').forEach(controls => { controls.hidden = false; });
-  one('[data-source-book]').open = false;
+  const sourceBook = one('[data-source-book]');
+  if (sourceBook) sourceBook.open = false;
   refreshAudioToggle(); progress();
   // A direct anchor opens its destination, but never starts audio on page load.
   const anchor = document.getElementById(window.location.hash.slice(1));
