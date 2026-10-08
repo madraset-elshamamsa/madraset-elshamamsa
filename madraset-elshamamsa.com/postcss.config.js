@@ -13,6 +13,8 @@ export default ({ env }) => {
           './js/**/*.js',
           './chatbot/**/*.js',
           '../cdn/content/chatbot/**/*.html',
+          // The native Ma3lomat body is served from CDN; retain its source MDB utilities on every build.
+          '../content/ma3lomat/exodus-journey/preview.html',
           './node_modules/mdb-ui-kit/js/mdb.es.min.js',
         ], {
           ignore: ['node_modules/**']

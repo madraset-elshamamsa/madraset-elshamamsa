@@ -17,8 +17,17 @@
       "r2Key": "images/articles/Ma3lomat/ExodusJourney/map.svg",
       "contentType": "image/svg+xml",
       "cacheControl": "public, max-age=300",
-      "bytes": 9235,
-      "sha256": "355de09255e514c94433a507ccfbd21708f291e60968d72c10617787bcaedce9",
+      "bytes": 9254,
+      "sha256": "6285dc1acac4e96b64cf794ebd442028748531cb6d74d26dc2416bce5c19554e",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/overview-light.png",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/overview-light.png",
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=300",
+      "bytes": 139242,
+      "sha256": "273e7139b8023d14afee0088176e63bd04281042eefa2dbc5a650abed0933cc5",
       "repository": "content"
     },
     {
@@ -193,5 +202,5 @@
       "sha256": "45703dc74bf7ed82e283cc76734a2fd27f02773204153c14c5b9188e8e1e14ac"
     }
   ],
-  "status": "Prepared for review; nothing uploaded. Bucket/endpoint must be confirmed at release."
+  "status": "Correction candidate: 20 content objects + two article code mappings; shared app bundle released by normal website build. No corrected assets uploaded."
 }
