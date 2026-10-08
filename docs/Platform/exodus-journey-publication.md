@@ -1,6 +1,6 @@
 # Exodus journey publication
 
-> Last updated: 2026-10-08 | Status: prepared for review, unpublished
+> Last updated: 2026-10-08 | Status: registration applied by operator; content upload pending
 
 ## Sources and integration
 
@@ -19,17 +19,16 @@ content library and a separate native fragment at
 interactive fragment. No build, exporter or PR executes SQL or publishes assets.
 
 `articles/Ma3lomat/ExodusJourney.php` uses the existing Ma3lomat template.
-The optional URL lookup resolves the allocated `Ma3lomaID`; existing ID wrappers
-retain their behavior. The new route returns 404 while unpublished or ambiguous.
+The wrapper uses the operator-confirmed `Ma3lomaID` 21 and the site's existing
+ID lookup. The direct URL renders even when `toPublish=0`, allowing review before
+library listing. The flag controls discovery through General.php, not direct access.
 The template uses its existing `ArticleBody` JSON to retrieve the fragment.
 Native references come from `ArticleReferences`; the fragment omits duplicate
 page chrome and references. The absent final PDF means no download button.
 `General.php` already selects `toPublish=1`; no manual listing edit is required.
 
-The article includes a scoped `use.fontawesome.com` Font Awesome 6.5.1 stylesheet because the
-existing assets-hosted stylesheet resolves its font files at a failing relative
-URL. Both the stylesheet and its webfonts are allowed by the existing CSP.
-This avoids a global font-delivery or security-policy change. The tour does not change the
+Font Awesome is already supplied by the site bundle. The wrapper adds only the
+article's CSS and JS; no separate icon stylesheet is included. The tour does not change the
 site's theme; its theme switch initializes only in the standalone preview.
 
 ## SQL review: 011_ma3lomat_exodus_journey.sql
@@ -100,9 +99,17 @@ with the existing production operator; this document intentionally contains none
 6. Refresh search records and perform any RAG ingestion through their existing
    separately reviewed release processes. Source MDX alone does not ingest RAG.
 
-No upload, deployment, SQL execution or search/RAG mutation occurs in this task.
-Before activation, local native rendering uses a temporary fixture instead of
-production credentials or database writes.
+The original implementation did not upload or execute SQL. The operator has
+since merged the paired PRs and applied the database migration. Public checks
+on 2026-10-08 found tour.css/tour.js available, but All.txt/map.svg/sinai.webp
+returning 404. Missing All.txt is rendered as an empty body by the existing
+optional-content reader. Merging the content PR alone does not upload its objects.
+Complete the exact 19-object content upload after separate migration approval;
+do not substitute the Next reading copy for All.txt.
+
+Native verification uses a temporary fixture instead of production credentials
+or database writes. The revised ID-based wrapper renders both published and
+unpublished fixture rows, with no additional Font Awesome include.
 
 ## CSS exceptions
 
