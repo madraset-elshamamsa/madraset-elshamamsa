@@ -106,4 +106,7 @@
         }
     </style>
 
+    <?php foreach ($ma3lomaStylesheets ?? [] as $stylesheet): ?>
+        <link rel="stylesheet" href="<?php echo htmlspecialchars($stylesheet, ENT_QUOTES, 'UTF-8'); ?>">
+    <?php endforeach; ?>
 </head>

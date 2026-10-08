@@ -21,7 +21,7 @@ $nbFb = $socialObject->{'nbFb'} ?? 0;
 $nbTwitter = $socialObject->{'nbTwitter'} ?? 0;
 $nbDownload = $socialObject->{'nbDownload'} ?? 0;
 
-$fullPath = $articleData["PdfPath"] ?? "";
+$fullPath = $articleData["pdfPath"] ?? $articleData["PdfPath"] ?? "";
 
 $socialObject = $decodeJsonObject($articleData["ma3lomaCounters"] ?? null);
 $nbViews = $socialObject->{'nbViews'} ?? 0;
@@ -85,12 +85,14 @@ else
                     <i class="fab fa-x-twitter fa-lg"> </i>
                 </a>
             </li>
+            <?php if ($fullPath !== ""): ?>
             <li class="list-inline-item">
                 <span id="downloadCounter" class="badge rounded-pill badge-notification bg-danger"
                     style="display:none; z-index: 100;"></span>
                 <a class="btn btn-info btn-md btn-floating lift-landkit" role="button" onclick="downloadArticle();"
                     aria-label="Download"><i class="fas fa-download fa-lg"></i></a>
             </li>
+            <?php endif; ?>
             <li class="list-inline-item">
                 <span id="viewCounter" class="badge rounded-pill badge-notification bg-danger"
                     style="display:none; z-index: 100;"></span>

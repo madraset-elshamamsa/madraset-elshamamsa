@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 900" width="1080" height="900" role="img" aria-labelledby="map-title map-description">
+  <title id="map-title">خريطة تخطيطية لمحطات رحلة خروج بني إسرائيل</title>
+  <desc id="map-description">مصر غرب شبه جزيرة سيناء، وكنعان غرب الأردن، وموآب وباشان شرقه. الأزرق للخروج إلى سيناء، والذهبي للرحلة إلى قادش، والبنفسجي للمرحلة الأخيرة. المواقع وخطوط الربط تقريبية، ولا يظهر مسار محدد لسنوات التيه.</desc>
+  <style>
+    .exodus-map .sea { fill:var(--map-water,#e3f2fd); }
+    .exodus-map .land { fill:var(--map-land,#fff); }
+    .exodus-map .shore { fill:none; stroke:var(--map-line,#a8bbc9); stroke-width:2; }
+    .exodus-map .region { fill:var(--map-ink,#243a51); font:700 28px Cairo,Arial,sans-serif; direction:rtl; text-anchor:middle; }
+    .exodus-map .water-label { fill:var(--map-ink,#243a51); font:400 19px Cairo,Arial,sans-serif; direction:rtl; text-anchor:middle; }
+    .exodus-map .place { fill:var(--map-ink,#243a51); font:700 19px Cairo,Arial,sans-serif; direction:rtl; text-anchor:middle; paint-order:stroke; stroke:var(--map-land,#fff); stroke-width:5; stroke-linejoin:round; }
+    .exodus-map .small { fill:var(--map-ink,#243a51); font:400 17px Cairo,Arial,sans-serif; direction:rtl; text-anchor:middle; }
+    .exodus-map .route { fill:none; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; }
+    .exodus-map .first { stroke:var(--phase-1,#4673a2); }
+    .exodus-map .second { stroke:var(--phase-2,#f57f17); }
+    .exodus-map .third { stroke:var(--phase-3,#7e4296); stroke-dasharray:8 7; }
+    .exodus-map .leader { stroke:var(--map-line,#a8bbc9); stroke-width:1.5; fill:none; }
+    .exodus-map .number { fill:var(--map-ink,#243a51); font:700 16px Cairo,Arial,sans-serif; text-anchor:middle; dominant-baseline:central; }
+    .exodus-map .pin { fill:var(--map-land,#fff); stroke-width:2.5; }
+    .exodus-map .ridge { fill:var(--map-line,#a8bbc9); opacity:.35; }
+  </style>
+  <rect class="land" width="1080" height="900" rx="12"/>
+  <!-- Geographic silhouette: north is up; the SVG is never mirrored for RTL. -->
+  <path class="sea" d="M0 0H672L645 34 637 81 605 133 571 181 518 213 463 223 411 208 357 216 304 191 249 176 191 155 130 154 64 161 0 174Z"/>
+  <path class="shore" d="M0 174 64 161 130 154 191 155 249 176 304 191 357 216 411 208 463 223 518 213 571 181 605 133 637 81 645 34 672 0"/>
+  <path class="sea" d="M312 344C310 389 334 463 365 528L435 675Q492 803 570 850L563 900H241L328 760 292 635 257 535 248 439 277 369Z"/>
+  <path class="shore" d="M312 344C310 389 334 463 365 528L435 675Q492 803 570 850M277 369 248 439 257 535 292 635 328 760"/>
+  <path class="sea" d="M570 850Q624 775 650 696L692 572 718 493 724 469Q737 487 728 528L701 648 674 760 650 845 653 900H563Z"/>
+  <path class="shore" d="M570 850Q624 775 650 696L692 572 718 493 724 469M724 469Q737 487 728 528L701 648 674 760 650 845"/>
+  <path class="sea" d="M748 228Q765 222 780 241L785 285 773 331Q758 349 746 325L740 273Z"/>
+  <path class="shore" d="M748 228Q765 222 780 241L785 285 773 331Q758 349 746 325L740 273Z"/>
+  <path d="M756 0Q750 68 768 111T753 224" fill="none" stroke="var(--phase-1,#4673a2)" stroke-width="3"/>
+  <path d="M89 458Q113 397 115 331T112 185M112 263 67 214M112 263 151 195M112 247 121 186" fill="none" stroke="var(--phase-1,#4673a2)" stroke-width="3" opacity=".5"/>
+  <text class="region" x="170" y="580">مصر</text>
+  <text class="region" x="527" y="278">سيناء</text>
+  <text class="region" x="686" y="106">كنعان</text>
+  <text class="region" x="958" y="151">باشان</text>
+  <text class="region" x="944" y="352">موآب</text>
+  <text class="region" x="853" y="669">أدوم</text>
+  <text class="water-label" x="257" y="92">البحر المتوسط</text>
+  <text class="water-label" x="267" y="683" transform="rotate(-67 267 683)">خليج السويس</text>
+  <text class="water-label" x="696" y="758" transform="rotate(-72 696 758)">خليج العقبة</text>
+  <text class="water-label" x="442" y="875">البحر الأحمر</text>
+  <text class="water-label" x="745" y="153" transform="rotate(-90 745 153)">نهر الأردن</text>
+  <text class="water-label" x="758" y="384">البحر الميت</text>
+  <!-- Subtle cartographic relief; no invented town illustrations or textual imagery. -->
+  <path class="ridge" d="m464 726 22-36 16 24 19-32 31 44-32-9-18 13-17-9Zm53 65 18-30 15 20 19-39 31 47-28-6-21 15-14-11Z"/>
+  <path class="ridge" d="m799 612 20-36 18 27 17-40 35 56-32-14-24 18-13-9Zm43-189 17-30 14 21 20-36 30 47-28-8-19 15-15-10Z"/>
+  <!-- These lines convey narrative order, not measured routes. No wandering loop is invented. -->
+  <path class="route first" d="M166 290Q211 278 255 308L315 335Q325 387 355 425L395 485 432 550 465 614 510 678Q540 725 580 757"/>
+  <path class="route second" d="M580 757Q622 715 642 632L674 535Q660 454 612 394"/>
+  <path class="route third" d="M612 394 731 415 770 490Q787 548 821 590Q909 613 951 552Q989 473 966 372L876 240 867 103"/>
+  <path class="route third" d="M885 117Q919 203 865 268L794 280 800 214"/>
+  <rect x="463" y="441" width="145" height="103" rx="12" fill="var(--map-land,#fff)" stroke="var(--phase-3,#7e4296)" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <text class="place" x="536" y="481">سنوات التيه</text>
+  <text class="small" x="536" y="518">المسار غير محدّد</text>
+  <!-- Both Kadesh visits point to the same schematic place. -->
+  <path class="leader" d="M575 360 612 394 657 360"/>
+  <text class="small" x="551" y="410">قادش · زيارتان</text>
+  <text class="small" x="1008" y="63">شمال</text>
+  <path d="M1008 106V80m-7 10 7-10 7 10" fill="none" stroke="var(--map-ink,#243a51)" stroke-width="2"/>
+  <text class="small" x="170" y="229">سكوت · إيثام</text>
+  <text class="small" x="537" y="652">دفقة · ألوش</text>
+  <text class="small" x="695" y="833">مواضع تقريبية · الرسم غير مقياسي</text>
+  <!-- Static pins and labels remain legible when the article has no JavaScript. -->
+  <g><circle class="pin first" cx="166" cy="290" r="17"/><text class="number" x="166" y="290">١</text><text class="place" x="149" y="260">رعمسيس</text></g>
+  <g><circle class="pin first" cx="315" cy="335" r="17"/><text class="number" x="315" y="335">٢</text><text class="place" x="287" y="302">فم الحيروث</text></g>
+  <g><circle class="pin first" cx="355" cy="425" r="17"/><text class="number" x="355" y="425">٣</text><text class="place" x="396" y="412">مارة</text></g>
+  <g><circle class="pin first" cx="395" cy="485" r="17"/><text class="number" x="395" y="485">٤</text><text class="place" x="419" y="459">إيليم</text></g>
+  <g><circle class="pin first" cx="465" cy="614" r="17"/><text class="number" x="465" y="614">٥</text><text class="place" x="429" y="644">برية سين</text></g>
+  <g><circle class="pin first" cx="510" cy="678" r="17"/><text class="number" x="510" y="678">٦</text><text class="place" x="458" y="708">رفيديم</text></g>
+  <g><circle class="pin first" cx="580" cy="757" r="17"/><text class="number" x="580" y="757">٧</text><text class="place" x="626" y="793">سيناء</text></g>
+  <g><circle class="pin second" cx="642" cy="632" r="17"/><text class="number" x="642" y="632">٨</text><text class="place" x="611" y="597">قبروت هتأوة</text></g>
+  <g><circle class="pin second" cx="674" cy="535" r="17"/><text class="number" x="674" y="535">٩</text><text class="place" x="643" y="505">حضيروت</text></g>
+  <g><circle class="pin second" cx="575" cy="360" r="17"/><text class="number" x="575" y="360">١٠</text><text class="place" x="547" y="329">قادش الأولى</text></g>
+  <g><circle class="pin third" cx="657" cy="360" r="17"/><text class="number" x="657" y="360">١١</text><text class="place" x="675" y="329">العودة لقادش</text></g>
+  <g><circle class="pin third" cx="731" cy="415" r="17"/><text class="number" x="731" y="415">١٢</text><text class="place" x="809" y="423">جبل هور</text></g>
+  <g><circle class="pin third" cx="770" cy="490" r="17"/><text class="number" x="770" y="490">١٣</text><text class="place" x="867" y="490">الحية النحاسية</text><text class="small" x="867" y="515">حدث على الطريق</text></g>
+  <g><circle class="pin third" cx="876" cy="240" r="17"/><text class="number" x="876" y="240">١٤</text><text class="place" x="971" y="240">سيحون · يهص</text></g>
+  <g><circle class="pin third" cx="867" cy="103" r="17"/><text class="number" x="867" y="103">١٥</text><text class="place" x="871" y="71">عوج · أذرعي</text></g>
+  <g><circle class="pin third" cx="800" cy="214" r="17"/><text class="number" x="800" y="214">١٦</text><text class="place" x="823" y="181">عربات موآب</text></g>
+<path class="leader" d="M800 214 865 177"/><g><circle class="pin third" cx="865" cy="177" r="17"/><text class="number" x="865" y="177">١٧</text><text class="place" x="965" y="201">خطاب موسى</text></g></svg>

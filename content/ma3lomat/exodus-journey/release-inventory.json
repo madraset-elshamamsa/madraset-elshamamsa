@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "sourceHtmlSha256": "77f70e105ae975a1c9918f5fdf6c6a940b1d5f2f7894eb06038d48aedf69cd67",
+  "plannedPublishDate": "2026-10-08",
+  "assets": [
+    {
+      "source": "generated/exodus-journey/release/All.txt",
+      "r2Key": "content/articles/Ma3lomat/ExodusJourney/All.txt",
+      "contentType": "text/html; charset=utf-8",
+      "cacheControl": "public, max-age=300",
+      "bytes": 58473,
+      "sha256": "7c44e2d2841532812cef1eda5abbc13243ce7c4d1e0bfd632dce8ee65fbb149d",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/map.svg",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/map.svg",
+      "contentType": "image/svg+xml",
+      "cacheControl": "public, max-age=300",
+      "bytes": 9235,
+      "sha256": "355de09255e514c94433a507ccfbd21708f291e60968d72c10617787bcaedce9",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/rameses.webp",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/rameses.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=300",
+      "bytes": 64626,
+      "sha256": "b939a0ab18a0c641a5319bd79b502eea4240116e62b5567de59dd0bd1639e15f",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/sea-crossing.webp",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/sea-crossing.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=300",
+      "bytes": 78256,
+      "sha256": "cf87d0ee49936f377680c2845e4645e42ed63bdbea57a3f8e51ca66ea3d75a68",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/marah.webp",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/marah.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=300",
+      "bytes": 66212,
+      "sha256": "cdb061c79139a3b4b8d0c78674e22d1c6effe3a499264589f65994ee03bac37f",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/elim.webp",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/elim.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=300",
+      "bytes": 99352,
+      "sha256": "fccb15f6fd9e3fe45bb93cb572340788c18982890e8db5e9f22ccf7631163cbb",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/sin.webp",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/sin.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=300",
+      "bytes": 62436,
+      "sha256": "9d854c63028cc395004d44513450c5c62a1d704f7d8f5696cb96f76bcdd59289",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/rephidim.webp",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/rephidim.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=300",
+      "bytes": 78732,
+      "sha256": "ad6b1b81fcdc9f3590a9036dc89691414a97255aab08c297ebdd16c6b33ec553",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/sinai.webp",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/sinai.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=300",
+      "bytes": 55706,
+      "sha256": "013728acdb1b7032cb1e72b3d46a16ddabbceb5d7ccf850d3e911702ce37e324",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/kibroth.webp",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/kibroth.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=300",
+      "bytes": 76256,
+      "sha256": "89cc02183df5c0033ef864402e5ffad2b2c88c59b283c8a1649cf9d4f3523a92",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/hazeroth.webp",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/hazeroth.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=300",
+      "bytes": 65894,
+      "sha256": "e87ffab9e5ae52a16cb553149ecfce170cf1e3e5705ea83fc593608e62cded8c",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/kadesh-first.webp",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/kadesh-first.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=300",
+      "bytes": 71802,
+      "sha256": "ab2f61357a5bb0886876386781ea3849c0f911a5af701983c69d5140edd5510d",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/kadesh-return.webp",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/kadesh-return.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=300",
+      "bytes": 76178,
+      "sha256": "49eb3d470581687771b129556eb76554d04b2407f6cd6255719871c98f5e7ac8",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/hor.webp",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/hor.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=300",
+      "bytes": 69530,
+      "sha256": "c8cd571ea4ea122f07de18b466da2eb29f2250764f99cf3196f21492c2cb6e77",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/serpent.webp",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/serpent.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=300",
+      "bytes": 51518,
+      "sha256": "513b0c8f108526b0a583c8de7ec8df46e825f899dfd839e85216ac030f60f95d",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/sihon.webp",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/sihon.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=300",
+      "bytes": 62326,
+      "sha256": "010933b4bf68349f68a3990e23a9d30d326bdb132957cc60c9b030b4d908c3c8",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/og.webp",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/og.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=300",
+      "bytes": 79590,
+      "sha256": "3bd69c4e3687781c125b437ac813b7b6bb247f5661735a255d07282e738f4c1d",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/moab.webp",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/moab.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=300",
+      "bytes": 65370,
+      "sha256": "edd90387f17eab743cbbcabf52307484b3e3ba295cd0770bfaedc53176cffcfd",
+      "repository": "content"
+    },
+    {
+      "source": "generated/exodus-journey/release/moses-address.webp",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/moses-address.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=300",
+      "bytes": 62900,
+      "sha256": "a4d90e7927793b6d9d0d94717b8985d1f4154c46506136a9a37c232cd0e205da",
+      "repository": "content"
+    },
+    {
+      "repository": "website",
+      "source": "madraset-elshamamsa.com/articles/Ma3lomat/assets/exodus-journey/tour.css",
+      "r2Key": "static-js-css/articles/Ma3lomat/assets/exodus-journey/tour.css",
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "bytes": 10780,
+      "sha256": "d66c2b17a75f70c702ab34620d6f3384e2cb0bda96280cd500a6df523dc64131"
+    },
+    {
+      "repository": "website",
+      "source": "madraset-elshamamsa.com/articles/Ma3lomat/assets/exodus-journey/tour.js",
+      "r2Key": "static-js-css/articles/Ma3lomat/assets/exodus-journey/tour.js",
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "bytes": 14342,
+      "sha256": "45703dc74bf7ed82e283cc76734a2fd27f02773204153c14c5b9188e8e1e14ac"
+    }
+  ],
+  "status": "Prepared for review; nothing uploaded. Bucket/endpoint must be confirmed at release."
+}

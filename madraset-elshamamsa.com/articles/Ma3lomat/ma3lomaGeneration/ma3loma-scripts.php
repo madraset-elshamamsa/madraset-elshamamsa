@@ -171,3 +171,7 @@
     performStatsAction('ma3lomat3amma', articleId, 'view');
     hydrateStats('ma3lomat3amma', articleId);
 </script>
+
+<?php foreach ($ma3lomaScripts ?? [] as $script): ?>
+    <script src="<?php echo htmlspecialchars($script, ENT_QUOTES, 'UTF-8'); ?>" defer></script>
+<?php endforeach; ?>

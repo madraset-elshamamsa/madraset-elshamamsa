@@ -60,6 +60,18 @@
       "r2Key": "static-js-css/elearning/elearning-incense.js",
       "contentType": "text/javascript; charset=utf-8",
       "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "articles/Ma3lomat/assets/exodus-journey/tour.css",
+      "r2Key": "static-js-css/articles/Ma3lomat/assets/exodus-journey/tour.css",
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "articles/Ma3lomat/assets/exodus-journey/tour.js",
+      "r2Key": "static-js-css/articles/Ma3lomat/assets/exodus-journey/tour.js",
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
     }
   ]
 }
