@@ -421,3 +421,12 @@ Unrelated full-content build timeout and L5 count limitation remain unchanged. T
 - [x] Finite/reduced motion, narration/media failure, local-only progress and no-JS reading pass.
 - [x] Existing publisher dry-run contains one HTML and no deletes.
 - [ ] Human artwork/alt/script/listening approval and separately reviewed production upload sets.
+
+
+### Incense revision 10 — production
+
+- [x] Exact website17/media1/content1 approval received; existing CD, one image and one HTML completed; deleted 0.
+- [x] All CDN hashes, seven Linux Vite hashes and image/HTML MIME/cache verified.
+- [x] Live mobile/light and tablet/dark: corrected picture/wording/practice, audio icons, Arabic labels, Space/Enter, 44px targets, one shared player/mute, reduced motion and no errors/overflow.
+- [x] Reference CTA retained, curriculum MDX unchanged, prior image/HTML rollback preserved.
+- [ ] Eight recordings/listening review remain absent; none uploaded.
