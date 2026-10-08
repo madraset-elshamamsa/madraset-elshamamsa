@@ -202,5 +202,5 @@
       "sha256": "45703dc74bf7ed82e283cc76734a2fd27f02773204153c14c5b9188e8e1e14ac"
     }
   ],
-  "status": "Correction candidate: 20 content objects + two article code mappings; shared app bundle released by normal website build. No corrected assets uploaded."
+  "status": "Current source inventory: 20 content objects + two article code mappings. The exact two-image delta was uploaded and verified on 2026-10-08; shared production app bundle verified live."
 }
