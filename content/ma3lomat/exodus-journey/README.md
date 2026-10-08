@@ -256,3 +256,22 @@ ID lookup, so its direct URL can be previewed with `toPublish=0`; that flag
 controls the General.php listing. Merging the content source does not upload
 the native fragment or images. The exact 19-object content release remains a
 separate operation; a missing All.txt produces an empty body in the PHP template.
+## Production visual correction
+
+The static cover now uses the user-supplied light-mode `overview-light.png`,
+copied byte-for-byte and recorded in `media/manifest.json`. The standalone SVG
+root carries `class="exodus-map"` so its scoped styles render correctly.
+The interactive map remains theme-aware.
+
+The website's production CSS purge scans this committed article HTML snapshot.
+That retains MDB `.col-lg-5` and `.d-sm-none` on every build, keeping desktop
+columns on one row and showing exactly one responsive label per button.
+Two fresh builds produced identical CSS. Verification now uses the compiled
+bundle, with explicit same-row checks at 1280/1600/2248px and mobile continuity.
+Keep this snapshot synchronized with editorial source changes in the content repo.
+
+The new content inventory contains 20 objects; the exact image delta is the
+corrected map.svg and new overview-light.png. All.txt and event illustrations
+are unchanged. Corrected media uploads and the cover URL SQL update remain
+separate release steps. See the website's visual-corrections document and the
+content repository's PUBLICATION.md. No corrected images or SQL were applied.

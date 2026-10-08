@@ -339,5 +339,16 @@
     "moab",
     "moses-address"
   ],
-  "editorial_source": "preview.html"
+  "editorial_source": "preview.html",
+  "overview_cover": {
+    "file": "media/overview-light.png",
+    "role": "Static article/library cover, fixed light appearance in both themes",
+    "provenance": "User-supplied light-mode screenshot of the original interactive schematic map; copied byte-for-byte.",
+    "original_file": "codex-clipboard-6853f8d8-4c97-41ac-bcba-e8898b3aaf9a.png",
+    "width": 910,
+    "height": 766,
+    "bytes": 139242,
+    "sha256": "273e7139b8023d14afee0088176e63bd04281042eefa2dbc5a650abed0933cc5",
+    "alt": "خريطة تخطيطية لمحطات رحلة خروج بني إسرائيل، بألوان المراحل الثلاث"
+  }
 }

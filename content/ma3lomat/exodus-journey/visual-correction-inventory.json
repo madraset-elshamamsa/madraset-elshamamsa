@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "status": "Prepared for review; corrected images not uploaded",
+  "assets": [
+    {
+      "source": "generated/exodus-journey/release/map.svg",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/map.svg",
+      "contentType": "image/svg+xml",
+      "cacheControl": "public, max-age=300",
+      "bytes": 9254,
+      "sha256": "6285dc1acac4e96b64cf794ebd442028748531cb6d74d26dc2416bce5c19554e"
+    },
+    {
+      "source": "generated/exodus-journey/release/overview-light.png",
+      "r2Key": "images/articles/Ma3lomat/ExodusJourney/overview-light.png",
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=300",
+      "bytes": 139242,
+      "sha256": "273e7139b8023d14afee0088176e63bd04281042eefa2dbc5a650abed0933cc5"
+    }
+  ],
+  "deleted": 0
+}

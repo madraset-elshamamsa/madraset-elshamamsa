@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 900" width="1080" height="900" role="img" aria-labelledby="map-title map-description">
+<svg class="exodus-map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 900" width="1080" height="900" role="img" aria-labelledby="map-title map-description">
   <title id="map-title">خريطة تخطيطية لمحطات رحلة خروج بني إسرائيل</title>
   <desc id="map-description">مصر غرب شبه جزيرة سيناء، وكنعان غرب الأردن، وموآب وباشان شرقه. الأزرق للخروج إلى سيناء، والذهبي للرحلة إلى قادش، والبنفسجي للمرحلة الأخيرة. المواقع وخطوط الربط تقريبية، ولا يظهر مسار محدد لسنوات التيه.</desc>
   <style>
