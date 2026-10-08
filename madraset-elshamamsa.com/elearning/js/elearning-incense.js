@@ -42,7 +42,12 @@
     toggle.setAttribute('aria-pressed', String(audioEnabled));
     toggle.setAttribute('aria-label', audioEnabled ? 'إيقاف الشرح الصوتي' : 'تشغيل الشرح الصوتي');
     toggle.title = toggle.getAttribute('aria-label');
-    toggle.textContent = audioEnabled ? 'الصوت' : 'بدون صوت';
+    // Upgrade cached plain-text controls before the new fragment is published.
+    if (!toggle.querySelector('[data-audio-on]') || !toggle.querySelector('[data-audio-off]')) {
+      toggle.innerHTML = '<svg data-audio-on="" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm12.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM13 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg><svg data-audio-off="" aria-hidden="true" focusable="false" viewBox="0 0 24 24" hidden=""><path d="M3 9h4l5-5v16l-5-5H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 8c1.2 1 1.8 2.3 1.8 4s-.6 3-1.8 4M17.5 5.5c2 1.7 3 3.8 3 6.5s-1 4.8-3 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 3 21 21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+    }
+    toggle.querySelector('[data-audio-on]').toggleAttribute('hidden', !audioEnabled);
+    toggle.querySelector('[data-audio-off]').toggleAttribute('hidden', audioEnabled);
   };
   const play = () => {
     stopAudio();

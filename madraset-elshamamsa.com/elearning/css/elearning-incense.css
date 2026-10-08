@@ -73,3 +73,8 @@
 @media (prefers-reduced-motion: reduce) {
   .el-incense, .el-incense * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Match Iconostasis icon sizing/state; MDB supplies button/focus/theme tokens. */
+.el-incense [data-tour-nav] [data-audio-toggle] { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 44px; padding-inline: .65rem; }
+.el-incense [data-tour-nav] [data-audio-toggle] svg { display: block; width: 1.35rem; height: 1.35rem; }
+.el-incense [data-tour-nav] [data-audio-toggle][aria-pressed="true"] { background: var(--mdb-primary-bg-subtle); color: var(--mdb-primary-text-emphasis); }
