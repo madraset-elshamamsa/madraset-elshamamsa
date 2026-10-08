@@ -114,8 +114,10 @@ no credential values were logged. CLI automatic retries were disabled and the
 helper was configured to stop on the first failure. All 19 uploads succeeded.
 
 All 19 canonical public URLs subsequently returned HTTP 200 with the exact
-inventory byte lengths, SHA-256 hashes and MIME types. They use
-`public, max-age=300`. The native article URL returned HTTP 200 and included
+inventory byte lengths, SHA-256 hashes and MIME types. R2 uploads used
+`public, max-age=300`; public responses retain that value for All.txt and apply
+the CDN's `public, max-age=14400` to the map and 17 illustrations.
+The native article URL returned HTTP 200 and included
 all 17 stops, the 42-station list, the final Moses address and navigation.
 Live browser verification covered 360/768/1280px light/dark views, decoded images,
 map thumbnails, final-stop bounds, overview reset and phone map/card/navigation
