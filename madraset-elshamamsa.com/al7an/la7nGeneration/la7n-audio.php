@@ -113,7 +113,11 @@ if (!isset($la7nData))
                             $serverFile = $audioObject->{'AudioMemebers'}[$loopCounter]->{'ServerFile'};
                             $renameStr = $audioObject->{'AudioMemebers'}[$loopCounter]->{'RenameString'};
                             $fileExt = strtolower(pathinfo($renameStr, PATHINFO_EXTENSION));
-                            $mimeType = ($fileExt === 'm4a') ? 'audio/mp4' : 'audio/mpeg';
+                            $mimeType = match ($fileExt) {
+                                'm4a' => 'audio/mp4',
+                                'ogg' => 'audio/ogg',
+                                default => 'audio/mpeg',
+                            };
                             $urlExt = ($fileExt === 'm4a') ? 'mp4' : $fileExt;
                             $audioSrc = 'https://assets.madraset-elshamamsa.com/audio/al7an/' . $serverFile . '?t=.' . $urlExt;
                             $downloadHref = '/php/download-audio.php?file=' . urlencode($serverFile) . '&rename=' . urlencode($renameStr);

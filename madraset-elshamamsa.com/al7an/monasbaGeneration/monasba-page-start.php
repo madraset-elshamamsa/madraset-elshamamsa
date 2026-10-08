@@ -16,7 +16,7 @@ $sql = "SELECT * FROM Al7an WHERE Monasba = '$monasba' AND toPublish = 1 ORDER B
 $resultMonasba = mysqli_query($db, $sql);
 
 // Read sub-category list
-$sql = "SELECT * FROM Al7anSubcategories WHERE Monasba = '$monasba'";
+$sql = "SELECT * FROM Al7anSubcategories WHERE Monasba = '$monasba' ORDER BY OrderOfSubCat, subCatId";
 $resultCategory = mysqli_query($db, $sql);
 
 // For async loading of images
