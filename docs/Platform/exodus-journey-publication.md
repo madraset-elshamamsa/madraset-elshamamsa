@@ -1,6 +1,6 @@
 # Exodus journey publication
 
-> Last updated: 2026-10-08 | Status: registration applied by operator; content upload pending
+> Last updated: 2026-10-08 | Status: 19 content objects uploaded and live preview verified
 
 ## Sources and integration
 
@@ -100,12 +100,33 @@ with the existing production operator; this document intentionally contains none
    separately reviewed release processes. Source MDX alone does not ingest RAG.
 
 The original implementation did not upload or execute SQL. The operator has
-since merged the paired PRs and applied the database migration. Public checks
-on 2026-10-08 found tour.css/tour.js available, but All.txt/map.svg/sinai.webp
-returning 404. Missing All.txt is rendered as an empty body by the existing
-optional-content reader. Merging the content PR alone does not upload its objects.
-Complete the exact 19-object content upload after separate migration approval;
-do not substitute the Next reading copy for All.txt.
+since merged the paired PRs and applied the database migration. The initially
+empty live body was caused by missing All.txt; merging the content PR alone did
+not upload its objects. After explicit `MIGRATION_APPROVED`, the exact 19-object
+content set was uploaded to production `site-assets` on 2026-10-08 with individual
+`aws s3 cp` calls. The map and 17 active images were uploaded first, then All.txt.
+No objects were deleted, no broad sync or cache purge ran, and no SQL or library
+publication flag was changed by this upload.
+
+The target matched GitHub's production R2 bucket/endpoint settings and the local
+repository configuration. R2-specific credentials came from the local `.env`;
+no credential values were logged. CLI automatic retries were disabled and the
+helper was configured to stop on the first failure. All 19 uploads succeeded.
+
+All 19 canonical public URLs subsequently returned HTTP 200 with the exact
+inventory byte lengths, SHA-256 hashes and MIME types. They use
+`public, max-age=300`. The native article URL returned HTTP 200 and included
+all 17 stops, the 42-station list, the final Moses address and navigation.
+Live browser verification covered 360/768/1280px light/dark views, decoded images,
+map thumbnails, final-stop bounds, overview reset and phone map/card/navigation
+continuity. Public statistics requests were intercepted during browser checks.
+The light/dark phone screenshots were visually inspected.
+
+The published native body is All.txt, not the ordinary Next reading copy.
+All.txt: 58,473 bytes, SHA-256
+`7c44e2d2841532812cef1eda5abbc13243ce7c4d1e0bfd632dce8ee65fbb149d`.
+The full approved key/hash inventory remains linked above. Session-local upload
+reports and verification cases stay in ignored `analysis/exodus-journey/`.
 
 Native verification uses a temporary fixture instead of production credentials
 or database writes. The revised ID-based wrapper renders both published and
