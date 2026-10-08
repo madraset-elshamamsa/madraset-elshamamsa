@@ -30,7 +30,7 @@ if ($count < 1)
     echo '<script> location.replace("http://madraset-elshamamsa.com/al7an"); </script>';
 
 // Read other subcategories in same monasba
-$sql = "SELECT * FROM Al7anSubcategories WHERE Monasba = '" . $monasba . "'";
+$sql = "SELECT * FROM Al7anSubcategories WHERE Monasba = '" . $monasba . "' ORDER BY OrderOfSubCat, subCatId";
 $resultSubCatNav = mysqli_query($db, $sql);
 
 // Close connection to DB
