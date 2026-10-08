@@ -246,7 +246,13 @@ The content Next production build and post-processors pass using Webpack.
 Default Turbopack rejects the worktree's external dependency junction; this
 local setup limitation requires no committed build/configuration change.
 
-The native wrapper uses the already CSP-permitted `use.fontawesome.com` host
-for Font Awesome 6.5.1. The standalone preview retains its verified cdnjs link.
+The native wrapper uses the existing site's Font Awesome bundle and includes
+only its tour CSS/JS. The standalone preview retains its verified cdnjs link.
 SVG style selectors are scoped so the map's `.small` rule cannot affect the
 site shell. The mobile stage reserves the measured native fixed-header height.
+
+The operator-confirmed native article ID is 21. The wrapper uses the existing
+ID lookup, so its direct URL can be previewed with `toPublish=0`; that flag
+controls the General.php listing. Merging the content source does not upload
+the native fragment or images. The exact 19-object content release remains a
+separate operation; a missing All.txt produces an empty body in the PHP template.
