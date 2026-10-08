@@ -1,6 +1,6 @@
 # Exodus journey visual corrections
 
-> Last updated: 2026-10-08 | Status: prepared for review; corrected media not uploaded
+> Last updated: 2026-10-08 | Status: corrected media uploaded; cover and production layout verified live
 
 ## Causes and lasting fixes
 
@@ -39,12 +39,14 @@ All.txt and all 17 event illustrations remain byte-identical to the initial
 release. Do not reupload the whole library or use sync/delete operations. The
 corrected SVG reuses an existing key with an observed four-hour public media
 cache; verify canonical and cache-busted responses at release and, if needed,
-review an exact-key cache refresh. No corrected content upload or purge has run.
+review an exact-key cache refresh. Both canonical image responses verified the
+new hashes immediately after this release; no cache purge was needed.
 
 The shared app bundle is deployed by the normal website build pipeline. The
 article-owned tour CSS/JS are unchanged. Before release, merge the paired
 website/content PRs, build the website, then review the exact two-image upload
-after separate migration approval.
+after separate migration approval. The paired PRs are now merged and that exact
+two-image upload has completed after explicit `MIGRATION_APPROVED`.
 
 ## SQL review: 012_ma3lomat_exodus_light_cover.sql
 
@@ -64,7 +66,9 @@ Before manual execution:
 - Use the commented narrow rollback to restore the corrected SVG if necessary.
 
 Recommendation: approve with these conditions for manual execution. No SQL has
-been executed. Existing registration and listing activation stay separate.
+been executed by the agent. The operator reports applying this update; the live
+article now references overview-light.png. Existing registration and listing
+activation stay separate.
 
 ## Verification
 
@@ -75,5 +79,25 @@ standalone SVG fills, compact-screen map/card/navigation continuity, and all
 17 explanations and 42 stations. Twelve layout/theme combinations passed,
 along with keyboard navigation, overview reset and reduced motion. Temporary
 fixtures and screenshots stay in ignored `analysis/exodus-journey/`.
+
+## Completed corrected-image release
+
+On 2026-10-08, exactly two image objects were uploaded to production `site-assets`
+with individual `aws s3 cp` calls using the repository's R2 credentials. Source
+hashes and the production target were validated before upload, automatic retries
+were disabled, and no secrets were printed. Uploaded 2; deleted 0. All.txt,
+event images and code assets were excluded from this upload; no SQL was executed.
+
+Both canonical public responses returned HTTP 200 and matched their inventory
+sizes, SHA-256 hashes and MIME types. The corrected SVG is 9,254 bytes; the cover
+PNG is 139,242 bytes. R2 metadata used `public, max-age=300`; existing public media
+caching behavior remains in effect. No sync, deletion or cache purge ran.
+
+The live article references the new light cover and still contains all 17 stops
+and 42 station entries. Live browser inspection at 1600px confirmed the deployed
+`app-BEqO3nHW.css`, aligned map/card column tops, the expected 7/5 widths, and a
+hidden compact label so each button displays one label. The cover decoded and
+was captured in both themes; it retains the supplied light image. Public stats
+were intercepted during browser verification. Reports/screenshots remain ignored.
 
 Related: [publication guidance](exodus-journey-publication.md).

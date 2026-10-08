@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "Prepared for review; corrected images not uploaded",
+  "status": "Uploaded exactly these two images on 2026-10-08 after MIGRATION_APPROVED; canonical public sizes/hashes/MIME verified; deleted 0",
   "assets": [
     {
       "source": "generated/exodus-journey/release/map.svg",
