@@ -275,3 +275,24 @@ corrected map.svg and new overview-light.png. All.txt and event illustrations
 are unchanged. Corrected media uploads and the cover URL SQL update remain
 separate release steps. See the website's visual-corrections document and the
 content repository's PUBLICATION.md. No corrected images or SQL were applied.
+
+## Print-only view
+
+Print from light mode using Ctrl+P and Save as PDF, preferably A4 portrait with
+browser-added headers/footers disabled. A full-map figure is hidden on screen
+with `d-none d-print-block`; `d-print-none` omits the interactive map column.
+Printing expands the existing 17 explanation sections, all 42 station entries,
+reflection and references without maintaining duplicate editorial prose.
+Closed native accordions are expanded; controls and unrelated chrome are hidden.
+
+Event images now load eagerly so Chromium includes all 17 in the PDF. The
+overview PNG and image bytes are unchanged. Two eight-page light-mode previews
+were rendered/reviewed, from overview and selected/collapsed states, with 17
+event images and one full-map image embedded. No-JS print visibility also passed.
+Printing preserves the active on-screen stop. MDX reading content is unchanged.
+
+The existing source scan retains the print utilities on fresh production builds.
+The website's stylesheet URL is versioned for this update. The release delta is
+All.txt plus tour.css; shared/code CSS follows normal website deployment, while
+the new body still needs separate exact-object publication approval. No print
+body upload or SQL operation has been performed. See the website print-view doc.

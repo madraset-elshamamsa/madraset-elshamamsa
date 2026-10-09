@@ -111,15 +111,39 @@
 @media (prefers-reduced-motion: reduce) {
   .exodus-article, .exodus-article * { scroll-behavior: auto; transition: none !important; animation: none !important; }
 }
+/* Print-only overview plus the same editorial cards: no duplicated prose.
+   Physical page sizing, fragmentation and theme-neutral output are not MDB utilities. */
 @media print {
-  .exodus-article .tour-controls, .exodus-article .tour-stop-list, .exodus-article .map-marker, .exodus-article .marker-leaders, .exodus-article .map-event, .preview-theme { display: none !important; }
-  .exodus-article [data-enhanced="true"]:not([data-active-stop=""]) .tour-layout { display: block; height: auto; }
-  .exodus-article [data-enhanced="true"]:not([data-active-stop=""]) .tour-panel { height: auto; overflow: visible; }
-  .exodus-article [data-enhanced="true"]:not([data-active-stop=""]) .map-viewport { height: auto; aspect-ratio: 6 / 5; }
-  .exodus-article [data-stop-card][hidden] { display: block !important; }
-  .exodus-article [data-enhanced="true"] .exodus-map :is(.pin, .number) { display: initial; }
-  .exodus-article [data-map-scene] { transform: none !important; width: 100% !important; height: 100% !important; }
-  .exodus-article [data-enhanced="true"]:not([data-active-stop=""]) .tour-map-figure figcaption { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-  .exodus-article .tour-panel { min-block-size: 0 !important; }
+  @page { size: A4; margin: 14mm; }
+  body:has(.exodus-article) { background: #fff !important; color: #243a51 !important; font-size: 11pt; }
+  body:has(.exodus-article) :is(p, li, h1, h2, h3, h4, a, span, i, figcaption) { color: #243a51 !important; }
+  body:has(.exodus-article) :is(.container, .text-readable, .reading-width) { max-width: none; }
+  body:has(.exodus-article) :is(.card, .bg-white, .bg-light, .tour-panel, .reflection) { background: #fff !important; box-shadow: none !important; }
+  body:has(.exodus-article) > header,
+  body:has(.exodus-article) :is(#commonPageFooter, #chatbot, .chatbot-toggler, #ArticleNavigationSection, #breadcrumb, #fetch-announcement) { display: none !important; }
+  body:has(.exodus-article) :is(#collapseArticleBody, #collapseReferences) { display: block !important; height: auto !important; overflow: visible !important; }
+  body:has(.exodus-article) :is(#bodySection, #accordionReferences, .accordion-item) { border: 0; box-shadow: none; }
+  body:has(.exodus-article) #headingArticleBody { display: none !important; }
+  body:has(.exodus-article) #headingReferences .accordion-button { background: #fff !important; color: #243a51 !important; padding-inline: 0; }
+  body:has(.exodus-article) #headingReferences .accordion-button::after { display: none; }
+  body:has(.exodus-article) #headingReferences i { display: none; }
+  body:has(.exodus-article) main > section:has(#articleImage) .col-12:has(#articleImage) { display: none !important; }
+  body:has(.exodus-article) main > section:has(#articleImage) .col-12:not(:has(#articleImage)) { width: 100%; border: 0 !important; padding: 0 !important; }
+  .exodus-article { font-size: 11pt; line-height: 1.65; --phase-1: #4673a2; --phase-2: #f57f17; --phase-3: #7e4296; }
+  .exodus-article :is(.tour-map-column, .tour-controls, .tour-stop-list, .preview-theme),
+  .exodus-article :is([data-tour-overview], .tour-panel > .phase-name) { display: none !important; }
+  .exodus-article .tour-print-map { text-align: center; break-inside: avoid; }
+  .exodus-article .tour-print-map img { display: block; width: 100%; height: auto; max-height: 140mm; object-fit: contain; }
+  .exodus-article [data-exodus-tour] .tour-layout { display: block !important; height: auto !important; margin: 0; }
+  .exodus-article [data-exodus-tour] .tour-card-column { width: 100% !important; height: auto !important; padding: 0; margin: 0; }
+  .exodus-article [data-exodus-tour] .tour-panel { height: auto !important; min-height: 0 !important; overflow: visible !important; padding: 0 !important; }
+  .exodus-article [data-stop-card][hidden] { display: flow-root !important; }
+  .exodus-article [data-stop-card] { break-inside: avoid; margin-block: 0 6mm !important; }
+  .exodus-article [data-stop-card] h3 { font-size: 14pt !important; }
+  .exodus-article .fa-lightbulb::before { content: '💡'; font-family: 'Segoe UI Emoji', Arial, sans-serif !important; font-weight: normal; }
+  .exodus-article .stop-illustration { width: 28mm; break-inside: avoid; }
+  .exodus-article :is(h2, h3) { break-after: avoid; }
+  .exodus-article p { orphans: 3; widows: 3; }
+  .exodus-article .station-list { columns: 2; column-gap: 8mm; }
   .exodus-article details > * { display: block; }
 }
