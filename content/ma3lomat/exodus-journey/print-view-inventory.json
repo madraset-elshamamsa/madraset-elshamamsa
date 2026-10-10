@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "status": "Prepared for review; not deployed/uploaded by agent",
+  "assets": [
+    {
+      "source": "generated/exodus-journey/release/All.txt",
+      "r2Key": "content/articles/Ma3lomat/ExodusJourney/All.txt",
+      "contentType": "text/html; charset=utf-8",
+      "cacheControl": "public, max-age=300",
+      "bytes": 59053,
+      "sha256": "ea92f19463bd4c595c104d72a07fd08891a9225ab266232b50c1009a6881373d",
+      "repository": "content"
+    },
+    {
+      "repository": "website",
+      "source": "madraset-elshamamsa.com/articles/Ma3lomat/assets/exodus-journey/tour.css",
+      "r2Key": "static-js-css/articles/Ma3lomat/assets/exodus-journey/tour.css",
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "bytes": 13044,
+      "sha256": "695577b0d2bd98bb4c2c1b0b0e687a7fc6f1490541f0c2113380b164673fc8aa"
+    }
+  ],
+  "deleted": 0
+}
