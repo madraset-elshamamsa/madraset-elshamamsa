@@ -1,6 +1,6 @@
 # P1: Lesson Quizzes and Class Follow-up
 
-> Last updated: 2026-10-11 | Status: Phase 1 implemented locally; rollout pending
+> Last updated: 2026-10-11 | Status: Phases 1 and 2 implemented locally; rollout pending
 
 ## Purpose and approval
 
@@ -469,6 +469,129 @@ means reverting application files while retaining additive columns and historica
 attempt evidence; any destructive schema rollback needs a separate review/backup.
 If reverting to the legacy runtime, account for its lack of publication flags and
 retry caps rather than assuming it enforces this design.
+
+## Phase 2 implementation record
+
+The user approved the exact Phase 2 file plan on 2026-10-11 with `PLAN_APPROVED`,
+`ARCHITECTURE_APPROVED`, and `SQL_APPROVED`. Website PR
+[#134](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/134) and content
+PR [#29](https://github.com/madraset-elshamamsa/madraset-elshamamsa-content/pull/29)
+were confirmed merged. The main worktree was fast-forwarded to `2e0a2b9` after
+preserving all tracked/untracked local work in named stash `79512c8`; ignored files
+were untouched. Phase 2 extends that base on `codex/elearning-quiz-phase2`.
+
+### Learner flow and history
+
+The reader uses MDB/native radio groups, one question at a time, previous/next
+navigation and an editable whole-quiz review. Images have alternatives and audio
+has explicit controls without autoplay. A recorded submission shows its score,
+saved explanations and remaining attempts. Another attempt requires an explicit
+action. Existing account-scoped tab receipts preserve UUID and original answers
+across uncertain responses and allow replay of a pending third submission.
+New attempts and definitive invalid-answer responses reload the current quiz
+definition and allowance, so replaced questions cannot trap a learner in stale
+selections. Account/session conflicts request a refresh rather than silently
+making a new submission. Reduced motion, keyboard focus and live announcements
+are retained.
+
+```mermaid
+flowchart LR
+    Reader[Optional lesson quiz] --> Question[One question and media]
+    Question --> Review[Review and change selections]
+    Review --> Submit[Phase 1 recorded submission]
+    Submit --> Result[Score and saved explanations]
+    Result --> Retry[Explicit new attempt if available]
+    Retry --> Question
+    Result --> History[Dashboard My quizzes]
+    Account[My Account] --> History
+```
+
+The [history service](../../../madraset-elshamamsa.com/php/elearning/QuizHistoryService.php)
+and [endpoint](../../../madraset-elshamamsa.com/api/endpoints/elearning/get_quiz_history.php)
+derive ownership exclusively from the session. `GET /api/index.php/elearning/quiz_history`
+lists quizzes with first/best score and lifetime allowance; `?quiz_id=<id>` lists
+owned attempts; `?attempt_id=<id>` projects one owned attempt's saved evidence.
+Lists return up to 20 items and a nullable `next_offset`; `offset` is bounded.
+Attempt order and first/latest result selection use recording IDs so Cairo's
+repeated autumn hour cannot reverse the first and later attempts.
+Foreign detail IDs return 404. Responses use `private, no-store`.
+
+My Account links to `/elearning/#my-quizzes`. The dashboard keeps Continue Learning
+ahead of the history section. Native disclosure controls load attempts and their
+feedback on demand. Legacy/corrupt evidence keeps the recorded score but reports
+that saved explanations are unavailable. Current answer keys never reconstruct
+old grades. Retraction removes question/media/answer detail access and lesson
+links; historical score metadata remains visible under generic labels.
+
+Only scoped reader CSS exceptions handle minimum answer targets, bounded media,
+focus outlines, wrapping and reduced motion. Other components use MDB utilities.
+PurgeCSS now scans `elearning/js/**/*.js`, so dynamic MDB utility classes survive
+production builds. Reader JS cache version is 9, reader CSS is 10, dashboard JS
+is 3, and the new history JS is 1. Existing test cache assertions follow those
+versions; no new verification cases are committed.
+
+### Learning days and recovery
+
+```mermaid
+flowchart TD
+    Attempt[(Committed quiz attempts)] --> Reconcile[Existing evaluator reconciliation]
+    Lesson[(Canonical lesson completion)] --> Reconcile
+    Dashboard[Later dashboard evaluation] --> Reconcile
+    Reconcile --> Date[Original Cairo activity date]
+    Date --> Days[(Unique learner and date)]
+    Days --> Habits[Weekly goals, streaks and badges]
+```
+
+Reconciliation unions recorded quizzes and published lesson completions in
+chronological order before `INSERT IGNORE` into the existing unique learning-day
+ledger. Quiz activity is independent of score and retained after retraction.
+Replays evaluate the original dates; a later recovery does not create today's
+activity. The canonical attempt commits before derived gamification and survives
+an evaluator outage. Existing ever-achieved quiz badge semantics remain intact.
+No quiz path writes lesson completion.
+
+New attempt timestamps are explicitly written as Cairo wall time, following
+canonical lesson completion. Legacy attempts relied on `CURRENT_TIMESTAMP` in
+the database: their actual storage timezone remains a human preflight requirement.
+No global database timezone setting or legacy timestamp rewrite was introduced.
+
+### Schema review and rollout limits
+
+Read-only file review covered migrations 005, 009 and 013. Migration 005 proposes
+four quiz tables; 009 proposes five derived-state tables and an idempotent badge
+insert. These are structural creation operations requiring manual environment,
+backup and compatibility checks; the badge insert is a bounded medium-risk write.
+Migration 013 has eight low-risk `SHOW`/`SELECT` pre/postflight statements and
+four high-risk `ALTER TABLE` operations that can lock/rebuild tables and add unique
+indexes. Existing quizzes default to inactive. None of these statements was run.
+
+No new SQL artifact or content-repository change is needed for Phase 2. Migration
+013 is not assumed applied. Missing columns yield a 503 for quiz/history; dashboard
+quiz summary errors are isolated from ordinary progress. Target environment, live
+row counts, backup/restore readiness, engines, deployed columns and legacy date
+timezone are unconfirmed. Human staging/schema preflight, concurrency checks and
+coordinated backend/assets rollout remain pending. Rollback retains additive
+columns and attempt evidence; destructive rollback needs separate review.
+
+### Local verification
+
+PHP lint, existing gamification policy/service/contract checks and the website
+asset build passed using the installed Vite 8.0.10 runtime; the declared version
+is 8.2.1 and no dependencies were changed. An independent code review found and
+rechecked stale-definition recovery; new-attempt/400 refresh checks passed.
+Isolated endpoint checks cover method, session, ownership, bounded input, private
+caching and unavailable-schema responses. Ignored checks also cover history ownership, saved
+snapshots, legacy/corrupt feedback, retraction, explicit Cairo timestamp writes,
+same-day lesson/quiz deduplication, original-date recovery after a derived outage,
+reader navigation and answer changes, stable retry payloads, pending third-attempt
+replay, account isolation and safe history rendering. Reader/history captures cover
+360/768/1280px RTL layouts in light and dark themes with reduced motion.
+
+New verification files and captures are under ignored
+`.worktrees/quiz-phase2-verification/` because `.codex/` is read-only in this host.
+Browser checks use local mock data and rendered PHP views without a database.
+Database integration, real InnoDB concurrency, production media and legacy timezone
+compatibility were not exercised. Nothing was published, uploaded or deployed.
 
 ## Deferred scope and risks
 

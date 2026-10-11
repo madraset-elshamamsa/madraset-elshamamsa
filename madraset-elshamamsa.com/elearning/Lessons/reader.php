@@ -134,7 +134,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
         content="https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=<?php echo $lessonId; ?>" />
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
-    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=9" />
+    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=10" />
     <?php if ($hasAlphaActivity): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-alpha.css?v=1" />
     <?php endif; ?>
@@ -278,11 +278,12 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
             <section id="el-quiz-panel" class="el-quiz-panel container-fluid mb-5" style="display:none;">
                 <div class="card border-0 shadow-sm">
                     <div class="card-body p-4">
-                        <h2 class="h5 mb-4"><i class="fas fa-question-circle mx-2 text-primary"></i>أسئلة مراجعة الدرس
+                        <h2 class="h5 mb-2" id="el-quiz-heading"><i class="fas fa-question-circle mx-2 text-primary" aria-hidden="true"></i>أسئلة مراجعة الدرس
                         </h2>
+                        <p class="small mb-3">جرّب اللي اتعلّمته على مهلك. الاختبار اختياري ومش بيكمّل الدرس بدل منك.</p>
                         <div id="el-quiz-content">
                             <!-- Hydrated by JS -->
-                            <div class="text-center py-3">
+                            <div class="text-center py-3" role="status" aria-label="بنحمّل الاختبار">
                                 <div class="spinner-border text-primary" role="status"></div>
                             </div>
                         </div>
@@ -424,7 +425,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
             'loginUrl' => '/login.php?redirect=' . urlencode('/elearning/Lessons/reader.php?id=' . $lessonId)
         ], JSON_UNESCAPED_SLASHES); ?>;
     </script>
-    <script src="/elearning/js/elearning-reader.js?v=8"></script>
+    <script src="/elearning/js/elearning-reader.js?v=9"></script>
     <?php if ($hasAlphaActivity): ?>
         <script src="/elearning/js/elearning-alpha.js?v=1" defer></script>
     <?php endif; ?>

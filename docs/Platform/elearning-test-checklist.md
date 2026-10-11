@@ -1,12 +1,52 @@
 # eLearning Lesson Test Checklist
 
-> Last updated: 2026-10-01 | Status: Active
+> Last updated: 2026-10-11 | Status: Active
 
 ## Summary
 
-Use this checklist for every DOCX lesson batch. Attach or link the completed copy to the
-batch review. A checked item means the underlying evidence was inspected, not merely that
-a command completed successfully.
+Use this checklist for every DOCX lesson batch and the quiz-specific checks for
+the learner quiz release. Attach or link the completed copy to its review. A
+checked item means the underlying evidence was inspected, not merely that a
+command completed successfully.
+
+## Quiz Phase 2 acceptance
+
+Use these checks for the learner quiz/history/habits release. The local evidence
+and manual rollout boundaries are recorded in the
+[quiz implementation record](../content/elearning-platform/P1-Lesson%20Quizzes%20and%20Class%20Follow-up.md).
+Keep new agent-created fixtures and verification cases ignored and outside release
+inputs; preserve existing repository tests.
+
+- [ ] Read and manually verify migrations 005, 009 and 013 against the target schema;
+  do not infer deployment from a merged PR. Confirm legacy timestamp timezone.
+- [ ] One question is visible at a time; previous/next and review preserve selections.
+  Missing answers cannot be submitted; reviewing can return to any question.
+- [ ] Pictures have meaningful alternatives; audio has explicit labelled controls
+  and does not autoplay. Failed media leaves an accessible explanation.
+- [ ] Check 360/768/1280px RTL layouts, light/dark contrast, keyboard focus, large
+  answer targets, progress announcements, and reduced-motion celebrations.
+- [ ] Lost responses and refreshed pending third submissions replay the same UUID
+  and original answers, including when no attempts remain. Shared-phone account
+  changes do not reveal or send another learner's pending answers.
+- [ ] A confirmed result clears pending transport state; another attempt needs an
+  explicit action. Score and explanation come from the recorded attempt snapshot.
+- [ ] My Account links to dashboard My quizzes. Course/lesson groups show first/best
+  scores, lifetime attempts and remaining allowance; every attempt is accessible
+  through paginated history, including legacy scores without saved explanations.
+- [ ] Foreign attempt IDs return 404; client-provided user IDs cannot change scope.
+  History responses use private/no-store caching and safe DOM text rendering.
+- [ ] Retraction hides saved questions/media/keys while retaining score metadata.
+  Later definition changes do not rewrite historical feedback or grades.
+- [ ] Missing migration 013 gives a quiz/history unavailable state while ordinary
+  dashboard progress and learning navigation remain usable.
+- [ ] Quiz and lesson activity on one Cairo date count once; unsuccessful scores
+  still count. Retried requests and repeated reconciliation do not multiply days
+  or badges. Recovering later uses original dates, not the recovery date.
+- [ ] A derived evaluator failure leaves the committed attempt intact and the
+  next dashboard evaluation repairs activity and rewards.
+- [ ] Quiz actions never complete a lesson or gate next-lesson navigation.
+- [ ] Run PHP lint, existing gamification policy/service/contract checks and the
+  website build. Review the release diff for unintended assets, tests or SQL.
 
 ## Batch Identity And Isolation
 

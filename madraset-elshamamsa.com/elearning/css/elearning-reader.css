@@ -14,6 +14,36 @@
 }
 
 /* ── Page wrapper ───────────────────────────────────────── */
+/* MDB has no minimum-touch-target or bounded quiz-media utility. Keep these
+   exceptions scoped; all quiz layout, colors and spacing use MDB utilities. */
+.el-quiz-panel .el-quiz-answer {
+    min-height: 44px;
+    cursor: pointer;
+}
+.el-quiz-panel .el-quiz-image {
+    max-height: 240px;
+    object-fit: contain;
+}
+.el-quiz-panel .el-quiz-audio {
+    max-width: 100%;
+}
+.el-quiz-panel [data-quiz-heading]:focus,
+.el-quiz-panel .el-quiz-choice:focus-within {
+    outline: 2px solid var(--mdb-primary);
+    outline-offset: 3px;
+}
+.el-quiz-panel legend,
+.el-quiz-panel p {
+    overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+    .el-quiz-panel *, .el-quiz-panel *::before, .el-quiz-panel *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
 .el-reader-wrap {
     --el-coptic-font-family: "FreeSerifAvvaShenouda", "Noto Sans Coptic", serif;
     position: relative;
@@ -475,28 +505,6 @@
     border-top: 1px solid var(--el-border, #dfe5df);
     margin-top: 3rem;
     padding-top: 2rem;
-}
-
-.el-quiz-answer {
-    transition: all .2s ease;
-    border: 2px solid transparent !important;
-    background: var(--el-surface-soft);
-}
-
-.el-quiz-answer:hover {
-    background: var(--el-bg-light);
-    border-color: var(--el-border) !important;
-}
-
-.el-quiz-answer:has(input:checked) {
-    background: #e7f1ff;
-    border-color: #0d6efd !important;
-    box-shadow: 0 2px 4px rgba(13, 110, 253, 0.1);
-}
-
-.el-quiz-answer input:checked+span {
-    font-weight: 600;
-    color: #0d6efd;
 }
 
 #el-quiz-result .alert {

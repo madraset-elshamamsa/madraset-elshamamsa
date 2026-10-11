@@ -84,20 +84,28 @@ final class PdoGamificationRepository
         $statement = $this->db->prepare(
             "INSERT IGNORE INTO el_learning_days
                 (user_id, activity_date, first_lesson_id, created_at)
+             SELECT activity.user_id, DATE(activity.activity_at), activity.lesson_id, activity.activity_at
+             FROM (
              SELECT
                 p.user_id,
-                DATE(COALESCE(p.completed_at, p.updated_at)),
                 p.lesson_id,
-                COALESCE(p.completed_at, p.updated_at)
+                COALESCE(p.completed_at, p.updated_at) AS activity_at
              FROM el_user_progress p
              JOIN el_lessons published_lesson
                ON published_lesson.id = p.lesson_id
               AND published_lesson.to_publish = 1
-             WHERE p.user_id = :user_id
+             WHERE p.user_id = :lesson_user_id
                AND p.status = 'completed'
-             ORDER BY COALESCE(p.completed_at, p.updated_at), p.lesson_id"
+             UNION ALL
+             SELECT a.user_id, q.lesson_id, a.created_at AS activity_at
+             FROM el_quiz_attempts a JOIN el_quizzes q ON q.id = a.quiz_id
+             WHERE a.user_id = :quiz_user_id AND a.created_at IS NOT NULL
+             ) activity
+             ORDER BY activity.activity_at, activity.lesson_id"
         );
-        $statement->execute([':user_id' => $userId]);
+        // Canonical dates are Cairo wall time. Include recorded quizzes even after
+        // retraction and regardless of score; replays never create today's activity.
+        $statement->execute([':lesson_user_id' => $userId, ':quiz_user_id' => $userId]);
     }
 
     public function recordLearningDay(int $userId, string $date, int $lessonId): void

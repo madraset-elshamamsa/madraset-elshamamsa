@@ -441,6 +441,9 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
                     <p class="lead text-center">
                         هنا هتقدر تشوف أقسام الموقع و الصفحات اللي عجبتك
                     </p>
+                    <p class="text-center my-3">
+                        <a href="/elearning/#my-quizzes" class="btn btn-primary btn-lg">اختباراتي في المدرسة الإلكترونية</a>
+                    </p>
                     <section class="my-3">
                         <!-- Tabs navs -->
                         <ul class="nav nav-pills nav-justified mb-3" id="ex-with-icons" role="tablist">

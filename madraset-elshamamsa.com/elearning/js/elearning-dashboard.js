@@ -131,7 +131,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const message = document.getElementById('el-weekly-message');
         if (message) {
             message.textContent = goal.met
-                ? 'أحسنت! حققت هدف الأسبوع. أي درس إضافي يقربك من إكمال الكورس.'
+                ? 'أحسنت! حققت هدف الأسبوع. كمّل تعلّمك بدروس واختبارات على مهلك.'
                 : 'باقي ' + Math.max(0, target - active) + ' أيام لتحقيق هدف الأسبوع.';
             message.className = goal.met ? 'el-weekly-message is-met mt-3 mb-0' : 'mt-3 mb-0';
         }
@@ -248,6 +248,7 @@ document.addEventListener('DOMContentLoaded', function () {
             showLoggedOut();
             return;
         }
+        if (window.ElearningQuizHistory) window.ElearningQuizHistory.start();
 
         return window.ElearningApi.getJson('/api/index.php/elearning/dashboard')
             .then(function (data) {
@@ -266,6 +267,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 hydrateResume(data.resume_lesson);
                 hydrateSchoolProgress((data.progress || {}).schools || {});
                 hydrateGamification(data.gamification);
+                const quizSummary = document.getElementById('el-quizzes-summary');
+                if (quizSummary && data.quiz_summary) {
+                    quizSummary.textContent = data.quiz_summary.quizzes_taken + ' اختبارات · '
+                        + data.quiz_summary.attempts_recorded + ' محاولات مسجلة';
+                }
             })
             .catch(function (error) {
                 console.error('LMS dashboard hydration failed:', error);

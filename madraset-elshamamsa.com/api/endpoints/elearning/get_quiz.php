@@ -17,7 +17,10 @@ try {
         if (!$quiz) return ['quiz'=>null];
         $payload = QuizDefinition::learner($quiz);
         $payload['user_id'] = (int) $session['user_id'];
-        $used = $repository->attemptCount((int) $session['user_id'], $quiz['id']);
+        $summary = $repository->attemptSummary((int) $session['user_id'], $quiz['id']);
+        $used = (int) $summary['attempts_used'];
+        $payload['best_score'] = $summary['best_score'] === null ? null : (int) $summary['best_score'];
+        $payload['first_score'] = $summary['first_score'] === null ? null : (int) $summary['first_score'];
         $payload['max_attempts'] = QuizService::MAX_ATTEMPTS;
         $payload['attempts_used'] = $used;
         $payload['attempts_remaining'] = max(0, QuizService::MAX_ATTEMPTS - $used);
