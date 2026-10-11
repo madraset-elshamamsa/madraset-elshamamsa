@@ -1,0 +1,494 @@
+# P1: Lesson Quizzes and Class Follow-up
+
+> Last updated: 2026-10-11 | Status: Phase 1 implemented locally; rollout pending
+
+## Purpose and approval
+
+Provide a simple, professional, enjoyable quiz experience that helps learners
+check their understanding and helps teachers follow up on classroom teaching.
+These quizzes measure participation and understanding after feedback; they are
+not formal annual school grades or evidence of independent mastery.
+
+The user confirmed the design and authorized the initial documentation with
+`PLAN_APPROVED` on 2026-10-11, then approved the scoped Phase 1 implementation
+with `ARCHITECTURE_APPROVED`, `SQL_APPROVED`, and `PLAN_APPROVED`. Phase 1 code and
+review-only SQL artifacts are implemented locally. These approvals do not execute
+SQL or authorize content publication, R2 uploads, or deployment. Later phases
+need their own scoped file plans and applicable approvals.
+
+The first pilot is L2 Taqs, covering three to five reviewed lesson quizzes.
+The user acts as coordinator and will bring feedback from the pilot teacher.
+
+## Repository state before Phase 1
+
+The website already has a graded MCQ scaffold, not a complete quiz platform:
+
+- The [reader](../../../madraset-elshamamsa.com/elearning/Lessons/reader.php)
+  and [reader JavaScript](../../../madraset-elshamamsa.com/elearning/js/elearning-reader.js)
+  present text-only single-answer MCQs and immediate submission results.
+- [Quiz retrieval](../../../madraset-elshamamsa.com/api/endpoints/elearning/get_quiz.php)
+  currently selects one quiz per lesson. It does not expose multimedia,
+  question-bank selection, or difficulty tiers.
+- [Quiz submission](../../../madraset-elshamamsa.com/api/endpoints/elearning/submit_quiz.php)
+  authenticates, validates CSRF, grades on the server, and records attempts.
+  The inspected implementation has no retry cap.
+- Lesson completion is separate from grading. Preserve that boundary.
+- The inspected dashboard has no learner quiz-history surface or class reports.
+  A working teacher authorization and class-enrollment system was not found.
+- The My Account grades tab is commented out. Its remaining annual `Grades`
+  query is not a suitable assumed model for per-lesson attempts.
+- Existing quiz achievements use results achieved on any attempt. Quiz
+  submissions do not currently record an active learning day.
+
+These were local source findings, not verification of deployed behavior or
+production records. Migration 005 and the new review-only migration 013 have now
+been inspected; actual deployed columns, populated quizzes, and existing attempts
+still require human preflight before rollout. No database was connected or changed.
+
+## Architecture and ownership
+
+Extend the existing same-domain PHP/MySQL system. Reuse website accounts,
+lesson identity, session protection, and gamification. Avoid introducing a
+second account system or competing grade store.
+
+Google Forms and Kahoot were considered as external alternatives. The selected
+approach keeps account identity, lesson navigation, personal history, and yearly
+class reports together, and builds on the existing scaffold. See the external
+[Google Forms quiz documentation](https://support.google.com/docs/answer/7032287)
+and [Kahoot player identifier documentation](https://support.kahoot.com/hc/en-us/articles/360036178314-Player-identifier).
+
+```mermaid
+flowchart TB
+    subgraph Content[Content repository]
+        Q[Reviewed questions, media and explanations]
+        V[Validation and controlled publication]
+        Q --> V
+    end
+    subgraph Website[Existing website]
+        A[Website account and session]
+        L[Lesson reader and quiz experience]
+        P[My quizzes in learner dashboard]
+        T[Teacher dashboard]
+        API[PHP grading, history and reporting APIs]
+        DB[(MySQL quizzes, attempts and enrollment)]
+        G[Existing gamification]
+        A --> L
+        A --> P
+        A --> T
+        L --> API
+        P --> API
+        T --> API
+        API --> DB
+        API --> G
+    end
+    V --> DB
+    L --> M[Published images and audio]
+```
+
+The content repository owns reviewed quiz source alongside reviewed lessons.
+The website owns published grading definitions, authorization, attempts, history,
+and reports. Public media can use the existing reviewed asset workflow. Answer
+keys must never be placed in public lesson HTML, CDN quiz files, or the learner's
+pre-submission API response. Feedback is returned after a recorded submission.
+
+The [Study Companion plan](../../../plans/plan-elearning-companion.md) also
+keeps PHP/MySQL authoritative for graded attempts. Future companion integration
+must use the same authority; it is outside this pilot.
+
+## Agreed quiz behavior
+
+| Decision | Pilot behavior |
+| --- | --- |
+| Availability | Optional after each covered lesson; never gates the next lesson |
+| Coverage | One reviewed core quiz per lesson, based on the book |
+| Length | Five questions for L2; general format supports five to ten |
+| Question type | Single-answer MCQ with text, pictures, or audio |
+| Presentation | One question at a time; answers revisitable before submission |
+| Timing | No timer or speed-based scoring |
+| Attempts | Three recorded submissions per learner and quiz |
+| Feedback | Percentage and answer explanations after whole-quiz submission |
+| History | Preserve every recorded attempt; show first and best scores |
+| Progression | Quiz submission or passing does not mark the lesson complete |
+| Motivation | Encouraging completion/improvement feedback and small celebrations |
+
+Use percentage correct for the equally weighted pilot questions. Any existing
+pass threshold used by badges must be checked before implementation and shown
+consistently; this design introduces no new formal pass requirement.
+
+The attempt cap belongs to the account and quiz, not to the class enrollment.
+Changing a roster link or academic year does not replenish attempts on the same
+quiz. Failed validation, failed recording, and duplicate retries of one request
+must not consume extra attempts. Concurrent submissions must not bypass the cap.
+
+```mermaid
+flowchart LR
+    L[Read lesson] --> C{Choose next action}
+    C --> N[Continue to next lesson]
+    C --> Q[Take optional quiz]
+    Q --> A[Answer and review selections]
+    A --> S[Submit]
+    S --> H[Record attempt and learning activity]
+    H --> R[Score, explanations and encouragement]
+    R --> T{Attempts remaining?}
+    T -->|Yes| Q
+    T -->|No| N
+    R --> N
+```
+
+The diagram describes a successful submission. Feedback that depends on grading
+is shown only once the attempt has been recorded; retrying a network request
+returns the same result rather than creating a second attempt.
+
+## Learner experience and profile
+
+Use MDB components and utilities first. Any custom styling must be minimal and
+document why MDB cannot express the required behavior. The experience is Arabic
+first, RTL, usable on phones, keyboard accessible, and compatible with reduced
+motion. Audio uses explicit playback controls; pictures have reviewed meaningful
+alt text. Keep answer targets large and progress visible.
+
+Add **My quizzes** to the eLearning dashboard and link it from My Account.
+Organize results by course and lesson, emphasizing best score, attempts used,
+and expandable attempt history. The lesson itself shows quiz status and remaining
+attempts. Personal history covers the account's recorded attempts; class reports
+explicitly show their academic-year scope.
+
+Each learner has their own website account, including siblings using a shared
+phone. Adult assistance is acceptable for young learners; the pilot does not
+attempt to certify independent work or require an assistance declaration.
+No separate family-account model is introduced.
+
+## Class enrollment and access
+
+```mermaid
+erDiagram
+    WEBSITE_ACCOUNT ||--o{ QUIZ_ATTEMPT : submits
+    LESSON ||--o{ QUIZ : has
+    QUIZ ||--o{ QUIZ_ATTEMPT : records
+    CLASS_YEAR ||--o{ ROSTER_ENTRY : contains
+    WEBSITE_ACCOUNT o|--o{ ROSTER_ENTRY : linked_to
+    WEBSITE_ACCOUNT ||--o{ TEACHER_CLASS_ACCESS : receives
+    CLASS_YEAR ||--o{ TEACHER_CLASS_ACCESS : authorizes
+```
+
+This is a conceptual relationship diagram, not an approved SQL schema. A lesson
+may eventually have several quizzes, but the pilot exposes one core quiz.
+
+- The coordinator explicitly authorizes teacher accounts and their class access.
+  Public registration cannot grant staff permissions.
+- Teachers provide yearly rosters and manually link students using stable account
+  IDs. Do not automatically match names or email addresses.
+- An account can have enrollments in multiple classes or years. Prevent linking
+  one account to two different children on the same class roster.
+- Teachers manage links and view results only for assigned classes. The
+  coordinator manages all classes and yearly rosters.
+- Unlinked roster students remain visible. Linking an account includes relevant
+  submissions made earlier within that academic year.
+- Correcting a link changes report association, never attempt ownership.
+- New academic years have separate enrollment records; personal history persists.
+- Public learners may solve quizzes and view their own results without enrollment.
+
+A class year has explicit date boundaries. Report scores and attempt counts are
+computed from relevant quiz submissions within those boundaries, while the
+three-attempt allowance remains account/quiz-wide. Report labels must distinguish
+year-scoped counts from lifetime attempts used.
+
+Teachers communicate quiz links and follow-up dates outside the website, such
+as through WhatsApp. The pilot has no assignment, deadline, overdue, or notification
+system. The website does not send these messages.
+
+## Teacher reporting
+
+Select academic year, class, and lesson. Start from the full roster, not the list
+of submissions. Show:
+
+| Field | Meaning |
+| --- | --- |
+| Student | Name on the teacher's roster |
+| Status | Submitted, not submitted, or account not linked |
+| First score | Earliest submission score within the academic-year scope |
+| Best score | Highest submission score within that scope |
+| Attempts | Recorded submissions within that scope |
+| Last submission | Most recent submission time within that scope |
+
+An unlinked account is not evidence of non-participation. A student detail view
+shows attempts, selected answers, and mistakes. A question summary helps identify
+common misunderstandings. Use first-attempt answers per linked student for the
+default class question summary so retries do not overrepresent one child; label
+the scope and exclude unlinked or non-submitting students from that denominator.
+
+Formal grade aggregation, rankings, and spreadsheet export are outside the pilot.
+
+## Question review and publication
+
+The new content-repository validator and private manifest command define a small
+structured format and controlled website handoff. The existing lesson publication
+commands remain unchanged. Quiz validation is not permission to publish.
+
+The format needs stable lesson/quiz/question/option identifiers, prompts, optional
+reviewed picture/audio references, one correct option per question, and feedback
+explanations. Validate length, references, unique identifiers, and answer-key
+consistency. Resolve site database IDs during handoff rather than embedding them
+in canonical lesson source.
+
+Educators review book coverage, answers, explanations, age suitability, media,
+and accessibility before publication. A maintainer handles the pilot's publishing;
+there is no teacher authoring editor. Preserve a lightweight version reference or
+snapshot sufficient to explain historical grades. Do not silently rewrite saved
+attempts when source wording changes. An answer-key error gets a separately
+reviewed correction; a full version-management/regrading interface is deferred.
+
+## Gamification integration
+
+A recorded quiz submission counts as activity on that Cairo date, regardless of
+score. Count each date once across lessons and quizzes. Repeated submissions must
+not multiply learning days or award the same badge twice.
+
+Retain existing ever-achieved quiz badge semantics: a qualifying result on any
+allowed attempt can award the badge. Best-score presentation is consistent with
+this. First score remains visible to teachers, not an official school grade.
+Failures in derived gamification must not undo an already recorded attempt; the
+existing reconciliation approach should repair missing activity and achievements.
+
+## Phased implementation plan
+
+Before each implementation phase, inspect the relevant subsystem, propose exact
+files and checks, and obtain the applicable approval. The files below are targets
+for later plans, not authorization to modify code in this documentation task.
+
+### Phase 1: Quiz foundation and publishing contract
+
+Implemented locally. The following tasks describe the scope; the rollout and
+live database checks below remain pending.
+
+1. Verify deployed quiz behavior, existing publication rules, and relevant schema
+   after obtaining `SQL_APPROVED` for SQL review. Confirm the content repository's
+   current tools before choosing source paths or publication commands.
+2. Design the minimal validated quiz source and private grading handoff. Review
+   separately any schema changes, content publication, or asset uploads.
+3. Extend quiz retrieval with media while keeping answer keys private. Align fetch
+   and submit publication checks; reject invalid or empty quiz definitions.
+4. Enforce three recorded attempts, server-side validation, duplicate-request
+   handling, and concurrency safety. Preserve explanation/history evidence.
+
+Website targets: `api/endpoints/elearning/get_quiz.php`,
+`api/endpoints/elearning/submit_quiz.php`, and focused helpers under
+`php/elearning/`. Content repository paths and database migration filenames are
+selected in the separately approved implementation plan.
+
+Acceptance: correct grades; unpublished quizzes inaccessible; keys absent before
+submission; invalid definitions rejected; duplicate/failed requests do not consume
+extra attempts; a fourth or concurrent excess attempt is rejected.
+
+### Phase 2: Learner experience, history, and habits
+
+1. Extend the reader with the agreed one-question flow, multimedia, results,
+   explanations, remaining attempts, and accessible celebrations.
+2. Add authenticated personal quiz history and the dashboard's My quizzes area;
+   link it from My Account without reviving the annual Grades model.
+3. Integrate quiz submissions into existing learning-day reconciliation and
+   achievements without changing lesson-completion semantics.
+
+Website targets: `elearning/Lessons/reader.php`,
+`elearning/js/elearning-reader.js`, `elearning/js/elearning-dashboard.js`,
+`api/endpoints/elearning/get_dashboard_stats.php`, `myAccount.php`,
+`php/elearning/GamificationService.php`, and focused history API/UI files identified
+in the implementation plan. Follow existing router and asset-build conventions.
+
+Acceptance: mobile/RTL/keyboard flow works; feedback waits for recorded submission;
+history and remaining attempts agree with the backend; navigation remains optional;
+same-day lesson and quiz activity count once; later dashboard reconciliation repairs
+derived activity after an evaluator failure.
+
+### Phase 3: Annual roster and teacher reports
+
+1. Add explicit coordinator provisioning, teacher authorization, and class scope.
+2. Add yearly rosters and manual account linking, including correction of links.
+3. Build the full-roster report, student answer details, and first-attempt question
+   summary, with clear academic-year filters.
+
+New staff UI, authorization helpers, roster/report endpoints, and router changes
+require a precise structural file plan. Database review and migration proposals
+remain separately gated. Do not treat the existing unused role helper as a working
+staff authorization system.
+
+Acceptance: unauthorized access is rejected server-side; teachers cannot view or
+modify other classes; public users see only their own history; unlinked students
+remain visible; late/corrected links and academic-year boundaries behave as defined.
+
+### Phase 4: L2 Taqs classroom pilot
+
+1. Select three to five lessons with the coordinator and educator.
+2. Review five questions per lesson, including picture and audio examples across
+   the pilot. Verify book alignment and explanations before controlled publication.
+3. Link the pilot roster, authorize the teacher, and verify real phone use.
+4. Let the teacher share links and use the reports during class follow-up.
+5. Collect feedback through the user, then review retry limits, linking effort,
+   report usefulness, and sustainable authoring before expanding.
+
+Acceptance: children can finish on their usual devices; teachers distinguish
+unmatched accounts from non-submitters, see improvement and common mistakes, and
+find linking/question maintenance manageable.
+
+## Verification and operational boundaries
+
+Documentation checks cover relative links, Mermaid structure, approved scope,
+terminology, and preservation of pre-existing edits. Code verification later
+includes PHP lint, existing relevant tests, meaningful grading/authorization/
+concurrency checks, `npm run build` from `madraset-elshamamsa.com`, and mobile/RTL
+review. Content validation/build/test commands must be confirmed in its own repo.
+
+Agent-created verification cases stay in an ignored local directory outside
+release inputs and are not committed or uploaded unless explicitly requested.
+Preserve existing tests. No SQL is automatically executed. Database rollout,
+R2/media publication, and deployment require their own applicable approvals.
+
+## Phase 1 implementation record
+
+### Runtime and private handoff
+
+- [QuizDefinition](../../../madraset-elshamamsa.com/php/elearning/QuizDefinition.php)
+  validates five to ten questions, numbered question/option lists, exactly one
+  correct option, explanations, and trusted first-party HTTPS image/audio URLs.
+  Its learner projection omits answer keys and explanations before submission.
+- [QuizService](../../../madraset-elshamamsa.com/php/elearning/QuizService.php)
+  enforces three recorded attempts, complete valid option selections, UUID request
+  identity, and replay of saved results. Failed validation does not write attempts.
+- [PdoQuizRepository](../../../madraset-elshamamsa.com/php/elearning/PdoQuizRepository.php)
+  serializes submissions with an InnoDB quiz-row lock and commits the canonical
+  attempt before derived gamification. The pilot lock serializes all submissions
+  to a quiz, including different learners; optimize only if measured load requires.
+- Retrieval and submission require a learner session and an explicitly published
+  quiz on a published, non-future lesson. Personal responses use `private, no-store`.
+  Submissions also require CSRF, bounded JSON, and a matching learner account ID.
+- A replay uses saved feedback even if current questions/media have since become
+  invalid. A retracted quiz/lesson remains inaccessible, including replay; retraction
+  deliberately takes precedence over displaying a previous result.
+- The reader retains pending identity and original answers in account-scoped
+  tab storage, restores them after refresh, and permits replay of a pending third
+  submission even when the attempt allowance is exhausted. Cache version is now 8.
+  This is transport compatibility, not the Phase 2 multimedia presentation.
+- `scripts/elearning/lib/quizzes.mjs` in the content repository validates reviewed
+  quiz source against lesson identity. `npm run manifest:quizzes -- <source.json>
+  <lesson-manifest.json>` writes only `.generated/elearning/private-quizzes.json`.
+  The ordinary lesson loader reads MDX only and does not publish these JSON keys.
+- [The website handoff generator](../../../scripts/elearning-quiz-handoff.php)
+  validates the private manifest again and emits private, insert-only SQL. It
+  inserts inactive quizzes only, resolves lesson/course identities, and never
+  connects to a database. Existing quiz content is never replaced. A conflicting
+  key or existing lesson quiz yields no insertion; inspect that outcome manually.
+
+No actual pilot questions have been authored or published in Phase 1. Temporary
+Arabic/media test fixtures remain in an ignored local verification directory.
+The existing gamification contract test was retained and updated to follow the
+publication query's helper location and reader cache version; no new repository
+test cases were added.
+
+### Verification evidence and limits
+
+Passing checks: PHP lint for the new helpers, endpoints, reader template and
+handoff script; dependency-free content validation; local grading/replay/cap and
+hostile-input checks; private manifest/handoff generation; actual reader retry
+behavior; isolated localhost endpoint method/authentication/CSRF/account/body-limit
+checks; existing gamification policy/service and four contract tests; website
+`npm run build`; content `npm run validate:elearning`.
+
+The broader content test suite ran with 25 passing checks and six failures because
+`jszip` and `fast-xml-parser` were unavailable to that checkout's test process.
+No dependencies were installed or `node_modules` edited. The content production
+build passed, including static export and postprocessing of 15 lessons and 84
+assets; it emitted existing broad-file-pattern and metadata-base warnings.
+Database integration, actual InnoDB concurrent
+requests, deployed schema compatibility, and production media availability were
+not exercised: this work executes no SQL and connects to no database.
+
+### Phase 1 release checklist
+
+Completed locally:
+
+- [x] Validate five-to-ten-question definitions and exactly one correct answer.
+- [x] Confirm learner payloads omit answer keys/explanations before submission.
+- [x] Check grading, invalid/foreign answers, three-attempt limits and saved-result replay.
+- [x] Check network retry identity and account isolation in the reader.
+- [x] Exercise method/session/CSRF/account/body-limit checks using isolated PHP endpoints.
+- [x] Generate a private, inactive, insert-only handoff; reject hostile object keys.
+- [x] Run PHP lint, existing gamification policy/service/contract tests, and diff checks.
+- [x] Build the website and content projects and validate existing content review records.
+
+Required before enabling a real pilot:
+
+- [ ] Confirm target database, backup and restore procedure, InnoDB engines, and current columns/indexes.
+- [ ] Manually review/apply migration 013 in staging and check retained historical attempts.
+- [ ] Run simultaneous submissions against staging MySQL; verify at most three recorded attempts.
+- [ ] Replay a committed request after a simulated lost response; verify no extra attempt.
+- [ ] Confirm unpublished/future lessons and inactive quizzes cannot be retrieved or submitted.
+- [ ] Resolve missing content-test dependencies and rerun the broader content suite.
+- [ ] Review real L2 Taqs question sets, answer explanations and image/audio accessibility.
+- [ ] Manually inspect/commit the private handoff and separately approve quiz activation/media publication.
+- [ ] Deploy the migration-dependent backend and versioned reader together; check stale page caches.
+
+Portable existing checks: `node --test madraset-elshamamsa.com/tests/elearning-gamification-contract.test.mjs`,
+`php madraset-elshamamsa.com/tests/elearning-gamification-policy.test.php`, and
+`php madraset-elshamamsa.com/tests/elearning-gamification-service.test.php`.
+The coordinator can review captured local outputs; temporary verification cases
+and logs remain ignored and are not PR deliverables. No staging/production checkbox
+above is completed by creating or merging a PR.
+### SQL review and human rollout
+
+Migration [013](../../../db_migrations/013_elearning_quiz_foundation.sql) is an
+additive, run-once proposal requiring migration 005 and InnoDB/JSON support:
+
+| Statements | Classification | Effect |
+| --- | --- | --- |
+| Six `SHOW CREATE TABLE`, two `SELECT COUNT` | Low | Read-only preflight/postflight |
+| Four `ALTER TABLE` | High | Add publication/content metadata, media/explanations, and receipt/evidence fields; may lock or rebuild tables |
+| Unique indexes within those alterations | High | Enforce content-key and per-account/quiz/submission uniqueness; review storage/collation compatibility |
+
+Existing quizzes default to inactive after migration 013. Existing attempts remain
+intact and count toward the allowance, including legacy attempts without receipt
+fields. Existing definitions must be reviewed before explicitly publishing them.
+The retained 70% default is a learning-feedback/badge threshold, not a formal grade.
+
+Generated handoffs use `SELECT` (low), `SET` for session/local variables (low),
+`START TRANSACTION` (medium operational scope), and bounded conditional `INSERT`
+(medium). They contain no updates, deletes, schema changes, activation, or commit.
+Expected new records per quiz: one quiz, five to ten questions, and the reviewed
+option count (two to six per question). A duplicate/conflict inserts zero records.
+SQL text values use UTF-8 hex literals to avoid SQL-mode/quoting ambiguities.
+
+Before manual rollout, confirm target environment and actual schema, row counts,
+backup/restore readiness, and a maintenance window. Review migration 013 in staging,
+then apply it manually before deploying dependent PHP/reader assets together. Run
+one reviewed content handoff at a time, inspect mappings and inserted definitions,
+and explicitly commit or roll back in the same manual session. Activation of the
+reviewed quiz is a separate narrow SQL action; media uploads retain their R2 gate.
+
+All future writers that edit active definitions must acquire the same quiz-row
+lock first. No automatic active-definition editor is implemented here. Rollback
+means reverting application files while retaining additive columns and historical
+attempt evidence; any destructive schema rollback needs a separate review/backup.
+If reverting to the legacy runtime, account for its lack of publication flags and
+retry caps rather than assuming it enforces this design.
+
+## Deferred scope and risks
+
+Defer advanced/reference quizzes, random question banks, invitation codes, a
+teacher editor, assignments/deadlines, notifications, exports, public rankings,
+speech grading, and a full correction/regrading interface. Multiple quizzes per
+lesson remain a future direction, not a pilot content workload.
+
+The main risks are incorrect account links, missing staff authorization, ambiguous
+year filtering, duplicate submissions, exposed answer keys, broken media, and an
+unsustainable review workload. These are addressed by the scoped checks above.
+Production state and content tooling remain implementation prerequisites, not
+unanswered product-design questions.
+
+## Related files
+
+- [Domain glossary](../../../CONTEXT.md)
+- [eLearning platform plan](../elearning-platform.md)
+- [Progress and gamification](P1-Progress%20and%20Gamification.md)
+- [Dashboard and profile plan](P0-Dashboard%20and%20Profile%20UI.md)
+- [Content pipeline](../../Platform/elearning-content-pipeline.md)
+- [eLearning lesson checklist](../../Platform/elearning-test-checklist.md)
+- [Repository approval policy](../../../AGENTS.md)

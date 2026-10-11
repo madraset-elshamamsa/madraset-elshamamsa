@@ -11,8 +11,10 @@ education.
 
 - The default target is three learning days in each Saturday–Friday week.
 - Completing at least one unique lesson on a Cairo calendar date makes that an
-  active learning day. More lessons on the same date improve course progress
-  without inflating the weekly-day count.
+  active learning day. The approved quiz extension also counts a recorded quiz
+  submission, regardless of score. More lessons or quiz submissions on the same
+  date do not inflate the weekly-day count. Quiz submission alone does not mark
+  a lesson complete or increase course completion.
 - Learners may choose a target from one to seven days. The latest change takes
   effect on the next Saturday strictly after the request.
 - The current streak counts consecutive successful weeks. It remains visible
@@ -39,6 +41,15 @@ education.
 
 Empty or unpublished courses cannot award completion. A badge is never revoked
 if curriculum content changes later.
+
+Quiz badges recognize a qualifying result on any allowed attempt, including a
+perfect score after feedback. A learner's first score remains visible in teacher
+follow-up, but is not an official school grade. See the
+[lesson quiz and class follow-up design](P1-Lesson%20Quizzes%20and%20Class%20Follow-up.md).
+
+The quiz learning-day rule is an approved design extension, not a claim that the
+current runtime already implements it. Its implementation must reconcile recorded
+quiz activity after evaluator failures and retain one day per learner/Cairo date.
 
 ## Architecture
 

@@ -28,8 +28,14 @@ Features are grouped by priority. Each feature maps to one or more PRs.
 
 | Feature                           | Impact | Feasibility | Notes                                                                                                 |
 | :-------------------------------- | :----- | :---------- | :---------------------------------------------------------------------------------------------------- |
-| **Quizzes / Follow-up Questions** | High   | Medium      | MCQ and flashcards at the end of lessons. Similar to FEM. Scope to MCQ first.                         |
+| **Quizzes / Follow-up Questions** | High   | Medium      | Optional graded multimedia MCQ, three attempts, learner history, and yearly class follow-up. L2 Taqs pilot. |
 | **Content Editor for 5odam**      | Medium | Medium      | Interface for educators to write/edit lessons. Deferred since content is authored as files initially. |
+
+The [approved lesson quiz and class follow-up design](elearning-platform/P1-Lesson%20Quizzes%20and%20Class%20Follow-up.md)
+defines the same-domain architecture, teacher roster/account linking, kid-friendly
+experience, and phased delivery. Design approved on 2026-10-11; implementation and
+publication require separate scoped approvals. Existing ungraded practice remains
+separate from these quizzes and from lesson completion.
 
 ### P2 — Motivation & Structure
 

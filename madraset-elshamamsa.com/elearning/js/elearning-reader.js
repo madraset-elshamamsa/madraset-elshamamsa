@@ -435,6 +435,23 @@
         content.innerHTML = html;
         panel.style.display = 'block';
 
+        const quizForm = document.getElementById('el-quiz-form');
+        quizForm.dataset.userId = quiz.user_id;
+        quizForm.dataset.attemptsRemaining = quiz.attempts_remaining;
+        let pending = null;
+        try {
+            pending = JSON.parse(sessionStorage.getItem('el-quiz-pending-' + quiz.user_id + '-' + quiz.id) || 'null');
+        } catch (_) {}
+        if (pending && pending.user_id === quiz.user_id && pending.quiz_id === quiz.id && pending.answers && typeof pending.submission_id === 'string') {
+            quizForm.quizPendingSubmission = pending;
+            quizForm.querySelectorAll('input[type="radio"]').forEach(function (input) {
+                input.checked = pending.answers[input.name.replace('q_', '')] === parseInt(input.value, 10);
+            });
+        }
+        if (quiz.attempts_remaining === 0 && !quizForm.quizPendingSubmission) {
+            quizForm.querySelector('button[type="submit"]').disabled = true;
+        }
+
         document.getElementById('el-quiz-form').addEventListener('submit', submitQuiz);
     }
 
@@ -451,15 +468,26 @@
             answers[input.name.replace('q_', '')] = parseInt(input.value, 10);
         });
 
+        // Retain identity and original answers until a confirmed response. Include
+        // account identity so a shared browser cannot replay another child's work.
+        const pendingKey = 'el-quiz-pending-' + form.dataset.userId + '-' + quizId;
+        let pending = form.quizPendingSubmission;
+        if (!pending) {
+            try { pending = JSON.parse(sessionStorage.getItem(pendingKey) || 'null'); } catch (_) {}
+        }
+        if (pending && pending.user_id !== parseInt(form.dataset.userId, 10)) pending = null;
+        if (!pending) pending = { user_id: parseInt(form.dataset.userId, 10), quiz_id: quizId, submission_id: window.crypto.randomUUID(), answers: answers };
+        form.quizPendingSubmission = pending;
+        try { sessionStorage.setItem(pendingKey, JSON.stringify(pending)); } catch (_) {}
+
         if (submitBtn) {
             submitBtn.disabled = true;
             submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm ms-2"></span> جاري الإرسال...';
         }
 
-        window.ElearningApi.postJson('/api/index.php/elearning/submit_quiz', {
-            quiz_id: quizId,
-            answers: answers,
-        }).then(function (result) {
+        window.ElearningApi.postJson('/api/index.php/elearning/submit_quiz', pending).then(function (result) {
+            form.quizPendingSubmission = null;
+            try { sessionStorage.removeItem(pendingKey); } catch (_) {}
             showBadgeCelebration(result.new_badges || []);
             if (resultEl) {
                 resultEl.style.display = 'block';
@@ -479,10 +507,14 @@
                 resultEl.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'nearest' });
             }
             if (submitBtn) {
-                submitBtn.disabled = false;
+                submitBtn.disabled = result.attempts_remaining === 0;
                 submitBtn.textContent = 'إعادة إرسال الإجابات';
             }
         }).catch(function (error) {
+            if ([400, 404].indexOf(error.status) !== -1) {
+                form.quizPendingSubmission = null;
+                try { sessionStorage.removeItem(pendingKey); } catch (_) {}
+            }
             console.error('Quiz submit failed:', error);
             if (resultEl) {
                 resultEl.style.display = 'block';
@@ -490,7 +522,7 @@
                 resultEl.textContent = 'حدث خطأ أثناء إرسال الإجابات. يرجى المحاولة مرة أخرى.';
             }
             if (submitBtn) {
-                submitBtn.disabled = false;
+                submitBtn.disabled = error.status === 409;
                 submitBtn.textContent = 'إرسال الإجابات';
             }
         });
