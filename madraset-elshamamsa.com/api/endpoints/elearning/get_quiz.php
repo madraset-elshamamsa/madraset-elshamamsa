@@ -1,74 +1,34 @@
 <?php
 include_once $_SERVER['DOCUMENT_ROOT'] . '/api/config.php';
-
-header('Content-Type: application/json');
-
-if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-    http_response_code(405);
-    echo json_encode(['error' => 'Method Not Allowed']);
-    exit;
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/QuizService.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/PdoQuizRepository.php';
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: private, no-store');
+try {
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET') throw new QuizException('Method Not Allowed', 405);
+    $session = SessionManager::validateSession();
+    if (!$session || !isset($session['user_id'])) throw new QuizException('Unauthorized', 401);
+    $lessonId = filter_var($_GET['lesson_id'] ?? null, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]);
+    if (!$lessonId) throw new QuizException('Invalid lesson_id', 400);
+    $repository = new PdoQuizRepository(connect());
+    $response = $repository->transaction(function () use ($repository, $lessonId, $session) {
+        $quiz = $repository->quizForLesson($lessonId);
+        if (!$quiz) return ['quiz'=>null];
+        $payload = QuizDefinition::learner($quiz);
+        $payload['user_id'] = (int) $session['user_id'];
+        $used = $repository->attemptCount((int) $session['user_id'], $quiz['id']);
+        $payload['max_attempts'] = QuizService::MAX_ATTEMPTS;
+        $payload['attempts_used'] = $used;
+        $payload['attempts_remaining'] = max(0, QuizService::MAX_ATTEMPTS - $used);
+        return ['quiz'=>$payload];
+    });
+    echo json_encode($response, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+} catch (QuizException $e) {
+    http_response_code($e->getCode());
+    echo json_encode(['error'=>$e->getCode() === 503 ? 'Quiz temporarily unavailable' : $e->getMessage()]);
+    if ($e->getCode() === 503) error_log('Quiz definition unavailable: ' . $e->getMessage());
+} catch (Throwable $e) {
+    error_log('Quiz retrieval failed: ' . $e->getMessage());
+    http_response_code(503); echo json_encode(['error'=>'Quiz temporarily unavailable']);
 }
-
-$lessonId = isset($_GET['lesson_id']) ? (int) $_GET['lesson_id'] : 0;
-if ($lessonId <= 0) {
-    http_response_code(400);
-    echo json_encode(['error' => 'Invalid lesson_id']);
-    exit;
-}
-
-$db = connect();
-$quizStmt = $db->prepare('SELECT id, title, pass_percentage FROM el_quizzes WHERE lesson_id = :lesson_id LIMIT 1');
-$quizStmt->execute([':lesson_id' => $lessonId]);
-$quiz = $quizStmt->fetch(PDO::FETCH_ASSOC);
-
-if (!$quiz) {
-    echo json_encode(['quiz' => null]);
-    exit;
-}
-
-$questionStmt = $db->prepare(
-    'SELECT id, prompt
-     FROM el_quiz_questions
-     WHERE quiz_id = :quiz_id
-     ORDER BY sort_order ASC, id ASC'
-);
-$questionStmt->execute([':quiz_id' => $quiz['id']]);
-$questions = $questionStmt->fetchAll(PDO::FETCH_ASSOC);
-
-$answers = [];
-if (!empty($questions)) {
-    $questionIds = array_column($questions, 'id');
-    $placeholders = implode(',', array_fill(0, count($questionIds), '?'));
-
-    $answerStmt = $db->prepare(
-        'SELECT id, question_id, answer_text
-         FROM el_quiz_answers
-         WHERE question_id IN (' . $placeholders . ')
-         ORDER BY sort_order ASC, id ASC'
-    );
-    $answerStmt->execute($questionIds);
-    $answers = $answerStmt->fetchAll(PDO::FETCH_ASSOC);
-}
-
-$answersByQuestion = [];
-foreach ($answers as $answer) {
-    $answersByQuestion[(int) $answer['question_id']][] = [
-        'id' => (int) $answer['id'],
-        'answer_text' => $answer['answer_text'],
-    ];
-}
-
-foreach ($questions as &$question) {
-    $question['id'] = (int) $question['id'];
-    $question['answers'] = $answersByQuestion[$question['id']] ?? [];
-}
-unset($question);
-
-echo json_encode([
-    'quiz' => [
-        'id' => (int) $quiz['id'],
-        'title' => $quiz['title'],
-        'pass_percentage' => (int) $quiz['pass_percentage'],
-        'questions' => $questions,
-    ],
-]);

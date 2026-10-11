@@ -41,13 +41,14 @@ test('migration 009 defines the private gamification state without destructive S
 
 test('e-learning endpoints expose the compatible gamification contract', async () => {
     const endpointDir = path.join(siteRoot, 'api', 'endpoints', 'elearning');
-    const [router, mark, quiz, dashboard, goal, repository] = await Promise.all([
+    const [router, mark, quiz, dashboard, goal, repository, quizRepository] = await Promise.all([
         readFile(path.join(endpointDir, 'router.php'), 'utf8'),
         readFile(path.join(endpointDir, 'mark_progress.php'), 'utf8'),
         readFile(path.join(endpointDir, 'submit_quiz.php'), 'utf8'),
         readFile(path.join(endpointDir, 'get_dashboard_stats.php'), 'utf8'),
         readFile(path.join(endpointDir, 'set_gamification_goal.php'), 'utf8'),
         readFile(path.join(siteRoot, 'php', 'elearning', 'PdoGamificationRepository.php'), 'utf8'),
+        readFile(path.join(siteRoot, 'php', 'elearning', 'PdoQuizRepository.php'), 'utf8'),
     ]);
 
     assert.match(router, /case 'gamification_goal':/);
@@ -60,8 +61,8 @@ test('e-learning endpoints expose the compatible gamification contract', async (
     assert.match(mark, /'new_badges'/);
     assert.match(quiz, /recordQuizResult/);
     assert.match(quiz, /'new_badges'/);
-    assert.match(quiz, /JOIN el_lessons l ON l\.id = q\.lesson_id/);
-    assert.match(quiz, /l\.to_publish = 1/);
+    assert.match(quizRepository, /JOIN el_lessons l ON l\.id = q\.lesson_id/);
+    assert.match(quizRepository, /l\.to_publish = 1/);
     assert.match(dashboard, /getSummary/);
     assert.match(dashboard, /'gamification'/);
     assert.match(goal, /csrf_validate\('elearning-progress'/);
@@ -87,7 +88,7 @@ test('e-learning endpoints expose the compatible gamification contract', async (
     assert.match(repository, /published_lesson\.to_publish = 1/);
     assert.match(repository, /COUNT\(DISTINCT CASE WHEN p\.passed = 1 THEN p\.quiz_id END\)/);
 
-    for (const source of [mark, quiz, dashboard, goal, repository]) {
+    for (const source of [mark, quiz, dashboard, goal, repository, quizRepository]) {
         assert.doesNotMatch(source, /Ø|Ù|Ã|�|\\u[0-9a-f]{4}/i);
     }
 });
@@ -154,7 +155,7 @@ test('dashboard and reader expose an accessible RTL gamification experience', as
     assert.match(styles, /left: 50%/);
     assert.doesNotMatch(styles, /inset-inline-start:\s*50%/);
     assert.match(dashboardMarkup, /elearning-dashboard\.js\?v=2/);
-    assert.match(readerPage, /elearning-reader\.js\?v=5/);
+    assert.match(readerPage, /elearning-reader\.js\?v=8/);
 
     for (const source of [dashboardMarkup, dashboardScript, readerPage, readerScript, styles]) {
         assert.doesNotMatch(source, /Ø|Ù|Ã|�/i);

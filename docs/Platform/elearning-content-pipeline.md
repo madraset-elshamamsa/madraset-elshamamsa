@@ -1,6 +1,6 @@
 # eLearning Content Pipeline
 
-> Last updated: 2026-10-01 | Status: Active
+> Last updated: 2026-10-11 | Status: Active
 
 ## Summary
 
@@ -28,6 +28,43 @@ npm run test:elearning
 Extraction evidence remains under ignored `.generated/elearning/`. Only human-approved lessons are promoted under `content/elearning/<courseKey>/<slug>.mdx`.
 
 Promotion refuses to overwrite an existing lesson by default. `--replace-approved` is the explicit regeneration path for a slug already present in the approved review record; it does not bypass the source-page, asset, retention, or Coptic approvals.
+
+## Graded quiz publication boundary (Phase 1)
+
+The [approved lesson quiz and class follow-up design](../content/elearning-platform/P1-Lesson%20Quizzes%20and%20Class%20Follow-up.md)
+adds optional graded quizzes, starting with five-question L2 Taqs quizzes. Phase 1
+validation, private handoff, and backend code are implemented locally; database
+rollout and quiz publication remain separately gated.
+
+The content repository owns reviewed structured quiz source alongside lessons:
+stable identifiers, prompts, reviewed picture/audio references, answer keys, and
+explanations. The website resolves lesson identities, stores private grading
+definitions, grades submissions, and owns attempts/history. Run the content repo's
+`npm run manifest:quizzes -- <quiz-source.json> <lesson-manifest.json>` to validate
+educator-approved source against known lesson identities. It writes the ignored,
+private `.generated/elearning/private-quizzes.json`, never a CDN/public artifact.
+See the content repository's `content/README.md` for the field contract.
+
+The website's [quiz handoff generator](../../scripts/elearning-quiz-handoff.php)
+reads that manifest and emits private review-only SQL without credentials or a
+database connection. It requires reviewed migration 013, inserts inactive quizzes
+only, and never replaces existing definitions or executes/commits SQL. Conflicting
+keys or an existing lesson quiz need human inspection rather than silent updates.
+
+Validate one correct option per question, unique identifiers, five to ten questions,
+lesson/media references, and age-appropriate explanations. Educators review book
+coverage and media accessibility before a maintainer publishes the pilot. Keep
+answer keys out of public HTML/CDN artifacts and learner API responses before
+submission. Public images/audio use the existing approved asset workflow.
+
+Keep enough version evidence to explain historical attempts. A full authoring or
+regrading editor is deferred. Ungraded interactive practice remains separate from
+graded quizzes and official lesson completion. Content, SQL, architecture, and R2
+approval gates continue to apply; this documentation changes none of the existing
+lesson publishing commands or deployed lesson behavior. Keep private manifests and
+SQL out of public build inputs and restrict their filesystem access; Windows needs
+appropriate ACLs, not reliance on Unix file modes. The reader's media presentation
+and active-learning-day integration remain Phase 2.
 
 ## Lesson Contract
 
