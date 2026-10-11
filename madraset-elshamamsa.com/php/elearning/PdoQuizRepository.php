@@ -56,6 +56,60 @@ final class PdoQuizRepository
         $s = $this->db->prepare('SELECT COUNT(*) FROM el_quiz_attempts WHERE user_id=? AND quiz_id=?');
         $s->execute([$userId,$quizId]); return (int) $s->fetchColumn();
     }
+    public function attemptSummary(int $userId, int $quizId): array
+    {
+        // IDs preserve recording order when Cairo's autumn clock repeats an hour.
+        // Submission writers already serialize on the quiz row.
+        $s = $this->db->prepare('SELECT COUNT(*) AS attempts_used, MAX(score_percentage) AS best_score,
+            (SELECT score_percentage FROM el_quiz_attempts WHERE user_id=? AND quiz_id=?
+             ORDER BY id LIMIT 1) AS first_score
+            FROM el_quiz_attempts WHERE user_id=? AND quiz_id=?');
+        $s->execute([$userId,$quizId,$userId,$quizId]);
+        return $s->fetch(PDO::FETCH_ASSOC);
+    }
+    public function historySummary(int $userId): array
+    {
+        // Referencing is_published also makes missing migration 013 fail closed.
+        $s = $this->db->prepare('SELECT COUNT(DISTINCT a.quiz_id) AS quizzes_taken,
+            COUNT(*) AS attempts_recorded FROM el_quiz_attempts a
+            JOIN el_quizzes q ON q.id=a.quiz_id WHERE a.user_id=? AND q.is_published IN (0,1)');
+        $s->execute([$userId]);
+        return $s->fetch(PDO::FETCH_ASSOC);
+    }
+    public function historyQuizzes(int $userId, int $offset, int $limit): array
+    {
+        $s = $this->db->prepare('SELECT q.id AS quiz_id, q.title, l.id AS lesson_id,
+            l.name AS lesson_name, c.name AS course_name,
+            (q.is_published=1 AND l.to_publish=1 AND (l.publish_date IS NULL OR l.publish_date<=NOW())) AS available,
+            stats.attempts_used, stats.best_score,
+            (SELECT a.created_at FROM el_quiz_attempts a WHERE a.id=stats.last_id) AS last_at,
+            (SELECT a.score_percentage FROM el_quiz_attempts a WHERE a.user_id=? AND a.quiz_id=q.id
+             ORDER BY a.id LIMIT 1) AS first_score
+            FROM (SELECT quiz_id,COUNT(*) AS attempts_used,MAX(score_percentage) AS best_score,
+                  MAX(id) AS last_id FROM el_quiz_attempts WHERE user_id=? GROUP BY quiz_id) stats
+            JOIN el_quizzes q ON q.id=stats.quiz_id JOIN el_lessons l ON l.id=q.lesson_id
+            LEFT JOIN el_courses c ON c.id=l.course_id
+            ORDER BY stats.last_id DESC,q.id DESC LIMIT ? OFFSET ?');
+        $s->bindValue(1,$userId,PDO::PARAM_INT); $s->bindValue(2,$userId,PDO::PARAM_INT);
+        $s->bindValue(3,$limit,PDO::PARAM_INT); $s->bindValue(4,$offset,PDO::PARAM_INT);
+        $s->execute(); return $s->fetchAll(PDO::FETCH_ASSOC);
+    }
+    public function historyAttempts(int $userId, int $quizId, int $offset, int $limit): array
+    {
+        $s = $this->db->prepare('SELECT id,quiz_id,score_percentage,passed,created_at,quiz_version
+            FROM el_quiz_attempts WHERE user_id=? AND quiz_id=? ORDER BY id LIMIT ? OFFSET ?');
+        foreach ([$userId,$quizId,$limit,$offset] as $i=>$value) $s->bindValue($i+1,$value,PDO::PARAM_INT);
+        $s->execute(); return $s->fetchAll(PDO::FETCH_ASSOC);
+    }
+    public function ownedAttempt(int $userId, int $id): ?array
+    {
+        $s = $this->db->prepare('SELECT a.id,a.quiz_id,a.score_percentage,a.passed,a.created_at,
+            a.quiz_version,a.definition_json,a.feedback_json,
+            (q.is_published=1 AND l.to_publish=1 AND (l.publish_date IS NULL OR l.publish_date<=NOW())) AS available
+            FROM el_quiz_attempts a JOIN el_quizzes q ON q.id=a.quiz_id JOIN el_lessons l ON l.id=q.lesson_id
+            WHERE a.user_id=? AND a.id=?');
+        $s->execute([$userId,$id]); return $s->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
     public function findAttempt(int $userId, int $quizId, string $key): ?array
     {
         $s = $this->db->prepare('SELECT id,request_hash,feedback_json FROM el_quiz_attempts WHERE user_id=? AND quiz_id=? AND submission_key=?');
@@ -68,11 +122,12 @@ final class PdoQuizRepository
     public function insertAttempt(int $userId, int $quizId, string $key, string $hash, array $answers, array $quiz, array $result): int
     {
         $s = $this->db->prepare('INSERT INTO el_quiz_attempts
-            (user_id,quiz_id,score_percentage,passed,answers_json,submission_key,request_hash,quiz_version,definition_json,feedback_json)
-            VALUES (?,?,?,?,?,?,?,?,?,?)');
+            (user_id,quiz_id,score_percentage,passed,answers_json,submission_key,request_hash,quiz_version,definition_json,feedback_json,created_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?)');
         $s->execute([$userId,$quizId,$result['score_percentage'],$result['passed']?1:0,
             json_encode($answers,JSON_THROW_ON_ERROR),$key,$hash,$quiz['version'],
-            json_encode($quiz,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),json_encode($result,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)]);
+            json_encode($quiz,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),json_encode($result,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),
+            (new DateTimeImmutable('now', new DateTimeZone('Africa/Cairo')))->format('Y-m-d H:i:s')]);
         return (int) $this->db->lastInsertId();
     }
 }

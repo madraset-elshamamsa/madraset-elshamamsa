@@ -32,8 +32,11 @@ include_once $_SERVER['DOCUMENT_ROOT'] . '/api/config.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/GamificationService.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/PdoGamificationRepository.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/PdoQuizRepository.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/QuizHistoryService.php';
 
 header('Content-Type: application/json');
+header('Cache-Control: private, no-store');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
@@ -155,6 +158,13 @@ try {
         error_log('E-learning dashboard gamification reconciliation failed: ' . $error->getMessage());
     }
 
+    $quizSummary = null;
+    try {
+        $quizSummary = (new QuizHistoryService(new PdoQuizRepository($db)))->summary($userId);
+    } catch (Throwable $error) {
+        error_log('E-learning dashboard quiz summary unavailable: ' . $error->getMessage());
+    }
+
     // --- Build and return response ---
     echo json_encode([
         'user_first_name'          => $firstName,
@@ -166,6 +176,7 @@ try {
             'courses' => $courseProgress,
         ],
         'gamification'             => $gamification,
+        'quiz_summary'             => $quizSummary,
     ]);
 
 } catch (Exception $e) {

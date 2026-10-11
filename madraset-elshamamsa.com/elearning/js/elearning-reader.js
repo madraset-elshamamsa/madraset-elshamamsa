@@ -386,146 +386,292 @@
         window.addEventListener('scroll', checkScrollProgress, { passive: true });
     });
 
-    function loadQuiz() {
-        window.ElearningApi.getJson('/api/index.php/elearning/quiz?lesson_id=' + lessonId)
+    function loadQuiz(focus) {
+        return window.ElearningApi.getJson('/api/index.php/elearning/quiz?lesson_id=' + lessonId)
             .then(function (data) {
+                const panel = document.getElementById('el-quiz-panel');
                 if (!data.quiz) {
-                    const panel = document.getElementById('el-quiz-panel');
                     if (panel) panel.style.display = 'none';
                     return;
                 }
-                renderQuiz(data.quiz);
-            })
-            .catch(function (error) {
+                renderQuiz(data.quiz, focus);
+            }).catch(function (error) {
+                const panel = document.getElementById('el-quiz-panel');
+                const target = document.getElementById('el-quiz-content');
+                if (panel && target) {
+                    panel.style.display = 'block';
+                    target.replaceChildren();
+                    target.append(quizNode('p', 'الاختبار مش متاح دلوقتي. تقدر تكمّل تعلّمك وترجع له بعدين.', 'mb-3'));
+                    const retry = quizNode('button', 'حاول تحميل الاختبار تاني', 'btn btn-outline-primary');
+                    retry.type = 'button';
+                    retry.addEventListener('click', function () { retry.disabled = true; loadQuiz(); });
+                    target.append(retry);
+                }
                 console.warn('Quiz load failed:', error);
             });
     }
 
-    function renderQuiz(quiz) {
-        const panel = document.getElementById('el-quiz-panel');
-        const content = document.getElementById('el-quiz-content');
-        if (!panel || !content) return;
-
-        const html = [
-            '<form id="el-quiz-form" data-quiz-id="' + quiz.id + '">',
-            quiz.questions.map(function (question, index) {
-                return [
-                    '<fieldset class="el-quiz-question mb-4 border-0 p-0">',
-                    '<legend class="h6 fw-bold mb-3">' + (index + 1) + '. ' + escapeHtml(question.prompt) + '</legend>',
-                    '<div class="d-flex flex-column gap-2">',
-                    question.answers.map(function (answer) {
-                        return [
-                            '<label class="el-quiz-answer d-flex align-items-center gap-3 p-3 rounded border cursor-pointer">',
-                            '<input type="radio" name="q_' + question.id + '" value="' + answer.id + '" required class="form-check-input mt-0"> ',
-                            '<span>' + escapeHtml(answer.answer_text) + '</span>',
-                            '</label>'
-                        ].join('');
-                    }).join(''),
-                    '</div>',
-                    '</fieldset>'
-                ].join('');
-            }).join(''),
-            '<div class="d-grid mt-4">',
-            '<button class="btn btn-primary btn-lg" type="submit">إرسال الإجابات</button>',
-            '</div>',
-            '<div id="el-quiz-result" class="mt-4" style="display:none;"></div>',
-            '</form>'
-        ].join('');
-
-        content.innerHTML = html;
-        panel.style.display = 'block';
-
-        const quizForm = document.getElementById('el-quiz-form');
-        quizForm.dataset.userId = quiz.user_id;
-        quizForm.dataset.attemptsRemaining = quiz.attempts_remaining;
-        let pending = null;
-        try {
-            pending = JSON.parse(sessionStorage.getItem('el-quiz-pending-' + quiz.user_id + '-' + quiz.id) || 'null');
-        } catch (_) {}
-        if (pending && pending.user_id === quiz.user_id && pending.quiz_id === quiz.id && pending.answers && typeof pending.submission_id === 'string') {
-            quizForm.quizPendingSubmission = pending;
-            quizForm.querySelectorAll('input[type="radio"]').forEach(function (input) {
-                input.checked = pending.answers[input.name.replace('q_', '')] === parseInt(input.value, 10);
-            });
-        }
-        if (quiz.attempts_remaining === 0 && !quizForm.quizPendingSubmission) {
-            quizForm.querySelector('button[type="submit"]').disabled = true;
-        }
-
-        document.getElementById('el-quiz-form').addEventListener('submit', submitQuiz);
+    function quizNode(tag, text, classes) {
+        const element = document.createElement(tag);
+        if (text !== null && text !== undefined) element.textContent = text;
+        if (classes) element.className = classes;
+        return element;
     }
 
-    function submitQuiz(event) {
-        event.preventDefault();
-
-        const form = event.currentTarget;
-        const quizId = parseInt(form.dataset.quizId, 10);
-        const submitBtn = form.querySelector('button[type="submit"]');
-        const resultEl = document.getElementById('el-quiz-result');
-        const answers = {};
-
-        form.querySelectorAll('input[type="radio"]:checked').forEach(function (input) {
-            answers[input.name.replace('q_', '')] = parseInt(input.value, 10);
-        });
-
-        // Retain identity and original answers until a confirmed response. Include
-        // account identity so a shared browser cannot replay another child's work.
-        const pendingKey = 'el-quiz-pending-' + form.dataset.userId + '-' + quizId;
-        let pending = form.quizPendingSubmission;
-        if (!pending) {
-            try { pending = JSON.parse(sessionStorage.getItem(pendingKey) || 'null'); } catch (_) {}
+    function quizMedia(media, target) {
+        if (!media) return;
+        // The server validates media. Recheck protocol/host before setting URLs.
+        function trusted(value) {
+            try {
+                const url = new URL(value);
+                return url.protocol === 'https:' && !url.username && !url.password && !url.port
+                    && ['assets.madraset-elshamamsa.com', 'madraset-elshamamsa.com', 'www.madraset-elshamamsa.com'].includes(url.hostname);
+            } catch (_) { return false; }
         }
-        if (pending && pending.user_id !== parseInt(form.dataset.userId, 10)) pending = null;
-        if (!pending) pending = { user_id: parseInt(form.dataset.userId, 10), quiz_id: quizId, submission_id: window.crypto.randomUUID(), answers: answers };
-        form.quizPendingSubmission = pending;
-        try { sessionStorage.setItem(pendingKey, JSON.stringify(pending)); } catch (_) {}
-
-        if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm ms-2"></span> جاري الإرسال...';
+        if (media.image && trusted(media.image.url)) {
+            const image = quizNode('img', null, 'el-quiz-image img-fluid rounded d-block my-2');
+            image.src = media.image.url; image.alt = media.image.alt;
+            image.loading = 'lazy';
+            image.addEventListener('error', function () {
+                image.replaceWith(quizNode('p', 'الصورة غير متاحة: ' + media.image.alt, 'small mb-2'));
+            }, { once: true });
+            target.append(image);
         }
+        if (media.audio && trusted(media.audio.url)) {
+            const audioWrap = quizNode('div', null, 'my-2');
+            audioWrap.append(quizNode('p', media.audio.label, 'small mb-1'));
+            const audio = quizNode('audio', null, 'el-quiz-audio w-100');
+            audio.controls = true; audio.preload = 'none'; audio.src = media.audio.url;
+            audio.setAttribute('aria-label', media.audio.label);
+            audio.addEventListener('play', function () {
+                document.querySelectorAll('#el-quiz-panel audio').forEach(function (other) {
+                    if (other !== audio) other.pause();
+                });
+            });
+            audio.addEventListener('error', function () {
+                audioWrap.replaceChildren(quizNode('p', 'الصوت غير متاح: ' + media.audio.label, 'small mb-2'));
+            }, { once: true });
+            audioWrap.append(audio); target.append(audioWrap);
+        }
+    }
 
-        window.ElearningApi.postJson('/api/index.php/elearning/submit_quiz', pending).then(function (result) {
-            form.quizPendingSubmission = null;
-            try { sessionStorage.removeItem(pendingKey); } catch (_) {}
-            showBadgeCelebration(result.new_badges || []);
-            if (resultEl) {
-                resultEl.style.display = 'block';
-                resultEl.className = 'alert ' + (result.passed ? 'alert-success' : 'alert-warning') + ' border-0 shadow-sm';
-                resultEl.innerHTML = [
-                    '<div class="d-flex align-items-center gap-3">',
-                    '<i class="fas ' + (result.passed ? 'fa-check-circle' : 'fa-exclamation-circle') + ' fa-2x"></i>',
-                    '<div>',
-                    '<div class="fw-bold fs-5">النتيجة: ' + result.score_percentage + '%</div>',
-                    '<div>' + (result.passed ? 'أحسنت! لقد اجتزت الاختبار بنجاح.' : 'للأسف لم تجتز الاختبار هذه المرة. حاول مراجعة الدرس مرة أخرى.') + '</div>',
-                    '</div>',
-                    '</div>'
-                ].join('');
-                const prefersReducedMotion = window.matchMedia(
-                    '(prefers-reduced-motion: reduce)'
-                ).matches;
-                resultEl.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'nearest' });
+    function renderQuiz(quiz, focus) {
+        const panel = document.getElementById('el-quiz-panel');
+        const target = document.getElementById('el-quiz-content');
+        if (!panel || !target) return;
+        panel.style.display = 'block';
+        const key = 'el-quiz-pending-' + quiz.user_id + '-' + quiz.id;
+        const state = { quiz: quiz, answers: {}, index: 0, pending: null, busy: false, reviewing: false };
+        try {
+            const pending = JSON.parse(sessionStorage.getItem(key) || 'null');
+            if (pending && pending.user_id === quiz.user_id && pending.quiz_id === quiz.id
+                && pending.answers && typeof pending.answers === 'object'
+                && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(pending.submission_id)) {
+                state.pending = pending; state.answers = Object.assign({}, pending.answers);
             }
-            if (submitBtn) {
-                submitBtn.disabled = result.attempts_remaining === 0;
-                submitBtn.textContent = 'إعادة إرسال الإجابات';
+        } catch (_) {}
+        target.replaceChildren();
+        const title = quizNode('h3', quiz.title, 'h5 mb-2');
+        const status = quizNode('p', null, 'small mb-3');
+        const progress = quizNode('div', null, 'progress mb-3');
+        progress.setAttribute('role', 'progressbar'); progress.setAttribute('aria-label', 'الأسئلة اللي جاوبتها');
+        progress.setAttribute('aria-valuemin', '0'); progress.setAttribute('aria-valuemax', String(quiz.questions.length));
+        const bar = quizNode('div', null, 'progress-bar'); progress.append(bar);
+        const stage = quizNode('div'); stage.id = 'el-quiz-stage';
+        const notice = quizNode('p', '', 'mt-3 mb-0');
+        notice.id = 'el-quiz-notice'; notice.setAttribute('role', 'status'); notice.setAttribute('aria-live', 'polite');
+        target.append(title, status, progress, stage, notice);
+
+        function updateStatus() {
+            status.textContent = 'متبقي ' + quiz.attempts_remaining + ' من ' + quiz.max_attempts + ' محاولات'
+                + (quiz.best_score === null ? '' : ' · أفضل نتيجة: ' + quiz.best_score + '٪');
+            const answered = quiz.questions.filter(function (q) { return !!state.answers[q.id]; }).length;
+            progress.setAttribute('aria-valuenow', String(answered));
+            progress.setAttribute('aria-valuetext', 'جاوبت ' + answered + ' من ' + quiz.questions.length);
+            bar.style.width = Math.round(answered / quiz.questions.length * 100) + '%';
+        }
+        function focusStage() {
+            const heading = stage.querySelector('[data-quiz-heading]');
+            if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+        }
+        function button(text, handler, primary) {
+            const element = quizNode('button', text, 'btn ' + (primary ? 'btn-primary' : 'btn-outline-primary') + ' btn-lg');
+            element.type = 'button'; element.addEventListener('click', handler); return element;
+        }
+        function heading(text) {
+            const node = quizNode('h4', text, 'h5 mb-3'); node.dataset.quizHeading = ''; return node;
+        }
+        function clearStage() {
+            stage.querySelectorAll('audio').forEach(function (audio) { audio.pause(); });
+            stage.replaceChildren(); notice.textContent = '';
+        }
+        function showQuestion(focus) {
+            clearStage(); state.reviewing = false;
+            const question = quiz.questions[state.index];
+            const step = heading('السؤال ' + (state.index + 1) + ' من ' + quiz.questions.length);
+            stage.append(step);
+            const group = quizNode('fieldset', null, 'border-0 p-0 m-0');
+            group.append(quizNode('legend', question.prompt, 'h6 fw-bold mb-3'));
+            quizMedia(question.media, group);
+            const choices = quizNode('div', null, 'd-flex flex-column gap-2');
+            question.answers.forEach(function (answer) {
+                const choice = quizNode('div', null, 'el-quiz-choice border rounded p-3');
+                const label = quizNode('label', null, 'd-flex align-items-start gap-3 el-quiz-answer');
+                const radio = quizNode('input', null, 'form-check-input mt-1');
+                radio.type = 'radio'; radio.name = 'q_' + question.id; radio.value = answer.id;
+                radio.checked = state.answers[question.id] === answer.id;
+                radio.addEventListener('change', function () {
+                    state.answers[question.id] = answer.id;
+                    choices.querySelectorAll('.el-quiz-choice').forEach(function (item) {
+                        item.classList.toggle('border-primary', item.contains(radio));
+                    });
+                    notice.textContent = 'اخترت: ' + (answer.answer_text || 'الإجابة بالصورة أو الصوت'); updateStatus();
+                });
+                if (radio.checked) choice.classList.add('border-primary');
+                const copy = quizNode('span', answer.answer_text || (answer.media && answer.media.audio && answer.media.audio.label) || (answer.media && answer.media.image && answer.media.image.alt) || 'إجابة', 'flex-grow-1');
+                if (answer.media && answer.media.image) quizMedia({ image: answer.media.image }, copy);
+                label.append(radio, copy); choice.append(label);
+                // Audio controls sit outside the radio label to avoid accidental selection.
+                if (answer.media && answer.media.audio) quizMedia({ audio: answer.media.audio }, choice);
+                choices.append(choice);
+            });
+            group.append(choices); stage.append(group);
+            const nav = quizNode('div', null, 'd-flex flex-wrap gap-2 mt-4');
+            if (state.index > 0) nav.append(button('السابق', function () { state.index--; showQuestion(true); }));
+            nav.append(button(state.index === quiz.questions.length - 1 ? 'راجع إجاباتك' : 'التالي', function () {
+                if (!state.answers[question.id]) { notice.textContent = 'اختار إجابة الأول.'; group.querySelector('input').focus(); return; }
+                if (state.index < quiz.questions.length - 1) { state.index++; showQuestion(true); }
+                else showReview(true);
+            }, true));
+            nav.append(button('مراجعة كل الإجابات', function () { showReview(true); }));
+            stage.append(nav); updateStatus(); if (focus) focusStage();
+        }
+        function showReview(focus) {
+            clearStage(); state.reviewing = true;
+            stage.append(heading(state.pending ? 'نتأكد إن إجاباتك اتحفظت' : 'راجع إجاباتك قبل الإرسال'));
+            if (state.pending) stage.append(quizNode('p', 'في إرسال لسه بنتأكد منه. هنستخدم نفس الإجابات من غير ما نحسب محاولة زيادة.', 'mb-3'));
+            else {
+                const list = quizNode('ol', null, 'ps-4');
+                quiz.questions.forEach(function (q, index) {
+                    const item = quizNode('li', null, 'mb-3');
+                    const selected = q.answers.find(function (a) { return a.id === state.answers[q.id]; });
+                    item.append(quizNode('p', q.prompt, 'fw-bold mb-1'), quizNode('p', selected ? (selected.answer_text || (selected.media && selected.media.image && selected.media.image.alt) || (selected.media && selected.media.audio && selected.media.audio.label)) : 'لسه ما جاوبتش', 'mb-2'));
+                    item.append(button(selected ? 'غيّر الإجابة' : 'جاوب السؤال', function () { state.index = index; showQuestion(true); }));
+                    list.append(item);
+                });
+                stage.append(list);
             }
-        }).catch(function (error) {
-            if ([400, 404].indexOf(error.status) !== -1) {
-                form.quizPendingSubmission = null;
-                try { sessionStorage.removeItem(pendingKey); } catch (_) {}
+            const complete = quiz.questions.every(function (q) { return !!state.answers[q.id]; });
+            const submit = button(state.pending ? 'تأكيد الإرسال السابق' : 'إرسال الإجابات', submitQuiz, true);
+            submit.id = 'el-quiz-submit';
+            submit.disabled = !state.pending && (!complete || quiz.attempts_remaining === 0);
+            stage.append(submit);
+            if (!complete && !state.pending) stage.append(quizNode('p', 'جاوب كل الأسئلة عشان تقدر تبعت إجاباتك.', 'mt-3 mb-0'));
+            updateStatus(); if (focus) focusStage();
+        }
+        function submitQuiz() {
+            if (state.busy) return;
+            if (!state.pending) {
+                if (quiz.attempts_remaining === 0 || !quiz.questions.every(function (q) { return !!state.answers[q.id]; })) return;
+                state.pending = { user_id: quiz.user_id, quiz_id: quiz.id, submission_id: window.crypto.randomUUID(), answers: Object.assign({}, state.answers) };
             }
-            console.error('Quiz submit failed:', error);
-            if (resultEl) {
-                resultEl.style.display = 'block';
-                resultEl.className = 'alert alert-danger border-0 shadow-sm';
-                resultEl.textContent = 'حدث خطأ أثناء إرسال الإجابات. يرجى المحاولة مرة أخرى.';
-            }
-            if (submitBtn) {
-                submitBtn.disabled = error.status === 409;
-                submitBtn.textContent = 'إرسال الإجابات';
-            }
-        });
+            try { sessionStorage.setItem(key, JSON.stringify(state.pending)); } catch (_) {}
+            state.busy = true;
+            stage.querySelectorAll('button').forEach(function (node) { node.disabled = true; });
+            stage.setAttribute('aria-busy', 'true'); notice.textContent = 'بنحفظ إجاباتك...';
+            window.ElearningApi.postJson('/api/index.php/elearning/submit_quiz', state.pending).then(function (result) {
+                state.pending = null; state.busy = false; stage.removeAttribute('aria-busy');
+                try { sessionStorage.removeItem(key); } catch (_) {}
+                const previousBest = quiz.best_score;
+                quiz.attempts_remaining = result.attempts_remaining; quiz.attempts_used = result.attempts_used;
+                quiz.best_score = Math.max(previousBest || 0, result.score_percentage);
+                clearStage(); updateStatus();
+                stage.append(heading('النتيجة: ' + result.score_percentage + '٪'));
+                notice.textContent = 'إجاباتك اتحفظت. بنحمّل الشرح المحفوظ...';
+                function showResult(savedQuestions) {
+                    clearStage();
+                    stage.append(heading('النتيجة: ' + result.score_percentage + '٪'));
+                    const message = result.score_percentage === 100 ? 'أحسنت! كل إجاباتك صحيحة.'
+                        : previousBest !== null && result.score_percentage > previousBest ? 'أحسنت! نتيجتك اتحسّنت. كمّل تعلّمك.'
+                        : 'أحسنت إنك حاولت! راجع الشرح عشان تتعلّم أكتر.';
+                    stage.append(quizNode('p', message, 'alert alert-success'));
+                    notice.textContent = message + ' إجاباتك اتحفظت. متبقي ' + result.attempts_remaining + ' محاولات.';
+                    const list = quizNode('ol', null, 'ps-4');
+                    (result.feedback || []).forEach(function (f) {
+                        const q = savedQuestions.find(function (item) { return item.id === f.question_id; });
+                        if (!q) return;
+                        const item = quizNode('li', null, 'mb-4');
+                        item.append(quizNode('h5', q.prompt, 'h6 fw-bold'));
+                        quizMedia(q.media, item);
+                        const selected = q.answers.find(function (a) { return a.id === f.selected_answer_id; });
+                        const correct = q.answers.find(function (a) { return a.id === f.correct_answer_id; });
+                        item.append(quizNode('p', f.correct ? 'إجابة صحيحة' : 'نتعلّم من الإجابة دي', f.correct ? 'text-success-emphasis fw-bold' : 'fw-bold'));
+                        function answerLine(answer, label) {
+                            if (!answer) return;
+                            item.append(quizNode('p', label + (answer.answer_text || 'الإجابة بالصورة أو الصوت'), 'mb-2'));
+                            quizMedia(answer.media, item);
+                        }
+                        answerLine(selected, 'إجابتك: ');
+                        if (!f.correct) answerLine(correct, 'الإجابة الصحيحة: ');
+                        item.append(quizNode('p', f.explanation, 'mb-0')); list.append(item);
+                    });
+                    stage.append(list);
+                    if (!savedQuestions.length) stage.append(quizNode('p', 'الشرح المحفوظ مش متاح دلوقتي. نتيجتك اتحفظت وتقدر ترجع لها في اختباراتي.', 'mb-3'));
+                    const nav = quizNode('div', null, 'd-flex flex-wrap gap-2');
+                    if (result.attempts_remaining > 0) nav.append(button('محاولة جديدة', function (event) {
+                        event.currentTarget.disabled = true;
+                        // Definitions and account allowance may change while reviewing.
+                        loadQuiz(true);
+                    }, true));
+                    const history = quizNode('a', 'شوف اختباراتي', 'btn btn-outline-primary btn-lg');
+                    history.href = '/elearning/#my-quizzes'; nav.append(history);
+                    const back = button('ارجع للدرس', function () {
+                        const lesson = document.getElementById('el-lesson-content');
+                        if (lesson) { lesson.tabIndex = -1; lesson.focus(); }
+                    }); nav.append(back); stage.append(nav);
+                    if (!result.replayed) showBadgeCelebration(result.new_badges || []);
+                    focusStage();
+                }
+                // Use the committed snapshot even if an educator changed/retracted
+                // the current definition between loading, submission and replay.
+                window.ElearningApi.getJson('/api/index.php/elearning/quiz_history?attempt_id=' + result.attempt_id)
+                    .then(function (data) { showResult(data.attempt && data.attempt.feedback_available ? data.attempt.questions : []); })
+                    .catch(function () { showResult([]); });
+            }).catch(function (error) {
+                state.busy = false; stage.removeAttribute('aria-busy');
+                if ([400, 404].includes(error.status)) {
+                    state.pending = null;
+                    try { sessionStorage.removeItem(key); } catch (_) {}
+                }
+                if (error.status === 400) {
+                    // Definitively rejected, unrecorded answers can be discarded.
+                    // Fetch fresh question IDs rather than retry obsolete selections.
+                    loadQuiz(true);
+                    return;
+                }
+                // 401/403/409 require a fresh session/allowance, retaining uncertain
+                // receipts for safe replay. Never silently generate a new identity.
+                if ([401, 403, 404, 409].includes(error.status)) {
+                    clearStage();
+                    stage.append(heading('نحدّث حالة الاختبار'));
+                    stage.append(quizNode('p', 'حالة الحساب أو الاختبار اتغيّرت. حدّث الصفحة عشان نراجع الإرسال والمحاولات المتبقية.'));
+                    stage.append(button('تحديث الصفحة', function () { window.location.reload(); }, true));
+                    const history = quizNode('a', 'راجع محاولاتك المحفوظة', 'btn btn-outline-primary btn-lg m-2');
+                    history.href = '/elearning/#my-quizzes'; stage.append(history);
+                } else {
+                    showReview(false);
+                    notice.textContent = state.pending ? 'لسه مش متأكدين إن الإرسال اتحفظ. اضغط تأكيد الإرسال السابق؛ مش هنحسب محاولة زيادة.' : 'راجع إجاباتك وحاول الإرسال تاني.';
+                }
+                focusStage();
+            });
+        }
+        if (state.pending) showReview(!!focus);
+        else if (quiz.attempts_remaining === 0) {
+            clearStage(); updateStatus();
+            stage.append(quizNode('p', 'استخدمت كل محاولاتك. تقدر تراجع نتائجك وتكمّل تعلّمك.', 'mb-3'));
+            const history = quizNode('a', 'شوف نتائجك في اختباراتي', 'btn btn-outline-primary btn-lg');
+            history.href = '/elearning/#my-quizzes'; stage.append(history);
+        } else showQuestion(!!focus);
     }
 
     function escapeHtml(value) {

@@ -47,9 +47,17 @@ perfect score after feedback. A learner's first score remains visible in teacher
 follow-up, but is not an official school grade. See the
 [lesson quiz and class follow-up design](P1-Lesson%20Quizzes%20and%20Class%20Follow-up.md).
 
-The quiz learning-day rule is an approved design extension, not a claim that the
-current runtime already implements it. Its implementation must reconcile recorded
-quiz activity after evaluator failures and retain one day per learner/Cairo date.
+Phase 2 implements quiz learning-day reconciliation locally. It combines canonical
+lesson completion and recorded quiz timestamps before inserting learning days.
+The unique `(user_id, activity_date)` key counts each Cairo date once across lessons
+and quizzes, regardless of score. Replaying a submission on a later date does not
+create activity on that later date. Recorded quiz activity survives quiz retraction.
+This implementation record does not confirm deployed behavior or migration status.
+
+New quiz attempts explicitly store Cairo wall time in `created_at`, matching the
+lesson completion convention. Legacy attempts used the database default timestamp;
+their actual timezone must be confirmed during human preflight before rollout.
+History serializes these Cairo timestamps with their date-specific UTC offset.
 
 ## Architecture
 

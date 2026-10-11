@@ -11,6 +11,7 @@ export default ({ env }) => {
           './**/*.php',
           './frontend/**/*.js',
           './js/**/*.js',
+          './elearning/js/**/*.js',
           './chatbot/**/*.js',
           '../cdn/content/chatbot/**/*.html',
           // The native Ma3lomat body is served from CDN; retain its source MDB utilities on every build.

@@ -3,7 +3,7 @@
     <div class="el-gamification__header">
         <div>
             <h2 id="el-gamification-title" class="h4 mb-1">رحلتك في التعلّم</h2>
-            <p class="mb-0">خطوات صغيرة ومنتظمة تساعدك تكمل بثبات.</p>
+            <p class="mb-0">إكمال درس أو إرسال اختبار بيتحسب يوم تعلّم. اليوم الواحد بيتحسب مرة، مهما كانت نتيجة الاختبار.</p>
         </div>
         <div class="el-streak-summary" aria-label="ملخص الاستمرار">
             <span><i class="fas fa-fire" aria-hidden="true"></i> الحالي: <strong id="el-current-streak">0</strong></span>

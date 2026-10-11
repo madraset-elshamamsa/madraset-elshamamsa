@@ -38,6 +38,10 @@ switch ($elearning_endpoint) {
         require __DIR__ . '/submit_quiz.php';
         break;
 
+    case 'quiz_history':
+        require __DIR__ . '/get_quiz_history.php';
+        break;
+
     case 'gamification_goal':
         require __DIR__ . '/set_gamification_goal.php';
         break;

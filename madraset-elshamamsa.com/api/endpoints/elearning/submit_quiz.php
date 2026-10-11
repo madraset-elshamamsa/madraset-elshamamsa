@@ -28,6 +28,8 @@ try {
     );
     $result['gamification'] = null; $result['new_badges'] = [];
     // The canonical attempt is committed before derived rewards are evaluated.
+    // Both paths reconcile original attempt dates; a retry on another day is not
+    // another active day. Dashboard evaluation also repairs a failed reward write.
     try {
         $service = new GamificationService(new PdoGamificationRepository($db));
         if ($result['replayed']) {
