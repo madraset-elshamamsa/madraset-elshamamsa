@@ -109,6 +109,7 @@
             </section>
             <!-- End "Continue Learning" Widget -->
             <?php require "Dashboard/quiz-history-panel.php"; ?>
+            <?php require "Dashboard/staff-panel.php"; ?>
 
             <!-- Start Schools Catalog -->
             <section class="py-3">
@@ -144,7 +145,8 @@
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
     <script src="/elearning/js/elearning-api.js?v=1"></script>
 
-    <script src="/elearning/js/elearning-quiz-history.js?v=1"></script>
+    <script src="/elearning/js/elearning-quiz-history.js?v=2"></script>
+    <script src="/elearning/js/elearning-staff.js?v=1"></script>
     <script src="/elearning/js/elearning-dashboard.js?v=3"></script>
 </body>
 

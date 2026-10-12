@@ -13,6 +13,27 @@
  */
 
 switch ($elearning_endpoint) {
+    case 'staff_context':
+        require __DIR__ . '/get_staff_context.php';
+        break;
+    case 'staff_authorization':
+        require __DIR__ . '/manage_staff.php';
+        break;
+    case 'class_years':
+        require __DIR__ . '/manage_class_years.php';
+        break;
+    case 'class_roster':
+        require __DIR__ . '/manage_roster.php';
+        break;
+    case 'class_report':
+        require __DIR__ . '/get_class_report.php';
+        break;
+    case 'class_student':
+        require __DIR__ . '/get_class_student.php';
+        break;
+    case 'class_questions':
+        require __DIR__ . '/get_class_questions.php';
+        break;
     case 'progress':
         require __DIR__ . '/get_progress.php';
         break;
