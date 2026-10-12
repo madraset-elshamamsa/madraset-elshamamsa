@@ -16,7 +16,9 @@
 -- Bucket: site-assets; cache for both: public, max-age=31536000.
 -- Endpoint: https://da5d6373d31abff796e002a39f75bf00.r2.cloudflarestorage.com
 -- Credentials: R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY from the local ignored .env.
--- Upload pending a NEW MIGRATION_APPROVED. No overwrite, sync, prune or deletion.
+-- Uploaded after MIGRATION_APPROVED on 2026-10-12: 2 objects, deleted 0.
+-- Public CDN verified: HTTP 200, matching SHA256, correct MIME and one-year cache.
+-- MP3 seeking verified with HTTP 206. No overwrite, sync, prune or deletion.
 -- 2026-10-12: both keys absent; individual aws s3 cp --dryrun checks passed.
 -- Dry-run result: planned 2, uploaded 0, deleted 0.
 -- SQL review: SELECT/SET low risk; one guarded INSERT and narrow UPDATE medium risk.
