@@ -175,7 +175,7 @@ function elearning_render_hymn_lesson(array $hymn): string
     $decoded = json_decode((string) ($hymn['la7nText'] ?? ''), true);
     $body = '';
     $hymnId = (int) ($hymn['La7nID'] ?? 0);
-    $renderAbbreviations = in_array($hymnId, [34, 138, 8, 64, 78, 27], true);
+    $renderAbbreviations = in_array($hymnId, [34, 138, 8, 64, 78, 27, 49], true);
 
     if (is_array($decoded)) {
         $copticRows = elearning_hymn_reviewed_coptic_rows($hymnId, elearning_hymn_text_array($decoded['la7nCoptic'] ?? []));
