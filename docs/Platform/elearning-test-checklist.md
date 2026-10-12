@@ -470,3 +470,202 @@ Unrelated full-content build timeout and L5 count limitation remain unchanged. T
 - [x] Eight existing MP3 slots; local advancing playback/mapping, one player, no autoplay, mute, replay, retry and navigation/page exit pass.
 - [x] Eight absent keys and individual-copy dry runs verified; no new uploader, code/HTML or other lesson changes.
 - [ ] Exact production copies, CDN hashes/MIME/cache and live playback verification.
+
+
+## Quiz Phase 3: Annual rosters and staff reports — 2026-10-12
+
+Approved with PLAN_APPROVED, ARCHITECTURE_APPROVED and SQL_APPROVED. Source base:
+main 8fce3c4, verified merge of Phase 2 PR #135. Implementation is isolated from
+main/unrelated work. No SQL, publication, merge or deployment occurs here.
+
+- [x] Server-side coordinator/teacher authorization uses validated sessions and
+  database grants; public users cannot grant themselves staff access.
+- [x] Teacher reads/writes and nested student/attempt details reject foreign classes.
+- [x] Year boundaries validate actual dates and use inclusive start/exclusive end
+  in Cairo. Separate class-year rosters do not reset lifetime attempts.
+- [x] Full-roster projection preserves submitted/not-submitted/unlinked status,
+  nullable missing scores and separate year/lifetime counts.
+- [x] Manual stable-ID lookup/confirmation, relinking, unlinking, stale revision
+  rejection and transactional audit behavior pass local repository checks.
+- [x] Saved evidence is shared with own-account history; corrupt/legacy evidence
+  and retraction do not reconstruct answers from current definitions.
+- [x] First-attempt question summaries isolate saved definition versions and
+  fingerprints, with explicit missing-evidence counts and per-group denominators.
+- [x] 24 isolated endpoint cases pass for session, roles, class scope, methods,
+  bounded JSON, real CSRF, stale revisions, private caching and missing schema.
+- [x] Multi-tab/dashboard context probes preserve a valid staff CSRF token; POST
+  size limits are enforced before header-only token validation.
+- [x] Browser checks pass for teacher/coordinator/public and unavailable views,
+  reports, details, summary, manual links/unlinks, hostile names and stale responses.
+- [x] Opening roster management while lesson options load retains those options.
+- [x] RTL/mobile checks and captures cover 360/768/1280px, both themes and reduced
+  motion; phone student rows retain names without horizontal report scrolling.
+- [x] Successful empty personal history hides the entire My quizzes section;
+  unavailable history remains distinct and retryable.
+- [x] PHP lint, existing gamification policy/service/contract checks, website asset
+  build and diff checks pass; no new dependencies or repository tests are added.
+- [x] Independent read-only source and statement-by-statement SQL review completed;
+  identified CSRF/body-limit/request-race findings were fixed and rechecked.
+- [ ] Human verification of target schema: do not assume 005, 009 or 013 applied.
+- [ ] Confirm backup/restore, engines, account types, JSON/CHECK/index compatibility
+  and actual legacy attempt timezone before applying any reviewed proposal.
+- [ ] Manually stage 014, inspect constraints and unchanged historical attempts;
+  separately review the offline coordinator proposal and exact account identity.
+- [ ] Exercise real MySQL concurrent corrections, unique links, audit rollback,
+  grant revocation, year-boundary filtering and representative report performance.
+- [ ] Human keyboard/touch/assistive-technology review with real classroom data,
+  followed by separately authorized backend/assets rollout and cache validation.
+
+New checks/captures live only in ignored `.worktrees/quiz-phase3-verification/`.
+Local endpoints use fixture repositories and browsers use mocked APIs; no database
+was connected and no SQL was executed. The asset build reuses installed Vite 8.0.10
+(declared 8.2.1) and emits the existing plugin timing warning. No dependency files
+were installed or changed. Full content-repository checks are not required because
+this phase changes no content/publishing pipeline.
+
+See [Phase 3 architecture, SQL classification and rollout](elearning-phase3-rosters-and-reports.md).
+
+
+## Phase 3 UI acceptance checklist
+
+> Last updated: 2026-10-12 | Human checklist; boxes remain unchecked until tested
+
+Use a staging environment or a separately approved deployed release. Record the
+URL, tested commit, Cairo date, device and browser before starting. Opening a PR
+runs CI; merging a website change into main triggers production deployment. This
+checklist does not authorize a merge, migration execution or coordinator grant.
+
+### Prepare accounts and a quiz
+
+- [ ] A maintainer confirms actual migration 005/009/013 status and schema
+  prerequisites, manually reviews/applies 014 as appropriate, and explicitly
+  provisions the coordinator by stable account ID. If the staff page reports
+  unavailable, complete this setup rather than treating it as an empty roster.
+- [ ] Use separate browser profiles for coordinator, Teacher A, Teacher B and
+  learners A/B/C. Record each stable account ID; do not infer identity from names.
+- [ ] Choose a reviewed, published five-question quiz on a published lesson in a
+  known course. Use fresh learner accounts for retry tests; old attempts count.
+- [ ] Learner A submits before being linked: choose two correct answers (40%),
+  then four correct answers (80%). Learner B has no submissions. Learner C has
+  a different known result on the same quiz. Keep these results for link checks.
+
+### Coordinator: create the class and authorize teachers
+
+Open `/elearning/Staff/`, then **إدارة المنسّق**.
+
+- [ ] In **السنوات والفصول والمناهج**, create a year covering today's Cairo date
+  using **اسم السنة الدراسية**, **أول يوم مشمول**, **أول يوم غير مشمول في نهاية السنة**
+  and **إنشاء السنة**. It appears in the year selections.
+- [ ] Try equal/reversed start/end dates and a duplicate year label. Saving fails
+  clearly without creating an extra year.
+- [ ] Select that year in the creation form, enter a class name, and press
+  **إنشاء الفصل**. Create a second class for access-isolation tests.
+- [ ] In the top **السنة الدراسية** and **الفصل** selectors, choose the first class.
+  Add the quiz's course with **إضافة المنهج للفصل**. The top **الدرس والاختبار**
+  selector includes the expected lesson. A quiz from an unassigned course is absent.
+- [ ] In **صلاحيات المدرّسين والفصول**, enter Teacher A's exact account ID, select
+  **منح / تفعيل**, and press **حفظ صلاحية المدرّس**. Grant access to the first class
+  with **حفظ صلاحية الفصل**. Give Teacher B access only to the second class.
+- [ ] Sign in as Teacher A: dashboard shows **متابعة الفصل** and its entry button.
+  The staff page shows only the assigned class and hides **إدارة المنسّق**.
+
+### Teacher: full roster and manual account linking
+
+Select the year/class, then **إدارة قائمة الطلاب**.
+
+- [ ] Add roster names for learner A, learner B and an unlinked child using
+  **اسم الطالب في قائمة الفصل** and **إضافة طالب**. All three remain visible.
+- [ ] Expand learner A's row. Enter A's stable **رقم حساب الطالب**, press
+  **راجع الحساب بهذا الرقم**, and check the returned ID/name before
+  **حفظ الاسم والربط**. The UI prevents saving an unreviewed replacement ID.
+- [ ] Link learner B in the same way. Leave the third child unlinked. Similar
+  names never cause an automatic account link.
+- [ ] Try a nonexistent account ID and linking A's ID to a second child in this
+  class. The lookup/link fails clearly and preserves the previous association.
+- [ ] Open the same roster row in two tabs. Save a change in tab one, then try a
+  different change from tab two without reloading. The stale save is rejected.
+- [ ] On a slow connection, choose a class and immediately open roster management.
+  Lesson/quiz options still finish loading; they do not disappear.
+
+### Teacher: report, saved evidence and first-attempt summary
+
+Choose **الدرس والاختبار**, then **عرض تقرير الفصل**.
+
+- [ ] Report contains the whole roster: A is **سلّم**, B is **لم يسلّم**, and the
+  third child is **الحساب غير مرتبط**. The summary counts match those rows.
+- [ ] A's earlier submissions appear despite linking after submission. First
+  score is 40%, best score 80%, year attempts 2, and last submission is the retry.
+  B has no invented zero score; unlinked children have no account attempt count.
+- [ ] **محاولات [اسم الطالب]** shows A's two saved attempts. Expand each: selected
+  answers, correct answers and explanations match what was submitted. Looking at
+  details consumes no attempt and does not mark the lesson complete.
+- [ ] Expand **ملخص إجابات الأسئلة**, then **تحميل ملخص الأسئلة**. A contributes
+  once using the first (40%) attempt; the retry does not increase the denominator.
+  B and the unlinked child are excluded. If C is linked to another row, C adds
+  exactly one first-attempt contribution.
+- [ ] Historical entries without saved evidence show their recorded score and
+  an evidence-unavailable message. This requires an existing staging legacy case.
+  Different saved quiz definitions appear as separate summary groups, when available.
+- [ ] Change year/class/quiz quickly during a slow request. Old report rows or
+  student details must not appear beneath the newly selected scope.
+
+### Correct a link without changing ownership
+
+- [ ] In A's roster row, review learner C's account ID and save that correction.
+  Reload the report: the row now reflects C's submissions, not A's.
+- [ ] In A's own learner profile, A's original attempts still exist. C's own
+  history also remains unchanged; no attempts have moved between accounts.
+- [ ] Select **أؤكد فك الربط؛ المحاولات ستظل ملك الحساب**, then **فك ربط الحساب**.
+  The report row becomes **الحساب غير مرتبط**. Re-linking A restores A's results.
+
+### Academic-year scope and lifetime cap
+
+- [ ] Submit A's third attempt. The same quiz offers no fourth new submission.
+  The report shows lifetime used 3 / remaining 0, independently of year counts.
+- [ ] Create a separate year/class whose dates exclude today's submissions and
+  manually link A there. Its year counts are 0 and scores absent, but lifetime
+  used/remaining remains 3/0. A's own history still contains all three attempts.
+- [ ] The new year's roster starts empty; prior-year students/teacher grants are
+  not copied automatically. Adding/linking one child does not alter the old roster.
+- [ ] For a UI boundary check using today's submissions: a test year starting
+  today includes them; a test year ending **before today** excludes them. Both
+  date ranges must have start < end. Verify timestamps around midnight separately
+  with maintainer-prepared staging data; do not change production timestamps.
+
+### Permission revocation and ordinary learners
+
+- [ ] Teacher A cannot select Teacher B's class. Copy a class-report request from
+  browser Network tools and change only its class ID to Teacher B's class:
+  access is denied and no student data is returned. Attempt/roster ID changes
+  outside the authorized scope are also denied.
+- [ ] As coordinator, revoke A's class access. A's next fresh roster/report
+  request is denied; reloading removes that class from the options.
+- [ ] Regrant access, then revoke the whole teacher role. Fresh staff requests
+  are denied even with the old page still open. Cached role state grants no access.
+- [ ] An ordinary learner sees no staff dashboard entry. Visiting
+  `/elearning/Staff/` directly shows an access message and no private data.
+  That learner can still take quizzes and see only their own history.
+- [ ] Open a staff page in one tab and the dashboard in another, then save a valid
+  roster edit in the staff tab. The dashboard probe does not invalidate the save.
+
+### Learner dashboard and phone usability
+
+- [ ] A fresh learner with no quiz attempts sees no **اختباراتي** section,
+  heading, zero-count summary or empty-history fallback text.
+- [ ] After a first submission, **اختباراتي** appears and shows saved results.
+  A failed history request remains a distinct retryable error, not an empty history.
+- [ ] Quiz submission/retry never changes the lesson's completion state; explicit
+  lesson completion still works independently.
+- [ ] On a phone (about 360px), every report student name, state and score is
+  readable without horizontal page scrolling. On tablet/desktop, the table works.
+- [ ] Check light/dark themes, Arabic RTL, long names, keyboard Tab/Enter,
+  visible focus, disclosure opening, touch targets and back/navigation behavior.
+- [ ] If saved questions have image/audio media, check alternatives, explicit
+  playback, no autoplay, one active clip, and readable missing-media feedback.
+- [ ] For a class with over 50 students, **طلاب أكتر** appends the next page
+  without duplicates or omitted students; report totals still cover the full roster.
+
+For each failure, record role, year/class/quiz, action, expected/actual behavior,
+browser/device and a screenshot. Keep real student details and account identifiers
+out of public PR comments. Mark unavailable legacy/media/large-roster cases as
+not tested rather than passing them.

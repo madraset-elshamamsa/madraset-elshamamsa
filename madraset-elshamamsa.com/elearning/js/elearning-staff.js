@@ -1,0 +1,313 @@
+(function () {
+    'use strict';
+    const base = '/api/index.php/elearning/';
+    function node(tag, text, classes) {
+        const el = document.createElement(tag);
+        if (text !== undefined && text !== null) el.textContent = text;
+        if (classes) el.className = classes;
+        return el;
+    }
+    async function request(route, query, payload, token) {
+        const url = base + route + (query ? '?' + new URLSearchParams(query).toString() : '');
+        const options = { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } };
+        if (payload !== undefined) {
+            options.method = 'POST'; options.headers['Content-Type'] = 'application/json';
+            options.headers['X-CSRF-Token'] = token; options.body = JSON.stringify(payload);
+        }
+        const response = await fetch(url, options);
+        if (!response.ok) { const error = new Error('Staff request failed'); error.status = response.status; throw error; }
+        return response.json();
+    }
+    const entry = document.getElementById('el-staff-entry');
+    if (entry) {
+        request('staff_context').then(function () { entry.hidden = false; }).catch(function () { entry.hidden = true; });
+    }
+    const app = document.getElementById('el-staff-app');
+    if (!app) return;
+    const get = id => document.getElementById('staff-' + id);
+    let context = null, generation = 0, scopeGeneration = 0, reportOffset = null, rosterOffset = null, mutationBusy = false;
+    function errorText(error) {
+        return ({ 400: 'راجع البيانات المطلوبة وحاول تاني.', 401: 'سجّل دخولك من جديد عشان تتابع الفصل.',
+            403: 'الحساب لا يملك الصلاحية المطلوبة، أو انتهت جلسة الحفظ. أعد التحميل.',
+            404: 'البيانات غير متاحة في الفصل والسنة المختارين. أعد تحميل القائمة.',
+            409: 'البيانات تغيّرت أو الحساب مرتبط بطالب آخر في نفس الفصل. أعد تحميل القائمة وراجع الربط.' })[error.status]
+            || 'تعذّر تحميل أو حفظ البيانات. حاول تاني؛ لا تكرر الإضافة قبل مراجعة القائمة.';
+    }
+    function message(text) { get('status').textContent = text; }
+    function fail(error) {
+        message(errorText(error)); get('retry').hidden = false;
+        if (error.status === 401 || error.status === 403) {
+            generation++; clearViews(); get('content').hidden = true;
+        }
+    }
+    function choices(select, items, label, selected) {
+        select.replaceChildren(node('option', label)); select.firstChild.value = '';
+        items.forEach(function (item) {
+            const option = node('option', item.name || item.label); option.value = item.id; select.append(option);
+        });
+        if (items.some(item => String(item.id) === String(selected))) select.value = selected;
+    }
+    function currentClass() { return context && context.classes.find(item => Number(item.id) === Number(get('class').value)); }
+    function scope(requireQuiz) {
+        const selected = currentClass(); const quiz = Number(get('quiz').value);
+        if (!selected || (requireQuiz && !quiz)) { message('اختر السنة والفصل' + (requireQuiz ? ' والاختبار.' : '.')); return null; }
+        const query = { class_year_id: Number(selected.id) }; if (requireQuiz) query.quiz_id = quiz;
+        return query;
+    }
+    function clearViews() {
+        app.querySelectorAll('audio').forEach(clip => clip.pause());
+        for (const id of ['report-rows', 'report-cards', 'roster-rows', 'student', 'questions-body']) get(id).replaceChildren();
+        get('report').hidden = true; get('roster').hidden = true; get('questions').open = false;
+        get('report-more').hidden = true; get('roster-more').hidden = true;
+        reportOffset = null; rosterOffset = null;
+    }
+    async function loadContext() {
+        const serial = ++generation;
+        scopeGeneration++;
+        clearViews(); get('content').hidden = true; get('retry').hidden = true;
+        message('بنحمّل الفصول المتاحة لك...');
+        const oldYear = get('year').value, oldClass = get('class').value;
+        try {
+            const data = await request('staff_context'); if (serial !== generation) return;
+            context = data;
+            const years = new Map(); data.classes.forEach(c => years.set(Number(c.academic_year_id), { id: c.academic_year_id, label: c.label }));
+            choices(get('year'), Array.from(years.values()), 'اختر السنة', oldYear);
+            get('content').hidden = false; get('coordinator').hidden = data.role !== 'coordinator';
+            if (data.role === 'coordinator') {
+                choices(get('create-year'), data.years, 'اختر السنة'); choices(get('course'), data.courses, 'اختر المنهج');
+                choices(get('assignment-id'), data.teachers.map(t => ({ id: t.user_id, name: 'حساب ' + t.user_id + (Number(t.active) ? '' : ' · ملغى') })), 'اختر المدرّس');
+                const grants = get('grants'); grants.replaceChildren(node('h3', 'صلاحيات الفصول الحالية', 'h6'));
+                data.assignments.forEach(t => {
+                    const c = data.classes.find(c => Number(c.id) === Number(t.class_year_id));
+                    grants.append(node('p', 'حساب ' + t.user_id + ' · ' + (c ? c.name + ' / ' + c.label : t.class_year_id) + ' · ' + (Number(t.active) ? 'مسموح' : 'ملغى'), 'mb-2'));
+                });
+                if (!data.assignments.length) grants.append(node('p', 'لم تُمنح صلاحيات لفصول بعد.'));
+            }
+            updateClasses(oldClass);
+            message(data.classes.length ? 'اختر الفصل لعرض القائمة والتقرير.' : 'لا توجد فصول متاحة للحساب حالياً.');
+        } catch (error) { if (serial === generation) fail(error); }
+    }
+    function updateClasses(selected) {
+        const classes = context.classes.filter(c => Number(c.academic_year_id) === Number(get('year').value));
+        choices(get('class'), classes, 'اختر الفصل', selected);
+        changeClass();
+    }
+    async function changeClass() {
+        const serial = ++scopeGeneration; generation++; clearViews();
+        choices(get('quiz'), [], 'اختر الاختبار'); get('boundaries').textContent = '';
+        const selected = currentClass(); if (!selected) return;
+        get('boundaries').textContent = selected.label + ' · من ' + selected.starts_on + ' إلى ما قبل ' + selected.ends_before
+            + ' بتوقيت القاهرة · المناهج: ' + selected.courses.map(c => c.name).join('،');
+        try {
+            const result = await request('class_report', { class_year_id: selected.id }); if (serial !== scopeGeneration) return;
+            choices(get('quiz'), result.items.map(q => ({ id: q.quiz_id, name: q.name + ' · ' + q.title })), 'اختر الاختبار');
+            message(result.items.length ? 'الفصل جاهز للمتابعة.' : 'لا توجد اختبارات للمناهج المضافة إلى هذا الفصل. تقدر تدير قائمة الطلاب.');
+        } catch (error) { if (serial === scopeGeneration) fail(error); }
+    }
+    function action(text, handler, classes) {
+        const button = node('button', text, classes || 'btn btn-outline-primary btn-lg'); button.type = 'button';
+        button.addEventListener('click', async function () {
+            if (button.disabled) return;
+            button.disabled = true;
+            try { await handler(); } catch (error) { fail(error); } finally { button.disabled = false; }
+        }); return button;
+    }
+    function date(value) {
+        return value ? new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Cairo' }).format(new Date(value)) : '—';
+    }
+    async function loadReport(append) {
+        const query = scope(true); if (!query) return;
+        const serial = append ? generation : ++generation;
+        if (!append) clearViews();
+        message('بنحمّل تقرير الفصل...');
+        const result = await request('class_report', Object.assign({}, query, { offset: append ? reportOffset : 0 }));
+        if (serial !== generation) return;
+        if (!append) { get('report-rows').replaceChildren(); get('report-cards').replaceChildren(); get('student').replaceChildren(); get('questions-body').replaceChildren(); get('questions').open = false; }
+        const totals = result.totals;
+        get('report-summary').textContent = result.scope.class_name + ' · ' + result.scope.year_label + ' · ' + result.scope.lesson_name
+            + ' · سلّم: ' + totals.submitted + ' · لم يسلّم: ' + totals.not_submitted + ' · غير مرتبط: ' + totals.unlinked;
+        result.items.forEach(function (row) {
+            const tr = node('tr');
+            const labels = { submitted: 'سلّم', not_submitted: 'لم يسلّم', unlinked: 'الحساب غير مرتبط' };
+            [row.name, labels[row.status], row.first_score === null ? '—' : row.first_score + '٪', row.best_score === null ? '—' : row.best_score + '٪',
+                row.year_attempts, date(row.last_submission), row.lifetime_attempts_used === null ? '—' : row.lifetime_attempts_used + ' / ' + row.attempts_remaining]
+                .forEach((value, index) => { const cell = node('td', value); if (index === 6) cell.dir = 'ltr'; tr.append(cell); });
+            const cell = node('td');
+            if (row.status === 'submitted') cell.append(action('محاولات ' + row.name, () => loadStudent(query, row, serial)));
+            else cell.append(node('span', '—'));
+            tr.append(cell); get('report-rows').append(tr);
+            // MDB breakpoint utilities keep the student's name visible on phones.
+            const card = node('article', null, 'border-bottom py-3');
+            card.append(node('h3', row.name, 'h6 fw-bold'), node('p', labels[row.status], 'mb-2'));
+            const values = [
+                ['أول نتيجة في السنة', row.first_score === null ? '—' : row.first_score + '٪'],
+                ['أفضل نتيجة في السنة', row.best_score === null ? '—' : row.best_score + '٪'],
+                ['محاولات السنة', row.year_attempts], ['آخر تسليم', date(row.last_submission)],
+                ['المستخدمة طوال الوقت', row.lifetime_attempts_used === null ? '—' : row.lifetime_attempts_used],
+                ['المتبقية طوال الوقت', row.attempts_remaining === null ? '—' : row.attempts_remaining]
+            ];
+            const list = node('dl', null, 'row mb-2');
+            values.forEach(([label, value]) => { list.append(node('dt', label, 'col-6 fw-normal'), node('dd', value, 'col-6')); });
+            card.append(list);
+            if (row.status === 'submitted') card.append(action('محاولات ' + row.name, () => loadStudent(query, row, serial)));
+            get('report-cards').append(card);
+        });
+        reportOffset = result.next_offset; get('report-more').hidden = reportOffset === null;
+        get('report').hidden = false; get('roster').hidden = true;
+        if (!append) get('report-title').focus();
+        message(totals.roster_total ? 'التقرير جاهز.' : 'قائمة الفصل فارغة. أضف الطلاب من إدارة القائمة.');
+    }
+    function trusted(url) {
+        try { const u = new URL(url); return u.protocol === 'https:' && !u.username && !u.password && !u.port
+            && ['assets.madraset-elshamamsa.com', 'madraset-elshamamsa.com', 'www.madraset-elshamamsa.com'].includes(u.hostname); } catch (_) { return false; }
+    }
+    function media(value, target) {
+        if (!value) return;
+        if (value.image && trusted(value.image.url)) {
+            const image = node('img', null, 'img-fluid rounded my-2'); image.src = value.image.url; image.alt = value.image.alt; image.loading = 'lazy';
+            image.addEventListener('error', () => image.replaceWith(node('p', 'الصورة غير متاحة: ' + value.image.alt)), { once: true }); target.append(image);
+        }
+        if (value.audio && trusted(value.audio.url)) {
+            const audio = node('audio', null, 'w-100 my-2'); audio.src = value.audio.url; audio.controls = true; audio.preload = 'none'; audio.setAttribute('aria-label', value.audio.label);
+            audio.addEventListener('play', () => app.querySelectorAll('audio').forEach(other => { if (other !== audio) other.pause(); }));
+            audio.addEventListener('error', () => audio.replaceWith(node('p', 'الصوت غير متاح: ' + value.audio.label)), { once: true });
+            target.append(node('p', value.audio.label), audio);
+        }
+    }
+    function evidence(attempt, target) {
+        if (!attempt.feedback_available) { target.append(node('p', 'الشرح المحفوظ غير متاح لهذه المحاولة. النتيجة المسجلة محفوظة.')); return; }
+        const list = node('ol');
+        attempt.questions.forEach(q => {
+            const li = node('li', null, 'mb-4'); li.append(node('h4', q.prompt, 'h6')); media(q.media, li);
+            li.append(node('p', q.correct ? 'إجابة صحيحة' : 'إجابة تحتاج مراجعة', 'fw-bold'));
+            q.answers.forEach(a => {
+                if (a.id === q.selected_answer_id || a.id === q.correct_answer_id) {
+                    const labels = []; if (a.id === q.selected_answer_id) labels.push('إجابة الطالب'); if (a.id === q.correct_answer_id) labels.push('الإجابة الصحيحة');
+                    li.append(node('p', labels.join(' / ') + ': ' + (a.answer_text || 'صورة أو صوت'))); media(a.media, li);
+                }
+            });
+            li.append(node('p', q.explanation)); list.append(li);
+        }); target.append(list);
+    }
+    async function loadStudent(query, row, serial) {
+        const result = await request('class_student', Object.assign({}, query, { roster_id: row.roster_id })); if (serial !== generation) return;
+        const target = get('student'); target.querySelectorAll('audio').forEach(a => a.pause()); target.replaceChildren();
+        const heading = node('h3', 'محاولات ' + result.student.name, 'h5'); heading.tabIndex = -1; target.append(heading); heading.focus();
+        if (!result.items.length) target.append(node('p', 'لا توجد محاولات في السنة المختارة حالياً. أعد تحميل التقرير.'));
+        result.items.forEach(attempt => {
+            const details = node('details', null, 'border rounded p-3 mb-3');
+            details.append(node('summary', attempt.score_percentage + '٪ · ' + date(attempt.created_at), 'fw-bold py-3'));
+            const body = node('div', null, 'mt-3'); details.append(body); let loaded = false;
+            const load = action('عرض الإجابات المحفوظة', async function () {
+                const data = await request('class_student', Object.assign({}, query, { roster_id: row.roster_id, attempt_id: attempt.attempt_id }));
+                if (serial !== generation) return;
+                body.replaceChildren(); evidence(data.attempt, body); loaded = true; load.hidden = true;
+            });
+            details.append(load); details.addEventListener('toggle', function () {
+                if (details.open && !loaded && !load.disabled) load.click();
+                if (!details.open) body.querySelectorAll('audio').forEach(a => a.pause());
+            }); target.append(details);
+        }); message('محاولات الطالب خلال السنة المختارة.');
+    }
+    async function loadQuestions() {
+        const query = scope(true); if (!query) return; const serial = generation;
+        const result = await request('class_questions', query); if (serial !== generation) return;
+        const body = get('questions-body'); body.replaceChildren(node('p', 'طلاب سلّموا: ' + result.submitted_students + ' · دليل الإجابات غير متاح: ' + result.evidence_unavailable));
+        result.groups.forEach((group, i) => {
+            body.append(node('h3', 'نسخة ' + (group.quiz_version || 'قديمة') + ' · مجموعة ' + (i + 1) + ' · ' + group.students + ' طالب', 'h6 mt-4'));
+            group.questions.forEach(q => {
+                body.append(node('h4', q.prompt, 'h6 mt-3')); media(q.media, body);
+                body.append(node('p', 'إجابات صحيحة: ' + q.correct + ' من ' + q.denominator));
+                const list = node('ul'); q.answers.forEach(a => { const li = node('li', (a.answer_text || 'صورة أو صوت') + ' · اختارها ' + a.selected_count); media(a.media, li); list.append(li); }); body.append(list);
+            });
+        }); message('ملخص أول محاولة خلال السنة جاهز.');
+    }
+    async function mutate(route, payload) {
+        if (mutationBusy) throw Object.assign(new Error('Busy'), { status: 409 });
+        mutationBusy = true; message('بنحفظ التغيير...');
+        try { await request(route, null, payload, context.csrf_token); message('تم الحفظ.'); }
+        finally { mutationBusy = false; }
+    }
+    function rosterRow(row, query, serial) {
+        const details = node('details', null, 'border rounded p-3 mb-3');
+        details.append(node('summary', row.name + ' · ' + (row.account_id === null ? 'الحساب غير مرتبط' : 'حساب ' + row.account_id), 'fw-bold py-3'));
+        const form = node('form', null, 'mt-3');
+        const nameId = 'roster-name-' + row.id, accountId = 'roster-account-' + row.id;
+        const name = node('input', null, 'form-control form-control-lg mb-3'); name.id = nameId; name.value = row.name; name.maxLength = 200; name.required = true;
+        const nameLabel = node('label', 'اسم الطالب في القائمة', 'form-label'); nameLabel.htmlFor = nameId;
+        const account = node('input', null, 'form-control form-control-lg mb-3'); account.id = accountId; account.type = 'number'; account.min = 1; account.max = 2147483647;
+        account.value = row.account_id === null ? '' : row.account_id;
+        const accountLabel = node('label', 'رقم حساب الطالب', 'form-label'); accountLabel.htmlFor = accountId;
+        const confirmation = node('p', '', 'my-3'); confirmation.setAttribute('role', 'status'); confirmation.setAttribute('aria-live', 'polite');
+        let verified = row.account_id === null ? null : Number(row.account_id);
+        const save = node('button', 'حفظ الاسم والربط', 'btn btn-primary btn-lg'); save.type = 'submit';
+        const lookup = action('راجع الحساب بهذا الرقم', async function () {
+            const id = Number(account.value); if (!Number.isInteger(id) || id < 1 || id > 2147483647) { confirmation.textContent = 'اكتب رقم حساب صحيح.'; return; }
+            const result = await request('class_roster', Object.assign({}, query, { account_id: id }));
+            if (serial !== generation || Number(account.value) !== id) return;
+            verified = id; confirmation.textContent = 'الحساب ' + result.account.account_id + ': ' + result.account.name + ' — تأكد أنه حساب هذا الطالب قبل الحفظ.'; save.disabled = false;
+        });
+        account.addEventListener('input', function () { verified = null; confirmation.textContent = ''; save.disabled = Number(account.value) !== Number(row.account_id) || row.account_id === null; });
+        form.append(nameLabel, name, accountLabel, account, lookup, confirmation, save);
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault(); if (!form.reportValidity() || save.disabled) return;
+            const id = Number(account.value);
+            if (account.value === '' && row.account_id !== null) { confirmation.textContent = 'استخدم زر فك الربط لإزالة الحساب.'; return; }
+            if (account.value !== '' && id !== Number(row.account_id) && verified !== id) { confirmation.textContent = 'راجع الحساب قبل تأكيد الربط.'; return; }
+            save.disabled = true;
+            try {
+                await mutate('class_roster', Object.assign({}, query, { action: 'update', roster_id: Number(row.id), revision: Number(row.revision), name: name.value, account_id: account.value === '' ? null : id }));
+                if (serial === generation) await loadRoster(false);
+            } catch (error) { fail(error); } finally { save.disabled = false; }
+        });
+        if (row.account_id !== null) {
+            const unlink = action('فك ربط الحساب', async function () {
+                if (!unlinkConfirm.checked) { confirmation.textContent = 'أكد فك الربط أولاً.'; return; }
+                await mutate('class_roster', Object.assign({}, query, { action: 'update', roster_id: Number(row.id), revision: Number(row.revision), name: row.name, account_id: null }));
+                if (serial === generation) await loadRoster(false);
+            });
+            const unlinkConfirm = node('input', null, 'form-check-input'); unlinkConfirm.type = 'checkbox'; unlinkConfirm.id = 'unlink-' + row.id;
+            const label = node('label', 'أؤكد فك الربط؛ المحاولات ستظل ملك الحساب', 'form-check-label'); label.htmlFor = unlinkConfirm.id;
+            const check = node('div', null, 'form-check my-3'); check.append(unlinkConfirm, label); form.append(check, unlink);
+        }
+        details.append(form); return details;
+    }
+    async function loadRoster(append) {
+        const query = scope(false); if (!query) return; const serial = append ? generation : ++generation;
+        if (!append) clearViews();
+        const result = await request('class_roster', Object.assign({}, query, { offset: append ? rosterOffset : 0 })); if (serial !== generation) return;
+        if (!append) get('roster-rows').replaceChildren();
+        result.items.forEach(row => get('roster-rows').append(rosterRow(row, query, serial)));
+        rosterOffset = result.next_offset; get('roster-more').hidden = rosterOffset === null;
+        get('roster').hidden = false; get('report').hidden = true;
+        if (!append) get('roster-title').focus();
+        message(get('roster-rows').children.length ? 'قائمة الفصل جاهزة.' : 'قائمة الفصل فارغة. أضف أول طالب.');
+    }
+    function bindButton(id, handler) {
+        const button = get(id); button.addEventListener('click', async function () {
+            if (button.disabled) return; button.disabled = true;
+            try { await handler(); } catch (error) { fail(error); } finally { button.disabled = false; }
+        });
+    }
+    function bindForm(id, route, payload, after) {
+        const form = get(id); form.addEventListener('submit', async function (event) {
+            event.preventDefault(); if (!form.reportValidity() || mutationBusy) return;
+            const button = form.querySelector('button[type="submit"]'); button.disabled = true;
+            try {
+                const data = payload(new FormData(form)); if (!data) return;
+                await mutate(route, data); form.reset(); await after();
+            } catch (error) { fail(error); } finally { button.disabled = false; }
+        });
+    }
+    get('year').addEventListener('change', () => updateClasses()); get('class').addEventListener('change', changeClass);
+    get('quiz').addEventListener('change', () => { generation++; clearViews(); });
+    bindButton('retry', loadContext); bindButton('report-button', () => loadReport(false)); bindButton('report-more', () => loadReport(true));
+    bindButton('roster-button', () => loadRoster(false)); bindButton('roster-more', () => loadRoster(true)); bindButton('questions-load', loadQuestions);
+    bindForm('add-student', 'class_roster', function (data) { const query = scope(false); return query && Object.assign({}, query, { action: 'add', name: data.get('name') }); }, () => loadRoster(false));
+    bindForm('add-year', 'class_years', data => ({ action: 'year', label: data.get('label'), starts_on: data.get('starts_on'), ends_before: data.get('ends_before') }), loadContext);
+    bindForm('add-class', 'class_years', data => ({ action: 'class', academic_year_id: Number(data.get('academic_year_id')), name: data.get('name') }), loadContext);
+    bindForm('add-course', 'class_years', function (data) { const query = scope(false), c = currentClass(); return query && Object.assign({}, query, { action: 'course', course_id: Number(data.get('course_id')), revision: Number(c.revision) }); }, loadContext);
+    bindForm('teacher-form', 'staff_authorization', data => ({ action: 'teacher', account_id: Number(data.get('account_id')), active: data.get('active') === 'true' }), loadContext);
+    bindForm('assignment-form', 'staff_authorization', function (data) { const query = scope(false); return query && Object.assign({}, query, { action: 'assignment', account_id: Number(data.get('account_id')), active: data.get('active') === 'true' }); }, loadContext);
+    loadContext();
+})();
