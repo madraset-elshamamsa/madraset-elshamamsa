@@ -461,3 +461,12 @@ Unrelated full-content build timeout and L5 count limitation remain unchanged. T
 - [x] Finite/reduced motion, narration/media failure, local-only progress and no-JS reading pass.
 - [x] Existing publisher dry-run contains one HTML and no deletes.
 - [ ] Human artwork/alt/script/listening approval and separately reviewed production upload sets.
+
+
+### Incense narration — eight supplied files, 2026-10-12
+
+- [x] PLAN_APPROVED/MIGRATION_APPROVED and separate explicit eight-recording human content approval received.
+- [x] Originals preserved, source/output hashes/durations/codec recorded, full decode passed.
+- [x] Eight existing MP3 slots; local advancing playback/mapping, one player, no autoplay, mute, replay, retry and navigation/page exit pass.
+- [x] Eight absent keys and individual-copy dry runs verified; no new uploader, code/HTML or other lesson changes.
+- [ ] Exact production copies, CDN hashes/MIME/cache and live playback verification.
