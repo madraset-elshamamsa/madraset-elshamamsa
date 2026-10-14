@@ -596,7 +596,7 @@
 .el-reader-wrap.el-reader-wrap--al7an .el-content .el-coptic,
 .el-reader-wrap.el-reader-wrap--al7an .el-content .el-coptic-block,
 .el-reader-wrap.el-reader-wrap--al7an .el-content .el-coptic-cell,
-.el-reader-wrap.el-reader-wrap--al7an .el-content .el-hymn-coptic {
+.el-reader-wrap.el-reader-wrap--al7an .el-hymn-coptic {
     direction: rtl;
     text-align: left;
     unicode-bidi: isolate;
