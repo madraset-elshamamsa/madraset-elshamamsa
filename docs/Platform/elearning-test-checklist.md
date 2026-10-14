@@ -100,7 +100,7 @@ For each lesson:
 - [ ] Readable fixtures and content contain real UTF-8 characters, not mojibake or `\uXXXX` escapes.
 - [ ] Every promoted Coptic passage and Coptic-only table cell is compared to the canonical source.
 - [ ] Combining marks, including U+0300, remain attached to their intended base characters.
-- [ ] Coptic passages and Coptic-only table cells render as one LTR isolate inside RTL content.
+- [ ] Al7an Coptic passages and Coptic-only table cells render RTL and left aligned in a bidi isolate, including typed hymns and existing CDN fragments. Other subjects retain LTR isolates. Verify both fonts/themes, combining marks, punctuation and line breaks; preserve table grid order.
 - [ ] FreeSerifAvvaShenouda is the default lesson font and Noto Sans Coptic remains selectable.
 - [ ] Recognized legacy Al7an encoding converts to Unicode correctly.
 - [ ] Unsupported legacy characters preserve the original text and activate the legacy-font fallback.

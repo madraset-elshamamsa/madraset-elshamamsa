@@ -76,8 +76,10 @@ For every candidate:
 4. Review tables and merges against the source, including `gridSpan`, vertical merges,
    headers, reading order, and any meaningful run colors.
 5. Preserve real Unicode Arabic and Coptic. Compare every promoted Coptic passage and
-   Coptic-only table cell to the canonical source. Keep them in an LTR bidi isolate inside
-   the RTL lesson and verify combining marks stay with their base characters.
+   Coptic-only table cell to the canonical source. For Al7an, render them RTL and left aligned in a bidi isolate (user-approved rule,
+   2026-10-14; reader1103). Other subjects retain LTR Coptic isolates. Text direction
+   must not reverse table columns or change Unicode order; verify combining marks
+   stay with their base characters in both fonts.
 6. Prefer the unmodified FreeSerifAvvaShenouda lesson font, with Noto Sans Coptic as the
    persistent alternative. For embedded Al7an content, convert only recognized legacy
    encoding; preserve the original and use the legacy font when a character is unsupported.

@@ -142,6 +142,22 @@ function elearning_fetch_hymn_lesson(object $database, int $hymnId): ?array
     return is_array($hymn) ? $hymn : null;
 }
 
+// Apply the approved Al7an direction to existing CDN fragments at the reader boundary.
+// Preserve all teaching, inline marks and table geometry; only Coptic tag dir changes.
+function elearning_apply_al7an_coptic_direction(string $html): string
+{
+    return preg_replace_callback('~<[a-z][a-z0-9]*\b[^>]*>~i', static function (array $tag): string {
+        if (!preg_match('~\bclass\s*=\s*(["\'])(.*?)\1~is', $tag[0], $classes)
+            || !preg_match('~(?:^|\s)(?:el-coptic(?:-block|-cell)?|el-hymn-coptic(?:-legacy)?)(?:\s|$)~', $classes[2])) {
+            return $tag[0];
+        }
+        if (preg_match('~\sdir\s*=~i', $tag[0])) {
+            return preg_replace('~\sdir\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)~i', ' dir="rtl"', $tag[0]);
+        }
+        return substr($tag[0], 0, -1) . ' dir="rtl">';
+    }, $html) ?? $html;
+}
+
 function elearning_render_hymn_rows(array $coptic, array $transliteration, array $arabic, bool $renderAbbreviations = false): string
 {
     $rowCount = max(count($coptic), count($transliteration), count($arabic));
@@ -152,7 +168,7 @@ function elearning_render_hymn_rows(array $coptic, array $transliteration, array
         $copticText = $coptic[$index] ?? '';
         if ($copticText !== '') {
             [$displayText, $textClass] = elearning_hymn_coptic_display($copticText);
-            $parts[] = '<p class="' . $textClass . '" lang="cop" dir="ltr">'
+            $parts[] = '<p class="' . $textClass . '" lang="cop" dir="rtl">'
                 . ($renderAbbreviations ? elearning_hymn_abbreviation_markup($displayText) : elearning_hymn_escape_lines($displayText)) . '</p>';
         }
         if (($transliteration[$index] ?? '') !== '') {
