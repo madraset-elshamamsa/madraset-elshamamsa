@@ -113,6 +113,7 @@ $hasReadyForLiturgyActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"
 $hasServiceVestmentsActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])service-vestments\1/', $lessonContent) === 1;
 $hasIconostasisActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])iconostasis\1/', $lessonContent) === 1;
 $hasIncenseActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])incense\1/', $lessonContent) === 1;
+$hasLiturgicalBooksActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])liturgical-books\1/', $lessonContent) === 1;
 $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
     || str_contains($lessonContent, 'el-coptic');
 ?>
@@ -161,6 +162,9 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
     <?php endif; ?>
     <link rel="stylesheet"
         href="https://assets.madraset-elshamamsa.com/content/elearning/elearning-content.css" />
+    <?php if ($hasLiturgicalBooksActivity): ?>
+        <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-liturgical-books.css?v=1" />
+    <?php endif; ?>
     <?php if ($hasIncenseActivity): ?>
         <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-incense.css?v=2" />
     <?php endif; ?>
@@ -214,7 +218,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
             <!-- Lesson Content -->
             <article class="el-lesson-content mb-5" id="el-lesson-content">
                 <!-- Outline -->
-                <?php if (!empty($outline) && !$hasLettersActivity && !$hasConversationActivity && !$hasNumbersActivity && !$hasReadyForLiturgyActivity && !$hasServiceVestmentsActivity && !$hasIconostasisActivity && !$hasIncenseActivity): ?>
+                <?php if (!empty($outline) && !$hasLettersActivity && !$hasConversationActivity && !$hasNumbersActivity && !$hasReadyForLiturgyActivity && !$hasServiceVestmentsActivity && !$hasIconostasisActivity && !$hasIncenseActivity && !$hasLiturgicalBooksActivity): ?>
                     <nav id="el-lesson-outline" class="el-lesson-outline" aria-label="محتويات الدرس">
                         <p class="el-lesson-outline__title">
                             <i class="fas fa-list mx-2" aria-hidden="true"></i>
@@ -449,6 +453,9 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
     <?php endif; ?>
     <?php if ($hasIconostasisActivity): ?>
         <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-iconostasis.js?v=6" defer></script>
+    <?php endif; ?>
+    <?php if ($hasLiturgicalBooksActivity): ?>
+        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-liturgical-books.js?v=1" defer></script>
     <?php endif; ?>
     <?php if ($hasIncenseActivity): ?>
         <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-incense.js?v=3" defer></script>

@@ -72,6 +72,18 @@
       "r2Key": "static-js-css/articles/Ma3lomat/assets/exodus-journey/tour.js",
       "contentType": "text/javascript; charset=utf-8",
       "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "elearning/css/elearning-liturgical-books.css",
+      "r2Key": "static-js-css/elearning/elearning-liturgical-books.css",
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "elearning/js/elearning-liturgical-books.js",
+      "r2Key": "static-js-css/elearning/elearning-liturgical-books.js",
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
     }
   ]
 }

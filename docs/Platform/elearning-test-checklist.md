@@ -669,3 +669,85 @@ For each failure, record role, year/class/quiz, action, expected/actual behavior
 browser/device and a screenshot. Keep real student details and account identifiers
 out of public PR comments. Mark unavailable legacy/media/large-roster cases as
 not tested rather than passing them.
+
+
+### Church Reading Books local review — 2026-10-13
+
+- [x] Approved exact current DOCX/PDF edition; printed pages 17–19 / PDF pages 18–20; originals unchanged.
+- [x] 53-occurrence retention ledger, seven byte-identical original illustrations, five stages/seven books/four readings/eleven questions; exact canonical/mirror.
+- [x] Three reference-based scenes use our church setting; PNG masters/variants/reference originals retained and excluded from the active ten-image delivery set as appropriate. All WebP decoded pixels match their PNGs.
+- [x] Eleven scripts/simple numbered filenames; one shared player, no page-load autoplay, retry/mute/navigation interruption and browser-local practice. No recordings supplied.
+- [x] Website/full content builds and validation pass; existing baseline 71/72 tests, with unrelated L5 36-versus-37 failure unchanged.
+- [ ] Human teaching/deduplication/Coptic, original/new artwork/alt and script approval; eleven supplied recordings with separate listening/content approval.
+- [ ] MDX promotion and prepared guarded integration/manifest activation after review.
+- [ ] PHP lint/true PHP reader render (PHP unavailable; Docker stopped), real recording decode/playback, and all separately reviewed production sets.
+
+New checks/screenshots stay ignored outside release inputs. No commit, PR, upload, publication, deployment, SQL or curriculum/main-checkout changes. See elearning-liturgical-books-activity.md and the content review/release packet for exact gates and verification limits.
+
+
+### Church Reading Books revision 2 — 2026-10-13
+
+- [x] Fresh PLAN_APPROVED; four reading groups confirmed; new child-friendly Coptic avatar authoring explicitly authorized.
+- [x] Seven reference scenes and nine reusable transparent saints; four altar stands/two per side, no standing cross, two visible deacons, facing choirs/priest in black and solo Defnar. Earlier versions/references preserved.
+- [x] Katameros-only labelled magnifying reveal, finite animation, reduced-motion immediate entry, stale-transition/audio cancellation.
+- [x] All source IDs and seven original image hashes retained; canonical/mirror identical; pending MDX compiles and remains excluded from release inputs.
+- [x] All 16 active WebPs have exact RGBA matches; avatar alpha preserved; names/roles are real Arabic outside images, consistent Luke/John reuse and qualified David label.
+- [x] Website build/manifest; ten existing local scenarios/88 question rounds; seven new zoom/avatar/responsive/cancellation scenarios; native RTL touch, both Coptic fonts, media/player recovery.
+- [ ] Separate teaching/Coptic/retention, all artwork/identity/alt, revised scripts and supplied-recording listening approvals.
+- [ ] PHP rendering/lint, source promotion/guarded integration and each separately reviewed production set.
+
+New checks remain ignored. L5 baseline 36-versus-37 failure unchanged. No commit/PR/upload/publication/deployment/SQL action; uploaded/deleted 0.
+
+
+## Revision 3 — 2026-10-14, local review
+
+PLAN_APPROVED authorizes the seven image changes. Bible scene explicitly accepted unchanged. New selected scenes: agpeya-prayer-v3 (closer framing, four candle stands only, parish Mary icon), katameros-reading-v2 (Christ icon), euchologion-prayer-v6 (rear priest view toward sanctuary east wall, one deacon, four stands), psalmody-choirs-v3 (black priest without trailing headcloth, parish Mary/Christ icons), synaxar-reading-v4 and defnar-chant-v4 (Christ icon). Peter v2 holds only an epistle book; both keys removed. Artwork generated with built-in ImageGen; exact prompts, inputs, hashes and delivery metadata are in the media ledger. All revised art/alt/saint-identity acceptance remains pending.
+
+User explicitly requested removal of “تفصيل من ملابس الخدمة في المنهج” and source/image14.jpeg. It is excluded from the lesson and future upload set; the source DOCX/PDF and byte-identical extracted original remain preserved. No source teaching paragraph removed. Active prospective media set now has 22 images: seven scene WebPs, nine avatar WebPs, six original context images. Earlier active-set descriptions are superseded by this inventory and the media ledger. No commit/PR/upload/deploy; uploaded 0, deleted 0. Scripts/listening/teaching/Coptic and exact production upload approvals remain distinct.
+
+Revision 3 verification: 10 browser scenarios and 88 full-question rounds passed; seven reveal/keyboard/cancellation/portrait/theme/mobile-clearance scenarios passed. Source IDs, six displayed originals, explicit vestment-image exclusion, exact website/content mirror and 21-record content validation passed. Selected WebPs decode to identical RGBA pixels as PNG masters; Peter transparency verified. Temporary checks remain ignored. No CSS/JS behavior changed in this revision. Existing PHP/runtime and recording/listening limitations remain; no new recording approval inferred.
+
+
+## Revision 4 — 2026-10-14, local review
+
+PLAN_APPROVED authorizes five scene corrections. katameros-reading-v3, synaxar-reading-v6 and defnar-chant-v6 place the Christ frame immediately adjacent to the sanctuary doorway with its edge visible. euchologion-prayer-v7 removes the deacon and excludes side mural decorations in a tighter rear-priest composition while retaining the open book and four candlestands. psalmody-choirs-v4 restores the central sanctuary curtain motif from the supplied الإبصلمودية.jpg reference, without screenshot controls or new inscriptions; two facing choirs and the black priest without طيلسانة remain. Low-resolution curtain artwork needs human visual acceptance. Exact prompts/input hashes/delivery bytes are in the media ledger; built-in ImageGen used. Previous versions and source originals preserved.
+
+Active proposed delivery set remains 22 images: seven scenes, nine avatars and six original context images. The vestment detail image/caption remain excluded by explicit user request. New artwork and alt acceptance remain pending; teaching/Coptic/scripts/listening/production migration approvals remain separate. No commit, PR, upload, publication or deployment; uploaded 0, deleted 0.
+
+
+## Approved scene-plan clarification — 2026-10-14
+
+User clarified that the lectern itself must align directly before the Christ icon, and the curtain must depict the Virgin Mary as in the supplied الإبصلمودية.jpg. Final selected lectern scenes are katameros-reading-v5, synaxar-reading-v8 and defnar-chant-v8: book/lectern centres align below Christ frame beside the sanctuary jamb; Mary/Christ Child embroidered curtain motif remains visible and follows the Psalmody reference. psalmody-choirs-v4 retains the same curtain motif. euchologion-prayer-v7 retains priest alone with the side mural decorations excluded. No source teaching changed. This is refinement within the five-scene PLAN_APPROVED, not production/artwork acceptance.
+
+Earlier iterations preserved and excluded from active delivery. Active proposed delivery remains 22 images. Prompt/input/hash records are in the media ledger; built-in ImageGen used. Human artwork/identity/alt acceptance, teaching/Coptic/script/listening and exact production migration approvals remain separate. No commit/PR/upload/publication/deployment; uploaded 0, deleted 0.
+
+Final clarified-scene verification (2026-10-14): 10 browser scenarios and 88 question rounds passed, without page errors or horizontal overflow. Mobile Synaxar screenshot visually inspected: aligned lectern, Christ frame and Mary/Child curtain remain visible. Source IDs, exact fragment mirror, six displayed originals and explicit vestment-context exclusion pass; pending draft MDX compiles. New WebPs match PNG RGBA pixels exactly. No CSS/JS or official completion behavior changed. PHP/runtime and recording/listening limitations remain. Artwork acceptance is still pending; uploaded/deleted 0.
+
+
+## Natural parish layout, book order and epistle scrolls — 2026-10-15
+
+PLAN_APPROVED authorizes the natural Agpeya-photo layout and book sequence Bible, Agpeya, Katameros, Euchologion, Synaxar, Psalmody, Defnar. Selected lectern scenes: katameros-reading-v6, synaxar-reading-v9, defnar-chant-v9. Lecterns stand before the right-side Christ icon area, outside the sanctuary entrance, with natural perspective rather than exaggerated vertical stacking. Mary/Child curtain motif preserved. Gallery thumbnails, teaching cards and book practice follow the new order. Source-ID teaching text compared unchanged; curriculum originals preserved.
+
+Peter v3 holds exactly two separate closed rolled scrolls; James v2 holds one. Jude v1 already holds one and is retained unchanged. Arabic names/roles remain native text; alt text updated. Built-in ImageGen prompts, input/output hashes, selected assets and retired versions are in the media ledger. Proposed active image set remains 22 objects.
+
+Narration mapping now uses 05-synaxar-v1.mp3 and 06-psalmody-v1.mp3; scripts stay attached to correct books, no supplied recordings exist or were renamed. Audio content/listening approval remains separate. New art/identity/alt, teaching/Coptic and exact production uploads remain pending. No commit/PR/upload/publication/deployment; uploaded 0, deleted 0.
+
+2026-10-15 verification: six new browser scenarios passed for book order, next/back/RTL keyboard navigation, 05-Synaxar/06-Psalmody mapping and scroll-image loading across 360/768/1280 in both themes. Existing 10 browser scenarios and 88 question rounds also passed, without page errors or overflow. Mobile dark scroll portraits and desktop natural Katameros screenshot visually reviewed. All source teaching text compared unchanged during reorder; exact mirrored fragment and pending MDX compile checks passed; content validation passed 21 review records/6 courses/10 Coptic reviews. Source DOCX hash remains d11b53c53fdf442d30bf4d26b999ef1b43b9774ea11a7eadec54f791f810b5c2. PHP/runtime and recording/listening limitations remain. Temporary checks/screenshots stay ignored; no upload or publication.
+
+
+## Position 3 and supplied recordings — 2026-10-15
+
+User clarified the diagram: (1) sanctuary, (2) Christ icon beside it, (3) wooden lectern forward of that right-side icon. The far-right wooden lectern in الأجبية.jpg is the layout reference; the central deacon before the altar is not. New selected scenes katameros-reading-v7, synaxar-reading-v10 and defnar-chant-v10 show a narrow freestanding carved wooden lectern and its base wholly to the right of the sanctuary approach, leaving the doorway floor clear. Mary/Child curtain and established character identities retained; new art/alt acceptance pending. Prompt sets and exact hashes are in the media ledger; built-in ImageGen used.
+
+Eleven supplied originals named 1.m4a.mp4 through 11.m4a.mp4 have been preserved in place and copied byte-identically under website cdn/audio/elearning/liturgical-books/originals/ (not for upload). Local delivery MP3s are the eleven agreed filenames, including 05-synaxar and 06-psalmody. Source/delivery hashes, codecs, sizes, durations and successful technical decoding are recorded. No trimming, loudness processing or content edits. Original copies/PNG masters/retired artwork remain excluded from proposed upload.
+
+Current proposed delivery is 22 images plus 11 audio objects. Historical missing-recording notes are superseded: real clips now supplied and locally prepared. Script and human listening/content approvals remain pending for every clip; successful decode does not approve spoken content. No production action; exact reviewed MIGRATION_APPROVED still required per upload set. Uploaded 0; deleted 0.
+
+
+2026-10-15 audio verification: all eleven source and MP3 copies decode; source/original-copy/delivery hashes rechecked. All eleven clips played in four mobile/desktop theme combinations (44 playbacks total), using one player. Replay, mute, stage navigation, controlled missing-file retry and pagehide stop handler passed. Seven reading-gallery/zoom/mobile/short-screen/reduced-motion scenarios passed. The supplied sources are AAC audio-only streams inside MP4 containers despite the double .m4a.mp4 names. Every script and human listening/content acceptance remains pending.
+
+A mobile fractional sizing/scroll loop was reproduced with frame measurements. The lesson-scoped JS now ignores subpixel size changes smaller than one CSS pixel while continuing to reserve the actual sticky-footer bounds. Normal clicks are stable; no forced clicks used. Website build and seven-reference asset-manifest validation passed; lesson JS syntax passed. Temporary diagnostics/tests/screenshots stay ignored. Preview was restarted after build to reload the current CSS manifest. PHP/true LMS reader verification remains unavailable; this preview is the local fixture shell.
+
+## Final release approvals — 2026-10-15
+
+User explicitly approved lesson 1029 teaching, retention/Coptic decisions, illustrations, alt text and narration scripts; separately confirmed listening to and approval of all 11 recordings, including corrected Synaxar/Psalmody assignments, in Codex on 2026-10-15. These dated decisions supersede historical pending/missing-recording notes. Separate exact MIGRATION_APPROVED received for the named 33-media, 21-website-CD and single-HTML inventories. No source, artwork, script or recording bytes changed by recording these approvals. Promotion and deployment verification follow; this record does not claim production success. PHP syntax CI passed on website PR 143; real LMS verification remains a live release check.
