@@ -97,6 +97,33 @@ function elearning_hymn_abbreviation_markup(string $text): string
 
 function elearning_hymn_reviewed_coptic_rows(int $hymnId, array $rows): array
 {
+    // Reader1112 / hymn20: exact source-guarded display transcription reviewed
+    // against L4-Primary-5&6_v3.pdf, printed77 / PDF78 (2026-10-15).
+    // P(_u displays as Ⲡ⳪; source bars cover ⲥⲗ, ⲉⲑ and ⲅ only.
+    // Keep canonical storage and the global legacy converter unchanged.
+    if ($hymnId === 20) {
+        $source = [
+            'Tenoveh `ncwk qen penh3t t3r4 : tenerho5 qatekh3 : ovoh tenkw5 `nca pekho : F5 `mper52ipi nan',
+            'Alla ariovi neman : kata tekmet`epik3c : nem kata `p`a2ai `nte peknai : P(_u aribo30in eron',
+            'Mare tenprocevx3 penn3b : `i e`p2wi `mpek`m0o : `m`fr35 `nhanslil `nte hanwili : nem hanmaci evkeniwovt',
+            '`Mperer`pwb2 `n5dia03k3 : 03etakcemn3tc nem nenio5 : Abraam Icaak Iakwb : Pi=cl pe=e=0v `ntak',
+            '`Cmov `ePu nilaoc t3rov : nifvl3 niacpi `nlac : hwc ero4 ma`wov na4 : arihovo sac4 2a nieneh',
+            'Twbh `mPu e`hr3i egwn : `w pi=j `nalov `najioc : Cedrak Micak Abdenajw : `nte4xa nennobi nan ebol',
+        ];
+        if ($rows !== $source) {
+            return $rows;
+        }
+
+        return [
+            'Ⲧⲉⲛⲟⲩⲉϩ ⲛ̀ⲥⲱⲕ ϧⲉⲛ ⲡⲉⲛϩⲏⲧ ⲧⲏⲣϥ : ⲧⲉⲛⲉⲣϩⲟϯ ϧⲁⲧⲉⲕϩⲏ : ⲟⲩⲟϩ ⲧⲉⲛⲕⲱϯ ⲛ̀ⲥⲁ ⲡⲉⲕϩⲟ : Ⲫϯ ⲙ̀ⲡⲉⲣϯϣⲓⲡⲓ ⲛⲁⲛ',
+            'Ⲁⲗⲗⲁ ⲁⲣⲓⲟⲩⲓ ⲛⲉⲙⲁⲛ : ⲕⲁⲧⲁ ⲧⲉⲕⲙⲉⲧⲉ̀ⲡⲓⲕⲏⲥ : ⲛⲉⲙ ⲕⲁⲧⲁ ⲡ̀ⲁ̀ϣⲁⲓ ⲛ̀ⲧⲉ ⲡⲉⲕⲛⲁⲓ : Ⲡ⳪ ⲁⲣⲓⲃⲟⲏⲑⲓⲛ ⲉⲣⲟⲛ',
+            'Ⲙⲁⲣⲉ ⲧⲉⲛⲡⲣⲟⲥⲉⲩⲭⲏ ⲡⲉⲛⲛⲏⲃ : ⲓ̀ ⲉⲡ̀ϣⲱⲓ ⲙ̀ⲡⲉⲕⲙ̀ⲑⲟ : ⲙ̀ⲫ̀ⲣⲏϯ ⲛ̀ϩⲁⲛϭⲗⲓⲗ ⲛ̀ⲧⲉ ϩⲁⲛⲱⲓⲗⲓ : ⲛⲉⲙ ϩⲁⲛⲙⲁⲥⲓ ⲉⲩⲕⲉⲛⲓⲱⲟⲩⲧ',
+            'Ⲙ̀ⲡⲉⲣⲉⲣⲡ̀ⲱⲃϣ ⲛ̀ϯⲇⲓⲁⲑⲏⲕⲏ : ⲑⲏⲉⲧⲁⲕⲥⲉⲙⲛⲏⲧⲥ ⲛⲉⲙ ⲛⲉⲛⲓⲟϯ : Ⲁⲃⲣⲁⲁⲙ Ⲓⲥⲁⲁⲕ Ⲓⲁⲕⲱⲃ : Ⲡⲓⲥ̅ⲗ̅ ⲡⲉⲉ̅ⲑ̅ⲩ ⲛ̀ⲧⲁⲕ',
+            'Ⲥ̀ⲙⲟⲩ ⲉ̀Ⲡ⳪ ⲛⲓⲗⲁⲟⲥ ⲧⲏⲣⲟⲩ : ⲛⲓⲫⲩⲗⲏ ⲛⲓⲁⲥⲡⲓ ⲛ̀ⲗⲁⲥ : ϩⲱⲥ ⲉⲣⲟϥ ⲙⲁⲱ̀ⲟⲩ ⲛⲁϥ : ⲁⲣⲓϩⲟⲩⲟ ϭⲁⲥϥ ϣⲁ ⲛⲓⲉⲛⲉϩ',
+            'Ⲧⲱⲃϩ ⲙ̀Ⲡ⳪ ⲉϩ̀ⲣⲏⲓ ⲉϫⲱⲛ : ⲱ̀ ⲡⲓⲅ̅ ⲛ̀ⲁⲗⲟⲩ ⲛ̀ⲁⲅⲓⲟⲥ : Ⲥⲉⲇⲣⲁⲕ Ⲙⲓⲥⲁⲕ Ⲁⲃⲇⲉⲛⲁⲅⲱ : ⲛ̀ⲧⲉϥⲭⲁ ⲛⲉⲛⲛⲟⲃⲓ ⲛⲁⲛ ⲉⲃⲟⲗ',
+        ];
+    }
+
     // The published morning doxology has one stray trailing > in verse six.
     // Limit the correction to that exact reviewed source row.
     if ($hymnId === 123 && ($rows[5] ?? null) === 'Ete fai pe I3covc : pimici ebolqen `fiwt : avmac4 nan ebol`nq35 : a4er penjenoc `nremhe >') {

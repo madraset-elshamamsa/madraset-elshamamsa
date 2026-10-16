@@ -192,3 +192,12 @@ R2: dry-run plan recorded; upload awaits MIGRATION_APPROVED; deletes=0
 - SQL remains review-only and unexecuted
 - Any R2 action has an exact reviewed upload inventory, separate migration approval, and
   a reported delete count of zero
+
+
+## Exact Coptic abbreviation and overline review
+
+Legacy punctuation is source evidence, not a complete transcription rule. Never apply an overline to a whole Coptic word merely because an equals marker occurs somewhere in its legacy token. Inspect the original PDF/font and the exact affected letter range; compare Unicode code points and both reader fonts at mobile and desktop sizes. Converter success and span counts do not prove the glyphs or overline extent are correct.
+
+For reader1112 / typed hymn20 (تين أويه إنسوك), the original L4 printed77 / PDF78 requires Ⲡ⳪ instead of the stray-punctuation display Ⲡ(_⳪. The bars belong only to ⲥⲗ in Ⲡⲓⲥ̅ⲗ̅, to ⲉⲑ in ⲡⲉⲉ̅ⲑ̅ⲩ, and to ⲅ in ⲡⲓⲅ̅. Preserve the initial letters and the final ⲩ without extra overlines. This dated user correction supersedes the earlier whole-token proposal for these exact hymn20 samples; retain that historical approval evidence.
+
+Use an exact hymn/source-row guard for reviewed display transcriptions. Preserve stored canonical text, punctuation elsewhere, original source evidence, line breaks, direction and table geometry. Do not broaden the global converter or a generic abbreviation allowlist from one reviewed example. A changed canonical row must not silently inherit an old reviewed transcription. Record source hashes, expected glyphs and marks, untouched-hymn regressions and final live-reader evidence.
