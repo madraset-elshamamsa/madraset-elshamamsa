@@ -105,3 +105,7 @@ Canonical/mirror candidate SHA-256: 5aaddf7e1e4d5f2db3030bf1eaa12396a265ff55adc0
 Verification: Vite build/JS syntax, content validation, nine exact postprocessed outputs, source/mirror/art/audio comparisons, behavior/failure/keyboard/focus/compatibility checks pass. Browser verified both full pictures without horizontal overflow at 320×568,360×520,360×740,667×375,768×1024,844×390,1280×800. Temporary tests/screenshots remain ignored. No agent-created verification cases are committed or uploaded.
 
 Pending release inventory: one HTML (44123 bytes), existing website CD copying 16 page assets (only the two marriage files change) plus seven Vite assets; no media/audio upload and no deletions. Fresh rollback backup of the currently deployed interactive HTML is saved locally. This follow-up is local only; prior production remains intact and exact MIGRATION_APPROVED is still required for the changed set.
+
+## Follow-up deployment authorization — 2026-10-17
+
+Exact MIGRATION_APPROVED received for the verified box-navigation candidate, SHA-256 5aaddf7e1e4d5f2db3030bf1eaa12396a265ff55adc08fa7f951a85eb0a30591. Inventory: one HTML (44123 bytes), normal website CD copying 16 page assets and 7 Vite assets; no image/audio uploads and no deletes. Reader CSS/JS cache URLs use v2. Local hashes and the current production HTML ETag still match the reviewed inventory and rollback backup. This authorizes deployment; completion is recorded separately.
