@@ -84,6 +84,18 @@
       "r2Key": "static-js-css/elearning/elearning-liturgical-books.js",
       "contentType": "text/javascript; charset=utf-8",
       "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "elearning/css/elearning-marriage.css",
+      "r2Key": "static-js-css/elearning/elearning-marriage.css",
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "elearning/js/elearning-marriage.js",
+      "r2Key": "static-js-css/elearning/elearning-marriage.js",
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
     }
   ]
 }
