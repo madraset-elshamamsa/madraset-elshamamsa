@@ -1,0 +1,56 @@
+/* MDB 8.2 supplies layout, spacing, controls and paired theme surfaces.
+   Scoped exceptions: drawing-relative map markers, stable measured scene clearance,
+   persistent box layout, finite reveals, focus/44px targets and answer states. */
+.el-marriage { color: var(--mdb-body-color); background: var(--mdb-body-bg); font: 1.05rem/1.85 Cairo, Arial, sans-serif; }
+.el-marriage [hidden] { display: none !important; }
+.el-marriage :is(h2,h3,h4,strong) { color: inherit; font-family: inherit; }
+.el-marriage :is(section,article) { scroll-margin-top: 7rem; }
+.el-marriage .btn, .el-marriage summary { min-height: 44px; min-width: 44px; white-space: normal; }
+.el-marriage :is(a,button,summary,[tabindex]):focus-visible { outline: 3px solid var(--mdb-primary-text-emphasis); outline-offset: 3px; }
+.el-marriage .btn-outline-primary { color: var(--mdb-primary-text-emphasis); border-color: var(--mdb-primary-text-emphasis); }
+.el-marriage__scene { display:block; width:100%; height:auto; max-height:420px; object-fit:contain; margin-inline:auto; }
+/* Image-relative hit areas are the one layout MDB cannot express. Physical left
+   coordinates follow the drawing, independently of RTL text direction. */
+.el-marriage__box-map { position:relative; max-width:630px; margin-inline:auto; }
+.el-marriage__box-map .el-marriage__scene { max-height:none; }
+/* Number badges, visit checks and drawing-relative hit areas cannot be
+   expressed with MDB utilities; named MDB links provide 44px equivalents. */
+.el-marriage__hotspot { position:absolute; min-width:24px; min-height:24px; border:2px solid transparent; border-radius:.4rem; }
+.el-marriage__hotspot:hover, .el-marriage__hotspot:focus-visible, .el-marriage__hotspot[aria-current="step"] { border-color:var(--mdb-primary-text-emphasis); background:transparent; }
+.el-marriage__marker { position:absolute; top:0; right:0; display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--mdb-body-bg); color:var(--mdb-primary-text-emphasis); border:2px solid var(--mdb-primary-text-emphasis); font-size:.8rem; font-weight:700; line-height:1; }
+.el-marriage__hotspot[aria-current="step"] .el-marriage__marker { background:var(--mdb-primary-text-emphasis); color:var(--mdb-body-bg); }
+.el-marriage__visited { position:absolute; bottom:0; left:0; display:grid; place-items:center; width:16px; height:16px; border-radius:50%; background:var(--mdb-success-bg-subtle); color:var(--mdb-success-text-emphasis); border:1px solid currentColor; font:bold .9rem/1 Arial,sans-serif; }
+/* Physical coordinates follow the seven raster compartments. Numbered DOM
+   order remains the teaching order; equivalent named MDB targets are 44px. */
+.el-marriage [data-box-stop="vestments"] { left:23%; top:47%; width:18%; height:15%; }
+.el-marriage [data-box-stop="ribbon"] { left:42%; top:47%; width:12%; height:15%; }
+.el-marriage [data-box-stop="rings"] { left:55%; top:47%; width:12%; height:15%; }
+.el-marriage [data-box-stop="oil"] { left:68%; top:47%; width:11%; height:15%; }
+.el-marriage [data-box-stop="crowns"] { left:20%; top:64%; width:27%; height:15%; }
+.el-marriage [data-box-stop="cloth"] { left:49%; top:64%; width:13%; height:15%; }
+.el-marriage [data-box-stop="table"] { left:64%; top:64%; width:16%; height:15%; }
+.el-marriage [data-object-list] .btn { font-size:.85rem; text-transform:none; }
+@media (max-width:480px) { .el-marriage__hotspot { min-width:24px; min-height:24px; } .el-marriage__marker { width:20px; height:20px; font-size:.7rem; } .el-marriage__visited { width:14px; height:14px; font-size:.75rem; } }
+@media (min-width:992px) { .el-marriage [data-tour-layout] > .col-12:first-child { align-self:stretch; } .el-marriage [data-tour-box-slot] { position:sticky; top:5rem; } }
+.el-marriage__scene-frame { position:relative; }
+.el-marriage[data-enhanced="true"] .el-marriage__visual { height:var(--el-marriage-scene-height,360px); }
+.el-marriage[data-enhanced="true"] .el-marriage__scene-frame, .el-marriage[data-enhanced="true"] .el-marriage__scene-frame > figure:first-child, .el-marriage[data-enhanced="true"] .el-marriage__scene-frame .el-marriage__scene { height:100%; max-height:none; }
+.el-marriage [data-tour-nav] > button { flex:1 1 0; min-width:0; }
+.el-marriage [data-tour-nav] .btn { padding-inline:.5rem; white-space:nowrap; }
+.el-marriage [data-shared-audio] { margin:0 !important; }
+.el-marriage [data-audio-toggle] svg { width:1.35rem; height:1.35rem; display:block; }
+.el-marriage [data-audio-slot] { flex:0 0 auto; }
+/* Keep replay beside mute without squeezing the previous/next labels on phones. */
+@media (max-width:480px) { .el-marriage [data-tour-nav] { flex-wrap:wrap; } .el-marriage [data-audio-slot] { flex-basis:100%; order:-1; } }
+.el-marriage__question-image { display:block; width:auto; height:auto; max-width:100%; max-height:220px; object-fit:contain; margin-inline:auto; }
+.el-marriage [data-answer] { flex:1 1 180px; }
+.el-marriage [aria-current="step"] { background:var(--mdb-primary-bg-subtle); color:var(--mdb-primary-text-emphasis); border-color:var(--mdb-primary-text-emphasis); }
+.el-marriage .el-marriage__hotspot[aria-current="step"] { background:transparent; }
+.el-marriage [data-evaluated="correct"] { background:var(--mdb-success-bg-subtle); color:var(--mdb-success-text-emphasis); border-color:var(--mdb-success-text-emphasis); }
+.el-marriage [data-evaluated="wrong"] { background:var(--mdb-danger-bg-subtle); color:var(--mdb-danger-text-emphasis); border-color:var(--mdb-danger-text-emphasis); }
+[data-mdb-theme="dark"] .el-marriage :is(.btn-outline-primary,[aria-current="step"]) { color:var(--mdb-primary-text-emphasis) !important; }
+[data-mdb-theme="dark"] .el-marriage [data-evaluated="correct"] { color:var(--mdb-success-text-emphasis) !important; }
+[data-mdb-theme="dark"] .el-marriage [data-evaluated="wrong"] { color:var(--mdb-danger-text-emphasis) !important; }
+.el-marriage [data-answer-feedback]:empty, .el-marriage [data-audio-status]:empty { display:none; }
+.el-marriage[data-enhanced="true"] [data-answer-fallback] { display:none; }
+@media (prefers-reduced-motion:reduce) { .el-marriage * { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
