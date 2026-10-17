@@ -1,6 +1,7 @@
 - raw DB dumps are not migrations
 - migrations are reviewed manually
 - SQL is never auto-executed by AI
+- `014_elearning_class_rosters.sql` proposes annual rosters, explicit staff authorization and audit history. It seeds only a readiness marker, never a coordinator. Verify 003/005/013 schema contracts and 009 status independently; use the offline `scripts/elearning-coordinator-proposal.php` only to generate a separately reviewed provisioning proposal. Human staging/application and backup checks are required; no SQL is run automatically.
 - each migration needs purpose, rollback note, and date
 - `006_elearning_curriculum_pilot.sql` is a generated review artifact. It keeps all pilot rows inactive and must not be executed as part of the pilot implementation.
 - `009_elearning_gamification.sql` adds private weekly goals, learning-day snapshots, and milestone badges. It is review-only and must be applied manually before enabling the gamification UI. Number 008 is reserved for the separately planned curriculum batch 2 artifact.

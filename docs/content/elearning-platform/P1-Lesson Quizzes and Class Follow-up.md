@@ -1,6 +1,6 @@
 # P1: Lesson Quizzes and Class Follow-up
 
-> Last updated: 2026-10-11 | Status: Phases 1 and 2 implemented locally; rollout pending
+> Last updated: 2026-10-12 | Status: Phases 1–3 implemented locally; human database rollout pending
 
 ## Purpose and approval
 
@@ -592,6 +592,59 @@ New verification files and captures are under ignored
 Browser checks use local mock data and rendered PHP views without a database.
 Database integration, real InnoDB concurrency, production media and legacy timezone
 compatibility were not exercised. Nothing was published, uploaded or deployed.
+
+## Phase 3 implementation record
+
+The user approved the exact Phase 3 plan with `PLAN_APPROVED`,
+`ARCHITECTURE_APPROVED`, and `SQL_APPROVED`. Phase 2 PR
+[#135](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/135)
+was verified merged at `8fce3c4`; the main worktree was fast-forwarded onto `main`
+before creating isolated branch `codex/elearning-quiz-phase3`. Unrelated work is
+preserved. See the [Phase 3 architecture and SQL review](../../Platform/elearning-phase3-rosters-and-reports.md)
+for exact routes, schema, authorization boundaries, diagrams and human preflight.
+
+Explicit database staff authorization replaces any assumption that the unused
+session-role helper grants teacher access. Coordinator provisioning is an offline,
+review-only SQL proposal for a specified account ID. Coordinators manage years,
+class course scope and teacher grants; teachers manage rosters and reports only
+within assigned class years. Public learners retain only their own history.
+
+Academic years have immutable Cairo date boundaries, with inclusive start and
+exclusive end. Each class year owns an independent roster. Account links use
+stable IDs, existence checks and explicit human confirmation; names are not matched.
+Unique class/account links, transactional audits and revision checks protect
+corrections. Linking includes earlier submissions within the year. No correction
+changes attempt ownership or replenishes the lifetime three-attempt allowance.
+
+Full-roster reports include submitted, not-submitted and unlinked students, with
+year-scoped first/best scores, attempts and last submission. Lifetime used/remaining
+counts are separate. Student details reuse saved evidence through
+`QuizAttemptEvidence`; missing evidence retains score metadata, and retraction
+continues to suppress question details. Question summaries default to each linked
+student's first year-scoped attempt and separate different saved definitions.
+
+The Arabic/RTL staff page uses MDB, responsive mobile student rows, desktop tables
+and native disclosures. Dashboard staff-entry initialization is contained in the
+new staff script rather than changing the existing dashboard script. Personal
+quiz history now hides its entire section after a successful empty result; failures
+retain retry feedback. History script cache version is 2; staff script is 1.
+No custom stylesheet, dependency or content-repository change is required.
+
+Migration 014 proposes eight additive tables and one readiness marker. It
+provisions no staff and rewrites no historical data. Migrations 005, 009 and 013
+are not assumed applied. No SQL was executed, including for local verification.
+Live schema, legacy timestamp timezone, backup/restore, real uniqueness/concurrency
+and report performance remain human staging prerequisites. No publication, upload,
+merge or deployment was performed.
+
+Local PHP lint, existing gamification checks, asset build, roster/evidence/report
+checks, 24 isolated endpoint cases with real CSRF, and browser checks pass.
+Browser checks cover manual link confirmation/correction, unlinked students,
+saved answers, summaries, hostile names, stale requests, authorization/failure
+states and 360/768/1280px RTL layouts in both themes. Review findings about CSRF
+rotation, body-size validation order and lesson-option loading races were fixed
+and rechecked. New verification cases/captures remain ignored under
+`.worktrees/quiz-phase3-verification/`; existing tests are preserved.
 
 ## Deferred scope and risks
 

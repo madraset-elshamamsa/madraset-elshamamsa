@@ -151,11 +151,11 @@
 }
 
 .el-hymn-coptic {
-    direction: ltr;
+    direction: rtl;
     font-family: var(--el-coptic-font-family);
     font-size: 1.12em;
     line-height: 1.9;
-    text-align: right;
+    text-align: left;
     unicode-bidi: isolate;
 }
 
@@ -589,4 +589,15 @@
     #el-quiz-result .alert {
         animation: none;
     }
+}
+
+/* Al7an fragments may retain older CDN markup. Keep this rule scoped to hymns.
+   MDB cannot express isolated Coptic direction across nested fragment cells. */
+.el-reader-wrap.el-reader-wrap--al7an .el-content .el-coptic,
+.el-reader-wrap.el-reader-wrap--al7an .el-content .el-coptic-block,
+.el-reader-wrap.el-reader-wrap--al7an .el-content .el-coptic-cell,
+.el-reader-wrap.el-reader-wrap--al7an .el-hymn-coptic {
+    direction: rtl;
+    text-align: left;
+    unicode-bidi: isolate;
 }

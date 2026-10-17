@@ -140,8 +140,9 @@
                     groups.get(name).append(quizItem(quiz));
                 });
                 offset = data.next_offset; more.hidden = offset === null;
-                status.textContent = list.children.length ? '' : 'لسه مفيش اختبارات مسجلة. افتح درس فيه اختبار وجرّب اللي اتعلّمته.';
-                if (firstLoad && window.location.hash === '#my-quizzes') {
+                section.hidden = list.children.length === 0;
+                status.textContent = '';
+                if (!section.hidden && firstLoad && window.location.hash === '#my-quizzes') {
                     const title = document.getElementById('el-quizzes-title'); title.tabIndex = -1; title.focus();
                 }
                 firstLoad = false;

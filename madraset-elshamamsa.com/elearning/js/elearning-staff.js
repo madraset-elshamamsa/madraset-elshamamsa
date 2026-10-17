@@ -30,14 +30,18 @@
     const initial = new URLSearchParams(window.location.search);
     function errorText(error) {
         if (error.status === 409 && error.area === 'class_years') {
-            return ({ year: 'اسم السنة مستخدم بالفعل. اخترها من القائمة أو استخدم اسماً آخر.',
+            return ({
+                year: 'اسم السنة مستخدم بالفعل. اخترها من القائمة أو استخدم اسماً آخر.',
                 class: 'يوجد فصل بهذا الاسم في السنة المختارة. اختره من القائمة أو استخدم اسماً آخر.',
-                course: 'المنهج مضاف بالفعل أو بيانات الفصل تغيّرت. أعد تحميل القائمة وراجع المناهج المضافة.' })[error.action];
+                course: 'المنهج مضاف بالفعل أو بيانات الفصل تغيّرت. أعد تحميل القائمة وراجع المناهج المضافة.'
+            })[error.action];
         }
-        return ({ 400: 'راجع البيانات المطلوبة وحاول تاني.', 401: 'سجّل دخولك من جديد عشان تتابع الفصل.',
+        return ({
+            400: 'راجع البيانات المطلوبة وحاول تاني.', 401: 'سجّل دخولك من جديد عشان تتابع الفصل.',
             403: 'الحساب لا يملك الصلاحية المطلوبة، أو انتهت جلسة الحفظ. أعد التحميل.',
             404: 'البيانات غير متاحة في الفصل والسنة المختارين. أعد تحميل القائمة.',
-            409: 'البيانات تغيّرت أو الحساب مرتبط بطالب آخر في نفس الفصل. أعد تحميل القائمة وراجع الربط.' })[error.status]
+            409: 'البيانات تغيّرت أو الحساب مرتبط بطالب آخر في نفس الفصل. أعد تحميل القائمة وراجع الربط.'
+        })[error.status]
             || 'تعذّر تحميل أو حفظ البيانات. حاول تاني؛ لا تكرر الإضافة قبل مراجعة القائمة.';
     }
     function message(text) { get('status').textContent = text; }
@@ -198,7 +202,7 @@
             const tr = node('tr');
             const labels = { submitted: 'سلّم', not_submitted: 'لم يسلّم', unlinked: 'الحساب غير مرتبط' };
             [row.name, labels[row.status], row.first_score === null ? '—' : row.first_score + '٪', row.best_score === null ? '—' : row.best_score + '٪',
-                row.year_attempts, date(row.last_submission), row.lifetime_attempts_used === null ? '—' : row.lifetime_attempts_used + ' / ' + row.attempts_remaining]
+            row.year_attempts, date(row.last_submission), row.lifetime_attempts_used === null ? '—' : row.lifetime_attempts_used + ' / ' + row.attempts_remaining]
                 .forEach((value, index) => { const cell = node('td', value); if (index === 6) cell.dir = 'ltr'; tr.append(cell); });
             const cell = node('td');
             if (row.status === 'submitted') cell.append(action('محاولات ' + row.name, () => loadStudent(query, row, serial)));
@@ -226,8 +230,10 @@
         message(totals.roster_total ? 'التقرير جاهز.' : 'قائمة الفصل فارغة. أضف الطلاب من إدارة القائمة.');
     }
     function trusted(url) {
-        try { const u = new URL(url); return u.protocol === 'https:' && !u.username && !u.password && !u.port
-            && ['assets.madraset-elshamamsa.com', 'madraset-elshamamsa.com', 'www.madraset-elshamamsa.com'].includes(u.hostname); } catch (_) { return false; }
+        try {
+            const u = new URL(url); return u.protocol === 'https:' && !u.username && !u.password && !u.port
+                && ['assets.madraset-elshamamsa.com', 'madraset-elshamamsa.com', 'www.madraset-elshamamsa.com'].includes(u.hostname);
+        } catch (_) { return false; }
     }
     function media(value, target) {
         if (!value) return;

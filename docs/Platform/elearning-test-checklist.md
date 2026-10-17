@@ -100,7 +100,7 @@ For each lesson:
 - [ ] Readable fixtures and content contain real UTF-8 characters, not mojibake or `\uXXXX` escapes.
 - [ ] Every promoted Coptic passage and Coptic-only table cell is compared to the canonical source.
 - [ ] Combining marks, including U+0300, remain attached to their intended base characters.
-- [ ] Coptic passages and Coptic-only table cells render as one LTR isolate inside RTL content.
+- [ ] Al7an Coptic passages and Coptic-only table cells render RTL and left aligned in a bidi isolate, including typed hymns and existing CDN fragments. Other subjects retain LTR isolates. Verify both fonts/themes, combining marks, punctuation and line breaks; preserve table grid order.
 - [ ] FreeSerifAvvaShenouda is the default lesson font and Noto Sans Coptic remains selectable.
 - [ ] Recognized legacy Al7an encoding converts to Unicode correctly.
 - [ ] Unsupported legacy characters preserve the original text and activate the legacy-font fallback.
@@ -461,3 +461,313 @@ Unrelated full-content build timeout and L5 count limitation remain unchanged. T
 - [x] Finite/reduced motion, narration/media failure, local-only progress and no-JS reading pass.
 - [x] Existing publisher dry-run contains one HTML and no deletes.
 - [ ] Human artwork/alt/script/listening approval and separately reviewed production upload sets.
+
+
+### Incense narration — eight supplied files, 2026-10-12
+
+- [x] PLAN_APPROVED/MIGRATION_APPROVED and separate explicit eight-recording human content approval received.
+- [x] Originals preserved, source/output hashes/durations/codec recorded, full decode passed.
+- [x] Eight existing MP3 slots; local advancing playback/mapping, one player, no autoplay, mute, replay, retry and navigation/page exit pass.
+- [x] Eight absent keys and individual-copy dry runs verified; no new uploader, code/HTML or other lesson changes.
+- [ ] Exact production copies, CDN hashes/MIME/cache and live playback verification.
+
+
+## Quiz Phase 3: Annual rosters and staff reports — 2026-10-12
+
+Approved with PLAN_APPROVED, ARCHITECTURE_APPROVED and SQL_APPROVED. Source base:
+main 8fce3c4, verified merge of Phase 2 PR #135. Implementation is isolated from
+main/unrelated work. No SQL, publication, merge or deployment occurs here.
+
+- [x] Server-side coordinator/teacher authorization uses validated sessions and
+  database grants; public users cannot grant themselves staff access.
+- [x] Teacher reads/writes and nested student/attempt details reject foreign classes.
+- [x] Year boundaries validate actual dates and use inclusive start/exclusive end
+  in Cairo. Separate class-year rosters do not reset lifetime attempts.
+- [x] Full-roster projection preserves submitted/not-submitted/unlinked status,
+  nullable missing scores and separate year/lifetime counts.
+- [x] Manual stable-ID lookup/confirmation, relinking, unlinking, stale revision
+  rejection and transactional audit behavior pass local repository checks.
+- [x] Saved evidence is shared with own-account history; corrupt/legacy evidence
+  and retraction do not reconstruct answers from current definitions.
+- [x] First-attempt question summaries isolate saved definition versions and
+  fingerprints, with explicit missing-evidence counts and per-group denominators.
+- [x] 24 isolated endpoint cases pass for session, roles, class scope, methods,
+  bounded JSON, real CSRF, stale revisions, private caching and missing schema.
+- [x] Multi-tab/dashboard context probes preserve a valid staff CSRF token; POST
+  size limits are enforced before header-only token validation.
+- [x] Browser checks pass for teacher/coordinator/public and unavailable views,
+  reports, details, summary, manual links/unlinks, hostile names and stale responses.
+- [x] Opening roster management while lesson options load retains those options.
+- [x] RTL/mobile checks and captures cover 360/768/1280px, both themes and reduced
+  motion; phone student rows retain names without horizontal report scrolling.
+- [x] Successful empty personal history hides the entire My quizzes section;
+  unavailable history remains distinct and retryable.
+- [x] PHP lint, existing gamification policy/service/contract checks, website asset
+  build and diff checks pass; no new dependencies or repository tests are added.
+- [x] Independent read-only source and statement-by-statement SQL review completed;
+  identified CSRF/body-limit/request-race findings were fixed and rechecked.
+- [ ] Human verification of target schema: do not assume 005, 009 or 013 applied.
+- [ ] Confirm backup/restore, engines, account types, JSON/CHECK/index compatibility
+  and actual legacy attempt timezone before applying any reviewed proposal.
+- [ ] Manually stage 014, inspect constraints and unchanged historical attempts;
+  separately review the offline coordinator proposal and exact account identity.
+- [ ] Exercise real MySQL concurrent corrections, unique links, audit rollback,
+  grant revocation, year-boundary filtering and representative report performance.
+- [ ] Human keyboard/touch/assistive-technology review with real classroom data,
+  followed by separately authorized backend/assets rollout and cache validation.
+
+New checks/captures live only in ignored `.worktrees/quiz-phase3-verification/`.
+Local endpoints use fixture repositories and browsers use mocked APIs; no database
+was connected and no SQL was executed. The asset build reuses installed Vite 8.0.10
+(declared 8.2.1) and emits the existing plugin timing warning. No dependency files
+were installed or changed. Full content-repository checks are not required because
+this phase changes no content/publishing pipeline.
+
+See [Phase 3 architecture, SQL classification and rollout](elearning-phase3-rosters-and-reports.md).
+
+
+## Phase 3 UI acceptance checklist
+
+> Last updated: 2026-10-12 | Human checklist; boxes remain unchecked until tested
+
+Use a staging environment or a separately approved deployed release. Record the
+URL, tested commit, Cairo date, device and browser before starting. Opening a PR
+runs CI; merging a website change into main triggers production deployment. This
+checklist does not authorize a merge, migration execution or coordinator grant.
+
+### Prepare accounts and a quiz
+
+- [ ] A maintainer confirms actual migration 005/009/013 status and schema
+  prerequisites, manually reviews/applies 014 as appropriate, and explicitly
+  provisions the coordinator by stable account ID. If the staff page reports
+  unavailable, complete this setup rather than treating it as an empty roster.
+- [ ] Use separate browser profiles for coordinator, Teacher A, Teacher B and
+  learners A/B/C. Record each stable account ID; do not infer identity from names.
+- [ ] Choose a reviewed, published five-question quiz on a published lesson in a
+  known course. Use fresh learner accounts for retry tests; old attempts count.
+- [ ] Learner A submits before being linked: choose two correct answers (40%),
+  then four correct answers (80%). Learner B has no submissions. Learner C has
+  a different known result on the same quiz. Keep these results for link checks.
+
+### Coordinator: create the class and authorize teachers
+
+Open `/elearning/Staff/`, then **إدارة المنسّق**.
+
+- [ ] In **السنوات والفصول والمناهج**, create a year covering today's Cairo date
+  using **اسم السنة الدراسية**, **أول يوم مشمول**, **أول يوم غير مشمول في نهاية السنة**
+  and **إنشاء السنة**. It appears in the year selections.
+- [ ] Try equal/reversed start/end dates and a duplicate year label. Saving fails
+  clearly without creating an extra year.
+- [ ] Select that year in the creation form, enter a class name, and press
+  **إنشاء الفصل**. Create a second class for access-isolation tests.
+- [ ] In the top **السنة الدراسية** and **الفصل** selectors, choose the first class.
+  Add the quiz's course with **إضافة المنهج للفصل**. The top **الدرس والاختبار**
+  selector includes the expected lesson. A quiz from an unassigned course is absent.
+- [ ] In **صلاحيات المدرّسين والفصول**, enter Teacher A's exact account ID, select
+  **منح / تفعيل**, and press **حفظ صلاحية المدرّس**. Grant access to the first class
+  with **حفظ صلاحية الفصل**. Give Teacher B access only to the second class.
+- [ ] Sign in as Teacher A: dashboard shows **متابعة الفصل** and its entry button.
+  The staff page shows only the assigned class and hides **إدارة المنسّق**.
+
+### Teacher: full roster and manual account linking
+
+Select the year/class, then **إدارة قائمة الطلاب**.
+
+- [ ] Add roster names for learner A, learner B and an unlinked child using
+  **اسم الطالب في قائمة الفصل** and **إضافة طالب**. All three remain visible.
+- [ ] Expand learner A's row. Enter A's stable **رقم حساب الطالب**, press
+  **راجع الحساب بهذا الرقم**, and check the returned ID/name before
+  **حفظ الاسم والربط**. The UI prevents saving an unreviewed replacement ID.
+- [ ] Link learner B in the same way. Leave the third child unlinked. Similar
+  names never cause an automatic account link.
+- [ ] Try a nonexistent account ID and linking A's ID to a second child in this
+  class. The lookup/link fails clearly and preserves the previous association.
+- [ ] Open the same roster row in two tabs. Save a change in tab one, then try a
+  different change from tab two without reloading. The stale save is rejected.
+- [ ] On a slow connection, choose a class and immediately open roster management.
+  Lesson/quiz options still finish loading; they do not disappear.
+
+### Teacher: report, saved evidence and first-attempt summary
+
+Choose **الدرس والاختبار**, then **عرض تقرير الفصل**.
+
+- [ ] Report contains the whole roster: A is **سلّم**, B is **لم يسلّم**, and the
+  third child is **الحساب غير مرتبط**. The summary counts match those rows.
+- [ ] A's earlier submissions appear despite linking after submission. First
+  score is 40%, best score 80%, year attempts 2, and last submission is the retry.
+  B has no invented zero score; unlinked children have no account attempt count.
+- [ ] **محاولات [اسم الطالب]** shows A's two saved attempts. Expand each: selected
+  answers, correct answers and explanations match what was submitted. Looking at
+  details consumes no attempt and does not mark the lesson complete.
+- [ ] Expand **ملخص إجابات الأسئلة**, then **تحميل ملخص الأسئلة**. A contributes
+  once using the first (40%) attempt; the retry does not increase the denominator.
+  B and the unlinked child are excluded. If C is linked to another row, C adds
+  exactly one first-attempt contribution.
+- [ ] Historical entries without saved evidence show their recorded score and
+  an evidence-unavailable message. This requires an existing staging legacy case.
+  Different saved quiz definitions appear as separate summary groups, when available.
+- [ ] Change year/class/quiz quickly during a slow request. Old report rows or
+  student details must not appear beneath the newly selected scope.
+
+### Correct a link without changing ownership
+
+- [ ] In A's roster row, review learner C's account ID and save that correction.
+  Reload the report: the row now reflects C's submissions, not A's.
+- [ ] In A's own learner profile, A's original attempts still exist. C's own
+  history also remains unchanged; no attempts have moved between accounts.
+- [ ] Select **أؤكد فك الربط؛ المحاولات ستظل ملك الحساب**, then **فك ربط الحساب**.
+  The report row becomes **الحساب غير مرتبط**. Re-linking A restores A's results.
+
+### Academic-year scope and lifetime cap
+
+- [ ] Submit A's third attempt. The same quiz offers no fourth new submission.
+  The report shows lifetime used 3 / remaining 0, independently of year counts.
+- [ ] Create a separate year/class whose dates exclude today's submissions and
+  manually link A there. Its year counts are 0 and scores absent, but lifetime
+  used/remaining remains 3/0. A's own history still contains all three attempts.
+- [ ] The new year's roster starts empty; prior-year students/teacher grants are
+  not copied automatically. Adding/linking one child does not alter the old roster.
+- [ ] For a UI boundary check using today's submissions: a test year starting
+  today includes them; a test year ending **before today** excludes them. Both
+  date ranges must have start < end. Verify timestamps around midnight separately
+  with maintainer-prepared staging data; do not change production timestamps.
+
+### Permission revocation and ordinary learners
+
+- [ ] Teacher A cannot select Teacher B's class. Copy a class-report request from
+  browser Network tools and change only its class ID to Teacher B's class:
+  access is denied and no student data is returned. Attempt/roster ID changes
+  outside the authorized scope are also denied.
+- [ ] As coordinator, revoke A's class access. A's next fresh roster/report
+  request is denied; reloading removes that class from the options.
+- [ ] Regrant access, then revoke the whole teacher role. Fresh staff requests
+  are denied even with the old page still open. Cached role state grants no access.
+- [ ] An ordinary learner sees no staff dashboard entry. Visiting
+  `/elearning/Staff/` directly shows an access message and no private data.
+  That learner can still take quizzes and see only their own history.
+- [ ] Open a staff page in one tab and the dashboard in another, then save a valid
+  roster edit in the staff tab. The dashboard probe does not invalidate the save.
+
+### Learner dashboard and phone usability
+
+- [ ] A fresh learner with no quiz attempts sees no **اختباراتي** section,
+  heading, zero-count summary or empty-history fallback text.
+- [ ] After a first submission, **اختباراتي** appears and shows saved results.
+  A failed history request remains a distinct retryable error, not an empty history.
+- [ ] Quiz submission/retry never changes the lesson's completion state; explicit
+  lesson completion still works independently.
+- [ ] On a phone (about 360px), every report student name, state and score is
+  readable without horizontal page scrolling. On tablet/desktop, the table works.
+- [ ] Check light/dark themes, Arabic RTL, long names, keyboard Tab/Enter,
+  visible focus, disclosure opening, touch targets and back/navigation behavior.
+- [ ] If saved questions have image/audio media, check alternatives, explicit
+  playback, no autoplay, one active clip, and readable missing-media feedback.
+- [ ] For a class with over 50 students, **طلاب أكتر** appends the next page
+  without duplicates or omitted students; report totals still cover the full roster.
+
+For each failure, record role, year/class/quiz, action, expected/actual behavior,
+browser/device and a screenshot. Keep real student details and account identifiers
+out of public PR comments. Mark unavailable legacy/media/large-roster cases as
+not tested rather than passing them.
+
+
+### Church Reading Books local review — 2026-10-13
+
+- [x] Approved exact current DOCX/PDF edition; printed pages 17–19 / PDF pages 18–20; originals unchanged.
+- [x] 53-occurrence retention ledger, seven byte-identical original illustrations, five stages/seven books/four readings/eleven questions; exact canonical/mirror.
+- [x] Three reference-based scenes use our church setting; PNG masters/variants/reference originals retained and excluded from the active ten-image delivery set as appropriate. All WebP decoded pixels match their PNGs.
+- [x] Eleven scripts/simple numbered filenames; one shared player, no page-load autoplay, retry/mute/navigation interruption and browser-local practice. No recordings supplied.
+- [x] Website/full content builds and validation pass; existing baseline 71/72 tests, with unrelated L5 36-versus-37 failure unchanged.
+- [ ] Human teaching/deduplication/Coptic, original/new artwork/alt and script approval; eleven supplied recordings with separate listening/content approval.
+- [ ] MDX promotion and prepared guarded integration/manifest activation after review.
+- [ ] PHP lint/true PHP reader render (PHP unavailable; Docker stopped), real recording decode/playback, and all separately reviewed production sets.
+
+New checks/screenshots stay ignored outside release inputs. No commit, PR, upload, publication, deployment, SQL or curriculum/main-checkout changes. See elearning-liturgical-books-activity.md and the content review/release packet for exact gates and verification limits.
+
+
+### Church Reading Books revision 2 — 2026-10-13
+
+- [x] Fresh PLAN_APPROVED; four reading groups confirmed; new child-friendly Coptic avatar authoring explicitly authorized.
+- [x] Seven reference scenes and nine reusable transparent saints; four altar stands/two per side, no standing cross, two visible deacons, facing choirs/priest in black and solo Defnar. Earlier versions/references preserved.
+- [x] Katameros-only labelled magnifying reveal, finite animation, reduced-motion immediate entry, stale-transition/audio cancellation.
+- [x] All source IDs and seven original image hashes retained; canonical/mirror identical; pending MDX compiles and remains excluded from release inputs.
+- [x] All 16 active WebPs have exact RGBA matches; avatar alpha preserved; names/roles are real Arabic outside images, consistent Luke/John reuse and qualified David label.
+- [x] Website build/manifest; ten existing local scenarios/88 question rounds; seven new zoom/avatar/responsive/cancellation scenarios; native RTL touch, both Coptic fonts, media/player recovery.
+- [ ] Separate teaching/Coptic/retention, all artwork/identity/alt, revised scripts and supplied-recording listening approvals.
+- [ ] PHP rendering/lint, source promotion/guarded integration and each separately reviewed production set.
+
+New checks remain ignored. L5 baseline 36-versus-37 failure unchanged. No commit/PR/upload/publication/deployment/SQL action; uploaded/deleted 0.
+
+
+## Revision 3 — 2026-10-14, local review
+
+PLAN_APPROVED authorizes the seven image changes. Bible scene explicitly accepted unchanged. New selected scenes: agpeya-prayer-v3 (closer framing, four candle stands only, parish Mary icon), katameros-reading-v2 (Christ icon), euchologion-prayer-v6 (rear priest view toward sanctuary east wall, one deacon, four stands), psalmody-choirs-v3 (black priest without trailing headcloth, parish Mary/Christ icons), synaxar-reading-v4 and defnar-chant-v4 (Christ icon). Peter v2 holds only an epistle book; both keys removed. Artwork generated with built-in ImageGen; exact prompts, inputs, hashes and delivery metadata are in the media ledger. All revised art/alt/saint-identity acceptance remains pending.
+
+User explicitly requested removal of “تفصيل من ملابس الخدمة في المنهج” and source/image14.jpeg. It is excluded from the lesson and future upload set; the source DOCX/PDF and byte-identical extracted original remain preserved. No source teaching paragraph removed. Active prospective media set now has 22 images: seven scene WebPs, nine avatar WebPs, six original context images. Earlier active-set descriptions are superseded by this inventory and the media ledger. No commit/PR/upload/deploy; uploaded 0, deleted 0. Scripts/listening/teaching/Coptic and exact production upload approvals remain distinct.
+
+Revision 3 verification: 10 browser scenarios and 88 full-question rounds passed; seven reveal/keyboard/cancellation/portrait/theme/mobile-clearance scenarios passed. Source IDs, six displayed originals, explicit vestment-image exclusion, exact website/content mirror and 21-record content validation passed. Selected WebPs decode to identical RGBA pixels as PNG masters; Peter transparency verified. Temporary checks remain ignored. No CSS/JS behavior changed in this revision. Existing PHP/runtime and recording/listening limitations remain; no new recording approval inferred.
+
+
+## Revision 4 — 2026-10-14, local review
+
+PLAN_APPROVED authorizes five scene corrections. katameros-reading-v3, synaxar-reading-v6 and defnar-chant-v6 place the Christ frame immediately adjacent to the sanctuary doorway with its edge visible. euchologion-prayer-v7 removes the deacon and excludes side mural decorations in a tighter rear-priest composition while retaining the open book and four candlestands. psalmody-choirs-v4 restores the central sanctuary curtain motif from the supplied الإبصلمودية.jpg reference, without screenshot controls or new inscriptions; two facing choirs and the black priest without طيلسانة remain. Low-resolution curtain artwork needs human visual acceptance. Exact prompts/input hashes/delivery bytes are in the media ledger; built-in ImageGen used. Previous versions and source originals preserved.
+
+Active proposed delivery set remains 22 images: seven scenes, nine avatars and six original context images. The vestment detail image/caption remain excluded by explicit user request. New artwork and alt acceptance remain pending; teaching/Coptic/scripts/listening/production migration approvals remain separate. No commit, PR, upload, publication or deployment; uploaded 0, deleted 0.
+
+
+## Approved scene-plan clarification — 2026-10-14
+
+User clarified that the lectern itself must align directly before the Christ icon, and the curtain must depict the Virgin Mary as in the supplied الإبصلمودية.jpg. Final selected lectern scenes are katameros-reading-v5, synaxar-reading-v8 and defnar-chant-v8: book/lectern centres align below Christ frame beside the sanctuary jamb; Mary/Christ Child embroidered curtain motif remains visible and follows the Psalmody reference. psalmody-choirs-v4 retains the same curtain motif. euchologion-prayer-v7 retains priest alone with the side mural decorations excluded. No source teaching changed. This is refinement within the five-scene PLAN_APPROVED, not production/artwork acceptance.
+
+Earlier iterations preserved and excluded from active delivery. Active proposed delivery remains 22 images. Prompt/input/hash records are in the media ledger; built-in ImageGen used. Human artwork/identity/alt acceptance, teaching/Coptic/script/listening and exact production migration approvals remain separate. No commit/PR/upload/publication/deployment; uploaded 0, deleted 0.
+
+Final clarified-scene verification (2026-10-14): 10 browser scenarios and 88 question rounds passed, without page errors or horizontal overflow. Mobile Synaxar screenshot visually inspected: aligned lectern, Christ frame and Mary/Child curtain remain visible. Source IDs, exact fragment mirror, six displayed originals and explicit vestment-context exclusion pass; pending draft MDX compiles. New WebPs match PNG RGBA pixels exactly. No CSS/JS or official completion behavior changed. PHP/runtime and recording/listening limitations remain. Artwork acceptance is still pending; uploaded/deleted 0.
+
+
+## Natural parish layout, book order and epistle scrolls — 2026-10-15
+
+PLAN_APPROVED authorizes the natural Agpeya-photo layout and book sequence Bible, Agpeya, Katameros, Euchologion, Synaxar, Psalmody, Defnar. Selected lectern scenes: katameros-reading-v6, synaxar-reading-v9, defnar-chant-v9. Lecterns stand before the right-side Christ icon area, outside the sanctuary entrance, with natural perspective rather than exaggerated vertical stacking. Mary/Child curtain motif preserved. Gallery thumbnails, teaching cards and book practice follow the new order. Source-ID teaching text compared unchanged; curriculum originals preserved.
+
+Peter v3 holds exactly two separate closed rolled scrolls; James v2 holds one. Jude v1 already holds one and is retained unchanged. Arabic names/roles remain native text; alt text updated. Built-in ImageGen prompts, input/output hashes, selected assets and retired versions are in the media ledger. Proposed active image set remains 22 objects.
+
+Narration mapping now uses 05-synaxar-v1.mp3 and 06-psalmody-v1.mp3; scripts stay attached to correct books, no supplied recordings exist or were renamed. Audio content/listening approval remains separate. New art/identity/alt, teaching/Coptic and exact production uploads remain pending. No commit/PR/upload/publication/deployment; uploaded 0, deleted 0.
+
+2026-10-15 verification: six new browser scenarios passed for book order, next/back/RTL keyboard navigation, 05-Synaxar/06-Psalmody mapping and scroll-image loading across 360/768/1280 in both themes. Existing 10 browser scenarios and 88 question rounds also passed, without page errors or overflow. Mobile dark scroll portraits and desktop natural Katameros screenshot visually reviewed. All source teaching text compared unchanged during reorder; exact mirrored fragment and pending MDX compile checks passed; content validation passed 21 review records/6 courses/10 Coptic reviews. Source DOCX hash remains d11b53c53fdf442d30bf4d26b999ef1b43b9774ea11a7eadec54f791f810b5c2. PHP/runtime and recording/listening limitations remain. Temporary checks/screenshots stay ignored; no upload or publication.
+
+
+## Position 3 and supplied recordings — 2026-10-15
+
+User clarified the diagram: (1) sanctuary, (2) Christ icon beside it, (3) wooden lectern forward of that right-side icon. The far-right wooden lectern in الأجبية.jpg is the layout reference; the central deacon before the altar is not. New selected scenes katameros-reading-v7, synaxar-reading-v10 and defnar-chant-v10 show a narrow freestanding carved wooden lectern and its base wholly to the right of the sanctuary approach, leaving the doorway floor clear. Mary/Child curtain and established character identities retained; new art/alt acceptance pending. Prompt sets and exact hashes are in the media ledger; built-in ImageGen used.
+
+Eleven supplied originals named 1.m4a.mp4 through 11.m4a.mp4 have been preserved in place and copied byte-identically under website cdn/audio/elearning/liturgical-books/originals/ (not for upload). Local delivery MP3s are the eleven agreed filenames, including 05-synaxar and 06-psalmody. Source/delivery hashes, codecs, sizes, durations and successful technical decoding are recorded. No trimming, loudness processing or content edits. Original copies/PNG masters/retired artwork remain excluded from proposed upload.
+
+Current proposed delivery is 22 images plus 11 audio objects. Historical missing-recording notes are superseded: real clips now supplied and locally prepared. Script and human listening/content approvals remain pending for every clip; successful decode does not approve spoken content. No production action; exact reviewed MIGRATION_APPROVED still required per upload set. Uploaded 0; deleted 0.
+
+
+2026-10-15 audio verification: all eleven source and MP3 copies decode; source/original-copy/delivery hashes rechecked. All eleven clips played in four mobile/desktop theme combinations (44 playbacks total), using one player. Replay, mute, stage navigation, controlled missing-file retry and pagehide stop handler passed. Seven reading-gallery/zoom/mobile/short-screen/reduced-motion scenarios passed. The supplied sources are AAC audio-only streams inside MP4 containers despite the double .m4a.mp4 names. Every script and human listening/content acceptance remains pending.
+
+A mobile fractional sizing/scroll loop was reproduced with frame measurements. The lesson-scoped JS now ignores subpixel size changes smaller than one CSS pixel while continuing to reserve the actual sticky-footer bounds. Normal clicks are stable; no forced clicks used. Website build and seven-reference asset-manifest validation passed; lesson JS syntax passed. Temporary diagnostics/tests/screenshots stay ignored. Preview was restarted after build to reload the current CSS manifest. PHP/true LMS reader verification remains unavailable; this preview is the local fixture shell.
+
+## Final release approvals — 2026-10-15
+
+User explicitly approved lesson 1029 teaching, retention/Coptic decisions, illustrations, alt text and narration scripts; separately confirmed listening to and approval of all 11 recordings, including corrected Synaxar/Psalmody assignments, in Codex on 2026-10-15. These dated decisions supersede historical pending/missing-recording notes. Separate exact MIGRATION_APPROVED received for the named 33-media, 21-website-CD and single-HTML inventories. No source, artwork, script or recording bytes changed by recording these approvals. Promotion and deployment verification follow; this record does not claim production success. PHP syntax CI passed on website PR 143; real LMS verification remains a live release check.
+
+
+## Exact Coptic abbreviation and overline review
+
+Legacy punctuation is source evidence, not a complete transcription rule. Never apply an overline to a whole Coptic word merely because an equals marker occurs somewhere in its legacy token. Inspect the original PDF/font and the exact affected letter range; compare Unicode code points and both reader fonts at mobile and desktop sizes. Converter success and span counts do not prove the glyphs or overline extent are correct.
+
+For reader1112 / typed hymn20 (تين أويه إنسوك), the original L4 printed77 / PDF78 requires Ⲡ⳪ instead of the stray-punctuation display Ⲡ(_⳪. The bars belong only to ⲥⲗ in Ⲡⲓⲥ̅ⲗ̅, to ⲉⲑ in ⲡⲉⲉ̅ⲑ̅ⲩ, and to ⲅ in ⲡⲓⲅ̅. Preserve the initial letters and the final ⲩ without extra overlines. This dated user correction supersedes the earlier whole-token proposal for these exact hymn20 samples; retain that historical approval evidence.
+
+Use an exact hymn/source-row guard for reviewed display transcriptions. Preserve stored canonical text, punctuation elsewhere, original source evidence, line breaks, direction and table geometry. Do not broaden the global converter or a generic abbreviation allowlist from one reviewed example. A changed canonical row must not silently inherit an old reviewed transcription. Record source hashes, expected glyphs and marks, untouched-hymn regressions and final live-reader evidence.
+
+
+### Typed abbreviation release checks
+
+- [ ] Complete current canonical rows match the source-reviewed guard; a changed row and an unrelated hymn fall back unchanged.
+- [ ] The display verifier with --require-reviewed reports no equals signs, unexplained legacy letters or legacy fallback.
+- [ ] Exact partial marks (including differing Pen… suffixes and final Jesus/Christ abbreviations) match the original PDF/font in both fonts/themes.
+- [ ] Canonical storage, Arabic/pronunciation rows, literal teaching numbers and line breaks remain unchanged.
+- [ ] After authorized deployment, captured actual reader HTML passes the verifier with --reader; local preview/CI/CDN evidence alone is insufficient.
+
+See the [abbreviation procedure](ai/skills/elearning-lesson-pipeline.md#resolving-a-new-abbreviation-and-checking-its-release) and [script](../../scripts/verify-elearning-hymn-display.php).
