@@ -66,17 +66,34 @@
     const footer = document.querySelector('.el-reader-cta')?.getBoundingClientRect();
     return { top, bottom: footer && footer.top < end && footer.bottom > top ? footer.top : end };
   };
+  const placeNames = destination => {
+    const names = one('[data-object-list]');
+    if (names.parentElement === destination) return;
+    const focused = names.contains(document.activeElement) ? document.activeElement : null;
+    destination.append(names);
+    focused?.focus({preventScroll: true});
+  };
   const fit = (align = false) => {
     if (stage !== 'tour') return;
+    // Keep both pictures together; put the named alternatives after them on phones.
+    const phoneChoices = one('[data-tour-object-slot]');
+    placeNames(window.innerWidth < 768 && phoneChoices ? phoneChoices : one('[data-open-box-image]'));
     const {top, bottom} = clearance();
     const nav = one('[data-tour-nav]'), visual = one('[data-tour-visual]');
-    const available = bottom - top - nav.getBoundingClientRect().height - 56;
-    const height = Math.max(72, Math.min(420, available, visual.clientWidth * 2 / 3));
+    const sideBySide = window.innerWidth >= 768 || window.matchMedia('(orientation: landscape)').matches;
+    const available = bottom - top - nav.getBoundingClientRect().height - 48;
+    const pictureBudget = sideBySide ? available : (available - 24) / 2;
+    const boxWidth = one('[data-tour-box-slot]').clientWidth;
+    const height = Math.max(64, Math.min(420, pictureBudget, visual.clientWidth * 2 / 3, boxWidth * 2 / 3));
     const old = parseFloat(visual.style.getPropertyValue('--el-marriage-scene-height'));
     // Reader sticky-footer geometry can change fractionally during scroll.
-    if (!Number.isFinite(old) || Math.abs(old - height) >= 1) visual.style.setProperty('--el-marriage-scene-height', `${height}px`);
+    if (!Number.isFinite(old) || Math.abs(old - height) >= 1) {
+      visual.style.setProperty('--el-marriage-scene-height', `${height}px`);
+      root.style.setProperty('--el-marriage-box-height', `${height}px`);
+    }
+    root.style.setProperty('--el-marriage-sticky-top', `${top + 12}px`);
     if (align) {
-      const anchor = window.innerWidth >= 992 ? one('[data-tour-layout]') : visual;
+      const anchor = one('[data-tour-layout]');
       const delta = anchor.getBoundingClientRect().top - top - 12;
       if (Math.abs(delta) >= 2) window.scrollTo({top: Math.max(0, window.scrollY + delta), behavior: reduced.matches ? 'auto' : 'smooth'});
     }
@@ -96,8 +113,6 @@
     });
     if (recordVisit) visited.add(selected.dataset.stop);
     progress();
-    one('[data-shift="-1"]').disabled = index === 0;
-    one('[data-shift="1"]').textContent = index === stops.length - 1 ? 'ترتيب الصلاة ←' : 'التالي ←';
     if (focus instanceof HTMLElement) focus.focus({preventScroll: true});
     else if (focus) focusTitle(selected);
     fit(align);
@@ -123,6 +138,7 @@
       one('[data-audio-slot]').append(controls);
       updateStop(index, {playback, focus: focus ? true : null, align: focus, recordVisit: playback});
     } else {
+      placeNames(one('[data-open-box-image]'));
       if (id === 'start') one('[data-start-box-slot]').append(one('[data-box]'));
       selected.querySelector('h3').after(controls);
       if (focus) {
@@ -147,11 +163,6 @@
     index = stops.findIndex(item => item.dataset.stop === link.dataset.openStop);
     if (stage !== 'tour') showStage('tour', {playback: false, focus: false});
     updateStop(index, {focus: true});
-  }));
-  all('[data-shift]').forEach(button => button.addEventListener('click', () => {
-    const shift = Number(button.dataset.shift);
-    if (shift === 1 && index === stops.length - 1) showStage('sequence');
-    else updateStop(index + shift, {focus: button});
   }));
   const navigateBox = event => {
     if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
@@ -205,6 +216,8 @@
     else showStage(stages.find(item => item.id === hash)?.dataset.stage || 'start', {playback:false,focus:false});
   };
   window.addEventListener('hashchange', enterHash);
+  // The reader assets deploy before HTML: hide legacy photo buttons during that interval.
+  all('[data-shift]').forEach(item => { item.hidden = true; });
   all('[data-tour-nav]').forEach(item => { item.hidden = false; });
   root.dataset.enhanced = 'true'; refreshAudio(); progress(); enterHash();
 })();

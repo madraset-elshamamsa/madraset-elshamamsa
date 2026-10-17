@@ -170,7 +170,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
         <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-incense.css?v=2" />
     <?php endif; ?>
     <?php if ($hasMarriageActivity): ?>
-        <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-marriage.css?v=1" />
+        <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-marriage.css?v=2" />
     <?php endif; ?>
 </head>
 
@@ -465,7 +465,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
         <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-incense.js?v=3" defer></script>
     <?php endif; ?>
     <?php if ($hasMarriageActivity): ?>
-        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-marriage.js?v=1" defer></script>
+        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-marriage.js?v=2" defer></script>
     <?php endif; ?>
 </body>
 

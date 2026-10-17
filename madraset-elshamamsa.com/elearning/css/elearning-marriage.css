@@ -31,17 +31,17 @@
 .el-marriage [data-box-stop="table"] { left:64%; top:64%; width:16%; height:15%; }
 .el-marriage [data-object-list] .btn { font-size:.85rem; text-transform:none; }
 @media (max-width:480px) { .el-marriage__hotspot { min-width:24px; min-height:24px; } .el-marriage__marker { width:20px; height:20px; font-size:.7rem; } .el-marriage__visited { width:14px; height:14px; font-size:.75rem; } }
-@media (min-width:992px) { .el-marriage [data-tour-layout] > .col-12:first-child { align-self:stretch; } .el-marriage [data-tour-box-slot] { position:sticky; top:5rem; } }
+@media (min-width:768px) { .el-marriage [data-tour-layout] > .col-12:first-child { align-self:stretch; } .el-marriage [data-tour-box-slot] { position:sticky; top:var(--el-marriage-sticky-top,5rem); } }
+/* MDB supplies the portrait/tablet columns. A short landscape viewport needs
+   the same pair of columns before MDB's medium breakpoint to show both photos. */
+@media (max-width:767.98px) and (orientation:landscape) { .el-marriage [data-tour-layout] > .col-12 { width:50%; } }
+/* Match the box picture to the measured scene budget without cropping its map. */
+.el-marriage[data-enhanced="true"] [data-tour-box-slot] .el-marriage__box-map { max-width:min(100%,calc(var(--el-marriage-box-height,420px) * 1.5)); }
 .el-marriage__scene-frame { position:relative; }
 .el-marriage[data-enhanced="true"] .el-marriage__visual { height:var(--el-marriage-scene-height,360px); }
 .el-marriage[data-enhanced="true"] .el-marriage__scene-frame, .el-marriage[data-enhanced="true"] .el-marriage__scene-frame > figure:first-child, .el-marriage[data-enhanced="true"] .el-marriage__scene-frame .el-marriage__scene { height:100%; max-height:none; }
-.el-marriage [data-tour-nav] > button { flex:1 1 0; min-width:0; }
-.el-marriage [data-tour-nav] .btn { padding-inline:.5rem; white-space:nowrap; }
 .el-marriage [data-shared-audio] { margin:0 !important; }
 .el-marriage [data-audio-toggle] svg { width:1.35rem; height:1.35rem; display:block; }
-.el-marriage [data-audio-slot] { flex:0 0 auto; }
-/* Keep replay beside mute without squeezing the previous/next labels on phones. */
-@media (max-width:480px) { .el-marriage [data-tour-nav] { flex-wrap:wrap; } .el-marriage [data-audio-slot] { flex-basis:100%; order:-1; } }
 .el-marriage__question-image { display:block; width:auto; height:auto; max-width:100%; max-height:220px; object-fit:contain; margin-inline:auto; }
 .el-marriage [data-answer] { flex:1 1 180px; }
 .el-marriage [aria-current="step"] { background:var(--mdb-primary-bg-subtle); color:var(--mdb-primary-text-emphasis); border-color:var(--mdb-primary-text-emphasis); }

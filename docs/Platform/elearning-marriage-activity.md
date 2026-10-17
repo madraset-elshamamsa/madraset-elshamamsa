@@ -95,3 +95,17 @@ R2 destination: site-assets at https://da5d6373d31abff796e002a39f75bf00.r2.cloud
 Website uses the existing production CD workflow: four changed site paths (reader.php, marriage CSS, marriage JS, site-cdn-assets.json), plus its normal generated manifest. CDN copying includes 16 page assets (2 new marriage files and 14 existing shared files) and 7 existing Vite outputs, 23 objects total; hashes/MIME/cache are recorded in the ignored release inventory. No workflow/dependency changes. No audio objects, original photos, PNG masters, references, retired versions, checks or unrelated lesson HTML are included. Upload/delete counts remain zero until separately recorded execution.
 
 Manifest regeneration exposed pre-existing metadata drift in iconostasis/service-vestments; existing committed entries were preserved, with only the new L4 course and marriage entry appended. No existing lesson source or metadata was changed. The shared website checklist was preserved byte-for-byte after rebasing onto latest main; marriage-specific checklist lives in its own activity document.
+
+## Approved box-navigation follow-up — 2026-10-17
+
+User supplied PLAN_APPROVED and required both the box photograph and selected illustration to remain visible when selecting an item. Photo Previous/Next controls and handlers are removed; mute/replay and the prayer-order link remain. MDB medium columns show both pictures side by side on tablet/desktop, with a scoped narrow-landscape exception. Portrait phones show the two pictures consecutively, measured against header/footer space; named accessible shortcuts follow teaching. Selecting any item realigns to the top of the picture pair. Keyboard focus is preserved when named choices move across the rotation breakpoint.
+
+Canonical/mirror candidate SHA-256: 5aaddf7e1e4d5f2db3030bf1eaa12396a265ff55adc08fa7f951a85eb0a30591. All 31 original source units, nine selected image URLs/alt text, audio mapping, eight questions and official completion behavior remain unchanged. Reader cache URLs advance to v2. New JS tolerates the previous HTML during website-first deployment and hides its legacy photo controls.
+
+Verification: Vite build/JS syntax, content validation, nine exact postprocessed outputs, source/mirror/art/audio comparisons, behavior/failure/keyboard/focus/compatibility checks pass. Browser verified both full pictures without horizontal overflow at 320×568,360×520,360×740,667×375,768×1024,844×390,1280×800. Temporary tests/screenshots remain ignored. No agent-created verification cases are committed or uploaded.
+
+Pending release inventory: one HTML (44123 bytes), existing website CD copying 16 page assets (only the two marriage files change) plus seven Vite assets; no media/audio upload and no deletions. Fresh rollback backup of the currently deployed interactive HTML is saved locally. This follow-up is local only; prior production remains intact and exact MIGRATION_APPROVED is still required for the changed set.
+
+## Follow-up deployment authorization — 2026-10-17
+
+Exact MIGRATION_APPROVED received for the verified box-navigation candidate, SHA-256 5aaddf7e1e4d5f2db3030bf1eaa12396a265ff55adc08fa7f951a85eb0a30591. Inventory: one HTML (44123 bytes), normal website CD copying 16 page assets and 7 Vite assets; no image/audio uploads and no deletes. Reader CSS/JS cache URLs use v2. Local hashes and the current production HTML ETag still match the reviewed inventory and rollback backup. This authorizes deployment; completion is recorded separately.
