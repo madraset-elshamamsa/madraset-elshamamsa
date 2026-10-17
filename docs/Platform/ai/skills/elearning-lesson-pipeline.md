@@ -201,3 +201,38 @@ Legacy punctuation is source evidence, not a complete transcription rule. Never 
 For reader1112 / typed hymn20 (تين أويه إنسوك), the original L4 printed77 / PDF78 requires Ⲡ⳪ instead of the stray-punctuation display Ⲡ(_⳪. The bars belong only to ⲥⲗ in Ⲡⲓⲥ̅ⲗ̅, to ⲉⲑ in ⲡⲉⲉ̅ⲑ̅ⲩ, and to ⲅ in ⲡⲓⲅ̅. Preserve the initial letters and the final ⲩ without extra overlines. This dated user correction supersedes the earlier whole-token proposal for these exact hymn20 samples; retain that historical approval evidence.
 
 Use an exact hymn/source-row guard for reviewed display transcriptions. Preserve stored canonical text, punctuation elsewhere, original source evidence, line breaks, direction and table geometry. Do not broaden the global converter or a generic abbreviation allowlist from one reviewed example. A changed canonical row must not silently inherit an old reviewed transcription. Record source hashes, expected glyphs and marks, untouched-hymn regressions and final live-reader evidence.
+
+
+### Resolving a new abbreviation and checking its release
+
+Updated 2026-10-17 after readers 1124 (hymn29) and 1125 (hymn168) exposed an undeployed display correction. A local conversion or approved content record does not prove that the public PHP renderer contains its guard.
+
+1. Capture the complete current canonical Coptic row array and the actual reader HTML separately. A legacy fallback class, literal equals signs in Unicode, or an expanded abbreviation is a failed check. Keep the original canonical storage unchanged.
+2. Inspect the original PDF and embedded legacy font. In Avva Shenouda, the equals glyph has zero advance and fixed ink width: its overhang may reach a neighboring letter. Determine the marked bases from that evidence; do not overline the whole token or expand it into a full word. Preserve case, genkem, punctuation, paragraph/line breaks and the exact partial suffix.
+3. Transcribe only reviewed bases using combining overline U+0305 after each affected Unicode letter. Empty font glyphs may be omitted only for the exact reviewed source sequence. For example, the source-font outlines prove the (9 and _119 artifacts below are invisible; that is not permission to strip arbitrary parentheses, numbers or underscores elsewhere.
+4. Put the transcription in an exact hymn-ID and complete-row-array guard in the existing PHP renderer. Match after the reader's existing trimming and break-tag normalization. Any changed row must fall back unchanged and fail the verification gate; never widen the global abbreviation allowlist or converter from one example.
+5. Run the [display verifier](../../../../scripts/verify-elearning-hymn-display.php) on the freshly captured canonical JSON with --require-reviewed. It checks consistency and unresolved encoding, not the human source-mark decision. Exercise a changed row, an unrelated hymn, all source line breaks, both reader fonts and both themes.
+6. After an explicitly authorized merge/deployment, capture the actual public reader again and use --reader. The complete Coptic row array must match the reviewed renderer. Local previews, CDN fragment checks and CI results cannot substitute for that release check.
+
+Reviewed L4 examples (hymn29: printed90–91 / PDF91–92; hymn168: printed94–96 / PDF95–97):
+
+| Legacy sequence | Reviewed display | Exact extent |
+| --- | --- | --- |
+| I=3=c | Ⲓⲏ̅ⲥ̅ | Eta and sigma; initial iota unbarred |
+| P=x=c | Ⲡⲭ̅ⲥ̅ | Chi and sigma; initial pi unbarred |
+| A=l (9a=l a=l | Ⲁⲗ̅ ⲁⲗ̅ ⲁⲗ̅ | Lambda only in each abbreviation |
+| I=l=3=m | Ⲓⲗ̅ⲏ̅ⲙ̅ | Lambda, eta and mu; initial iota unbarred |
+| Pen=c=w=r | Ⲡⲉⲛⲥ̅ⲱ̅ⲣ̅ | Sigma, omega and rho; Pen unbarred |
+| Pen=c=wr | Ⲡⲉⲛⲥ̅ⲱ̅ⲣ | Sigma and omega only; rho unbarred |
+| I_119=3c | Ⲓⲏ̅ⲥ | Eta only; no expansion to Ⲓⲏⲥⲟⲩⲥ |
+| P=xc | Ⲡⲭ̅ⲥ | Chi only; sigma unbarred |
+
+The fixed-width source bar can slightly overhang the next glyph; this does not authorize an additional full-letter bar. These examples are source-scoped transcriptions, not generic substitution rules. Preserve the deliberately approved canonical %cwovn opening of hymn29 even though the source DOCX has Tcwovn.
+
+Save canonical JSON as either a record containing La7nID, URL and la7nText, or its decoded la7nCoptic/la7nMo3arrab/la7nArabic object. The tool reads local files only and never fetches database data, executes SQL, changes canonical text or publishes. Exit0 means checked output matches; exit1 means source/display/release drift; exit2 means invalid input.
+
+~~~sh
+php scripts/verify-elearning-hymn-display.php --hymn-id 29 --source canonical-29.json --require-reviewed
+php scripts/verify-elearning-hymn-display.php --hymn-id 29 --source canonical-29.json --require-reviewed --reader reader-1124.html
+php scripts/verify-elearning-hymn-display.php --hymn-id 168 --source canonical-168.json --require-reviewed --reader reader-1125.html
+~~~

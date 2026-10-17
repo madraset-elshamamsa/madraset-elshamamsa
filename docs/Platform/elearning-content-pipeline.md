@@ -299,3 +299,8 @@ Legacy punctuation is source evidence, not a complete transcription rule. Never 
 For reader1112 / typed hymn20 (تين أويه إنسوك), the original L4 printed77 / PDF78 requires Ⲡ⳪ instead of the stray-punctuation display Ⲡ(_⳪. The bars belong only to ⲥⲗ in Ⲡⲓⲥ̅ⲗ̅, to ⲉⲑ in ⲡⲉⲉ̅ⲑ̅ⲩ, and to ⲅ in ⲡⲓⲅ̅. Preserve the initial letters and the final ⲩ without extra overlines. This dated user correction supersedes the earlier whole-token proposal for these exact hymn20 samples; retain that historical approval evidence.
 
 Use an exact hymn/source-row guard for reviewed display transcriptions. Preserve stored canonical text, punctuation elsewhere, original source evidence, line breaks, direction and table geometry. Do not broaden the global converter or a generic abbreviation allowlist from one reviewed example. A changed canonical row must not silently inherit an old reviewed transcription. Record source hashes, expected glyphs and marks, untouched-hymn regressions and final live-reader evidence.
+
+
+### Abbreviation resolution and deployment verification
+
+Use the [source-scoped abbreviation procedure](ai/skills/elearning-lesson-pipeline.md#resolving-a-new-abbreviation-and-checking-its-release) and [local display verifier](../../scripts/verify-elearning-hymn-display.php). Capture the current canonical rows independently from the reader. Keep canonical storage and the global converter unchanged; inspect exact source-font mark extents and invisible artifacts, require a complete-row guard, and reject drift. Compare the actual public reader with --reader after an authorized release. A passing local preview does not establish deployment.

@@ -760,3 +760,14 @@ Legacy punctuation is source evidence, not a complete transcription rule. Never 
 For reader1112 / typed hymn20 (تين أويه إنسوك), the original L4 printed77 / PDF78 requires Ⲡ⳪ instead of the stray-punctuation display Ⲡ(_⳪. The bars belong only to ⲥⲗ in Ⲡⲓⲥ̅ⲗ̅, to ⲉⲑ in ⲡⲉⲉ̅ⲑ̅ⲩ, and to ⲅ in ⲡⲓⲅ̅. Preserve the initial letters and the final ⲩ without extra overlines. This dated user correction supersedes the earlier whole-token proposal for these exact hymn20 samples; retain that historical approval evidence.
 
 Use an exact hymn/source-row guard for reviewed display transcriptions. Preserve stored canonical text, punctuation elsewhere, original source evidence, line breaks, direction and table geometry. Do not broaden the global converter or a generic abbreviation allowlist from one reviewed example. A changed canonical row must not silently inherit an old reviewed transcription. Record source hashes, expected glyphs and marks, untouched-hymn regressions and final live-reader evidence.
+
+
+### Typed abbreviation release checks
+
+- [ ] Complete current canonical rows match the source-reviewed guard; a changed row and an unrelated hymn fall back unchanged.
+- [ ] The display verifier with --require-reviewed reports no equals signs, unexplained legacy letters or legacy fallback.
+- [ ] Exact partial marks (including differing Pen… suffixes and final Jesus/Christ abbreviations) match the original PDF/font in both fonts/themes.
+- [ ] Canonical storage, Arabic/pronunciation rows, literal teaching numbers and line breaks remain unchanged.
+- [ ] After authorized deployment, captured actual reader HTML passes the verifier with --reader; local preview/CI/CDN evidence alone is insufficient.
+
+See the [abbreviation procedure](ai/skills/elearning-lesson-pipeline.md#resolving-a-new-abbreviation-and-checking-its-release) and [script](../../scripts/verify-elearning-hymn-display.php).

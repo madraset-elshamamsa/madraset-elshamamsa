@@ -97,6 +97,70 @@ function elearning_hymn_abbreviation_markup(string $text): string
 
 function elearning_hymn_reviewed_coptic_rows(int $hymnId, array $rows): array
 {
+    // Source-reviewed abbreviation procedure (2026-10-17, readers1124/1125):
+    // Inspect the original PDF/font, then transcribe only the marked bases.
+    // I=3=c => Ⲓⲏ̅ⲥ̅; P=x=c => Ⲡⲭ̅ⲥ̅; A=l => Ⲁⲗ̅ (initial letters unbarred).
+    // Pen=c=w=r => Ⲡⲉⲛⲥ̅ⲱ̅ⲣ̅, but Pen=c=wr => Ⲡⲉⲛⲥ̅ⲱ̅ⲣ.
+    // Final I_119=3c => Ⲓⲏ̅ⲥ; P=xc => Ⲡⲭ̅ⲥ. Do not expand abbreviations.
+    // Only these reviewed (9 / _119 sequences have empty source-font glyphs.
+    // Never strip punctuation or overline whole tokens in the global converter.
+    // Match all canonical rows before substituting; drift returns original rows.
+    // Preserve canonical storage, genkem, line breaks and Unicode order.
+    // Verify with scripts/verify-elearning-hymn-display.php --require-reviewed;
+    // repeat against captured actual reader HTML after deployment.
+    // Sources: L4 PDF91–92 (hymn29), PDF95–97 (hymn168); printed pages are one less.
+    if ($hymnId === 29) {
+        $source = [
+            '%cwovn ge `n0ok ovaja0oc : `nre42enh3t ovoh `nna3t : aripamev`I qen peknai : 2a `eneh `nte pi`eneh',
+            '%twbh `mmok `w Pau I=3=c : `mpercohi `mmoi qen pekgwnt : ovde on qen pek`mbon : `mper5`cbw `ntametat `emi',
+            'A=l (9a=l a=l : P=x=c a4ern3ctevin `e`hr3i `egwn : `n`hme `n`ehoov nem `hme `negwrh : nai nan kata pekni25 `nnai',
+            'Ajioc `ajioc `ajioc kvrioc cabaw0 :`pl3r3c `o ovranoc ke `3 j3 t3c `ajiac cov do73c',
+        ];
+        if (array_map('elearning_normalize_source_breaks', $rows) !== $source) {
+            return $rows;
+        }
+        return [
+            'Ϯⲥⲱⲟⲩⲛ ϫⲉ ⲛ̀ⲑⲟⲕ ⲟⲩⲁⲅⲁⲑⲟⲥ : ⲛ̀ⲣⲉϥϣⲉⲛϩⲏⲧ ⲟⲩⲟϩ ⲛ̀ⲛⲁⲏⲧ : ⲁⲣⲓⲡⲁⲙⲉⲩⲒ̀ ϧⲉⲛ ⲡⲉⲕⲛⲁⲓ : ϣⲁ ⲉ̀ⲛⲉϩ ⲛ̀ⲧⲉ ⲡⲓⲉ̀ⲛⲉϩ',
+            'Ϯⲧⲱⲃϩ ⲙ̀ⲙⲟⲕ ⲱ̀ Ⲡⲁ⳪ Ⲓⲏ̅ⲥ̅ : ⲙ̀ⲡⲉⲣⲥⲟϩⲓ ⲙ̀ⲙⲟⲓ ϧⲉⲛ ⲡⲉⲕϫⲱⲛⲧ : ⲟⲩⲇⲉ ⲟⲛ ϧⲉⲛ ⲡⲉⲕⲙ̀ⲃⲟⲛ : ⲙ̀ⲡⲉⲣϯⲥ̀ⲃⲱ ⲛ̀ⲧⲁⲙⲉⲧⲁⲧ ⲉ̀ⲙⲓ',
+            'Ⲁⲗ̅ ⲁⲗ̅ ⲁⲗ̅ : Ⲡⲭ̅ⲥ̅ ⲁϥⲉⲣⲛⲏⲥⲧⲉⲩⲓⲛ ⲉ̀ϩ̀ⲣⲏⲓ ⲉ̀ϫⲱⲛ : ⲛ̀ϩ̀ⲙⲉ ⲛ̀ⲉ̀ϩⲟⲟⲩ ⲛⲉⲙ ϩ̀ⲙⲉ ⲛ̀ⲉϫⲱⲣϩ : ⲛⲁⲓ ⲛⲁⲛ ⲕⲁⲧⲁ ⲡⲉⲕⲛⲓϣϯ ⲛ̀ⲛⲁⲓ',
+            'Ⲁⲅⲓⲟⲥ ⲁ̀ⲅⲓⲟⲥ ⲁ̀ⲅⲓⲟⲥ ⲕⲩⲣⲓⲟⲥ ⲥⲁⲃⲁⲱⲑ :ⲡ̀ⲗⲏⲣⲏⲥ ⲟ̀ ⲟⲩⲣⲁⲛⲟⲥ ⲕⲉ ⲏ̀ ⲅⲏ ⲧⲏⲥ ⲁ̀ⲅⲓⲁⲥ ⲥⲟⲩ ⲇⲟⲝⲏⲥ',
+        ];
+    }
+
+    if ($hymnId === 168) {
+        $source = [
+            'Xere ne w 5par0enoc : 5ovro `mm3i `nal30in3 : xere `p2ov2ov `nte penjenoc : are`gfo nan `nEmmanov3l',
+            'Ten5ho aripenmevi : w 5proctat3c etenhot : nahren pensoic I3covc pixrictoc : `nte4xa nennobi nan ebol',
+            'Tote rwn a4moh `nra2i : ovoh penlac qen ov0el3l : ge Penu I=3=c P=x=c : avmac4 qen B30leem',
+            'Xere 5baki `mPennov5: `tpolic `nte n3etonq : `fma`n2wpi `nnidikeoc : ete 0ai te I=l=3=m',
+            'Xere ne `w B30leem : `tpolic `nniprof3t3c : n3etav`er`prof3tevin : e0be `pginmici `nEmmanov3l',
+            '`A piovwini `nta`fm3i : a42ai nan hwn `mfoov : qen 5par0enoc Mariam : 52elet `nka0aroc',
+            'Maria acmici `mPen=c=w=r : pimairwmi `naja0oc : qen B30leem `nte 5Iovdea : kata ni`cm3 `nte ni`prof3t3c',
+            '`#ca`3ac `pi`prof3t3c : `w2 `ebol qen ov`cm3 `n0l3l : ge ec`emici `nEmmanov3l : Pen=c=wr `naja0oc',
+            'Ic nif3ovi eveovno4 : nem `pkahi 0el3l : ge acmici nan `nEmmanov3l : `anon qa ni`xrictianoc',
+            'E0be fai tenoi `nrama`o : qen niaja0on etg3k `ebol : qen ovnah5 teneryalin : engw `mmoc ge all3lovia',
+            'A=l A=l : A=l A=l : I_119=3c P=xc `P23ri `mF5 : avmac4 qen B30leem',
+            'Fai `ere pi`wov `erprepi na4: nem pe4iwt `naja0oc: nem pi`pnevma e0ovab: icgen 5nov nem 2a eneh',
+        ];
+        if (array_map('elearning_normalize_source_breaks', $rows) !== $source) {
+            return $rows;
+        }
+        return [
+            'Ⲭⲉⲣⲉ ⲛⲉ ⲱ ϯⲡⲁⲣⲑⲉⲛⲟⲥ : ϯⲟⲩⲣⲟ ⲙ̀ⲙⲏⲓ ⲛ̀ⲁⲗⲏⲑⲓⲛⲏ : ⲭⲉⲣⲉ ⲡ̀ϣⲟⲩϣⲟⲩ ⲛ̀ⲧⲉ ⲡⲉⲛⲅⲉⲛⲟⲥ : ⲁⲣⲉϫ̀ⲫⲟ ⲛⲁⲛ ⲛ̀Ⲉⲙⲙⲁⲛⲟⲩⲏⲗ',
+            'Ⲧⲉⲛϯϩⲟ ⲁⲣⲓⲡⲉⲛⲙⲉⲩⲓ : ⲱ ϯⲡⲣⲟⲥⲧⲁⲧⲏⲥ ⲉⲧⲉⲛϩⲟⲧ : ⲛⲁϩⲣⲉⲛ ⲡⲉⲛϭⲟⲓⲥ Ⲓⲏⲥⲟⲩⲥ ⲡⲓⲭⲣⲓⲥⲧⲟⲥ : ⲛ̀ⲧⲉϥⲭⲁ ⲛⲉⲛⲛⲟⲃⲓ ⲛⲁⲛ ⲉⲃⲟⲗ',
+            'Ⲧⲟⲧⲉ ⲣⲱⲛ ⲁϥⲙⲟϩ ⲛ̀ⲣⲁϣⲓ : ⲟⲩⲟϩ ⲡⲉⲛⲗⲁⲥ ϧⲉⲛ ⲟⲩⲑⲉⲗⲏⲗ : ϫⲉ Ⲡⲉⲛ⳪ Ⲓⲏ̅ⲥ̅ Ⲡⲭ̅ⲥ̅ : ⲁⲩⲙⲁⲥϥ ϧⲉⲛ Ⲃⲏⲑⲗⲉⲉⲙ',
+            'Ⲭⲉⲣⲉ ϯⲃⲁⲕⲓ ⲙ̀Ⲡⲉⲛⲛⲟⲩϯ: ⲧ̀ⲡⲟⲗⲓⲥ ⲛ̀ⲧⲉ ⲛⲏⲉⲧⲟⲛϧ : ⲫ̀ⲙⲁⲛ̀ϣⲱⲡⲓ ⲛ̀ⲛⲓⲇⲓⲕⲉⲟⲥ : ⲉⲧⲉ ⲑⲁⲓ ⲧⲉ Ⲓⲗ̅ⲏ̅ⲙ̅',
+            'Ⲭⲉⲣⲉ ⲛⲉ ⲱ̀ Ⲃⲏⲑⲗⲉⲉⲙ : ⲧ̀ⲡⲟⲗⲓⲥ ⲛ̀ⲛⲓⲡⲣⲟⲫⲏⲧⲏⲥ : ⲛⲏⲉⲧⲁⲩⲉ̀ⲣⲡ̀ⲣⲟⲫⲏⲧⲉⲩⲓⲛ : ⲉⲑⲃⲉ ⲡ̀ϫⲓⲛⲙⲓⲥⲓ ⲛ̀Ⲉⲙⲙⲁⲛⲟⲩⲏⲗ',
+            'Ⲁ̀ ⲡⲓⲟⲩⲱⲓⲛⲓ ⲛ̀ⲧⲁⲫ̀ⲙⲏⲓ : ⲁϥϣⲁⲓ ⲛⲁⲛ ϩⲱⲛ ⲙ̀ⲫⲟⲟⲩ : ϧⲉⲛ ϯⲡⲁⲣⲑⲉⲛⲟⲥ Ⲙⲁⲣⲓⲁⲙ : ϯϣⲉⲗⲉⲧ ⲛ̀ⲕⲁⲑⲁⲣⲟⲥ',
+            'Ⲙⲁⲣⲓⲁ ⲁⲥⲙⲓⲥⲓ ⲙ̀Ⲡⲉⲛⲥ̅ⲱ̅ⲣ̅ : ⲡⲓⲙⲁⲓⲣⲱⲙⲓ ⲛ̀ⲁⲅⲁⲑⲟⲥ : ϧⲉⲛ Ⲃⲏⲑⲗⲉⲉⲙ ⲛ̀ⲧⲉ ϯⲒⲟⲩⲇⲉⲁ : ⲕⲁⲧⲁ ⲛⲓⲥ̀ⲙⲏ ⲛ̀ⲧⲉ ⲛⲓⲡ̀ⲣⲟⲫⲏⲧⲏⲥ',
+            'Ⲏ̀ⲥⲁⲏ̀ⲁⲥ ⲡ̀ⲓⲡ̀ⲣⲟⲫⲏⲧⲏⲥ : ⲱ̀ϣ ⲉ̀ⲃⲟⲗ ϧⲉⲛ ⲟⲩⲥ̀ⲙⲏ ⲛ̀ⲑⲗⲏⲗ : ϫⲉ ⲉⲥⲉ̀ⲙⲓⲥⲓ ⲛ̀Ⲉⲙⲙⲁⲛⲟⲩⲏⲗ : Ⲡⲉⲛⲥ̅ⲱ̅ⲣ ⲛ̀ⲁⲅⲁⲑⲟⲥ',
+            'Ⲓⲥ ⲛⲓⲫⲏⲟⲩⲓ ⲉⲩⲉⲟⲩⲛⲟϥ : ⲛⲉⲙ ⲡ̀ⲕⲁϩⲓ ⲑⲉⲗⲏⲗ : ϫⲉ ⲁⲥⲙⲓⲥⲓ ⲛⲁⲛ ⲛ̀Ⲉⲙⲙⲁⲛⲟⲩⲏⲗ : ⲁ̀ⲛⲟⲛ ϧⲁ ⲛⲓⲭ̀ⲣⲓⲥⲧⲓⲁⲛⲟⲥ',
+            'Ⲉⲑⲃⲉ ⲫⲁⲓ ⲧⲉⲛⲟⲓ ⲛ̀ⲣⲁⲙⲁⲟ̀ : ϧⲉⲛ ⲛⲓⲁⲅⲁⲑⲟⲛ ⲉⲧϫⲏⲕ ⲉ̀ⲃⲟⲗ : ϧⲉⲛ ⲟⲩⲛⲁϩϯ ⲧⲉⲛⲉⲣⲯⲁⲗⲓⲛ : ⲉⲛϫⲱ ⲙ̀ⲙⲟⲥ ϫⲉ ⲁⲗⲗⲏⲗⲟⲩⲓⲁ',
+            'Ⲁⲗ̅ Ⲁⲗ̅ : Ⲁⲗ̅ Ⲁⲗ̅ : Ⲓⲏ̅ⲥ Ⲡⲭ̅ⲥ Ⲡ̀ϣⲏⲣⲓ ⲙ̀Ⲫϯ : ⲁⲩⲙⲁⲥϥ ϧⲉⲛ Ⲃⲏⲑⲗⲉⲉⲙ',
+            'Ⲫⲁⲓ ⲉ̀ⲣⲉ ⲡⲓⲱ̀ⲟⲩ ⲉ̀ⲣⲡⲣⲉⲡⲓ ⲛⲁϥ: ⲛⲉⲙ ⲡⲉϥⲓⲱⲧ ⲛ̀ⲁⲅⲁⲑⲟⲥ: ⲛⲉⲙ ⲡⲓⲡ̀ⲛⲉⲩⲙⲁ ⲉⲑⲟⲩⲁⲃ: ⲓⲥϫⲉⲛ ϯⲛⲟⲩ ⲛⲉⲙ ϣⲁ ⲉⲛⲉϩ',
+        ];
+    }
+
     // Reader1112 / hymn20: exact source-guarded display transcription reviewed
     // against L4-Primary-5&6_v3.pdf, printed77 / PDF78 (2026-10-15).
     // P(_u displays as Ⲡ⳪; source bars cover ⲥⲗ, ⲉⲑ and ⲅ only.
