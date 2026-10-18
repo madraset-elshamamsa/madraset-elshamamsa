@@ -109,6 +109,47 @@ function elearning_hymn_reviewed_coptic_rows(int $hymnId, array $rows): array
     // Verify with scripts/verify-elearning-hymn-display.php --require-reviewed;
     // repeat against captured actual reader HTML after deployment.
     // Sources: L4 PDF91–92 (hymn29), PDF95–97 (hymn168); printed pages are one less.
+    // Batch 17 / hymn149: L4 printed92 / PDF93 and embedded Avva font.
+    // Pi=p=n=a has zero-advance equals marks over p/n/a only; Pi is unmarked.
+    // Full canonical wording (three quarters) approved separately from the one-quarter curriculum.
+    // Keep canonical storage, genkem and line breaks; fall back on any source drift.
+    if ($hymnId === 149) {
+        $source = [
+            'Pi=p=n=a `mparakl3ton: f3eta4`i egen niapctoloc: qen `p2ai `n5pent3koct3: avcagi qen hanm32 `nlac',
+            'Ac2wpi etavgwk ebol: `nge niehoov `nte 5pent3koct3: nav0ov3t t3rov hiovma: `nge pimet`cnav `napoctoloc',
+            'Pi=p=n=a `mparakl3ton: eta4`I epec3t ebolqen `tfe: a4fwr2 egen `fovai `fovai: avcagi qen hanm32 `nlac',
+        ];
+        if (array_map('elearning_normalize_source_breaks', $rows) !== $source) {
+            return $rows;
+        }
+        return [
+            'Ⲡⲓⲡ̅ⲛ̅ⲁ̅ ⲙ̀ⲡⲁⲣⲁⲕⲗⲏⲧⲟⲛ: ⲫⲏⲉⲧⲁϥⲓ̀ ⲉϫⲉⲛ ⲛⲓⲁⲡⲥⲧⲟⲗⲟⲥ: ϧⲉⲛ ⲡ̀ϣⲁⲓ ⲛ̀ϯⲡⲉⲛⲧⲏⲕⲟⲥⲧⲏ: ⲁⲩⲥⲁϫⲓ ϧⲉⲛ ϩⲁⲛⲙⲏϣ ⲛ̀ⲗⲁⲥ',
+            'Ⲁⲥϣⲱⲡⲓ ⲉⲧⲁⲩϫⲱⲕ ⲉⲃⲟⲗ: ⲛ̀ϫⲉ ⲛⲓⲉϩⲟⲟⲩ ⲛ̀ⲧⲉ ϯⲡⲉⲛⲧⲏⲕⲟⲥⲧⲏ: ⲛⲁⲩⲑⲟⲩⲏⲧ ⲧⲏⲣⲟⲩ ϩⲓⲟⲩⲙⲁ: ⲛ̀ϫⲉ ⲡⲓⲙⲉⲧⲥ̀ⲛⲁⲩ ⲛ̀ⲁⲡⲟⲥⲧⲟⲗⲟⲥ',
+            'Ⲡⲓⲡ̅ⲛ̅ⲁ̅ ⲙ̀ⲡⲁⲣⲁⲕⲗⲏⲧⲟⲛ: ⲉⲧⲁϥⲒ̀ ⲉⲡⲉⲥⲏⲧ ⲉⲃⲟⲗϧⲉⲛ ⲧ̀ⲫⲉ: ⲁϥⲫⲱⲣϣ ⲉϫⲉⲛ ⲫ̀ⲟⲩⲁⲓ ⲫ̀ⲟⲩⲁⲓ: ⲁⲩⲥⲁϫⲓ ϧⲉⲛ ϩⲁⲛⲙⲏϣ ⲛ̀ⲗⲁⲥ',
+        ];
+    }
+
+    // Batch 17 / hymn147: human screenshot and repetition clarification,2026-10-18.
+    // The exact ]phrase] B sequences mean repeat the bracketed phrase twice.
+    // Parentheses and ×2 are literal display notation, never legacy-font input.
+    // Preserve phrases, source line breaks and the reviewed P=x=c chi/sigma bars.
+    // Match all three canonical rows; any drift returns original rows unchanged.
+    if ($hymnId === 147) {
+        $source = [
+            'A4rek `tfe a4`I epec3t: ' . "\n" . ' ovoh owjnofoc a42opi qa ne4salavg: ' . "\n" . ' a4ol4 `egen nixerovbim a4halai: ' . "\n" . ' a4halai `egen nitenh `nte ni03ov',
+            'Marovovno4 `nge nifiov`i: ' . "\n" . ' ovoh mare40el3l `nge `pkahi: ' . "\n" . ' marovra2i `nge nifvl3 t3rov: ' . "\n" . ' `nte nipictoc `nor0odo7oc',
+            ']Ge P=x=c Pimonojen3c `nnov5] B :' . "\n" . ' ]a42ena4] B : ' . "\n" . ' a42ena4 `e`p2wi `enif3ov`i',
+        ];
+        if (array_map('elearning_normalize_source_breaks', $rows) !== $source) {
+            return $rows;
+        }
+        return [
+            'Ⲁϥⲣⲉⲕ ⲧ̀ⲫⲉ ⲁϥⲒ̀ ⲉⲡⲉⲥⲏⲧ: ' . "\n" . ' ⲟⲩⲟϩ ⲟⲱⲅⲛⲟⲫⲟⲥ ⲁϥϣⲟⲡⲓ ϧⲁ ⲛⲉϥϭⲁⲗⲁⲩϫ: ' . "\n" . ' ⲁϥⲟⲗϥ ⲉ̀ϫⲉⲛ ⲛⲓⲭⲉⲣⲟⲩⲃⲓⲙ ⲁϥϩⲁⲗⲁⲓ: ' . "\n" . ' ⲁϥϩⲁⲗⲁⲓ ⲉ̀ϫⲉⲛ ⲛⲓⲧⲉⲛϩ ⲛ̀ⲧⲉ ⲛⲓⲑⲏⲟⲩ',
+            'Ⲙⲁⲣⲟⲩⲟⲩⲛⲟϥ ⲛ̀ϫⲉ ⲛⲓⲫⲓⲟⲩⲓ̀: ' . "\n" . ' ⲟⲩⲟϩ ⲙⲁⲣⲉϥⲑⲉⲗⲏⲗ ⲛ̀ϫⲉ ⲡ̀ⲕⲁϩⲓ: ' . "\n" . ' ⲙⲁⲣⲟⲩⲣⲁϣⲓ ⲛ̀ϫⲉ ⲛⲓⲫⲩⲗⲏ ⲧⲏⲣⲟⲩ: ' . "\n" . ' ⲛ̀ⲧⲉ ⲛⲓⲡⲓⲥⲧⲟⲥ ⲛ̀ⲟⲣⲑⲟⲇⲟⲝⲟⲥ',
+            '(Ϫⲉ Ⲡⲭ̅ⲥ̅ Ⲡⲓⲙⲟⲛⲟⲅⲉⲛⲏⲥ ⲛ̀ⲛⲟⲩϯ) ×2 :' . "\n" . ' (ⲁϥϣⲉⲛⲁϥ) ×2 : ' . "\n" . ' ⲁϥϣⲉⲛⲁϥ ⲉ̀ⲡ̀ϣⲱⲓ ⲉ̀ⲛⲓⲫⲏⲟⲩⲓ̀',
+        ];
+    }
+
     if ($hymnId === 29) {
         $source = [
             '%cwovn ge `n0ok ovaja0oc : `nre42enh3t ovoh `nna3t : aripamev`I qen peknai : 2a `eneh `nte pi`eneh',
