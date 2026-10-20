@@ -1,4 +1,6 @@
-# Lesson 1017 — proposed production release
+# Lesson 1017 — production release
+
+> Last updated: 2026-10-20 | Status: Published
 
 Prepared 2026-10-19 following the user's request to deploy the reviewed preview. The user approved this exact content/release scope with PLAN_APPROVED MIGRATION_APPROVED on 2026-10-20. Execution is recorded separately below.
 
@@ -79,3 +81,18 @@ The user replied `PLAN_APPROVED MIGRATION_APPROVED` to the final release request
 ## Pre-merge review — 2026-10-20
 
 An independent read-only reviewer found no actionable code/release blocker. Final activated integration checks pass for all ten canonical outputs. Existing eLearning tests are 71/72 with only the unchanged L5 count failure; existing MDX regression tests are 2/2. Registry insertion preserves prior order for existing first-lesson fixtures. Original checklist text/bytes are preserved; only this lesson's review entries are appended. Concurrent main updates to quiz/hymn display and Incense are retained without changing this lesson's accepted HTML/CSS/JS hashes. Normal CD recopies current shared assets from that accepted main baseline.
+
+
+## Publication completed — 2026-10-20
+
+[Content PR #38](https://github.com/madraset-elshamamsa/madraset-elshamamsa-content/pull/38) merged as `adc5cfd37991cc622fe7294a1e7f9127cabf8980`. [Website PR #156](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/156) merged as `c5bc489f3d9e0e711053aabf2a5f91150c73fceb`. The [production deployment](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/39374390623) succeeded for that exact website merge. These outcomes supersede the historical preflight status above.
+
+Production SFTP uploaded five files, including the generated manifest, with zero deletes. Normal website CD copied 18 page assets and seven Vite objects to R2. The isolated existing content publisher then uploaded exactly one HTML object with zero deletes; total R2 copies were 26. No broad content publish, SQL, source extraction, new media upload or workflow/config change occurred. Concurrent main changes were preserved.
+
+Authenticated R2 read-back at `2026-10-20T05:23:28.115607+00:00` confirmed the approved 16,007-byte HTML SHA-256 above, MIME/cache policy and ETag `d76bb1de79b34ee31c15d9912bb1afcc`. Both production CSS/JS objects also matched their approved hashes and MIME/cache policies. The original 2,214-byte rollback object and metadata remain in ignored local evidence. No rollback was needed.
+
+The [live guest reader](https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=1017#pronouns-tour) was checked in both themes and both Coptic fonts. All four illustrated examples, keyboard Home navigation, all five questions with incorrect/correct feedback, retries and reset worked. All displayed example images loaded. The fixed embedded video showed its player/thumbnail without autoplay; full playback/audio was not exercised. Short phone (360×520) and landscape (844×390) checks showed no horizontal overflow, touch targets of at least 44px for Previous/Next, and illustration/navigation together after selection. Original font/theme were restored and local practice reset. Screenshots remain ignored locally.
+
+Final activated integration verification passed for all ten canonical outputs. Full content build completed 1,155 routes with the environment-only worker limit recorded above; validation/typecheck and two MDX regressions passed. Existing eLearning tests remain 71/72 because of the unchanged L5 heading-count baseline failure. No temporary tests or evidence were committed.
+
+Authenticated official LMS completion and physical-device touch testing remain manual checks. Guest verification did not exercise or mutate official completion. The source teaching and accepted lesson fragment remain unchanged by this release record.

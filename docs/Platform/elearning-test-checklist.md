@@ -812,3 +812,8 @@ Full content build now passes using the existing environment setting CIRCLE_NODE
 - [x] Postprocessor, tenth interactive guard and no-delete publish mapping activated; all ten current outputs match canonical fragments.
 - [x] Complete content build passed with existing two-worker environment limit (1,155 pages, 17 lessons, 105 assets), without a production configuration change.
 - [ ] Actual PR/production/upload results and post-deployment reader verification recorded in elearning-pronouns-release.md after execution.
+
+
+### Lesson 1017 production verification — 2026-10-20
+
+Published successfully: [release outcome](elearning-pronouns-release.md#publication-completed--2026-10-20). Guest reader checks passed for four illustrated stops, both fonts/themes, keyboard navigation, five wrong/correct feedback paths, retries/reset, immediate video player and short phone/landscape layouts. Production HTML/CSS/JS hashes and metadata match acceptance. Deployment and isolated publication deleted zero objects. Full video playback, authenticated LMS completion and physical-device touch testing were not exercised and remain manual. Temporary checks/screenshots/rollback evidence remain ignored. Existing L5 heading-count test failure is recorded in the release outcome.
