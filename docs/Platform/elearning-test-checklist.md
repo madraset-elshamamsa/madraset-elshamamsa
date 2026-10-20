@@ -817,3 +817,11 @@ Full content build now passes using the existing environment setting CIRCLE_NODE
 ### Lesson 1017 production verification — 2026-10-20
 
 Published successfully: [release outcome](elearning-pronouns-release.md#publication-completed--2026-10-20). Guest reader checks passed for four illustrated stops, both fonts/themes, keyboard navigation, five wrong/correct feedback paths, retries/reset, immediate video player and short phone/landscape layouts. Production HTML/CSS/JS hashes and metadata match acceptance. Deployment and isolated publication deleted zero objects. Full video playback, authenticated LMS completion and physical-device touch testing were not exercised and remain manual. Temporary checks/screenshots/rollback evidence remain ignored. Existing L5 heading-count test failure is recorded in the release outcome.
+
+
+### Lesson 1017 local introduction/surface revision — 2026-10-20
+
+Website Vite build and content validation passed. Existing generated outputs were refreshed through the postprocessor and all ten canonical interactive-output guards passed; no full content rebuild was needed for removal-only markup. Exact diff confirms only the three requested introduction lines were removed, and website/content mirrors match byte-for-byte. Browser checks at 360x520, 844x390 and 1280x800 in both themes found identical card/activity backgrounds and no horizontal overflow. Four section links remain; example selection, Home navigation and a wrong/correct retry with reset passed. No upload, deploy or official LMS mutation occurred. Screenshots and the local reader-style fixture remain ignored under `analysis/pronouns/`. The production publication recorded above still describes the earlier deployed version; this revision awaits preview approval and a fresh scoped upload plan.
+
+
+Revision release authorization received 2026-10-20: `PLAN_APPROVED MIGRATION_APPROVED` for the accepted introduction/surface revision, CSS query bump and exact 26-copy, zero-delete inventory. Read-only reviewer found no blocker. Actual production verification will be recorded after execution.

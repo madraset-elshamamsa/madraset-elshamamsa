@@ -174,7 +174,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
         <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-marriage.css?v=2" />
     <?php endif; ?>
     <?php if ($hasPronounsActivity): ?>
-        <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-pronouns.css?v=1" />
+        <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-pronouns.css?v=2" />
     <?php endif; ?>
 </head>
 
