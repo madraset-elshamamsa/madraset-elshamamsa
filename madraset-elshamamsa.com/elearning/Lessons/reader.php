@@ -289,7 +289,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
             <section id="el-quiz-panel" class="el-quiz-panel container-fluid mb-5" style="display:none;">
                 <div class="card border-0 shadow-sm">
                     <div class="card-body p-4">
-                        <h2 class="h5 mb-2" id="el-quiz-heading"><i class="fas fa-question-circle mx-2 text-primary" aria-hidden="true"></i>أسئلة مراجعة الدرس
+                        <h2 class="h5 mb-2" id="el-quiz-heading"><i class="fas fa-question-circle mx-2 text-primary" aria-hidden="true"></i>اختبار الدرس
                         </h2>
                         <p class="small mb-3">جرّب اللي اتعلّمته على مهلك. الاختبار اختياري ومش بيكمّل الدرس بدل منك.</p>
                         <div id="el-quiz-content">
@@ -436,7 +436,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
             'loginUrl' => '/login.php?redirect=' . urlencode('/elearning/Lessons/reader.php?id=' . $lessonId)
         ], JSON_UNESCAPED_SLASHES); ?>;
     </script>
-    <script src="/elearning/js/elearning-reader.js?v=9"></script>
+    <script src="/elearning/js/elearning-reader.js?v=10"></script>
     <?php if ($hasAlphaActivity): ?>
         <script src="/elearning/js/elearning-alpha.js?v=1" defer></script>
     <?php endif; ?>
@@ -462,7 +462,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
         <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-liturgical-books.js?v=1" defer></script>
     <?php endif; ?>
     <?php if ($hasIncenseActivity): ?>
-        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-incense.js?v=3" defer></script>
+        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-incense.js?v=4" defer></script>
     <?php endif; ?>
     <?php if ($hasMarriageActivity): ?>
         <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-marriage.js?v=2" defer></script>
