@@ -771,3 +771,44 @@ Use an exact hymn/source-row guard for reviewed display transcriptions. Preserve
 - [ ] After authorized deployment, captured actual reader HTML passes the verifier with --reader; local preview/CI/CDN evidence alone is insufficient.
 
 See the [abbreviation procedure](ai/skills/elearning-lesson-pipeline.md#resolving-a-new-abbreviation-and-checking-its-release) and [script](../../scripts/verify-elearning-hymn-display.php).
+
+
+## Independent pronouns 1017 — local review, 2026-10-18
+
+User supplied PLAN_APPROVED for the preparatory-Coptic video/reference, church demonstration and revision pattern. See `elearning-pronouns-activity.md` and content `migration/elearning/pronouns-activity-review.json`. No publication permission is implied.
+
+- [x] Approved MDX preserved; original question/teaching/eight Coptic-Arabic pairs/source image retained. Recorded/current DOCX hash mismatch recorded; no re-extraction or promotion.
+- [x] Verified existing video/reference; fixed click-created embed, no autoplay, direct fallback. No duplicate narration or generated recordings/artwork.
+- [x] Four sourced church examples, exact original/converted excerpts recorded; added explanations distinguished from curriculum source. Four deployed CDN images viewed; censer alt matches deployed Virgin-with-censer illustration, not the different local photograph.
+- [x] Inert canonical fragment and byte-identical site mirror; conditional reader CSS/JS; existing LMS completion unchanged.
+- [x] Guided/direct navigation, current/visited labels, RTL Arrow/Home/End, five revision questions, immediate explanation, unlimited retries/reset and browser-local progress.
+- [x] Ignored checks pass for source retention, all eight canonical forms, prospective postprocessing/stale-output and iframe rejection, and no-delete mapping. Production activation patch remains ignored pending human acceptance.
+- [x] Behavior checks pass for all wrong/correct choices, idempotent enhancement, deliberate video loading, reset, no-JS teaching/answer disclosures, image failure and corrupt/denied storage.
+- [x] Four viewports (360×740, 360×520, 844×390, 1280×800), both themes and real Coptic fonts checked; all four CDN images decode; no horizontal overflow/page errors and 44px navigation controls. Screenshots remain ignored.
+- [x] Website Vite build, JS syntax, content validation (22 reviews/7 courses/11 Coptic reviews), content typecheck, existing MDX build-regression tests (2/2) and whitespace checks pass.
+- [ ] Existing content tests: 71/72 pass; L5 heading count remains 36 rather than the expected 37. Unrelated source book/test unchanged.
+- [ ] Full content build: sandbox child-process failure on first attempt; unsandboxed retry compiles and generates most pages, then fails on unrelated `/categories/الإبركسيس` after three 60-second static-page timeouts. No production build success claimed.
+- [ ] Human review: retained source presentation, four added Coptic excerpts/meanings and hymn attributions, explanations, five question/answer sets, deployed images/alt text, and existing video teaching.
+- [ ] Authenticated PHP reader/video embedding/official completion and native touch check. PHP CLI is unavailable; preview uses actual styles in an explicitly labelled fixture.
+- [ ] Apply/review the ignored three-file content integration patch only after content acceptance, rebuild/verify the canonical output, then obtain separate exact migration approval for any upload. No SQL needed.
+
+
+### Pronouns 1017 — browser comments 1–13, 2026-10-19
+
+Explicit user comments revise the prior presentation: immediate fixed-video embed without autoplay; selected copy, YouTube fallback, source-image disclosure, optional prerequisite, visited labels and progress summary removed. Original teaching/table and reference remain. The source-image omission is explicitly requested; canonical MDX/assets remain preserved. Prior click-to-load/fallback/image-display checklist notes are superseded. Local activation and human teaching/Coptic/media review boundaries remain unchanged.
+
+Verification for comments 1–13: requested removals, immediate/idempotent fixed-video embedding, all revision feedback/retries/reset, storage failure tolerance, source/mirror retention and prospective postprocessor checks pass. Website build/JS syntax, content validation and four-viewports/both-themes/font/keyboard checks pass. Tests/screenshots remain ignored.
+
+
+### Pronouns 1017 — release preflight, 2026-10-20
+
+Full content build now passes using the existing environment setting CIRCLE_NODE_TOTAL=3 (two workers), without changing production config or timeouts: all 1,155 pages, 17 fragments and 105 assets. Slow unrelated pages needed retries; the prior failed-build notes remain historical. Current interactive guard and content validation pass. The exact single-HTML dry-run plans one object and zero deletes. Website CD inventory is 18 page assets plus seven Vite objects; only the pronouns CSS/JS are new. Production HTML is backed up read-only. Human lesson/Coptic/media acceptance and exact publication approval remain outstanding; see elearning-pronouns-release.md.
+
+
+### Pronouns 1017 — release acceptance, 2026-10-20
+
+- [x] Exact PLAN_APPROVED MIGRATION_APPROVED received for the named lesson 1017 content/Coptic examples, questions, video, deployed images/alt text and scoped release plan.
+- [x] Acceptance recorded in content review ledger; source MDX/assets preserved.
+- [x] Postprocessor, tenth interactive guard and no-delete publish mapping activated; all ten current outputs match canonical fragments.
+- [x] Complete content build passed with existing two-worker environment limit (1,155 pages, 17 lessons, 105 assets), without a production configuration change.
+- [ ] Actual PR/production/upload results and post-deployment reader verification recorded in elearning-pronouns-release.md after execution.

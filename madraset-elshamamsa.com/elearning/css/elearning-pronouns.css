@@ -1,0 +1,28 @@
+/* MDB supplies layout, controls and paired theme colors. Scoped exceptions cover
+   Coptic isolation, uncropped media, 44px targets, focus and semantic answer states. */
+.el-pronouns { color:var(--mdb-body-color); background:var(--mdb-body-bg); font:1.05rem/1.85 Cairo,Arial,sans-serif; }
+.el-pronouns [hidden] { display:none !important; }
+.el-pronouns :is(h2,h3,h4,strong) { color:inherit; }
+.el-pronouns :is(section,article) { scroll-margin-top:7rem; }
+.el-pronouns .btn, .el-pronouns summary { min-height:44px; min-width:44px; white-space:normal; text-transform:none; }
+.el-pronouns :is(a,button,summary,[tabindex]):focus-visible { outline:3px solid var(--mdb-primary-text-emphasis); outline-offset:3px; }
+.el-pronouns .btn-outline-primary { color:var(--mdb-primary-text-emphasis); border-color:var(--mdb-primary-text-emphasis); }
+.el-pronouns .el-coptic { direction:ltr; unicode-bidi:isolate; font-family:var(--el-coptic-font-family,"FreeSerifAvvaShenouda"),"Noto Sans Coptic",serif; font-size:1.4rem; overflow-wrap:anywhere; }
+.el-pronouns__inline-coptic { direction:ltr; unicode-bidi:isolate; font-family:var(--el-coptic-font-family,"FreeSerifAvvaShenouda"),"Noto Sans Coptic",serif; font-size:1.2em; }
+.el-pronouns__phrase { font-size:clamp(1.3rem,3vw,1.8rem) !important; text-align:left; }
+.el-pronouns__image { display:block; width:100%; height:auto; max-height:280px; object-fit:contain; }
+.el-pronouns__question-image { display:block; width:auto; height:auto; max-width:100%; max-height:180px; object-fit:contain; margin:0 auto 1rem; }
+.el-pronouns__video { display:block; width:100%; aspect-ratio:16/9; height:auto; border:0; }
+.el-pronouns [data-stop-link] { flex:1 1 150px; }
+.el-pronouns [aria-current="step"] { background:var(--mdb-primary-bg-subtle); color:var(--mdb-primary-text-emphasis); border-color:var(--mdb-primary-text-emphasis); }
+.el-pronouns [data-answer] { flex:1 1 100px; }
+.el-pronouns [data-evaluated="correct"] { background:var(--mdb-success-bg-subtle); color:var(--mdb-success-text-emphasis); border-color:var(--mdb-success-text-emphasis); }
+.el-pronouns [data-evaluated="wrong"] { background:var(--mdb-danger-bg-subtle); color:var(--mdb-danger-text-emphasis); border-color:var(--mdb-danger-text-emphasis); }
+/* Reader dark-theme button rules otherwise override paired semantic text colors. */
+[data-mdb-theme="dark"] .el-pronouns :is(.btn-outline-primary,[aria-current="step"]) { color:var(--mdb-primary-text-emphasis) !important; }
+[data-mdb-theme="dark"] .el-pronouns [data-evaluated="correct"] { color:var(--mdb-success-text-emphasis) !important; }
+[data-mdb-theme="dark"] .el-pronouns [data-evaluated="wrong"] { color:var(--mdb-danger-text-emphasis) !important; }
+.el-pronouns [data-feedback]:empty, .el-pronouns[data-enhanced="true"] [data-answer-fallback] { display:none; }
+.el-pronouns:not([data-enhanced]) [data-mcq] [role="group"] { display:none; }
+@media (max-height:540px) { .el-pronouns__image { max-height:150px; } .el-pronouns [data-tour-frame] { padding:.75rem !important; } }
+@media (max-width:400px) { .el-pronouns [data-stop-link] { flex-basis:125px; padding-inline:.5rem; } }
