@@ -97,6 +97,22 @@ function elearning_hymn_abbreviation_markup(string $text): string
 
 function elearning_hymn_reviewed_coptic_rows(int $hymnId, array $rows): array
 {
+    // Reader1137 / hymn6: L1-KG printed56 / PDF57, reviewed 2026-10-19.
+    // The 1 in ceovw12t is an empty, zero-advance source-font glyph.
+    // Omit it only in this complete canonical row; preserve stored text and breaks.
+    // Source drift falls back unchanged; do not broaden the global converter.
+    if ($hymnId === 6) {
+        $source = [
+            'Nixerovbim ceovw12t `mmok : nem nicerafim ce5`wov nak : evw2 `ebol evgw `mmoc : ge `ajioc `ajioc `ajioc Kvrioc cabaw0 : `pl3r3c `o ovranoc ke 3 j3 : t3c ajiac cov do73c',
+        ];
+        if (array_map('elearning_normalize_source_breaks', $rows) !== $source) {
+            return $rows;
+        }
+        return [
+            'Ⲛⲓⲭⲉⲣⲟⲩⲃⲓⲙ ⲥⲉⲟⲩⲱϣⲧ ⲙ̀ⲙⲟⲕ : ⲛⲉⲙ ⲛⲓⲥⲉⲣⲁⲫⲓⲙ ⲥⲉϯⲱ̀ⲟⲩ ⲛⲁⲕ : ⲉⲩⲱϣ ⲉ̀ⲃⲟⲗ ⲉⲩϫⲱ ⲙ̀ⲙⲟⲥ : ϫⲉ ⲁ̀ⲅⲓⲟⲥ ⲁ̀ⲅⲓⲟⲥ ⲁ̀ⲅⲓⲟⲥ Ⲕⲩⲣⲓⲟⲥ ⲥⲁⲃⲁⲱⲑ : ⲡ̀ⲗⲏⲣⲏⲥ ⲟ̀ ⲟⲩⲣⲁⲛⲟⲥ ⲕⲉ ⲏ ⲅⲏ : ⲧⲏⲥ ⲁⲅⲓⲁⲥ ⲥⲟⲩ ⲇⲟⲝⲏⲥ',
+        ];
+    }
+
     // Source-reviewed abbreviation procedure (2026-10-17, readers1124/1125):
     // Inspect the original PDF/font, then transcribe only the marked bases.
     // I=3=c => Ⲓⲏ̅ⲥ̅; P=x=c => Ⲡⲭ̅ⲥ̅; A=l => Ⲁⲗ̅ (initial letters unbarred).
