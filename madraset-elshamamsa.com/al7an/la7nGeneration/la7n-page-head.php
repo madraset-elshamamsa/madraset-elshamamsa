@@ -139,10 +139,40 @@
             background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23ffffff'><path fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/></svg>") !important;
         }
 
-        /* Focus mode: Hide headers, footers and other non-essential sections */
+        /* MDB has no font-relative reading measure or script-specific leading.
+           Keep these exceptions local to the hymn reader; spacing uses MDB utilities. */
+        #la7n-text-section .la7n-verses > .text-readable {
+            min-width: 0;
+            max-width: none;
+            line-height: 1.9;
+            letter-spacing: normal;
+            text-align: start;
+            overflow-wrap: anywhere;
+        }
+
+        #la7n-text-section .la7n-text-mo3arrab {
+            color: var(--madrasa-dark);
+        }
+
+        #la7n-text-section .la7n-verses > .la7n-text-coptic {
+            color: var(--al7an);
+            line-height: 1.7;
+            letter-spacing: 0.025em;
+        }
+
+        #la7n-text-section .la7n-verses[data-language-count="1"] {
+            max-width: min(36em, 72rem);
+        }
+
+        /* Focus mode also hides asynchronously injected notification UI. */
         body.focus-mode header,
         body.focus-mode footer,
         body.focus-mode #breadcrumb,
+        body.focus-mode .chatbot-toggler,
+        body.focus-mode #chatbot,
+        body.focus-mode #onesignal-bell-container,
+        body.focus-mode .onesignal-bell-container,
+        body.focus-mode .onesignal-bell-launcher,
         body.focus-mode main>section:not(#la7n-text-section),
         body.focus-mode main>div:not(#la7n-text-section) {
             display: none !important;
