@@ -1,6 +1,6 @@
 /* MDB supplies layout, controls and paired theme colors. Scoped exceptions cover
    Coptic isolation, uncropped media, 44px targets, focus and semantic answer states. */
-.el-pronouns { color:var(--mdb-body-color); background:var(--mdb-body-bg); font:1.05rem/1.85 Cairo,Arial,sans-serif; }
+.el-pronouns { color:var(--mdb-body-color); background:inherit; font:1.05rem/1.85 Cairo,Arial,sans-serif; }
 .el-pronouns [hidden] { display:none !important; }
 .el-pronouns :is(h2,h3,h4,strong) { color:inherit; }
 .el-pronouns :is(section,article) { scroll-margin-top:7rem; }

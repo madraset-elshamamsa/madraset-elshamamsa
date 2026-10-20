@@ -75,3 +75,39 @@ This section supersedes earlier click-to-load/fallback, source-image-display and
 The user explicitly accepted lesson 1017 current text/Coptic examples, explanations/questions, video, deployed images/alt text and scoped publication plan by replying PLAN_APPROVED MIGRATION_APPROVED. This supersedes earlier pending human-content/media and inactive-integration notes for the current fragment SHA-256 `8e6ddd49704f9abf34a40717001a59ef5cb70221b067cb6dc8a4f0972d0adb8b`. No future content revision is included. The content ledger records the exact acceptance, and postprocessor/guard/no-delete mapping are activated. Approved MDX/source assets and official completion remain unchanged.
 
 Full content build passed using the existing CIRCLE_NODE_TOTAL=3 environment setting: all 1,155 pages, 17 fragments and 105 assets; slow unrelated pages required retries. Production configuration was not changed. Current ten-output guard and validation pass. See elearning-pronouns-release.md for exact inventory, rollback and actual publication outcome.
+
+
+## Introduction and surface revision — 2026-10-20
+
+The user approved a scoped local revision after requesting removal of the opening label, added activity heading and explanatory introduction. The four section links remain. The activity now inherits the surrounding reader card background, using the existing reader padding instead of another nested surface. This minimal scoped CSS exception resolves the conflicting component/reader surfaces in both themes; no new color or spacing token is needed.
+
+Candidate HTML SHA-256: `a4fc7b215fa16e6b30ab58f2b5accf40087cf20470e1b67860bf704306953112`. Canonical teaching, table, examples, questions, video/reference and official completion are unchanged. The earlier publication outcome remains historical; this revised candidate awaits preview review and a fresh exact publication plan. Temporary checks/screenshots stay ignored.
+
+Verification: Website Vite build and content validation passed. Existing generated outputs were refreshed through the postprocessor and all ten canonical interactive-output guards passed; no full content rebuild was needed for removal-only markup. Exact diff confirms only the three requested introduction lines were removed, and website/content mirrors match byte-for-byte. Browser checks at 360x520, 844x390 and 1280x800 in both themes found identical card/activity backgrounds and no horizontal overflow. Four section links remain; example selection, Home navigation and a wrong/correct retry with reset passed. No upload, deploy or official LMS mutation occurred.
+
+
+## Proposed revision deployment — 2026-10-20
+
+The user accepted the updated preview and requested deployment. A fresh exact migration keyword is still required for this revision. Website/content primary checkouts remain untouched; work is isolated on `codex/pronouns-intro-polish`.
+
+Files already reviewed: content-owned `content/elearning/activities/pronouns.html` and `migration/elearning/pronouns-activity-review.json`; website-owned matching fragment, `madraset-elshamamsa.com/elearning/css/elearning-pronouns.css`, this activity document and the test checklist. One additional scoped release change is proposed in `madraset-elshamamsa.com/elearning/Lessons/reader.php`: increment only the pronouns CSS query from `v=1` to `v=2`, so returning browsers fetch the revised surface immediately. No global reader behavior, JS, workflow, dependency, SQL or media changes are included. Record accepted candidate/release outcome in the same ledger/docs after authorization/execution.
+
+The website PR will use existing production CD, copying 18 declared page assets and seven generated Vite outputs. The isolated content publisher will then replace exactly `content/elearning/coptic-e3dady/coptic-e3dady-independent-pronouns.html`. Total planned R2 copies: 26, deleted 0. This revision changes only one lesson HTML object and its CSS among those uploads; normal shared asset copies remain part of the unchanged existing pipeline. SFTP changes are the scoped CSS, the CSS query in reader.php, and generated manifest as needed. Stop and review any unexpected delta. CI-generated Vite names are authoritative and may differ from local names; inspect the generated artifact/deployment inventory without changing build configuration.
+
+Production bucket: `site-assets`; endpoint: `https://da5d6373d31abff796e002a39f75bf00.r2.cloudflarestorage.com`; CDN: `https://assets.madraset-elshamamsa.com`. Credential source: existing project `.env` R2-specific variables for the isolated publisher and protected GitHub production secrets for normal website CD; values are never printed.
+
+| Changed R2 key | Bytes | SHA-256 | MIME | Cache |
+| --- | ---: | --- | --- | --- |
+| `content/elearning/coptic-e3dady/coptic-e3dady-independent-pronouns.html` | 15710 | `a4fc7b215fa16e6b30ab58f2b5accf40087cf20470e1b67860bf704306953112` | `text/html; charset=utf-8` | `public, max-age=300` |
+| `static-js-css/elearning/elearning-pronouns.css` | 3120 | `0b6afaa88a83bba542b19789f99d0c45736b5ffb4c010e49c85f99f3f2013fc7` | `text/css; charset=utf-8` | `public, max-age=14400` |
+
+Exact isolated source: `.worktrees/pronouns-content/.generated/elearning/pronouns/polish-release-html/`; prefix: `content/elearning`. The complete local review inventory, including all normal website-copy keys/MIME/cache, is ignored at `analysis/pronouns/polish-release/inventory.json`. Read-only preflight retrieved current production HTML/CSS, confirmed their previous accepted hashes, and saved both rollback payloads/ETags/metadata alongside the inventory. The unchanged publisher dry-run reports planned 1, uploaded 0, deleted 0. Recheck production ETags and candidate hashes immediately before the single-object mutation; stop on a failed write without automatic retry.
+
+Release sequence after approval: apply the one-line CSS query bump; validate PHP/build and exact diff; commit/push scoped PRs in both repos and inspect checks/reviewer feedback; merge accepted content then website PR; wait for successful exact website CD; verify new CSS/hash and unchanged production HTML ETag; execute only the one-object HTML publisher; read back hashes/metadata and inspect live Arabic RTL in both themes, section links, keyboard/retries and short screens. Preserve ignored tests/evidence. No broad content publish, extraction, SQL or object deletion.
+
+Rollback: restore the just-captured prior HTML/CSS with their original MIME/cache and use the normal website revert/release path for reader.php if needed. No object deletion. Previously recorded authenticated LMS, hardware touch and full video playback limitations remain unchanged.
+
+
+### Revision release authorized — 2026-10-20
+
+The user accepted the revised preview and replied `PLAN_APPROVED MIGRATION_APPROVED` to the exact release plan above. The approved candidate hashes, 26 R2 copies and zero deletes are unchanged. The reader CSS query bump to `v=2` is applied. Independent read-only review found no technical blocker; canonical/mirror hashes, inventory and rollback/dry-run evidence match. Publication is pending execution, not implied by this record.
