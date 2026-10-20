@@ -1,0 +1,77 @@
+# Independent pronouns — lesson 1017 local review
+
+2026-10-18. The user supplied `PLAN_APPROVED` for local implementation of the preparatory Coptic pattern: existing video and reference, church-based demonstration, then revision. No separate narration when the lesson already has video. No publication, upload, deployment, SQL, extraction or promotion is included.
+
+## Ownership and files
+
+Both main checkouts remain preserved. Isolated branch `codex/pronouns-church-examples`:
+
+- Website worktree: `.worktrees/pronouns-site`, based on `44dbf5e`.
+- Content worktree: `.worktrees/pronouns-content`, based on the content repository's deployed Marriage baseline `3dca786`.
+
+Content owns `content/elearning/activities/pronouns.html` and `migration/elearning/pronouns-activity-review.json`. The approved `content/elearning/coptic-e3dady/coptic-e3dady-independent-pronouns.mdx`, central review decisions, courses and manifest are unchanged.
+
+Website owns the byte-identical preview mirror `content/elearning/activities/pronouns.html`, `madraset-elshamamsa.com/elearning/css/elearning-pronouns.css`, `madraset-elshamamsa.com/elearning/js/elearning-pronouns.js`, conditional includes in `madraset-elshamamsa.com/elearning/Lessons/reader.php`, and the two scoped entries in `madraset-elshamamsa.com/site-cdn-assets.json`. Documentation lives here and in the batch checklist. No dependency manifest or lock file changes.
+
+Existing reader: https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=1017
+
+Existing delivery key: `content/elearning/coptic-e3dady/coptic-e3dady-independent-pronouns.html`. No new LMS row or completion behavior.
+
+## Source and added teaching
+
+Approved MDX identifies `L5-E3dady.docx`, page 36, recorded SHA-256 `a08fcb9d571b0ccb53fe8a9003981701e55327f11d046acfd33699872d03a360`. Current local DOCX hash is `27926146250a4871fb14c8ed868e2d12fe6cd78271f844afc72d73e5783d58be`; it must not silently replace the approved evidence. No re-extraction was performed.
+
+The source question, complete teaching paragraph, all eight Coptic/Arabic pairs and original approved image are retained. The image is available in the labelled source-image disclosure. The original word table becomes a semantic table without changing its column order or forms. Added examples and explanations are explicitly introduced as examples from the reference with training explanations.
+
+Reference: https://madraset-elshamamsa.com/articles/Coptic/Dama2erMonfasela.php
+
+Four examples: Psalm 151, Golgotha, the censer hymn before the Pauline reading in Great Lent, and Archangel Michael's doxology. Complete reference excerpts are converted with the existing Avva Shenouda converter; original legacy strings and Unicode results are in the content review ledger. The reference's unaccented `Anok` is preserved in its excerpt, while the approved curriculum table retains `Ⲁ̀ⲛⲟⲕ`. Human review must resolve any desired editorial normalization rather than silently altering either source.
+
+The censer picture is a mnemonic for the hymn's symbol; learner explanation identifies the Virgin as the addressee. No new theological explanation of the symbol is invented. The Michael image is an existing artistic depiction, not a documentary image. Existing image proportions, inscriptions/signatures and identifying features are preserved.
+
+All four deployed CDN images were viewed directly. The CDN's `shoria.jpg` is a 208×333 depiction of the Virgin holding a censer; the same-named local 550×300 photograph differs. The activity and alt text use the deployed depiction. The ledger labels local hashes as reference evidence, not as verified hashes of deployed bytes. No CDN object was overwritten or copied.
+
+## Learner flow and media
+
+1. **أشاهد** — deliberate loading of the verified George Magdy video `0vm8esa9gHs`, no autoplay, persistent direct YouTube fallback and reference link.
+2. **أتعلّم** — preserved curriculum text and eight-row table; optional copula prerequisite link.
+3. **أكتشف** — four directly selectable prayer examples, relevant image, full Coptic excerpt, Arabic meaning and a disclosure explaining the highlighted pronoun. Previous/Next and current/visited labels accompany the selected example. RTL arrow keys plus Home/End are supported; native Tab/Enter and disclosures work normally.
+4. **أراجع** — four contextual illustrated revision questions and one explicitly labelled table-recall question. Immediate explanations, unlimited retries, and a reset button. With JavaScript unavailable, all examples, answers/explanations and links remain readable.
+
+This numbered outline replaces a new narration handoff for this lesson. There are no new recording scripts, audio files, synthesized speech or playback controls. The existing video supplies explanation and pronunciation. No new artwork is generated: four existing CDN images are reused, and the approved source image remains available. Remote image failure produces readable alt-based fallback without blocking practice.
+
+The HTML fragment stays inert. A lesson-scoped script creates only the fixed trusted YouTube iframe after a click; fragment attributes cannot supply a URL. The generic reader sanitization is unchanged. Embedding and YouTube's own third-party availability must still be tested in the authenticated reader; the direct link remains usable if embedding is blocked.
+
+## UI and progress
+
+MDB 8.2 and existing Cairo/theme styles supply layout, controls and surfaces. Scoped CSS exceptions cover uncropped image sizing, Coptic bidi isolates/font preference, 44px targets, keyboard focus and semantic feedback colors. Existing FreeSerifAvvaShenouda/Noto preference is reused. No new animation or drag interaction.
+
+`el-pronouns-progress-v1` stores only validated visited-example/correct-question IDs. Denied/corrupt storage does not block practice. Reset clears revision results and leaves visits intact. Local progress never calls LMS APIs, grants points or triggers official completion.
+
+General preparatory-Coptic pattern: use the existing lesson video and reference as the teaching anchor; use a small number of sourced church-prayer/hymn examples for demonstration; use revision questions for recall and contextual recognition. A video lesson needs no duplicate narration track. Choose each lesson's illustrations and activities to support its actual examples.
+
+## Review boundary and activation
+
+New excerpt spelling, explanations, hymn attribution, image/alt choices and source retention require explicit human review. `PLAN_APPROVED` authorizes authoring; it does not mark these samples approved. The content ledger records them as pending.
+
+The exact prospective three-file content integration patch remains ignored at `.generated/elearning/pronouns/integration-after-content-approval.patch`: postprocessor, interactive-output guard and no-delete publish mapping. It is exercised in ignored fixtures. Tracked production registries are unchanged; a normal build still renders the existing approved MDX for 1017. After explicit acceptance, apply and review this patch, rerun the full build/guard, and verify the single canonical HTML output. Any later upload needs its separate exact migration approval. SQL is unnecessary.
+
+## Verification record
+
+Temporary checks, fixtures, build logs and screenshots remain ignored under website `analysis/pronouns/` and content `.generated/elearning/pronouns/`. The preview at `http://127.0.0.1:4187/` uses actual built website CSS, reader CSS, content CSS and both real Coptic fonts. It is explicitly labelled as a local fixture, not authenticated PHP/LMS execution.
+
+Completed results and remaining limitations are recorded in the lesson entry in `elearning-test-checklist.md`. Final human Coptic/teaching/media acceptance and authenticated reader/video/LMS checks remain outstanding. No upload or deployment has occurred.
+
+
+## Browser comments 1–13 — 2026-10-19
+
+The user's explicit browser comments authorize this presentation revision. The video now embeds immediately without autoplay; its fixed URL is still created by scoped reader JavaScript so canonical fragments remain inert. Removed the teacher-introduction line, click-to-load button/instruction, separate YouTube link, source book/page line, source-image disclosure, optional copula link, visited-word labels, tour introduction, practice instructions/local-LMS disclaimer, progress summary and final review paragraph. The original curriculum image remains preserved in approved MDX/assets but is omitted from this presentation at the user's request. The reference link, full teaching paragraph, eight-row table, four examples and five immediate-feedback questions remain. Quiet local state remains separate from LMS completion.
+
+This section supersedes earlier click-to-load/fallback, source-image-display and visited-label notes. No new source/Coptic/media approval, activation, upload or deployment is implied by these UI edits. Temporary checks were revised for immediate/idempotent embedding and all requested removals.
+
+
+## Accepted release candidate — 2026-10-20
+
+The user explicitly accepted lesson 1017 current text/Coptic examples, explanations/questions, video, deployed images/alt text and scoped publication plan by replying PLAN_APPROVED MIGRATION_APPROVED. This supersedes earlier pending human-content/media and inactive-integration notes for the current fragment SHA-256 `8e6ddd49704f9abf34a40717001a59ef5cb70221b067cb6dc8a4f0972d0adb8b`. No future content revision is included. The content ledger records the exact acceptance, and postprocessor/guard/no-delete mapping are activated. Approved MDX/source assets and official completion remain unchanged.
+
+Full content build passed using the existing CIRCLE_NODE_TOTAL=3 environment setting: all 1,155 pages, 17 fragments and 105 assets; slow unrelated pages required retries. Production configuration was not changed. Current ten-output guard and validation pass. See elearning-pronouns-release.md for exact inventory, rollback and actual publication outcome.
