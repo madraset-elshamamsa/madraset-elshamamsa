@@ -53,6 +53,18 @@
             else mo3arrabParts[i].style.display = "block";
             mo3arrabParts[i].style.fontSize = fontSize + "px";
         }
+
+        // Count actual visible languages per group, including Arabic-only hymns.
+        document.querySelectorAll('#la7n-text-section .la7n-verses').forEach(function(group) {
+            var visibleLanguages = ['arabic', 'mo3arrab', 'coptic'].filter(function(language) {
+                return Array.from(group.getElementsByClassName('la7n-text-' + language)).some(function(part) {
+                    return part.style.display !== 'none';
+                });
+            });
+            group.dataset.languageCount = visibleLanguages.length;
+            // The reading measure follows the user's font-size control.
+            group.style.fontSize = fontSize + 'px';
+        });
     }
 
     function showSettingsClicked() {

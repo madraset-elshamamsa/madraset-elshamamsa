@@ -60,19 +60,19 @@ if ($copticText != "") {
     }
     // La7n is available in coptic --> available in all languages
     // Parse, dividing to 3 cols
-    echo '<div class="row">';
+    echo '<div class="row la7n-verses mx-auto">';
     for ($loopCounter = 0; $loopCounter < sizeof($arabicText); $loopCounter++) {
         if ($arabicText[$loopCounter] != "")
             echo '
-                <div class="col text-readable text-al7an mx-0 px-2 my-0 py-2 border rounded rounded-lg la7n-text-arabic text-la7n" style="display:none;">' .
+                <div class="col-12 col-md text-readable text-al7an mx-0 p-3 p-lg-4 mt-0 mb-3 border rounded rounded-lg la7n-text-arabic text-la7n" style="display:none;">' .
                 $arabicText[$loopCounter] . '</div>';
         if ($mo3arrabText[$loopCounter] != "")
             echo '
-                <div class="col text-readable text-al7an mx-0 px-2 my-0 py-2 border rounded rounded-lg la7n-text-mo3arrab text-primary" style="display:none;">' .
+                <div class="col-12 col-md text-readable text-al7an mx-0 p-3 p-lg-4 mt-0 mb-3 border rounded rounded-lg la7n-text-mo3arrab text-dark-blue" style="display:none;">' .
                 $mo3arrabText[$loopCounter] . '</div>';
         if ($copticText[$loopCounter] != "")
             echo '
-                <div class="col text-readable text-left coptic-text text-al7an mx-0 px-2 my-0 py-2 border rounded rounded-lg la7n-text-coptic fw-bold" dir="ltr" style="display:none;letter-spacing: 0.05em;">' .
+                <div class="col-12 col-md text-readable text-left coptic-text text-al7an mx-0 p-3 p-lg-4 mt-0 mb-3 border rounded rounded-lg la7n-text-coptic fw-bold" dir="ltr" style="display:none;">' .
                 $copticText[$loopCounter] . '</div>';
         echo '<div class="w-100"></div>';
     }
@@ -87,19 +87,19 @@ if ($copticText != "") {
             $OtherArabic = $OtherLanguageArabicText;
         else
             $OtherArabic = $arabicText;
-        echo '<div class="row">';
+        echo '<div class="row la7n-verses mx-auto">';
         for ($loopCounter = 0; $loopCounter < sizeof($OtherArabic); $loopCounter++) {
             if ($OtherArabic[$loopCounter] != "")
                 echo '
-                    <div class="col text-readable text-al7an mx-0 px-2 my-0 py-2 border rounded rounded-lg la7n-text-arabic text-la7n" style="display:none;">' .
+                    <div class="col-12 col-md text-readable text-al7an mx-0 p-3 p-lg-4 mt-0 mb-3 border rounded rounded-lg la7n-text-arabic text-la7n" style="display:none;">' .
                     $OtherArabic[$loopCounter] . '</div>';
             if ($OtherLanguageMo3arrabText[$loopCounter] != "")
                 echo '
-                    <div class="col text-readable text-al7an mx-0 px-2 my-0 py-2 border rounded rounded-lg la7n-text-mo3arrab text-primary" style="display:none;">' .
+                    <div class="col-12 col-md text-readable text-al7an mx-0 p-3 p-lg-4 mt-0 mb-3 border rounded rounded-lg la7n-text-mo3arrab text-dark-blue" style="display:none;">' .
                     $OtherLanguageMo3arrabText[$loopCounter] . '</div>';
             if ($OtherLanguageText[$loopCounter] != "")
                 echo '
-                    <div class="col text-readable text-left coptic-text text-al7an mx-0 px-2 my-0 py-2 border rounded rounded-lg la7n-text-coptic fw-bold" dir="ltr" style="display:none;letter-spacing: 0.05em;">' .
+                    <div class="col-12 col-md text-readable text-left coptic-text text-al7an mx-0 p-3 p-lg-4 mt-0 mb-3 border rounded rounded-lg la7n-text-coptic fw-bold" dir="ltr" style="display:none;">' .
                     $OtherLanguageText[$loopCounter] . '</div>';
             echo '<div class="w-100"></div>';
         }
@@ -110,11 +110,11 @@ if ($copticText != "") {
 else {
     // Echo la7n text in arabic only
     // Add class never-hidden so that arabic is never hidden
-    echo '<div class="row">';
+    echo '<div class="row la7n-verses mx-auto">';
     for ($loopCounter = 0; $loopCounter < sizeof($arabicText); $loopCounter++) {
         if ($arabicText[$loopCounter] != "")
             echo '
-                <div class="col-xs-12 col-sm-12 col-md-9 text-readable text-al7an mx-0 px-2 my-0 py-2 border rounded rounded-lg la7n-text-arabic never-hidden text-la7n" style="display:block;">' .
+                <div class="col-12 text-readable text-al7an mx-0 p-3 p-lg-4 mt-0 mb-3 border rounded rounded-lg la7n-text-arabic never-hidden text-la7n" style="display:block;">' .
                 $arabicText[$loopCounter] . '</div>';
     }
     echo '</div>';
