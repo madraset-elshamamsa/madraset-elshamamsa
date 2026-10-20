@@ -364,11 +364,41 @@
         trapSidebarFocus(event);
     });
 
+    // Keep the existing graded panel inside the lesson's exam stage when offered.
+    // Other lessons retain their standalone quiz panel.
+    const quizSlot = document.querySelector('[data-quiz-slot]');
+    const quizPanel = document.getElementById('el-quiz-panel');
+    const quizInTab = !!(quizSlot && quizPanel);
+    if (quizInTab) {
+        quizSlot.replaceChildren(quizPanel);
+        quizPanel.style.display = 'block';
+    }
+
+    function quizLoginUrl() {
+        const url = new URL(page.loginUrl || '/login.php', window.location.origin);
+        url.searchParams.set('redirect', window.location.pathname + window.location.search + '#quiz');
+        return url.pathname + url.search;
+    }
+
+    function showQuizMessage(message, needsLogin) {
+        if (!quizInTab) return;
+        const target = document.getElementById('el-quiz-content');
+        quizPanel.style.display = 'block';
+        target.replaceChildren(quizNode('p', message, 'mb-3'));
+        if (needsLogin) {
+            const link = quizNode('a', 'سجّل دخولك علشان تبدأ الاختبار', 'btn btn-primary');
+            link.href = quizLoginUrl();
+            target.append(link);
+        }
+    }
+
     if (!lessonId || !courseId || !window.ElearningApi) return;
 
     window.ElearningApi.loadSession().then(function (session) {
         if (!session.authenticated) {
             showLoginPrompt();
+            showQuizMessage('سجّل دخولك علشان تقدر تمتحن وتشوف نتيجتك.', true);
+            if (quizInTab && loginPrompt && window.location.hash === '#quiz') loginPrompt.href = quizLoginUrl();
             return;
         }
 
@@ -384,6 +414,9 @@
 
         loadQuiz();
         window.addEventListener('scroll', checkScrollProgress, { passive: true });
+    }).catch(function (error) {
+        showQuizMessage('مش قادرين نراجع تسجيل الدخول دلوقتي. حدّث الصفحة وحاول تاني.', false);
+        console.warn('Reader session load failed:', error);
     });
 
     function loadQuiz(focus) {
@@ -391,7 +424,8 @@
             .then(function (data) {
                 const panel = document.getElementById('el-quiz-panel');
                 if (!data.quiz) {
-                    if (panel) panel.style.display = 'none';
+                    if (quizInTab) showQuizMessage('مفيش اختبار متاح للدرس ده دلوقتي. تقدر تراجع الدرس وترجع بعدين.', false);
+                    else if (panel) panel.style.display = 'none';
                     return;
                 }
                 renderQuiz(data.quiz, focus);
@@ -627,7 +661,9 @@
                     history.href = '/elearning/#my-quizzes'; nav.append(history);
                     const back = button('ارجع للدرس', function () {
                         const lesson = document.getElementById('el-lesson-content');
-                        if (lesson) { lesson.tabIndex = -1; lesson.focus(); }
+                        const review = lesson && lesson.querySelector('[data-stage-link="review"]');
+                        if (quizInTab && review) review.click();
+                        else if (lesson) { lesson.tabIndex = -1; lesson.focus(); }
                     }); nav.append(back); stage.append(nav);
                     if (!result.replayed) showBadgeCelebration(result.new_badges || []);
                     focusStage();

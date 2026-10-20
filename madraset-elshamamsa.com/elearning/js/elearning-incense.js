@@ -7,7 +7,7 @@
   const stages = all('[data-stage]');
   const stops = all('[data-stop]');
   const questions = all('[data-mcq]');
-  if (stages.length !== 4 || stops.length !== 8 || questions.length !== 5) return;
+  if (![4, 5].includes(stages.length) || stops.length !== 8 || questions.length !== 5) return;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const navigation = one('[data-tour-nav]');
   const toggle = one('[data-audio-toggle]');
@@ -117,11 +117,15 @@
     fitVisual(scroll);
     if (playback) play();
   };
-  const showStage = (id, { focus = true, playback = true } = {}) => {
+  const showStage = (id, { focus = true, playback = true, updateUrl = true } = {}) => {
     if (!stages.some(section => section.dataset.stage === id)) return;
     stopAudio();
     currentStage = id;
     stages.forEach(section => { section.hidden = section.dataset.stage !== id; });
+    const destination = stages.find(section => section.dataset.stage === id);
+    if (updateUrl && window.location.hash !== '#' + destination.id) {
+      window.history.pushState(null, '', '#' + destination.id);
+    }
     all('[data-stage-link]').forEach(link => {
       if (link.closest('nav') && link.dataset.stageLink === id) link.setAttribute('aria-current', 'step');
       else link.removeAttribute('aria-current');
@@ -134,6 +138,7 @@
     }
   };
   all('[data-stage-link]').forEach(link => link.addEventListener('click', event => {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault(); showStage(link.dataset.stageLink);
   }));
   all('[data-open-stop]').forEach(link => link.addEventListener('click', event => {
@@ -221,11 +226,16 @@
   if (sourceBook) sourceBook.open = false;
   refreshAudioToggle(); progress();
   // A direct anchor opens its destination, but never starts audio on page load.
-  const anchor = document.getElementById(window.location.hash.slice(1));
-  if (anchor && root.contains(anchor)) {
-    const stop = anchor.closest('[data-stop]');
-    const section = anchor.closest('[data-stage]');
-    if (stop) currentStop = stops.indexOf(stop);
-    showStage(section?.dataset.stage || 'start', { focus: false, playback: false });
-  } else showStage('start', { focus: false, playback: false });
+  const restoreStage = () => {
+    const anchor = document.getElementById(window.location.hash.slice(1));
+    if (anchor && root.contains(anchor)) {
+      const stop = anchor.closest('[data-stop]');
+      const section = anchor.closest('[data-stage]');
+      if (stop) currentStop = stops.indexOf(stop);
+      showStage(section?.dataset.stage || 'start', { focus: false, playback: false, updateUrl: false });
+    } else showStage('start', { focus: false, playback: false, updateUrl: false });
+  };
+  window.addEventListener('hashchange', restoreStage);
+  window.addEventListener('popstate', restoreStage);
+  restoreStage();
 })();
