@@ -208,6 +208,19 @@ ignored in `.worktrees/course-report-verification/` outside release inputs.
 Independent read-only review identified the dormant-grant and loading-race issues;
 both were fixed and rechecked, with no remaining blocker found in reviewed source.
 
+### PR integration checks — 2026-10-21
+
+The feature branch was rebased onto current main, preserving its newer quiz-tab,
+reader and lesson-activity releases. PHP lint (11 files), JavaScript syntax,
+course service/domain/history/report/roster fixtures, both existing gamification
+PHP checks, 46 endpoint cases, mobile/light/dark UI checks, Vite production build
+and seven manifest references passed again. New verification cases remain ignored.
+The existing gamification JavaScript contract suite now passes 3 of 4 cases: its
+reader assertion expects cache version `v=9`, while current main ships `v=10`.
+Neither the reader nor that existing test is changed by this feature. The same
+failure was reproduced from origin/main-only files in an ignored baseline copy;
+it is recorded as a pre-existing integration limitation, not a passing check.
+
 ## Human rollout gates
 
 Application releases use a pull request to `main`, followed by the existing
