@@ -5,6 +5,9 @@ require_once $_SERVER['DOCUMENT_ROOT'].'/php/elearning/PdoClassRepository.php';
 require_once $_SERVER['DOCUMENT_ROOT'].'/php/elearning/ClassRosterService.php';
 require_once $_SERVER['DOCUMENT_ROOT'].'/php/elearning/PdoClassReportRepository.php';
 require_once $_SERVER['DOCUMENT_ROOT'].'/php/elearning/ClassReportService.php';
+require_once $_SERVER['DOCUMENT_ROOT'].'/php/elearning/CourseReportService.php';
+require_once $_SERVER['DOCUMENT_ROOT'].'/php/elearning/PdoCourseReportRepository.php';
+require_once $_SERVER['DOCUMENT_ROOT'].'/php/elearning/CourseStaffService.php';
 
 function staff_api(array $methods,callable $handler): void
 {
@@ -27,7 +30,8 @@ function staff_api(array $methods,callable $handler): void
             try { $input=json_decode($raw,true,16,JSON_THROW_ON_ERROR); } catch (JsonException $e) { throw new QuizException('Invalid JSON',400); }
             if (!is_array($input) || array_is_list($input)) throw new QuizException('JSON object required',400);
         }
-        $result=$handler($actor,$classes,new ClassReportService($classes,new PdoClassReportRepository($pdo)),$input);
+        $result=$handler($actor,$classes,new ClassReportService($classes,new PdoClassReportRepository($pdo)),$input,
+            new CourseReportService($classes,new PdoCourseReportRepository($pdo)));
         // Starting the CSRF PHP session may replace cache headers.
         header('Cache-Control: private, no-store');
         echo json_encode($result,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
