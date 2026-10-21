@@ -825,3 +825,8 @@ Website Vite build and content validation passed. Existing generated outputs wer
 
 
 Revision release authorization received 2026-10-20: `PLAN_APPROVED MIGRATION_APPROVED` for the accepted introduction/surface revision, CSS query bump and exact 26-copy, zero-delete inventory. Read-only reviewer found no blocker. Actual production verification will be recorded after execution.
+
+
+### Lesson 1017 revision production verification — 2026-10-21
+
+Live guest-reader verification on 2026-10-21 confirmed all three introduction lines and the added activity heading absent; four section links remain. The reader requests pronouns CSS v2. Activity/card computed backgrounds match with retained padding in both themes at 360x520 phone and 844x390 landscape, without horizontal overflow. Desktop screenshots in both themes were saved. Censer/Psalm selection, keyboard Home and one wrong/correct question retry with reset passed. The embedded video player remains present; full playback, authenticated official LMS completion and physical-device touch were not exercised. Original dark theme and default viewport were restored. No official LMS state was mutated. Approved HTML/CSS hashes and MIME/cache matched authenticated R2 read-back. Existing production workflow succeeded; SFTP uploaded three and deleted zero; normal 25 R2 copies plus one isolated HTML upload, deleted zero. See [activity release record](elearning-pronouns-activity.md#revision-deployed-and-verified--2026-10-21).

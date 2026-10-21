@@ -111,3 +111,14 @@ Rollback: restore the just-captured prior HTML/CSS with their original MIME/cach
 ### Revision release authorized — 2026-10-20
 
 The user accepted the revised preview and replied `PLAN_APPROVED MIGRATION_APPROVED` to the exact release plan above. The approved candidate hashes, 26 R2 copies and zero deletes are unchanged. The reader CSS query bump to `v=2` is applied. Independent read-only review found no technical blocker; canonical/mirror hashes, inventory and rollback/dry-run evidence match. Publication is pending execution, not implied by this record.
+
+
+### Revision deployed and verified — 2026-10-21
+
+[Content PR #40](https://github.com/madraset-elshamamsa/madraset-elshamamsa-content/pull/40) merged as `f2bf93e12e6fc1ba401da6cf524e62daf64dcdb2`; [website PR #158](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/158) merged as `16f0cb590e10deaad9525bd7a9433a05fbe2a117`. The [production deployment](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/39453074862) succeeded on 2026-10-20; its SFTP delta was three uploads and zero deletes. It copied the normal 18 page assets and seven Vite objects; the generated Vite keys/hashes match the previous production artifact. The isolated HTML publisher completed on 2026-10-21 at `04:45:56.662442+00:00` UTC with one upload and zero deletes. Total R2 copies: 26, zero deletes.
+
+Authenticated R2 read-back matched the approved 15,710-byte HTML SHA-256 `a4fc7b215fa16e6b30ab58f2b5accf40087cf20470e1b67860bf704306953112` and 3,120-byte CSS SHA-256 `0b6afaa88a83bba542b19789f99d0c45736b5ffb4c010e49c85f99f3f2013fc7`, including their reviewed MIME/cache policies. New HTML ETag: `68f011a04e4976c72729cc872af77bd1`. The prior HTML/CSS payloads and metadata remain ignored locally for rollback. The interrupted artifact inspection resumed after automatic approval review became available; it did not require any upload retry.
+
+Live guest-reader verification on 2026-10-21 confirmed all three introduction lines and the added activity heading absent; four section links remain. The reader requests pronouns CSS v2. Activity/card computed backgrounds match with retained padding in both themes at 360x520 phone and 844x390 landscape, without horizontal overflow. Desktop screenshots in both themes were saved. Censer/Psalm selection, keyboard Home and one wrong/correct question retry with reset passed. The embedded video player remains present; full playback, authenticated official LMS completion and physical-device touch were not exercised. Original dark theme and default viewport were restored. No official LMS state was mutated.
+
+These completed outcomes supersede earlier candidate/pending-publication notes for this revision. No source teaching, SQL, JS, new media, dependency or workflow changes were made. Temporary checks, screenshots, actual inventory and rollback material remain excluded from commits/releases.
