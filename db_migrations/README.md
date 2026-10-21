@@ -1,6 +1,7 @@
 - raw DB dumps are not migrations
 - migrations are reviewed manually
 - SQL is never auto-executed by AI
+- `015_elearning_course_access.sql` is the review-only, additive course-report permission proposal. It creates one empty InnoDB table with a composite teacher/course key, inactive default, course-access index and non-cascading foreign keys to staff/course records. It grants no access and copies no class grants. Confirm actual 014 state, referenced types/engines, target database and restorable backup; stop if the table already exists. CREATE TABLE can implicitly commit, so use a clean session and inspect preflight separately. Roll application files back while retaining the additive table and audit history. See `docs/Platform/elearning-course-reports-plan.md` for statement classification and human gates. No SQL has been executed by the agent.
 - `014_elearning_class_rosters.sql` proposes annual rosters, explicit staff authorization and audit history. It seeds only a readiness marker, never a coordinator. Verify 003/005/013 schema contracts and 009 status independently; use the offline `scripts/elearning-coordinator-proposal.php` only to generate a separately reviewed provisioning proposal. Human staging/application and backup checks are required; no SQL is run automatically.
 - each migration needs purpose, rollback note, and date
 - `006_elearning_curriculum_pilot.sql` is a generated review artifact. It keeps all pilot rows inactive and must not be executed as part of the pilot implementation.

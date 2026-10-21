@@ -28,6 +28,52 @@ final class PdoClassRepository
     {
         return (bool)$this->query('SELECT 1 FROM el_teacher_class_access WHERE user_id=? AND class_year_id=? AND active=1',[$actor,$class])->fetchColumn();
     }
+    /** Additive course feature: missing storage must not break legacy class reports. */
+    public function requireCourseReporting(): void
+    {
+        try { $this->query('SELECT user_id,course_id,active FROM el_teacher_course_access WHERE 1=0'); }
+        catch (PDOException $e) {
+            if (in_array((int)($e->errorInfo[1]??0),[1146,1054],true)) {
+                throw new QuizException('Course reporting setup is not available',503);
+            }
+            throw $e;
+        }
+    }
+    public function courseAssigned(int $actor,int $course): bool
+    {
+        return (bool)$this->query('SELECT 1 FROM el_teacher_course_access WHERE user_id=? AND course_id=? AND active=1',[$actor,$course])->fetchColumn();
+    }
+    public function course(int $id): ?array
+    {
+        return $this->query('SELECT id,name FROM el_courses WHERE id=?',[$id])->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+    public function academicYear(int $id): ?array
+    {
+        return $this->query('SELECT id,label,starts_on,ends_before FROM el_academic_years WHERE id=?',[$id])->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+    public function lockCourseAssignment(int $actor,int $course): void
+    {
+        $this->query('SELECT user_id FROM el_teacher_course_access WHERE user_id=? AND course_id=? FOR UPDATE',[$actor,$course])->fetchAll();
+    }
+    public function setCourseAssignment(int $actor,int $course,bool $active): void
+    {
+        $this->query('INSERT INTO el_teacher_course_access (user_id,course_id,active) VALUES (?,?,?) ON DUPLICATE KEY UPDATE active=VALUES(active)',[$actor,$course,$active?1:0]);
+    }
+    public function courseReportingContext(int $actor,string $role): array
+    {
+        try { $this->requireCourseReporting(); }
+        catch (QuizException $e) {
+            if ($e->getCode()!==503) throw $e;
+            return ['available'=>false,'courses'=>[],'years'=>[]];
+        }
+        $courses=$role==='coordinator'
+            ?$this->query('SELECT id,name FROM el_courses ORDER BY name,id')->fetchAll(PDO::FETCH_ASSOC)
+            :$this->query('SELECT c.id,c.name FROM el_courses c JOIN el_teacher_course_access t ON t.course_id=c.id WHERE t.user_id=? AND t.active=1 ORDER BY c.name,c.id',[$actor])->fetchAll(PDO::FETCH_ASSOC);
+        $result=['available'=>true,'courses'=>$courses,
+            'years'=>$this->query('SELECT id,label,starts_on,ends_before FROM el_academic_years ORDER BY starts_on DESC,id')->fetchAll(PDO::FETCH_ASSOC)];
+        if ($role==='coordinator') $result['assignments']=$this->query('SELECT user_id,course_id,active FROM el_teacher_course_access ORDER BY course_id,user_id')->fetchAll(PDO::FETCH_ASSOC);
+        return $result;
+    }
     /** Lock grants before rechecking them inside a mutation transaction. */
     public function lockActor(int $actor,int $class=0): void
     {

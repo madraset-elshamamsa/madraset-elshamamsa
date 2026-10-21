@@ -27,6 +27,7 @@
     const get = id => document.getElementById('staff-' + id);
     let context = null, generation = 0, scopeGeneration = 0, contextGeneration = 0;
     let reportOffset = null, rosterOffset = null, mutationBusy = false, loadingContext = false, lessonsBusy = false, pendingSelection = null;
+    let courseGeneration = 0, courseStudentGeneration = 0, courseOffset = null, courseBusy = false;
     const initial = new URLSearchParams(window.location.search);
     function errorText(error) {
         if (error.status === 409 && error.area === 'class_years') {
@@ -48,7 +49,7 @@
     function fail(error) {
         message(errorText(error)); get('retry').hidden = false;
         if (error.status === 401 || error.status === 403) {
-            generation++; clearViews(); get('content').hidden = true;
+            generation++; clearViews(); clearCourseViews(); get('content').hidden = true;
         }
     }
     function choices(select, items, label, selected) {
@@ -94,6 +95,18 @@
         get('add-course').querySelector('button[type="submit"]').disabled = !selected || !available?.length || busy;
         get('assignment-form').querySelector('button[type="submit"]').disabled = !selected || busy;
         get('assignment-context').textContent = selected ? 'الفصل: ' + selected.name + ' · ' + selected.label : 'اختر الفصل من أعلى الصفحة أولاً.';
+        updateCourseControls();
+    }
+    function coordinatorPresentation() { return context?.role === 'coordinator' && !get('teacher-preview').checked; }
+    function renderPresentation() {
+        const coordinator = coordinatorPresentation();
+        get('role').textContent = context.role === 'coordinator'
+            ? (get('teacher-preview').checked ? 'حسابك: منسّق · معاينة واجهة المدرّس. تعرض المناهج بصلاحيات حسابك الفعلية، دون تغيير الحساب.' : 'حسابك: منسّق · يمكنك متابعة كل المناهج وإدارة الصلاحيات.')
+            : 'حسابك: مدرّس · تعرض المناهج والفصول المسموح بها لحسابك.';
+        get('preview-control').hidden = context.role !== 'coordinator';
+        for (const id of ['coordinator', 'new-year', 'new-class', 'course-setup']) get(id).hidden = !coordinator;
+        get('scope-title').textContent = coordinator ? 'جهّز فصلك' : 'اختر فصلك';
+        get('setup-hint').textContent = coordinator ? 'اختر أو أضف السنة، ثم الفصل، ثم المنهج. كل اختيار جديد يُحدد تلقائياً.' : 'اختر السنة والفصل لعرض الطلاب وتقارير الاختبارات.';
     }
     function renderCourses() {
         const selected = currentClass();
@@ -110,7 +123,7 @@
         };
         pendingSelection = desired;
         const serial = ++contextGeneration; scopeGeneration++; generation++;
-        loadingContext = true; clearViews(); updateControls();
+        loadingContext = true; clearViews(); clearCourseViews(); updateControls();
         get('content').hidden = true; get('retry').hidden = true;
         message('بنحمّل الفصول المتاحة لك...');
         try {
@@ -124,10 +137,7 @@
             const options = coordinator ? data.years : Array.from(years.values());
             const yearId = options.some(y => String(y.id) === String(desired.yearId)) ? desired.yearId : options.length === 1 ? options[0].id : '';
             choices(get('year'), options, 'اختر السنة', yearId);
-            get('content').hidden = false; get('coordinator').hidden = !coordinator;
-            get('new-year').hidden = !coordinator; get('new-class').hidden = !coordinator; get('course-setup').hidden = !coordinator;
-            get('scope-title').textContent = coordinator ? 'جهّز فصلك' : 'اختر فصلك';
-            get('setup-hint').textContent = coordinator ? 'اختر أو أضف السنة، ثم الفصل، ثم المنهج. كل اختيار جديد يُحدد تلقائياً.' : 'اختر السنة والفصل لعرض الطلاب وتقارير الاختبارات.';
+            get('content').hidden = false; renderPresentation(); renderCourseContext();
             get('new-year').open = coordinator && !options.length;
             if (coordinator) {
                 choices(get('assignment-id'), data.teachers.map(t => ({ id: t.user_id, name: 'حساب ' + t.user_id + (Number(t.active) ? '' : ' · ملغى') })), 'اختر المدرّس');
@@ -141,7 +151,7 @@
             await updateClasses(desired.classId);
             if (serial !== contextGeneration) return false;
             pendingSelection = null;
-            message(coordinator ? 'إعداد الفصل وقائمة الطلاب من هنا.' : data.classes.length ? 'اختر الفصل للمتابعة.' : 'لا توجد فصول متاحة للحساب حالياً.');
+            message(get('mode').value === 'course' ? 'اختر المنهج والاختبار للمتابعة.' : coordinator ? 'إعداد الفصل وقائمة الطلاب من هنا.' : data.classes.length ? 'اختر الفصل للمتابعة.' : 'لا توجد فصول متاحة للحساب حالياً.');
             return true;
         } catch (error) {
             if (serial === contextGeneration) { loadingContext = false; updateControls(); fail(error); }
@@ -154,7 +164,7 @@
         choices(get('class'), classes, selectedYear() ? 'اختر الفصل' : 'اختر السنة أولاً', classId);
         const year = get('year').selectedOptions[0];
         get('class-context').textContent = selectedYear() ? 'السنة: ' + year.textContent : 'اختر السنة أولاً.';
-        get('new-class').open = context.role === 'coordinator' && !!selectedYear() && !classes.length;
+        get('new-class').open = coordinatorPresentation() && !!selectedYear() && !classes.length;
         await changeClass();
     }
     async function changeClass() {
@@ -286,7 +296,12 @@
     async function loadQuestions() {
         const query = scope(true); if (!query) return; const serial = generation;
         const result = await request('class_questions', query); if (serial !== generation) return;
-        const body = get('questions-body'); body.replaceChildren(node('p', 'طلاب سلّموا: ' + result.submitted_students + ' · دليل الإجابات غير متاح: ' + result.evidence_unavailable));
+        renderQuestionSummary(result, get('questions-body'));
+        message('ملخص أول محاولة خلال السنة جاهز.');
+    }
+    function renderQuestionSummary(result, body) {
+        body.querySelectorAll('audio').forEach(a => a.pause());
+        body.replaceChildren(node('p', 'حسابات سلّمت: ' + result.submitted_students + ' · دليل الإجابات غير متاح: ' + result.evidence_unavailable));
         result.groups.forEach((group, i) => {
             body.append(node('h3', 'نسخة ' + (group.quiz_version || 'قديمة') + ' · مجموعة ' + (i + 1) + ' · ' + group.students + ' طالب', 'h6 mt-4'));
             group.questions.forEach(q => {
@@ -294,10 +309,147 @@
                 body.append(node('p', 'إجابات صحيحة: ' + q.correct + ' من ' + q.denominator));
                 const list = node('ul'); q.answers.forEach(a => { const li = node('li', (a.answer_text || 'صورة أو صوت') + ' · اختارها ' + a.selected_count); media(a.media, li); list.append(li); }); body.append(list);
             });
-        }); message('ملخص أول محاولة خلال السنة جاهز.');
+        });
+    }
+    // Course reports use account submissions, independently of the annual class roster.
+    function clearCourseViews() {
+        courseGeneration++; courseStudentGeneration++; courseOffset = null; courseBusy = false;
+        for (const id of ['course-report-rows', 'course-report-cards', 'course-student', 'course-questions-body']) {
+            get(id).querySelectorAll('audio').forEach(a => a.pause()); get(id).replaceChildren();
+        }
+        get('course-report-summary').textContent = ''; get('course-report-period').textContent = '';
+        get('course-report').hidden = true; get('course-report-more').hidden = true; get('course-questions').open = false;
+    }
+    function courseAvailable() { return context?.course_reporting?.available === true; }
+    function updateCourseControls() {
+        const busy = mutationBusy || loadingContext;
+        get('course-report-controls').disabled = !courseAvailable() || busy;
+        get('report-quiz').disabled = !get('report-course').value || courseBusy || busy;
+        get('course-report-load').disabled = !get('report-quiz').value || courseBusy || busy || !courseAvailable();
+        get('course-report-more').disabled = courseBusy || busy;
+        get('course-grant-form').querySelectorAll('input,select,button').forEach(el => {
+            el.disabled = !courseAvailable() || busy || !coordinatorPresentation();
+        });
+    }
+    function courseMessage(text) { get('course-report-status').textContent = text; }
+    function courseFailure(error) {
+        clearCourseViews(); updateCourseControls();
+        courseMessage(({ 403: 'لم تعد صلاحية تقارير هذا المنهج متاحة. أعد تحميل الصلاحيات.',
+            404: 'الاختبار أو الحساب غير متاح ضمن المنهج والفترة المختارين.',
+            503: 'تقارير المناهج غير متاحة حالياً. يمكنك متابعة الفصل وقائمة الطلاب.' })[error.status] || errorText(error));
+        get('retry').hidden = false;
+        if (error.status === 401 || error.status === 403) fail(error);
+    }
+    async function courseRequest(route, query, serial) {
+        try { const data = await request(route, query); return serial === courseGeneration ? data : null; }
+        catch (error) { if (serial === courseGeneration) courseFailure(error); return null; }
+    }
+    function courseScope(requireQuiz) {
+        const courseId = Number(get('report-course').value), quizId = Number(get('report-quiz').value);
+        if (!courseAvailable() || !courseId || (requireQuiz && !quizId)) return null;
+        const query = { course_id: courseId };
+        if (requireQuiz) query.quiz_id = quizId;
+        if (get('report-year').value) query.academic_year_id = Number(get('report-year').value);
+        return query;
+    }
+    function renderCourseContext() {
+        const data = context.course_reporting || { available: false, courses: [], years: [] };
+        const oldCourse = get('report-course').value, oldYear = get('report-year').value;
+        choices(get('report-course'), data.available ? data.courses : [], 'اختر المنهج', oldCourse);
+        choices(get('report-year'), data.available ? data.years : [], 'كل الوقت', oldYear);
+        choices(get('report-quiz'), [], 'اختر المنهج أولاً');
+        courseMessage(!data.available ? 'تقارير المناهج غير متاحة حالياً. يمكنك متابعة الفصل وقائمة الطلاب.'
+            : data.courses.length ? 'اختر المنهج، ثم الاختبار. الفترة الافتراضية: كل الوقت.' : 'لا توجد مناهج مسموح بها لحسابك حالياً. تواصل مع المنسّق.');
+        const grants = get('course-grants'); grants.replaceChildren();
+        get('course-grant-availability').textContent = data.available ? '' : 'إدارة صلاحيات المناهج غير متاحة حالياً.';
+        if (context.role === 'coordinator') {
+            choices(get('course-grant-teacher'), context.teachers.map(t => ({ id: t.user_id, name: 'حساب ' + t.user_id + (Number(t.active) ? '' : ' · ملغى') })), 'اختر المدرّس');
+            choices(get('course-grant-course'), data.available ? data.courses : [], 'اختر المنهج');
+            grants.append(node('h3', 'صلاحيات المناهج الحالية', 'h6'));
+            (data.assignments || []).forEach(grant => {
+                const course = data.courses.find(c => Number(c.id) === Number(grant.course_id));
+                grants.append(node('p', 'حساب ' + grant.user_id + ' · ' + (course ? course.name : grant.course_id) + ' · ' + (Number(grant.active) ? 'مسموح' : 'ملغى'), 'mb-2'));
+            });
+            if (data.available && !data.assignments?.length) grants.append(node('p', 'لم تُمنح صلاحيات لمناهج بعد.'));
+        }
+        updateCourseControls();
+        if (get('report-course').value && get('mode').value === 'course') loadCourseQuizzes();
+    }
+    async function loadCourseQuizzes() {
+        clearCourseViews(); choices(get('report-quiz'), [], 'اختر الاختبار');
+        const query = courseScope(false); updateCourseControls(); if (!query) return;
+        const serial = courseGeneration; courseBusy = true; updateCourseControls(); courseMessage('بنحمّل اختبارات المنهج...');
+        const data = await courseRequest('course_report', query, serial); if (!data) return;
+        choices(get('report-quiz'), data.items.map(q => ({ id: q.quiz_id, name: q.name + ' · ' + q.title + (q.available ? '' : ' · غير متاح') })), 'اختر الاختبار');
+        courseBusy = false; updateCourseControls();
+        courseMessage(data.items.length ? 'اختر الاختبار لعرض الحسابات التي سلّمت.' : 'لا توجد اختبارات متاحة في هذا المنهج.');
+    }
+    function showCourseScope(scope) {
+        get('course-report-period').textContent = scope.academic_year_id
+            ? scope.year_label + ' · من ' + scope.starts_on + ' إلى ما قبل ' + scope.ends_before + ' · بتوقيت القاهرة'
+            : 'كل الوقت · جميع التسليمات المسجلة · التواريخ بتوقيت القاهرة';
+    }
+    async function loadCourseReport(append) {
+        const query = courseScope(true); if (!query || (append && courseOffset === null)) return;
+        if (!append) clearCourseViews();
+        const serial = courseGeneration; courseBusy = true; updateCourseControls(); courseMessage('بنحمّل تقرير الاختبار...');
+        const data = await courseRequest('course_report', Object.assign({}, query, { offset: append ? courseOffset : 0 }), serial); if (!data) return;
+        courseBusy = false; updateCourseControls();
+        get('course-report-summary').textContent = data.scope.course_name + ' · ' + data.scope.lesson_name + ' · ' + data.scope.quiz_title
+            + ' · حسابات سلّمت: ' + data.totals.submitted + ' · محاولات الفترة: ' + data.totals.attempts;
+        showCourseScope(data.scope);
+        data.items.forEach(row => {
+            const name = row.name + ' · حساب ' + row.account_id;
+            const values = [['أول نتيجة في الفترة', row.first_score === null ? '—' : row.first_score + '٪'],
+                ['أفضل نتيجة في الفترة', row.best_score === null ? '—' : row.best_score + '٪'], ['محاولات الفترة', row.scope_attempts],
+                ['آخر تسليم', date(row.last_submission)], ['المستخدمة طوال الوقت', row.lifetime_attempts_used], ['المتبقية طوال الوقت', row.attempts_remaining]];
+            const tr = node('tr');
+            [name, values[0][1], values[1][1], values[2][1], values[3][1], row.lifetime_attempts_used + ' / ' + row.attempts_remaining]
+                .forEach(value => tr.append(node('td', value)));
+            const cell = node('td'); cell.append(action('محاولات ' + row.name, () => loadCourseStudent(query, row, serial))); tr.append(cell); get('course-report-rows').append(tr);
+            const card = node('article', null, 'border-bottom py-3'); card.append(node('h4', name, 'h6 fw-bold'));
+            const list = node('dl', null, 'row mb-2'); values.forEach(([label, value]) => list.append(node('dt', label, 'col-6 fw-normal'), node('dd', value, 'col-6')));
+            card.append(list, action('محاولات ' + row.name, () => loadCourseStudent(query, row, serial))); get('course-report-cards').append(card);
+        });
+        courseOffset = data.next_offset; get('course-report-more').hidden = courseOffset === null;
+        get('course-report-empty').hidden = data.totals.submitted !== 0; get('course-report').hidden = false;
+        if (!append) get('course-report-title').focus();
+        courseMessage(data.scope.available === false
+            ? 'الاختبار غير متاح حالياً. النتائج المسجلة محفوظة؛ تفاصيل الأسئلة محجوبة.'
+            : 'التقرير جاهز. الحسابات التي لم تسلّم لا تظهر فيه.');
+    }
+    async function loadCourseStudent(query, row, serial) {
+        if (serial !== courseGeneration) return;
+        const studentSerial = ++courseStudentGeneration, target = get('course-student');
+        target.querySelectorAll('audio').forEach(a => a.pause()); target.replaceChildren(node('p', 'بنحمّل محاولات الحساب...'));
+        const data = await courseRequest('course_student', Object.assign({}, query, { account_id: row.account_id }), serial);
+        if (!data || studentSerial !== courseStudentGeneration) return;
+        target.replaceChildren();
+        const heading = node('h4', 'محاولات ' + data.student.name + ' · حساب ' + data.student.account_id, 'h5'); heading.tabIndex = -1;
+        target.append(heading, node('p', 'التسليمات خلال الفترة المختارة فقط.')); heading.focus();
+        if (!data.items.length) target.append(node('p', 'لا توجد محاولات حالياً في هذه الفترة. أعد تحميل التقرير.'));
+        data.items.forEach(attempt => {
+            const details = node('details', null, 'border rounded p-3 mb-3'), body = node('div', null, 'mt-3'); let loaded = false;
+            details.append(node('summary', attempt.score_percentage + '٪ · ' + date(attempt.created_at), 'fw-bold py-3'), body);
+            const load = action('عرض الإجابات المحفوظة', async function () {
+                const result = await courseRequest('course_student', Object.assign({}, query, { account_id: row.account_id, attempt_id: attempt.attempt_id }), serial);
+                if (!result || studentSerial !== courseStudentGeneration) return;
+                body.replaceChildren(); evidence(result.attempt, body); loaded = true; load.hidden = true;
+            });
+            details.append(load); details.addEventListener('toggle', function () {
+                if (details.open && !loaded && !load.disabled) load.click();
+                if (!details.open) body.querySelectorAll('audio').forEach(a => a.pause());
+            }); target.append(details);
+        }); courseMessage('محاولات الحساب خلال الفترة المختارة جاهزة.');
+    }
+    async function loadCourseQuestions() {
+        const query = courseScope(true); if (!query) return; const serial = courseGeneration;
+        const data = await courseRequest('course_questions', query, serial); if (!data) return;
+        renderQuestionSummary(data, get('course-questions-body')); courseMessage('ملخص أول محاولة لكل حساب سلّم خلال الفترة جاهز.');
     }
     async function mutate(route, payload) {
         if (mutationBusy) throw Object.assign(new Error('Busy'), { status: 409 });
+        if (route === 'staff_authorization') { generation++; clearViews(); clearCourseViews(); }
         mutationBusy = true; updateControls(); message('بنحفظ التغيير...');
         try { const result = await request(route, null, payload, context.csrf_token); message('تم الحفظ.'); return result; }
         catch (error) { error.area = route; error.action = payload.action; throw error; }
@@ -392,6 +544,28 @@
     });
     get('class').addEventListener('change', () => { get('add-class-status').textContent = ''; changeClass(); });
     get('quiz').addEventListener('change', () => { generation++; clearViews(); updateControls(); });
+    get('mode').addEventListener('change', function () {
+        generation++; clearViews(); clearCourseViews();
+        const courseMode = get('mode').value === 'course';
+        get('course-mode').hidden = !courseMode; get('class-mode').hidden = courseMode;
+        message(courseMode ? 'اختر المنهج والاختبار للمتابعة.' : 'اختر السنة والفصل لعرض قائمة الطلاب كاملة.');
+        updateControls(); if (courseMode && get('report-course').value) loadCourseQuizzes();
+    });
+    get('teacher-preview').addEventListener('change', function () {
+        generation++; clearViews(); clearCourseViews(); renderPresentation(); updateControls();
+        if (get('mode').value === 'course' && get('report-course').value) loadCourseQuizzes();
+    });
+    get('report-course').addEventListener('change', loadCourseQuizzes);
+    get('report-year').addEventListener('change', function () {
+        const needsQuizList = !!get('report-course').value && !get('report-quiz').value;
+        clearCourseViews(); updateCourseControls(); courseMessage('تم تغيير الفترة. اعرض التقرير لتحديث النتائج.');
+        if (needsQuizList) loadCourseQuizzes();
+    });
+    get('report-quiz').addEventListener('change', function () {
+        clearCourseViews(); updateCourseControls(); courseMessage('اعرض التقرير للحسابات التي سلّمت هذا الاختبار.');
+    });
+    bindButton('course-report-load', () => loadCourseReport(false)); bindButton('course-report-more', () => loadCourseReport(true));
+    bindButton('course-questions-load', loadCourseQuestions);
     bindButton('retry', () => loadContext()); bindButton('report-button', () => loadReport(false)); bindButton('report-more', () => loadReport(true));
     bindButton('roster-button', () => loadRoster(false)); bindButton('roster-more', () => loadRoster(true)); bindButton('questions-load', loadQuestions);
     bindForm('add-student', 'class_roster', function (data) { const query = scope(false); return query && Object.assign({}, query, { action: 'add', name: data.get('name') }); }, () => loadRoster(false));
@@ -418,5 +592,6 @@
     });
     bindForm('teacher-form', 'staff_authorization', data => ({ action: 'teacher', account_id: Number(data.get('account_id')), active: data.get('active') === 'true' }), () => loadContext());
     bindForm('assignment-form', 'staff_authorization', function (data) { const query = scope(false); return query && Object.assign({}, query, { action: 'assignment', account_id: Number(data.get('account_id')), active: data.get('active') === 'true' }); }, () => loadContext());
+    bindForm('course-grant-form', 'staff_authorization', data => ({ action: 'course', account_id: Number(data.get('account_id')), course_id: Number(data.get('course_id')), active: data.get('active') === 'true' }), () => loadContext());
     loadContext();
 })();

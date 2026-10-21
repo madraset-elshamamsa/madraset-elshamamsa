@@ -1,13 +1,61 @@
 # Phase 3: Annual rosters and class reports
 
-> Last updated: 2026-10-12 | Status: Local implementation; human database rollout pending
+> Last updated: 2026-10-21 | Status: Phase 3 merged; course-wide extension verified locally; database/release gates pending
 
 The user approved Phase 3 with `PLAN_APPROVED ARCHITECTURE_APPROVED SQL_APPROVED`.
 The base is main commit `8fce3c4`, the verified merge of website PR
 [#135](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/135).
-Work is isolated on `codex/elearning-quiz-phase3`; main and unrelated local work
-are preserved. Approval does not authorize SQL execution, publication, merge,
+Original implementation was isolated on `codex/elearning-quiz-phase3`; main and unrelated local work
+were preserved. Approval does not authorize SQL execution, publication, merge,
 deployment, account provisioning, or production requests.
+
+Update for Phase 4 preparation (2026-10-20): local history confirms PR #137 merged
+and later staff changes are present. The user reports completing the Phase 3 SQL
+migration and manually testing/uploading staff fixes. This records that report;
+it does not independently verify the target schema, prerequisites or production
+settings. Do not reapply migration 014 without inspecting actual state. Historical
+implementation/test evidence below retains its original scope. Use the
+[Phase 4 pilot runbook](elearning-phase4-l2-taqs-pilot.md) for current readiness
+gates and the classroom acceptance record.
+
+## Course-wide extension — 2026-10-21
+
+The user selected course-wide visibility for every submitting account and approved
+implementation/architecture. [The implementation record](elearning-course-reports-plan.md)
+contains the exact scope, checks and pending rollout gates. SQL preparation was
+subsequently approved; [migration 015](../../db_migrations/015_elearning_course_access.sql)
+and its registry entry are review-only proposals, not executed database changes.
+
+The staff page defaults to **تقارير اختبارات المنهج**: choose course, quiz and
+optional academic year; the default period is **كل الوقت**. Active teachers need
+explicit course grants; class access never implies course-wide access. Coordinators
+can read all courses after course storage is ready and manage teacher/course grants
+through audited staff POST actions. Teacher authorization remains coordinator-only.
+The existing coordinator account needs no demotion or impersonation: **عرض واجهة
+المدرّس بحسابي الحالي** hides management controls and labels the actual role. APIs
+always use the real session identity and current database permissions.
+
+Reports start from canonical attempt owners and include submitters only; they make
+no claim about absent children. First/best score, attempt count and latest recording
+are scoped to all time or the selected Cairo year, while the lifetime allowance is
+unchanged. Per-account saved details and first-attempt summaries reuse the existing
+evidence/retraction/version contract. Roster corrections have no effect on this view.
+Page size is 50; legacy details are bounded to 100 attempts and summaries to 5,000
+submitters, returning unavailable rather than silently truncating excess history.
+
+GET routes `course_report`, `course_student`, `course_questions` use `course_id`,
+`quiz_id`, optional `academic_year_id`; details add `account_id`/`attempt_id`.
+Every route checks role and course authorization, then course/quiz/account/attempt
+and date scope together. `staff_authorization` action `course` writes only grants
+and audit records, never attempts or roles. Revoking dormant grants is allowed
+without reactivating a teacher; granting requires an active teacher.
+
+The required course-grant storage is `el_teacher_course_access`. Missing table or
+columns yields `course_reporting.available=false` in staff context and safe 503s
+for course routes. Class/roster reports remain available through **الفصل وقائمة
+الطلاب** and retain the original contracts below. Staff asset cache version is 3.
+All implementation checks are fixture/local only; no database, live grant, SQL
+file preparation, upload, merge or deployment was performed.
 
 ## Runtime and ownership
 
@@ -122,9 +170,17 @@ scope clears private views and invalidates stale responses.
 
 The dashboard's My quizzes section is hidden after a successful empty history
 response, including its heading/counts. Unavailable history retains retry feedback.
-The changed history script has cache version 2. Staff code has version 1.
+At the original Phase 3 release, the changed history script had cache version 2
+and staff code had version 1; these are historical values, not current release checks.
 Staff-entry initialization lives in that script rather than modifying/versioning
 the existing dashboard script; its gamification contract remains unchanged.
+
+The later staff setup presents **١. السنة الدراسية → ٢. الفصل → ٣. المنهج**
+in the main scope area. Coordinators select/create a year, then its class, then
+add course 102 through **إضافة المنهج**. Teacher authorization remains under
+**إدارة المنسّق: صلاحيات المدرّسين**. Teachers only see their assigned scope.
+The [UI checklist](elearning-test-checklist.md#phase-3-ui-acceptance-checklist)
+now follows these controls; verify the deployed UI before classroom use.
 
 No notifications, exports, rankings, assignments/deadlines, formal grades,
 attempt replenishment or lesson-completion changes are introduced.
@@ -157,7 +213,8 @@ Before any human rollout:
 - Confirm target database, backup/restore, MySQL/JSON/CHECK compatibility, engines,
   actual columns/indexes/account types and expected counts.
 - Review legacy attempt timezone; no historical dates are rewritten here.
-- Manually stage 014 only after prerequisite schema compatibility review.
+- Confirm actual 014 state and manually stage it only if needed after prerequisite
+  schema compatibility review; do not assume a reported run should be repeated.
 - Verify exact account identity, then separately review/provision a coordinator.
 - Exercise real uniqueness, rollback/audit atomicity, simultaneous link edits,
   grant revocation and report boundaries with staging data.

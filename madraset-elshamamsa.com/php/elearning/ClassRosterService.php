@@ -27,7 +27,11 @@ final class ClassRosterService
         if ($start >= $end) throw new QuizException('Year end must follow start',400);
         return [$start,$end];
     }
-    public function context(int $actor): array { return $this->repository->context($actor,$this->auth->role($actor)); }
+    public function context(int $actor): array
+    {
+        $role=$this->auth->role($actor);
+        return $this->repository->context($actor,$role)+['course_reporting'=>$this->repository->courseReportingContext($actor,$role)];
+    }
     public function roster(int $actor,int $class,int $offset): array
     {
         $this->auth->classAccess($actor,$class);

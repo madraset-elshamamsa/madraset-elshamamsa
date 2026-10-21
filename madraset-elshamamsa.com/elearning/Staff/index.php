@@ -1,9 +1,9 @@
 <?php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/security.php';
 // No private roster or account data is embedded in this cacheable page shell.
-$pageTitle = 'متابعة الفصل | المدرسة الإلكترونية';
+$pageTitle = 'متابعة الاختبارات والفصول | المدرسة الإلكترونية';
 $libraryContainer = '';
-$pageShortTitle = 'متابعة الفصل';
+$pageShortTitle = 'متابعة الاختبارات والفصول';
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -19,9 +19,8 @@ $pageShortTitle = 'متابعة الفصل';
     <main>
         <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/breadcrumb.php'; ?>
         <div class="container mt-2 mb-5" id="el-staff-app">
-            <h1 class="h3 mb-3">متابعة الفصل</h1>
-            <p>قائمة الفصل كاملة ونتائج اختبارات الدروس خلال السنة الدراسية. النتائج للمتابعة والتعلّم، وليست درجات
-                سنوية رسمية.</p>
+            <h1 class="h3 mb-3">متابعة الاختبارات والفصول</h1>
+            <p>نتائج الاختبارات للمتابعة والتعلّم، وليست درجات سنوية رسمية.</p>
             <p id="staff-status" role="status" aria-live="polite">بنحمّل الفصول المتاحة لك...</p>
             <button id="staff-retry" class="btn btn-outline-primary btn-lg mb-3" type="button" hidden>حاول التحميل
                 تاني</button>
@@ -29,6 +28,70 @@ $pageShortTitle = 'متابعة الفصل';
                 <p>فعّل JavaScript لعرض قائمة الفصل والتقارير.</p>
             </noscript>
             <div id="staff-content" hidden>
+                <p id="staff-role" class="note note-info"></p>
+                <div id="staff-preview-control" class="form-check mb-3" hidden>
+                    <input id="staff-teacher-preview" class="form-check-input" type="checkbox">
+                    <label for="staff-teacher-preview" class="form-check-label">عرض واجهة المدرّس بحسابي الحالي</label>
+                </div>
+                <label for="staff-mode" class="form-label">نوع المتابعة</label>
+                <select id="staff-mode" class="form-select form-select-lg mb-4">
+                    <option value="course">تقارير اختبارات المنهج</option>
+                    <option value="class">الفصل وقائمة الطلاب</option>
+                </select>
+                <section id="staff-course-mode" aria-labelledby="staff-course-report-heading" class="mb-4">
+                    <h2 id="staff-course-report-heading" class="h4">تقارير اختبارات المنهج</h2>
+                    <p>يعرض الحسابات التي سلّمت الاختبار فقط، دون الحاجة لربطها بقائمة فصل. لا يحدد الغائبين أو مَن لم يسلّم.</p>
+                    <p id="staff-course-report-status" role="status" aria-live="polite"></p>
+                    <fieldset id="staff-course-report-controls" disabled>
+                        <legend class="visually-hidden">اختر المنهج والاختبار والفترة</legend>
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-md-6">
+                                <label for="staff-report-course" class="form-label">المنهج</label>
+                                <select id="staff-report-course" class="form-select form-select-lg"></select>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="staff-report-year" class="form-label">الفترة</label>
+                                <select id="staff-report-year" class="form-select form-select-lg"><option value="">كل الوقت</option></select>
+                            </div>
+                            <div class="col-12 col-md-8">
+                                <label for="staff-report-quiz" class="form-label">الدرس والاختبار</label>
+                                <select id="staff-report-quiz" class="form-select form-select-lg" disabled></select>
+                            </div>
+                            <div class="col-12 col-md-4 d-flex align-items-end">
+                                <button id="staff-course-report-load" type="button" class="btn btn-primary btn-lg" disabled>عرض التقرير</button>
+                            </div>
+                        </div>
+                    </fieldset>
+                    <section id="staff-course-report" aria-labelledby="staff-course-report-title" hidden>
+                        <h3 id="staff-course-report-title" class="h5" tabindex="-1">نتائج الحسابات التي سلّمت</h3>
+                        <p id="staff-course-report-summary"></p>
+                        <p id="staff-course-report-period"></p>
+                        <p>أول وأفضل نتيجة وعدد المحاولات وآخر تسليم تخص الفترة المختارة. المستخدمة والمتبقية تخص الحساب والاختبار طوال الوقت؛ اختيار سنة لا يجدد حد المحاولات.</p>
+                        <div id="staff-course-report-cards" class="d-md-none"></div>
+                        <div class="table-responsive d-none d-md-block" tabindex="0" role="region" aria-label="نتائج الحسابات التي سلّمت الاختبار">
+                            <table class="table align-middle">
+                                <caption>الحسابات التي سلّمت خلال الفترة المختارة فقط</caption>
+                                <thead><tr>
+                                    <th scope="col">الحساب</th><th scope="col">أول نتيجة في الفترة</th>
+                                    <th scope="col">أفضل نتيجة في الفترة</th><th scope="col">محاولات الفترة</th>
+                                    <th scope="col">آخر تسليم</th><th scope="col">المستخدمة / المتبقية طوال الوقت</th>
+                                    <th scope="col">التفاصيل</th>
+                                </tr></thead>
+                                <tbody id="staff-course-report-rows"></tbody>
+                            </table>
+                        </div>
+                        <p id="staff-course-report-empty" hidden>لا توجد حسابات سلّمت الاختبار خلال الفترة المختارة.</p>
+                        <button id="staff-course-report-more" type="button" class="btn btn-outline-primary btn-lg mb-3" hidden>حسابات أكتر</button>
+                        <details id="staff-course-questions">
+                            <summary class="fw-bold py-3">ملخص إجابات الأسئلة</summary>
+                            <p>أول محاولة خلال الفترة لكل حساب سلّم. تظهر نسخ الاختبار المختلفة منفصلة.</p>
+                            <button id="staff-course-questions-load" type="button" class="btn btn-outline-primary btn-lg mb-3">تحميل ملخص الأسئلة</button>
+                            <div id="staff-course-questions-body"></div>
+                        </details>
+                        <div id="staff-course-student" class="mt-4"></div>
+                    </section>
+                </section>
+                <div id="staff-class-mode" hidden>
                 <section aria-labelledby="staff-scope-title" class="mb-4">
                     <h2 id="staff-scope-title" class="h4">اختر فصلك</h2>
                     <p id="staff-setup-hint">اختر السنة والفصل، ثم افتح قائمة الطلاب أو تقرير الاختبار.</p>
@@ -163,10 +226,23 @@ $pageShortTitle = 'متابعة الفصل';
                     <button id="staff-roster-more" class="btn btn-outline-primary btn-lg" type="button" hidden>طلاب
                         أكتر</button>
                 </section>
+                </div>
                 <section id="staff-coordinator" class="mb-4" aria-labelledby="staff-coordinator-title" hidden>
                     <h2 id="staff-coordinator-title" class="h4">إدارة المنسّق: صلاحيات المدرّسين</h2>
-                    <p>الصلاحيات تُمنح لحساب محدد، ثم تُحدّد الفصول المسموح بها. حساب المنسّق يُجهّز بواسطة مسؤول
+                    <p>الصلاحيات تُمنح لحساب محدد، ثم تُحدّد المناهج أو الفصول المسموح بها كلٌ على حدة. حساب المنسّق يُجهّز بواسطة مسؤول
                         الموقع.</p>
+                    <details class="mb-3">
+                        <summary class="fw-bold py-3">صلاحيات تقارير المناهج</summary>
+                        <p>الوصول لتقارير المنهج مستقل عن صلاحيات الفصول. فعّل صلاحية المدرّس أولاً من القسم التالي.</p>
+                        <p id="staff-course-grant-availability"></p>
+                        <form id="staff-course-grant-form" class="row g-3 mb-4">
+                            <div class="col-12 col-md-4"><label for="staff-course-grant-teacher" class="form-label">المدرّس</label><select id="staff-course-grant-teacher" name="account_id" class="form-select form-select-lg" required></select></div>
+                            <div class="col-12 col-md-4"><label for="staff-course-grant-course" class="form-label">المنهج</label><select id="staff-course-grant-course" name="course_id" class="form-select form-select-lg" required></select></div>
+                            <div class="col-12 col-md-4"><label for="staff-course-grant-active" class="form-label">الوصول للمنهج</label><select id="staff-course-grant-active" name="active" class="form-select form-select-lg"><option value="true">منح / تفعيل</option><option value="false">إلغاء</option></select></div>
+                            <div class="col-12"><button class="btn btn-primary btn-lg" type="submit" disabled>حفظ صلاحية المنهج</button></div>
+                        </form>
+                        <div id="staff-course-grants"></div>
+                    </details>
                     <details>
                         <summary class="fw-bold py-3">صلاحيات المدرّسين والفصول</summary>
                         <form id="staff-teacher-form" class="row g-3 mb-4">
@@ -203,7 +279,7 @@ $pageShortTitle = 'متابعة الفصل';
     </main>
     <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/footer.php'; ?>
     <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
-    <script src="/elearning/js/elearning-staff.js?v=2"></script>
+    <script src="/elearning/js/elearning-staff.js?v=3"></script>
 </body>
 
 </html>
