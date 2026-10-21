@@ -869,7 +869,7 @@ See [activity record](elearning-coptic-greek-activity.md) and content repository
 - [ ] Authenticated LMS completion/quiz separation in a designated account.
   No authenticated state was changed by this task.
 - [ ] Physical-device touch, font/mark readability and short-screen use.
-- [x] Accepted mapping applied locally; verify all eleven outputs before release.
+- [x] Accepted mapping applied locally; all eleven canonical output guards pass.
 - [ ] Separately authorize exact website/content release inventories.
 
 Preview server, screenshots, PDF renders, test cases and staged integration

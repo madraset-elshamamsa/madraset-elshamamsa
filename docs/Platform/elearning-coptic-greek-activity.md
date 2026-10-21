@@ -101,3 +101,43 @@ are separate checks; local fixtures do not establish them.
 Related: [pipeline](elearning-content-pipeline.md),
 [lesson skill](ai/skills/elearning-lesson-pipeline.md),
 [frontend convention](ai/skills/frontend-polish.md).
+
+## Prepared release — 2026-10-21
+
+User presentation acceptance and deployment request are recorded in the content
+ledger. Current main was fetched: website 14047e5, content 74098f9. Both Pronouns
+release records are preserved. The actual activated postprocessor and all eleven
+canonical output guards pass; the ten ignored behavior/source-retention checks,
+website build, JavaScript syntax and PHP lint pass. The existing L5 heading-count
+baseline failure and separate manual-check limits remain unchanged.
+
+Production bucket: site-assets; endpoint:
+https://da5d6373d31abff796e002a39f75bf00.r2.cloudflarestorage.com.
+Credential sources: existing root .env R2-specific variables for the single lesson
+publisher, protected GitHub production secrets for website CD; never print values.
+
+Exact ignored inventory: content .generated/elearning/coptic-greek/release/inventory.json.
+Source: .generated/elearning/coptic-greek/release/html; prefix content/elearning.
+Normal website CD copies 20 declared page assets and seven generated Vite assets;
+the isolated publisher then replaces exactly one existing lesson HTML. Total 28 R2
+copies, deleted 0. CI Vite names are authoritative; inspect retained artifacts and
+stop on any unexpected inventory or SFTP delta. Expected SFTP delta: reader.php,
+new activity CSS/JS, site-cdn-assets.json and generated build/manifest.json.
+
+| Lesson-specific key | Bytes | SHA-256 | Content-Type | Cache-Control |
+| --- | ---: | --- | --- | --- |
+| static-js-css/elearning/elearning-coptic-greek.css | 5836 | 21269b2a3fcd5d9e88d5d930531c6bb880caa9a4ebf59c4cef098c9aa9e073c7 | text/css; charset=utf-8 | public, max-age=14400 |
+| static-js-css/elearning/elearning-coptic-greek.js | 6707 | 80eea9e8f533a09e2102895d72e45ff26658eeeb95894b9b5b1481f1c91b6571 | text/javascript; charset=utf-8 | public, max-age=14400 |
+| content/elearning/coptic-e3dady/coptic-e3dady-coptic-greek-words.html | 23032 | 4b5d9b25821efd2d21fbb4484c909ded10f3f47c1c10d427a28e5ab497c8e10d | text/html; charset=utf-8 | public, max-age=300 |
+
+Read-only preflight captured prior production HTML and metadata for rollback;
+unchanged no-delete publisher dry-run reports planned 1, uploaded 0, deleted 0.
+Before writing, recheck the prior lesson ETag and candidate/mirror/output hashes.
+Merge content without dispatching its broad manual workflow, deploy website
+reader/assets through existing CD, verify activity assets, then publish only the
+reviewed HTML. Stop after a failed mutation without automatic retry. Rollback
+restores prior bytes/metadata through separately approved copies and a normal
+website revert/release; no media or object deletion.
+
+Exact MIGRATION_APPROVED is still required before any production upload. No PR
+merge, upload or deployment is implied by this prepared inventory.
