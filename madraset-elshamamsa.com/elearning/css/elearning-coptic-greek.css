@@ -1,0 +1,66 @@
+/* MDB owns surfaces, layout, spacing and controls. Exceptions: Coptic isolation,
+   proportional media, 44px targets, semantic states and narrow source-table reflow. */
+.el-coptic-greek { color:var(--mdb-body-color); background:inherit; line-height:1.9; }
+.el-coptic-greek [hidden] { display:none !important; }
+.el-coptic-greek :is(h3,h4,strong) { color:inherit; }
+.el-coptic-greek :is(section,article,[data-tour-frame]) { scroll-margin-top:6rem; }
+.el-coptic-greek :is(.btn,summary) { min-height:44px; min-width:44px; white-space:normal; text-transform:none; }
+.el-coptic-greek :is(a,button,summary,[tabindex]):focus-visible { outline:3px solid var(--mdb-primary-text-emphasis); outline-offset:3px; }
+.el-coptic-greek .btn-outline-primary { color:var(--mdb-primary-text-emphasis); border-color:var(--mdb-primary-text-emphasis); }
+.el-coptic-greek .el-coptic, .el-coptic-greek .el-coptic-cell { direction:ltr; unicode-bidi:isolate; font-family:var(--el-coptic-font-family,"FreeSerifAvvaShenouda"),"Noto Sans Coptic",serif; font-size:1.3em; overflow-wrap:anywhere; }
+.el-coptic-greek .el-cg__phrase { text-align:left; font-size:1.5rem; }
+.el-coptic-greek .el-cg__word-select { font-family:inherit; font-size:inherit; }
+.el-cg__image { display:block; width:100%; height:auto; max-height:240px; object-fit:contain; }
+.el-cg__practice-image { display:block; max-width:100%; width:auto; height:auto; max-height:180px; margin:0 auto 1rem; object-fit:contain; }
+.el-cg__video { display:block; width:100%; aspect-ratio:16/9; border:0; margin-bottom:.5rem; }
+.el-cg__word { direction:ltr; unicode-bidi:isolate; text-align:center; font-family:var(--el-coptic-font-family,"FreeSerifAvvaShenouda"),"Noto Sans Coptic",serif; font-size:1.8rem; }
+.el-coptic-greek [data-stop-link], .el-coptic-greek [data-answer] { flex:1 1 100px; }
+.el-coptic-greek [data-visited="true"]:not([aria-current])::after { content:" ✓"; }
+.el-coptic-greek [aria-current="step"] { background:var(--mdb-primary-bg-subtle); color:var(--mdb-primary-text-emphasis); font-weight:700; text-decoration:underline; text-underline-offset:.3em; }
+.el-coptic-greek [data-evaluated="correct"] { background:var(--mdb-success-bg-subtle); color:var(--mdb-success-text-emphasis); border-color:var(--mdb-success-text-emphasis); }
+.el-coptic-greek [data-evaluated="wrong"] { background:var(--mdb-danger-bg-subtle); color:var(--mdb-danger-text-emphasis); border-color:var(--mdb-danger-text-emphasis); }
+/* Existing site dark-mode button overrides need scoped paired text colors. */
+[data-mdb-theme="dark"] .el-coptic-greek :is(.btn-outline-primary,[aria-current="step"]) { color:var(--mdb-primary-text-emphasis) !important; }
+[data-mdb-theme="dark"] .el-coptic-greek [data-evaluated="correct"] { color:var(--mdb-success-text-emphasis) !important; }
+[data-mdb-theme="dark"] .el-coptic-greek [data-evaluated="wrong"] { color:var(--mdb-danger-text-emphasis) !important; }
+.el-coptic-greek [data-feedback]:empty, .el-coptic-greek[data-enhanced] [data-answer-fallback] { display:none; }
+.el-coptic-greek:not([data-enhanced]) [data-mcq] [role="group"] { display:none; }
+.el-cg__source .el-content-table-wrap { max-width:100%; margin-bottom:1.5rem; }
+.el-cg__source table { width:100%; border-collapse:collapse; table-layout:fixed; }
+.el-cg__source td { min-width:0; padding:.65rem; border:1px solid var(--mdb-border-color); overflow-wrap:anywhere; vertical-align:top; }
+.el-cg__source .el-content-figure { margin:0; }
+.el-cg__source .el-content-figure img { display:block; max-width:100%; height:auto; margin-inline:auto; }
+.el-cg__rules td:first-child { width:34%; }
+.el-cg__rules td:last-child { width:2rem; text-align:center; }
+.el-cg__source .el-content-list { list-style:none; padding:0; margin-top:1rem; }
+.el-cg__source .el-content-list-marker { margin-inline-end:.5rem; }
+/* Retain source emphasis using the site's subject/semantic tokens in both themes. */
+.el-cg__source .el-coptic-tone--burgundy { color:var(--coptic,var(--mdb-primary-text-emphasis)); }
+.el-cg__source .el-coptic-tone--gray { color:var(--mdb-secondary-text-emphasis); }
+@media (max-width:600px) {
+    /* MDB responsive tables scroll; these long rule cells must instead remain readable.
+       Explicit table/row/cell roles in the fragment preserve their accessible relations. */
+    .el-cg__source .el-content-table-wrap:first-child :is(table,tbody,tr,td) { display:block; width:100%; }
+    .el-cg__rules, .el-cg__rules tbody { display:block; }
+    .el-cg__rules tr { display:flex; flex-wrap:wrap; margin-block:1rem; }
+    .el-cg__rules tr:first-child { margin-bottom:0; }
+    .el-cg__rules td { flex:1 1 100%; width:100%; }
+    .el-cg__rules td:first-child { width:100%; }
+    .el-cg__rules td:last-child { flex:0 0 auto; width:auto; font-size:.85em; }
+    .el-cg__rules tr:first-child td { flex:1 1 auto; width:auto; }
+}
+@media (max-height:540px) {
+    .el-cg__image { max-height:125px; }
+    .el-cg__phrase { margin-bottom:.35rem !important; }
+    .el-coptic-greek [data-tour-frame] :is(p,details) { margin-bottom:.5rem; }
+}
+@media (min-width:600px) and (max-height:420px) {
+    /* MDB has no height-based media layout utility. On short landscape screens,
+       keep the picture beside its question so immediate feedback fits nearby. */
+    .el-coptic-greek [data-mcq]:has(> .el-cg__practice-image) { display:grid; grid-template-columns:120px minmax(0,1fr); column-gap:1rem; }
+    .el-coptic-greek [data-mcq] > .el-cg__practice-image { grid-column:1; grid-row:1 / span 5; max-height:150px; margin:0 auto; }
+    .el-coptic-greek [data-mcq]:has(> .el-cg__practice-image) > :not(img) { grid-column:2; }
+}
+@media (prefers-reduced-motion:reduce) {
+    .el-coptic-greek *, .el-coptic-greek *::before, .el-coptic-greek *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important; }
+}

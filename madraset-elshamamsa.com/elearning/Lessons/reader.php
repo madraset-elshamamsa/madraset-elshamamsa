@@ -116,6 +116,7 @@ $hasIncenseActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])incens
 $hasLiturgicalBooksActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])liturgical-books\1/', $lessonContent) === 1;
 $hasMarriageActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])marriage\1/', $lessonContent) === 1;
 $hasPronounsActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])pronouns\1/', $lessonContent) === 1;
+$hasCopticGreekActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])coptic-greek\1/', $lessonContent) === 1;
 $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
     || str_contains($lessonContent, 'el-coptic');
 ?>
@@ -176,6 +177,9 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
     <?php if ($hasPronounsActivity): ?>
         <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-pronouns.css?v=2" />
     <?php endif; ?>
+    <?php if ($hasCopticGreekActivity): ?>
+        <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-coptic-greek.css?v=1" />
+    <?php endif; ?>
 </head>
 
 <body>
@@ -226,7 +230,7 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
             <!-- Lesson Content -->
             <article class="el-lesson-content mb-5" id="el-lesson-content">
                 <!-- Outline -->
-                <?php if (!empty($outline) && !$hasLettersActivity && !$hasConversationActivity && !$hasNumbersActivity && !$hasReadyForLiturgyActivity && !$hasServiceVestmentsActivity && !$hasIconostasisActivity && !$hasIncenseActivity && !$hasLiturgicalBooksActivity && !$hasMarriageActivity && !$hasPronounsActivity): ?>
+                <?php if (!empty($outline) && !$hasLettersActivity && !$hasConversationActivity && !$hasNumbersActivity && !$hasReadyForLiturgyActivity && !$hasServiceVestmentsActivity && !$hasIconostasisActivity && !$hasIncenseActivity && !$hasLiturgicalBooksActivity && !$hasMarriageActivity && !$hasPronounsActivity && !$hasCopticGreekActivity): ?>
                     <nav id="el-lesson-outline" class="el-lesson-outline" aria-label="محتويات الدرس">
                         <p class="el-lesson-outline__title">
                             <i class="fas fa-list mx-2" aria-hidden="true"></i>
@@ -473,6 +477,9 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
     <?php endif; ?>
     <?php if ($hasPronounsActivity): ?>
         <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-pronouns.js?v=1" defer></script>
+    <?php endif; ?>
+    <?php if ($hasCopticGreekActivity): ?>
+        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-coptic-greek.js?v=1" defer></script>
     <?php endif; ?>
 </body>
 

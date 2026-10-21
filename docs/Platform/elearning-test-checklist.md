@@ -830,3 +830,47 @@ Revision release authorization received 2026-10-20: `PLAN_APPROVED MIGRATION_APP
 ### Lesson 1017 revision production verification — 2026-10-21
 
 Live guest-reader verification on 2026-10-21 confirmed all three introduction lines and the added activity heading absent; four section links remain. The reader requests pronouns CSS v2. Activity/card computed backgrounds match with retained padding in both themes at 360x520 phone and 844x390 landscape, without horizontal overflow. Desktop screenshots in both themes were saved. Censer/Psalm selection, keyboard Home and one wrong/correct question retry with reset passed. The embedded video player remains present; full playback, authenticated official LMS completion and physical-device touch were not exercised. Original dark theme and default viewport were restored. No official LMS state was mutated. Approved HTML/CSS hashes and MIME/cache matched authenticated R2 read-back. Existing production workflow succeeded; SFTP uploaded three and deleted zero; normal 25 R2 copies plus one isolated HTML upload, deleted zero. See [activity release record](elearning-pronouns-activity.md#revision-deployed-and-verified--2026-10-21).
+
+
+## Reader 1016 — Coptic versus Greek local review (2026-10-21)
+
+Status: reviewed presentation accepted by the user on 2026-10-21; local pipeline
+activated. Production publication awaits exact release approval. No SQL, official
+completion or quiz mutation.
+See [activity record](elearning-coptic-greek-activity.md) and content repository
+`migration/elearning/coptic-greek-activity-review.json` for provenance and exact scope.
+
+- [x] Approved MDX, source text and every table cell unchanged; all six rules and
+  exceptions retained. Canonical candidate/mirror bytes and ledger hash match.
+- [x] Two examples, native word selection/reveal and five immediate-feedback MCQs;
+  unlimited wrong/correct retries, reset, focus and optional storage checked.
+- [x] Ten ignored temporary behavioral/integration checks pass. Prepared future
+  mapping preserves ten existing activities and rejects stale eleventh output;
+  presentation removal restores the same key with no deletes.
+- [x] Full content build: 1155 routes; postprocessing complete; current ten output
+  guards pass. Validation and typecheck pass; existing MDX regressions 2/2 pass.
+- [x] Existing eLearning suite: 71/72 pass. The same pre-implementation L5 source
+  heading-count failure remains (36 observed versus 37 expected). No test changed.
+- [x] Website Vite build, JavaScript syntax and installed PHP 8.3.30 reader lint pass.
+- [x] Local browser fixture: 360×520 light/Avva and dark/Noto; 844×390 dark/Avva
+  and light/Noto; desktop inspected. Fonts load, surfaces match, and no measured
+  horizontal overflow or source-cell clipping. Source reflow, selected image plus
+  example navigation, word reveal and keyboard Home inspected.
+- [x] Browser wrong/correct retry and reset inspected. Short landscape photo,
+  choices and feedback fit together. Source image and deployed teaching images load.
+- [x] Fixed existing video player present without autoplay; compact direct-video
+  disclosure and reference retained. No narration or new artwork.
+- [x] Independent read-only review completed; direct-video fallback finding fixed.
+- [x] User acceptance of displayed source retention, added teaching, Coptic spelling/marks,
+  root boundaries, hymn attribution, five questions, imagery/alt and video.
+- [x] Current displayed LesYamin.jpg use/alt accepted; observed 250×293 differs
+  from the older record's 250×320. No immutable-byte approval is inferred.
+- [ ] Full embedded video playback/audio. Player presence is not playback proof.
+- [ ] Authenticated LMS completion/quiz separation in a designated account.
+  No authenticated state was changed by this task.
+- [ ] Physical-device touch, font/mark readability and short-screen use.
+- [x] Accepted mapping applied locally; all eleven canonical output guards pass.
+- [ ] Separately authorize exact website/content release inventories.
+
+Preview server, screenshots, PDF renders, test cases and staged integration
+fixtures remain ignored outside release inputs; no new test deliverables added.
