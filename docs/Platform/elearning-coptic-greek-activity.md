@@ -141,3 +141,9 @@ website revert/release; no media or object deletion.
 
 Exact MIGRATION_APPROVED is still required before any production upload. No PR
 merge, upload or deployment is implied by this prepared inventory.
+
+### Release authorized — 2026-10-21
+
+User supplied exact MIGRATION_APPROVED for the reviewed 28-copy, zero-delete
+inventory and both PRs. Execute website CD before the isolated HTML; record actual
+production outcome separately. No scope expansion or manual-check pass is inferred.
