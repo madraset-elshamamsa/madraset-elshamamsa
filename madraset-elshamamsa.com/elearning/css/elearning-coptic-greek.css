@@ -30,8 +30,8 @@
 .el-cg__source td { min-width:0; padding:.65rem; border:1px solid var(--mdb-border-color); overflow-wrap:anywhere; vertical-align:top; }
 .el-cg__source .el-content-figure { margin:0; }
 .el-cg__source .el-content-figure img { display:block; max-width:100%; height:auto; margin-inline:auto; }
-.el-cg__rules td:first-child { width:34%; }
-.el-cg__rules td:last-child { width:2rem; text-align:center; }
+.el-cg__rules td:last-child { width:34%; }
+.el-cg__rules td:first-child { width:2rem; text-align:center; }
 .el-cg__source .el-content-list { list-style:none; padding:0; margin-top:1rem; }
 .el-cg__source .el-content-list-marker { margin-inline-end:.5rem; }
 /* Retain source emphasis using the site's subject/semantic tokens in both themes. */
@@ -45,8 +45,8 @@
     .el-cg__rules tr { display:flex; flex-wrap:wrap; margin-block:1rem; }
     .el-cg__rules tr:first-child { margin-bottom:0; }
     .el-cg__rules td { flex:1 1 100%; width:100%; }
-    .el-cg__rules td:first-child { width:100%; }
-    .el-cg__rules td:last-child { flex:0 0 auto; width:auto; font-size:.85em; }
+    .el-cg__rules td:last-child { width:100%; }
+    .el-cg__rules td:first-child { flex:0 0 auto; width:auto; font-size:.85em; }
     .el-cg__rules tr:first-child td { flex:1 1 auto; width:auto; }
 }
 @media (max-height:540px) {
@@ -55,6 +55,10 @@
     .el-coptic-greek [data-tour-frame] :is(p,details) { margin-bottom:.5rem; }
 }
 @media (min-width:600px) and (max-height:420px) {
+    /* The reader's sticky header/footer leave less usable height than the viewport.
+       Align the illustration with the start of the text, even after a clue expands. */
+    .el-coptic-greek [data-stop] > .row { align-items:flex-start !important; }
+    .el-coptic-greek [data-stop] .el-cg__image { max-height:110px; }
     /* MDB has no height-based media layout utility. On short landscape screens,
        keep the picture beside its question so immediate feedback fits nearby. */
     .el-coptic-greek [data-mcq]:has(> .el-cg__practice-image) { display:grid; grid-template-columns:120px minmax(0,1fr); column-gap:1rem; }
