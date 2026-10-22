@@ -1,6 +1,6 @@
 # P1: Lesson Quizzes and Class Follow-up
 
-> Last updated: 2026-10-12 | Status: Phases 1–3 implemented locally; human database rollout pending
+> Last updated: 2026-10-21 | Status: Phases 1–3 merged; course-wide reporting verified locally; live pilot gates pending
 
 ## Purpose and approval
 
@@ -158,7 +158,27 @@ phone. Adult assistance is acceptable for young learners; the pilot does not
 attempt to certify independent work or require an assistance declaration.
 No separate family-account model is introduced.
 
-## Class enrollment and access
+## Course-wide teacher results
+
+The user selected course-wide visibility on 2026-10-20 to remove roster/linking
+setup from the default teacher flow. Implementation and architecture were approved;
+the [implementation record](../../Platform/elearning-course-reports-plan.md) records
+local verification and the separate SQL/storage/release gates.
+
+Any signed-in learner can submit a published quiz and retain personal results.
+An active teacher explicitly authorized for the course sees every account submitting
+its quiz, including public learners outside a classroom. The coordinator can see
+all courses and manage those grants. Course → lesson/quiz is the default staff
+flow, with all time selected and an optional Cairo academic-year filter. These
+reports show submitters only; they cannot identify children who never submitted.
+
+The coordinator's teacher-interface preview preserves the real account and authority;
+it is not account impersonation or proof of a different teacher's access. Course
+grants do not reset attempts or alter saved evidence. New trophies remain a separate
+scope. The earlier annual roster features below remain available as an optional
+classroom view, including manual stable-ID linking and non-submitter/unlinked rows.
+
+## Optional class enrollment and access
 
 ```mermaid
 erDiagram
@@ -317,6 +337,30 @@ modify other classes; public users see only their own history; unlinked students
 remain visible; late/corrected links and academic-year boundaries behave as defined.
 
 ### Phase 4: L2 Taqs classroom pilot
+
+The [pilot runbook and acceptance/feedback record](../../Platform/elearning-phase4-l2-taqs-pilot.md)
+tracks the current scope. On 2026-10-20 the user approved its four-file
+documentation plan with `PLAN_APPROVED SQL_APPROVED MIGRATION_APPROVED
+ARCHITECTURE_APPROVED`. This approval does not specify an SQL operation, quiz
+activation or release inventory; those remain separately scoped gates.
+
+Recommended first selection is **1021 البخور**, **1020 حامل الأيقونات**, and
+**1029 كتب القراءات الكنسية**. Only Incense has recorded coordinator content
+acceptance (2026-10-17); the pilot teacher's review and the other two approvals
+remain pending. Six structured quizzes and five further review-table sets cover
+55 drafted questions for 11 public course-102 lessons in the separate authoring
+worktree. Do not duplicate that work or equate validation with educator approval.
+Optional fourth/fifth candidates are 1005 and 1012 after the first rehearsal.
+
+The authoring chat records today's website #154/content #37 tab/content release;
+durable graded-quiz import and activation remain unverified. The user reports
+Phase 3 migration completion, while prerequisite schema/settings and live staff,
+roster, learner/history and reporting checks remain pending. None of the six
+structured drafts includes audio. On 2026-10-20 the coordinator selected production
+for rehearsal and explicitly deferred audio for the first text/image cohort.
+This is a scoped exception to the picture/audio requirement below; later audio
+coverage remains separately reviewed. Production selection does not authorize
+activation, SQL or deployment. Disruptive acceptance fixtures remain staging-only.
 
 1. Select three to five lessons with the coordinator and educator.
 2. Review five questions per lesson, including picture and audio examples across

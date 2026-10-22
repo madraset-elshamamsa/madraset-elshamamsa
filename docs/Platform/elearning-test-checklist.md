@@ -1,6 +1,6 @@
 # eLearning Lesson Test Checklist
 
-> Last updated: 2026-10-11 | Status: Active
+> Last updated: 2026-10-21 | Status: Active; course extension verified locally; Phase 4 human acceptance pending
 
 ## Summary
 
@@ -47,6 +47,77 @@ inputs; preserve existing repository tests.
 - [ ] Quiz actions never complete a lesson or gate next-lesson navigation.
 - [ ] Run PHP lint, existing gamification policy/service/contract checks and the
   website build. Review the release diff for unintended assets, tests or SQL.
+
+## Course-wide quiz reports — local verification 2026-10-21
+
+Approved with PLAN_APPROVED and ARCHITECTURE_APPROVED. See the
+[implementation record](elearning-course-reports-plan.md). These checked items
+refer only to inspected local fixture evidence, not production or real MySQL.
+
+- [x] Active staff/course authorization, nested course/quiz/account/attempt/year
+  scope and fresh revocation checks pass. Coordinator authority remains unchanged.
+- [x] Course grants are audited, coordinator-only and independent of class grants;
+  inactive-teacher grants can be revoked without reactivating access.
+- [x] Default all-time and optional Cairo-year results preserve lifetime counts,
+  saved evidence/retraction, first-attempt summaries and existing class/history flows.
+- [x] Forty-six isolated localhost endpoint checks pass, including real CSRF,
+  private caching, method/body/ID validation and missing-course-storage fallback.
+- [x] Mocked browser checks pass course/year selection, paging, details/summaries,
+  stale-response rejection, the year-change/list-loading regression, role preview,
+  grant payloads and class-mode fallback. RTL light/dark captures inspected at
+  1280px and 360px using the locked build's CSS and real UTF-8 shell.
+- [x] PHP 8.3.30 lint, JS syntax, existing gamification tests and Vite 8.2.1 build
+  pass. Independent source review findings were fixed and rechecked.
+- [x] Separate SQL_APPROVED received; review-only migration 015 and registry entry
+  prepared. Revised phpMyAdmin preflight uses SHOW TABLE STATUS; static checks
+  classify five SELECT, seven SHOW and one high-risk CREATE;
+  no DML, grant seeds or destructive statements. No SQL executed.
+- [ ] Verify actual target schema/index/engine readiness, existing-table absence,
+  backup/restore and fresh-session preflight before any human application of 015.
+- [ ] Verify actual MySQL reads, transactions, grant concurrency/audit rollback,
+  bounds, date filtering and representative report performance in staging.
+- [ ] Approve/release exact files and live course grants separately; verify real
+  teacher/public/coordinator roles and cache version 3 after release.
+
+Checks and screenshots are ignored in `.worktrees/course-report-verification/`;
+no SQL was executed and no live data/permissions, merge or deployment changed.
+
+## Phase 4: L2 Taqs pilot acceptance
+
+> Added 2026-10-20 | Documentation approved; classroom results pending
+
+Use the [pilot runbook](elearning-phase4-l2-taqs-pilot.md) for the readiness
+register, short coordinator/teacher procedure, practical learner/teacher checks,
+feedback form and expansion decision. Preserve the full Phase 2/3 checks here.
+The source/validator inspection is completed; live acceptance is not inferred
+from it, the user-reported migration, earlier mocked checks or a merged PR.
+
+- [ ] Record target environment/release, teacher/coordinator, cohort/class/year,
+  Cairo boundaries and session/feedback dates in the private pilot record.
+- [ ] Confirm actual prerequisites/settings and coordinator/teacher access.
+  The new default course-wide flow needs explicit course grants, not roster links;
+  it is verified locally but is not deployed. Existing full-roster checks below
+  remain for optional class mode and must not be used to infer course privileges.
+- [ ] Obtain lesson-specific educator acceptance for 1021, 1020 and 1029, including
+  explanations/media/alternatives; reference the coordinator's 2026-10-20 decision
+  to defer audio for the first text/image cohort. Incense's
+  coordinator acceptance does not establish pilot-teacher review or other approvals.
+- [ ] Confirm exact quiz definitions, durable import and publication state through
+  a separately scoped human release process; private inactive artifacts prove none
+  of those live facts. No SQL, activation or upload is authorized by this checklist.
+- [ ] Complete designated-account rehearsal and practical learner/teacher checks;
+  use staging for cap, boundary, wrong-link, concurrency and revocation fixtures.
+  Production was selected for rehearsal on 2026-10-20; this does not authorize
+  those disruptive fixtures there. Unavailable staging cases remain not tested.
+- [ ] Record each live result as pass/fail/not tested with tester/date/device and
+  evidence. Preserve immutable account-owned attempts, the lifetime cap, separate
+  completion, full-roster/year scope and saved first-attempt evidence.
+- [ ] Collect question clarity, phone usability, linking effort and report usefulness
+  feedback. Record blockers, deferred cases and coordinator/teacher decision before
+  expanding to five quizzes or the whole course.
+
+New verification cases stay ignored outside release inputs. Keep real child/account
+details and screenshots out of public review artifacts.
 
 ## Batch Identity And Isolation
 
@@ -528,7 +599,7 @@ See [Phase 3 architecture, SQL classification and rollout](elearning-phase3-rost
 
 ## Phase 3 UI acceptance checklist
 
-> Last updated: 2026-10-12 | Human checklist; boxes remain unchecked until tested
+> Last updated: 2026-10-20 | Human checklist; boxes remain unchecked until tested
 
 Use a staging environment or a separately approved deployed release. Record the
 URL, tested commit, Cairo date, device and browser before starting. Opening a PR
@@ -538,7 +609,8 @@ checklist does not authorize a merge, migration execution or coordinator grant.
 ### Prepare accounts and a quiz
 
 - [ ] A maintainer confirms actual migration 005/009/013 status and schema
-  prerequisites, manually reviews/applies 014 as appropriate, and explicitly
+  prerequisites, verifies the user-reported 014 completion rather than blindly
+  reapplying it, and explicitly
   provisions the coordinator by stable account ID. If the staff page reports
   unavailable, complete this setup rather than treating it as an empty roster.
 - [ ] Use separate browser profiles for coordinator, Teacher A, Teacher B and
@@ -551,23 +623,27 @@ checklist does not authorize a merge, migration execution or coordinator grant.
 
 ### Coordinator: create the class and authorize teachers
 
-Open `/elearning/Staff/`, then **إدارة المنسّق**.
+Open `/elearning/Staff/`. Year/class/course setup is in the main scope area;
+teacher permissions are under **إدارة المنسّق: صلاحيات المدرّسين**.
 
-- [ ] In **السنوات والفصول والمناهج**, create a year covering today's Cairo date
+- [ ] Under **١. السنة الدراسية**, select an existing year or open
+  **إضافة سنة جديدة** to create one covering today's Cairo date
   using **اسم السنة الدراسية**, **أول يوم مشمول**, **أول يوم غير مشمول في نهاية السنة**
   and **إنشاء السنة**. It appears in the year selections.
 - [ ] Try equal/reversed start/end dates and a duplicate year label. Saving fails
   clearly without creating an extra year.
-- [ ] Select that year in the creation form, enter a class name, and press
+- [ ] Under **٢. الفصل**, select the class or open **إضافة فصل جديد** for the
+  selected year, enter a class name, and press
   **إنشاء الفصل**. Create a second class for access-isolation tests.
-- [ ] In the top **السنة الدراسية** and **الفصل** selectors, choose the first class.
-  Add the quiz's course with **إضافة المنهج للفصل**. The top **الدرس والاختبار**
+- [ ] In the year/class selectors, choose the first class. Under **٣. المنهج**,
+  add the quiz's course with **إضافة المنهج** if absent. Use course **102** for
+  the L2 Taqs pilot. The **الدرس والاختبار**
   selector includes the expected lesson. A quiz from an unassigned course is absent.
 - [ ] In **صلاحيات المدرّسين والفصول**, enter Teacher A's exact account ID, select
   **منح / تفعيل**, and press **حفظ صلاحية المدرّس**. Grant access to the first class
   with **حفظ صلاحية الفصل**. Give Teacher B access only to the second class.
 - [ ] Sign in as Teacher A: dashboard shows **متابعة الفصل** and its entry button.
-  The staff page shows only the assigned class and hides **إدارة المنسّق**.
+  The staff page shows only assigned classes and hides coordinator setup/permissions.
 
 ### Teacher: full roster and manual account linking
 

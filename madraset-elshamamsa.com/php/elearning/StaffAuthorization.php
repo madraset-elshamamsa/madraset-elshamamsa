@@ -23,4 +23,12 @@ final class StaffAuthorization
             throw new QuizException('Class not found',404);
         }
     }
+    public function courseAccess(int $actor, int $course): void
+    {
+        $role=$this->role($actor);
+        $this->repository->requireCourseReporting();
+        if ($role !== 'coordinator' && !$this->repository->courseAssigned($actor,$course)) {
+            throw new QuizException('Course not found',404);
+        }
+    }
 }
