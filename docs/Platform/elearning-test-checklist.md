@@ -950,3 +950,16 @@ See [activity record](elearning-coptic-greek-activity.md) and content repository
 
 Preview server, screenshots, PDF renders, test cases and staged integration
 fixtures remain ignored outside release inputs; no new test deliverables added.
+
+
+### Reader1016 publication and requested revision — 2026-10-21
+
+Initial release succeeded: website #161/content #42; 28 R2 copies, five SFTP uploads,
+deleted0, all deployed hashes/MIME/cache verified. Live guest retries/reset, Home,
+both fonts/themes and no horizontal overflow verified. Authenticated LMS, hardware
+touch and full video playback remain untested. Short-landscape CTA overlap found.
+
+Revision prepared: remove requested video-link row, reverse all rules-table cells
+for RTL while retaining text/markup, and align short-screen illustration above CTA.
+Local behavior checks7/7, eleven output guards and content validation pass. Fresh
+publication approval pending; see activity document and content revision ledger.

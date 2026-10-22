@@ -147,3 +147,55 @@ merge, upload or deployment is implied by this prepared inventory.
 User supplied exact MIGRATION_APPROVED for the reviewed 28-copy, zero-delete
 inventory and both PRs. Execute website CD before the isolated HTML; record actual
 production outcome separately. No scope expansion or manual-check pass is inferred.
+
+### Initial publication verified — 2026-10-21
+
+Website PR #161 and content PR #42 merged. Production workflow 39641650078
+succeeded for website 0d51c1c6736f3a822b73bd4e9769e76daebd84db; content merge
+0a73e73789f9c762d04432398798f582cf34c8a5. All 27 website R2 objects and one
+lesson HTML were hash/MIME/cache verified. Total 28 R2 copies, five SFTP uploads,
+deleted 0. Initial published HTML SHA-256: 4b5d9b25821efd2d21fbb4484c909ded10f3f47c1c10d427a28e5ab497c8e10d.
+
+Live guest checks covered all five wrong/correct retry paths and reset, keyboard
+Home, both fonts/themes, images and source tables with no horizontal overflow.
+Embedded player present without autoplay. Authenticated LMS completion, hardware
+touch and full video playback/audio remain untested. Actual 844×390 reader chrome
+revealed partial illustration overlap by the sticky CTA; this is tracked below.
+
+### Requested presentation revision — 2026-10-21
+
+User requested removal of the separate رابط الفيديو disclosure and reversal of
+the table columns for RTL. Remove only that disclosure; retain player/reference.
+Reverse each of the seven rules-table rows to # / القاعدة / مثال in RTL order,
+with original cell markup/text/marks and header relationships preserved. Adjust
+first/last-column sizing and phone stacking accordingly. Canonical MDX unchanged.
+
+A short-landscape CSS correction aligns the image at the start of its text column
+and bounds its height to110px, keeping the entire illustration above the actual
+reader CTA even after a clue expands. Bump only Coptic/Greek CSS query to v2.
+No JS, new media, video, source teaching or official completion change.
+
+Local checks: seven ignored behavior checks, refreshed postprocessor/eleven guards
+and content validation pass. Browser confirms the RTL header geometry, Coptic LTR
+and absence of the removed disclosure. Exact source-cell byte comparison confirms
+retention under reversal. Production-chrome fixture confirms full selected image
+and navigation above the sticky CTA at844×390, including expanded clue.
+
+Revised HTML SHA-256: b4aac7389647702f91d1c80c0a432e3dec7bcf969cc6bff8128435ad30554867. Exact ignored inventory is content
+.generated/elearning/coptic-greek/revision-release/inventory.json. Same production
+bucket/endpoint/credential sources as the initial release; 27 website R2 copies
+(20 page assets, seven authoritative CI Vite outputs) plus one isolated HTML,
+deleted0. Expected SFTP: reader.php, activity CSS and generated manifest (3files).
+Deploy website first; verify CSS and unchanged prior lesson ETag, then publish
+only revised HTML. CI artifact names are authoritative; stop on unexpected scope.
+
+The initial release authorization applies to the already completed deployment.
+This subsequent revision requires fresh exact MIGRATION_APPROVED before uploads.
+Rollback payloads/metadata and temporary fixtures remain ignored outside delivery.
+
+### Revision release authorized — 2026-10-22
+
+User supplied MIGRATION_APPROVED and instructed continuation based on the notes
+for the exact reviewed revision inventory:28R2copies,3expected SFTP uploads,
+zero deletes. Deploy website first, then isolated revised HTML. Actual outcome
+will be recorded separately.
