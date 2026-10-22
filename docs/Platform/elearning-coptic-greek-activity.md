@@ -1,6 +1,6 @@
 # Coptic versus Greek Words — reader 1016
 
-> Last updated: 2026-10-21 (Africa/Cairo) | Status: Presentation accepted; release prepared, publication pending
+> Last updated: 2026-10-21 (Africa/Cairo) | Status: Published and hash-verified; requested revision published2026-10-22
 
 ## Ownership and scope
 
@@ -48,9 +48,7 @@ visited/correct IDs. Missing, invalid or blocked storage never blocks learning.
 The activity makes no completion, quiz, points or other account API requests.
 
 The fixed existing George Magdy video `va-c2btfotc` is embedded immediately
-without autoplay; no narration is added. The fragment remains inert. A compact
-video-link disclosure supports restricted embeds without an extra introduction.
-The reference article remains visible. Existing source/Pronouns imagery is reused
+without autoplay; no narration is added. The fragment remains inert. The reference article remains visible. Existing source/Pronouns imagery is reused
 without altering bytes or generating artwork. The deployed `shoria.jpg` is a
 different image from the same-named local file; never publish that local file.
 
@@ -199,3 +197,26 @@ User supplied MIGRATION_APPROVED and instructed continuation based on the notes
 for the exact reviewed revision inventory:28R2copies,3expected SFTP uploads,
 zero deletes. Deploy website first, then isolated revised HTML. Actual outcome
 will be recorded separately.
+
+### Revision publication verified — 2026-10-22
+
+Website#163 and content#43 merged. [Production workflow39718651118](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/39718651118)
+succeeded for6885fb94d7d918c1be9319b0fbb07cbc0b913631; content merge
+3ab9883bd89e8dd2cc3e371279a5ade88b9d5f13. Already-deployed course-report
+release7c7b77b was preserved; deployment delta remained exactly3SFTP files.
+
+Verified27website R2 objects plus one isolated HTML against approved/CI hashes
+and MIME/cache. Total28R2copies,3SFTP uploads,deleted0. Published HTML22742bytes:
+`b4aac7389647702f91d1c80c0a432e3dec7bcf969cc6bff8128435ad30554867`; CSS6157bytes:
+`0314441b63b56de2b2b1a7d5270f3ad0a74272982057ba7f4539c357158ec708`. HTML text/html;charset=utf-8,public,max-age=300;
+CSS text/css;charset=utf-8,public,max-age=14400. Existing seven immutable CI
+assets matched the reviewed inventory; no new content media or broad publishing.
+
+Live guest reader: removed disclosure absent, fixed embed/reference retained,
+CSSv2 loaded, RTL columns correct and Coptic LTR preserved. At844×390 dark/Avva
+selected Agios image bottom295.97px is above CTA top314.41px while navigation
+starts125.97px; expanding the clue preserves clearance. At360×520 light/Noto,
+table overflow/clipped cells=0. Wrong/correct retry and reset passed. Original
+dark/Avva preferences and default viewport restored. Authenticated LMS, physical
+device touch/font clarity and full embedded video playback/audio remain untested.
+No official completion or quiz state changed. Ignored rollback/evidence retained.

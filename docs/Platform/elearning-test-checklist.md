@@ -963,3 +963,13 @@ Revision prepared: remove requested video-link row, reverse all rules-table cell
 for RTL while retaining text/markup, and align short-screen illustration above CTA.
 Local behavior checks7/7, eleven output guards and content validation pass. Fresh
 publication approval pending; see activity document and content revision ledger.
+
+
+### Reader1016 revision published — 2026-10-22
+
+Website#163/content#43 and production run39718651118 succeeded:28R2copies,
+3SFTP uploads,deleted0; all hashes/MIME/cache verified. Live RTL table order,
+removed video disclosure, CSSv2,360×520 table reflow and844×390 illustration
+clearance above sticky CTA verified. Wrong/correct retry/reset passed. Original
+reader preferences/default viewport restored; authenticated LMS, hardware and
+full video playback/audio remain untested. See activity record for exact hashes.
