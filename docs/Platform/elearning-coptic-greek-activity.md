@@ -192,3 +192,10 @@ only revised HTML. CI artifact names are authoritative; stop on unexpected scope
 The initial release authorization applies to the already completed deployment.
 This subsequent revision requires fresh exact MIGRATION_APPROVED before uploads.
 Rollback payloads/metadata and temporary fixtures remain ignored outside delivery.
+
+### Revision release authorized — 2026-10-22
+
+User supplied MIGRATION_APPROVED and instructed continuation based on the notes
+for the exact reviewed revision inventory:28R2copies,3expected SFTP uploads,
+zero deletes. Deploy website first, then isolated revised HTML. Actual outcome
+will be recorded separately.
