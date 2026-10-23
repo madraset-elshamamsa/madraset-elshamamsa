@@ -1,6 +1,6 @@
 # eLearning lesson search and social actions
 
-> Last updated: 2026-10-22 | Status: implemented locally; social schema approval and database verification pending
+> Last updated: 2026-10-22 | Status: migration proposed for review; database installation and verification pending
 
 ## Behavior
 
@@ -81,27 +81,65 @@ a creation timestamp for saved-list ordering. Share counts must have unique less
 identity. Writes use a transaction and lock the published lesson before changing its
 records. Likes are counted from the unique records; share increments are atomic.
 
-**No DDL migration has been generated or executed.** Per [AGENTS.md](../../AGENTS.md),
-obtain exact `SQL_APPROVED` before generating/reviewing the migration. A maintainer must
-apply the reviewed migration; the agent never executes it. Database concurrency and
-real-schema integration remain unverified until that step is complete.
+The proposed [migration 016](../../db_migrations/016_elearning_lesson_social.sql)
+proposes two additive InnoDB tables. `el_lesson_likes` has a primary key on
+`(user_id, lesson_id)`, a saved-list ordering index, and a lesson foreign key with
+`ON DELETE CASCADE`. `el_lesson_shares` has a primary key on `(lesson_id, channel)`,
+an unsigned counter, and the same lesson delete behavior. `user_id` matches the
+existing `INT` account identity; it has no foreign key to the legacy account table,
+following the other LMS user-owned tables. The existing account-deletion endpoint
+removes that account's lesson likes before deleting the account. A like locks and
+revalidates its exact account session inside the same transaction, serializing
+with account deletion so a delayed request cannot recreate a deleted like. Neither table
+modifies `el_lessons.social` or shared article data. **The migration has not been
+executed.** Database concurrency and real-schema integration remain unverified.
 
 Release sequence:
 
-1. Review the concrete code and obtain the separate SQL approval; review the additive
-   schema against the repository's expected identities and current account/lesson keys.
-2. A maintainer installs it in a test database. Verify duplicate/concurrent likes,
-   independent users, concurrent channel increments, publication changes and saved ordering.
-3. Run the [feature checklist](elearning-test-checklist.md#lesson-search-and-social-actions),
-   then have the maintainer install the approved schema before enabling the social feature
-   in a website release. Deploy the new PHP/JS files with the normal website process.
-4. Verify a real search, guest share, authenticated like/unlike, account reload, and the
-   Books link after release. No publication or production database action has occurred here.
+1. Review migration 016 against the **actual target database**, not only repository
+   examples. Run `SHOW CREATE TABLE el_lessons;`, `SHOW CREATE TABLE BasicInfo;`,
+   `SHOW CREATE TABLE sessions;`, and
+   `SHOW TABLES LIKE 'el_lesson_%';` as separate preflight reads. Confirm `el_lessons`
+   is InnoDB with `id INT`, the account key is `INT`, `sessions` is InnoDB with
+   the expected session/user/expiry/revocation columns, both new names are unused,
+   the environment is known, and a backup/restore procedure is ready.
+2. A maintainer manually installs migration 016 in a test database. Inspect both
+   `SHOW CREATE TABLE` results and zero starting rows. If only one table is created,
+   inspect the partial state before continuing; DDL is not an atomic two-table unit.
+3. Run real-database checks for duplicate/concurrent likes, repeated unlikes,
+   independent accounts, concurrent channel increments, publication changes, saved
+   ordering, account-deletion-versus-like races, and lesson deletion behavior. Complete the [feature checklist](elearning-test-checklist.md#lesson-search-and-social-actions).
+4. After the reviewer accepts that evidence, a maintainer backs up and manually
+   installs the same reviewed schema in production **before** merging the website PR.
+   Confirm both table definitions and the zero or expected row counts. Do not run the
+   migration through CI or the site deployment workflow.
+5. Merge the website PR to `main`, which triggers the normal production deployment.
+   Verify a real search, guest share, authenticated like/unlike, account reload, and
+   the Books link. No production database or website deployment action occurred here.
 
 If the social tables are absent, APIs return a sanitized 503 and the reader offers retry;
 sharing and the Books link remain usable. The saved section shows a retry state. Search
-uses existing lesson tables and has no dependency on the social schema. Rollback restores
-the previous website files; retain persistence data rather than deleting it automatically.
+uses existing lesson tables and has no dependency on the social schema. If the site
+release needs rollback, restore the previous website files first and retain the
+social tables and data. Dropping them would require a separate reviewed migration.
+
+## SQL review: `016_elearning_lesson_social.sql`
+
+Statements found: two `CREATE TABLE` statements. The first creates the empty
+`el_lesson_likes` table and its unique key, indexes and lesson foreign key. The
+second creates the empty `el_lesson_shares` table and its unique channel key and
+lesson foreign key. Both are **high-risk structural DDL** with implicit commit
+behavior. There are no `INSERT`, `UPDATE`, `DELETE`, `DROP`, or `ALTER` statements.
+
+Before execution, the maintainer must confirm the target database and environment,
+the exact referenced key types and InnoDB engine, unused table names, a restorable
+backup, and a maintenance/rollback procedure. Expected data impact is **two new
+empty tables and zero existing rows changed**. Lesson deletion cascades to these
+tables; account deletion uses the application-owned like cleanup because the legacy
+account table cannot be a reliable InnoDB foreign-key parent. A failed partial DDL
+run must be inspected before any retry. Recommendation: **reviewable for manual
+staging application once those prerequisites are confirmed**. Production application
+also requires successful real-database checks and a fresh backup. No SQL was run.
 
 ## Local verification
 

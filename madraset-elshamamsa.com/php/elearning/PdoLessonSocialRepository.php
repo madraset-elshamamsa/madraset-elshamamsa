@@ -20,6 +20,18 @@ final class PdoLessonSocialRepository
         }
     }
 
+    public function lockActiveSession(int $userId, string $sessionId): bool
+    {
+        // Serialize with account deletion, which deletes session rows before likes.
+        $stmt = $this->db->prepare(
+            'SELECT session_id FROM sessions
+             WHERE session_id = :session_id AND user_id = :user_id
+               AND revoked = 0 AND expires_at > NOW() FOR UPDATE'
+        );
+        $stmt->execute([':session_id'=>$sessionId, ':user_id'=>$userId]);
+        return $stmt->fetchColumn() !== false;
+    }
+
     public function lesson(int $id, bool $lock = false): ?array
     {
         // All writes serialize on the same lesson row. Publication changes acquire

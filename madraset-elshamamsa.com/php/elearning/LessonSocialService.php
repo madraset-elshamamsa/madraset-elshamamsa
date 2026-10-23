@@ -17,10 +17,13 @@ final class LessonSocialService
         return $this->repository->stats($lessonId, $userId);
     }
 
-    public function setLiked(int $lessonId, int $userId, bool $liked): array
+    public function setLiked(int $lessonId, int $userId, bool $liked, string $sessionId): array
     {
-        if ($userId <= 0) throw new LessonSocialException('Unauthorized', 401);
-        return $this->repository->transaction(function () use ($lessonId, $userId, $liked): array {
+        if ($userId <= 0 || $sessionId === '') throw new LessonSocialException('Unauthorized', 401);
+        return $this->repository->transaction(function () use ($lessonId, $userId, $liked, $sessionId): array {
+            if (!$this->repository->lockActiveSession($userId, $sessionId)) {
+                throw new LessonSocialException('Unauthorized', 401);
+            }
             $this->requireReaderLesson($lessonId, true);
             $this->repository->setLiked($lessonId, $userId, $liked);
             return $this->repository->stats($lessonId, $userId);

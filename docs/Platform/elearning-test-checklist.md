@@ -993,7 +993,7 @@ See [the activity record](elearning-holy-week-activity.md) for evidence limits. 
 
 2026-10-22: local feature checks; see [behavior/API/rollout notes](elearning-search-and-social.md).
 Existing entries above are preserved. Local fixture checks do not establish production
-readiness or replace the pending SQL approval and real-database checks.
+readiness or replace the pending migration installation and real-database checks.
 
 - [x] Search names and summaries with Arabic diacritic/tatweel/alif normalization; title matches rank first.
 - [x] Published lessons only; canonical links and reader routes retain their existing destinations.
@@ -1008,6 +1008,8 @@ readiness or replace the pending SQL approval and real-database checks.
 - [x] PHP syntax checks, lesson-routing/gamification service checks and the frontend build pass. Existing hymn test's LTR/RTL baseline mismatch is recorded separately in the feature notes.
 - [x] Download points to the existing Books page on every reader lesson, independent of PDF attachment or JavaScript.
 - [x] Shared article favorites, canonical redirects, progress and quiz code are outside the feature edits.
-- [ ] After the separate SQL approval, maintainer installs the reviewed schema in a test database.
+- [x] Separate `SQL_APPROVED` received; migration 016 proposed for manual review. No SQL executed.
+- [ ] Maintainer confirms target schema, backup/restore, and installs reviewed migration 016 in a test database.
 - [ ] Verify real concurrent likes, repeated unlikes, channel increments, saved ordering and publication races against that database.
+- [ ] In staging, race account deletion with a validated in-flight like; no like remains for the deleted account, and other accounts remain unchanged.
 - [ ] After authorized release, verify real public search, logged-in saved persistence and guest shares on the deployed reader/account pages.

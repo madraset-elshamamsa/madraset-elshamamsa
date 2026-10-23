@@ -6,3 +6,4 @@
 - each migration needs purpose, rollback note, and date
 - `006_elearning_curriculum_pilot.sql` is a generated review artifact. It keeps all pilot rows inactive and must not be executed as part of the pilot implementation.
 - `009_elearning_gamification.sql` adds private weekly goals, learning-day snapshots, and milestone badges. It is review-only and must be applied manually before enabling the gamification UI. Number 008 is reserved for the separately planned curriculum batch 2 artifact.
+- `016_elearning_lesson_social.sql` proposes additive lesson-like and share-counter tables for the eLearning reader. It is review-only and must be installed manually and verified against the actual lesson/account schema before the website PR is merged; see `docs/Platform/elearning-search-and-social.md`.

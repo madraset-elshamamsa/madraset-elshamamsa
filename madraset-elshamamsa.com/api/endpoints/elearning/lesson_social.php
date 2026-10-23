@@ -30,7 +30,7 @@ try {
     if ($method === 'POST') {
         $action = $input['action'] ?? null;
         if (!in_array($action, ['like', 'share'], true)) throw new LessonSocialException('Invalid action', 400);
-        if ($action === 'like' && (!$userId || $userId < 1)) throw new LessonSocialException('Unauthorized', 401);
+        if ($action === 'like' && (!$userId || $userId < 1 || empty($session['session_id']))) throw new LessonSocialException('Unauthorized', 401);
         if ($action === 'like' && !is_bool($input['liked'] ?? null)) throw new LessonSocialException('liked must be boolean', 400);
         if ($action === 'share' && !in_array($input['channel'] ?? null, LessonSocialService::CHANNELS, true)) throw new LessonSocialException('Invalid share channel', 400);
         $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
@@ -46,7 +46,7 @@ try {
         if (!$token || !CSRF::validateToken($token, 'elearning-social', false)) $token = CSRF::generateToken('elearning-social');
         $result = ['stats'=>$stats, 'authenticated'=>$userId !== null, 'csrf_token'=>$token];
     } elseif ($action === 'like') {
-        $result = ['stats'=>$service->setLiked($lessonId, $userId, $input['liked'])];
+        $result = ['stats'=>$service->setLiked($lessonId, $userId, $input['liked'], $session['session_id'])];
     } else {
         // Soft duplicate prevention, matching article shares: per browser,
         // lesson and channel for 24 hours. These are activations, not deliveries.
