@@ -2,6 +2,18 @@
   "schemaVersion": 1,
   "assets": [
     {
+      "source": "elearning/css/elearning-holy-week.css",
+      "r2Key": "static-js-css/elearning/elearning-holy-week.css",
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "elearning/js/elearning-holy-week.js",
+      "r2Key": "static-js-css/elearning/elearning-holy-week.js",
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
+    },
+    {
       "source": "chatbot/ai-beta.css",
       "r2Key": "static-js-css/chatbot/ai-beta.css",
       "contentType": "text/css; charset=utf-8",

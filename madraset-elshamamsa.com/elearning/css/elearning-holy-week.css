@@ -1,0 +1,99 @@
+/* MDB supplies surfaces, buttons, spacing and paired theme colors. Exceptions:
+   winding route geometry, landmark positioning, image proportions and the space
+   between the reader bars. No course progress or completion UI is reused. */
+.el-holy-week { color:inherit; background:inherit; line-height:1.8; overflow-wrap:anywhere; }
+.el-holy-week [hidden] { display:none !important; }
+.el-holy-week :is(h2,h3,h4,h5,strong) { color:inherit; }
+.el-holy-week :is(.btn,summary) { min-height:44px; min-width:44px; white-space:normal; text-transform:none; }
+.el-holy-week :is(a,button,summary,[tabindex]):focus-visible { outline:3px solid var(--mdb-primary-text-emphasis); outline-offset:2px; }
+.el-holy-week .btn-outline-primary { color:var(--mdb-primary-text-emphasis); border-color:var(--mdb-primary-text-emphasis); }
+.el-holy-week :is(section,details) { scroll-margin-top:var(--hw-scroll-offset,8rem); }
+.el-hw__symbol { display:inline-block; margin-inline-end:.35em; font-family:"Segoe UI Emoji","Apple Color Emoji",sans-serif; font-style:normal; line-height:1.25; }
+.el-hw__days { min-width:0; background:var(--mdb-tertiary-bg); border-radius:8px; }
+.el-hw__road { position:relative; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:repeat(8,66px); align-items:center; padding:4px 8px; isolation:isolate; }
+.el-hw__route { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+.el-hw__route path { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.el-hw__route-edge { stroke:var(--mdb-border-color); stroke-width:20; }
+.el-hw__route [data-road-route] { stroke:var(--mdb-secondary-color); stroke-width:16; }
+.el-hw__route-dashes { stroke:var(--mdb-body-bg); stroke-width:2; stroke-dasharray:3 7; }
+.el-hw__road > :is(a,button) { display:flex; align-items:center; justify-content:start; gap:.4rem; position:relative; justify-self:start; width:calc(100% - 32px); max-width:180px; min-height:56px; padding:.25rem .4rem; background:var(--mdb-body-bg); text-align:start; font-size:.8rem; line-height:1.4; border-radius:8px; text-decoration:none; }
+.el-hw__road > :nth-child(2n + 1) { justify-self:end; }
+.el-hw__station-art { display:flex; align-items:center; justify-content:center; position:relative; flex:0 0 46px; min-height:44px; }
+.el-hw__station-art > img { display:block; width:46px; height:46px; object-fit:contain; }
+.el-hw__station-art > .el-hw__symbol { margin:0; font-size:1.85rem; }
+.el-hw__station-art:has(img:not([hidden])) > .el-hw__symbol { position:absolute; inset-inline-end:-4px; inset-block-end:-2px; font-size:.95rem; background:var(--mdb-body-bg); border-radius:50%; }
+.el-holy-week [data-visited="true"] { border-style:double; border-width:3px; }
+.el-holy-week [aria-current="step"] { background:var(--mdb-primary-bg-subtle); color:var(--mdb-primary-text-emphasis); font-weight:700; text-decoration:underline; text-underline-offset:.25em; }
+.el-hw__road > [aria-current="step"] { border-style:solid; border-width:2px; border-radius:2px; }
+.el-hw__road > .el-hw__destination { border:2px solid var(--mdb-success-text-emphasis); background:var(--mdb-success-bg-subtle); color:var(--mdb-success-text-emphasis); font-weight:700; }
+.el-hw__destination > .el-hw__symbol { font-size:1.7rem; }
+.el-holy-week[data-enhanced] .el-hw__explorer { display:grid; grid-template-columns:minmax(112px,32%) minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; gap:.75rem; height:var(--hw-height,65vh); }
+.el-holy-week[data-enhanced] .el-hw__days { grid-column:1; grid-row:1; overflow-y:auto; padding:3px; }
+.el-holy-week[data-enhanced] .el-hw__stage { grid-column:2; grid-row:1 / 3; min-width:0; min-height:0; }
+.el-holy-week[data-enhanced] [data-day]:not([hidden]) { height:100%; display:flex; flex-direction:column; min-height:0; }
+.el-holy-week[data-enhanced] [data-day] > header { flex-shrink:0; }
+.el-holy-week[data-enhanced] [data-day] > header h3 { font-size:1.05rem; line-height:1.5; }
+.el-holy-week[data-enhanced] [data-day] > header p { font-size:.9rem; line-height:1.5; }
+.el-holy-week[data-enhanced] .el-hw__events { flex-shrink:0; flex-wrap:nowrap !important; overflow-x:auto; overflow-y:hidden; padding:3px; border-block-end:1px solid var(--mdb-border-color); scroll-snap-type:x proximity; }
+.el-hw__events > a { flex:1 0 90px; padding:.35rem; font-size:.8rem; scroll-snap-align:start; }
+.el-holy-week [data-event] { margin-block-end:1rem; display:flow-root; }
+.el-holy-week[data-enhanced] .el-hw__scroll { overflow-y:auto; min-height:0; padding:.25rem .35rem; scrollbar-gutter:stable; }
+.el-holy-week[data-enhanced] .el-hw__controls { grid-column:1; grid-row:2; }
+.el-hw__controls .btn { min-width:0; flex:1; padding:.35rem .5rem; font-size:.8rem; }
+.el-hw__teaching-image { margin:0 auto 1rem; text-align:center; }
+.el-hw__teaching-image img { display:block; width:100%; height:auto; max-height:240px; object-fit:contain; margin-inline:auto; }
+.el-hw__teaching-image a { display:block; }
+.el-hw__teaching-image figcaption { margin-block-start:.25rem; }
+.el-hw__resurrection { display:flex; align-items:center; gap:1.25rem; background:var(--mdb-success-bg-subtle); color:var(--mdb-success-text-emphasis); }
+.el-hw__resurrection > img { width:30%; max-width:160px; height:auto; }
+.el-holy-week [data-answer] { flex:1 1 140px; }
+.el-holy-week [data-evaluated="correct"] { background:var(--mdb-success-bg-subtle); color:var(--mdb-success-text-emphasis); border-color:var(--mdb-success-text-emphasis); }
+.el-holy-week [data-evaluated="wrong"] { background:var(--mdb-danger-bg-subtle); color:var(--mdb-danger-text-emphasis); border-color:var(--mdb-danger-text-emphasis); }
+.el-holy-week [data-feedback]:empty, .el-holy-week[data-enhanced] [data-answer-fallback], .el-holy-week:not([data-enhanced]) [data-mcq] [role="group"] { display:none; }
+.el-holy-week [data-source-body] img { max-width:100%; height:auto; display:block; margin-inline:auto; }
+.el-holy-week [data-source-body] :is(p,figure) { max-width:100%; }
+.el-holy-week ul { padding-inline-start:1.25rem; }
+.el-holy-week li { margin-block:.45rem; }
+/* Paired colors survive the existing site's important dark-button rule. */
+[data-mdb-theme="dark"] .el-holy-week .btn-outline-primary { color:var(--mdb-primary-text-emphasis) !important; }
+[data-mdb-theme="dark"] .el-holy-week [data-evaluated="correct"] { color:var(--mdb-success-text-emphasis) !important; }
+[data-mdb-theme="dark"] .el-holy-week [data-evaluated="wrong"] { color:var(--mdb-danger-text-emphasis) !important; }
+@media (max-width:599px) {
+    /* Preserve readable station names in the narrow road beside the selected event. */
+    .el-holy-week[data-enhanced] .el-hw__explorer { gap:.4rem; }
+    .el-hw__road { padding-inline:3px; grid-template-rows:repeat(8,76px); }
+    .el-hw__road > :is(a,button) { flex-direction:column; justify-content:center; width:100%; min-height:68px; padding:.2rem; gap:0; font-size:.72rem; }
+    .el-hw__station-art { flex-basis:auto; min-height:28px; }
+    .el-hw__station-art > img { width:40px; height:30px; }
+    .el-hw__station-art > .el-hw__symbol { font-size:1.5rem; }
+    .el-hw__station-art:has(img:not([hidden])) > .el-hw__symbol { font-size:.8rem; }
+    .el-hw__teaching-image img { max-height:140px; }
+    .el-holy-week [data-event] > h4 { font-size:.95rem; line-height:1.4; }
+    .el-hw__controls .btn { padding:.25rem; font-size:.7rem; }
+    .el-hw__resurrection { gap:.75rem; }
+}
+@media (min-width:850px) {
+    /* Keep the full icon legible beside its explanation, without cropping faces. */
+    .el-hw__teaching-image { float:inline-end; width:45%; max-width:260px; margin-inline-start:1rem; }
+}
+@media (min-width:900px) and (min-height:650px) {
+    /* Fit the complete road and its destination in a typical desktop reader. */
+    .el-hw__road { grid-template-rows:repeat(8,56px); }
+    .el-hw__road > :is(a,button) { min-height:50px; }
+    .el-hw__station-art { min-height:36px; }
+    .el-hw__station-art > img { width:42px; height:36px; }
+}
+@media (max-height:420px) {
+    /* MDB has no short-screen spacing utility. Keep room for the event and image. */
+    .el-holy-week[data-enhanced] [data-day] > header { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 .75rem; padding-block-end:0 !important; margin-block-end:0 !important; }
+    .el-holy-week[data-enhanced] [data-day] > header h3 { font-size:.95rem; line-height:1.3; margin-block-end:0 !important; }
+    .el-holy-week[data-enhanced] [data-day] > header p { font-size:.8rem; }
+    .el-holy-week[data-enhanced] .el-hw__events { margin-block-end:.25rem !important; }
+    .el-hw__events > a { font-size:.75rem; }
+    .el-hw__teaching-image { float:inline-end; width:40%; margin-inline-start:.75rem; }
+    .el-hw__teaching-image img { max-height:130px; }
+    .el-hw__scroll { font-size:.9rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+    .el-holy-week *, .el-holy-week *::before, .el-holy-week *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}

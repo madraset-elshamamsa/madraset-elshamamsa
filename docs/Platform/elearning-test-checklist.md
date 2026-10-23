@@ -973,3 +973,18 @@ removed video disclosure, CSSv2,360×520 table reflow and844×390 illustration
 clearance above sticky CTA verified. Wrong/correct retry/reset passed. Original
 reader preferences/default viewport restored; authenticated LMS, hardware and
 full video playback/audio remain untested. See activity record for exact hashes.
+
+## Holy Week1019 — local illustrated road,2026-10-22
+
+- [x] Explicit local implementation request; isolated site/content worktrees preserve existing work.
+- [x] Seven illustrated day stations,26 event/hour choices, five revision questions and a separate Resurrection destination; existing MDX and reader/output identity retained.
+- [x] Twelve curriculum units and substantive article prose/resources checked; omitted scripture blockquotes recorded. PLAN_APPROVED authorizes local reuse of six existing article images; hashes/MIME/byte counts recorded, originals intact.
+- [x] Reader-chrome fixture at360×520 and844×390, both themes/font preferences, selected event/hour and expanded rites; no overlap/page overflow. Revised road matrix confirms all12 image instances load and selected station remains visible.
+- [x] Twelve ignored feature checks, Vite build, JS syntax and validation pass. Initial full static build passed. A later webpack export generated complete output on2026-10-22; fixer processed1122 fragments, postprocessor installed17 lessons/105assets and all12 output guards passed. That Next session ended between turns without a captured exit code, so CI build confirmation remains required. Existing suite remains71/72 with unchanged L5 count failure; MDX checks2/2 pass.
+- [ ] PHP runtime lint (interpreter unavailable; Docker daemon stopped).
+- [x] User explicitly approved Holy Week1019 seven-day/six-Friday-hour teaching, rites, five question/feedback sets, reused images/alt text and previewed presentation on2026-10-23. Current DOCX printed7/PDF8 was reconciled; historical whole-book DOCX equivalence is unverified.
+- [ ] Implemented live guest, authenticated LMS separation and physical-device touch checks.
+- [x] Isolated one-HTML dry run, zero deletes; live original HTML bytes/MIME/cache backed up. Two new site CSS/JS CDN keys return404, three existing CDN copies match local bytes.
+- [ ] Inspect CI-generated 22-site-asset/seven-Vite inventory, actual SFTP deployment marker/delta and prior website release artifact; obtain exact MIGRATION_APPROVED for website assets and isolated HTML immediately before production uploads. Uploaded0/deleted0.
+
+See [the activity record](elearning-holy-week-activity.md) for evidence limits. Video playback is not applicable. Temporary checks/captures remain ignored outside release inputs.
