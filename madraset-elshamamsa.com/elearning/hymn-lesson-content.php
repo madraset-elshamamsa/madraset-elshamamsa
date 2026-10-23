@@ -97,6 +97,44 @@ function elearning_hymn_abbreviation_markup(string $text): string
 
 function elearning_hymn_reviewed_coptic_rows(int $hymnId, array $rows): array
 {
+
+    // Reader1147 / hymn5: L1-KG_v2.pdf / PDF49 / printed48, reviewed2026-10-22.
+    // Compare the complete converted passage captured from the actual reader before
+    // transcribing only the PDF-marked bases. Preserve stored text and all other rows.
+    // Any wording, break, or converter drift returns the original rows unchanged.
+    if ($hymnId === 5) {
+        $source = [
+            'Ϩⲓⲧⲉⲛ ⲛⲓⲡ̀ⲣⲉⲥⲃⲓⲁ ⲛ̀ⲧⲉ ϯⲑⲉⲟ̀ⲧⲟⲕⲟⲥ =ⲉ=ⲑ=ⲩ ⲙⲁⲣⲓⲁ : Ⲡ⳪ ⲁ̀ⲣⲓϩ̀ⲙⲟⲧ ⲛⲁⲛ : ⲙ̀ⲡⲓⲭⲱ ⲉ̀ⲃⲟⲗ ⲛ̀ⲧⲉ ⲛⲉⲛⲛⲟⲃⲓ',
+            'Ⲧⲉⲛⲟⲩⲱϣⲧ ⲙ̀ⲙⲟⲕ ⲱ̀ Ⲡⲭⲥ ⲛⲉⲙ Ⲡⲉⲕⲓⲱⲧ ⲛ̀ⲁ̀ⲅⲁⲑⲟⲥ : ⲛⲉⲙ Ⲡⲓⲡⲛⲉⲩⲙⲁ ⲉⲑⲟⲩⲁⲃ ϫⲉ ⲁⲕⲓ ⲁⲕⲥⲱϯ ⲙ̀ⲙⲟⲛ . Ⲉⲗⲉⲟⲥ ⲓ̀ⲣⲏⲛⲏⲥ ⲑⲩⲥⲓⲁ ⲉ̀ⲛⲉⲥⲉⲱⲥ',
+        ];
+        $displayRows = array_map(static fn(string $row): string => elearning_hymn_coptic_display($row)[0], $rows);
+        if ($displayRows !== $source) {
+            return $rows;
+        }
+        $displayRows[0] = str_replace('=ⲉ=ⲑ=ⲩ', 'ⲉ̅ⲑ̅ⲩ̅', $displayRows[0]);
+        return $displayRows;
+    }
+
+    // Reader1154 / hymn100: L4-Primary-5&6_v3.pdf / PDF88 / printed87, reviewed2026-10-22.
+    // Compare the complete converted passage captured from the actual reader before
+    // transcribing only the PDF-marked bases. Preserve stored text and all other rows.
+    // Any wording, break, or converter drift returns the original rows unchanged.
+    if ($hymnId === 100) {
+        $source = [
+            'Ⲉ̀ⲩⲗⲟⲅⲏⲙⲉⲛⲟⲥ : ⲟ̀ ⲉⲣⲭⲟⲙⲉⲛⲟⲥ : ⲉⲛ ⲟ̀ ⲛⲟⲙⲁⲧⲓ ⲕⲩⲣⲓⲟⲩ : ⲡⲁⲗⲓⲛ ⲉⲛ ⲟ̀ ⲛⲟⲙⲁⲧⲓ ⲕⲩⲣⲓⲟⲩ',
+            'Ⲱ̀ⲥⲁⲛⲛⲁ ⲧⲱ ⲩ̀ⲓⲱ Ⲇⲁⲩⲓⲇ : ⲡⲁⲗⲓⲛ ⲧⲱ ⲩ̀ⲓⲱ Ⲇⲁⲩⲓⲇ',
+            'Ⲱ̀ⲥⲁⲛⲛⲁ ⲉⲛ ⲧⲓⲥ ⲩ̀ⲯⲓⲥⲧⲓⲥ : ⲡⲁⲗⲓⲛ ⲉⲛ ⲧⲓⲥ ⲩ̀ⲯⲓⲥⲧⲓⲥ',
+            'Ⲱ̀ⲥⲁⲛⲛⲁ ⲃⲁⲥⲓⲗⲓ ⲧⲟⲩ Ⲓⲥⲣⲁⲏⲗ : ⲡⲁⲗⲓⲛ ⲃⲁⲥⲓⲗⲓ ⲧⲟⲩ Ⲓⲥⲣⲁⲏⲗ',
+            'Ⲧⲉⲛ ⲉⲣⲯⲁⲗⲓⲛ ⲉⲛϫⲱ ⲙ̀ⲙⲟⲥ : Ⲁ=ⲗ Ⲁ=ⲗ Ⲁ=ⲗ : Ⲡⲓⲱⲟⲩ ⲫⲁ ⲡⲉⲛⲛⲟⲩϯ ⲡⲉ : ⲡⲁⲗⲓⲛ ⲡⲓⲱⲟⲩ ⲫⲁ ⲡⲉⲛⲛⲟⲩϯ ⲡⲉ',
+        ];
+        $displayRows = array_map(static fn(string $row): string => elearning_hymn_coptic_display($row)[0], $rows);
+        if ($displayRows !== $source) {
+            return $rows;
+        }
+        $displayRows[4] = str_replace('Ⲁ=ⲗ', 'Ⲁⲗ̅', $displayRows[4]);
+        return $displayRows;
+    }
+
     // Reader1137 / hymn6: L1-KG printed56 / PDF57, reviewed 2026-10-19.
     // The 1 in ceovw12t is an empty, zero-advance source-font glyph.
     // Omit it only in this complete canonical row; preserve stored text and breaks.
