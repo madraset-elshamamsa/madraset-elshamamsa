@@ -331,6 +331,8 @@
 
     function checkScrollProgress() {
         if (inProgressFired || !content) return;
+        // A hidden lesson behind the writing-practice tab has no reading progress.
+        if (content.closest('[hidden]')) return;
 
         const rect = content.getBoundingClientRect();
         const total = content.offsetHeight || 1;
