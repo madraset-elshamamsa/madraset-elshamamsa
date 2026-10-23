@@ -1,6 +1,9 @@
 /* MDB supplies surfaces, spacing and theme colors. These scoped exceptions cover
    letter/anatomy geometry, touch targets, keyboard placement and celebration. */
 .el-writing { max-width: 960px; margin-inline: auto; }
+.el-writing-nav .btn { min-height: 44px; white-space: normal; }
+.el-writing-nav [aria-current="step"] { background: var(--mdb-primary-bg-subtle); color: var(--mdb-primary-text-emphasis); border-color: var(--mdb-primary-text-emphasis); }
+[data-writing-nav][hidden], [data-writing-stage][hidden] { display: none !important; }
 .el-writing [hidden], .el-writing[hidden], #el-writing-lesson-panel[hidden] { display: none !important; }
 .el-writing__cop { font-family: var(--el-coptic-font-family, "FreeSerifAvvaShenouda", "Noto Sans Coptic", serif); }
 .el-writing__phrase { gap: 1.5rem 1rem; }
@@ -37,6 +40,11 @@
 .el-writing__keys .btn { min-height: 44px; padding: 2px; font-size: 1.5rem; text-transform: none; }
 .el-writing__shortcut { display: block; font-family: var(--mdb-font-sans-serif, sans-serif); font-size: .8rem; line-height: 1.2; }
 .el-writing__keyboard[data-shortcuts="false"] .el-writing__shortcut { display: none; }
+/* English hardware shortcuts are unnecessary on phone/touch keyboards. */
+@media (max-width: 767.98px), (pointer: coarse) {
+  .el-writing__keyboard-tools > :first-child, .el-writing__keyboard .el-writing__shortcut { display: none; }
+  .el-writing__keyboard-tools { justify-content: flex-end; }
+}
 .el-writing__keyboard .btn { min-height: 44px; }
 .el-writing__keyboard-tools .btn { min-width: 44px; padding: .5rem; }
 .el-writing__keyboard-tools { flex-shrink: 0; }

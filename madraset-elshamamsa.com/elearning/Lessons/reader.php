@@ -187,7 +187,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-holy-week.css?v=1" />
     <?php endif; ?>
     <?php if ($copticWritingActivity !== null): ?>
-        <link rel="stylesheet" href="/elearning/css/elearning-coptic-writing.css?v=1" />
+        <link rel="stylesheet" href="/elearning/css/elearning-coptic-writing.css?v=2" />
     <?php endif; ?>
 </head>
 
@@ -229,11 +229,11 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
             </header>
 
             <?php if ($copticWritingActivity !== null): ?>
-                <div class="nav nav-pills gap-2 mb-4 justify-content-center" role="tablist" aria-label="الدرس والتدريب" data-writing-tabs hidden>
-                    <button type="button" id="el-writing-lesson-tab" class="nav-link active" role="tab" aria-selected="true" aria-controls="el-writing-lesson-panel">الدرس</button>
-                    <button type="button" id="el-writing-tab" class="nav-link" role="tab" aria-selected="false" aria-controls="el-writing-panel" tabindex="-1">تدرّب على الكتابة</button>
-                </div>
-                <div id="el-writing-lesson-panel" role="tabpanel" aria-labelledby="el-writing-lesson-tab" tabindex="0">
+                <nav class="el-writing-nav d-flex flex-wrap gap-2 mb-4" aria-label="مراحل الدرس" data-writing-nav hidden>
+                    <a id="el-writing-lesson-tab" class="btn btn-outline-primary" href="#el-writing-lesson-panel" data-writing-stage="lesson" aria-current="step" aria-controls="el-writing-lesson-panel">أقرأ الدرس</a>
+                    <a id="el-writing-tab" class="btn btn-outline-primary" href="#writing" data-writing-stage="writing" aria-controls="el-writing-panel">أجرّب الكتابة</a>
+                </nav>
+                <div id="el-writing-lesson-panel" role="region" aria-labelledby="el-writing-lesson-tab" tabindex="-1">
             <?php endif; ?>
             <!-- Media (if any) -->
             <?php if ($lesson['media_url']): ?>
@@ -310,6 +310,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
             </article>
 
             <?php if ($copticWritingActivity !== null): ?>
+                    <a class="btn btn-primary mb-4" href="#writing" data-writing-stage="writing" hidden>أجرّب الكتابة ←</a>
                 </div>
                 <?php elearning_render_coptic_writing($copticWritingActivity); ?>
             <?php endif; ?>
@@ -466,8 +467,8 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     </script>
     <script src="/elearning/js/elearning-reader.js?v=11"></script>
     <?php if ($copticWritingActivity !== null): ?>
-        <script src="/elearning/js/coptic-keyboard.js?v=1" defer></script>
-        <script src="/elearning/js/elearning-coptic-writing.js?v=1" defer></script>
+        <script src="/elearning/js/coptic-keyboard.js?v=2" defer></script>
+        <script src="/elearning/js/elearning-coptic-writing.js?v=2" defer></script>
     <?php endif; ?>
     <?php if ($hasAlphaActivity): ?>
         <script src="/elearning/js/elearning-alpha.js?v=1" defer></script>
