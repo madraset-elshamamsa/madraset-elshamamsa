@@ -65,7 +65,7 @@
     const mark = button('◌̀', onMark, true);
     mark.setAttribute('aria-label', 'أضف الجنكم للحرف المحدد');
     mark.setAttribute('aria-pressed', 'false');
-    mark.title = 'الجنكم — يمكن إضافته بعد الحرف من مفتاح `';
+    mark.title = 'الجنكم — اكتبه قبل الحرف من مفتاح `';
     addShortcut(mark, '`');
     keys.append(mark);
     const tools = document.createElement('div');

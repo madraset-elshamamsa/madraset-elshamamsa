@@ -2,7 +2,8 @@
 
 > Last updated: 2026-10-23 | Status: Implemented; deployment tracked by the release PR
 
-Lesson 1052 provides **الدرس / تدرّب على الكتابة** tabs. The practice tab hides
+Lesson 1052 provides **أقرأ الدرس / أجرّب الكتابة** stages using the same wrapping
+MDB stage-button pattern as lesson 1093 (Marriage). The writing stage hides
 the lesson panel, including its media, PDF link, outline and references. It does
 not change official lesson completion, quizzes, account points or published content.
 
@@ -10,7 +11,10 @@ Direct practice link:
 [lesson 1052 writing practice](https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=1052#writing).
 The fragment opens practice immediately, survives reload and follows hash navigation.
 Tab changes replace the fragment without adding history entries or losing query
-parameters. The normal lesson URL continues to open the lesson panel.
+parameters. The normal lesson URL continues to open the lesson panel. Stage links
+mark the active step with `aria-current="step"`, include forward/back actions,
+and focus/scroll to the selected content rather than a tab control. Ordinary
+lesson fragments retain their intended targets.
 
 ## Reviewed teaching text
 
@@ -61,8 +65,9 @@ Physical backtick uses Avva prefix order: press it before the next letter,
 including during continuous typing after auto-advance. The pending jenkim is
 visible on a dotted circle in the selected gap immediately. A misplaced pending
 mark appears amber. If the base letter is mistyped, its already entered prefix
-mark survives retrying the base; deleting removes the mark first. The on-screen jenkim key can follow the last accepted letter,
-or prefix an explicitly selected empty gap. Selecting an accepted letter permits
+mark survives retrying the base; deleting removes the mark first. The on-screen
+key uses the same prefix rule: after `qen`, jenkim belongs to the next empty gap,
+never the previously accepted ⲛ. Selecting an accepted letter explicitly permits
 later corrections. Missing marks do not block completion. A note appears when a word
 is complete; the final summary links back to every missing position. A mark on an
 unmarked position remains visible in amber and receives no bonus. Its base letter
@@ -96,7 +101,9 @@ compact **ABC** button (accessible name: **ABC — إظهار مفاتيح ال�
 Examples: `a → ⲁ`, `j → ⲅ`, `f → ⲫ`, `4 → ϥ`.
 Learners should select an English keyboard layout. The key glyphs retain their
 Coptic accessible names and expose shortcuts through `aria-keyshortcuts` and
-tooltips. Jenkim follows the alphabet. The keyboard has no extra heading;
+tooltips. ABC and English hints are hidden below 768px or on a coarse-pointer
+touch device; large fine-pointer screens retain the toggle. Jenkim follows the
+alphabet. The keyboard has no extra heading;
 ABC and the labelled delete/hide icons share one compact MDB utility row,
 with delete/hide together on the right.
 

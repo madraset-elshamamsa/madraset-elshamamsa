@@ -25,8 +25,8 @@ function elearning_coptic_writing_activity(int $lessonId): ?array
 function elearning_render_coptic_writing(array $activity): void
 {
     ?>
-    <section id="el-writing-panel" class="el-writing mb-5" role="tabpanel" aria-labelledby="el-writing-tab" tabindex="0" hidden data-coptic-writing>
-        <h2 class="h3">اكتب الجملة بالقبطي</h2>
+    <section id="el-writing-panel" class="el-writing mb-5" role="region" aria-labelledby="el-writing-tab" tabindex="-1" hidden data-coptic-writing>
+        <h2 class="h3" tabindex="-1">اكتب الجملة بالقبطي</h2>
         <p class="lead" data-writing-translation></p>
         <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
             <p class="mb-0" data-writing-progress></p>
@@ -42,6 +42,7 @@ function elearning_render_coptic_writing(array $activity): void
                 <div data-writing-missing></div>
             </div>
         </section>
+        <a class="btn btn-outline-primary mb-3" href="#el-writing-lesson-panel" data-writing-stage="lesson" hidden>أرجع للدرس</a>
         <div class="el-writing__confetti" data-writing-confetti aria-hidden="true"></div>
         <div class="el-writing__keyboard card shadow-0 border" data-writing-keyboard hidden></div>
         <script type="application/json" data-writing-definition><?php

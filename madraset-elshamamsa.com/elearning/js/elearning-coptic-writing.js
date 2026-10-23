@@ -55,7 +55,6 @@
     const text = definition.phrases.flat().map((word) => word.map(([coptic]) => coptic).join('')).join(' ');
     let attempt = createAttempt(text);
     let selected = 0;
-    let lastEntered = null;
     let pending = false;
     let celebrated = false;
     let celebrationTimer;
@@ -64,8 +63,23 @@
 
     function say(message) { feedback.textContent = message; }
     function setPending(value) { pending = value; keyboard.setPending(value); }
+    function viewportTop() {
+      const offset = window.visualViewport?.offsetTop || 0;
+      const header = (document.querySelector('body > header .fixed-top') || document.querySelector('body > header .navbar'))?.getBoundingClientRect();
+      return Math.max(offset, header && header.top <= offset ? header.bottom : offset) + 12;
+    }
+    function ensureSlotVisible() {
+      if (root.closest('[hidden]')) return;
+      const keyboardBox = host.getBoundingClientRect();
+      root.style.setProperty('--el-writing-keyboard-height', `${host.hidden ? 0 : keyboardBox.height}px`);
+      const box = slots[selected].getBoundingClientRect();
+      const end = (window.visualViewport?.offsetTop || 0) + (window.visualViewport?.height || window.innerHeight);
+      const bottom = Math.min(end - 12, host.hidden ? end - 12 : keyboardBox.top - 12);
+      const top = viewportTop();
+      if (box.bottom > bottom) window.scrollBy({ top: box.bottom - bottom, behavior: 'instant' });
+      else if (box.top < top) window.scrollBy({ top: box.top - top, behavior: 'instant' });
+    }
     function select(index, focus = true, automatic = false) {
-      if (!automatic) lastEntered = null;
       selected = Math.max(0, Math.min(index, slots.length - 1));
       setPending(false);
       slots.forEach((slot, i) => { slot.setAttribute('aria-current', String(i === selected)); });
@@ -74,6 +88,7 @@
       if (focus) slots[selected].focus({ preventScroll: true });
       update();
       slots[selected].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+      ensureSlotVisible();
     }
     function missed(indices) { return indices.filter((i) => attempt.expected[i].includes(JENKIM) && !attempt.marked[i]); }
     function updateWordNote(word) {
@@ -156,7 +171,6 @@
       const input = character + ((pending || slots[index].dataset.retryMark === 'true') && !character.normalize('NFD').includes(JENKIM) ? JENKIM : '');
       const result = attempt.enter(index, input);
       if (!result.correct) {
-        lastEntered = null;
         // Preserve already accepted answers and their score if revisited.
         if (!attempt.values[index]) {
           delete slots[index].dataset.pending;
@@ -173,7 +187,6 @@
         return;
       }
       const misplaced = attempt.wrongMarks[index];
-      lastEntered = index;
       setPending(false);
       say(misplaced ? 'الحرف صح! علامة الجنكم مش مطلوبة في المكان ده.' : 'صح! نكمل الحرف اللي بعده.');
       const word = words.find((item) => item.indices.includes(index));
@@ -185,7 +198,7 @@
       if (first !== -1) select(next === -1 ? first : next, true, true);
     }
     function onMark() {
-      const index = lastEntered ?? selected;
+      const index = selected;
       if (attempt.values[index]) {
         const correct = attempt.mark(index);
         say(correct ? 'الجنكم في مكانه الصحيح! نقطة إضافية.' : 'الحرف ده مش محتاج جنكم.');
@@ -200,16 +213,9 @@
       }
     }
     function onPrefixMark() {
-      // Physical Avva backtick belongs to the next character, regardless of the
-      // last accepted letter. On-screen marks can still follow that letter.
-      if (attempt.values[selected]) {
-        lastEntered = null;
-        onMark();
-        return;
-      }
-      setPending(!pending);
-      say(!pending ? 'ألغينا علامة الجنكم.' : attempt.expected[selected].includes(JENKIM) ? 'اكتب الحرف اللي عليه الجنكم.' : 'الجنكم مش مطلوب في المكان ده. اضغط مسح لإزالته.');
-      update();
+      // Both keyboards use Avva prefix order; editing an accepted position is
+      // still possible by explicitly selecting that position first.
+      onMark();
     }
     function onDelete() {
       if (pending) { setPending(false); update(); say('ألغينا علامة الجنكم.'); return; }
@@ -223,7 +229,6 @@
       if (attempt.marked[index] || attempt.wrongMarks[index]) {
         const incorrect = attempt.wrongMarks[index];
         attempt.clearMark(index);
-        lastEntered = null;
         updateWordNote(words.find((word) => word.indices.includes(index)));
         update();
         if (incorrect) {
@@ -236,13 +241,18 @@
       attempt.clear(index);
       slots[index].dataset.state = 'empty';
       wordNote.hidden = true;
-      lastEntered = null;
       select(index, true, true); update(); say('اكتب الحرف من جديد.');
     }
     const keyboard = window.CopticKeyboard.mount(host, {
       onCharacter, onMark, onDelete,
       onClose() { host.hidden = true; slots[selected].focus({ preventScroll: true }); },
     });
+    // Fonts and touch viewport changes can alter the sticky keyboard height
+    // after selection; keep the active gap clear of it without stealing focus.
+    const keyboardSize = new ResizeObserver(() => {
+      if (!root.closest('[hidden]') && !host.hidden) ensureSlotVisible();
+    });
+    keyboardSize.observe(host);
     reducedMotion.addEventListener('change', () => {
       if (reducedMotion.matches) {
         window.clearTimeout(celebrationTimer);
@@ -289,7 +299,7 @@
       const slot = slots.indexOf(event.target);
       if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
       if (event.key === 'Escape' && !host.hidden) { event.preventDefault(); host.hidden = true; slots[selected].focus(); return; }
-      if (slot >= 0 && slot !== selected) { selected = slot; lastEntered = null; setPending(false); }
+      if (slot >= 0 && slot !== selected) { selected = slot; setPending(false); }
       if (event.key === 'Backspace' || event.key === 'Delete') { event.preventDefault(); onDelete(); return; }
       if (slot >= 0 && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
         event.preventDefault(); select(selected + (event.key === 'ArrowRight' ? 1 : -1)); return;
@@ -308,7 +318,15 @@
       wordNote.hidden = true; update(); select(0); say('نبدأ محاولة جديدة.');
     });
     const lessonPanel = document.getElementById('el-writing-lesson-panel');
-    const tabs = [document.getElementById('el-writing-lesson-tab'), document.getElementById('el-writing-tab')];
+    const navigation = document.querySelector('[data-writing-nav]');
+    const stageLinks = [...document.querySelectorAll('[data-writing-stage]')];
+    const navigationLinks = [...navigation.querySelectorAll('[data-writing-stage]')];
+    function focusStage(panel) {
+      const heading = panel.querySelector('h2, h3') || panel;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      window.scrollTo({ top: Math.max(0, window.scrollY + heading.getBoundingClientRect().top - viewportTop()), behavior: 'instant' });
+    }
     function showPractice(practice, updateUrl = true, manageFocus = true) {
       if (updateUrl) {
         const url = new URL(window.location.href);
@@ -318,25 +336,25 @@
       }
       lessonPanel.hidden = practice; root.hidden = !practice;
       root.closest('.el-reader-wrap').dataset.elWritingActive = String(practice);
-      tabs.forEach((tab, index) => {
-        const active = Boolean(index) === practice;
-        tab.setAttribute('aria-selected', String(active)); tab.tabIndex = active ? 0 : -1;
-        tab.classList.toggle('active', active);
+      navigationLinks.forEach((link) => {
+        const active = (link.dataset.writingStage === 'writing') === practice;
+        if (active) link.setAttribute('aria-current', 'step');
+        else link.removeAttribute('aria-current');
       });
-      if (practice) select(selected);
-      else if (manageFocus) tabs[0].focus();
+      if (practice) select(selected, false);
+      if (manageFocus) {
+        focusStage(practice ? root : lessonPanel);
+        if (practice) ensureSlotVisible();
+      }
     }
-    tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => showPractice(Boolean(i)));
-      tab.addEventListener('keydown', (event) => {
-        if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
-          event.preventDefault();
-          const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - i;
-          showPractice(Boolean(next)); tabs[next].focus();
-        }
+    stageLinks.forEach((link) => {
+      link.hidden = false;
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        showPractice(link.dataset.writingStage === 'writing');
       });
     });
-    document.querySelector('[data-writing-tabs]').hidden = false;
+    navigation.hidden = false;
     window.addEventListener('hashchange', () => {
       const practice = window.location.hash === '#writing';
       showPractice(practice, false, false);
