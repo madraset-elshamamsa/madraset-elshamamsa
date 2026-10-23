@@ -118,7 +118,9 @@ $hasMarriageActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])marri
 $hasPronounsActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])pronouns\1/', $lessonContent) === 1;
 $hasCopticGreekActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])coptic-greek\1/', $lessonContent) === 1;
 $hasHolyWeekActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])holy-week\1/', $lessonContent) === 1;
-$hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
+require_once $_SERVER['DOCUMENT_ROOT'] . '/elearning/coptic-writing-activities.php';
+$copticWritingActivity = elearning_coptic_writing_activity($lessonId);
+$hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
     || str_contains($lessonContent, 'el-coptic');
 ?>
 <!DOCTYPE html>
@@ -184,6 +186,9 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
     <?php if ($hasHolyWeekActivity): ?>
         <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-holy-week.css?v=1" />
     <?php endif; ?>
+    <?php if ($copticWritingActivity !== null): ?>
+        <link rel="stylesheet" href="/elearning/css/elearning-coptic-writing.css?v=1" />
+    <?php endif; ?>
 </head>
 
 <body>
@@ -223,6 +228,13 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
                 <?php endif; ?>
             </header>
 
+            <?php if ($copticWritingActivity !== null): ?>
+                <div class="nav nav-pills gap-2 mb-4 justify-content-center" role="tablist" aria-label="الدرس والتدريب" data-writing-tabs hidden>
+                    <button type="button" id="el-writing-lesson-tab" class="nav-link active" role="tab" aria-selected="true" aria-controls="el-writing-lesson-panel">الدرس</button>
+                    <button type="button" id="el-writing-tab" class="nav-link" role="tab" aria-selected="false" aria-controls="el-writing-panel" tabindex="-1">تدرّب على الكتابة</button>
+                </div>
+                <div id="el-writing-lesson-panel" role="tabpanel" aria-labelledby="el-writing-lesson-tab" tabindex="0">
+            <?php endif; ?>
             <!-- Media (if any) -->
             <?php if ($lesson['media_url']): ?>
                 <div class="ratio ratio-16x9 mb-4 rounded overflow-hidden">
@@ -297,6 +309,10 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
                 <?php endif; ?>
             </article>
 
+            <?php if ($copticWritingActivity !== null): ?>
+                </div>
+                <?php elearning_render_coptic_writing($copticWritingActivity); ?>
+            <?php endif; ?>
             <!-- Quiz Panel -->
             <section id="el-quiz-panel" class="el-quiz-panel container-fluid mb-5" style="display:none;">
                 <div class="card border-0 shadow-sm">
@@ -448,7 +464,11 @@ $hasCopticContent = preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
             'loginUrl' => '/login.php?redirect=' . urlencode('/elearning/Lessons/reader.php?id=' . $lessonId)
         ], JSON_UNESCAPED_SLASHES); ?>;
     </script>
-    <script src="/elearning/js/elearning-reader.js?v=10"></script>
+    <script src="/elearning/js/elearning-reader.js?v=11"></script>
+    <?php if ($copticWritingActivity !== null): ?>
+        <script src="/elearning/js/coptic-keyboard.js?v=1" defer></script>
+        <script src="/elearning/js/elearning-coptic-writing.js?v=1" defer></script>
+    <?php endif; ?>
     <?php if ($hasAlphaActivity): ?>
         <script src="/elearning/js/elearning-alpha.js?v=1" defer></script>
     <?php endif; ?>

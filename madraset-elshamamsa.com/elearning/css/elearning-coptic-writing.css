@@ -1,0 +1,61 @@
+/* MDB supplies surfaces, spacing and theme colors. These scoped exceptions cover
+   letter/anatomy geometry, touch targets, keyboard placement and celebration. */
+.el-writing { max-width: 960px; margin-inline: auto; }
+.el-writing [hidden], .el-writing[hidden], #el-writing-lesson-panel[hidden] { display: none !important; }
+.el-writing__cop { font-family: var(--el-coptic-font-family, "FreeSerifAvvaShenouda", "Noto Sans Coptic", serif); }
+.el-writing__phrase { gap: 1.5rem 1rem; }
+.el-writing__word { gap: 2px; flex-shrink: 0; }
+.el-writing__segment { min-width: 0; }
+.el-writing__segment > .d-flex { gap: 2px; }
+.el-writing__slot.btn {
+  width: 44px; min-width: 44px; height: 52px; padding: 2px;
+  font-size: 1.65rem; line-height: 1.4; text-transform: none;
+  scroll-margin-block: 6rem calc(var(--el-writing-keyboard-height, 23rem) + 1rem);
+}
+.el-writing__slot[data-state="correct"] {
+  background: var(--mdb-success-bg-subtle); color: var(--mdb-success-text-emphasis);
+  border-color: var(--mdb-success-text-emphasis);
+}
+.el-writing__slot[data-state="retry"] {
+  background: var(--mdb-warning-bg-subtle); color: var(--mdb-warning-text-emphasis);
+  border-color: var(--mdb-warning-text-emphasis);
+}
+.el-writing__slot[aria-current="true"], .el-writing button:focus-visible {
+  outline: 3px solid var(--mdb-primary); outline-offset: 2px;
+}
+.el-writing__anatomy { text-align: center; overflow-wrap: anywhere; max-width: 100%; line-height: 1.5; }
+.el-writing__segment { display: grid; grid-template-rows: auto 1fr; }
+.el-writing__anatomy { width: 0; min-width: 100%; }
+.el-writing__keyboard { position: sticky; bottom: .5rem; z-index: 4; background: var(--mdb-body-bg); max-height: 50vh; max-height: 50dvh; }
+/* MDB has no viewport-bounded keyboard: keep the utility row visible and
+   scroll the keys, leaving the other half of even short screens for the gaps. */
+.el-writing__keyboard > .card-body { display: flex; flex-direction: column; max-height: calc(50vh - 2px); max-height: calc(50dvh - 2px); }
+/* Keep the reader's completion bar in normal flow while the practice keyboard
+   is sticky, so the two bottom controls cannot cover each other. */
+.el-reader-wrap[data-el-writing-active="true"] .el-reader-cta { position: static; }
+.el-writing__keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); grid-auto-rows: minmax(44px, max-content); gap: 4px; min-height: 44px; overflow-y: auto; overscroll-behavior: contain; }
+.el-writing__keys .btn { min-height: 44px; padding: 2px; font-size: 1.5rem; text-transform: none; }
+.el-writing__shortcut { display: block; font-family: var(--mdb-font-sans-serif, sans-serif); font-size: .8rem; line-height: 1.2; }
+.el-writing__keyboard[data-shortcuts="false"] .el-writing__shortcut { display: none; }
+.el-writing__keyboard .btn { min-height: 44px; }
+.el-writing__keyboard-tools .btn { min-width: 44px; padding: .5rem; }
+.el-writing__keyboard-tools { flex-shrink: 0; }
+.el-writing__keyboard-tools > :first-child { margin-right: auto; }
+.el-writing [data-writing-feedback] { min-height: 3em; }
+.el-writing__confetti { position: fixed; inset: 0; z-index: 1100; pointer-events: none; overflow: hidden; }
+.el-writing__confetti span {
+  position: absolute; left: var(--x); top: var(--y); width: .45rem; height: .8rem;
+  background: var(--mdb-primary); animation: el-writing-confetti 2.8s ease-out forwards;
+}
+.el-writing__confetti span:nth-child(3n) { background: var(--mdb-success); }
+.el-writing__confetti span:nth-child(3n + 1) { background: var(--mdb-warning); }
+@keyframes el-writing-confetti {
+  from { opacity: 1; transform: translate(0, 0) rotate(0); }
+  to { opacity: 0; transform: translate(var(--dx), 65vh) rotate(540deg); }
+}
+/* Seven-letter words need 320px with standard 44px targets. On narrower
+   viewports retain full targets and let this answer area scroll horizontally. */
+.el-writing [data-writing-phrases] { direction: ltr; overflow-x: auto; padding: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .el-writing *, .el-writing *::before, .el-writing *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
