@@ -1,6 +1,6 @@
 # Holy Week 1019 — illustrated road to Resurrection
 
-> Last updated: 2026-10-22 | Status: Local implementation; human acceptance and publication pending
+> Last updated: 2026-10-23 | Status: Holy Week content accepted; publication pending
 
 ## Presentation and ownership
 
@@ -13,11 +13,11 @@ Two additional entries in `madraset-elshamamsa.com/site-cdn-assets.json` are nec
 ## Teaching and source review
 
 - Curriculum: `L5-E3dady.docx`, printed7 / `L5-E3dady_v2.pdf` page8. Approved MDX is unchanged. All12 original curriculum units, diagram and references remain under «من المنهج»; their text matches the scoped current DOCX block.
-- The current book hash differs from historical metadata. Historical DOCX bytes were not recovered, so cross-version block equality is not claimed. Exact hashes and pending human reconciliation are in the content ledger.
+- The current book hash differs from historical metadata. Historical DOCX bytes were not recovered, so cross-version block equality is not claimed. Exact hashes and the accepted current-page scope are in the content ledger.
 - Additional teaching comes from [ترتيب أسبوع الآلام](https://madraset-elshamamsa.com/articles/Taqs/Osbo3ElAlam.php). Its source/group hashes, parent/child mapping and explicit omissions are recorded separately from canonical curriculum teaching.
 - Seven day stops contain26 event/hour choices:2 Sunday,2 Monday,6 Tuesday,3 Wednesday,6 Thursday,6 Friday and1 Saturday. Friday hours are liturgical reading groups, not modern clock times. Source day/night distinctions remain explicit.
 - Substantive article prose/resources remain, including Tuesday/Friday introductions. The generic event heading becomes event navigation. Wednesday's explanatory fourth bullet stays with its third event. Malformed source list nesting is normalized without dropping Friday's final hours.
-- Direct scripture blockquotes/numerical citations are excluded explicitly. Six existing first-party article image URLs are reused under the approved visual revision; no image is generated, cropped, edited or uploaded. Source artwork/watermarks remain intact and each teaching image has alt text, a caption and a link to its original. Citation anomalies, broad ritual statements and historical characterizations remain for human review; the original article is not corrected here.
+- Direct scripture blockquotes/numerical citations are excluded explicitly. Six existing first-party article image URLs are reused under the approved visual revision; no image is generated, cropped, edited or uploaded. Source artwork/watermarks remain intact and each teaching image has alt text, a caption and a link to its original. The user accepted the displayed teaching and rites on 2026-10-23; omitted source citation anomalies remain unresolved, and the original article is not corrected here.
 - The accepted source infographic is intact and its curriculum section is openly visible. Article illustrations accompany Palm Sunday, feet-washing, Friday hours6/9/12 and Saturday’s anticipation of Resurrection. Four landmark thumbnails are decorative beside Arabic labels and symbols; meaningful teaching images retain descriptions. No derivatives, video, audio controls or recordings are introduced. Narration consists of unapproved text outlines.
 
 ## Interaction
