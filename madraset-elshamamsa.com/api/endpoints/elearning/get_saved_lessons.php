@@ -1,6 +1,7 @@
 <?php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/LessonCatalog.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/LessonSocialService.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/PdoLessonSocialRepository.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: private, no-store');
 header('Vary: Cookie');
@@ -8,25 +9,17 @@ header('Vary: Cookie');
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
         header('Allow: GET');
-        http_response_code(405);
-        echo json_encode(['error'=>'Method Not Allowed']);
-        exit;
+        throw new LessonSocialException('Method Not Allowed', 405);
     }
     $session = SessionManager::validateSession();
-    if (!$session || empty($session['user_id'])) {
-        http_response_code(401);
-        echo json_encode(['error'=>'Unauthorized']);
-        exit;
-    }
+    if (!$session || empty($session['user_id'])) throw new LessonSocialException('Unauthorized', 401);
     $page = filter_var($_GET['page'] ?? '1', FILTER_VALIDATE_INT, ['options'=>['min_range'=>1, 'max_range'=>100000]]);
-    if ($page === false) {
-        http_response_code(400);
-        echo json_encode(['error'=>'Invalid page']);
-        exit;
-    }
-    // Saving from the reader is a separately released feature. Do not query its
-    // optional tables or promise a reader action that is not shipped yet.
-    echo json_encode(['enabled'=>false, 'items'=>[], 'page'=>$page, 'page_size'=>LessonCatalog::PAGE_SIZE, 'has_more'=>false]);
+    if ($page === false) throw new LessonSocialException('Invalid page', 400);
+    $service = new LessonSocialService(new PdoLessonSocialRepository(db()->getConnection()));
+    echo json_encode($service->savedLessons((int) $session['user_id'], $page), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+} catch (LessonSocialException $error) {
+    http_response_code($error->getCode());
+    echo json_encode(['error'=>$error->getMessage()]);
 } catch (Throwable $error) {
     error_log('Saved lessons failed: ' . $error->getMessage());
     http_response_code(503);

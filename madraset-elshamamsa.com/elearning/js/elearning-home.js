@@ -266,7 +266,7 @@
                 const link = node('a', item.name); link.href = href; li.append(link, node('small', item.course_name, 'd-block home-muted mt-1')); get('home-saved-list').append(li);
             });
             savedPage = page; get('home-saved-more').hidden = !result.has_more;
-            get('home-saved-status').textContent = get('home-saved-list').children.length ? 'الدروس اللي حفظتها للرجوع لها.' : 'لسه مفيش دروس محفوظة.';
+            get('home-saved-status').textContent = get('home-saved-list').children.length ? 'الدروس اللي حفظتها للرجوع لها.' : 'لسه مفيش دروس محفوظة. اضغط إعجاب وحفظ في صفحة الدرس عشان تلاقيه هنا.';
         } catch (error) {
             get('home-saved-status').textContent = error.status === 401 ? 'سجّل دخولك عشان تشوف دروسك المحفوظة.' : 'تعذّر تحميل الدروس المحفوظة. حاول تاني.';
             get('home-saved-retry').hidden = error.status === 401;
@@ -274,6 +274,8 @@
     }
     get('home-saved-more').addEventListener('click', () => loadSaved(true));
     get('home-saved-retry').addEventListener('click', () => loadSaved(savedPage > 0));
+    window.addEventListener('pageshow', event => { if (event.persisted && !get('home-saved').hidden) loadSaved(false); });
+    window.addEventListener('focus', () => { if (!get('home-saved').hidden) loadSaved(false); });
     function activateView(key, options = {}) {
         if (!Object.hasOwn(viewIds, key)) return;
         tabs.forEach(tab => {

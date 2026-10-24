@@ -26,3 +26,9 @@ schema preflight. It stores an optional allowlisted portrait ID, separate from
 existing account images. No existing rows are updated. Keep profile records when
 rolling back application support; deletion requires separate review. See
 [the journey contract](../docs/Platform/elearning-learning-journey.md).
+
+## Lesson social prerequisite — migration 016
+
+016_elearning_lesson_social.sql is the separately merged reader saving/share proposal.
+It remains review-only; installation and verification are manual. See
+docs/Platform/elearning-search-and-social.md.

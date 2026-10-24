@@ -59,9 +59,9 @@ try {
     // Manually delete sessions just in case FK is not set yet
     $db->delete("DELETE FROM sessions WHERE user_id = ?", [$userId]);
 
-    // Optional until the separately reviewed journey migrations are applied.
+    // Optional until the separately reviewed social/journey migrations are applied.
     // Table names are a fixed application allowlist, never request input.
-    foreach (['el_journey_preferences', 'el_stage_achievements', 'el_learner_profiles'] as $journeyTable) {
+    foreach (['el_lesson_likes', 'el_journey_preferences', 'el_stage_achievements', 'el_learner_profiles'] as $journeyTable) {
         try {
             $journeyDelete = $db->getConnection()->prepare("DELETE FROM " . $journeyTable . " WHERE user_id = ?");
             $journeyDelete->execute([$userId]);

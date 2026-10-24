@@ -240,9 +240,9 @@ remain pending manual local setup. Temporary verification cases remain ignored.
 
 ## Release scope — 2026-10-24
 
-The saved-lessons tab explicitly shows a coming-soon state. Reader saving and
-its separate social schema are not included in this release. No SQL is executed
-by deployment. Account personalization remains unavailable until a human applies
+The saved-lessons tab uses the reader saving endpoint merged into main in PR 165.
+It requires the separately reviewed 016 social schema; unavailable storage shows
+an honest retry state. No SQL is executed by deployment. Account personalization remains unavailable until a human applies
 the reviewed 017/018 proposals after the documented engine/schema preflight.
 
 ## Approved catalog presentation — 2026-10-24

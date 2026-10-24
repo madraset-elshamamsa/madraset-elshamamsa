@@ -13,6 +13,9 @@
  */
 
 switch ($elearning_endpoint) {
+    case 'lesson_social':
+        require __DIR__ . '/lesson_social.php';
+        break;
     case 'journey':
         require __DIR__ . '/learning_journey.php';
         break;
