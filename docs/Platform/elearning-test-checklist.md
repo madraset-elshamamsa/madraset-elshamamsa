@@ -1045,6 +1045,9 @@ readiness or replace the pending migration installation and real-database checks
 - [x] Full-width library-style search updates on typing without Search/Clear buttons or an artificial delay.
 - [x] PHP syntax checks, lesson-routing/gamification service checks and the frontend build pass. Existing hymn test's LTR/RTL baseline mismatch is recorded separately in the feature notes.
 - [x] Download points to the existing Books page on every reader lesson, independent of PDF attachment or JavaScript.
+- [x] Local preview confirms article-style like/unlike and copy-success toasts; the account toast opens saved lessons, and the denied-clipboard fixture has no success state.
+- [x] Local preview confirms the Books toast opens the existing books page; the direct anchor remains the no-Toastify fallback.
+- [ ] After release, spot-check the new toasts on the production reader.
 - [x] Shared article favorites, canonical redirects, progress and quiz code are outside the feature edits.
 - [x] Separate `SQL_APPROVED` received; migration 016 proposed for manual review. No SQL executed.
 - [ ] Maintainer confirms target schema, backup/restore, and installs reviewed migration 016 in a test database.

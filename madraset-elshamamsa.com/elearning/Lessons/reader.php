@@ -256,7 +256,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                                 </a>
                             </li>
                             <li class="list-inline-item">
-                                <a class="btn btn-info btn-md btn-floating lift-landkit" href="https://madraset-elshamamsa.com/manhag/Books.php" aria-label="تحميل الكتب والمناهج" title="تحميل الكتب والمناهج">
+                                <a class="btn btn-info btn-md btn-floating lift-landkit" data-social-books href="https://madraset-elshamamsa.com/manhag/Books.php" aria-label="تحميل الكتب والمناهج" title="تحميل الكتب والمناهج">
                                     <i class="fas fa-download fa-lg" aria-hidden="true"></i>
                                 </a>
                             </li>
@@ -526,7 +526,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         <script src="/elearning/js/coptic-keyboard.js?v=2" defer></script>
         <script src="/elearning/js/elearning-coptic-writing.js?v=2" defer></script>
     <?php endif; ?>
-    <script src="/elearning/js/elearning-social.js?v=2"></script>
+    <script src="/elearning/js/elearning-social.js?v=3"></script>
     <?php if ($hasAlphaActivity): ?>
         <script src="/elearning/js/elearning-alpha.js?v=1" defer></script>
     <?php endif; ?>

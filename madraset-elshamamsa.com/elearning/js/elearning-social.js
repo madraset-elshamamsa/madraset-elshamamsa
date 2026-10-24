@@ -3,6 +3,47 @@
     const base = '/api/index.php/elearning/';
     const digits = new Intl.NumberFormat('ar-EG');
 
+    function showSocialToast(message, destination) {
+        if (typeof window.Toastify !== 'function') return false;
+        try {
+            const options = {
+                text: message, duration: 5000, close: true,
+                gravity: 'top', position: 'right', stopOnFocus: true,
+            };
+            if (destination) {
+                options.destination = destination;
+                options.newWindow = false;
+            }
+            const toast = window.Toastify(options).showToast();
+            if (destination && toast.toastElement) {
+                toast.toastElement.setAttribute('role', 'link');
+                toast.toastElement.tabIndex = 0;
+                toast.toastElement.addEventListener('focusin', () => {
+                    window.clearTimeout(toast.toastElement.timeOutValue);
+                });
+                toast.toastElement.addEventListener('mouseleave', () => {
+                    if (toast.toastElement.contains(document.activeElement)) {
+                        window.clearTimeout(toast.toastElement.timeOutValue);
+                    }
+                });
+                toast.toastElement.addEventListener('focusout', event => {
+                    if (toast.toastElement.contains(event.relatedTarget) || toast.toastElement.matches(':hover')) return;
+                    toast.toastElement.timeOutValue = window.setTimeout(() => toast.hideToast(), options.duration);
+                });
+                toast.toastElement.addEventListener('keydown', event => {
+                    if (event.target !== toast.toastElement) return;
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        toast.toastElement.click();
+                    }
+                });
+            }
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
     async function request(url, options = {}) {
         const response = await fetch(url, {
             credentials: 'same-origin', ...options,
@@ -21,6 +62,7 @@
         const endpoint = base + 'lesson_social';
         const like = root.querySelector('[data-social-like]');
         const copy = root.querySelector('[data-social-copy]');
+        const books = root.querySelector('[data-social-books]');
         const retry = root.querySelector('[data-social-retry]');
         const login = root.querySelector('[data-social-login]');
         const status = root.querySelector('[data-social-status]');
@@ -82,7 +124,8 @@
         like.addEventListener('click', () => {
             if (!session || writing) return;
             if (!session.authenticated) {
-                status.textContent = 'سجّل دخولك عشان تحفظ الدرس في حسابك.';
+                status.textContent = 'اعمل Log In عشان نقدر نحتفظ لك بالدروس اللي بتحبها';
+                showSocialToast(status.textContent, login.href);
                 login.hidden = false;
                 login.focus();
                 return;
@@ -95,14 +138,17 @@
                 try {
                     const data = await post({ action: 'like', liked: desired });
                     render(data.stats);
-                    status.textContent = desired ? 'حفظنا الدرس في حسابك، في مكتبتي.' : 'شيلنا الدرس من الدروس المحفوظة.';
+                    status.textContent = desired ? 'زودنا الدرس في صفحة (حسابي)' : 'شيلنا الدرس من صفحة (حسابي)';
+                    showSocialToast(status.textContent, '/myAccount.php#el-saved-lessons');
                 } catch (error) {
                     if (error.status === 401) {
                         if (session) session.authenticated = false;
                         login.hidden = false;
-                        status.textContent = 'سجّل دخولك تاني عشان تحفظ الدرس.';
+                        status.textContent = 'اعمل Log In تاني عشان نقدر نحتفظ لك بالدروس اللي بتحبها';
+                        showSocialToast(status.textContent, login.href);
                     } else {
                         status.textContent = 'تعذّر التأكد من الحفظ. حاول تاني.';
+                        showSocialToast(status.textContent);
                         retry.hidden = false;
                     }
                 } finally {
@@ -127,9 +173,19 @@
             try {
                 if (!navigator.clipboard || !window.isSecureContext) throw new Error('Clipboard unavailable');
                 await navigator.clipboard.writeText(root.dataset.shareUrl);
-                status.textContent = 'تم نسخ رابط الدرس.';
+                status.textContent = 'نسخنا رابط الدرس، ابعته للي تحب';
+                showSocialToast(status.textContent);
             } catch {
-                status.textContent = 'تعذّر نسخ الرابط. تقدر تنسخه من شريط العنوان أو تستخدم روابط المشاركة.';
+                status.textContent = 'ماقدرناش ننسخ رابط الدرس. جرّب تاني أو شاركه من الأزرار التانية.';
+                showSocialToast(status.textContent);
+            }
+        });
+        if (books) books.addEventListener('click', event => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const message = 'عايز تحمّل كتاب؟ افتح صفحة الكتب و المناهج';
+            if (showSocialToast(message, books.href)) {
+                event.preventDefault();
+                status.textContent = message;
             }
         });
         // Manual reads share the write queue so an older snapshot cannot undo

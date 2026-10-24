@@ -1,6 +1,6 @@
 # eLearning lesson search and social actions
 
-> Last updated: 2026-10-22 | Status: migration proposed for review; database installation and verification pending
+> Last updated: 2026-10-24 | Status: live; migration 016 installed in production per maintainer, with no staging environment
 
 ## Behavior
 
@@ -26,7 +26,7 @@ are excluded from search, social actions and saved lists. Direct library redirec
 their existing article social experience.
 
 The user subsequently requested an always-visible **تحميل الكتب** link to
-<https://madraset-elshamamsa.com/manhag/Books.php>. This navigates to existing curriculum
+<https://madraset-elshamamsa.com/manhag/Books.php>. This points to existing curriculum
 books and does not generate a lesson PDF or count as a lesson download. It works without
 JavaScript, as do the three social share links. Existing lesson PDF attachments remain
 unchanged. No PDF generation, print/export script, R2 operation, learning-progress write,
@@ -37,7 +37,12 @@ The toolbar uses the same article components: a centered `bg-light` surface, inl
 icons, and red pill notification counters outside the buttons. Copy Link uses another
 button of the same component. Accessible names/tooltips identify each action, and the
 like button retains its pressed state and filled/outline star. No custom CSS or
-dependencies are introduced.
+dependencies are introduced. The reader uses the existing article Toastify style
+for confirmed like/unlike actions, with a link to saved lessons, and after a
+successful Copy Link action. A failed copy never shows a success toast. The Books
+control offers a toast linked to the existing books page; its original anchor
+remains a direct fallback if scripts or Toastify are unavailable. Inline status
+messages remain for assistive technology.
 
 ## API contract
 
@@ -115,7 +120,7 @@ Release sequence:
    migration through CI or the site deployment workflow.
 5. Merge the website PR to `main`, which triggers the normal production deployment.
    Verify a real search, guest share, authenticated like/unlike, account reload, and
-   the Books link. No production database or website deployment action occurred here.
+   the Books link. The initial release completed on 2026-10-24 after the maintainer reported migration 016 installed in production; there was no staging environment. No SQL was run by the agent.
 
 If the social tables are absent, APIs return a sanitized 503 and the reader offers retry;
 sharing and the Books link remain usable. The saved section shows a retry state. Search
