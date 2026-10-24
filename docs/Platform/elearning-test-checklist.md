@@ -988,3 +988,41 @@ full video playback/audio remain untested. See activity record for exact hashes.
 - [ ] Inspect CI-generated 22-site-asset/seven-Vite inventory, actual SFTP deployment marker/delta and prior website release artifact; obtain exact MIGRATION_APPROVED for website assets and isolated HTML immediately before production uploads. Uploaded0/deleted0.
 
 See [the activity record](elearning-holy-week-activity.md) for evidence limits. Video playback is not applicable. Temporary checks/captures remain ignored outside release inputs.
+
+## Personal learning journey — B.2 acceptance (2026-10-23)
+
+See [the feature contract](elearning-learning-journey.md). The SQL proposal is
+review-only; the preview uses sample data. Publishing requires the user's final
+UI review and approval.
+
+- [ ] Verify five curriculum stages, three subject paths and canonical lesson order.
+- [ ] Verify public browsing and that exploring a stage never changes "my stage".
+- [ ] Verify explicit stage choice survives signing in on another device.
+- [ ] Complete all published stage lessons; award once, and never auto-advance.
+- [ ] Publish another lesson; preserve the award while updating live counts.
+- [ ] Confirm empty stages cannot award completion and all published lessons remain accessible.
+- [ ] Verify 401/403 and invalid stage/subject requests, account isolation and CSRF.
+- [ ] Race account deletion with stage saves and award reconciliation; retain no journey records for the deleted account.
+- [ ] Verify missing-migration browsing, honest failed saves and account deletion.
+- [ ] Review RTL desktop/mobile, both themes, keyboard focus, reduced motion and floating-assistant clearance.
+- [ ] Review first-visit, returning learner, guest, completed-stage, empty-subject and retry states.
+- [ ] Verify saved lessons, search, quiz-history deep links, goal settings and staff access.
+- [ ] Switch all four home tabs; show one panel in the same slot, retain journey choices, and verify RTL arrows, Home/End and direct panel hashes.
+- [ ] Run focused local policy checks, PHP/JS syntax checks and `npm run build`.
+- [ ] Complete manual database acceptance after reviewing/applying 017 in a test environment.
+- [ ] User approves final UI before any publishing.
+
+## Learner onboarding/profile acceptance (2026-10-24)
+
+Local review uses production UI/service code with a public catalog snapshot and
+simulated account state. It does not establish real database acceptance.
+
+- [x] Focused local checks: preset-ID validation, optional avatar clearing, account isolation, browsing independence, and no partial combined save when profile storage is unavailable.
+- [x] Browser review: portrait/stage choice, explicit save, editing, cancellation, retry retaining choices, guest prompts and unavailable storage.
+- [x] Browser review: quiz-history links before onboarding, recorded-attempt feedback fallback, course/lesson filter composition and destination focus.
+- [x] Desktop/tablet/mobile layout checked; light/dark portraits and no horizontal overflow in checked views.
+- [x] PHP/JS syntax, native-launcher PowerShell syntax, explicit DB_PORT without opening a connection, and frontend build.
+- [x] Read-only reviewer pass; migration 018 conditionally approved (Medium), local-only account-engine conversion proposal conditionally approved (High).
+- [ ] Human completes the isolated local setup, confirms target/backup/engine compatibility, and manually applies 017/018.
+- [ ] Verify actual authentication, cross-session persistence, transaction rollback and account-deletion races on disposable local accounts.
+- [ ] User reviews the final integrated UI before publishing.

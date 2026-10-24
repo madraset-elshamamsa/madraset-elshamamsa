@@ -6,3 +6,23 @@
 - each migration needs purpose, rollback note, and date
 - `006_elearning_curriculum_pilot.sql` is a generated review artifact. It keeps all pilot rows inactive and must not be executed as part of the pilot implementation.
 - `009_elearning_gamification.sql` adds private weekly goals, learning-day snapshots, and milestone badges. It is review-only and must be applied manually before enabling the gamification UI. Number 008 is reserved for the separately planned curriculum batch 2 artifact.
+
+## Personal learning journey — migration 017 (review only)
+
+The proposed `017_elearning_learning_journey.sql` adds account-owned stage
+preferences and permanent stage achievements. No SQL was executed by the agent.
+See [the feature contract and SQL review](../docs/Platform/elearning-learning-journey.md).
+
+Before manual application, confirm target environment, backup, canonical schema,
+BasicInfo InnoDB/signed INT account IDs, CHECK support and existing-table shape.
+The application tolerates missing journey tables while preserving browsing and
+canonical lesson progress. Revert application code first for rollback; retain
+award data. Table/data removal requires a separately reviewed plan.
+### 018 — Optional learner portrait
+
+`018_elearning_learner_avatar.sql` is a review-only additive proposal for
+`el_learner_profiles`. Apply manually after 017 and the documented InnoDB/account
+schema preflight. It stores an optional allowlisted portrait ID, separate from
+existing account images. No existing rows are updated. Keep profile records when
+rolling back application support; deletion requires separate review. See
+[the journey contract](../docs/Platform/elearning-learning-journey.md).

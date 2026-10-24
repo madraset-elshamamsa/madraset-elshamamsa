@@ -37,6 +37,8 @@ function createFixture() {
   rmSync(path.join(root, 'madraset-elshamamsa.com/removed-image.jpg'));
   git(root, 'mv', 'madraset-elshamamsa.com/old-name.php', 'madraset-elshamamsa.com/new-name.php');
   write(root, 'madraset-elshamamsa.com/added.php', 'added');
+  write(root, 'madraset-elshamamsa.com/elearning/assets/avatars/egyptian-children-v1.webp', 'learner portraits');
+  write(root, 'madraset-elshamamsa.com/elearning/assets/avatars/unrelated.webp', 'excluded portraits');
   write(root, 'madraset-elshamamsa.com/elearning/assets/journeys/coptic-primary-1-2/world-day-v2.webp', 'pilot art');
   write(root, 'madraset-elshamamsa.com/elearning/assets/journeys/other/world.webp', 'excluded art');
   write(root, 'docs/operations.md', 'workflow-only change');
@@ -49,6 +51,8 @@ function createFixture() {
   write(releaseDir, 'modified.php', 'after');
   write(releaseDir, 'new-name.php', 'rename me');
   write(releaseDir, 'added.php', 'added');
+  write(releaseDir, 'elearning/assets/avatars/egyptian-children-v1.webp', 'learner portraits');
+  write(releaseDir, 'elearning/assets/avatars/unrelated.webp', 'excluded portraits');
   write(releaseDir, 'elearning/assets/journeys/coptic-primary-1-2/world-day-v2.webp', 'pilot art');
   write(releaseDir, 'elearning/assets/journeys/other/world.webp', 'excluded art');
   write(releaseDir, 'build/manifest.json', '{}');
@@ -74,6 +78,8 @@ test('prepares only changed deployable files and explicit tracked deletions', ()
   assert.equal(readFileSync(path.join(deltaDir, 'modified.php'), 'utf8'), 'after');
   assert.equal(readFileSync(path.join(deltaDir, 'new-name.php'), 'utf8'), 'rename me');
   assert.equal(readFileSync(path.join(deltaDir, 'added.php'), 'utf8'), 'added');
+  assert.equal(readFileSync(path.join(deltaDir, 'elearning/assets/avatars/egyptian-children-v1.webp'), 'utf8'), 'learner portraits');
+  assert.equal(existsSync(path.join(deltaDir, 'elearning/assets/avatars/unrelated.webp')), false);
   assert.ok(existsSync(path.join(deltaDir, 'build', 'manifest.json')));
   assert.equal(existsSync(path.join(deltaDir, 'unchanged.php')), false);
   assert.equal(readFileSync(path.join(deltaDir, 'elearning/assets/journeys/coptic-primary-1-2/world-day-v2.webp'), 'utf8'), 'pilot art');

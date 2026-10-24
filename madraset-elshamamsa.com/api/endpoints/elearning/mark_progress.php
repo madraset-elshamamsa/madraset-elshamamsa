@@ -131,8 +131,21 @@ try {
         }
     }
 
+    // Canonical completion already succeeded. Journey reconciliation cannot fail it.
+    $stageAchievements = [];
+    if (($canonicalProgress['status'] ?? '') === 'completed') {
+        try {
+            require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/LearningJourneyService.php';
+            require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/PdoLearningJourneyRepository.php';
+            $journey = (new LearningJourneyService(new PdoLearningJourneyRepository($db)))->home($userId);
+            $stageAchievements = $journey['new_stage_achievements'];
+        } catch (Throwable $error) {
+            error_log('E-learning stage reconciliation failed: ' . $error->getMessage());
+        }
+    }
     echo json_encode([
         'success' => true,
+        'new_stage_achievements' => $stageAchievements,
         'status' => $canonicalProgress['status'] ?? $status,
         'gamification' => $gamification,
         'new_badges' => $newBadges,

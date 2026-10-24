@@ -33,6 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
         hide(heroLoggedIn);
         if (gamificationSection) gamificationSection.hidden = true;
         show(heroLoggedOut);
+        document.dispatchEvent(new CustomEvent('elearning:dashboard', { detail: { authenticated: false } }));
     }
 
     function formatArabicDate(value) {
@@ -267,6 +268,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 hydrateResume(data.resume_lesson);
                 hydrateSchoolProgress((data.progress || {}).schools || {});
                 hydrateGamification(data.gamification);
+                document.dispatchEvent(new CustomEvent('elearning:dashboard', {
+                    detail: { authenticated: true, journey: data.journey, gamification: data.gamification, quizSummary: data.quiz_summary }
+                }));
                 const quizSummary = document.getElementById('el-quizzes-summary');
                 if (quizSummary && data.quiz_summary) {
                     quizSummary.textContent = data.quiz_summary.quizzes_taken + ' اختبارات · '
