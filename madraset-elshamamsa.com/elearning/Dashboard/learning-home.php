@@ -25,8 +25,7 @@ $homeStages = require __DIR__ . '/../journeys/learning-stages.php';
             <div id="el-hero-logged-out" style="display:none" class="mt-2"><a href="/login.php?redirect=%2Felearning%2F">سجّل دخولك عشان تحفظ رحلتك ←</a></div>
             <p id="el-hero-summary" class="visually-hidden"></p><span id="el-hero-skeleton" class="visually-hidden">بنحمّل رحلتك…</span>
         </div>
-        <img class="home-banner__art home-art-day" src="/elearning/assets/journeys/coptic-primary-1-2/world-day-v2.webp" alt="" width="1672" height="941" fetchpriority="high">
-        <img class="home-banner__art home-art-night" src="/elearning/assets/journeys/coptic-primary-1-2/world-night-v2.webp" alt="" width="1672" height="941">
+        <img class="home-banner__art" src="/elearning/assets/journeys/coptic-primary-1-2/world-day-stations-v1.webp" alt="" width="1672" height="941" fetchpriority="high">
     </section>
     <section class="home-years" aria-labelledby="home-years-title">
         <div class="d-flex justify-content-between align-items-center gap-3 mb-3"><div><h2 id="home-years-title" class="h5 mb-1">رحلتي عبر السنين</h2><p class="home-muted small mb-0">اختار أي مرحلة واستكشفها</p></div><button id="home-years-toggle" class="btn btn-outline-primary btn-sm d-sm-none" type="button" aria-expanded="false" aria-controls="home-stages">كل المراحل</button><button id="home-return" class="btn btn-outline-primary btn-sm" type="button" hidden>ارجع لمرحلتي ←</button></div>
@@ -58,5 +57,11 @@ $homeStages = require __DIR__ . '/../journeys/learning-stages.php';
     <?php require __DIR__ . '/learning-catalog.php'; ?>
     <section id="home-quizzes" class="home-view home-details" role="tabpanel" aria-labelledby="home-tab-quizzes" tabindex="0" hidden><div class="home-view-heading p-3 p-md-4"><h2 class="h4 mb-2">اختباراتي</h2><p class="home-muted mb-0">راجع محاولاتك، واكتشف اللي اتعلّمته.</p></div><div class="p-3 p-md-4"><?php require __DIR__ . '/quiz-history-panel.php'; ?><p id="home-quizzes-empty" class="home-muted">نتائج اختباراتك هتظهر هنا بعد أول محاولة.</p><p id="home-quizzes-signin" hidden><a href="/login.php?redirect=%2Felearning%2F">سجّل دخولك عشان تشوف نتائجك.</a></p></div></section>
     <?php $homeGamificationPanelMode = 'achievements'; require __DIR__ . '/gamification-panel.php'; unset($homeGamificationPanelMode); ?>
-    <section id="home-saved" class="home-view home-details" role="tabpanel" aria-labelledby="home-tab-saved" tabindex="0" hidden><div class="home-view-heading p-3 p-md-4"><h2 class="h4 mb-2">دروسي المحفوظة</h2><p class="home-muted mb-0">الدروس اللي حابب ترجع لها، كلها في مكان واحد.</p></div><div class="p-3 p-md-4"><p id="home-saved-status" role="status" aria-live="polite">افتح القسم عشان نحمّل دروسك المحفوظة.</p><ul id="home-saved-list" class="list-unstyled mb-0"></ul><button id="home-saved-more" class="btn btn-outline-primary mt-3" type="button" hidden>دروس أكتر</button><button id="home-saved-retry" class="btn btn-outline-primary mt-3" type="button" hidden>حاول تاني</button></div></section>
+    <section id="home-saved" class="home-view home-details" role="tabpanel" aria-labelledby="home-tab-saved" tabindex="0" hidden>
+        <div class="home-view-heading p-3 p-md-4"><h2 id="home-saved-title" class="h4 mb-2">دروسي المحفوظة</h2><p class="home-muted mb-0">الدروس اللي حابب ترجع لها، كلها في مكان واحد.</p></div>
+        <div class="p-3 p-md-4"><p id="home-saved-status" class="small home-muted" role="status" aria-live="polite">افتح القسم عشان نحمّل دروسك المحفوظة.</p>
+            <div id="home-saved-table" class="table-responsive" hidden><table class="table table-striped table-hover align-middle home-saved-table mb-0" aria-labelledby="home-saved-title"><thead><tr><th scope="col">الدرس</th><th class="home-saved-context" scope="col">المادة</th><th class="home-saved-context" scope="col">المرحلة</th><th scope="col" class="text-center">افتح</th></tr></thead><tbody id="home-saved-list"></tbody></table></div>
+            <button id="home-saved-more" class="btn btn-outline-primary mt-3" type="button" hidden>دروس أكتر</button><button id="home-saved-retry" class="btn btn-outline-primary mt-3" type="button" hidden>حاول تاني</button>
+        </div>
+    </section>
 </div>

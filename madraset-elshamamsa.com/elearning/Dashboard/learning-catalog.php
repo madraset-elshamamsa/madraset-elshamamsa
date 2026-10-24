@@ -1,8 +1,7 @@
 <section id="home-catalog" class="home-view home-details" role="tabpanel" aria-labelledby="home-tab-catalog" tabindex="0" hidden>
     <div class="catalog-heading position-relative overflow-hidden p-4 p-md-5">
         <div class="position-relative"><h2 class="h2 mb-2" id="el-lesson-search-heading">استكشف المناهج</h2><p class="mb-0">اختار اللي تحب تتعلّمه.</p></div>
-        <img src="/elearning/assets/journeys/coptic-primary-1-2/world-day-v2.webp" class="catalog-heading__art home-art-day" width="1672" height="941" alt="" loading="lazy">
-        <img src="/elearning/assets/journeys/coptic-primary-1-2/world-night-v2.webp" class="catalog-heading__art home-art-night" width="1672" height="941" alt="" loading="lazy">
+        <img src="/elearning/assets/journeys/coptic-primary-1-2/world-day-stations-v1.webp" class="catalog-heading__art" width="1672" height="941" alt="" loading="lazy">
     </div>
     <section class="p-3 p-md-4" id="el-lesson-search" aria-labelledby="el-lesson-search-heading">
         <div class="catalog-controls rounded-3 p-3 p-md-4 mb-4">

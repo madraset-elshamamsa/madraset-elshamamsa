@@ -318,3 +318,21 @@ html[data-mdb-theme="dark"] .home-art-night { display: block; }
 /* The shared quiz panel already supplies its heading; this tab adds a page
  * heading above it, so suppress only the repeated visual title here. */
 .el-home-page #home-quizzes #el-quizzes-title { display: none; }
+
+/* MDB table colors are bridged to the existing homepage theme. On narrow phones,
+ * subject/stage metadata moves into the lesson cell instead of widening the page. */
+.el-home-page .home-saved-table { --mdb-table-color: var(--home-ink); --mdb-table-bg: var(--home-surface); --mdb-table-striped-color: var(--home-ink); --mdb-table-striped-bg: var(--home-soft); --mdb-table-hover-color: var(--home-ink); --mdb-table-hover-bg: var(--home-soft); --mdb-table-border-color: var(--home-border); }
+.el-home-page .home-saved-table th, .el-home-page .home-saved-table td { padding: 14px 12px; vertical-align: middle; }
+.el-home-page .home-saved-table thead { color: var(--home-blue); background: var(--home-soft); }
+.el-home-page .home-saved-subject { color: var(--subject-color, var(--home-blue)); white-space: nowrap; }
+.el-home-page .home-saved-open { min-width: 44px; min-height: 44px; color: var(--subject-color, var(--home-blue)) !important; }
+.el-home-page .home-saved-mobile-context { display: none; }
+@media (min-width: 576px) {
+    .el-home-page .home-banner__art, .el-home-page .catalog-heading__art { object-fit: contain; object-position: center; mask-image: none; }
+}
+@media (max-width: 575px) {
+    .el-home-page .home-saved-context { display: none; }
+    .el-home-page .home-saved-mobile-context { display: block; font-size: .72rem; }
+    .el-home-page .home-saved-table th, .el-home-page .home-saved-table td { padding: 12px 8px; }
+    .el-home-page .home-saved-table th[scope="row"] { overflow-wrap: anywhere; }
+}

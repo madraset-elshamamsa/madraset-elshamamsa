@@ -283,3 +283,27 @@ announcement-feed and email handler sources are unchanged.
 
 The unfiltered catalog defaults to كل المراحل. Explicit level links retain their
 requested filter; course counts show درس without منشور.
+
+## Production follow-up — 2026-10-24
+
+Live read-only inspection confirmed migration017/018 tables are present and
+InnoDB, while the legacy BasicInfo account table remains MyISAM. The saving guard
+therefore correctly disables stage/avatar persistence. An engine-only conversion
+has been reviewed for a human operator after a consistent backup and maintenance
+preflight; no DDL or data writes were executed by the agent.
+
+Announcements now use the site's standard common/announcement.php include once,
+immediately below the breadcrumb; the separate news heading/observer is removed.
+Saved lessons use an MDB striped/hover table with subject-specific colors/icons,
+exact stage labels where available, and accessible lesson links. Mobile moves
+subject/stage metadata into the title cell instead of widening the page. Loading,
+empty, error and pagination states retain their prior behavior. Success shows a
+count rather than repeating the introductory description.
+
+The user-approved station artwork is encoded as world-day-stations-v1.webp for
+homepage/catalog decoration in both themes. Original course-road artwork remains
+available for lesson-node overlays. The new file is within the existing narrow
+pilot WebP packaging allowance. No new broad media rule is introduced.
+
+A compact quiz design is an ignored local preview only, awaiting visual approval;
+production quiz presentation, scoring, feedback and attempt limits are unchanged.

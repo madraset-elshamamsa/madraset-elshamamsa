@@ -19,12 +19,6 @@
     const phone = window.matchMedia('(max-width: 575.98px)');
     const viewIds = { journey: 'home-journey', catalog: 'home-catalog', quizzes: 'home-quizzes', achievements: 'home-achievements', saved: 'home-saved' };
     const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
-    const news = get('fetch-announcement'), newsTitle = get('home-news-title');
-    if (news && newsTitle && typeof MutationObserver !== 'undefined') {
-        const updateNewsHeading = () => { newsTitle.hidden = news.hidden || news.childElementCount === 0 || news.getAttribute('aria-busy') === 'true'; };
-        new MutationObserver(updateNewsHeading).observe(news, { childList: true, attributes: true, attributeFilter: ['hidden', 'aria-busy'] });
-        updateNewsHeading();
-    }
     const number = value => Number(value).toLocaleString('ar-EG');
 
     function node(tag, text, classes) {
@@ -251,23 +245,39 @@
     async function loadSaved(more) {
         if (savedBusy) return;
         savedBusy = true; get('home-saved-more').disabled = true; get('home-saved-retry').hidden = true;
+        if (!more) { get('home-saved-list').replaceChildren(); get('home-saved-table').hidden = true; savedPage = 0; }
         get('home-saved-status').textContent = 'بنحمّل دروسك المحفوظة…';
         try {
             const page = more ? savedPage + 1 : 1;
             const result = await api.getJson('/api/index.php/elearning/saved_lessons?page=' + page);
-            if (!more) get('home-saved-list').replaceChildren();
             if (result.enabled === false) {
                 get('home-saved-status').textContent = 'قريبًا هتقدر تحفظ دروسك المفضّلة وترجع لها من هنا. دلوقتي تقدر تكمّل رحلتك أو تستكشف المناهج.';
                 get('home-saved-more').hidden = true; savedPage = page; return;
             }
             result.items.forEach(item => {
-                const li = node('li', null, 'home-saved-item'); const href = safeHref(item.href);
+                const row = node('tr'); const href = safeHref(item.href);
                 if (!href) return;
-                const link = node('a', item.name); link.href = href; li.append(link, node('small', item.course_name, 'd-block home-muted mt-1')); get('home-saved-list').append(li);
+                const material = Object.hasOwn(subjects, item.school_key) ? item.school_key : Object.keys(subjects).find(key => subjects[key] === item.school_name);
+                row.dataset.subject = material || '';
+                const name = node('th', item.name, 'fw-normal'); name.scope = 'row';
+                const stage = item.stage_label || item.course_name || '—';
+                const subjectLabel = subjects[material] || item.school_name || 'درس';
+                name.append(node('small', [subjectLabel, stage].join(' · '), 'home-saved-mobile-context home-muted mt-1'));
+                const materialCell = node('td', null, 'home-saved-context home-saved-subject');
+                const symbol = material === 'coptic' ? node('span', 'Ϯ', 'home-coptic-letter me-2') : icon((icons[material] || 'fas fa-book-open') + ' me-2');
+                symbol.setAttribute('aria-hidden', 'true'); materialCell.append(symbol, document.createTextNode(subjectLabel));
+                const stageCell = node('td', stage, 'home-saved-context home-muted');
+                const action = node('td', null, 'text-center');
+                const link = node('a', null, 'home-saved-open d-inline-flex align-items-center justify-content-center'); link.href = href;
+                link.setAttribute('aria-label', 'افتح الدرس: ' + item.name); link.append(icon('fas fa-link'));
+                action.append(link); row.append(name, materialCell, stageCell, action); get('home-saved-list').append(row);
             });
             savedPage = page; get('home-saved-more').hidden = !result.has_more;
-            get('home-saved-status').textContent = get('home-saved-list').children.length ? 'الدروس اللي حفظتها للرجوع لها.' : 'لسه مفيش دروس محفوظة. اضغط إعجاب وحفظ في صفحة الدرس عشان تلاقيه هنا.';
+            const count = get('home-saved-list').children.length;
+            get('home-saved-table').hidden = count === 0;
+            get('home-saved-status').textContent = count ? (count === 1 ? 'درس واحد' : count === 2 ? 'درسان' : number(count) + (count <= 10 ? ' دروس' : ' درس')) : 'لسه مفيش دروس محفوظة. اضغط إعجاب وحفظ في صفحة الدرس عشان تلاقيه هنا.';
         } catch (error) {
+            if (error.status === 401) { get('home-saved-list').replaceChildren(); get('home-saved-table').hidden = true; get('home-saved-more').hidden = true; savedPage = 0; }
             get('home-saved-status').textContent = error.status === 401 ? 'سجّل دخولك عشان تشوف دروسك المحفوظة.' : 'تعذّر تحميل الدروس المحفوظة. حاول تاني.';
             get('home-saved-retry').hidden = error.status === 401;
         } finally { savedBusy = false; get('home-saved-more').disabled = false; }
