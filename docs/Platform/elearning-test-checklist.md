@@ -988,3 +988,28 @@ full video playback/audio remain untested. See activity record for exact hashes.
 - [ ] Inspect CI-generated 22-site-asset/seven-Vite inventory, actual SFTP deployment marker/delta and prior website release artifact; obtain exact MIGRATION_APPROVED for website assets and isolated HTML immediately before production uploads. Uploaded0/deleted0.
 
 See [the activity record](elearning-holy-week-activity.md) for evidence limits. Video playback is not applicable. Temporary checks/captures remain ignored outside release inputs.
+
+## Lesson search and social actions
+
+2026-10-22: local feature checks; see [behavior/API/rollout notes](elearning-search-and-social.md).
+Existing entries above are preserved. Local fixture checks do not establish production
+readiness or replace the pending migration installation and real-database checks.
+
+- [x] Search names and summaries with Arabic diacritic/tatweel/alif normalization; title matches rank first.
+- [x] Published lessons only; canonical links and reader routes retain their existing destinations.
+- [x] Twenty results per page; empty/no-results, pagination, native field clearing, retry and stale-request behavior checked.
+- [x] Like/unlike requests are idempotent in service/API fixtures; account identity is server-derived.
+- [x] CSRF, guest authentication boundaries, private response headers and sanitized unavailable-schema responses checked against actual handlers with substituted data.
+- [x] Browser like/unlike state, clipboard success/failure, guest login prompt and saved-list refresh checked.
+- [x] Retry reads cannot overwrite completed likes; regression checked before and after the queue fix.
+- [x] Arabic RTL layouts at 390/768/1280px, both themes, search/saved text-control contrast and keyboard like activation checked locally.
+- [x] Article toolbar components reused: circular icon buttons, article colors, centered inline list and floating red counter badges.
+- [x] Full-width library-style search updates on typing without Search/Clear buttons or an artificial delay.
+- [x] PHP syntax checks, lesson-routing/gamification service checks and the frontend build pass. Existing hymn test's LTR/RTL baseline mismatch is recorded separately in the feature notes.
+- [x] Download points to the existing Books page on every reader lesson, independent of PDF attachment or JavaScript.
+- [x] Shared article favorites, canonical redirects, progress and quiz code are outside the feature edits.
+- [x] Separate `SQL_APPROVED` received; migration 016 proposed for manual review. No SQL executed.
+- [ ] Maintainer confirms target schema, backup/restore, and installs reviewed migration 016 in a test database.
+- [ ] Verify real concurrent likes, repeated unlikes, channel increments, saved ordering and publication races against that database.
+- [ ] In staging, race account deletion with a validated in-flight like; no like remains for the deleted account, and other accounts remain unchanged.
+- [ ] After authorized release, verify real public search, logged-in saved persistence and guest shares on the deployed reader/account pages.

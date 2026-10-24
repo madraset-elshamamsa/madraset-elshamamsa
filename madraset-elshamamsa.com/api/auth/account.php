@@ -56,6 +56,9 @@ try {
     // Manually delete sessions just in case FK is not set yet
     $db->delete("DELETE FROM sessions WHERE user_id = ?", [$userId]);
 
+    // Lesson likes use the validated account ID without a legacy-table foreign key.
+    $db->delete("DELETE FROM el_lesson_likes WHERE user_id = ?", [$userId]);
+
     // Delete user (this will trigger cascades in other tables if set)
     $db->delete("DELETE FROM BasicInfo WHERE UserID = ?", [$userId]);
 

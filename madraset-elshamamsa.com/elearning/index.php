@@ -111,6 +111,27 @@
             <?php require "Dashboard/quiz-history-panel.php"; ?>
             <?php require "Dashboard/staff-panel.php"; ?>
 
+            <section class="mb-4" id="el-lesson-search" aria-labelledby="el-lesson-search-heading">
+                <h2 class="h4 mb-3" id="el-lesson-search-heading">ابحث عن درس</h2>
+                <div role="search">
+                    <label class="visually-hidden" for="el-lesson-search-input">اسم الدرس أو كلمات من ملخصه</label>
+                    <input class="form-control form-control-lg w-100 text-start" id="el-lesson-search-input" name="q" type="search" dir="rtl"
+                        maxlength="100" autocomplete="off" aria-controls="el-lesson-search-results"
+                        aria-describedby="el-lesson-search-status" placeholder="بتدوّر على إيه؟">
+                </div>
+                <p class="small mt-3 mb-2" id="el-lesson-search-status" role="status" aria-live="polite">اكتب اسم الدرس أو كلمات من ملخصه.</p>
+                <button class="btn btn-outline-secondary btn-lg mb-3" type="button" data-search-retry hidden>حاول البحث تاني</button>
+                <ul class="list-unstyled mb-3" id="el-lesson-search-results" aria-label="نتائج البحث عن الدروس"></ul>
+                <nav data-search-pagination aria-label="صفحات نتائج البحث" hidden>
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <button class="btn btn-outline-secondary btn-lg" type="button" data-search-prev>السابق</button>
+                    <span data-search-page></span>
+                    <button class="btn btn-outline-secondary btn-lg" type="button" data-search-next>التالي</button>
+                    </div>
+                </nav>
+                <noscript><p>فعّل JavaScript للبحث، أو افتح المدرسة والمنهج من القائمة التالية.</p></noscript>
+            </section>
+
             <!-- Start Schools Catalog -->
             <section class="py-3">
                 <div class="divider-new">
@@ -148,6 +169,7 @@
     <script src="/elearning/js/elearning-quiz-history.js?v=2"></script>
     <script src="/elearning/js/elearning-staff.js?v=1"></script>
     <script src="/elearning/js/elearning-dashboard.js?v=3"></script>
+    <script src="/elearning/js/elearning-search.js?v=2"></script>
 </body>
 
 </html>

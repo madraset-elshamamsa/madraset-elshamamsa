@@ -217,6 +217,62 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                     <?php endif; ?>
                     <span id="el-reader-status-label" class="badge bg-secondary">بدأت قراءتها</span>
                 </div>
+                <?php
+                $lessonShareUrl = 'https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=' . $lessonId;
+                $lessonShareText = $lesson['name'] . ' | مدرسة الشمامسة';
+                ?>
+                <section class="mt-3 d-print-none" data-el-lesson-social data-lesson-id="<?php echo $lessonId; ?>"
+                    data-share-url="<?php echo htmlspecialchars($lessonShareUrl, ENT_QUOTES, 'UTF-8'); ?>"
+                    aria-label="الإعجاب بالدرس ومشاركته">
+                    <div class="bg-light text-center py-3 d-print-none">
+                        <ul class="list-unstyled list-inline mb-0">
+                            <li class="list-inline-item">
+                                <span class="badge rounded-pill badge-notification bg-danger" style="z-index: 100;" data-social-count="nbLikes" hidden></span>
+                                <button class="btn btn-warning btn-md btn-floating lift-landkit" type="button" data-social-like aria-pressed="false"
+                                    aria-label="الإعجاب بالدرس وحفظه" title="الإعجاب بالدرس وحفظه" disabled>
+                                    <i class="far fa-star fa-lg" data-social-like-icon aria-hidden="true"></i>
+                                    <span class="visually-hidden" data-social-like-label>إعجاب وحفظ</span>
+                                </button>
+                            </li>
+                            <li class="list-inline-item">
+                                <span class="badge rounded-pill badge-notification bg-danger" style="z-index: 100;" data-social-count="nbWhatsapp" hidden></span>
+                                <a class="btn btn-success btn-md btn-floating lift-landkit" data-social-share="whatsapp" target="_blank" rel="noopener noreferrer"
+                                    href="https://wa.me/?text=<?php echo rawurlencode($lessonShareText . ' ' . $lessonShareUrl); ?>" aria-label="مشاركة الدرس على واتساب" title="مشاركة الدرس على واتساب">
+                                    <i class="fab fa-whatsapp fa-lg" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li class="list-inline-item">
+                                <span class="badge rounded-pill badge-notification bg-danger" style="z-index: 100;" data-social-count="nbFb" hidden></span>
+                                <a class="btn btn-primary btn-md btn-floating lift-landkit" data-social-share="fb" target="_blank" rel="noopener noreferrer"
+                                    href="https://www.facebook.com/sharer/sharer.php?u=<?php echo rawurlencode($lessonShareUrl); ?>&amp;quote=<?php echo rawurlencode($lessonShareText); ?>" aria-label="مشاركة الدرس على فيسبوك" title="مشاركة الدرس على فيسبوك">
+                                    <i class="fab fa-facebook fa-lg" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li class="list-inline-item">
+                                <span class="badge rounded-pill badge-notification bg-danger" style="z-index: 100;" data-social-count="nbTwitter" hidden></span>
+                                <a class="btn btn-dark btn-md btn-floating lift-landkit" data-social-share="twitter" target="_blank" rel="noopener noreferrer"
+                                    href="https://twitter.com/intent/tweet?url=<?php echo rawurlencode($lessonShareUrl); ?>&amp;text=<?php echo rawurlencode($lessonShareText); ?>" aria-label="مشاركة الدرس على إكس" title="مشاركة الدرس على إكس">
+                                    <i class="fab fa-x-twitter fa-lg" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li class="list-inline-item">
+                                <a class="btn btn-info btn-md btn-floating lift-landkit" href="https://madraset-elshamamsa.com/manhag/Books.php" aria-label="تحميل الكتب والمناهج" title="تحميل الكتب والمناهج">
+                                    <i class="fas fa-download fa-lg" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li class="list-inline-item">
+                                <button class="btn btn-secondary btn-md btn-floating lift-landkit" type="button" data-social-copy aria-label="نسخ رابط الدرس" title="نسخ رابط الدرس" hidden>
+                                    <i class="fas fa-link fa-lg" aria-hidden="true"></i>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                    <p class="small mt-2 mb-1" data-social-status role="status" aria-live="polite"></p>
+                    <a data-social-login class="btn btn-outline-secondary btn-lg mt-2" hidden
+                        href="/login.php?redirect=<?php echo rawurlencode('/elearning/Lessons/reader.php?id=' . $lessonId); ?>">سجّل دخولك لحفظ الدرس</a>
+                    <button data-social-retry class="btn btn-outline-secondary btn-lg mt-2" type="button" hidden>حاول تحميل الإعجابات تاني</button>
+                    <noscript><p class="small mt-2">فعّل JavaScript للإعجاب بالدرس وحفظه. روابط المشاركة متاحة.</p></noscript>
+                </section>
                 <?php if ($hasCopticContent): ?>
                     <div class="el-coptic-font-preference mt-3">
                         <label for="el-coptic-font-select">خط اللغة القبطية</label>
@@ -470,6 +526,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         <script src="/elearning/js/coptic-keyboard.js?v=2" defer></script>
         <script src="/elearning/js/elearning-coptic-writing.js?v=2" defer></script>
     <?php endif; ?>
+    <script src="/elearning/js/elearning-social.js?v=2"></script>
     <?php if ($hasAlphaActivity): ?>
         <script src="/elearning/js/elearning-alpha.js?v=1" defer></script>
     <?php endif; ?>
