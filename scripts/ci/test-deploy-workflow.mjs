@@ -2,13 +2,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-test('release includes pilot WebP artwork before broad media exclusions only', () => {
+test('release includes only pilot artwork and the exact learner portrait sheet', () => {
   const script = readFileSync('scripts/ci/prepare-site-release.sh', 'utf8');
   const pilotInclude = "--include '/elearning/assets/journeys/coptic-primary-1-2/*.webp'";
   assert.ok(script.includes(pilotInclude), 'pilot artwork must be packaged');
   assert.ok(script.indexOf(pilotInclude) < script.indexOf("--exclude '**/*.webp'"));
   assert.match(script, /--exclude '\*\*\/\*\.png'/);
-  assert.equal((script.match(/--include /g) || []).length, 1, 'do not broaden media inclusion');
+  const avatarInclude = "--include '/elearning/assets/avatars/egyptian-children-v1.webp'";
+  assert.ok(script.includes(avatarInclude), 'learner portraits must be packaged');
+  assert.ok(script.indexOf(avatarInclude) < script.indexOf("--exclude '**/*.webp'"));
+  assert.equal((script.match(/--include /g) || []).length, 2, 'do not broaden media inclusion');
 });
 
 test('reusable deployment reads state, uploads a delta, smokes, then advances state', () => {

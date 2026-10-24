@@ -66,6 +66,8 @@
         const details = node('details', null, 'border rounded p-3 my-2');
         const summary = node('summary', 'النتيجة: ' + attempt.score_percentage + '٪ · ' + date(attempt.created_at), 'fw-bold py-3');
         const body = node('div', null, 'mt-3');
+        const result = node('div', null, 'learner-attempt-result p-3 mt-2');
+        result.append(node('strong', attempt.passed ? 'أحسنت! كل خطوة بتعلّمك.' : 'كل محاولة فرصة أفهم أكتر.'), node('p', 'تقدر تراجع الدرس والشرح المحفوظ على مهلك.', 'small mb-0 mt-2'));
         const message = node('p', '', 'small'); message.setAttribute('role', 'status'); message.setAttribute('aria-live', 'polite');
         let loaded = false, busy = false;
         const retry = button('حاول تحميل الشرح تاني', load); retry.hidden = true;
@@ -81,19 +83,23 @@
             if (details.open) load();
             else body.querySelectorAll('audio').forEach(function (clip) { clip.pause(); });
         });
-        details.append(summary, message, body, retry); return details;
+        details.append(summary, result, message, body, retry); return details;
     }
     function quizItem(quiz) {
-        const article = node('article', null, 'border rounded p-3 p-md-4 mb-3');
+        const article = node('article', null, 'learner-quiz-summary p-3 p-md-4 mb-4');
         article.append(node('h4', quiz.lesson_name, 'h5 mb-2'), node('p', quiz.title, 'mb-2'));
-        article.append(node('p', 'أفضل نتيجة: ' + quiz.best_score + '٪ · أول نتيجة: ' + quiz.first_score + '٪', 'fw-bold mb-2'));
+        const scores = node('div', null, 'learner-score-facts d-flex flex-wrap gap-4 p-3 my-3');
+        [['أفضل نتيجة ليك', quiz.best_score], ['أول نتيجة ليك', quiz.first_score]].forEach(function (item) {
+            const fact = node('div'); fact.append(node('small', item[0], 'home-muted d-block mb-2'), node('strong', Number(item[1]).toLocaleString('ar-EG') + '٪', 'h4')); scores.append(fact);
+        });
+        article.append(scores);
         article.append(node('p', 'المحاولات المسجلة: ' + quiz.attempts_used + ' · متبقي: ' + quiz.attempts_remaining, 'small mb-3'));
         if (quiz.lesson_url && /^\/elearning\/Lessons\/reader\.php\?id=[1-9][0-9]*$/.test(quiz.lesson_url)) {
             const link = node('a', quiz.attempts_remaining > 0 ? 'ارجع للدرس وحاول تاني' : 'راجع الدرس', 'btn btn-outline-primary mb-3');
             link.href = quiz.lesson_url; article.append(link);
         }
         const details = node('details');
-        details.append(node('summary', 'سجل المحاولات', 'fw-bold py-3'));
+        details.append(node('summary', 'شوف محاولاتي', 'fw-bold py-3'));
         const status = node('p', '', 'mt-2'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
         const list = node('div');
         let offset = 0, loaded = false, busy = false;
@@ -143,7 +149,8 @@
                 section.hidden = list.children.length === 0;
                 status.textContent = '';
                 if (!section.hidden && firstLoad && window.location.hash === '#my-quizzes') {
-                    const title = document.getElementById('el-quizzes-title'); title.tabIndex = -1; title.focus();
+                    const title = section.closest('[role="tabpanel"]') || document.getElementById('el-quizzes-title');
+                    if (title.getClientRects().length) { title.tabIndex = -1; title.focus(); }
                 }
                 firstLoad = false;
             }).catch(function (error) {

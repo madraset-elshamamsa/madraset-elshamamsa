@@ -34,6 +34,8 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/GamificationService.php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/PdoGamificationRepository.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/PdoQuizRepository.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/QuizHistoryService.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/LearningJourneyService.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/PdoLearningJourneyRepository.php';
 
 header('Content-Type: application/json');
 header('Cache-Control: private, no-store');
@@ -166,7 +168,14 @@ try {
     }
 
     // --- Build and return response ---
+    $journey = null;
+    try {
+        $journey = (new LearningJourneyService(new PdoLearningJourneyRepository($db)))->home($userId);
+    } catch (Throwable $error) {
+        error_log('E-learning journey summary unavailable: ' . $error->getMessage());
+    }
     echo json_encode([
+        'journey'                  => $journey,
         'user_first_name'          => $firstName,
         'total_completed_lessons'  => $totalCompleted,
         'courses_in_progress'      => $coursesInProgress,

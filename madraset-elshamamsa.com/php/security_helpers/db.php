@@ -28,6 +28,7 @@ class Database {
         // Use constants from config.php
         return [
             'host' => DB_HOST,
+            'port' => DB_PORT,
             'database' => DB_NAME,
             'username' => DB_USER,
             'password' => DB_PASS,
@@ -48,8 +49,9 @@ class Database {
     private function connect() {
         try {
             $dsn = sprintf(
-                'mysql:host=%s;dbname=%s;charset=%s',
+                'mysql:host=%s;port=%d;dbname=%s;charset=%s',
                 $this->config['host'],
+                $this->config['port'],
                 $this->config['database'],
                 $this->config['charset']
             );
