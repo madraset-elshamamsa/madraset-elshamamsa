@@ -63,7 +63,7 @@
         if (!courses && (item.stage_label || item.course_name)) body.append(node('p', item.stage_label || item.course_name, 'small home-muted mb-0'));
         if (item.summary && item.summary !== item.name) body.append(node('p', item.summary, 'catalog-card__summary small home-muted mb-0'));
         if (courses) {
-            body.append(node('p', digits.format(item.published_count) + ' درس منشور', 'small home-muted mb-0'));
+            body.append(node('p', digits.format(item.published_count) + ' درس', 'small home-muted mb-0'));
             body.append(node('span', 'استكشف المنهج ←', 'catalog-card__action rounded-3 text-center p-2 mt-auto fw-bold small'));
         } else {
             const arrow = node('span', '←', 'catalog-lesson__arrow'); arrow.setAttribute('aria-hidden', 'true');

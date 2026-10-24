@@ -149,7 +149,8 @@
                 section.hidden = list.children.length === 0;
                 status.textContent = '';
                 if (!section.hidden && firstLoad && window.location.hash === '#my-quizzes') {
-                    const title = document.getElementById('el-quizzes-title'); title.tabIndex = -1; title.focus();
+                    const title = section.closest('[role="tabpanel"]') || document.getElementById('el-quizzes-title');
+                    if (title.getClientRects().length) { title.tabIndex = -1; title.focus(); }
                 }
                 firstLoad = false;
             }).catch(function (error) {

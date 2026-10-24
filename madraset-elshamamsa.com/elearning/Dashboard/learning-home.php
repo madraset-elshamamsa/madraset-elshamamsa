@@ -6,6 +6,7 @@ $homeStages = require __DIR__ . '/../journeys/learning-stages.php';
     <nav class="home-nav nav nav-tabs d-flex align-items-center gap-2" role="tablist" aria-label="التعلّم">
         <button type="button" id="home-tab-journey" class="nav-link home-nav__link is-current" role="tab" aria-controls="home-journey" aria-selected="true" tabindex="0" data-view="journey"><i class="fas fa-road" aria-hidden="true"></i> رحلتي</button>
         <button type="button" id="home-tab-catalog" class="nav-link home-nav__link" role="tab" aria-controls="home-catalog" aria-selected="false" tabindex="-1" data-view="catalog"><i class="fas fa-book-open" aria-hidden="true"></i> كل المناهج</button>
+        <button type="button" id="home-tab-quizzes" class="nav-link home-nav__link" role="tab" aria-controls="home-quizzes" aria-selected="false" tabindex="-1" data-view="quizzes"><i class="fas fa-clipboard-check" aria-hidden="true"></i> اختباراتي</button>
         <button type="button" id="home-tab-achievements" class="nav-link home-nav__link" role="tab" aria-controls="home-achievements" aria-selected="false" tabindex="-1" data-view="achievements"><i class="fas fa-award" aria-hidden="true"></i> إنجازاتي</button>
         <button type="button" id="home-tab-saved" class="nav-link home-nav__link" role="tab" aria-controls="home-saved" aria-selected="false" tabindex="-1" data-view="saved"><i class="far fa-bookmark" aria-hidden="true"></i> المحفوظات</button>
     </nav>
@@ -52,10 +53,10 @@ $homeStages = require __DIR__ . '/../journeys/learning-stages.php';
         </aside>
     </div>
 
-    <details id="home-quizzes" class="home-details mt-3"><summary><i class="fas fa-clipboard-check me-2" aria-hidden="true"></i> اختباراتي</summary><div class="p-3 p-md-4"><?php require __DIR__ . '/quiz-history-panel.php'; ?><p id="home-quizzes-empty" class="home-muted">نتائج اختباراتك هتظهر هنا بعد أول محاولة.</p><p id="home-quizzes-signin" hidden><a href="/login.php?redirect=%2Felearning%2F">سجّل دخولك عشان تشوف نتائجك.</a></p></div></details>
     </div>
     </section>
     <?php require __DIR__ . '/learning-catalog.php'; ?>
+    <section id="home-quizzes" class="home-view home-details" role="tabpanel" aria-labelledby="home-tab-quizzes" tabindex="0" hidden><div class="home-view-heading p-3 p-md-4"><h2 class="h4 mb-2">اختباراتي</h2><p class="home-muted mb-0">راجع محاولاتك، واكتشف اللي اتعلّمته.</p></div><div class="p-3 p-md-4"><?php require __DIR__ . '/quiz-history-panel.php'; ?><p id="home-quizzes-empty" class="home-muted">نتائج اختباراتك هتظهر هنا بعد أول محاولة.</p><p id="home-quizzes-signin" hidden><a href="/login.php?redirect=%2Felearning%2F">سجّل دخولك عشان تشوف نتائجك.</a></p></div></section>
     <?php $homeGamificationPanelMode = 'achievements'; require __DIR__ . '/gamification-panel.php'; unset($homeGamificationPanelMode); ?>
     <section id="home-saved" class="home-view home-details" role="tabpanel" aria-labelledby="home-tab-saved" tabindex="0" hidden><div class="home-view-heading p-3 p-md-4"><h2 class="h4 mb-2">دروسي المحفوظة</h2><p class="home-muted mb-0">الدروس اللي حابب ترجع لها، كلها في مكان واحد.</p></div><div class="p-3 p-md-4"><p id="home-saved-status" role="status" aria-live="polite">افتح القسم عشان نحمّل دروسك المحفوظة.</p><ul id="home-saved-list" class="list-unstyled mb-0"></ul><button id="home-saved-more" class="btn btn-outline-primary mt-3" type="button" hidden>دروس أكتر</button><button id="home-saved-retry" class="btn btn-outline-primary mt-3" type="button" hidden>حاول تاني</button></div></section>
 </div>

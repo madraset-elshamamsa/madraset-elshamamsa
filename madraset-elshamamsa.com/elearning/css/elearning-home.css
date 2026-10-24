@@ -153,7 +153,7 @@ html[data-mdb-theme="dark"] .home-art-night { display: block; }
     .el-home-page .home-nav { position: fixed; top: auto; bottom: 0; inset-inline: 0; z-index: 1030; margin: 0; padding: 6px 4px max(6px, env(safe-area-inset-bottom)); border-top: 1px solid var(--home-border); border-bottom: 0; background: var(--home-surface); flex-wrap: nowrap !important; gap: 0 !important; }
     .el-home-page .home-view { scroll-margin-top: 115px; }
     .el-home-page #learning-road, .el-home-page .home-details { scroll-margin-top: 115px; }
-    .el-home-page .home-nav__link { flex: 1; font-size: .66rem; padding: 6px 2px; text-align: center; border-bottom: none; border-top: 2px solid transparent; }
+    .el-home-page .home-nav__link { flex: 1 1 0; min-width: 0; white-space: nowrap; font-size: .65rem; padding: 6px 2px; text-align: center; border-bottom: none; border-top: 2px solid transparent; }
     .el-home-page .home-nav__link i { display: block; margin: 0 0 5px; font-size: 1.1rem; }
     .el-home-page .home-nav__link.is-current { border-top-color: var(--home-blue); }
     .el-home-page .home-nav > div { display: none; }
@@ -314,3 +314,7 @@ html[data-mdb-theme="dark"] .home-art-night { display: block; }
 @media (max-width: 359px) {
     .el-home-page .catalog-subjects { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* The shared quiz panel already supplies its heading; this tab adds a page
+ * heading above it, so suppress only the repeated visual title here. */
+.el-home-page #home-quizzes #el-quizzes-title { display: none; }

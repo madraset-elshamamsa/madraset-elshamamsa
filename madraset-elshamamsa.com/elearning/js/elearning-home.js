@@ -17,8 +17,14 @@
     let retryStage = selectedStage, retrySubject = subject;
     let pendingStage = selectedStage, pendingSubject = subject;
     const phone = window.matchMedia('(max-width: 575.98px)');
-    const viewIds = { journey: 'home-journey', catalog: 'home-catalog', achievements: 'home-achievements', saved: 'home-saved' };
+    const viewIds = { journey: 'home-journey', catalog: 'home-catalog', quizzes: 'home-quizzes', achievements: 'home-achievements', saved: 'home-saved' };
     const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
+    const news = get('fetch-announcement'), newsTitle = get('home-news-title');
+    if (news && newsTitle && typeof MutationObserver !== 'undefined') {
+        const updateNewsHeading = () => { newsTitle.hidden = news.hidden || news.childElementCount === 0 || news.getAttribute('aria-busy') === 'true'; };
+        new MutationObserver(updateNewsHeading).observe(news, { childList: true, attributes: true, attributeFilter: ['hidden', 'aria-busy'] });
+        updateNewsHeading();
+    }
     const number = value => Number(value).toLocaleString('ar-EG');
 
     function node(tag, text, classes) {
@@ -183,7 +189,7 @@
         document.dispatchEvent(new CustomEvent('elearning:journey', { detail: data }));
         if (initialQuizScroll) {
             initialQuizScroll = false;
-            if (!journeyPane.hidden) get('home-quizzes').scrollIntoView({ block: 'start', behavior: 'instant' });
+            if (!get('home-quizzes').hidden) get('home-quizzes').scrollIntoView({ block: 'start', behavior: 'instant' });
         }
         status(data.authenticated && !data.storage_available ? 'اختيار المرحلة وإنجازاتها مش متاحين للحفظ دلوقتي. تقدر تتعلّم، وتقدّم دروسك محفوظ.' : (data.home_stage === selectedStage ? 'دي مرحلتك. تقدر تستكشف أي محطة تانية في أي وقت.' : 'بتستكشف ' + stage.label + ' — كل الدروس المنشورة متاحة ليك.'));
     }
@@ -287,9 +293,9 @@
     }
     function openSection(hash, scroll = false, focus = false) {
         if (hash === '#my-quizzes' || hash === '#home-quizzes') {
-            activateView('journey'); get('home-quizzes').open = true;
+            activateView('quizzes');
             if (scroll) get('home-quizzes').scrollIntoView({ block: 'start', behavior: 'instant' });
-            if (focus) get('home-quizzes').querySelector('summary').focus({ preventScroll: true });
+            if (focus) get('home-quizzes').focus({ preventScroll: true });
             return;
         }
         const key = Object.keys(viewIds).find(name => '#' + viewIds[name] === hash);

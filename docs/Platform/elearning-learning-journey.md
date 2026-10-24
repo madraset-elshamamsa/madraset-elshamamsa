@@ -65,7 +65,7 @@ rewritten by this implementation.
 
 ## Presentation and failure states
 
-The four navigation tabs—رحلتي، كل المناهج، إنجازاتي، والمحفوظات—replace content
+The five navigation tabs—رحلتي، كل المناهج، اختباراتي، إنجازاتي، والمحفوظات—replace content
 in the same position; only the selected panel is visible. Search and the school
 catalog live in the [catalog view](../../madraset-elshamamsa.com/elearning/Dashboard/learning-catalog.php).
 Tabs expose their selected state and use a single keyboard tab stop, RTL arrow
@@ -265,3 +265,21 @@ The additional scoped CSS covers the illustrated header, image geometry,
 responsive result grid, line clamping and radio states that MDB does not supply.
 All spacing, forms, cards and theme surfaces reuse MDB and homepage tokens. This
 is a local preview pending the user's final visual review; no SQL change is needed.
+
+## Five-tab navigation and shared contact form — 2026-10-24
+
+The user approved a visible اختباراتي tab alongside رحلتي، كل المناهج، إنجازاتي،
+والمحفوظات. Current #home-quizzes and legacy #my-quizzes links select the quiz
+panel, with the same existing results, attempts and feedback components. Native
+RTL arrow/Home/End navigation includes all five tabs. The mobile bar keeps each
+target at least 44px tall and fits the five labels at 320px.
+
+The homepage now includes common/contact-us-form.php with eLearning-specific
+introductory copy, reusing existing validation, CSRF hydration and submission.
+No email was sent for verification. The isolated preview suppresses submission.
+The news title starts hidden and follows the existing announcement container's
+loading/content/hidden state; its sibling chatbot stays available. Shared form,
+announcement-feed and email handler sources are unchanged.
+
+The unfiltered catalog defaults to كل المراحل. Explicit level links retain their
+requested filter; course counts show درس without منشور.
