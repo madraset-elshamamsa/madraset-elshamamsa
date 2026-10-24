@@ -244,3 +244,24 @@ The saved-lessons tab explicitly shows a coming-soon state. Reader saving and
 its separate social schema are not included in this release. No SQL is executed
 by deployment. Account personalization remains unavailable until a human applies
 the reviewed 017/018 proposals after the documented engine/schema preflight.
+
+## Approved catalog presentation — 2026-10-24
+
+Courses use a responsive MDB card grid; lesson matches use illustrated horizontal
+rows. Native radio controls select result type and subject, with a native stage
+selector. Search cancellation, canonical destinations, pagination and Arabic
+normalization are preserved. Explicit query filters never select a personal stage.
+
+Public catalog metadata includes exact registry stage labels, subject keys and
+existing image URLs. Dedicated course covers take priority, then the first
+published lesson with configured/reviewed artwork, then the school image. Lesson
+art uses its configured image before the exact-ID/name reviewed fallback. No
+lesson body, quiz content, fabricated duration, rating or learner progress is
+returned. Missing or broken images use a subject icon. Images are contained to
+preserve complete illustrations. The browser accepts same-origin or the existing
+HTTPS site/asset hosts for images and navigation.
+
+The additional scoped CSS covers the illustrated header, image geometry,
+responsive result grid, line clamping and radio states that MDB does not supply.
+All spacing, forms, cards and theme surfaces reuse MDB and homepage tokens. This
+is a local preview pending the user's final visual review; no SQL change is needed.

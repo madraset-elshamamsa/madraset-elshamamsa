@@ -23,6 +23,7 @@ final class LessonCatalog
         // so Arabic matching does not depend on a server collation or a new index.
         $rows = $this->db->query(
             'SELECT l.id, l.name, l.summary, l.content_path, l.to_publish, l.course_id,
+                    l.image_url, COALESCE(NULLIF(c.image_url,\'\'),s.image_url) AS fallback_image_url,
                     c.name AS course_name, c.url AS course_slug, s.name AS school_name, s.url AS school_slug
              FROM el_lessons l JOIN el_courses c ON c.id = l.course_id
              LEFT JOIN el_schools s ON s.id = c.school_id
@@ -82,11 +83,34 @@ final class LessonCatalog
 
     public static function item(array $row): array
     {
-        return [
+        static $artwork;
+        $artwork ??= require __DIR__ . '/../../elearning/journeys/lesson-artwork.php';
+        $reviewed = $artwork[(int) $row['id']] ?? null;
+        $image = $row['image_url'] ?? '';
+        if (!$image && $reviewed && $reviewed['name'] === $row['name']) $image = $reviewed['image_url'];
+        return array_merge(self::context($row), [
             'id'=>(int) $row['id'], 'name'=>(string) $row['name'],
             'summary'=>strip_tags((string) ($row['summary'] ?? '')),
             'course_id'=>(int) $row['course_id'], 'course_name'=>(string) ($row['course_name'] ?? ''),
             'school_name'=>(string) ($row['school_name'] ?? ''), 'href'=>elearning_lesson_href($row),
-        ];
+            'image_url'=>$image ?: ($row['fallback_image_url'] ?? null),
+        ]);
+    }
+
+    /** Exact registry matching keeps browse labels independent of account preferences. */
+    public static function context(array $row): array
+    {
+        $subjects = ['taqs'=>'طقس', 'al7an'=>'ألحان', 'coptic'=>'قبطي'];
+        $subject = $row['school_slug'] ?? array_search($row['school_name'] ?? '', $subjects, true);
+        if (!isset($subjects[$subject ?: ''])) $subject = '';
+        $stages = require __DIR__ . '/../../elearning/journeys/learning-stages.php';
+        foreach ($stages as $stage) {
+            $slugs = array_map(static fn($suffix)=>$subject . '-' . $suffix, $stage['suffixes']);
+            $names = array_map(static fn($name)=>($subjects[$subject] ?? '') . ' ' . $name, $stage['names']);
+            if (in_array($row['course_slug'] ?? '', $slugs, true) || in_array($row['course_name'] ?? '', $names, true)) {
+                return ['school_key'=>$subject, 'stage_key'=>$stage['key'], 'stage_label'=>$stage['label']];
+            }
+        }
+        return ['school_key'=>$subject, 'stage_key'=>null, 'stage_label'=>''];
     }
 }
