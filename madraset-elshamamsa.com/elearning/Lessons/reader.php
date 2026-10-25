@@ -267,7 +267,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                             </li>
                         </ul>
                     </div>
-                    <p class="small mt-2 mb-1" data-social-status role="status" aria-live="polite"></p>
+                    <p class="visually-hidden" data-social-status role="status" aria-live="polite"></p>
                     <a data-social-login class="btn btn-outline-secondary btn-lg mt-2" hidden
                         href="/login.php?redirect=<?php echo rawurlencode('/elearning/Lessons/reader.php?id=' . $lessonId); ?>">سجّل دخولك لحفظ الدرس</a>
                     <button data-social-retry class="btn btn-outline-secondary btn-lg mt-2" type="button" hidden>حاول تحميل الإعجابات تاني</button>
