@@ -23,7 +23,7 @@
                     <label class="catalog-choice" data-subject="al7an"><input class="visually-hidden" type="radio" name="catalog-school" value="al7an"><span class="rounded-pill px-3"><i class="fas fa-music me-1" aria-hidden="true"></i> ألحان</span></label>
                     <label class="catalog-choice" data-subject="coptic"><input class="visually-hidden" type="radio" name="catalog-school" value="coptic"><span class="rounded-pill px-3"><span class="home-coptic-letter me-1" aria-hidden="true">Ϯ</span> قبطي</span></label>
                 </fieldset>
-                <label class="catalog-level ms-md-auto"><span class="visually-hidden">المرحلة</span><select id="el-search-level" class="form-select" aria-label="المرحلة"><option value="">كل المراحل</option><?php foreach ($homeStages as $stage): ?><option value="<?= htmlspecialchars($stage['key']) ?>"><?= htmlspecialchars($stage['label']) ?></option><?php endforeach; ?></select></label>
+                <label class="catalog-level ms-md-auto"><span class="visually-hidden">المستوى</span><select id="el-search-level" class="form-select" aria-label="المستوى"><option value="">كل المستويات</option><?php foreach ($homeStages as $stage): ?><option value="<?= htmlspecialchars($stage['key']) ?>"><?= htmlspecialchars($stage['level_label']) ?></option><?php endforeach; ?></select></label>
             </div>
         </div>
         <div class="d-flex align-items-baseline justify-content-between flex-wrap gap-2 mb-3"><p class="small home-muted mb-0" id="el-lesson-search-status" role="status" aria-live="polite">بنجهّز المناهج…</p><button class="btn btn-link px-0" type="button" data-search-reset hidden>امسح الاختيارات</button></div>

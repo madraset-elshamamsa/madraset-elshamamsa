@@ -94,6 +94,27 @@ final class PdoQuizRepository
         $s->bindValue(3,$limit,PDO::PARAM_INT); $s->bindValue(4,$offset,PDO::PARAM_INT);
         $s->execute(); return $s->fetchAll(PDO::FETCH_ASSOC);
     }
+    public function catalogQuizzes(int $userId, int $offset, ?int $limit): array
+    {
+        // The reader opens the first published quiz for a lesson. Keep other
+        // attempted quizzes as history, without advertising an unreachable start.
+        $available = '(q.is_published=1 AND l.to_publish=1 AND c.id IS NOT NULL AND (l.publish_date IS NULL OR l.publish_date<=NOW())
+            AND NOT EXISTS (SELECT 1 FROM el_quizzes earlier WHERE earlier.lesson_id=q.lesson_id AND earlier.is_published=1 AND earlier.id<q.id))';
+        $s = $this->db->prepare('SELECT q.id AS quiz_id,q.title,l.id AS lesson_id,l.name AS lesson_name,
+            c.name AS course_name,c.url AS course_slug,s.name AS school_name,s.url AS school_slug,
+            ' . $available . ' AS available,COALESCE(stats.attempts_used,0) AS attempts_used,stats.best_score,stats.passed,
+            (SELECT a.created_at FROM el_quiz_attempts a WHERE a.id=stats.last_id) AS last_at,
+            (SELECT a.score_percentage FROM el_quiz_attempts a WHERE a.id=stats.first_id) AS first_score
+            FROM el_quizzes q JOIN el_lessons l ON l.id=q.lesson_id
+            LEFT JOIN el_courses c ON c.id=l.course_id LEFT JOIN el_schools s ON s.id=c.school_id
+            LEFT JOIN (SELECT quiz_id,COUNT(*) AS attempts_used,MAX(score_percentage) AS best_score,MAX(passed) AS passed,
+                MIN(id) AS first_id,MAX(id) AS last_id FROM el_quiz_attempts WHERE user_id=? GROUP BY quiz_id) stats ON stats.quiz_id=q.id
+            WHERE ' . $available . ' OR stats.attempts_used>0
+            ORDER BY available DESC,c.sort_order,c.id,l.sort_order,l.id,q.id' . ($limit === null ? '' : ' LIMIT ? OFFSET ?'));
+        $values = $limit === null ? [$userId] : [$userId,$limit,$offset];
+        foreach ($values as $i=>$value) $s->bindValue($i+1,$value,PDO::PARAM_INT);
+        $s->execute(); return $s->fetchAll(PDO::FETCH_ASSOC);
+    }
     public function historyAttempts(int $userId, int $quizId, int $offset, int $limit): array
     {
         $s = $this->db->prepare('SELECT id,quiz_id,score_percentage,passed,created_at,quiz_version

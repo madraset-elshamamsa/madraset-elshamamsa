@@ -144,7 +144,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         content="https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=<?php echo $lessonId; ?>" />
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
-    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=12" />
+    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=13" />
     <?php if ($hasAlphaActivity): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-alpha.css?v=1" />
     <?php endif; ?>
@@ -191,14 +191,14 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <?php endif; ?>
 </head>
 
-<body>
+<body class="el-reader-page">
 
     <header>
         <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"; ?>
     </header>
 
     <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"; ?>
-
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/announcement.php'; ?>
 
     <div class="el-reader-wrap<?php echo ($lesson['school_url'] ?? '') === 'al7an' ? ' el-reader-wrap--al7an' : ''; ?>" id="el-reader-wrap" data-el-coptic-font="avva">
 

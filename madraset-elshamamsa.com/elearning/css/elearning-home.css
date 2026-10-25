@@ -11,6 +11,10 @@
     --home-border: #d4e2ee;
     --home-gold: #8b5c0d;
     --home-gold-soft: #fff2d4;
+    --home-bronze: #87552c;
+    --home-bronze-soft: #f6e4d2;
+    --home-silver: #536477;
+    --home-silver-soft: #e8eef4;
     --home-taqs: var(--taqs, #6d4c41);
     --home-al7an: var(--al7an, #7e4296);
     --home-coptic: var(--coptic, #880e4f);
@@ -27,6 +31,10 @@ html[data-mdb-theme="dark"] .el-home-page {
     --home-border: #40556b;
     --home-gold: #f1c86c;
     --home-gold-soft: #3e331e;
+    --home-bronze: #f1bd91;
+    --home-bronze-soft: #4b3526;
+    --home-silver: #cad8e8;
+    --home-silver-soft: #354354;
     --home-taqs: #e4bba4; /* Shared dark brown is too dim for small text here. */
     --home-al7an: var(--al7an, #b794d1);
     --home-coptic: var(--coptic, #f48fb1);
@@ -311,6 +319,77 @@ html[data-mdb-theme="dark"] .home-art-night { display: block; }
     .el-home-page .catalog-card h3 { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { .el-home-page .catalog-card { transition: none; } }
+
+/* MDB supplies the cards and table. Shelves and medal presentation are scoped
+   exceptions: MDB has no cabinet layout. Colors inherit the home theme tokens. */
+.el-home-page .home-trophy-cabinet { background: var(--home-soft); border: 1px solid var(--home-border); border-radius: 18px; }
+.el-home-page .home-trophy-cabinet .el-badge-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; }
+.el-home-page .home-trophy-cabinet .el-badge-item { display: flex; flex-direction: column; text-align: center; gap: 12px; padding: 20px 12px 16px; border: 0; border-bottom: 6px solid var(--home-border); background: var(--home-surface); border-radius: 16px 16px 6px 6px; box-shadow: 0 6px 0 var(--home-soft); opacity: 1; }
+.el-home-page .home-trophy-cabinet .el-badge-item__icon { width: 76px; height: 76px; font-size: 1.8rem; color: var(--home-muted); background: var(--home-soft); border: 2px dashed var(--home-border); }
+.el-home-page .home-trophy-cabinet .is-earned .el-badge-item__icon { background: var(--home-gold-soft); color: var(--home-gold); border: 3px solid var(--home-gold); box-shadow: 0 4px 0 var(--home-border); }
+.el-home-page .home-trophy-cabinet .is-earned[data-tier="bronze"] .el-badge-item__icon { color: var(--home-bronze); background: var(--home-bronze-soft); border-color: var(--home-bronze); }
+.el-home-page .home-trophy-cabinet .is-earned[data-tier="silver"] .el-badge-item__icon { color: var(--home-silver); background: var(--home-silver-soft); border-color: var(--home-silver); }
+.el-home-page .home-medal-tier { color: var(--home-gold); font-weight: 700; }
+.el-home-page .home-trophy-cabinet .el-badge-item__description { font-size: .85rem; color: var(--home-muted); }
+.el-home-page .home-trophy-cabinet .el-badge-item__state { margin-top: auto; color: var(--home-muted); }
+.el-home-page .home-trophy-cabinet .is-earned .el-badge-item__state { color: var(--mdb-success-text-emphasis, #146c43); }
+.el-home-page .learner-quiz-summary { max-width: 760px; margin-inline: auto; border: 1px solid var(--home-border); background: var(--home-surface); box-shadow: none; }
+.el-home-page .home-quiz-score { font-size: clamp(2rem, 6vw, 3rem); color: var(--home-ink); }
+.el-home-page #home-saved-filters :is(input, select) { min-height: 44px; }
+.el-home-page #home-badge-filters .btn { min-height: 44px; }
+.el-home-page .home-badge-progress { margin-top: auto; }
+.el-home-page .home-badge-progress .progress { height: 6px; background: var(--home-border); }
+.el-home-page .home-badge-progress .progress-bar { background: var(--home-blue); }
+.el-home-page .is-earned .home-badge-progress .progress-bar { background: var(--home-gold); }
+/* MDB handles pills/cards/list rows. Native horizontal overflow keeps the three
+   subject columns together on phones; no carousel/drag dependency is needed. */
+.el-home-page #el-quiz-stages { flex-wrap: nowrap; overflow-x: auto; padding-block: 4px 10px; }
+.el-home-page #el-quiz-stages .nav-link { flex: 1 0 auto; white-space: nowrap; min-height: 44px; border: 1px solid var(--home-border); color: var(--home-blue); background: var(--home-surface); border-radius: 30px; font-size: .8rem; }
+.el-home-page #el-quiz-stages .nav-link.active { color: var(--home-surface); background: var(--home-blue); border-color: var(--home-blue); }
+.el-home-page .home-quiz-scroll { overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x proximity; padding-bottom: 10px; }
+.el-home-page :is(#el-quiz-stages, .home-quiz-scroll) { scrollbar-width: thin; scrollbar-color: var(--home-border) transparent; }
+.el-home-page .home-quiz-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; min-width: 660px; }
+.el-home-page .home-quiz-column { border: 1px solid var(--home-border); background: var(--home-surface); box-shadow: none; scroll-snap-align: start; }
+.el-home-page .home-quiz-column { min-height: 210px; }
+.el-home-page .el-achievement-share { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(560px, 92vw); max-height: calc(100dvh - 32px); overflow: auto; border: 1px solid var(--home-border); color: var(--home-ink); background: var(--home-surface); }
+.el-home-page .el-achievement-share:not([open]) { display: none; }
+.el-home-page .el-achievement-share::backdrop { background: rgb(0 0 0 / .45); }
+.el-home-page .el-achievement-share .btn { min-height: 44px; }
+.el-home-page #home-profile { background: var(--home-surface); border: 1px solid var(--home-border); border-radius: 14px; scroll-margin-top: 190px; }
+.el-home-page #home-profile > summary { min-height: 48px; cursor: pointer; font-weight: 700; }
+.el-home-page #home-profile .learner-profile { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+@media (max-width: 767px) { .el-home-page #home-profile { scroll-margin-top: 115px; } }
+.el-home-page .home-quiz-column[data-subject="taqs"] h4 { color: var(--home-taqs); }
+.el-home-page .home-quiz-column[data-subject="al7an"] h4 { color: var(--home-al7an); }
+.el-home-page .home-quiz-column[data-subject="coptic"] h4 { color: var(--home-coptic); }
+.el-home-page .home-quiz-row:last-child { border-bottom: 0 !important; }
+.el-home-page .home-quiz-status { flex: 0 0 44px; width: 44px; min-height: 44px; padding: 8px; font-size: 1rem; background: var(--home-soft); border: 1px solid var(--home-border); border-radius: 12px; box-shadow: none; }
+.el-home-page .home-quiz-status[data-state="passed"] { background: var(--mdb-success-bg-subtle, var(--home-soft)); }
+.el-home-page .home-quiz-status[data-state="retry"] { background: var(--home-gold-soft); }
+.el-home-page .home-quiz-status:focus-visible, .el-home-page .home-quiz-scroll:focus-visible { outline: 3px solid var(--home-blue); outline-offset: 3px; }
+.el-home-page .home-quiz-swipe { display: none; }
+.el-home-page #el-quiz-detail { scroll-margin-top: 190px; }
+@media (max-width: 767px) {
+    .el-home-page .home-trophy-cabinet .el-badge-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+    .el-home-page .home-trophy-cabinet .el-badge-item { padding: 16px 8px 12px; }
+    .el-home-page .home-trophy-cabinet .el-badge-item__icon { width: 62px; height: 62px; font-size: 1.5rem; }
+    .el-home-page .home-quiz-columns { min-width: 750px; }
+    .el-home-page .home-quiz-swipe { display: block; }
+    .el-home-page #el-quiz-detail { scroll-margin-top: 115px; }
+}
+/* Short opacity/transform-only motion never delays interaction or hides content
+   when scripts fail. Movement is opt-in to the OS no-preference setting. */
+@media (prefers-reduced-motion: no-preference) {
+    .el-home-page .home-view:not([hidden]) { animation: home-panel-arrive 180ms ease-out; }
+    .el-home-page .home-trophy-cabinet .el-badge-item { animation: home-panel-arrive 180ms ease-out; }
+    .el-home-page :is(.home-trophy-cabinet .el-badge-item__icon, .home-stage__circle, .btn, .catalog-card) { transition: transform 150ms ease-out, box-shadow 150ms ease-out; }
+    .el-home-page .btn:active { transform: scale(.98); }
+    @media (hover: hover) {
+        .el-home-page .catalog-card:hover { transform: translateY(-3px); }
+        .el-home-page .home-trophy-cabinet .el-badge-item:hover .el-badge-item__icon { transform: translateY(-3px) rotate(-3deg); }
+    }
+}
+@keyframes home-panel-arrive { from { opacity: .65; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 @media (max-width: 359px) {
     .el-home-page .catalog-subjects { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

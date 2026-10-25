@@ -13,14 +13,14 @@
             <button id="learner-skip-avatar" type="button" class="btn btn-link w-100 mt-2">أختارها بعدين</button>
         </fieldset>
         <fieldset id="learner-stage-step" class="border-0 p-0 m-0" hidden>
-            <legend class="visually-hidden">هنبدأ من أي مرحلة؟</legend>
+            <legend class="visually-hidden">هنبدأ من أي مستوى؟</legend>
             <button id="learner-back" type="button" class="btn btn-link px-0 mb-2">→ رجوع</button>
             <div class="learner-stage-choices my-3">
                 <?php foreach ($homeStages as $stage): ?>
-                <label class="learner-choice"><input type="radio" name="learner_stage" value="<?= htmlspecialchars($stage['key']) ?>"><span class="learner-choice__body"><i class="<?= htmlspecialchars($stage['icon']) ?>" aria-hidden="true"></i><strong><?= htmlspecialchars($stage['label']) ?></strong></span></label>
+                <label class="learner-choice"><input type="radio" name="learner_stage" value="<?= htmlspecialchars($stage['key']) ?>"><span class="learner-choice__body"><i class="<?= htmlspecialchars($stage['icon']) ?>" aria-hidden="true"></i><strong><?= htmlspecialchars($stage['level_label']) ?></strong></span></label>
                 <?php endforeach; ?>
             </div>
-            <button id="learner-confirm" type="submit" class="btn btn-primary w-100" disabled>دي مرحلتي · نبدأ الرحلة ←</button>
+            <button id="learner-confirm" type="submit" class="btn btn-primary w-100" disabled>ده مستواي · نبدأ الرحلة ←</button>
         </fieldset>
         <p id="learner-save-status" class="small home-muted mt-3 mb-0" role="status" aria-live="polite"></p>
     </form>

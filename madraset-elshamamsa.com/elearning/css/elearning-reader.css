@@ -467,6 +467,21 @@
     }
 }
 
+/* Shared Zico clears the reader's sticky completion controls on small screens.
+   Its existing infinite pulse is disabled here to keep lesson reading still. */
+.el-reader-page .chatbot-toggler { animation: none; }
+@media (max-width: 767px) {
+    .el-reader-page .chatbot-toggler { bottom: 100px; right: 12px; }
+    .el-reader-page .chatbot { bottom: 160px; max-height: calc(100dvh - 180px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .el-reader-page .el-achievement-toast.is-visible { animation: reader-award-arrive 260ms ease-out; }
+}
+@keyframes reader-award-arrive { from { opacity: 0; transform: translate(-50%, 8px) scale(.98); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) {
+    .el-reader-page :is(.chatbot, .chatbot-toggler, .chatbot-toggler-avatar, .el-achievement-toast) { animation: none; transition: none; }
+}
+
 /* ── Footer CTA Bar ─────────────────────────────────────── */
 .el-reader-cta {
     max-width: 960px;

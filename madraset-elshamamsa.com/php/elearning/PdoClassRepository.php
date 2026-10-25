@@ -153,6 +153,24 @@ final class PdoClassRepository
     {
         $this->query('INSERT INTO el_class_roster (class_year_id,name) VALUES (?,?)',[$class,$name]); return (int)$this->db->lastInsertId();
     }
+    public function classHasCourse(int $class,int $course): bool
+    {
+        return (bool)$this->query('SELECT course_id FROM el_class_year_courses WHERE class_year_id=? AND course_id=? FOR UPDATE',[$class,$course])->fetchColumn();
+    }
+    public function courseSubmitter(int $course,int $account): bool
+    {
+        // Historical saved attempts remain valid admission evidence, as in course reports.
+        return (bool)$this->query('SELECT a.id FROM el_quiz_attempts a JOIN el_quizzes q ON q.id=a.quiz_id JOIN el_lessons l ON l.id=q.lesson_id WHERE l.course_id=? AND a.user_id=? LIMIT 1',[$course,$account])->fetchColumn();
+    }
+    public function linkedEntry(int $class,int $account): ?array
+    {
+        // Current read after the class lock observes any admission that just committed.
+        return $this->query('SELECT id FROM el_class_roster WHERE class_year_id=? AND account_id=? LIMIT 1 FOR UPDATE',[$class,$account])->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+    public function admitEntry(int $class,string $name,int $account): int
+    {
+        $this->query('INSERT INTO el_class_roster (class_year_id,name,account_id) VALUES (?,?,?)',[$class,$name,$account]); return (int)$this->db->lastInsertId();
+    }
     public function updateEntry(int $class,int $id,string $name,?int $account): void
     {
         $this->query('UPDATE el_class_roster SET name=?,account_id=?,revision=revision+1 WHERE class_year_id=? AND id=?',[$name,$account,$class,$id]);

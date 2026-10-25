@@ -4,7 +4,7 @@
     if (!setup) return;
     const form = get('learner-form'), road = get('learner-road-content');
     const avatarKeys = Array.from(form.querySelectorAll('[name="learner_avatar"]'), el => el.value);
-    let state = null, mode = 'first', busy = false, externalBusy = false, dismissed = false, opened = false;
+    let state = null, mode = 'first', busy = false, externalBusy = false, dismissed = false, opened = false, editing = false;
     const message = text => { get('learner-save-status').textContent = text; };
     function avatar(target, key) {
         target.replaceChildren();
@@ -27,19 +27,19 @@
     function step(name, focus = true) {
         get('learner-avatar-step').hidden = name !== 'avatar'; get('learner-stage-step').hidden = name !== 'stage';
         get('learner-back').hidden = mode === 'stage';
-        get('learner-setup-title').textContent = name === 'avatar' ? 'مين شبهك؟' : 'هنبدأ من أي مرحلة؟';
+        get('learner-setup-title').textContent = name === 'avatar' ? 'مين شبهك؟' : 'هنبدأ من أي مستوى؟';
         updateButtons();
         if (focus) { const heading = get('learner-setup-title'); heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
     }
-    function open(nextMode = 'first') {
+    function open(nextMode = 'first', fromProfile = false) {
         if (!state?.authenticated || busy || externalBusy) return;
-        mode = nextMode; opened = true; setup.hidden = false; road.hidden = true;
+        mode = nextMode; editing = fromProfile; opened = true; setup.hidden = false; road.hidden = true;
         form.querySelectorAll('[name="learner_avatar"]').forEach(el => { el.checked = el.value === state.avatar_key; });
         form.querySelectorAll('[name="learner_stage"]').forEach(el => { el.checked = mode !== 'first' && el.value === state.home_stage; });
         get('learner-next').textContent = mode === 'avatar' ? 'حفظ الشخصية' : 'كمّل ←';
         get('learner-skip-avatar').textContent = mode === 'avatar' ? 'من غير صورة' : 'أختارها بعدين';
-        get('learner-cancel').textContent = mode === 'first' ? 'استكشف دلوقتي' : 'إلغاء';
-        message(!state.storage_available ? 'حفظ المرحلة مش متاح دلوقتي. تقدر تستكشف كل المناهج.' : !state.avatar_storage_available ? 'حفظ الشخصية مش متاح دلوقتي. تقدر تختار مرحلتك وتكمّل.' : '');
+        get('learner-cancel').textContent = !editing && mode === 'first' ? 'استكشف دلوقتي' : 'إلغاء';
+        message(!state.storage_available ? 'حفظ المستوى مش متاح دلوقتي. تقدر تستكشف كل المناهج.' : !state.avatar_storage_available ? 'حفظ الشخصية مش متاح دلوقتي. تقدر تختار مستواك وتكمّل.' : '');
         document.dispatchEvent(new CustomEvent('elearning:view-request', { detail: 'journey' }));
         step(mode === 'stage' ? 'stage' : 'avatar');
         setup.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -53,12 +53,12 @@
         if (data.authenticated) {
             avatar(get('learner-profile-avatar'), data.avatar_key); avatar(get('learner-shortcut-avatar'), data.avatar_key);
             get('learner-profile-name').textContent = get('el-user-name').textContent || 'ملفي';
-            get('learner-profile-stage').textContent = data.stages.find(s => s.key === data.home_stage)?.label || 'لسه مختارتش مرحلتك';
+            get('learner-profile-stage').textContent = data.stages.find(s => s.key === data.home_stage)?.level_label || 'لسه مختارتش مستواك';
             get('learner-edit-avatar').disabled = !data.avatar_storage_available;
             get('learner-edit-stage').disabled = !data.storage_available;
-            get('learner-profile-storage').textContent = !data.storage_available ? 'حفظ المرحلة والشخصية غير متاح حالياً.' : !data.avatar_storage_available ? 'حفظ الشخصية غير متاح حالياً؛ مرحلتك تفضل محفوظة.' : '';
+            get('learner-profile-storage').textContent = !data.storage_available ? 'حفظ المستوى والشخصية غير متاح حالياً.' : !data.avatar_storage_available ? 'حفظ الشخصية غير متاح حالياً؛ مستواك يفضل محفوظ.' : '';
         }
-        const explicitContent = ['#my-quizzes', '#home-quizzes', '#learning-road'].includes(window.location.hash);
+        const explicitContent = ['#my-quizzes', '#home-quizzes', '#learning-road', '#home-profile'].includes(window.location.hash);
         if (!opened && data.authenticated && !data.home_stage && !dismissed && !explicitContent && !get('home-journey').hidden) open();
         updateButtons();
     }
@@ -73,7 +73,7 @@
             const result = await window.ElearningApi.postJson('/api/index.php/elearning/journey', input);
             dismissed = true; close();
             document.dispatchEvent(new CustomEvent('elearning:preferences-saved', { detail: result }));
-            if (mode !== 'first') document.dispatchEvent(new CustomEvent('elearning:view-request', { detail: 'achievements' }));
+            if (editing) document.dispatchEvent(new CustomEvent('elearning:view-request', { detail: 'profile' }));
             else get('learning-road').focus();
         } catch (error) {
             message(error.status === 401 || error.status === 403 ? 'سجّل دخولك من جديد عشان تحفظ اختيارك.' : 'تعذّر تأكيد حفظ اختيارك. اختياراتك لسه هنا؛ جرّب تاني.');
@@ -85,9 +85,9 @@
     get('learner-next').addEventListener('click', () => mode === 'avatar' ? save(state.home_stage) : step('stage'));
     get('learner-skip-avatar').addEventListener('click', () => { form.querySelectorAll('[name="learner_avatar"]').forEach(el => { el.checked = false; }); if (mode === 'avatar') save(state.home_stage); else step('stage'); });
     get('learner-back').addEventListener('click', () => step('avatar'));
-    get('learner-cancel').addEventListener('click', () => { if (busy) return; dismissed = true; close(); if (mode !== 'first') document.dispatchEvent(new CustomEvent('elearning:view-request', { detail: 'achievements' })); else get('learning-road').focus(); });
-    get('learner-edit-avatar').addEventListener('click', () => open(state.home_stage ? 'avatar' : 'first'));
-    get('learner-edit-stage').addEventListener('click', () => open(state.home_stage ? 'stage' : 'first'));
+    get('learner-cancel').addEventListener('click', () => { if (busy) return; dismissed = true; close(); if (editing) document.dispatchEvent(new CustomEvent('elearning:view-request', { detail: 'profile' })); else get('learning-road').focus(); });
+    get('learner-edit-avatar').addEventListener('click', () => open(state.home_stage ? 'avatar' : 'first', true));
+    get('learner-edit-stage').addEventListener('click', () => open(state.home_stage ? 'stage' : 'first', true));
     form.addEventListener('change', updateButtons);
     form.addEventListener('submit', event => { event.preventDefault(); save(form.querySelector('[name="learner_stage"]:checked')?.value); });
     document.addEventListener('elearning:journey', event => render(event.detail));

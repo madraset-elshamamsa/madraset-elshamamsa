@@ -157,9 +157,14 @@ final class GamificationService
                     'current_weeks' => $currentStreak,
                     'best_weeks' => $bestStreak,
                 ],
-                'badges' => $this->repository->getBadgeCatalog($userId),
+                'badges' => GamificationPolicy::withProgress($this->repository->getBadgeCatalog($userId), $stats, [
+                    'active_days'=>(int) $week['active_days'], 'target_days'=>(int) $week['target_days'],
+                ]),
             ],
-            'new_badges' => $newBadges,
+            'new_badges' => GamificationPolicy::withProgress(array_map(
+                static fn(array $badge): array => $badge + ['earned' => true],
+                $newBadges
+            ), $stats, []),
         ];
     }
 

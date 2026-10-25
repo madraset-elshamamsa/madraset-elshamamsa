@@ -105,4 +105,19 @@ final class PdoLessonSocialRepository
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function savedLessonMetadata(int $userId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT l.id, l.name, l.summary, l.content_path, l.course_id, l.to_publish,
+                    c.name AS course_name, c.url AS course_slug,
+                    s.name AS school_name, s.url AS school_slug
+             FROM el_lesson_likes liked JOIN el_lessons l ON l.id = liked.lesson_id
+             JOIN el_courses c ON c.id = l.course_id LEFT JOIN el_schools s ON s.id = c.school_id
+             WHERE liked.user_id = :user_id AND l.to_publish = 1
+             ORDER BY liked.created_at DESC, l.id DESC'
+        );
+        $stmt->execute([':user_id'=>$userId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
