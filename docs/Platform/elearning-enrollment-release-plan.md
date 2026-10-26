@@ -39,6 +39,15 @@ scroll horizontally without widening the page. Independent review's standalone
 focus-restoration privacy finding was fixed and rechecked. Final UI review and
 publishing remain pending.
 
+Review refinements: name the Staff lesson selector **نتائج اختبار الدرس** so the
+first/best score, attempt history and saved answers are discoverable. The local
+reader fixture now supplies public star statistics; the production social GET
+already returns counts for signed-out visitors (verified without credentials).
+Saving a like still requires authentication. Match the invitation and completion
+controls to the rendered lesson width with a resize observer, preserving each
+interactive activity's existing width and readable typography. Desktop and phone
+geometry checks confirm identical widths and horizontal offsets.
+
 ## Published enrollment release
 
 > 2026-10-26 | ARCHITECTURE_APPROVED SQL_APPROVED | Approved for production release

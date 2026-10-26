@@ -18,7 +18,7 @@
 <div class="row g-3 mb-3">
 <div class="col-12"><p id="staff-course-choices-label" class="form-label fw-bold mb-2">١. اختَر المنهج</p><div id="staff-course-choices" class="d-flex flex-wrap gap-2" role="group" aria-labelledby="staff-course-choices-label"></div><label class="visually-hidden" for="staff-enrolled-course">المنهج المختار</label><select id="staff-enrolled-course" hidden></select></div>
 <div class="col-6"><label class="form-label fw-bold" for="staff-enrolled-class">٢. السنة الدراسية</label><select id="staff-enrolled-class" class="form-select form-select-lg" disabled></select></div>
-<div class="col-6"><label class="form-label fw-bold" for="staff-enrolled-quiz">٣. الدرس <span class="fw-normal small">(اختياري)</span></label><select id="staff-enrolled-quiz" class="form-select form-select-lg" disabled></select></div>
+<div class="col-6"><label class="form-label fw-bold" for="staff-enrolled-quiz">٣. نتائج اختبار الدرس</label><select id="staff-enrolled-quiz" class="form-select form-select-lg" disabled></select></div>
 <div class="col-6 col-md-8"><label class="form-label" for="staff-enrolled-search">ابحث عن طالب</label><input id="staff-enrolled-search" type="search" class="form-control form-control-lg" placeholder="اسم الطالب" maxlength="100"></div>
 <div class="col-6 col-md-4"><label class="form-label" for="staff-enrolled-admission">الفصل</label><select id="staff-enrolled-admission" class="form-select form-select-lg"><option value="all">كل الطلاب</option><option value="admitted">في الفصل</option><option value="not_admitted">خارج الفصل</option></select></div>
 </div>

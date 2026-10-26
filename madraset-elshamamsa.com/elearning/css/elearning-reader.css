@@ -99,6 +99,8 @@
 }
 
 /* ── Lesson Content Typography ──────────────────────────── */
+/* MDB cannot align siblings to an activity-dependent rendered content width. */
+#el-reader-invitation { width: 100%; max-width: 960px; margin-inline: auto; }
 .el-lesson-content {
     max-width: 78ch;
     margin-inline: auto;

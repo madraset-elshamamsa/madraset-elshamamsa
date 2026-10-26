@@ -24,6 +24,20 @@
     const achievementToastIcon = document.getElementById('el-achievement-toast-icon');
     const copticFontSelect = document.getElementById('el-coptic-font-select');
 
+    // Interactive lessons have different content widths. Keep the invitation and
+    // completion controls aligned to the rendered lesson, including font changes.
+    function alignReaderSurfaces() {
+        if (!content) return;
+        const width = content.getBoundingClientRect().width;
+        if (!width) return;
+        const footer = document.querySelector('.el-reader-cta');
+        if (invitation) invitation.style.maxWidth = width + 'px';
+        if (footer) footer.style.maxWidth = width + 'px';
+    }
+    alignReaderSurfaces();
+    if (content && window.ResizeObserver) new window.ResizeObserver(alignReaderSurfaces).observe(content);
+    window.addEventListener('resize', alignReaderSurfaces);
+
     const COPTIC_FONT_KEY = 'el-coptic-font';
     const COPTIC_FONT_VALUES = ['avva', 'noto'];
     let inProgressFired = false;
