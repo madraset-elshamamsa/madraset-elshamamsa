@@ -144,7 +144,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         content="https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=<?php echo $lessonId; ?>" />
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
-    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=13" />
+    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=14" />
     <?php if ($hasAlphaActivity): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-alpha.css?v=1" />
     <?php endif; ?>
@@ -511,7 +511,8 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
 
     <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"; ?>
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
-    <script src="/elearning/js/elearning-api.js?v=1"></script>
+    <script src="/elearning/js/elearning-api.js?v=2"></script>
+    <script src="/elearning/js/elearning-enrollment.js?v=1"></script>
     <script>
         window.ElearningPage = <?php echo json_encode([
             'type' => 'reader',
@@ -521,7 +522,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
             'loginUrl' => '/login.php?redirect=' . urlencode('/elearning/Lessons/reader.php?id=' . $lessonId)
         ], JSON_UNESCAPED_SLASHES); ?>;
     </script>
-    <script src="/elearning/js/elearning-reader.js?v=11"></script>
+    <script src="/elearning/js/elearning-reader.js?v=13"></script>
     <?php if ($copticWritingActivity !== null): ?>
         <script src="/elearning/js/coptic-keyboard.js?v=2" defer></script>
         <script src="/elearning/js/elearning-coptic-writing.js?v=2" defer></script>

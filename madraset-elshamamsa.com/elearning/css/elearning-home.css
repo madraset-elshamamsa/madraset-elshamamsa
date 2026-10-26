@@ -379,15 +379,34 @@ html[data-mdb-theme="dark"] .home-art-night { display: block; }
 }
 /* Short opacity/transform-only motion never delays interaction or hides content
    when scripts fail. Movement is opt-in to the OS no-preference setting. */
+/* MDB has no theme-token illustration gradient or stage halo. These decorative
+   surfaces use existing colors and never change layout or obscure controls. */
+.el-home-page .home-banner__copy {
+    background: linear-gradient(125deg, var(--home-soft), var(--home-surface));
+}
+.el-home-page .home-years {
+    background: linear-gradient(160deg, var(--home-surface) 65%, var(--home-soft));
+}
+.el-home-page .home-trophy-cabinet {
+    background: radial-gradient(ellipse at top, var(--home-gold-soft), transparent 70%);
+}
 @media (prefers-reduced-motion: no-preference) {
     .el-home-page .home-view:not([hidden]) { animation: home-panel-arrive 180ms ease-out; }
     .el-home-page .home-trophy-cabinet .el-badge-item { animation: home-panel-arrive 180ms ease-out; }
     .el-home-page :is(.home-trophy-cabinet .el-badge-item__icon, .home-stage__circle, .btn, .catalog-card) { transition: transform 150ms ease-out, box-shadow 150ms ease-out; }
     .el-home-page .btn:active { transform: scale(.98); }
+    .el-home-page .home-stage[aria-current="step"] .home-stage__circle {
+        animation: home-stage-welcome 900ms ease-out 1;
+    }
     @media (hover: hover) {
         .el-home-page .catalog-card:hover { transform: translateY(-3px); }
         .el-home-page .home-trophy-cabinet .el-badge-item:hover .el-badge-item__icon { transform: translateY(-3px) rotate(-3deg); }
+        .el-home-page .home-stage:hover .home-stage__circle { transform: translateY(-2px); }
     }
+}
+@keyframes home-stage-welcome {
+    from { box-shadow: 0 0 0 0 var(--home-border); }
+    to { box-shadow: 0 0 0 9px transparent; }
 }
 @keyframes home-panel-arrive { from { opacity: .65; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 @media (max-width: 359px) {
@@ -415,3 +434,11 @@ html[data-mdb-theme="dark"] .home-art-night { display: block; }
     .el-home-page .home-saved-table th, .el-home-page .home-saved-table td { padding: 12px 8px; }
     .el-home-page .home-saved-table th[scope="row"] { overflow-wrap: anywhere; }
 }
+
+/* MDB has no logical minimum touch target utility or stable catalog result floor. */
+.el-home-page #home-library-tabs .nav-link,
+.el-home-page [data-enrollment-course] { min-height: 44px; }
+.el-home-page #el-lesson-search-results { min-height: 320px; }
+.el-home-page .catalog-result { display: flex; flex-direction: column; min-width: 0; }
+.el-home-page .catalog-result > .catalog-card { flex: 1; }
+.el-home-page .catalog-result > [data-enrollment-course] { flex-shrink: 0; }

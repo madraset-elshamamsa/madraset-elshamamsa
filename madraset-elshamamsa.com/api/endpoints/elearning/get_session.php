@@ -17,6 +17,8 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.p
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/csrf.php';
 
 header('Content-Type: application/json');
+header('Cache-Control: private, no-store');
+header('Vary: Cookie');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
@@ -32,6 +34,9 @@ if (!$session || !isset($session['user_id'])) {
 }
 
 $token = CSRF::generateToken('elearning-progress');
+// Session initialization can replace cache headers; keep identity responses private.
+header('Cache-Control: private, no-store');
+header('Vary: Cookie');
 
 echo json_encode([
     'authenticated' => true,

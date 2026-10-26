@@ -243,6 +243,63 @@
             status(error.status === 401 || error.status === 403 ? 'سجّل دخولك من جديد عشان تحفظ مستواك.' : 'تعذّر تأكيد حفظ اختيارك. جرّب تاني، وتقدر تكمّل تصفّح عادي.');
         } finally { saving = false; document.dispatchEvent(new CustomEvent('elearning:journey-saving', { detail: false })); journeyPane.setAttribute('aria-busy', 'false'); get('home-save-stage').disabled = !data.storage_available; get('home-save-stage').textContent = 'ده مستواي'; }
     });
+    const libraryTabs = Array.from(get('home-library-tabs').querySelectorAll('[role="tab"]'));
+    function libraryView(name) {
+        libraryTabs.forEach(tab => {
+            const active = tab.dataset.libraryView === name;
+            tab.setAttribute('aria-selected', String(active)); tab.tabIndex = active ? 0 : -1;
+            tab.classList.toggle('active', active);
+            get('home-library-' + tab.dataset.libraryView).hidden = !active;
+        });
+        if (name === 'saved' && !savedPage) loadSaved(false);
+    }
+    libraryTabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => libraryView(tab.dataset.libraryView));
+        tab.addEventListener('keydown', event => {
+            const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : ['ArrowLeft', 'ArrowRight'].includes(event.key) ? 1 - index : null;
+            if (next === null) return;
+            event.preventDefault(); libraryView(libraryTabs[next].dataset.libraryView); libraryTabs[next].focus({ preventScroll: true });
+        });
+    });
+    let coursesGeneration = 0;
+    document.addEventListener('elearning:private-reset', () => {
+        ++generation;
+        if (!data) return;
+        data = Object.assign({}, data, {
+            authenticated: false, home_stage: null, stage_achievements: [], next_stage: null,
+            stages: data.stages.map(stage => Object.assign({}, stage, { earned: false, complete: false, completed_count: 0 })),
+            subjects: data.subjects.map(item => Object.assign({}, item, { completed_count: 0 })),
+            lessons: data.lessons.map(lesson => Object.assign({}, lesson, { status: 'available' })),
+            resume_lesson_id: data.lessons[0]?.id || null
+        });
+        render();
+    });
+    document.addEventListener('elearning:enrollments', async event => {
+        const request = ++coursesGeneration;
+        const target = get('home-courses-list'), message = get('home-courses-status');
+        target.replaceChildren();
+        if (!event.detail.authenticated) {
+            ++savedGeneration; savedPage = 0; savedBusy = false;
+            get('home-saved-list').replaceChildren(); get('home-saved-table').hidden = true; get('home-saved-more').hidden = true;
+            get('home-saved-status').textContent = 'سجّل دخولك عشان تشوف دروسك المحفوظة.';
+            message.textContent = 'سجّل دخولك عشان تشوف مناهجك وتنضم لمنهج.'; return;
+        }
+        if (!event.detail.available) { message.textContent = 'الاشتراك في المناهج مش متاح دلوقتي. تقدر تستكشف كل الدروس.'; return; }
+        try {
+            const courses = await window.ElearningEnrollment.catalog();
+            if (request !== coursesGeneration) return;
+            const enrolled = courses.filter(course => window.ElearningEnrollment.isEnrolled(course.id));
+            target.replaceChildren();
+            enrolled.forEach(course => {
+                const item = node('li', null, 'card p-3 d-flex gap-3');
+                const link = node('a', course.name, 'h5 mb-0'); link.href = safeHref(course.href);
+                const leave = node('button', 'مغادرة المنهج', 'btn btn-outline-secondary align-self-start'); leave.type = 'button'; leave.dataset.enrollmentCourse = course.id; leave.dataset.courseName = course.name;
+                item.append(link, node('p', number(course.published_count) + ' درس · ' + (subjects[course.school_key] || course.school_name), 'small home-muted mb-0'), leave); target.append(item);
+            });
+            message.textContent = event.detail.error || (enrolled.length ? 'المناهج اللي انضمّيت ليها.' : 'لسه منضمتش لمنهج. استكشف المناهج واختار اللي تحب تتعلّمه.');
+            window.ElearningEnrollment.render();
+        } catch (_) { if (request !== coursesGeneration) return; message.textContent = 'تعذّر تحميل مناهجك. افتح كل المناهج وحاول تاني.'; }
+    });
     let savedGeneration = 0, savedSearchTimer;
     async function loadSaved(more) {
         if (more && savedBusy) return;
@@ -295,8 +352,8 @@
     ['home-saved-subject', 'home-saved-stage'].forEach(id => get(id).addEventListener('change', () => { clearTimeout(savedSearchTimer); loadSaved(false); }));
     get('home-saved-more').addEventListener('click', () => loadSaved(true));
     get('home-saved-retry').addEventListener('click', () => loadSaved(savedPage > 0));
-    window.addEventListener('pageshow', event => { if (event.persisted && !get('home-saved').hidden) loadSaved(false); });
-    window.addEventListener('focus', () => { if (!get('home-saved').hidden) loadSaved(false); });
+    window.addEventListener('pageshow', event => { if (event.persisted && !get('home-saved').hidden && !get('home-library-saved').hidden) loadSaved(false); });
+    window.addEventListener('focus', () => { if (!get('home-saved').hidden && !get('home-library-saved').hidden) loadSaved(false); });
     function activateView(key, options = {}) {
         if (!Object.hasOwn(viewIds, key)) return;
         tabs.forEach(tab => {
@@ -311,7 +368,7 @@
             url.hash = viewIds[key];
             window.history.replaceState(null, '', url);
         }
-        if (key === 'saved' && !savedPage) loadSaved(false);
+        if (key === 'saved' && get('home-library-saved').hidden === false && !savedPage) loadSaved(false);
         if (options.scroll) get(viewIds[key]).scrollIntoView({ block: 'start', behavior: 'instant' });
     }
     function openSection(hash, scroll = false, focus = false) {
@@ -383,6 +440,11 @@
     activateView(query.get('q')?.trim() ? 'catalog' : 'journey');
     openSection(window.location.hash, Boolean(window.location.hash));
     document.addEventListener('elearning:dashboard', event => {
+        if (!event.detail.authenticated) {
+            ++savedGeneration; savedPage = 0; savedBusy = false;
+            get('home-saved-list').replaceChildren(); get('home-saved-table').hidden = true; get('home-saved-more').hidden = true;
+            get('home-saved-status').textContent = 'سجّل دخولك عشان تشوف دروسك المحفوظة.';
+        }
         get('home-quizzes-empty').hidden = true;
         if (generation > 0 || data) return;
         const initial = event.detail.journey;

@@ -114,11 +114,11 @@ final class PdoClassRepository
     public function roster(int $class,int $offset,int $limit): array
     {
         // Limits are validated integers, not user SQL fragments.
-        return $this->query('SELECT id,name,account_id,revision FROM el_class_roster WHERE class_year_id=? ORDER BY id LIMIT '.(int)$limit.' OFFSET '.(int)$offset,[$class])->fetchAll(PDO::FETCH_ASSOC);
+        return $this->query('SELECT id,name,account_id,revision FROM el_class_roster WHERE class_year_id=? AND NOT EXISTS (SELECT 1 FROM el_class_admission_state st WHERE st.roster_id=el_class_roster.id AND st.active=0) ORDER BY id LIMIT '.(int)$limit.' OFFSET '.(int)$offset,[$class])->fetchAll(PDO::FETCH_ASSOC);
     }
     public function entry(int $class,int $id,bool $lock=false): ?array
     {
-        return $this->query('SELECT id,name,account_id,revision FROM el_class_roster WHERE class_year_id=? AND id=?'.($lock?' FOR UPDATE':''),[$class,$id])->fetch(PDO::FETCH_ASSOC) ?: null;
+        return $this->query('SELECT id,name,account_id,revision,COALESCE((SELECT st.active FROM el_class_admission_state st WHERE st.roster_id=el_class_roster.id),1) admitted FROM el_class_roster WHERE class_year_id=? AND id=?'.($lock?' FOR UPDATE':''),[$class,$id])->fetch(PDO::FETCH_ASSOC) ?: null;
     }
     public function audit(int $actor,string $action,?int $class,array $before,array $after): void
     {
@@ -153,9 +153,23 @@ final class PdoClassRepository
     {
         $this->query('INSERT INTO el_class_roster (class_year_id,name) VALUES (?,?)',[$class,$name]); return (int)$this->db->lastInsertId();
     }
-    public function classHasCourse(int $class,int $course): bool
+    public function classHasCourse(int $class,int $course,bool $lock=false): bool
     {
-        return (bool)$this->query('SELECT course_id FROM el_class_year_courses WHERE class_year_id=? AND course_id=? FOR UPDATE',[$class,$course])->fetchColumn();
+        return (bool)$this->query('SELECT course_id FROM el_class_year_courses WHERE class_year_id=? AND course_id=?'.($lock?' FOR UPDATE':''),[$class,$course])->fetchColumn();
+    }
+    public function requireEnrollments(): void
+    {
+        try { $this->query('SELECT user_id,course_id,active FROM el_course_enrollments WHERE 1=0'); $this->query('SELECT roster_id,active FROM el_class_admission_state WHERE 1=0'); }
+        catch (PDOException $e) { if (in_array((int)($e->errorInfo[1]??0),[1146,1054],true)) throw new QuizException('Course enrollment setup is not available',503); throw $e; }
+    }
+    public function activeEnrollment(int $course,int $account): bool
+    {
+        return (int)$this->query('SELECT active FROM el_course_enrollments WHERE user_id=? AND course_id=? FOR UPDATE',[$account,$course])->fetchColumn()===1;
+    }
+    public function setAdmission(int $class,int $id,bool $active,int $actor): void
+    {
+        $this->query('INSERT INTO el_class_admission_state (roster_id,active,updated_at,actor_id) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE active=VALUES(active),updated_at=VALUES(updated_at),actor_id=VALUES(actor_id)',[$id,$active?1:0,(new DateTimeImmutable('now',new DateTimeZone('Africa/Cairo')))->format('Y-m-d H:i:s'),$actor]);
+        $this->query('UPDATE el_class_roster SET revision=revision+1 WHERE class_year_id=? AND id=?',[$class,$id]);
     }
     public function courseSubmitter(int $course,int $account): bool
     {

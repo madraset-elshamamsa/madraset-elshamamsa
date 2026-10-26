@@ -41,6 +41,7 @@ final class ClassRosterService
     }
     public function account(int $actor,int $class,int $id): array
     {
+        $this->auth->coordinator($actor);
         $this->auth->classAccess($actor,$class);
         if (!$this->repository->classYear($class)) throw new QuizException('Class not found',404);
         return $this->repository->account($id) ?? throw new QuizException('Account not found',404);
@@ -51,12 +52,14 @@ final class ClassRosterService
             $class=isset($input['class_year_id'])?self::id($input['class_year_id']):0;
             $this->repository->lockActor($actor,$class);
             $action=$input['action']??'';
-            if ($area==='roster' && $action==='admit') {
+            if ($area==='roster' && in_array($action,['admit','unadmit'],true)) {
                 $course=self::id($input['course_id']??null);
                 $this->repository->requireCourseReporting();
                 $this->repository->lockCourseAssignment($actor,$course);
             }
             if ($area==='roster') $this->auth->classAccess($actor,self::id($class)); else $this->auth->coordinator($actor);
+            // Manual account linking remains a coordinator maintenance tool.
+            if ($area==='roster' && in_array($action,['add','update'],true)) $this->auth->coordinator($actor);
             $scope=$class?$this->repository->classYear($class,true):null;
             if ($class && !$scope) throw new QuizException('Class not found',404);
             $before=[]; $after=[];
@@ -84,15 +87,25 @@ final class ClassRosterService
                 $this->repository->addCourse($class,$course); $after=['course_id'=>$course];
             } elseif ($area==='roster' && $action==='add') {
                 $after=['id'=>$this->repository->addEntry($class,self::name($input['name']??null))];
-            } elseif ($area==='roster' && $action==='admit') {
+            } elseif ($area==='roster' && in_array($action,['admit','unadmit'],true)) {
                 $this->auth->courseAccess($actor,$course);
-                if (!$this->repository->classHasCourse($class,$course)) throw new QuizException('Class does not include this course',409);
+                $this->repository->requireEnrollments();
+                if (!$this->repository->classHasCourse($class,$course,true)) throw new QuizException('Class does not include this course',409);
                 $account=self::id($input['account_id']??null);
-                if (!$this->repository->courseSubmitter($course,$account)) throw new QuizException('Account has no course submissions',409);
+                if ($action==='admit' && !$this->repository->activeEnrollment($course,$account)) throw new QuizException('Active course enrollment required',409);
                 $student=$this->repository->account($account)??throw new QuizException('Account not found',404);
-                if ($this->repository->linkedEntry($class,$account)) throw new QuizException('Account already belongs to this class',409);
                 $name=self::name($student['name']);
-                $after=['id'=>$this->repository->admitEntry($class,$name,$account),'name'=>$name,'account_id'=>$account,'course_id'=>$course];
+                $existing=$this->repository->linkedEntry($class,$account);
+                if ($existing) {
+                    $before=$this->repository->entry($class,(int)$existing['id'],true);
+                    if (self::id($input['roster_id']??null)!==(int)$before['id'] || self::id($input['revision']??null)!==(int)$before['revision']) throw new QuizException('Student changed; reload',409);
+                    $id=(int)$before['id'];
+                    $this->repository->setAdmission($class,$id,$action==='admit',$actor);
+                } else {
+                    if ($action==='unadmit') throw new QuizException('Student not found',404);
+                    $id=$this->repository->admitEntry($class,$name,$account);
+                }
+                $after=['id'=>$id,'name'=>$name,'account_id'=>$account,'course_id'=>$course,'admitted'=>$action==='admit'];
             } elseif ($area==='roster' && $action==='update') {
                 $id=self::id($input['roster_id']??null); $before=$this->repository->entry($class,$id,true)??throw new QuizException('Student not found',404);
                 if (self::id($input['revision']??null)!==(int)$before['revision']) throw new QuizException('Student changed; reload',409);

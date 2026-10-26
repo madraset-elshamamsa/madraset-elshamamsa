@@ -616,3 +616,6 @@
     text-align: left;
     unicode-bidi: isolate;
 }
+
+/* MDB has no minimum touch target utility for the enrollment action. */
+#el-reader-wrap [data-enrollment-course] { min-height: 44px; }

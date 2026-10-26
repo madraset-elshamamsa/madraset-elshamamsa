@@ -383,7 +383,7 @@
     }
 
     function showQuizMessage(message, needsLogin) {
-        if (!quizInTab) return;
+        if (!quizPanel) return;
         const target = document.getElementById('el-quiz-content');
         quizPanel.style.display = 'block';
         target.replaceChildren(quizNode('p', message, 'mb-3'));
@@ -394,8 +394,43 @@
         }
     }
 
+    document.addEventListener('elearning:private-reset', function () {
+        ++quizRequest;
+        inProgressFired = false;
+        window.removeEventListener('scroll', checkScrollProgress);
+        if (statusLabel) { statusLabel.className = 'badge bg-secondary'; statusLabel.textContent = ''; }
+        const progress = document.getElementById('el-sidebar-progress-wrap');
+        const progressText = document.getElementById('el-sidebar-progress-text');
+        if (progress) progress.replaceChildren();
+        if (progressText) progressText.textContent = '';
+        document.querySelectorAll('.el-sidebar-lesson').forEach(function (item) {
+            item.classList.remove('completed');
+            const icon = document.getElementById('el-sidebar-icon-' + item.dataset.lessonId);
+            if (icon) icon.innerHTML = '<i class="far fa-circle"></i>';
+        });
+        if (achievementToast) { achievementToast.hidden = true; achievementToast.classList.remove('is-visible'); }
+        if (achievementToastName) achievementToastName.textContent = '';
+        showQuizMessage('سجّل دخولك علشان تقدر تمتحن وتشوف نتيجتك.', true);
+        if (markBtn) markBtn.style.display = 'none';
+        showLoginPrompt();
+    });
+
     if (!lessonId || !courseId || !window.ElearningApi) return;
 
+    if (window.ElearningEnrollment && statusLabel) {
+        const enrollment = quizNode('div', null, 'd-flex flex-wrap align-items-center gap-2 mt-3');
+        const action = quizNode('button', 'انضم للمنهج', 'btn btn-primary'); action.type = 'button'; action.dataset.enrollmentCourse = courseId;
+        const notice = quizNode('span', '', 'small'); notice.id = 'el-enrollment-status'; notice.setAttribute('role', 'status'); notice.setAttribute('aria-live', 'polite');
+        enrollment.append(action, notice); statusLabel.parentElement.append(enrollment);
+        let previousMembership = null;
+        document.addEventListener('elearning:enrollments', function (event) {
+            const enrolled = window.ElearningEnrollment.isEnrolled(courseId);
+            notice.textContent = event.detail.error || (!event.detail.available && event.detail.authenticated ? 'الاشتراك غير متاح حالياً؛ كل الدروس متاحة للتصفّح.' : enrolled ? 'أنت منضم للمنهج' : 'كل الدروس متاحة للتصفّح؛ الانضمام يتيح الاختبارات.');
+            if (previousMembership !== null && previousMembership !== enrolled) loadQuiz();
+            previousMembership = enrolled;
+        });
+        window.ElearningEnrollment.render();
+    }
     window.ElearningApi.loadSession().then(function (session) {
         if (!session.authenticated) {
             showLoginPrompt();
@@ -421,10 +456,25 @@
         console.warn('Reader session load failed:', error);
     });
 
+    let quizRequest = 0;
     function loadQuiz(focus) {
+        const request = ++quizRequest;
         return window.ElearningApi.getJson('/api/index.php/elearning/quiz?lesson_id=' + lessonId)
             .then(function (data) {
+                if (request !== quizRequest) return;
                 const panel = document.getElementById('el-quiz-panel');
+                if (data.enrollment_required) {
+                    panel.style.display = 'block';
+                    const target = document.getElementById('el-quiz-content');
+                    target.replaceChildren(quizNode('p', 'انضم للمنهج عشان تبدأ الاختبار وتتحفظ نتيجتك. تقدر تقرأ كل الدروس بحرية.', 'mb-3'));
+                    const join = quizNode('button', 'انضم للمنهج وابدأ الاختبار', 'btn btn-primary'); join.type = 'button';
+                    join.addEventListener('click', async function () {
+                        join.disabled = true;
+                        const changed = await window.ElearningEnrollment.change(data.course_id || courseId, 'join');
+                        if (changed) loadQuiz(true); else join.disabled = false;
+                    });
+                    target.append(join); return;
+                }
                 if (!data.quiz) {
                     if (quizInTab) showQuizMessage('مفيش اختبار متاح للدرس ده دلوقتي. تقدر تراجع الدرس وترجع بعدين.', false);
                     else if (panel) panel.style.display = 'none';
@@ -432,6 +482,7 @@
                 }
                 renderQuiz(data.quiz, focus);
             }).catch(function (error) {
+                if (request !== quizRequest) return;
                 const panel = document.getElementById('el-quiz-panel');
                 const target = document.getElementById('el-quiz-content');
                 if (panel && target) {

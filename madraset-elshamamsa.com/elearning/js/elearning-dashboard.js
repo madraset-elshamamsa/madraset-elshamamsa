@@ -36,6 +36,17 @@ document.addEventListener('DOMContentLoaded', function () {
         document.dispatchEvent(new CustomEvent('elearning:dashboard', { detail: { authenticated: false } }));
     }
 
+    document.addEventListener('elearning:private-reset', function () {
+        showLoggedOut();
+        hide(resumeSection);
+        ['el-badge-list', 'el-quiz-detail', 'el-quiz-archive-list'].forEach(function (id) {
+            const target = document.getElementById(id);
+            if (target) target.replaceChildren();
+        });
+        const quizzes = document.getElementById('my-quizzes');
+        if (quizzes) quizzes.hidden = true;
+    });
+
     function formatArabicDate(value) {
         if (!value) return '';
         const date = new Date(value + 'T12:00:00');
@@ -332,11 +343,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 document.dispatchEvent(new CustomEvent('elearning:dashboard', {
                     detail: { authenticated: true, journey: data.journey, gamification: data.gamification, quizSummary: data.quiz_summary }
                 }));
-                const quizSummary = document.getElementById('el-quizzes-summary');
-                if (quizSummary && data.quiz_summary) {
-                    quizSummary.textContent = data.quiz_summary.quizzes_taken + ' اختبارات · '
-                        + data.quiz_summary.attempts_recorded + ' محاولات مسجلة';
-                }
+
             })
             .catch(function (error) {
                 console.error('LMS dashboard hydration failed:', error);

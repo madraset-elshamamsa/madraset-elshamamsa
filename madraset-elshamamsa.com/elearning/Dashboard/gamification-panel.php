@@ -26,7 +26,6 @@
             <div id="home-next-badge" class="home-note p-3 mb-4" hidden><h3 class="h6 mb-2"><i class="fas fa-seedling me-2" aria-hidden="true"></i> خطوة جاية أجربها</h3><p id="home-next-badge-text" class="small mb-0"></p></div>
             <h3 class="h5">مراحل أكملتها</h3><p class="home-muted small">إنجاز المرحلة يفضل معاك، حتى لو اتضافت دروس جديدة.</p>
             <div id="home-stage-awards" class="d-flex flex-wrap gap-3 mb-4"><p class="home-muted">سجّل دخولك عشان تشوف إنجازاتك.</p></div>
-            <div class="home-note p-3 mt-4"><h3 class="h6">كؤوس قراءاتي في الموقع</h3><p class="home-muted small">كؤوس المكتبة لها حسابها الخاص.</p><a href="/myAccount.php">شوف كؤوس قراءاتي ←</a></div>
         </div>
     </section>
 <?php endif; ?>

@@ -61,3 +61,24 @@ earned row. Unavailable locked higher quiz tiers are omitted until the reader's
 published reachable quiz capacity meets their threshold. Earned tiers remain
 visible even after quiz unpublication or definition deactivation. The five
 separate stage awards are unchanged.
+
+## Explicit enrollment and reversible admission — migration 020 (review only)
+
+`020_elearning_course_enrollment.sql` requires human preflight and execution.
+It adds `el_course_enrollments` and `el_class_admission_state` without altering or
+deleting existing tables. Course membership is explicit; inactive membership
+blocks new quiz attempts but preserves historical results, progress, saved lessons,
+earned trophies and lifetime attempt limits. Teacher admission remains separate.
+
+The proposed backfill grandfathers genuine existing quiz participants and linked
+annual class/course rosters, validating accounts/courses. It never derives joins
+or stage completion from browsing or a preferred level. Its dates are historical
+evidence markers, not inferred explicit Join clicks. Reruns preserve inactive
+memberships; inspect actual schema and warnings before retrying a partial run.
+
+Preflight statements and count estimates are read-only/low risk; the two CREATE
+statements are high-risk structural operations; the INSERT IGNORE is a medium-risk
+write bounded by the reviewed historical candidate set. Confirm target, backup,
+actual key types, engines, utf8mb4 and Cairo date conventions. Roll back application
+support first and retain the additive state/history. No SQL has been executed by
+the agent. See [the approved implementation plan](../docs/Platform/elearning-enrollment-release-plan.md).

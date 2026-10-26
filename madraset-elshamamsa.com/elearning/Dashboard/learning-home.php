@@ -20,7 +20,7 @@ $homeStages = require __DIR__ . '/../journeys/learning-stages.php';
                 <a id="learner-profile-shortcut" class="learner-profile-shortcut" href="#home-profile" hidden><span id="learner-shortcut-avatar" class="learner-avatar" aria-hidden="true"></span><span class="visually-hidden">افتح ملفي</span></a>
                 <div id="el-hero-logged-in" style="display:none"><p class="home-greeting mb-0">أهلاً يا <span id="el-user-name"></span></p></div>
             </div>
-            <h1 id="home-title">رحلتك بتكبر معاك</h1><p class="mb-0">كل درس خطوة، وكل مستوى حكاية جديدة.</p>
+            <h1 id="home-title">رحلة في أساسيات عالم الشمامسة</h1><p class="mb-0">كل درس خطوة، وكل مستوى حكاية جديدة.</p>
             <div id="home-quick-resume" class="d-sm-none mt-3" hidden><p id="home-quick-title" class="small mb-2"></p><a id="home-quick-link" class="btn btn-primary" href="#learning-road">كمّل رحلتك ←</a></div>
             <div id="el-hero-logged-out" style="display:none" class="mt-2"><a href="/login.php?redirect=%2Felearning%2F">سجّل دخولك عشان تحفظ رحلتك ←</a></div>
             <p id="el-hero-summary" class="visually-hidden"></p><span id="el-hero-skeleton" class="visually-hidden">بنحمّل رحلتك…</span>
@@ -62,8 +62,11 @@ $homeStages = require __DIR__ . '/../journeys/learning-stages.php';
     <section id="home-quizzes" class="home-view home-details" role="tabpanel" aria-labelledby="home-tab-quizzes" tabindex="0" hidden><div class="home-view-heading p-3 p-md-4"><h2 class="h4 mb-2">اختباراتي</h2><p class="home-muted mb-0">راجع محاولاتك، واكتشف اللي اتعلّمته.</p></div><div class="p-3 p-md-4"><?php require __DIR__ . '/quiz-history-panel.php'; ?><p id="home-quizzes-empty" class="home-muted">نتائج اختباراتك هتظهر هنا بعد أول محاولة.</p><p id="home-quizzes-signin" hidden><a href="/login.php?redirect=%2Felearning%2F">سجّل دخولك عشان تشوف نتائجك.</a></p></div></section>
     <?php $homeGamificationPanelMode = 'achievements'; require __DIR__ . '/gamification-panel.php'; unset($homeGamificationPanelMode); ?>
     <section id="home-saved" class="home-view home-details" role="tabpanel" aria-labelledby="home-tab-saved" tabindex="0" hidden>
-        <div class="home-view-heading p-3 p-md-4"><h2 id="home-saved-title" class="h4 mb-2">دروسي المحفوظة</h2><p class="home-muted mb-0">الدروس اللي حابب ترجع لها، كلها في مكان واحد.</p></div>
+        <div class="home-view-heading p-3 p-md-4"><h2 id="home-saved-title" class="h4 mb-2">دروسي</h2><p class="home-muted mb-0">الدروس اللي حابب ترجع لها، كلها في مكان واحد.</p></div>
         <div class="p-3 p-md-4">
+            <nav id="home-library-tabs" class="nav nav-tabs gap-2 mb-4" role="tablist" aria-label="دروسي"><button id="home-library-courses-tab" class="nav-link active" type="button" role="tab" aria-selected="true" aria-controls="home-library-courses" tabindex="0" data-library-view="courses">مناهجي</button><button id="home-library-saved-tab" class="nav-link" type="button" role="tab" aria-selected="false" aria-controls="home-library-saved" tabindex="-1" data-library-view="saved">الدروس المحفوظة</button></nav>
+            <section id="home-library-courses" role="tabpanel" aria-labelledby="home-library-courses-tab"><p id="home-courses-status" class="small home-muted" role="status" aria-live="polite">بنحمّل مناهجك…</p><ul id="home-courses-list" class="catalog-results list-unstyled"></ul><a href="#home-catalog" class="btn btn-outline-primary">استكشف المناهج</a></section>
+            <section id="home-library-saved" role="tabpanel" aria-labelledby="home-library-saved-tab" hidden>
             <form id="home-saved-filters" class="row g-3 mb-4" role="search" aria-label="ابحث في دروسي المحفوظة">
                 <div class="col-12 col-md-6"><label for="home-saved-query" class="form-label small">بتدوّر على درس؟</label><input id="home-saved-query" type="search" class="form-control" maxlength="100" placeholder="اكتب اسم الدرس…" autocomplete="off"></div>
                 <div class="col-6 col-md-3"><label for="home-saved-subject" class="form-label small">المادة</label><select id="home-saved-subject" class="form-select"><option value="">كل المواد</option><option value="taqs">طقس</option><option value="al7an">ألحان</option><option value="coptic">قبطي</option></select></div>
@@ -72,6 +75,7 @@ $homeStages = require __DIR__ . '/../journeys/learning-stages.php';
             <p id="home-saved-status" class="small home-muted" role="status" aria-live="polite">افتح القسم عشان نحمّل دروسك المحفوظة.</p>
             <div id="home-saved-table" class="table-responsive" hidden><table class="table table-striped table-hover align-middle home-saved-table mb-0" aria-labelledby="home-saved-title"><thead><tr><th scope="col">الدرس</th><th class="home-saved-context" scope="col">المادة</th><th class="home-saved-context" scope="col">المستوى</th><th scope="col" class="text-center">افتح</th></tr></thead><tbody id="home-saved-list"></tbody></table></div>
             <button id="home-saved-more" class="btn btn-outline-primary mt-3" type="button" hidden>دروس أكتر</button><button id="home-saved-retry" class="btn btn-outline-primary mt-3" type="button" hidden>حاول تاني</button>
+            </section>
         </div>
     </section>
 </div>

@@ -1,9 +1,7 @@
 <section id="my-quizzes" class="mb-5" aria-labelledby="el-quizzes-title" hidden>
     <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
         <h3 id="el-quizzes-title" class="h6 mb-0">اختار اختبارك</h3>
-        <p id="el-quizzes-summary" class="small mb-0"></p>
     </div>
-    <p class="small home-muted mb-3">اختار مستواك، وجرّب اللي اتعلّمته على مهلك.</p>
     <p id="el-quizzes-status" role="status" aria-live="polite">بنحمّل نتائجك...</p>
     <div id="el-quizzes-overview">
         <?php $quizStages = require __DIR__ . '/../journeys/learning-stages.php'; $quizSubjects=['taqs'=>'طقس','al7an'=>'ألحان','coptic'=>'قبطي']; ?>

@@ -8,6 +8,7 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/GamificationService.php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/elearning/PdoGamificationRepository.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: private, no-store');
+header('Vary: Cookie');
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') throw new QuizException('Method Not Allowed', 405);
     $session = SessionManager::validateSession();
@@ -40,11 +41,23 @@ try {
             $result['new_badges'] = $reward['new_badges'];
         }
     } catch (Throwable $e) { error_log('Quiz gamification evaluation failed: ' . $e->getMessage()); }
+    header('Cache-Control: private, no-store');
+    header('Vary: Cookie');
     echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+} catch (CourseEnrollmentException $e) {
+    header('Cache-Control: private, no-store');
+    header('Vary: Cookie');
+    error_log('Quiz enrollment setup unavailable: ' . $e->getMessage());
+    http_response_code(503);
+    echo json_encode(['error'=>'Course enrollment unavailable; setup required', 'enrollment_available'=>false]);
 } catch (QuizException $e) {
+    header('Cache-Control: private, no-store');
+    header('Vary: Cookie');
     http_response_code($e->getCode());
     echo json_encode(['error'=>$e->getCode() === 503 ? 'Quiz temporarily unavailable' : $e->getMessage()]);
 } catch (Throwable $e) {
+    header('Cache-Control: private, no-store');
+    header('Vary: Cookie');
     error_log('Quiz submission failed: ' . $e->getMessage());
     http_response_code(503); echo json_encode(['error'=>'Quiz temporarily unavailable; retry the same submission']);
 }

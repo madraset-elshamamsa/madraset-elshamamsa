@@ -39,3 +39,10 @@ html[data-mdb-theme="dark"] #el-staff-app {
 #el-staff-app dialog::backdrop { background: rgb(0 0 0 / .4); }
 #el-staff-app [id$="-cards"] .card { overflow-wrap: anywhere; }
 #el-staff-app [id$="-cards"] .btn + .btn { margin-top: .5rem; }
+/* MDB responsive tables do not provide RTL sticky names. Keep one horizontally
+ * scrollable table at every width, including phones, with the student visible. */
+#el-staff-app .staff-enrolled-scroll { overflow-x: auto; max-width: 100%; isolation: isolate; }
+#el-staff-app .staff-enrolled-table { min-width: 780px; margin-bottom: 0; }
+#el-staff-app .staff-enrolled-table tr > :first-child { position: sticky; inset-inline-start: 0; z-index: 1; min-width: 150px; max-width: 210px; overflow-wrap: anywhere; background: var(--staff-surface); box-shadow: -1px 0 var(--staff-border); }
+#el-staff-app .staff-enrolled-table thead > tr > :first-child { z-index: 2; }
+#el-staff-app .staff-enrolled-table td { min-width: 110px; }

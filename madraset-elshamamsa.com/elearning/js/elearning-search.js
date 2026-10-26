@@ -15,6 +15,9 @@
     const subjects = { taqs: ['طقس', 'fas fa-church'], al7an: ['ألحان', 'fas fa-music'], coptic: ['قبطي', 'fas fa-book-open'] };
     const digits = new Intl.NumberFormat('ar-EG');
     let controller, revision = 0, page = 1;
+    const responseCache = new Map(), cardCache = new Map();
+    let completeCourses = null;
+    const normalize = value => String(value || '').replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/[ىی]/g, 'ي').replace(/ک/g, 'ك').replace(/\s+/g, ' ').trim().toLowerCase();
 
     function node(tag, text, className) {
         const element = document.createElement(tag);
@@ -43,6 +46,8 @@
         const href = safeUrl(item.href);
         if (!href) return;
         const subject = subjects[item.school_key] || [item.school_name || 'درس', 'fas fa-book-open'];
+        const cacheKey = (courses ? 'course:' : 'lesson:') + item.id;
+        if (cardCache.has(cacheKey)) { results.append(cardCache.get(cacheKey)); return; }
         const li = node('li', '', 'catalog-result');
         const link = node('a', '', 'catalog-card card h-100 overflow-hidden text-decoration-none' + (courses ? '' : ' catalog-lesson'));
         link.href = href;
@@ -69,13 +74,18 @@
             const arrow = node('span', '←', 'catalog-lesson__arrow'); arrow.setAttribute('aria-hidden', 'true');
             body.append(arrow);
         }
-        link.append(media, body); li.append(link); results.append(li);
+        link.append(media, body); li.append(link);
+        if (courses && window.ElearningEnrollment) {
+            const action = node('button', 'انضم للمنهج', 'btn btn-primary w-100 mt-2');
+            action.type = 'button'; action.dataset.enrollmentCourse = item.id; action.dataset.courseName = item.name;
+            li.append(action);
+        }
+        cardCache.set(cacheKey, li); results.append(li);
     }
 
     function invalidate() {
         if (controller) controller.abort();
         revision++;
-        results.replaceChildren();
         if (empty) empty.hidden = true;
         pagination.hidden = true;
         retry.hidden = true;
@@ -100,6 +110,7 @@
         results.setAttribute('aria-label', courses ? 'المناهج المتاحة' : 'نتائج البحث عن الدروس');
         if (reset) reset.hidden = !query && !school?.value && !level?.value;
         if (!query && !courses) {
+            results.replaceChildren();
             status.textContent = 'اكتب اسم الدرس أو كلمات من ملخصه.';
             showEmpty('إيه اللي حابب تتعلّمه؟', 'اكتب اسم درس، زي البخور أو الحروف، وهنساعدك تلاقيه.');
             return;
@@ -111,13 +122,25 @@
         try {
             const params = new URLSearchParams({ q: query, page: String(page) });
             if (school?.value) params.set('school', school.value); if (level?.value) params.set('level', level.value);
+            const cacheKey = (courses ? 'courses?' : 'lessons?') + params;
+            let data = responseCache.get(cacheKey);
+            if (courses && completeCourses) {
+                const tokens = normalize(query).split(' ').filter(Boolean);
+                const items = completeCourses.filter(item => (!school.value || item.school_key === school.value) && (!level.value || item.stage_key === level.value) && tokens.every(token => normalize(item.name + ' ' + item.summary + ' ' + item.school_name).includes(token)));
+                data = { items: items.slice((page - 1) * 20, page * 20), total: items.length, page, has_more: page * 20 < items.length };
+            }
+            if (!data) {
             const response = await fetch('/api/index.php/elearning/' + (courses ? 'courses' : 'lessons') + '?' + params, {
                 credentials: 'same-origin', headers: { Accept: 'application/json' }, signal: controller.signal,
             });
             if (!response.ok) throw new Error(String(response.status));
-            const data = await response.json();
+            data = await response.json();
+            responseCache.set(cacheKey, data);
+            }
             if (current !== revision) return;
+            results.replaceChildren();
             data.items.forEach(item => renderItem(item, courses));
+            window.ElearningEnrollment?.render();
             if (!data.items.length) showEmpty('مفيش نتائج للاختيارات دي', 'جرّب كلمة أبسط، أو اختار مرحلة أو مادة تانية.');
             status.textContent = data.items.length
                 ? `لقينا ${digits.format(data.total)} ${courses ? 'منهج' : 'درس'}. دي الصفحة ${digits.format(data.page)}.`
@@ -132,6 +155,7 @@
             }
         } catch (error) {
             if (current !== revision || error.name === 'AbortError') return;
+            results.replaceChildren();
             status.textContent = 'تعذّر البحث دلوقتي. حاول تاني.';
             showEmpty('البحث مش متاح دلوقتي', 'جرّب مرة تانية من الزر اللي فوق.');
             retry.hidden = false;
@@ -158,6 +182,10 @@
         search();
     }));
     if (reset) reset.addEventListener('click', () => { input.value = ''; school.value = ''; level.value = ''; syncChoices(); search(); input.focus(); });
+    if (window.ElearningEnrollment) window.ElearningEnrollment.catalog().then(items => {
+        completeCourses = items;
+        if (kind?.value === 'courses') search(page);
+    }).catch(() => { /* Individual public search responses remain available. */ });
     const initial = new URLSearchParams(window.location.search);
     input.value = (initial.get('q') || '').slice(0, 100);
     if (kind) { kind.value = initial.get('search_type') === 'courses' || !initial.get('q') ? 'courses' : 'lessons'; if (initial.get('search_type') === 'lessons') kind.value = 'lessons'; school.value = subjects[initial.get('school')] ? initial.get('school') : ''; level.value = initial.get('level') || ''; if (!level.value) level.value = ''; [kind, school, level].forEach(el => el.addEventListener('change', () => search())); syncChoices(); }

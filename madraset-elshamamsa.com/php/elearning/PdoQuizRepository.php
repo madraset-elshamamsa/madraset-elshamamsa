@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/QuizDefinition.php';
+require_once __DIR__ . '/PdoCourseEnrollmentRepository.php';
 
 final class PdoQuizRepository
 {
@@ -18,6 +19,31 @@ final class PdoQuizRepository
             AND (l.publish_date IS NULL OR l.publish_date<=NOW()) ORDER BY q.id LIMIT 1');
         $s->execute([$lessonId]); $id = $s->fetchColumn();
         return $id ? $this->publishedQuiz((int) $id) : null;
+    }
+    public function lessonCourse(int $lessonId): ?int
+    {
+        $s = $this->db->prepare('SELECT l.course_id FROM el_lessons l
+            JOIN el_courses c ON c.id=l.course_id JOIN el_schools s ON s.id=c.school_id
+            WHERE l.id=? AND l.to_publish=1 AND (l.publish_date IS NULL OR l.publish_date<=NOW())');
+        $s->execute([$lessonId]); $id = $s->fetchColumn();
+        return $id === false ? null : (int) $id;
+    }
+    public function activelyEnrolled(int $userId, int $courseId, bool $lock = false): bool
+    {
+        return (new PdoCourseEnrollmentRepository($this->db))->active($userId, $courseId, $lock);
+    }
+    public function requireActiveEnrollment(int $userId, int $quizId): void
+    {
+        // Called after the quiz lock and idempotent replay lookup, before any new
+        // attempt. Membership writers only lock this row, never the quiz row.
+        $s = $this->db->prepare('SELECT l.course_id FROM el_quizzes q JOIN el_lessons l ON l.id=q.lesson_id
+            JOIN el_courses c ON c.id=l.course_id JOIN el_schools s ON s.id=c.school_id WHERE q.id=?');
+        $s->execute([$quizId]); $courseId = $s->fetchColumn();
+        if ($courseId === false) throw new QuizException('Quiz not found', 404);
+        if (!$this->activelyEnrolled($userId, (int) $courseId, true)) {
+            // Membership changed; the login session remains valid.
+            throw new QuizException('Join this course before taking its quiz', 409);
+        }
     }
     public function lockPublishedQuiz(int $id): bool
     {
