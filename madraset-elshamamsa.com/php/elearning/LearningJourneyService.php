@@ -122,7 +122,8 @@ final class LearningJourneyService
                 if ($this->repository->awardStage($userId, $stage['key'], $total)) $newAwards[] = $stage['key'];
             }
             $summaries[] = [
-                'key'=>$stage['key'], 'label'=>$stage['label'], 'short_label'=>$stage['short_label'], 'icon'=>$stage['icon'],
+                'key'=>$stage['key'], 'label'=>$stage['label'], 'short_label'=>$stage['short_label'],
+                'level_label'=>$stage['level_label'], 'short_level_label'=>$stage['short_level_label'], 'icon'=>$stage['icon'],
                 'published_count'=>$total, 'completed_count'=>$done, 'complete'=>$complete,
                 'earned'=>isset($awards[$stage['key']]) || in_array($stage['key'], $newAwards, true),
             ];
@@ -133,7 +134,7 @@ final class LearningJourneyService
         foreach ($summaries as &$stage) {
             $stage['earned'] = isset($awards[$stage['key']]);
             if ($stage['earned']) {
-                $achievements[] = ['stage_key'=>$stage['key'], 'label'=>'أكملت رحلة ' . $stage['label'],
+                $achievements[] = ['stage_key'=>$stage['key'], 'label'=>'أكملت رحلة ' . $stage['level_label'],
                     'earned_at'=>$awards[$stage['key']]['earned_at'],
                     'lesson_count'=>(int) $awards[$stage['key']]['lesson_count']];
             }

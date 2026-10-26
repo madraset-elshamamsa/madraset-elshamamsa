@@ -108,9 +108,9 @@ final class LessonCatalog
             $slugs = array_map(static fn($suffix)=>$subject . '-' . $suffix, $stage['suffixes']);
             $names = array_map(static fn($name)=>($subjects[$subject] ?? '') . ' ' . $name, $stage['names']);
             if (in_array($row['course_slug'] ?? '', $slugs, true) || in_array($row['course_name'] ?? '', $names, true)) {
-                return ['school_key'=>$subject, 'stage_key'=>$stage['key'], 'stage_label'=>$stage['label']];
+                return ['school_key'=>$subject, 'stage_key'=>$stage['key'], 'stage_label'=>$stage['label'], 'level_label'=>$stage['level_label'], 'short_level_label'=>$stage['short_level_label']];
             }
         }
-        return ['school_key'=>$subject, 'stage_key'=>null, 'stage_label'=>''];
+        return ['school_key'=>$subject, 'stage_key'=>null, 'stage_label'=>'', 'level_label'=>'', 'short_level_label'=>''];
     }
 }

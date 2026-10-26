@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/QuizAttemptEvidence.php';
+require_once __DIR__ . '/LessonCatalog.php';
 
 /** Personal history uses recorded evidence, never today's answer key. */
 final class QuizHistoryService
@@ -29,11 +30,57 @@ final class QuizHistoryService
         },array_slice($rows,0,self::PAGE_SIZE));
         return ['items'=>$items,'next_offset'=>$more?$offset+self::PAGE_SIZE:null];
     }
+    /** One authenticated metadata read primes every level; no questions or keys. */
+    public function board(int $userId): array
+    {
+        $levels = [];
+        foreach (require __DIR__ . '/../../elearning/journeys/learning-stages.php' as $stage) $levels[$stage['key']] = [];
+        foreach ($this->repository->catalogQuizzes($userId, 0, null) as $row) {
+            $key = LessonCatalog::context($row)['stage_key'];
+            if ((bool) $row['available'] && $key !== null && isset($levels[$key])) $levels[$key][] = $row;
+        }
+        foreach ($levels as &$rows) $rows = ['items'=>array_map([self::class, 'catalogItem'], array_slice($rows, 0, self::PAGE_SIZE)), 'next_offset'=>count($rows) > self::PAGE_SIZE ? self::PAGE_SIZE : null];
+        unset($rows);
+        return ['levels'=>$levels];
+    }
     public function attempts(int $userId, int $quizId, int $offset): array
     {
         $rows = $this->repository->historyAttempts($userId,$quizId,$offset,self::PAGE_SIZE+1);
         return ['items'=>array_map([self::class,'metadata'],array_slice($rows,0,self::PAGE_SIZE)),
             'next_offset'=>count($rows)>self::PAGE_SIZE?$offset+self::PAGE_SIZE:null];
+    }
+    /** Opt-in overview; existing history callers keep their attempted-only response. */
+    public function catalog(int $userId, int $offset, ?string $stage = null, bool $archiveOnly = false): array
+    {
+        LessonCatalog::filterRows([], '', $stage);
+        if ($stage !== null || $archiveOnly) {
+            // Match the full small metadata catalog before paging into the board.
+            $rows = array_values(array_filter($this->repository->catalogQuizzes($userId, 0, null), static function (array $row) use ($stage, $archiveOnly): bool {
+                $context = LessonCatalog::context($row);
+                if ($archiveOnly) return !(bool) $row['available'] || $context['stage_key'] === null;
+                return (bool) $row['available'] && $context['stage_key'] === $stage;
+            }));
+            $rows = array_slice($rows, $offset, self::PAGE_SIZE + 1);
+        } else $rows = $this->repository->catalogQuizzes($userId, $offset, self::PAGE_SIZE + 1);
+        $items = array_map([self::class, 'catalogItem'], array_slice($rows, 0, self::PAGE_SIZE));
+        return ['items'=>$items, 'next_offset'=>count($rows) > self::PAGE_SIZE ? $offset + self::PAGE_SIZE : null];
+    }
+    private static function catalogItem(array $row): array
+    {
+            $available = (bool) $row['available'];
+            $used = (int) $row['attempts_used'];
+            return array_merge($available ? LessonCatalog::context($row) : ['school_key'=>'', 'stage_key'=>null, 'stage_label'=>''], [
+                'quiz_id'=>(int) $row['quiz_id'], 'title'=>$available ? $row['title'] : 'اختبار سابق',
+                'lesson_name'=>$available ? $row['lesson_name'] : 'هذا الاختبار غير متاح الآن',
+                'course_name'=>$available ? ($row['course_name'] ?? '') : 'اختبارات سابقة',
+                'lesson_url'=>$available ? '/elearning/Lessons/reader.php?id=' . (int) $row['lesson_id'] : null,
+                'available'=>$available, 'attempted'=>$used > 0, 'attempts_used'=>$used,
+                'passed'=>$used > 0 && (bool) ($row['passed'] ?? false),
+                'attempts_remaining'=>$available ? max(0, QuizService::MAX_ATTEMPTS - $used) : 0,
+                'best_score'=>$used > 0 ? (int) $row['best_score'] : null,
+                'first_score'=>$used > 0 ? (int) $row['first_score'] : null,
+                'last_at'=>self::date($row['last_at']),
+            ]);
     }
     public function attempt(int $userId, int $id): array
     {

@@ -291,27 +291,61 @@ final class PdoGamificationRepository
         $quizStats = $quizzes->fetch(PDO::FETCH_ASSOC);
 
         $courses = $this->db->prepare(
-            "SELECT COUNT(*)
+            "SELECT COUNT(*) AS completed_courses,
+                    COALESCE(SUM(school_slug = 'taqs'), 0) AS completed_taqs_courses,
+                    COALESCE(SUM(school_slug = 'al7an'), 0) AS completed_al7an_courses,
+                    COALESCE(SUM(school_slug = 'coptic'), 0) AS completed_coptic_courses
              FROM (
-                 SELECT c.id
+                 SELECT c.id, s.url AS school_slug
                  FROM el_courses c
+                 LEFT JOIN el_schools s ON s.id = c.school_id
                  JOIN el_lessons l
                    ON l.course_id = c.id AND l.to_publish = 1
                  LEFT JOIN el_user_progress p
                    ON p.lesson_id = l.id AND p.user_id = :user_id
-                 GROUP BY c.id
+                 GROUP BY c.id, s.url
                  HAVING COUNT(l.id) > 0
                     AND SUM(CASE WHEN p.status = 'completed' THEN 1 ELSE 0 END) = COUNT(l.id)
              ) completed_courses"
         );
         $courses->execute([':user_id' => $userId]);
+        $courseStats = $courses->fetch(PDO::FETCH_ASSOC);
+
+        $subjects = $this->db->prepare(
+            "SELECT COUNT(DISTINCT s.url)
+             FROM el_user_progress p
+             JOIN el_lessons l ON l.id = p.lesson_id AND l.to_publish = 1
+             JOIN el_courses c ON c.id = l.course_id
+             JOIN el_schools s ON s.id = c.school_id
+             WHERE p.user_id = :user_id AND p.status = 'completed'
+               AND s.url IN ('taqs', 'al7an', 'coptic')"
+        );
+        $subjects->execute([':user_id' => $userId]);
+
+        // Match the quiz catalog/reader: only the first published quiz per
+        // reachable lesson counts toward advertised higher-tier capacity.
+        $availableQuizzes = $this->db->query(
+            'SELECT COUNT(*) FROM el_quizzes q
+             JOIN el_lessons l ON l.id = q.lesson_id
+             JOIN el_courses c ON c.id = l.course_id
+             WHERE q.is_published = 1 AND l.to_publish = 1
+               AND (l.publish_date IS NULL OR l.publish_date <= NOW())
+               AND NOT EXISTS (SELECT 1 FROM el_quizzes earlier
+                   WHERE earlier.lesson_id = q.lesson_id
+                     AND earlier.is_published = 1 AND earlier.id < q.id)'
+        );
 
         return [
             'completed_lessons' => (int) $lessons->fetchColumn(),
             'met_weekly_goals' => (int) $weeks->fetchColumn(),
             'quiz_passes' => (int) ($quizStats['quiz_passes'] ?? 0),
             'perfect_quizzes' => (int) ($quizStats['perfect_quizzes'] ?? 0),
-            'completed_courses' => (int) $courses->fetchColumn(),
+            'completed_courses' => (int) ($courseStats['completed_courses'] ?? 0),
+            'completed_taqs_courses' => (int) ($courseStats['completed_taqs_courses'] ?? 0),
+            'completed_al7an_courses' => (int) ($courseStats['completed_al7an_courses'] ?? 0),
+            'completed_coptic_courses' => (int) ($courseStats['completed_coptic_courses'] ?? 0),
+            'explored_subjects' => (int) $subjects->fetchColumn(),
+            'available_quizzes' => (int) $availableQuizzes->fetchColumn(),
         ];
     }
 
@@ -326,7 +360,9 @@ final class PdoGamificationRepository
         $insert = $this->db->prepare(
             'INSERT IGNORE INTO el_user_badges
                 (user_id, badge_code, earned_at, source_type, source_id)
-             VALUES (:user_id, :badge_code, :earned_at, :source_type, :source_id)'
+             SELECT :user_id, d.code, :earned_at, :source_type, :source_id
+             FROM el_badge_definitions d
+             WHERE d.code = :badge_code AND d.is_active = 1'
         );
 
         foreach ($codes as $code) {
@@ -370,7 +406,7 @@ final class PdoGamificationRepository
              FROM el_badge_definitions d
              LEFT JOIN el_user_badges ub
                ON ub.badge_code = d.code AND ub.user_id = :user_id
-             WHERE d.is_active = 1
+             WHERE d.is_active = 1 OR ub.earned_at IS NOT NULL
              ORDER BY d.sort_order'
         );
         $statement->execute([':user_id' => $userId]);

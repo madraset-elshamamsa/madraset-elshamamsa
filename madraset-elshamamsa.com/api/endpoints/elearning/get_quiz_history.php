@@ -19,12 +19,18 @@ try {
         }
     }
     if (count($ids)>1) throw new QuizException('Choose quiz_id or attempt_id',400);
+    $stage = ($_GET['level'] ?? '') === '' ? null : $_GET['level'];
+    $scope = $_GET['scope'] ?? '';
+    if (($stage !== null && !is_string($stage)) || !in_array($scope, ['', 'unavailable', 'archive'], true)) throw new QuizException('Invalid filters',400);
+    LessonCatalog::filterRows([], '', $stage);
     $service=new QuizHistoryService(new PdoQuizRepository(connect()));
     $userId=(int)$session['user_id'];
     $result=isset($ids['attempt_id'])?['attempt'=>$service->attempt($userId,$ids['attempt_id'])]
-        :(isset($ids['quiz_id'])?$service->attempts($userId,$ids['quiz_id'],$offset):$service->quizzes($userId,$offset));
+        :(isset($ids['quiz_id'])?$service->attempts($userId,$ids['quiz_id'],$offset)
+            :(($_GET['view'] ?? '') === 'board' ? $service->board($userId)
+                :(($_GET['view'] ?? '') === 'catalog' ? $service->catalog($userId,$offset,$stage,$scope !== '') : $service->quizzes($userId,$offset))));
     echo json_encode($result,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
-} catch (QuizException $e) {
+} catch (QuizException | InvalidArgumentException $e) {
     http_response_code($e->getCode()); echo json_encode(['error'=>$e->getMessage()]);
 } catch (Throwable $e) {
     error_log('Quiz history unavailable: '.$e->getMessage());

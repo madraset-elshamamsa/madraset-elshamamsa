@@ -35,6 +35,7 @@ final class QuizService
                     'replayed' => true, 'attempts_remaining' => max(0, self::MAX_ATTEMPTS - $count),
                 ]);
             }
+            $this->repository->requireActiveEnrollment($userId, $quizId);
             if ($count >= self::MAX_ATTEMPTS) throw new QuizException('No quiz attempts remaining', 409);
             $quiz = $this->repository->publishedQuiz($quizId);
             if (!$quiz) throw new QuizException('Quiz not found', 404);

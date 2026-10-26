@@ -18,13 +18,7 @@
     let pendingStage = selectedStage, pendingSubject = subject;
     const phone = window.matchMedia('(max-width: 575.98px)');
     const viewIds = { journey: 'home-journey', catalog: 'home-catalog', quizzes: 'home-quizzes', achievements: 'home-achievements', saved: 'home-saved' };
-    const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
-    const news = get('fetch-announcement'), newsTitle = get('home-news-title');
-    if (news && newsTitle && typeof MutationObserver !== 'undefined') {
-        const updateNewsHeading = () => { newsTitle.hidden = news.hidden || news.childElementCount === 0 || news.getAttribute('aria-busy') === 'true'; };
-        new MutationObserver(updateNewsHeading).observe(news, { childList: true, attributes: true, attributeFilter: ['hidden', 'aria-busy'] });
-        updateNewsHeading();
-    }
+    const tabs = Array.from(root.querySelectorAll('.home-nav [role="tab"]'));
     const number = value => Number(value).toLocaleString('ar-EG');
 
     function node(tag, text, classes) {
@@ -114,7 +108,7 @@
             : 'اختار أي درس في ' + path.name + ' وابدأ رحلتك.';
         if (!data.lessons.length) {
             const empty = node('div', null, 'py-5 text-center home-muted');
-            empty.append(icon(icons[subject] + ' fa-2x mb-3'), node('h3', 'مفيش دروس منشورة هنا لسه', 'h6'), node('p', 'استكشف مادة أو مرحلة تانية، أو افتح كل المناهج.', 'small'));
+            empty.append(icon(icons[subject] + ' fa-2x mb-3'), node('h3', 'مفيش دروس منشورة هنا لسه', 'h6'), node('p', 'استكشف مادة أو مستوى تاني، أو افتح كل المناهج.', 'small'));
             const link = node('a', 'استكشف كل المناهج ←', 'btn btn-outline-primary'); link.href = '#home-catalog'; empty.append(link); list.append(empty); return;
         }
         const currentIndex = data.lessons.findIndex(l => l.id === data.resume_lesson_id);
@@ -134,13 +128,14 @@
     function renderAwards() {
         const target = get('home-stage-awards'); target.replaceChildren();
         if (!data.authenticated) { target.append(node('p', 'سجّل دخولك عشان تحفظ خطواتك وإنجازاتك.', 'home-muted')); return; }
-        if (!data.storage_available) { target.append(node('p', 'حفظ إنجازات المراحل مش متاح دلوقتي. تقدّم دروسك محفوظ زي ما هو.', 'home-muted')); return; }
-        if (!data.stage_achievements.length) { target.append(node('p', 'أول محطة إنجاز مستنياك. كمّل الدروس المنشورة في أي مرحلة.', 'home-muted')); return; }
+        if (!data.storage_available) { target.append(node('p', 'حفظ إنجازات المستويات مش متاح دلوقتي. تقدّم دروسك محفوظ زي ما هو.', 'home-muted')); return; }
+        if (!data.stage_achievements.length) { target.append(node('p', 'أول محطة إنجاز مستنياك. كمّل الدروس المنشورة في أي مستوى.', 'home-muted')); return; }
         data.stage_achievements.forEach(award => {
             const badge = node('div', null, 'home-earned');
             badge.append(icon('fas fa-award'), node('strong', award.label));
             const date = /^\d{4}-\d{2}-\d{2}/.test(award.earned_at || '') ? new Date(award.earned_at.slice(0, 10) + 'T12:00:00') : null;
             if (date && !Number.isNaN(date.getTime())) badge.append(node('small', date.toLocaleDateString('ar-EG'), 'd-block mt-2'));
+            if (window.ElearningAchievementShare) badge.append(window.ElearningAchievementShare.button({ earned: true, name: award.label }));
             target.append(badge);
         });
     }
@@ -149,7 +144,7 @@
         pendingStage = selectedStage; pendingSubject = subject;
         root.dataset.subject = subject;
         const stage = data.stages.find(item => item.key === selectedStage);
-        get('home-path-title').textContent = 'رحلة ' + stage.label;
+        get('home-path-title').textContent = 'رحلة ' + stage.level_label;
         get('home-stage-select').value = selectedStage;
         const nextLesson = data.lessons.find(lesson => lesson.id === data.resume_lesson_id);
         const quickHref = nextLesson && safeHref(nextLesson.href);
@@ -163,7 +158,7 @@
             const item = data.stages.find(s => s.key === el.dataset.stage);
             if (item.key === selectedStage) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
             el.classList.toggle('is-earned', item.earned);
-            el.querySelector('.home-stage__state').textContent = item.key === data.home_stage ? 'مرحلتي' : item.earned ? 'إنجاز حصلت عليه' : item.key === selectedStage ? 'بتستكشفها' : '';
+            el.querySelector('.home-stage__state').textContent = item.key === data.home_stage ? 'مستواي' : item.earned ? 'إنجاز حصلت عليه' : item.key === selectedStage ? 'بتستكشفه' : '';
         });
         root.querySelectorAll('[data-subject]').forEach(el => {
             if (el.matches('button')) el.setAttribute('aria-pressed', String(el.dataset.subject === subject));
@@ -171,17 +166,17 @@
         get('home-return').hidden = !data.home_stage || data.home_stage === selectedStage;
         const choosing = data.authenticated && data.home_stage !== selectedStage;
         get('home-onboarding').hidden = !choosing;
-        get('home-choice-title').textContent = data.home_stage ? 'بتستكشف مرحلة تانية' : 'اختار البداية المناسبة ليك';
-        get('home-choice-copy').textContent = data.home_stage ? 'التصفّح مش بيغيّر مرحلتك. لو دي مرحلتك دلوقتي، احفظ اختيارك.' : 'اختار مرحلتك من الطريق فوق، واحفظها عشان ترجع لها من أي جهاز.';
+        get('home-choice-title').textContent = data.home_stage ? 'بتستكشف مستوى تاني' : 'اختار البداية المناسبة ليك';
+        get('home-choice-copy').textContent = data.home_stage ? 'التصفّح مش بيغيّر مستواك. لو ده مستواك دلوقتي، احفظ اختيارك.' : 'اختار مستواك من الطريق فوق، واحفظه عشان ترجع له من أي جهاز.';
         get('home-save-stage').disabled = !data.storage_available || saving;
         get('home-quizzes-signin').hidden = data.authenticated;
         if (!data.authenticated) get('home-quizzes-empty').hidden = true;
         if (!data.authenticated) get('el-gamification-section').hidden = true;
         const next = get('home-next-stage'); next.replaceChildren(); next.hidden = !stage.complete;
         if (stage.complete) {
-            next.append(node('strong', 'أحسنت! أكملت كل الدروس المنشورة في المرحلة دي.'), node('p', 'إنجازك يفضل معاك، ولو اتضاف درس جديد هتلاقيه في الرحلة.', 'small mt-2 mb-0'));
+            next.append(node('strong', 'أحسنت! أكملت كل الدروس المنشورة في المستوى ده.'), node('p', 'إنجازك يفضل معاك، ولو اتضاف درس جديد هتلاقيه في الرحلة.', 'small mt-2 mb-0'));
             if (data.next_stage) {
-                const button = node('button', 'استكشف المرحلة الجاية ←', 'btn btn-outline-primary'); button.type = 'button';
+                const button = node('button', 'استكشف المستوى الجاي ←', 'btn btn-outline-primary'); button.type = 'button';
                 button.addEventListener('click', () => load(data.next_stage, pendingSubject)); next.append(button);
             }
         }
@@ -191,7 +186,7 @@
             initialQuizScroll = false;
             if (!get('home-quizzes').hidden) get('home-quizzes').scrollIntoView({ block: 'start', behavior: 'instant' });
         }
-        status(data.authenticated && !data.storage_available ? 'اختيار المرحلة وإنجازاتها مش متاحين للحفظ دلوقتي. تقدر تتعلّم، وتقدّم دروسك محفوظ.' : (data.home_stage === selectedStage ? 'دي مرحلتك. تقدر تستكشف أي محطة تانية في أي وقت.' : 'بتستكشف ' + stage.label + ' — كل الدروس المنشورة متاحة ليك.'));
+        status(data.authenticated && !data.storage_available ? 'اختيار المستوى وإنجازاته مش متاحين للحفظ دلوقتي. تقدر تتعلّم، وتقدّم دروسك محفوظ.' : (data.home_stage === selectedStage ? 'ده مستواك. تقدر تستكشف أي محطة تانية في أي وقت.' : 'بتستكشف ' + stage.level_label + ' — كل الدروس المنشورة متاحة ليك.'));
     }
     async function load(stage, material) {
         if (saving) return;
@@ -233,7 +228,7 @@
     get('home-years-toggle').addEventListener('click', () => {
         const open = get('home-stages').classList.toggle('is-expanded');
         get('home-years-toggle').setAttribute('aria-expanded', String(open));
-        get('home-years-toggle').textContent = open ? 'اختصر الطريق' : 'كل المراحل';
+        get('home-years-toggle').textContent = open ? 'اختصر الطريق' : 'كل المستويات';
     });
     phone.addEventListener('change', () => { if (data) renderLessons(); });
     get('home-retry').addEventListener('click', () => load(retryStage, retrySubject));
@@ -243,39 +238,122 @@
         document.dispatchEvent(new CustomEvent('elearning:journey-saving', { detail: true }));
         try {
             data = await api.postJson('/api/index.php/elearning/journey', { stage_key: selectedStage, subject });
-            render(); status('حفظنا مرحلتك. هتلاقي رحلتك هنا من أي جهاز.');
+            render(); status('حفظنا مستواك. هتلاقي رحلتك هنا من أي جهاز.');
         } catch (error) {
-            status(error.status === 401 || error.status === 403 ? 'سجّل دخولك من جديد عشان تحفظ مرحلتك.' : 'تعذّر تأكيد حفظ اختيارك. جرّب تاني، وتقدر تكمّل تصفّح عادي.');
-        } finally { saving = false; document.dispatchEvent(new CustomEvent('elearning:journey-saving', { detail: false })); journeyPane.setAttribute('aria-busy', 'false'); get('home-save-stage').disabled = !data.storage_available; get('home-save-stage').textContent = 'دي مرحلتي'; }
+            status(error.status === 401 || error.status === 403 ? 'سجّل دخولك من جديد عشان تحفظ مستواك.' : 'تعذّر تأكيد حفظ اختيارك. جرّب تاني، وتقدر تكمّل تصفّح عادي.');
+        } finally { saving = false; document.dispatchEvent(new CustomEvent('elearning:journey-saving', { detail: false })); journeyPane.setAttribute('aria-busy', 'false'); get('home-save-stage').disabled = !data.storage_available; get('home-save-stage').textContent = 'ده مستواي'; }
     });
+    const libraryTabs = Array.from(get('home-library-tabs').querySelectorAll('[role="tab"]'));
+    function libraryView(name) {
+        libraryTabs.forEach(tab => {
+            const active = tab.dataset.libraryView === name;
+            tab.setAttribute('aria-selected', String(active)); tab.tabIndex = active ? 0 : -1;
+            tab.classList.toggle('active', active);
+            get('home-library-' + tab.dataset.libraryView).hidden = !active;
+        });
+        if (name === 'saved' && !savedPage) loadSaved(false);
+    }
+    libraryTabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => libraryView(tab.dataset.libraryView));
+        tab.addEventListener('keydown', event => {
+            const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : ['ArrowLeft', 'ArrowRight'].includes(event.key) ? 1 - index : null;
+            if (next === null) return;
+            event.preventDefault(); libraryView(libraryTabs[next].dataset.libraryView); libraryTabs[next].focus({ preventScroll: true });
+        });
+    });
+    let coursesGeneration = 0;
+    document.addEventListener('elearning:private-reset', () => {
+        ++generation;
+        if (!data) return;
+        data = Object.assign({}, data, {
+            authenticated: false, home_stage: null, stage_achievements: [], next_stage: null,
+            stages: data.stages.map(stage => Object.assign({}, stage, { earned: false, complete: false, completed_count: 0 })),
+            subjects: data.subjects.map(item => Object.assign({}, item, { completed_count: 0 })),
+            lessons: data.lessons.map(lesson => Object.assign({}, lesson, { status: 'available' })),
+            resume_lesson_id: data.lessons[0]?.id || null
+        });
+        render();
+    });
+    document.addEventListener('elearning:enrollments', async event => {
+        const request = ++coursesGeneration;
+        const target = get('home-courses-list'), message = get('home-courses-status');
+        target.replaceChildren();
+        if (!event.detail.authenticated) {
+            ++savedGeneration; savedPage = 0; savedBusy = false;
+            get('home-saved-list').replaceChildren(); get('home-saved-table').hidden = true; get('home-saved-more').hidden = true;
+            get('home-saved-status').textContent = 'سجّل دخولك عشان تشوف دروسك المحفوظة.';
+            message.textContent = 'سجّل دخولك عشان تشوف مناهجك وتنضم لمنهج.'; return;
+        }
+        if (!event.detail.available) { message.textContent = 'الاشتراك في المناهج مش متاح دلوقتي. تقدر تستكشف كل الدروس.'; return; }
+        try {
+            const courses = await window.ElearningEnrollment.catalog();
+            if (request !== coursesGeneration) return;
+            const enrolled = courses.filter(course => window.ElearningEnrollment.isEnrolled(course.id));
+            target.replaceChildren();
+            enrolled.forEach(course => {
+                const item = node('li', null, 'card p-3 d-flex gap-3');
+                const link = node('a', course.name, 'h5 mb-0'); link.href = safeHref(course.href);
+                const leave = node('button', 'مغادرة المنهج', 'btn btn-outline-secondary align-self-start'); leave.type = 'button'; leave.dataset.enrollmentCourse = course.id; leave.dataset.courseName = course.name;
+                item.append(link, node('p', number(course.published_count) + ' درس · ' + (subjects[course.school_key] || course.school_name), 'small home-muted mb-0'), leave); target.append(item);
+            });
+            message.textContent = event.detail.error || (enrolled.length ? 'المناهج اللي انضمّيت ليها.' : 'لسه منضمتش لمنهج. استكشف المناهج واختار اللي تحب تتعلّمه.');
+            window.ElearningEnrollment.render();
+        } catch (_) { if (request !== coursesGeneration) return; message.textContent = 'تعذّر تحميل مناهجك. افتح كل المناهج وحاول تاني.'; }
+    });
+    let savedGeneration = 0, savedSearchTimer;
     async function loadSaved(more) {
-        if (savedBusy) return;
+        if (more && savedBusy) return;
+        const request = ++savedGeneration;
+        const filters = new URLSearchParams({ q: get('home-saved-query').value.trim(), school: get('home-saved-subject').value, level: get('home-saved-stage').value });
+        const filtered = Array.from(filters.values()).some(Boolean);
         savedBusy = true; get('home-saved-more').disabled = true; get('home-saved-retry').hidden = true;
+        if (!more) { get('home-saved-list').replaceChildren(); get('home-saved-table').hidden = true; get('home-saved-more').hidden = true; savedPage = 0; }
         get('home-saved-status').textContent = 'بنحمّل دروسك المحفوظة…';
         try {
             const page = more ? savedPage + 1 : 1;
-            const result = await api.getJson('/api/index.php/elearning/saved_lessons?page=' + page);
-            if (!more) get('home-saved-list').replaceChildren();
+            filters.set('page', page);
+            const result = await api.getJson('/api/index.php/elearning/saved_lessons?' + filters);
+            if (request !== savedGeneration) return;
             if (result.enabled === false) {
                 get('home-saved-status').textContent = 'قريبًا هتقدر تحفظ دروسك المفضّلة وترجع لها من هنا. دلوقتي تقدر تكمّل رحلتك أو تستكشف المناهج.';
                 get('home-saved-more').hidden = true; savedPage = page; return;
             }
             result.items.forEach(item => {
-                const li = node('li', null, 'home-saved-item'); const href = safeHref(item.href);
+                const row = node('tr'); const href = safeHref(item.href);
                 if (!href) return;
-                const link = node('a', item.name); link.href = href; li.append(link, node('small', item.course_name, 'd-block home-muted mt-1')); get('home-saved-list').append(li);
+                const material = Object.hasOwn(subjects, item.school_key) ? item.school_key : Object.keys(subjects).find(key => subjects[key] === item.school_name);
+                row.dataset.subject = material || '';
+                const name = node('th', item.name, 'fw-normal'); name.scope = 'row';
+                const stage = item.level_label || item.course_name || '—';
+                const subjectLabel = subjects[material] || item.school_name || 'درس';
+                name.append(node('small', [subjectLabel, stage].join(' · '), 'home-saved-mobile-context home-muted mt-1'));
+                const materialCell = node('td', null, 'home-saved-context home-saved-subject');
+                const symbol = material === 'coptic' ? node('span', 'Ϯ', 'home-coptic-letter me-2') : icon((icons[material] || 'fas fa-book-open') + ' me-2');
+                symbol.setAttribute('aria-hidden', 'true'); materialCell.append(symbol, document.createTextNode(subjectLabel));
+                const stageCell = node('td', stage, 'home-saved-context home-muted');
+                const action = node('td', null, 'text-center');
+                const link = node('a', null, 'home-saved-open d-inline-flex align-items-center justify-content-center'); link.href = href;
+                link.setAttribute('aria-label', 'افتح الدرس: ' + item.name); link.append(icon('fas fa-link'));
+                action.append(link); row.append(name, materialCell, stageCell, action); get('home-saved-list').append(row);
             });
             savedPage = page; get('home-saved-more').hidden = !result.has_more;
-            get('home-saved-status').textContent = get('home-saved-list').children.length ? 'الدروس اللي حفظتها للرجوع لها.' : 'لسه مفيش دروس محفوظة. اضغط إعجاب وحفظ في صفحة الدرس عشان تلاقيه هنا.';
+            const count = get('home-saved-list').children.length;
+            get('home-saved-table').hidden = count === 0;
+            get('home-saved-status').textContent = count ? (count === 1 ? 'درس واحد' : count === 2 ? 'درسان' : number(count) + (count <= 10 ? ' دروس' : ' درس')) : filtered ? 'مفيش دروس محفوظة بالاختيارات دي. جرّب اسم أو مادة تانية.' : 'لسه مفيش دروس محفوظة. اضغط إعجاب وحفظ في صفحة الدرس عشان تلاقيه هنا.';
         } catch (error) {
+            if (request !== savedGeneration) return;
+            if (error.status === 401) { get('home-saved-list').replaceChildren(); get('home-saved-table').hidden = true; get('home-saved-more').hidden = true; savedPage = 0; }
             get('home-saved-status').textContent = error.status === 401 ? 'سجّل دخولك عشان تشوف دروسك المحفوظة.' : 'تعذّر تحميل الدروس المحفوظة. حاول تاني.';
             get('home-saved-retry').hidden = error.status === 401;
-        } finally { savedBusy = false; get('home-saved-more').disabled = false; }
+        } finally { if (request === savedGeneration) { savedBusy = false; get('home-saved-more').disabled = false; } }
     }
+    get('home-saved-filters').addEventListener('submit', event => { event.preventDefault(); clearTimeout(savedSearchTimer); loadSaved(false); });
+    get('home-saved-query').addEventListener('input', () => { clearTimeout(savedSearchTimer); savedSearchTimer = setTimeout(() => loadSaved(false), 250); });
+    ['home-saved-subject', 'home-saved-stage'].forEach(id => get(id).addEventListener('change', () => { clearTimeout(savedSearchTimer); loadSaved(false); }));
     get('home-saved-more').addEventListener('click', () => loadSaved(true));
     get('home-saved-retry').addEventListener('click', () => loadSaved(savedPage > 0));
-    window.addEventListener('pageshow', event => { if (event.persisted && !get('home-saved').hidden) loadSaved(false); });
-    window.addEventListener('focus', () => { if (!get('home-saved').hidden) loadSaved(false); });
+    window.addEventListener('pageshow', event => { if (event.persisted && !get('home-saved').hidden && !get('home-library-saved').hidden) loadSaved(false); });
+    window.addEventListener('focus', () => { if (!get('home-saved').hidden && !get('home-library-saved').hidden) loadSaved(false); });
     function activateView(key, options = {}) {
         if (!Object.hasOwn(viewIds, key)) return;
         tabs.forEach(tab => {
@@ -290,10 +368,17 @@
             url.hash = viewIds[key];
             window.history.replaceState(null, '', url);
         }
-        if (key === 'saved' && !savedPage) loadSaved(false);
+        if (key === 'saved' && get('home-library-saved').hidden === false && !savedPage) loadSaved(false);
         if (options.scroll) get(viewIds[key]).scrollIntoView({ block: 'start', behavior: 'instant' });
     }
     function openSection(hash, scroll = false, focus = false) {
+        if (hash === '#home-profile') {
+            activateView('journey');
+            const profile = get('home-profile'); profile.open = true;
+            if (scroll) profile.scrollIntoView({ block: 'start', behavior: 'instant' });
+            if (focus) get('home-profile-summary').focus({ preventScroll: true });
+            return;
+        }
         if (hash === '#my-quizzes' || hash === '#home-quizzes') {
             activateView('quizzes');
             if (scroll) get('home-quizzes').scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -337,6 +422,10 @@
     });
     window.addEventListener('hashchange', () => openSection(window.location.hash, true));
     document.addEventListener('elearning:view-request', event => {
+        if (event.detail === 'profile') {
+            const url = new URL(window.location.href); url.hash = 'home-profile';
+            window.history.replaceState(null, '', url); openSection('#home-profile', true, true); return;
+        }
         if (!Object.hasOwn(viewIds, event.detail)) return;
         activateView(event.detail, { updateHash: true, scroll: true });
         get(viewIds[event.detail]).focus({ preventScroll: true });
@@ -351,7 +440,12 @@
     activateView(query.get('q')?.trim() ? 'catalog' : 'journey');
     openSection(window.location.hash, Boolean(window.location.hash));
     document.addEventListener('elearning:dashboard', event => {
-        get('home-quizzes-empty').hidden = !event.detail.authenticated || Boolean(event.detail.quizSummary && event.detail.quizSummary.quizzes_taken > 0);
+        if (!event.detail.authenticated) {
+            ++savedGeneration; savedPage = 0; savedBusy = false;
+            get('home-saved-list').replaceChildren(); get('home-saved-table').hidden = true; get('home-saved-more').hidden = true;
+            get('home-saved-status').textContent = 'سجّل دخولك عشان تشوف دروسك المحفوظة.';
+        }
+        get('home-quizzes-empty').hidden = true;
         if (generation > 0 || data) return;
         const initial = event.detail.journey;
         if (initial && !selectedStage && subject === 'taqs') {

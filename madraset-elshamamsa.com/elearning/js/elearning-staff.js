@@ -29,6 +29,73 @@
     let reportOffset = null, rosterOffset = null, mutationBusy = false, loadingContext = false, lessonsBusy = false, pendingSelection = null;
     let courseGeneration = 0, courseStudentGeneration = 0, courseOffset = null, courseBusy = false;
     const initial = new URLSearchParams(window.location.search);
+    let modeChosen = false, admission = null, admissionUncertain = false;
+    const admitted = new Set(), admissionNeedsReview = new Set();
+    function syncModeButtons() {
+        const course = get('mode').value === 'course';
+        get('course-mode').hidden = !course; get('class-mode').hidden = course;
+        for (const [id, active] of [['class-tab', !course], ['course-tab', course]]) {
+            get(id).setAttribute('aria-pressed', String(active));
+            get(id).classList.toggle('btn-primary', active);
+            get(id).classList.toggle('btn-outline-primary', !active);
+            get(id).disabled = mutationBusy || loadingContext;
+        }
+    }
+    function filterReport(prefix) {
+        const term = get(prefix + '-search').value.trim().normalize('NFKC').toLocaleLowerCase('ar');
+        const rows = Array.from(get(prefix + '-rows').children);
+        let visible = 0;
+        rows.forEach(row => { row.hidden = !row.dataset.name.includes(term); if (!row.hidden) visible++; });
+        Array.from(get(prefix + '-cards').children).forEach(card => { card.hidden = !card.dataset.name.includes(term); });
+        const more = prefix === 'report' ? reportOffset : courseOffset;
+        get(prefix + '-loaded').textContent = 'ظاهر: ' + visible;
+    }
+    function tagReportItem(element, name) { element.dataset.name = name.normalize('NFKC').toLocaleLowerCase('ar'); }
+    function resetAdmission() {
+        if (get('admit').open) get('admit').close();
+        admission = null;
+    }
+    function eligibleClasses(courseId) {
+        return context?.classes.filter(c => c.courses.some(course => Number(course.id) === Number(courseId))) || [];
+    }
+    function updateAdmissionControls() {
+        const busy = mutationBusy || loadingContext;
+        const valid = admission && admission.context === contextGeneration && admission.serial === courseGeneration;
+        get('admit-year').disabled = busy || admissionUncertain;
+        get('admit-class').disabled = busy || admissionUncertain;
+        get('admit-confirm').disabled = busy || admissionUncertain || !valid || !get('admit-class').value;
+        get('admit-close').disabled = busy;
+        app.querySelectorAll('[data-admit-account]').forEach(button => { button.disabled = busy; });
+    }
+    function admissionClasses() {
+        if (!admission) return;
+        const items = eligibleClasses(admission.courseId).filter(c => String(c.academic_year_id) === get('admit-year').value);
+        choices(get('admit-class'), items, 'اختر الفصل للتأكيد');
+        updateAdmissionControls();
+    }
+    function openAdmission(row, query, serial, opener) {
+        if (mutationBusy || loadingContext || serial !== courseGeneration) return;
+        const items = eligibleClasses(query.course_id);
+        if (!courseAvailable() || !context.course_reporting.courses.some(c => Number(c.id) === Number(query.course_id)) || !items.length) return;
+        admission = { row, courseId: query.course_id, serial, context: contextGeneration, opener };
+        admissionUncertain = false;
+        get('admit-close').textContent = 'إلغاء';
+        get('admit-name').textContent = row.name + ' · حساب ' + row.account_id;
+        const course = context.course_reporting.courses.find(c => Number(c.id) === Number(query.course_id));
+        get('admit-course').textContent = 'المنهج: ' + course.name;
+        const years = new Map(items.map(c => [String(c.academic_year_id), { id: c.academic_year_id, label: c.label }]));
+        choices(get('admit-year'), Array.from(years.values()), 'اختر السنة الدراسية');
+        choices(get('admit-class'), [], 'اختر السنة أولاً');
+        get('admit-status').textContent = 'اختر السنة والفصل صراحةً قبل تأكيد الإضافة.';
+        updateAdmissionControls(); get('admit').showModal(); get('admit-year').focus();
+    }
+    function admissionAction(row, query, serial) {
+        if (!eligibleClasses(query.course_id).length) return null;
+        const button = action('أضف لفصلي', () => openAdmission(row, query, serial, button), 'btn btn-primary btn-sm');
+        button.dataset.admitAccount = row.account_id;
+        button.setAttribute('aria-label', 'أضف لفصلي: ' + row.name);
+        return button;
+    }
     function errorText(error) {
         if (error.status === 409 && error.area === 'class_years') {
             return ({
@@ -49,7 +116,7 @@
     function fail(error) {
         message(errorText(error)); get('retry').hidden = false;
         if (error.status === 401 || error.status === 403) {
-            generation++; clearViews(); clearCourseViews(); get('content').hidden = true;
+            generation++; clearViews(); clearCourseViews(); resetAdmission(); get('content').hidden = true;
         }
     }
     function choices(select, items, label, selected) {
@@ -71,7 +138,7 @@
         for (const id of ['report-rows', 'report-cards', 'roster-rows', 'student', 'questions-body']) get(id).replaceChildren();
         get('report').hidden = true; get('roster').hidden = true; get('questions').open = false;
         get('report-more').hidden = true; get('roster-more').hidden = true;
-        reportOffset = null; rosterOffset = null;
+        reportOffset = null; rosterOffset = null; get('report-loaded').textContent = '';
     }
     function selectedYear() { return get('year').value; }
     function rememberSelection() {
@@ -95,17 +162,18 @@
         get('add-course').querySelector('button[type="submit"]').disabled = !selected || !available?.length || busy;
         get('assignment-form').querySelector('button[type="submit"]').disabled = !selected || busy;
         get('assignment-context').textContent = selected ? 'الفصل: ' + selected.name + ' · ' + selected.label : 'اختر الفصل من أعلى الصفحة أولاً.';
-        updateCourseControls();
+        updateCourseControls(); syncModeButtons(); updateAdmissionControls();
     }
     function coordinatorPresentation() { return context?.role === 'coordinator' && !get('teacher-preview').checked; }
     function renderPresentation() {
         const coordinator = coordinatorPresentation();
+        get('tools').hidden = !coordinator;
         get('role').textContent = context.role === 'coordinator'
             ? (get('teacher-preview').checked ? 'حسابك: منسّق · معاينة واجهة المدرّس. تعرض المناهج بصلاحيات حسابك الفعلية، دون تغيير الحساب.' : 'حسابك: منسّق · يمكنك متابعة كل المناهج وإدارة الصلاحيات.')
             : 'حسابك: مدرّس · تعرض المناهج والفصول المسموح بها لحسابك.';
         get('preview-control').hidden = context.role !== 'coordinator';
         for (const id of ['coordinator', 'new-year', 'new-class', 'course-setup']) get(id).hidden = !coordinator;
-        get('scope-title').textContent = coordinator ? 'جهّز فصلك' : 'اختر فصلك';
+        get('scope-title').textContent = 'فصلي';
         get('setup-hint').textContent = coordinator ? 'اختر أو أضف السنة، ثم الفصل، ثم المنهج. كل اختيار جديد يُحدد تلقائياً.' : 'اختر السنة والفصل لعرض الطلاب وتقارير الاختبارات.';
     }
     function renderCourses() {
@@ -128,7 +196,7 @@
         message('بنحمّل الفصول المتاحة لك...');
         try {
             const data = await request('staff_context'); if (serial !== contextGeneration) return false;
-            context = data; loadingContext = false;
+            context = data; loadingContext = false; admissionNeedsReview.clear();
             for (const id of ['add-year-status', 'add-class-status', 'add-course-status']) {
                 if (get(id).textContent.startsWith('تم الحفظ، لكن')) get(id).textContent = 'تم تحديث القائمة بنجاح.';
             }
@@ -137,7 +205,8 @@
             const options = coordinator ? data.years : Array.from(years.values());
             const yearId = options.some(y => String(y.id) === String(desired.yearId)) ? desired.yearId : options.length === 1 ? options[0].id : '';
             choices(get('year'), options, 'اختر السنة', yearId);
-            get('content').hidden = false; renderPresentation(); renderCourseContext();
+            if (!modeChosen) get('mode').value = 'class';
+            syncModeButtons(); get('content').hidden = false; renderPresentation(); renderCourseContext();
             get('new-year').open = coordinator && !options.length;
             if (coordinator) {
                 choices(get('assignment-id'), data.teachers.map(t => ({ id: t.user_id, name: 'حساب ' + t.user_id + (Number(t.active) ? '' : ' · ملغى') })), 'اختر المدرّس');
@@ -150,8 +219,8 @@
             }
             await updateClasses(desired.classId);
             if (serial !== contextGeneration) return false;
-            pendingSelection = null;
-            message(get('mode').value === 'course' ? 'اختر المنهج والاختبار للمتابعة.' : coordinator ? 'إعداد الفصل وقائمة الطلاب من هنا.' : data.classes.length ? 'اختر الفصل للمتابعة.' : 'لا توجد فصول متاحة للحساب حالياً.');
+            pendingSelection = null; renderEnrollmentContext();
+            message('اختر المنهج والسنة والدرس للمتابعة.');
             return true;
         } catch (error) {
             if (serial === contextGeneration) { loadingContext = false; updateControls(); fail(error); }
@@ -174,8 +243,7 @@
         renderCourses(); rememberSelection();
         const selected = currentClass(); lessonsBusy = !!selected; updateControls();
         if (!selected) return;
-        get('boundaries').textContent = selected.name + ' · ' + selected.label + ' · من ' + selected.starts_on + ' إلى ما قبل ' + selected.ends_before
-            + ' بتوقيت القاهرة · المناهج: ' + (selected.courses.map(c => c.name).join('،') || 'لم يُضف منهج بعد');
+        get('boundaries').textContent = selected.label;
         get('quiz-status').textContent = 'بنحمّل اختبارات الفصل...';
         try {
             const result = await request('class_report', { class_year_id: selected.id }); if (serial !== scopeGeneration) return;
@@ -209,7 +277,7 @@
         get('report-summary').textContent = result.scope.class_name + ' · ' + result.scope.year_label + ' · ' + result.scope.lesson_name
             + ' · سلّم: ' + totals.submitted + ' · لم يسلّم: ' + totals.not_submitted + ' · غير مرتبط: ' + totals.unlinked;
         result.items.forEach(function (row) {
-            const tr = node('tr');
+            const tr = node('tr'); tagReportItem(tr, row.name);
             const labels = { submitted: 'سلّم', not_submitted: 'لم يسلّم', unlinked: 'الحساب غير مرتبط' };
             [row.name, labels[row.status], row.first_score === null ? '—' : row.first_score + '٪', row.best_score === null ? '—' : row.best_score + '٪',
             row.year_attempts, date(row.last_submission), row.lifetime_attempts_used === null ? '—' : row.lifetime_attempts_used + ' / ' + row.attempts_remaining]
@@ -219,7 +287,7 @@
             else cell.append(node('span', '—'));
             tr.append(cell); get('report-rows').append(tr);
             // MDB breakpoint utilities keep the student's name visible on phones.
-            const card = node('article', null, 'border-bottom py-3');
+            const card = node('article', null, 'card border p-3 mb-3'); tagReportItem(card, row.name);
             card.append(node('h3', row.name, 'h6 fw-bold'), node('p', labels[row.status], 'mb-2'));
             const values = [
                 ['أول نتيجة في السنة', row.first_score === null ? '—' : row.first_score + '٪'],
@@ -234,7 +302,7 @@
             if (row.status === 'submitted') card.append(action('محاولات ' + row.name, () => loadStudent(query, row, serial)));
             get('report-cards').append(card);
         });
-        reportOffset = result.next_offset; get('report-more').hidden = reportOffset === null;
+        reportOffset = result.next_offset; get('report-more').hidden = reportOffset === null; filterReport('report');
         get('report').hidden = false; get('roster').hidden = true;
         if (!append) get('report-title').focus();
         message(totals.roster_total ? 'التقرير جاهز.' : 'قائمة الفصل فارغة. أضف الطلاب من إدارة القائمة.');
@@ -301,7 +369,8 @@
     }
     function renderQuestionSummary(result, body) {
         body.querySelectorAll('audio').forEach(a => a.pause());
-        body.replaceChildren(node('p', 'حسابات سلّمت: ' + result.submitted_students + ' · دليل الإجابات غير متاح: ' + result.evidence_unavailable));
+        body.replaceChildren(node('p', result.submitted_students ? 'طلاب سلّموا: ' + result.submitted_students : 'لا توجد إجابات بعد.'));
+        if (result.evidence_unavailable) body.append(node('p', 'إجابات محفوظة غير متاحة: ' + result.evidence_unavailable));
         result.groups.forEach((group, i) => {
             body.append(node('h3', 'نسخة ' + (group.quiz_version || 'قديمة') + ' · مجموعة ' + (i + 1) + ' · ' + group.students + ' طالب', 'h6 mt-4'));
             group.questions.forEach(q => {
@@ -313,7 +382,8 @@
     }
     // Course reports use account submissions, independently of the annual class roster.
     function clearCourseViews() {
-        courseGeneration++; courseStudentGeneration++; courseOffset = null; courseBusy = false;
+        courseGeneration++; courseStudentGeneration++; courseOffset = null; courseBusy = false; resetAdmission();
+        get('course-report-loaded').textContent = '';
         for (const id of ['course-report-rows', 'course-report-cards', 'course-student', 'course-questions-body']) {
             get(id).querySelectorAll('audio').forEach(a => a.pause()); get(id).replaceChildren();
         }
@@ -403,15 +473,19 @@
             const values = [['أول نتيجة في الفترة', row.first_score === null ? '—' : row.first_score + '٪'],
                 ['أفضل نتيجة في الفترة', row.best_score === null ? '—' : row.best_score + '٪'], ['محاولات الفترة', row.scope_attempts],
                 ['آخر تسليم', date(row.last_submission)], ['المستخدمة طوال الوقت', row.lifetime_attempts_used], ['المتبقية طوال الوقت', row.attempts_remaining]];
-            const tr = node('tr');
+            const tr = node('tr'); tagReportItem(tr, row.name);
             [name, values[0][1], values[1][1], values[2][1], values[3][1], row.lifetime_attempts_used + ' / ' + row.attempts_remaining]
                 .forEach(value => tr.append(node('td', value)));
-            const cell = node('td'); cell.append(action('محاولات ' + row.name, () => loadCourseStudent(query, row, serial))); tr.append(cell); get('course-report-rows').append(tr);
-            const card = node('article', null, 'border-bottom py-3'); card.append(node('h4', name, 'h6 fw-bold'));
+            const cell = node('td'), actions = node('div', null, 'd-flex flex-wrap gap-2'); actions.append(action('المحاولات', () => loadCourseStudent(query, row, serial), 'btn btn-outline-primary btn-sm'));
+            const admit = admissionAction(row, query, serial); if (admit) actions.append(admit);
+            cell.append(actions); tr.append(cell); get('course-report-rows').append(tr);
+            const card = node('article', null, 'card border p-3 mb-3'); tagReportItem(card, row.name); card.append(node('h4', name, 'h6 fw-bold'));
             const list = node('dl', null, 'row mb-2'); values.forEach(([label, value]) => list.append(node('dt', label, 'col-6 fw-normal'), node('dd', value, 'col-6')));
-            card.append(list, action('محاولات ' + row.name, () => loadCourseStudent(query, row, serial))); get('course-report-cards').append(card);
+            card.append(list, action('المحاولات', () => loadCourseStudent(query, row, serial), 'btn btn-outline-primary btn-sm'));
+            const cardAdmit = admissionAction(row, query, serial); if (cardAdmit) card.append(cardAdmit);
+            get('course-report-cards').append(card);
         });
-        courseOffset = data.next_offset; get('course-report-more').hidden = courseOffset === null;
+        courseOffset = data.next_offset; get('course-report-more').hidden = courseOffset === null; filterReport('course-report');
         get('course-report-empty').hidden = data.totals.submitted !== 0; get('course-report').hidden = false;
         if (!append) get('course-report-title').focus();
         courseMessage(data.scope.available === false
@@ -539,13 +613,52 @@
             finally { button.disabled = false; updateControls(); }
         });
     }
+    for (const [id, mode] of [['class-tab', 'class'], ['course-tab', 'course']]) {
+        get(id).addEventListener('click', () => { if (mutationBusy || loadingContext) return; get('mode').value = mode; get('mode').dispatchEvent(new Event('change')); });
+    }
+    for (const prefix of ['report', 'course-report']) get(prefix + '-search').addEventListener('input', () => filterReport(prefix));
+    get('admit-year').addEventListener('change', () => { get('admit-status').textContent = ''; admissionClasses(); });
+    get('admit-class').addEventListener('change', () => {
+        const key = admission && get('admit-class').value + ':' + admission.row.account_id;
+        admissionUncertain = admitted.has(key) || admissionNeedsReview.has(key);
+        get('admit-status').textContent = admitted.has(key) ? 'أضفت هذا الحساب للفصل في هذه الجلسة. حدّث قائمة الفصل للمراجعة.'
+            : admissionNeedsReview.has(key) ? 'يلزم إعادة تحميل الصلاحيات وقائمة الفصل ومراجعتها قبل محاولة إضافة هذا الحساب من جديد.' : '';
+        updateAdmissionControls();
+    });
+    get('admit-close').addEventListener('click', () => { if (!mutationBusy) get('admit').close(); });
+    get('admit').addEventListener('cancel', event => { if (mutationBusy) event.preventDefault(); });
+    get('admit').addEventListener('close', () => { const opener = admission?.opener; admission = null; if (opener?.isConnected) opener.focus(); });
+    get('admit-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        if (mutationBusy || loadingContext || admissionUncertain || !admission || !get('admit-form').reportValidity()) return;
+        const pending = admission;
+        if (pending.context !== contextGeneration || pending.serial !== courseGeneration) { resetAdmission(); return; }
+        const target = eligibleClasses(pending.courseId).find(c => String(c.id) === get('admit-class').value && String(c.academic_year_id) === get('admit-year').value);
+        if (!target) return;
+        get('admit-status').textContent = 'بنضيف الحساب للفصل المختار...';
+        try {
+            await mutate('class_roster', { action: 'admit', class_year_id: Number(target.id), course_id: Number(pending.courseId), account_id: Number(pending.row.account_id) });
+            admitted.add(target.id + ':' + pending.row.account_id);
+            if (pending !== admission || pending.context !== contextGeneration || pending.serial !== courseGeneration) return;
+            admissionUncertain = true;
+            get('admit-status').textContent = 'تمت إضافة ' + pending.row.name + ' إلى ' + target.name + ' · ' + target.label + '. افتح فصلي وحدّث قائمة الطلاب للمراجعة.';
+            get('admit-close').textContent = 'تم';
+        } catch (error) {
+            if (pending !== admission) return;
+            admissionUncertain = true; admissionNeedsReview.add(target.id + ':' + pending.row.account_id);
+            get('admit-status').textContent = error.status === 409 ? 'الحساب موجود بالفعل في الفصل أو تغيّرت القائمة. أعد تحميل قائمة الفصل للمراجعة.'
+                : !error.status || error.status >= 500 ? 'تعذّر تأكيد نتيجة الإضافة. أعد تحميل قائمة الفصل وراجعها قبل أي محاولة جديدة.' : errorText(error);
+            get('retry').hidden = false;
+            if (error.status === 401 || error.status === 403) fail(error);
+        } finally { updateAdmissionControls(); }
+    });
     get('year').addEventListener('change', () => {
         get('add-year-status').textContent = ''; get('add-class-status').textContent = ''; updateClasses();
     });
     get('class').addEventListener('change', () => { get('add-class-status').textContent = ''; changeClass(); });
     get('quiz').addEventListener('change', () => { generation++; clearViews(); updateControls(); });
     get('mode').addEventListener('change', function () {
-        generation++; clearViews(); clearCourseViews();
+        modeChosen = true; syncModeButtons(); generation++; clearViews(); clearCourseViews();
         const courseMode = get('mode').value === 'course';
         get('course-mode').hidden = !courseMode; get('class-mode').hidden = courseMode;
         message(courseMode ? 'اختر المنهج والاختبار للمتابعة.' : 'اختر السنة والفصل لعرض قائمة الطلاب كاملة.');
@@ -581,7 +694,7 @@
         if (!ready) return false;
         get('new-class').open = false;
         get('add-class-status').textContent = 'تم إنشاء الفصل واختياره. أضف المنهج في الخطوة الثالثة.';
-        get('course').focus(); return true;
+        get('course-setup').open = true; get('course').focus(); return true;
     });
     bindForm('add-course', 'class_years', function (data) { const query = scope(false), c = currentClass(); return query && Object.assign({}, query, { action: 'course', course_id: Number(data.get('course_id')), revision: Number(c.revision) }); }, async function (result, data) {
         const selected = context.classes.find(c => Number(c.id) === data.class_year_id);
@@ -593,5 +706,128 @@
     bindForm('teacher-form', 'staff_authorization', data => ({ action: 'teacher', account_id: Number(data.get('account_id')), active: data.get('active') === 'true' }), () => loadContext());
     bindForm('assignment-form', 'staff_authorization', function (data) { const query = scope(false); return query && Object.assign({}, query, { action: 'assignment', account_id: Number(data.get('account_id')), active: data.get('active') === 'true' }); }, () => loadContext());
     bindForm('course-grant-form', 'staff_authorization', data => ({ action: 'course', account_id: Number(data.get('account_id')), course_id: Number(data.get('course_id')), active: data.get('active') === 'true' }), () => loadContext());
+    // Course enrollment is the primary teacher view; old setup tools remain folded for coordinators.
+    let enrollmentSerial = 0, enrollmentOffset = null, enrollmentTimer = null, enrollmentBusy = false;
+    let enrollmentDetailSerial = 0;
+    function enrollmentQuery() {
+        const course = Number(get('enrolled-course').value), classId = Number(get('enrolled-class').value);
+        if (!course || !classId) return null;
+        const query = { course_id: course, class_year_id: classId, q: get('enrolled-search').value.trim(), admission: get('enrolled-admission').value };
+        if (get('enrolled-quiz').value) query.quiz_id = Number(get('enrolled-quiz').value);
+        return query;
+    }
+    function clearEnrollment() {
+        enrollmentSerial++; enrollmentDetailSerial++; enrollmentOffset = null;
+        for (const id of ['enrolled-rows', 'enrolled-student', 'enrolled-question-body']) {
+            get(id).querySelectorAll('audio').forEach(a => a.pause()); get(id).replaceChildren();
+        }
+        get('enrolled-more').hidden = true; get('enrolled-questions').open = false;
+        get('enrolled-question-load').disabled = !get('enrolled-quiz').value;
+    }
+    function renderEnrollmentContext() {
+        clearEnrollment();
+        const courses = context.course_reporting?.available ? context.course_reporting.courses : [];
+        const old = get('enrolled-course').value;
+        choices(get('enrolled-course'), courses, 'اختر المنهج', old || (courses.length === 1 ? courses[0].id : ''));
+        get('enrolled-course').disabled = !courses.length;
+        enrollmentCourseChanged();
+    }
+    async function enrollmentCourseChanged() {
+        clearEnrollment();
+        const course = Number(get('enrolled-course').value), classes = eligibleClasses(course);
+        const selected = get('enrolled-class').value;
+        const counts = new Map(); classes.forEach(c => counts.set(c.academic_year_id, (counts.get(c.academic_year_id) || 0) + 1));
+        choices(get('enrolled-class'), classes.map(c => ({ id: c.id, label: c.label + (counts.get(c.academic_year_id) > 1 ? ' · نطاق ' + c.id : '') })), 'اختر السنة الدراسية', classes.some(c => String(c.id) === selected) ? selected : classes.length === 1 ? classes[0].id : '');
+        get('enrolled-class').disabled = !classes.length;
+        choices(get('enrolled-quiz'), [], 'كل الدروس'); get('enrolled-quiz').disabled = true;
+        get('enrolled-status').textContent = !course ? 'اختر المنهج والسنة الدراسية.' : !classes.length ? 'لا توجد سنة دراسية متاحة لهذا المنهج.' : 'اختر السنة الدراسية.';
+        if (!course) return;
+        const serial = contextGeneration;
+        try {
+            const result = await request('course_report', { course_id: course });
+            if (serial !== contextGeneration || course !== Number(get('enrolled-course').value)) return;
+            choices(get('enrolled-quiz'), result.items.map(q => ({ id: q.quiz_id, name: q.name + (q.available ? '' : ' · غير متاح') })), 'كل الدروس');
+            get('enrolled-quiz').disabled = !result.items.length;
+            await loadEnrollments(false);
+        } catch (error) { if (serial === contextGeneration && course === Number(get('enrolled-course').value)) enrollmentFailure(error); }
+    }
+    function enrollmentFailure(error) {
+        clearEnrollment();
+        get('enrolled-status').textContent = error.status === 503 ? 'قائمة طلاب المنهج غير متاحة حالياً. أعد المحاولة بعد استكمال الإعداد.' : errorText(error);
+        get('retry').hidden = false;
+    }
+    function enrollmentDetailQuery(query) {
+        const cls = context.classes.find(c => Number(c.id) === query.class_year_id);
+        return { course_id: query.course_id, quiz_id: query.quiz_id, academic_year_id: cls.academic_year_id };
+    }
+    async function enrollmentStudent(row, query, serial) {
+        if (!query.quiz_id || !row.scope_attempts) return;
+        const detail = ++enrollmentDetailSerial, target = get('enrolled-student'), params = enrollmentDetailQuery(query);
+        target.replaceChildren(node('p', 'بنحمّل المحاولات...'));
+        const data = await request('course_student', { ...params, account_id: row.account_id });
+        if (serial !== enrollmentSerial || detail !== enrollmentDetailSerial) return;
+        target.replaceChildren(node('h3', row.name, 'h5'));
+        data.items.forEach(attempt => {
+            const details = node('details', null, 'border rounded p-3 mb-3'), body = node('div', null, 'mt-3');
+            details.append(node('summary', attempt.score_percentage + '٪ · ' + date(attempt.created_at), 'fw-bold py-3'), body);
+            const load = action('عرض الإجابات المحفوظة', async () => {
+                const saved = await request('course_student', { ...params, account_id: row.account_id, attempt_id: attempt.attempt_id });
+                if (serial !== enrollmentSerial || detail !== enrollmentDetailSerial) return;
+                body.replaceChildren(); evidence(saved.attempt, body); load.hidden = true;
+            });
+            details.append(load); target.append(details);
+        });
+    }
+    async function toggleEnrollment(row, query, serial) {
+        if (enrollmentBusy || mutationBusy || serial !== enrollmentSerial) return;
+        const payload = { action: row.admitted ? 'unadmit' : 'admit', course_id: query.course_id, class_year_id: query.class_year_id, account_id: row.account_id };
+        if (row.roster_id !== null) { payload.roster_id = row.roster_id; payload.revision = row.revision; }
+        enrollmentBusy = true;
+        get('enrolled-rows').querySelectorAll('button').forEach(b => { b.disabled = true; });
+        try {
+            await mutate('class_roster', payload);
+            if (serial === enrollmentSerial) await loadEnrollments(false);
+        } catch (error) {
+            if (serial === enrollmentSerial) {
+                clearEnrollment();
+                get('enrolled-status').textContent = 'تعذّر تأكيد التغيير. أعد تحميل القائمة للمراجعة قبل المحاولة مجدداً.';
+                get('retry').hidden = false;
+            }
+        } finally { enrollmentBusy = false; }
+    }
+    async function loadEnrollments(append) {
+        if (append && enrollmentOffset === null) return;
+        if (!append) clearEnrollment();
+        const query = enrollmentQuery(); if (!query) return;
+        const serial = enrollmentSerial;
+        get('enrolled-status').textContent = 'بنحمّل طلاب المنهج...'; get('enrolled-more').disabled = true;
+        try {
+            const data = await request('staff_enrollments', { ...query, offset: append ? enrollmentOffset : 0 });
+            if (serial !== enrollmentSerial) return;
+            data.items.forEach(row => {
+                const tr = node('tr'); tr.append(node('th', row.name)); tr.firstChild.scope = 'row';
+                const admissionCell = node('td'); admissionCell.append(node('span', row.admitted ? 'في الفصل' : 'خارج الفصل', 'd-block small mb-2'));
+                admissionCell.append(action(row.admitted ? 'إزالة من فصلي' : 'أضف لفصلي', () => toggleEnrollment(row, query, serial), 'btn btn-outline-primary btn-sm'));
+                tr.append(admissionCell, node('td', row.first_score === null ? '—' : row.first_score + '٪'), node('td', row.best_score === null ? '—' : row.best_score + '٪'), node('td', query.quiz_id ? row.scope_attempts : '—'));
+                const cell = node('td'), detail = action('المحاولات', () => enrollmentStudent(row, query, serial), 'btn btn-outline-primary btn-sm');
+                detail.disabled = !query.quiz_id || !row.scope_attempts; cell.append(detail); tr.append(cell); get('enrolled-rows').append(tr);
+            });
+            enrollmentOffset = data.next_offset; get('enrolled-more').hidden = enrollmentOffset === null;
+            get('enrolled-status').textContent = 'مسجلون: ' + data.totals.enrolled + ' · في الفصل: ' + data.totals.admitted + ' · مطابقون: ' + data.totals.filtered + (data.totals.filtered === 0 ? ' · لا توجد نتائج.' : '');
+        } catch (error) { if (serial === enrollmentSerial) enrollmentFailure(error); }
+        finally { if (serial === enrollmentSerial) get('enrolled-more').disabled = false; }
+    }
+    get('enrolled-course').addEventListener('change', enrollmentCourseChanged);
+    for (const id of ['enrolled-class', 'enrolled-quiz', 'enrolled-admission']) get(id).addEventListener('change', () => loadEnrollments(false));
+    get('enrolled-search').addEventListener('input', () => { clearEnrollment(); clearTimeout(enrollmentTimer); enrollmentTimer = setTimeout(() => loadEnrollments(false), 250); });
+    bindButton('enrolled-more', () => loadEnrollments(true));
+    bindButton('enrolled-question-load', async () => {
+        const query = enrollmentQuery(); if (!query?.quiz_id) return;
+        const serial = enrollmentSerial;
+        const result = await request('course_questions', enrollmentDetailQuery(query));
+        if (serial !== enrollmentSerial) return;
+        renderQuestionSummary(result, get('enrolled-question-body'));
+    });
+
     loadContext();
 })();

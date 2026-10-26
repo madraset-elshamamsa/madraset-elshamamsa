@@ -1,6 +1,37 @@
 # Course-wide quiz reports implementation plan
 
-> Last updated: 2026-10-21 | Implemented locally and verified with fixtures | Migration 015 verified in production; application release pending
+> Last updated: 2026-10-25 | Learner and Staff revisions verified locally; release pending
+
+## Approved Staff experience revision — 2026-10-25
+
+The teacher design was approved for production implementation. The existing Staff
+shell now presents `فصلي` and `متعلمو المنهج`, MDB tables on larger screens and
+cards on phones. Name filters explicitly search loaded results; paging remains
+available and the UI says when the complete selected report has loaded. Existing
+coordinator setup and roster correction tools remain available in disclosures.
+
+Course submitters can be added to a permitted class through an explicit academic
+year and class confirmation. `class_roster` POST action `admit` accepts
+`class_year_id`, `course_id`, and `account_id`. The transaction locks and rechecks
+the actor's current class and course permissions, checks that the class contains
+the course and the account has a saved course quiz attempt, derives the name from
+the server account, rejects an existing class link, and inserts the linked roster
+entry together with `roster.admit` audit evidence. Existing roster tables and
+unique links are reused; no migration is required for this action. Online learning
+and quiz access remain independent of teacher admission; no public admission badge
+or learner rejection state is introduced.
+
+The client guards double submission, stale scopes, expired authorization, and
+uncertain network outcomes. An uncertain admission requires reviewing the roster
+after refreshing rather than retrying blindly. Scope and privacy tests use
+ignored fictional fixtures. Browser checks cover 320px, 390px, 768px and desktop,
+including search, confirmation and saved-attempt detail. Service and client tests
+pass; PDO concurrency has been reviewed structurally, without a live DB test.
+The final connected UI has been shown for publishing approval. Deployment status
+must be established by the release workflow, not this implementation record.
+
+Migration 015 was verified in production on the earlier rollout; the record below
+describes the original reporting implementation.
 
 Goal: authorized course teachers see every account submitting a course quiz,
 without roster linking. Coordinators keep all-course access and may use a teacher

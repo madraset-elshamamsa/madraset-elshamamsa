@@ -36,6 +36,17 @@ document.addEventListener('DOMContentLoaded', function () {
         document.dispatchEvent(new CustomEvent('elearning:dashboard', { detail: { authenticated: false } }));
     }
 
+    document.addEventListener('elearning:private-reset', function () {
+        showLoggedOut();
+        hide(resumeSection);
+        ['el-badge-list', 'el-quiz-detail', 'el-quiz-archive-list'].forEach(function (id) {
+            const target = document.getElementById(id);
+            if (target) target.replaceChildren();
+        });
+        const quizzes = document.getElementById('my-quizzes');
+        if (quizzes) quizzes.hidden = true;
+    });
+
     function formatArabicDate(value) {
         if (!value) return '';
         const date = new Date(value + 'T12:00:00');
@@ -49,19 +60,44 @@ document.addEventListener('DOMContentLoaded', function () {
         return /^fas fa-[a-z0-9-]+$/.test(value || '') ? value : 'fas fa-award';
     }
 
+    let badgeFilter = 'all', badgeCatalog = [];
+    const badgeFilters = document.getElementById('home-badge-filters');
+    if (badgeFilters) badgeFilters.querySelectorAll('[data-badge-filter]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            badgeFilter = button.dataset.badgeFilter;
+            badgeFilters.querySelectorAll('[data-badge-filter]').forEach(function (item) {
+                const selected = item === button;
+                item.setAttribute('aria-pressed', String(selected)); item.classList.toggle('active', selected);
+            });
+            renderBadges(badgeCatalog);
+        });
+    });
     function renderBadges(badges) {
         const list = document.getElementById('el-badge-list');
         const count = document.getElementById('el-badge-count');
         if (!list) return;
-
+        badgeCatalog = badges || [];
         list.replaceChildren();
-        let earnedCount = 0;
-
-        (badges || []).forEach(function (badge) {
-            if (badge.earned) earnedCount += 1;
+        const earnedCount = badgeCatalog.filter(function (badge) { return badge.earned; }).length;
+        const groups = new Map(), tierNames = { bronze: 'برونزي', silver: 'فضي', gold: 'ذهبي' };
+        badgeCatalog.forEach(function (badge) {
+            const key = badge.family_key || badge.code;
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push(badge);
+        });
+        const cards = Array.from(groups.values()).map(function (tiers) {
+            tiers.sort(function (a, b) { return (a.tier_rank || 0) - (b.tier_rank || 0); });
+            const earned = tiers.filter(function (badge) { return badge.earned; }).at(-1);
+            const next = tiers.find(function (badge) { return !badge.earned && badge.available !== false; });
+            return { tiers: tiers, earned: earned, next: next, badge: earned || next || tiers[0] };
+        }).sort(function (a, b) { return Number(Boolean(b.earned)) - Number(Boolean(a.earned)); });
+        cards.forEach(function (card) {
+            const badge = card.badge;
+            if (badgeFilter === 'earned' && !card.earned || badgeFilter === 'upcoming' && !card.next) return;
 
             const item = document.createElement('li');
-            item.className = 'el-badge-item ' + (badge.earned ? 'is-earned' : 'is-locked');
+            item.className = 'el-badge-item ' + (card.earned ? 'is-earned' : 'is-locked');
+            if (badge.tier) item.dataset.tier = badge.tier;
 
             const icon = document.createElement('span');
             icon.className = 'el-badge-item__icon';
@@ -78,16 +114,52 @@ document.addEventListener('DOMContentLoaded', function () {
             description.className = 'el-badge-item__description';
             description.textContent = badge.description_ar || '';
             copy.append(name, description);
+            if (badge.tier) {
+                const tier = document.createElement('small'); tier.className = 'home-medal-tier d-block mt-2';
+                tier.textContent = tierNames[badge.tier] + (card.earned ? ' مكتسب' : ' · الهدف الأول'); copy.append(tier);
+            }
 
             const state = document.createElement('span');
-            state.className = 'visually-hidden';
-            state.textContent = badge.earned ? 'تم الحصول عليه' : 'لم تحصل عليه بعد';
+            state.className = 'el-badge-item__state small';
+            state.textContent = card.earned ? '✓ حصلت عليها' : 'لسه قدامك';
 
-            item.append(icon, copy, state);
+            item.append(icon, copy);
+            const progressBadge = card.next || badge;
+            const progress = progressBadge.progress;
+            if (progress && Number.isInteger(progress.current) && Number.isInteger(progress.target) && progress.target > 0) {
+                const current = Math.min(progress.target, Math.max(0, progress.current));
+                const facts = document.createElement('div'); facts.className = 'home-badge-progress w-100';
+                const label = document.createElement('small'); label.className = 'home-muted d-block mb-2';
+                label.textContent = current.toLocaleString('ar-EG') + ' / ' + progress.target.toLocaleString('ar-EG') + ' · ' + progress.unit;
+                if (card.earned && card.next) label.textContent = 'نحو ' + (tierNames[card.next.tier] || 'الهدف الجاي') + ': ' + label.textContent;
+                const track = document.createElement('div'); track.className = 'progress';
+                track.setAttribute('role', 'progressbar'); track.setAttribute('aria-label', progressBadge.name_ar + ': ' + label.textContent);
+                track.setAttribute('aria-valuemin', '0'); track.setAttribute('aria-valuemax', String(progress.target)); track.setAttribute('aria-valuenow', String(current));
+                const fill = document.createElement('div'); fill.className = 'progress-bar'; fill.style.width = Math.round(current / progress.target * 100) + '%';
+                track.append(fill); facts.append(label, track); item.append(facts);
+            }
+            item.append(state);
+            if (badge.family_key) {
+                const details = document.createElement('details'); details.className = 'small w-100';
+                const summary = document.createElement('summary'); summary.className = 'py-2'; summary.textContent = 'درجات الميدالية';
+                const levels = document.createElement('ul'); levels.className = 'list-unstyled text-start mb-0';
+                card.tiers.forEach(function (level) { const entry = document.createElement('li'); entry.className = 'small py-2'; entry.textContent = (level.earned ? '✓ ' : '○ ') + (tierNames[level.tier] || '') + ' — ' + level.description_ar; levels.append(entry); });
+                details.append(summary, levels); item.append(details);
+            }
+            if (card.earned && window.ElearningAchievementShare) item.append(window.ElearningAchievementShare.button({ earned: true, name: card.earned.name_ar + (card.earned.tier ? ' · ' + tierNames[card.earned.tier] : '') }));
             list.appendChild(item);
         });
 
-        if (count) count.textContent = earnedCount + ' من ' + (badges || []).length;
+        if (count) count.textContent = earnedCount.toLocaleString('ar-EG') + ' من ' + (badges || []).length.toLocaleString('ar-EG');
+        const filterStatus = document.getElementById('home-badge-filter-status');
+        if (filterStatus) filterStatus.textContent = list.children.length ? list.children.length.toLocaleString('ar-EG') + ' إنجازات معروضة' : !badgeCatalog.length ? 'لسه مفيش شارات متاحة.' : badgeFilter === 'earned' ? 'أول شارة مستنياك. كمّل على مهلك.' : 'أحسنت! حصلت على كل الشارات المتاحة.';
+        const next = (badges || []).find(function (badge) { return !badge.earned; });
+        const nextBox = document.getElementById('home-next-badge');
+        const nextText = document.getElementById('home-next-badge-text');
+        if (nextBox && nextText) {
+            nextBox.hidden = !next;
+            nextText.textContent = next ? next.name_ar + ' — ' + next.description_ar : '';
+        }
     }
 
     function setPendingGoalMessage(targetDays, effectiveOn) {
@@ -271,11 +343,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 document.dispatchEvent(new CustomEvent('elearning:dashboard', {
                     detail: { authenticated: true, journey: data.journey, gamification: data.gamification, quizSummary: data.quiz_summary }
                 }));
-                const quizSummary = document.getElementById('el-quizzes-summary');
-                if (quizSummary && data.quiz_summary) {
-                    quizSummary.textContent = data.quiz_summary.quizzes_taken + ' اختبارات · '
-                        + data.quiz_summary.attempts_recorded + ' محاولات مسجلة';
-                }
+
             })
             .catch(function (error) {
                 console.error('LMS dashboard hydration failed:', error);

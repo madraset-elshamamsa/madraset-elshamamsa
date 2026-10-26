@@ -38,14 +38,14 @@ final class PdoClassReportRepository
                 SELECT a.user_id,COUNT(*) AS year_count,MAX(a.score_percentage) AS best_score,MIN(a.id) AS first_id,MAX(a.id) AS last_id
                 FROM el_quiz_attempts a JOIN el_class_roster rr ON rr.account_id=a.user_id AND rr.class_year_id=?
                 WHERE a.quiz_id=? AND a.created_at>=? AND a.created_at<? GROUP BY a.user_id
-            ) s ON s.user_id=r.account_id WHERE r.class_year_id=? ORDER BY r.id LIMIT '.(int)$limit.' OFFSET '.(int)$offset,
+            ) s ON s.user_id=r.account_id WHERE r.class_year_id=? AND NOT EXISTS (SELECT 1 FROM el_class_admission_state st WHERE st.roster_id=r.id AND st.active=0) ORDER BY r.id LIMIT '.(int)$limit.' OFFSET '.(int)$offset,
             [$quiz,$class,$quiz,$year['starts_on'].' 00:00:00',$year['ends_before'].' 00:00:00',$class])->fetchAll(PDO::FETCH_ASSOC);
     }
     public function totals(int $class,int $quiz,array $year): array
     {
         return $this->query('SELECT COUNT(*) AS roster_total,SUM(r.account_id IS NULL) AS unlinked,
             SUM(r.account_id IS NOT NULL AND EXISTS (SELECT 1 FROM el_quiz_attempts a WHERE a.user_id=r.account_id AND a.quiz_id=? AND a.created_at>=? AND a.created_at<?)) AS submitted
-            FROM el_class_roster r WHERE r.class_year_id=?',[$quiz,$year['starts_on'].' 00:00:00',$year['ends_before'].' 00:00:00',$class])->fetch(PDO::FETCH_ASSOC);
+            FROM el_class_roster r WHERE r.class_year_id=? AND NOT EXISTS (SELECT 1 FROM el_class_admission_state st WHERE st.roster_id=r.id AND st.active=0)',[$quiz,$year['starts_on'].' 00:00:00',$year['ends_before'].' 00:00:00',$class])->fetch(PDO::FETCH_ASSOC);
     }
     public function attempts(int $account,int $quiz,array $year): array
     {
@@ -67,7 +67,7 @@ final class PdoClassReportRepository
         $rows=$this->query('SELECT a.id,a.quiz_id,a.score_percentage,a.passed,a.created_at,a.quiz_version,a.definition_json,a.feedback_json,
             (q.is_published=1 AND l.to_publish=1 AND (l.publish_date IS NULL OR l.publish_date<=NOW())) AS available
             FROM (SELECT MIN(a.id) AS first_id FROM el_class_roster r JOIN el_quiz_attempts a ON a.user_id=r.account_id
-                WHERE r.class_year_id=? AND a.quiz_id=? AND a.created_at>=? AND a.created_at<? GROUP BY r.id) firsts
+                WHERE r.class_year_id=? AND NOT EXISTS (SELECT 1 FROM el_class_admission_state st WHERE st.roster_id=r.id AND st.active=0) AND a.quiz_id=? AND a.created_at>=? AND a.created_at<? GROUP BY r.id) firsts
             JOIN el_quiz_attempts a ON a.id=firsts.first_id JOIN el_quizzes q ON q.id=a.quiz_id JOIN el_lessons l ON l.id=q.lesson_id
             ORDER BY a.id LIMIT 5001',[$class,$quiz,$year['starts_on'].' 00:00:00',$year['ends_before'].' 00:00:00'])->fetchAll(PDO::FETCH_ASSOC);
         if (count($rows)>5000) throw new QuizException('Class too large for question summary',503);

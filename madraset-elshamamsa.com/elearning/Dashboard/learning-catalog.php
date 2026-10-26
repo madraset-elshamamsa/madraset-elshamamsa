@@ -1,8 +1,7 @@
 <section id="home-catalog" class="home-view home-details" role="tabpanel" aria-labelledby="home-tab-catalog" tabindex="0" hidden>
     <div class="catalog-heading position-relative overflow-hidden p-4 p-md-5">
         <div class="position-relative"><h2 class="h2 mb-2" id="el-lesson-search-heading">استكشف المناهج</h2><p class="mb-0">اختار اللي تحب تتعلّمه.</p></div>
-        <img src="/elearning/assets/journeys/coptic-primary-1-2/world-day-v2.webp" class="catalog-heading__art home-art-day" width="1672" height="941" alt="" loading="lazy">
-        <img src="/elearning/assets/journeys/coptic-primary-1-2/world-night-v2.webp" class="catalog-heading__art home-art-night" width="1672" height="941" alt="" loading="lazy">
+        <img src="/elearning/assets/journeys/coptic-primary-1-2/world-day-stations-v1.webp" class="catalog-heading__art" width="1672" height="941" alt="" loading="lazy">
     </div>
     <section class="p-3 p-md-4" id="el-lesson-search" aria-labelledby="el-lesson-search-heading">
         <div class="catalog-controls rounded-3 p-3 p-md-4 mb-4">
@@ -24,7 +23,7 @@
                     <label class="catalog-choice" data-subject="al7an"><input class="visually-hidden" type="radio" name="catalog-school" value="al7an"><span class="rounded-pill px-3"><i class="fas fa-music me-1" aria-hidden="true"></i> ألحان</span></label>
                     <label class="catalog-choice" data-subject="coptic"><input class="visually-hidden" type="radio" name="catalog-school" value="coptic"><span class="rounded-pill px-3"><span class="home-coptic-letter me-1" aria-hidden="true">Ϯ</span> قبطي</span></label>
                 </fieldset>
-                <label class="catalog-level ms-md-auto"><span class="visually-hidden">المرحلة</span><select id="el-search-level" class="form-select" aria-label="المرحلة"><option value="">كل المراحل</option><?php foreach ($homeStages as $stage): ?><option value="<?= htmlspecialchars($stage['key']) ?>"><?= htmlspecialchars($stage['label']) ?></option><?php endforeach; ?></select></label>
+                <label class="catalog-level ms-md-auto"><span class="visually-hidden">المستوى</span><select id="el-search-level" class="form-select" aria-label="المستوى"><option value="">كل المستويات</option><?php foreach ($homeStages as $stage): ?><option value="<?= htmlspecialchars($stage['key']) ?>"><?= htmlspecialchars($stage['level_label']) ?></option><?php endforeach; ?></select></label>
             </div>
         </div>
         <div class="d-flex align-items-baseline justify-content-between flex-wrap gap-2 mb-3"><p class="small home-muted mb-0" id="el-lesson-search-status" role="status" aria-live="polite">بنجهّز المناهج…</p><button class="btn btn-link px-0" type="button" data-search-reset hidden>امسح الاختيارات</button></div>

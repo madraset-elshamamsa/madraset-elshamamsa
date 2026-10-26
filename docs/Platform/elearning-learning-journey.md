@@ -283,3 +283,116 @@ announcement-feed and email handler sources are unchanged.
 
 The unfiltered catalog defaults to كل المراحل. Explicit level links retain their
 requested filter; course counts show درس without منشور.
+
+## Production follow-up — 2026-10-24
+
+Live read-only inspection confirmed migration017/018 tables are present and
+InnoDB, while the legacy BasicInfo account table remains MyISAM. The saving guard
+therefore correctly disables stage/avatar persistence. An engine-only conversion
+has been reviewed for a human operator after a consistent backup and maintenance
+preflight; no DDL or data writes were executed by the agent.
+
+Announcements now use the site's standard common/announcement.php include once,
+immediately below the breadcrumb; the separate news heading/observer is removed.
+Saved lessons use an MDB striped/hover table with subject-specific colors/icons,
+exact stage labels where available, and accessible lesson links. Mobile moves
+subject/stage metadata into the title cell instead of widening the page. Loading,
+empty, error and pagination states retain their prior behavior. Success shows a
+count rather than repeating the introductory description.
+
+The user-approved station artwork is encoded as world-day-stations-v1.webp for
+homepage/catalog decoration in both themes. Original course-road artwork remains
+available for lesson-node overlays. The new file is within the existing narrow
+pilot WebP packaging allowance. No new broad media rule is introduced.
+
+A compact quiz design is an ignored local preview only, awaiting visual approval;
+production quiz presentation, scoring, feedback and attempt limits are unchanged.
+
+## Discovery, cabinet and motion follow-up — 2026-10-25
+
+The user confirmed avatar saving works after their BasicInfo engine conversion.
+No database writes or migrations are part of this follow-up.
+
+Saved lessons accept optional `q`, `school` and `level` filters across all saved
+published metadata before paging, using LessonCatalog's Arabic normalization and
+stage registry. Unfiltered account callers keep their existing response shape.
+The home UI resets paging and discards stale responses when filters change.
+
+Quiz history adds opt-in `view=catalog`: the first published quiz reachable from
+each published lesson, plus personal historical attempts. Unavailable entries
+retain scores while redacting lesson metadata/links. Course deletion preserves
+history. Unattempted scores are null; recorded zero stays zero. The compact result
+retains owned-attempt feedback and existing attempt limits. Below 360px, attempted
+state moves under the lesson title so the table fits without horizontal scrolling.
+
+The achievement cabinet uses existing badge criteria and permanent stage awards.
+Earned/upcoming labels and the next badge's existing requirement remain explicit.
+Site reading trophies stay separate. MDB provides forms, cards, tables and
+controls; scoped CSS supplies shelves/medals, theme tokens and short motion.
+Reduced-motion rules disable movement. Old awards do not replay celebrations.
+
+The lesson reader includes the standard announcement/Zico markup. Its launcher
+clears the mobile completion bar and does not pulse while reading. The shared
+loader initializes the existing widget; assistant behavior is unchanged. Local
+template checks confirmed one launcher/panel with working open/close.
+
+Review fixtures and checks stay in ignored `.local`, outside release inputs.
+Production templates were reviewed with sample learner data at phone/tablet/
+desktop widths in both themes. Reduced-motion CSS rules were inspected; OS-level
+emulation was not used. Real DB integration and notification services are outside
+this isolated preview. Final visual approval is required before publication.
+
+### Compact quiz board and trophy progress revision
+
+Quiz history now uses five registry-backed stage tabs and three subject columns.
+On phones the columns scroll horizontally inside their labelled region; the page
+itself does not widen. Recorded `MAX(passed)` determines passed/retry/new status;
+current score thresholds are not used to reinterpret historical attempts. Stage
+filtering precedes pagination. Generations discard old-stage responses, and
+session expiry clears all personal board/archive/detail entries. Details scroll
+into view and return focus to their original button. Available quizzes outside
+the stage registry and unavailable attempts remain in a separate disclosure.
+
+Badge filters select all/earned/upcoming. Progress uses existing badge metrics
+and thresholds; weekly-goal progress shows current-week active days until earned,
+then the permanent awarded goal. Unknown badge rules receive no invented ratio.
+The expanded hybrid trophy catalog is a local design proposal, not an eligibility
+change; see `elearning-delight-followups-plan.md` for proposed targets and scope.
+
+### Approved neutral-level, hybrid-cabinet and sharing implementation
+
+Primary learner labels now use المستوى الأول through الخامس. Registry/payload
+`level_label` and `short_level_label` are additive; year labels, exact course
+matching, permanent stage keys and actual course titles stay compatible. The
+school-year mapping is an optional Journey disclosure. Profile settings move to
+native `#home-profile` details in Journey; avatar shortcuts and edit save/cancel
+return there. The saved-lessons tab is named دروسي, with its existing hash/IDs.
+
+Authenticated `quiz_history?view=board` primes all five levels in one metadata
+read, preserving first-page/next-offset state per level. Tab switching uses that
+page-local DOM/cache. Horizontal tab revelation never scrolls the document.
+Returning from a lesson refreshes results; no personal cache enters localStorage.
+Refresh and pagination are serialized, and session expiry clears all entries.
+
+Hybrid badges reuse the seven legacy records and add twelve definition codes in
+review-only SQL019. Families group bronze/silver/gold with highest earned and next
+available target; distinct quiz IDs determine quiz milestones. Capacity hides
+unreachable higher quiz targets, while earned awards remain permanent. Subject
+awards require an actual completed, non-empty course; exploration requires a
+completed lesson in each subject. Undefined/inactive definitions cannot be newly
+awarded, so application rollout before manual019 keeps existing progress working.
+SQL019 was inspected as one additive INSERT IGNORE with twelve unique codes, no
+DDL or updates/removals. It has not been executed or validated against a live DB.
+
+Earned badges and stage awards can open a native dialog styled with MDB controls.
+The learner previews a message before choosing WhatsApp, Copy or supported system
+sharing. Messages contain an achievement name and public eLearning URL, without
+learner name, account identifiers, grades or private profile links. No automatic
+posting or share telemetry is introduced. Native dialog is a documented small
+exception that provides modal focus/Escape behavior without another initializer.
+
+Staff remains a separate local design preview with fictional records. Production
+staff authorization, enrollment and reporting are unchanged. Its proposed flow
+separates online course participation from teacher-controlled class admission;
+academic reporting years remain distinct from curriculum levels. It does not
+gate online quizzes or expose admission/rejection to online-only learners.

@@ -32,3 +32,53 @@ rolling back application support; deletion requires separate review. See
 016_elearning_lesson_social.sql is the separately merged reader saving/share proposal.
 It remains review-only; installation and verification are manual. See
 docs/Platform/elearning-search-and-social.md.
+
+## Hybrid trophy cabinet — migration 019 (review only, 2026-10-25)
+
+`019_elearning_badge_levels.sql` proposes one medium-risk `INSERT IGNORE` for
+0–12 new badge definitions. It requires migration 009's verified canonical schema.
+It contains no DDL, existing-definition edits, earned-record edits, or backfill.
+The original seven codes remain valid; bronze reuses `five_lessons`,
+`first_quiz_pass`, `perfect_quiz`, and `four_week_streak`. Their silver/gold targets
+are 15/30 lessons, 3/5 distinct passed quizzes, 3/5 distinct perfect quizzes,
+and 8/12 consecutive met weekly goals. Standalone additions cover a first
+non-empty completed course per subject and completing a lesson in all three subjects.
+
+Before manual application, confirm the target database/environment, restorable
+backup, utf8mb4 connection, schema, duplicate-code contents and expected row count.
+Inspect database warnings after manual application: `INSERT IGNORE` can suppress
+more than duplicate-key errors. No SQL has been executed by the agent.
+Rollback application support first and retain definitions and permanent awards;
+any removal/deactivation needs a separate reviewed proposal. Without 019, award
+inserts select only existing active definitions, preserving normal progress writes.
+
+API badge rows retain their existing fields and `progress: {current,target,unit}`.
+They add `family_key` (`lessons`, `quiz_passes`, `perfect_quizzes`, `weekly_streak`,
+or null), Arabic `family_label`, `tier` (`bronze`, `silver`, `gold`, or null),
+`tier_rank` (1–3, standalone 0), and boolean `available`. Render one card per family
+with its highest earned tier and next available unearned target; retain every
+earned row. Unavailable locked higher quiz tiers are omitted until the reader's
+published reachable quiz capacity meets their threshold. Earned tiers remain
+visible even after quiz unpublication or definition deactivation. The five
+separate stage awards are unchanged.
+
+## Explicit enrollment and reversible admission — migration 020 (review only)
+
+`020_elearning_course_enrollment.sql` requires human preflight and execution.
+It adds `el_course_enrollments` and `el_class_admission_state` without altering or
+deleting existing tables. Course membership is explicit; inactive membership
+blocks new quiz attempts but preserves historical results, progress, saved lessons,
+earned trophies and lifetime attempt limits. Teacher admission remains separate.
+
+The proposed backfill grandfathers genuine existing quiz participants and linked
+annual class/course rosters, validating accounts/courses. It never derives joins
+or stage completion from browsing or a preferred level. Its dates are historical
+evidence markers, not inferred explicit Join clicks. Reruns preserve inactive
+memberships; inspect actual schema and warnings before retrying a partial run.
+
+Preflight statements and count estimates are read-only/low risk; the two CREATE
+statements are high-risk structural operations; the INSERT IGNORE is a medium-risk
+write bounded by the reviewed historical candidate set. Confirm target, backup,
+actual key types, engines, utf8mb4 and Cairo date conventions. Roll back application
+support first and retain the additive state/history. No SQL has been executed by
+the agent. See [the approved implementation plan](../docs/Platform/elearning-enrollment-release-plan.md).

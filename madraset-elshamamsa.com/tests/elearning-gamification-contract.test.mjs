@@ -154,8 +154,8 @@ test('dashboard and reader expose an accessible RTL gamification experience', as
     assert.match(styles, /\.el-gamification/);
     assert.match(styles, /left: 50%/);
     assert.doesNotMatch(styles, /inset-inline-start:\s*50%/);
-    assert.match(dashboardMarkup, /elearning-dashboard\.js\?v=4/);
-    assert.match(readerPage, /elearning-reader\.js\?v=11/);
+    assert.match(dashboardMarkup, /elearning-dashboard\.js\?v=9/);
+    assert.match(readerPage, /elearning-reader\.js\?v=13/);
 
     for (const source of [dashboardMarkup, dashboardScript, readerPage, readerScript, styles]) {
         assert.doesNotMatch(source, /Ø|Ù|Ã|�/i);

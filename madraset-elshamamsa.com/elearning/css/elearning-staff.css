@@ -1,0 +1,48 @@
+/* MDB 8.2 supplies layout, cards, forms and buttons. These scoped exceptions
+ * bridge the site palette, size touch targets and style the native dialog,
+ * whose top-layer placement/backdrop MDB does not provide. */
+#el-staff-app {
+    --staff-ink: var(--madrasa-dark, #243a51);
+    --staff-blue: var(--madrasa-light, #4673a2);
+    --staff-surface: var(--mdb-body-bg, #fff);
+    --staff-border: var(--mdb-border-color, #d4e2ee);
+    color: var(--mdb-body-color, #243a51);
+}
+html[data-mdb-theme="dark"] #el-staff-app {
+    --staff-ink: #e2edf7;
+    --staff-blue: #a7cefa;
+    --staff-surface: #1d2a39;
+    --staff-border: #40556b;
+}
+#el-staff-app [hidden] { display: none !important; }
+#el-staff-app .card { background: var(--staff-surface); border: 1px solid var(--staff-border); box-shadow: none; border-radius: 16px; }
+#el-staff-app h1, #el-staff-app h2, #el-staff-app h3, #el-staff-app h4 { color: var(--staff-ink); }
+#el-staff-app .btn, #el-staff-app .form-select, #el-staff-app .form-control { min-height: 44px; }
+#el-staff-app .btn { text-transform: none; letter-spacing: normal; }
+#el-staff-app .btn-primary { background-color: var(--madrasa-light, #4673a2); color: #fff; }
+#el-staff-app .btn-outline-primary { color: var(--staff-blue); border-color: var(--staff-blue); }
+#el-staff-app .table { --mdb-table-bg: var(--staff-surface); --mdb-table-color: var(--mdb-body-color); --mdb-table-border-color: var(--staff-border); }
+#el-staff-app .table td, #el-staff-app .table th { padding: 14px 10px; }
+#el-staff-app :focus-visible { outline: 3px solid var(--staff-blue); outline-offset: 3px; }
+#el-staff-app dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(600px, 92vw);
+    max-height: 90dvh;
+    overflow: auto;
+    color: var(--mdb-body-color, #243a51);
+    background: var(--staff-surface);
+    border-color: var(--staff-border);
+}
+#el-staff-app dialog:not([open]) { display: none; }
+#el-staff-app dialog::backdrop { background: rgb(0 0 0 / .4); }
+#el-staff-app [id$="-cards"] .card { overflow-wrap: anywhere; }
+#el-staff-app [id$="-cards"] .btn + .btn { margin-top: .5rem; }
+/* MDB responsive tables do not provide RTL sticky names. Keep one horizontally
+ * scrollable table at every width, including phones, with the student visible. */
+#el-staff-app .staff-enrolled-scroll { overflow-x: auto; max-width: 100%; isolation: isolate; }
+#el-staff-app .staff-enrolled-table { min-width: 780px; margin-bottom: 0; }
+#el-staff-app .staff-enrolled-table tr > :first-child { position: sticky; inset-inline-start: 0; z-index: 1; min-width: 150px; max-width: 210px; overflow-wrap: anywhere; background: var(--staff-surface); box-shadow: -1px 0 var(--staff-border); }
+#el-staff-app .staff-enrolled-table thead > tr > :first-child { z-index: 2; }
+#el-staff-app .staff-enrolled-table td { min-width: 110px; }

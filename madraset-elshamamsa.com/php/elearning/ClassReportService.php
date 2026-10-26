@@ -52,6 +52,7 @@ final class ClassReportService
         return $this->reports->snapshot(function () use ($actor,$class,$quiz,$roster,$attempt) {
             [$year,$definition]=$this->scope($actor,$class,$quiz);
             $entry=$this->classes->entry($class,$roster)??throw new QuizException('Student not found',404);
+            if (isset($entry['admitted']) && !(bool)$entry['admitted']) throw new QuizException('Student not found',404);
             if ($entry['account_id']===null) throw new QuizException('Student account not linked',404);
             $account=(int)$entry['account_id'];
             $result=['scope'=>self::scopeLabel($year,$definition),'student'=>['roster_id'=>$roster,'name'=>$entry['name'],'account_id'=>$account]];

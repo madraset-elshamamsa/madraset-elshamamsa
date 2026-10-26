@@ -16,7 +16,8 @@ test -f "$task_release/elearning/assets/journeys/coptic-primary-1-2/world-day-v2
 test -f "$task_release/elearning/assets/journeys/coptic-primary-1-2/landmark-numbers.webp"
 test -f "$task_release/elearning/assets/avatars/egyptian-children-v1.webp"
 test ! -f "$task_release/elearning/assets/avatars/unrelated.webp"
-test "$(find "$task_release" -type f -name '*.webp' | wc -l)" -eq 10
+test "$(find "$task_release" -type f -name '*.webp' | wc -l)" -eq 11
+test -f "$task_release/elearning/assets/journeys/coptic-primary-1-2/world-day-stations-v1.webp"
 test ! -f "$task_release/unrelated.webp"
 test ! -f "$task_release/unrelated.png"
 test -f "$task_release/build/manifest.json"

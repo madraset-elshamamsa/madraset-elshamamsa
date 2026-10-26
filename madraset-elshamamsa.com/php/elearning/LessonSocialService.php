@@ -40,9 +40,17 @@ final class LessonSocialService
         });
     }
 
-    public function savedLessons(int $userId, int $page): array
+    public function savedLessons(int $userId, int $page, string $query = '', string $school = '', ?string $stage = null): array
     {
         if ($userId <= 0) throw new LessonSocialException('Unauthorized', 401);
+        LessonCatalog::filterRows([], $school, $stage);
+        if (LessonCatalog::normalize($query) !== '' || $school !== '' || $stage !== null) {
+            // Filter the entire small metadata collection, never just the loaded page.
+            $rows = LessonCatalog::filterRows($this->repository->savedLessonMetadata($userId), $school, $stage);
+            if (LessonCatalog::normalize($query) !== '') return LessonCatalog::searchRows($rows, $query, $page);
+            return ['items'=>array_map([LessonCatalog::class, 'item'], array_slice($rows, ($page - 1) * LessonCatalog::PAGE_SIZE, LessonCatalog::PAGE_SIZE)),
+                'page'=>$page, 'page_size'=>LessonCatalog::PAGE_SIZE, 'total'=>count($rows), 'has_more'=>$page * LessonCatalog::PAGE_SIZE < count($rows)];
+        }
         $rows = $this->repository->savedLessons($userId, ($page - 1) * LessonCatalog::PAGE_SIZE, LessonCatalog::PAGE_SIZE + 1);
         return [
             'items'=>array_map([LessonCatalog::class, 'item'], array_slice($rows, 0, LessonCatalog::PAGE_SIZE)),
