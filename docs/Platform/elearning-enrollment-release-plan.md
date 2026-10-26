@@ -1,11 +1,13 @@
 # Course enrollment and learner/Staff refinement
 
-> 2026-10-25 | ARCHITECTURE_APPROVED SQL_APPROVED | Implementation; not deployed
+> 2026-10-26 | ARCHITECTURE_APPROVED SQL_APPROVED | Approved for production release
 
 Last checked: 2026-10-26. Enrollment, Staff scope/pagination/admission, session
 identity/stale-response and level-preference regression probes pass locally.
-PHP/JS syntax and the Vite production build pass. Migration 020 remains a manual
-handoff; execution on the live database has not been confirmed.
+PHP/JS syntax and the Vite production build pass. All applicable PR CI checks
+passed for implementation commit `4d6941a`. On 2026-10-26 the user confirmed that
+migration 020 was executed, accepted the final preview, and requested publishing.
+The migration was run by the user, not by the application or agent.
 
 ## Approved behavior
 
