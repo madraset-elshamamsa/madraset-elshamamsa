@@ -263,8 +263,8 @@
     });
     let coursesGeneration = 0;
     document.addEventListener('elearning:private-reset', () => {
-        ++generation;
         if (!data) return;
+        ++generation;
         data = Object.assign({}, data, {
             authenticated: false, home_stage: null, stage_achievements: [], next_stage: null,
             stages: data.stages.map(stage => Object.assign({}, stage, { earned: false, complete: false, completed_count: 0 })),
