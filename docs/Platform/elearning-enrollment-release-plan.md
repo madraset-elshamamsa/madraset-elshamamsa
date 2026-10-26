@@ -9,6 +9,13 @@ passed for implementation commit `4d6941a`. On 2026-10-26 the user confirmed tha
 migration 020 was executed, accepted the final preview, and requested publishing.
 The migration was run by the user, not by the application or agent.
 
+Production smoke testing found an initial signed-out session reset could advance
+the journey request generation before any journey existed, suppressing its first
+public load. The follow-up preserves the initial generation when there is no
+private journey to clear, while retaining stale-response rejection and resets
+for hydrated accounts. The ignored guest startup regression failed before the
+fix and passed afterward; the homepage script cache version was incremented.
+
 ## Approved behavior
 
 Learners freely browse lessons. An explicit course join permits new recorded quiz

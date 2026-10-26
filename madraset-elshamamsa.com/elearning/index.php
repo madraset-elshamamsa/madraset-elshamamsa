@@ -68,7 +68,7 @@
     <script src="/elearning/js/elearning-quiz-history.js?v=7"></script>
     <script src="/elearning/js/elearning-staff.js?v=4"></script>
     <script src="/elearning/js/learner-preferences.js?v=2"></script>
-    <script src="/elearning/js/elearning-home.js?v=9"></script>
+    <script src="/elearning/js/elearning-home.js?v=10"></script>
     <script src="/elearning/js/elearning-dashboard.js?v=9"></script>
     <script src="/elearning/js/elearning-search.js?v=6"></script>
 </body>
