@@ -1,6 +1,7 @@
 (function () {
     'use strict';
     const base = '/api/index.php/elearning/';
+    let privateEpoch = 0;
     function node(tag, text, classes) {
         const el = document.createElement(tag);
         if (text !== undefined && text !== null) el.textContent = text;
@@ -8,6 +9,7 @@
         return el;
     }
     async function request(route, query, payload, token) {
+        const epoch = privateEpoch;
         const url = base + route + (query ? '?' + new URLSearchParams(query).toString() : '');
         const options = { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } };
         if (payload !== undefined) {
@@ -15,16 +17,24 @@
             options.headers['X-CSRF-Token'] = token; options.body = JSON.stringify(payload);
         }
         const response = await fetch(url, options);
-        if (!response.ok) { const error = new Error('Staff request failed'); error.status = response.status; throw error; }
-        return response.json();
-    }
-    const entry = document.getElementById('el-staff-entry');
-    if (entry) {
-        request('staff_context').then(function () { entry.hidden = false; }).catch(function () { entry.hidden = true; });
+        if (epoch !== privateEpoch) throw Object.assign(new Error('Stale staff session'), { stale: true });
+        if (!response.ok) {
+            const error = new Error('Staff request failed'); error.status = response.status;
+            if (epoch === privateEpoch && [401, 403].includes(error.status)) {
+                resetPrivate(); message(errorText(error)); get('retry').hidden = false;
+            }
+            throw error;
+        }
+        const data = await response.json();
+        if (epoch !== privateEpoch) throw Object.assign(new Error('Stale staff session'), { stale: true });
+        return data;
     }
     const app = document.getElementById('el-staff-app');
     if (!app) return;
     const get = id => document.getElementById('staff-' + id);
+    const homeTab = document.getElementById('home-tab-class');
+    let viewActive = !homeTab, activated = false;
+    let standaloneValidationPending = false, standaloneValidationTimer = null, standaloneValidationInFlight = false;
     let context = null, generation = 0, scopeGeneration = 0, contextGeneration = 0;
     let reportOffset = null, rosterOffset = null, mutationBusy = false, loadingContext = false, lessonsBusy = false, pendingSelection = null;
     let courseGeneration = 0, courseStudentGeneration = 0, courseOffset = null, courseBusy = false;
@@ -112,12 +122,33 @@
         })[error.status]
             || 'تعذّر تحميل أو حفظ البيانات. حاول تاني؛ لا تكرر الإضافة قبل مراجعة القائمة.';
     }
-    function message(text) { get('status').textContent = text; }
+    function message(text) { get('status').textContent = text; get('status').hidden = !text; }
     function fail(error) {
+        if (error.stale) return;
         message(errorText(error)); get('retry').hidden = false;
         if (error.status === 401 || error.status === 403) {
-            generation++; clearViews(); clearCourseViews(); resetAdmission(); get('content').hidden = true;
+            resetPrivate();
         }
+    }
+    function resetPrivate() {
+        privateEpoch++; contextGeneration++; scopeGeneration++; generation++;
+        clearTimeout(enrollmentTimer); clearViews(); clearCourseViews(); clearEnrollment(); resetAdmission();
+        context = null; pendingSelection = null; admitted.clear(); admissionNeedsReview.clear();
+        loadingContext = false; activated = false;
+        get('content').hidden = true;
+        get('course-choices').replaceChildren();
+        for (const id of ['role', 'grants', 'course-grants', 'course-list', 'course-context', 'class-context', 'assignment-context', 'enrolled-status', 'course-report-summary', 'course-report-period', 'report-summary', 'boundaries', 'admit-name', 'admit-course', 'admit-status']) {
+            if (get(id)) get(id).textContent = '';
+        }
+        app.querySelectorAll('form').forEach(form => form.reset());
+        for (const id of ['report-search', 'course-report-search', 'enrolled-search']) get(id).value = '';
+        for (const id of ['year', 'class', 'course', 'quiz', 'report-course', 'report-year', 'report-quiz', 'enrolled-course', 'enrolled-class', 'enrolled-quiz', 'assignment-id', 'course-grant-teacher', 'course-grant-course', 'admit-year', 'admit-class']) choices(get(id), [], '');
+        get('tools').open = false; get('enrolled-search').value = '';
+        if (homeTab) {
+            homeTab.hidden = true;
+            document.dispatchEvent(new CustomEvent('elearning:staff-access', { detail: false }));
+        }
+        message('سجّل دخولك بحساب له صلاحية متابعة الفصل.');
     }
     function choices(select, items, label, selected) {
         select.replaceChildren(node('option', label)); select.firstChild.value = '';
@@ -206,7 +237,7 @@
             const yearId = options.some(y => String(y.id) === String(desired.yearId)) ? desired.yearId : options.length === 1 ? options[0].id : '';
             choices(get('year'), options, 'اختر السنة', yearId);
             if (!modeChosen) get('mode').value = 'class';
-            syncModeButtons(); get('content').hidden = false; renderPresentation(); renderCourseContext();
+            syncModeButtons(); get('content').hidden = standaloneValidationPending; renderPresentation(); renderCourseContext();
             get('new-year').open = coordinator && !options.length;
             if (coordinator) {
                 choices(get('assignment-id'), data.teachers.map(t => ({ id: t.user_id, name: 'حساب ' + t.user_id + (Number(t.active) ? '' : ' · ملغى') })), 'اختر المدرّس');
@@ -220,7 +251,7 @@
             await updateClasses(desired.classId);
             if (serial !== contextGeneration) return false;
             pendingSelection = null; renderEnrollmentContext();
-            message('اختر المنهج والسنة والدرس للمتابعة.');
+            message('');
             return true;
         } catch (error) {
             if (serial === contextGeneration) { loadingContext = false; updateControls(); fail(error); }
@@ -242,7 +273,7 @@
         get('quiz-status').textContent = ''; get('add-course-status').textContent = '';
         renderCourses(); rememberSelection();
         const selected = currentClass(); lessonsBusy = !!selected; updateControls();
-        if (!selected) return;
+        if (!selected || !coordinatorPresentation() || !get('tools').open) { lessonsBusy = false; updateControls(); return; }
         get('boundaries').textContent = selected.label;
         get('quiz-status').textContent = 'بنحمّل اختبارات الفصل...';
         try {
@@ -707,7 +738,7 @@
     bindForm('assignment-form', 'staff_authorization', function (data) { const query = scope(false); return query && Object.assign({}, query, { action: 'assignment', account_id: Number(data.get('account_id')), active: data.get('active') === 'true' }); }, () => loadContext());
     bindForm('course-grant-form', 'staff_authorization', data => ({ action: 'course', account_id: Number(data.get('account_id')), course_id: Number(data.get('course_id')), active: data.get('active') === 'true' }), () => loadContext());
     // Course enrollment is the primary teacher view; old setup tools remain folded for coordinators.
-    let enrollmentSerial = 0, enrollmentOffset = null, enrollmentTimer = null, enrollmentBusy = false;
+    let enrollmentSerial = 0, enrollmentOffset = null, enrollmentTimer = null, enrollmentBusy = false, enrollmentCourseSerial = 0;
     let enrollmentDetailSerial = 0;
     function enrollmentQuery() {
         const course = Number(get('enrolled-course').value), classId = Number(get('enrolled-class').value);
@@ -724,34 +755,65 @@
         get('enrolled-more').hidden = true; get('enrolled-questions').open = false;
         get('enrolled-question-load').disabled = !get('enrolled-quiz').value;
     }
+    function enrollmentColumns() {
+        const lesson = !!get('enrolled-quiz').value;
+        app.querySelectorAll('[data-staff-lesson-column]').forEach(el => { el.hidden = !lesson; });
+        get('enrolled-questions').hidden = !lesson;
+        get('enrolled-table-hint').hidden = !lesson;
+        get('enrolled-rows').closest('table').classList.toggle('staff-results-table', lesson);
+    }
+    function courseChoiceButtons(courses) {
+        const choices = get('course-choices'); choices.replaceChildren();
+        courses.forEach(course => {
+            const button = action(course.name, () => {
+                if (mutationBusy || enrollmentBusy || loadingContext) return;
+                get('enrolled-course').value = course.id;
+                return enrollmentCourseChanged();
+            }, 'btn btn-outline-primary rounded-pill');
+            button.dataset.staffCourse = course.id;
+            choices.append(button);
+        });
+        syncCourseChoices();
+    }
+    function syncCourseChoices() {
+        get('course-choices').querySelectorAll('button').forEach(button => {
+            const active = button.dataset.staffCourse === get('enrolled-course').value;
+            button.setAttribute('aria-pressed', String(active));
+            button.classList.toggle('btn-primary', active); button.classList.toggle('btn-outline-primary', !active);
+        });
+    }
     function renderEnrollmentContext() {
         clearEnrollment();
         const courses = context.course_reporting?.available ? context.course_reporting.courses : [];
         const old = get('enrolled-course').value;
-        choices(get('enrolled-course'), courses, 'اختر المنهج', old || (courses.length === 1 ? courses[0].id : ''));
+        choices(get('enrolled-course'), courses, 'اختر المنهج', courses.some(c => String(c.id) === old) ? old : courses[0]?.id);
+        courseChoiceButtons(courses);
         get('enrolled-course').disabled = !courses.length;
         enrollmentCourseChanged();
     }
     async function enrollmentCourseChanged() {
-        clearEnrollment();
+        clearEnrollment(); syncCourseChoices();
+        const courseSerial = ++enrollmentCourseSerial;
         const course = Number(get('enrolled-course').value), classes = eligibleClasses(course);
         const selected = get('enrolled-class').value;
         const counts = new Map(); classes.forEach(c => counts.set(c.academic_year_id, (counts.get(c.academic_year_id) || 0) + 1));
-        choices(get('enrolled-class'), classes.map(c => ({ id: c.id, label: c.label + (counts.get(c.academic_year_id) > 1 ? ' · نطاق ' + c.id : '') })), 'اختر السنة الدراسية', classes.some(c => String(c.id) === selected) ? selected : classes.length === 1 ? classes[0].id : '');
+        const recent = classes.slice().sort((a, b) => String(b.starts_on).localeCompare(String(a.starts_on)) || Number(b.academic_year_id) - Number(a.academic_year_id))[0];
+        choices(get('enrolled-class'), classes.map(c => ({ id: c.id, label: c.label + (counts.get(c.academic_year_id) > 1 ? ' · ' + c.name : '') })), 'اختر السنة الدراسية', classes.some(c => String(c.id) === selected) ? selected : recent?.id);
         get('enrolled-class').disabled = !classes.length;
-        choices(get('enrolled-quiz'), [], 'كل الدروس'); get('enrolled-quiz').disabled = true;
-        get('enrolled-status').textContent = !course ? 'اختر المنهج والسنة الدراسية.' : !classes.length ? 'لا توجد سنة دراسية متاحة لهذا المنهج.' : 'اختر السنة الدراسية.';
-        if (!course) return;
+        choices(get('enrolled-quiz'), [], 'قائمة الطلاب'); get('enrolled-quiz').disabled = true; enrollmentColumns();
+        get('enrolled-status').textContent = !context.course_reporting?.available ? 'متابعة تسجيل المناهج غير متاحة حالياً. تواصل مع المنسّق.' : !course ? 'لا توجد مناهج مسموح بها لحسابك حالياً. اطلب من المنسّق منحك صلاحية المنهج والفصل.' : !classes.length ? 'المنهج متاح، لكن لا توجد سنة أو فصول مسندة لك فيه. اطلب من المنسّق إضافة المنهج إلى فصلك ومنحك صلاحية الفصل.' : 'بنحمّل قائمة الطلاب والدروس المتاحة...';
+        if (!course || !classes.length) return;
+        loadEnrollments(false);
         const serial = contextGeneration;
         try {
             const result = await request('course_report', { course_id: course });
-            if (serial !== contextGeneration || course !== Number(get('enrolled-course').value)) return;
-            choices(get('enrolled-quiz'), result.items.map(q => ({ id: q.quiz_id, name: q.name + (q.available ? '' : ' · غير متاح') })), 'كل الدروس');
+            if (serial !== contextGeneration || courseSerial !== enrollmentCourseSerial) return;
+            choices(get('enrolled-quiz'), result.items.map(q => ({ id: q.quiz_id, name: q.name + (q.available ? '' : ' · غير متاح') })), 'قائمة الطلاب');
             get('enrolled-quiz').disabled = !result.items.length;
-            await loadEnrollments(false);
-        } catch (error) { if (serial === contextGeneration && course === Number(get('enrolled-course').value)) enrollmentFailure(error); }
+        } catch (error) { if (serial === contextGeneration && courseSerial === enrollmentCourseSerial) enrollmentFailure(error); }
     }
     function enrollmentFailure(error) {
+        if (error.stale) return;
         clearEnrollment();
         get('enrolled-status').textContent = error.status === 503 ? 'قائمة طلاب المنهج غير متاحة حالياً. أعد المحاولة بعد استكمال الإعداد.' : errorText(error);
         get('retry').hidden = false;
@@ -798,6 +860,7 @@
     async function loadEnrollments(append) {
         if (append && enrollmentOffset === null) return;
         if (!append) clearEnrollment();
+        enrollmentColumns();
         const query = enrollmentQuery(); if (!query) return;
         const serial = enrollmentSerial;
         get('enrolled-status').textContent = 'بنحمّل طلاب المنهج...'; get('enrolled-more').disabled = true;
@@ -808,9 +871,13 @@
                 const tr = node('tr'); tr.append(node('th', row.name)); tr.firstChild.scope = 'row';
                 const admissionCell = node('td'); admissionCell.append(node('span', row.admitted ? 'في الفصل' : 'خارج الفصل', 'd-block small mb-2'));
                 admissionCell.append(action(row.admitted ? 'إزالة من فصلي' : 'أضف لفصلي', () => toggleEnrollment(row, query, serial), 'btn btn-outline-primary btn-sm'));
-                tr.append(admissionCell, node('td', row.first_score === null ? '—' : row.first_score + '٪'), node('td', row.best_score === null ? '—' : row.best_score + '٪'), node('td', query.quiz_id ? row.scope_attempts : '—'));
-                const cell = node('td'), detail = action('المحاولات', () => enrollmentStudent(row, query, serial), 'btn btn-outline-primary btn-sm');
-                detail.disabled = !query.quiz_id || !row.scope_attempts; cell.append(detail); tr.append(cell); get('enrolled-rows').append(tr);
+                tr.append(admissionCell);
+                if (query.quiz_id) {
+                    tr.append(node('td', row.first_score === null ? '—' : row.first_score + '٪'), node('td', row.best_score === null ? '—' : row.best_score + '٪'), node('td', row.scope_attempts));
+                    const cell = node('td'), detail = action('المحاولات', () => enrollmentStudent(row, query, serial), 'btn btn-outline-primary btn-sm');
+                    detail.disabled = !row.scope_attempts; cell.append(detail); tr.append(cell);
+                }
+                get('enrolled-rows').append(tr);
             });
             enrollmentOffset = data.next_offset; get('enrolled-more').hidden = enrollmentOffset === null;
             get('enrolled-status').textContent = 'مسجلون: ' + data.totals.enrolled + ' · في الفصل: ' + data.totals.admitted + ' · مطابقون: ' + data.totals.filtered + (data.totals.filtered === 0 ? ' · لا توجد نتائج.' : '');
@@ -829,5 +896,66 @@
         renderQuestionSummary(result, get('enrolled-question-body'));
     });
 
-    loadContext();
+    get('tools').addEventListener('toggle', () => {
+        if (get('tools').open && context && coordinatorPresentation()) changeClass();
+    });
+    function activateStaff() {
+        viewActive = true;
+        if (!activated && !loadingContext) { activated = true; return loadContext(); }
+    }
+    function revalidateStandalone() {
+        if (homeTab) return;
+        // A restored page must not expose the previous account's roster. Let an
+        // in-flight write settle before invalidating its epoch, with its UI hidden.
+        standaloneValidationPending = true;
+        get('content').hidden = true;
+        resetAdmission();
+        app.querySelectorAll('audio').forEach(audio => audio.pause());
+        function refresh() {
+            standaloneValidationTimer = null;
+            if (!standaloneValidationPending) return;
+            if (standaloneValidationInFlight) return;
+            if (mutationBusy || enrollmentBusy) {
+                standaloneValidationTimer = setTimeout(refresh, 100);
+                return;
+            }
+            standaloneValidationPending = false;
+            standaloneValidationInFlight = true;
+            resetPrivate();
+            Promise.resolve(activateStaff()).finally(() => {
+                standaloneValidationInFlight = false;
+                // A further focus while this request ran may represent another
+                // account switch. Keep its UI hidden and check once more.
+                if (standaloneValidationPending) refresh();
+            });
+        }
+        if (!standaloneValidationTimer) refresh();
+    }
+    async function discoverStaff() {
+        const epoch = privateEpoch;
+        try {
+            await request('staff_context');
+            if (epoch !== privateEpoch) return;
+            homeTab.hidden = false;
+            document.dispatchEvent(new CustomEvent('elearning:staff-ready'));
+            if (viewActive || !document.getElementById('home-class').hidden) activateStaff();
+        } catch (error) {
+            if (epoch !== privateEpoch) return;
+            homeTab.hidden = true;
+            if (![401, 403].includes(error.status)) { message(errorText(error)); get('retry').hidden = false; }
+        }
+    }
+    document.addEventListener('elearning:private-reset', resetPrivate);
+    document.addEventListener('elearning:account-changed', () => { if (homeTab) discoverStaff(); else activateStaff(); });
+    document.addEventListener('elearning:view', event => {
+        const view = typeof event.detail === 'string' ? event.detail : event.detail?.view;
+        viewActive = view === 'class';
+        if (viewActive && homeTab && !homeTab.hidden) activateStaff();
+        if (!viewActive) app.querySelectorAll('audio').forEach(audio => audio.pause());
+    });
+    if (!homeTab) {
+        window.addEventListener('pageshow', event => { if (event.persisted) revalidateStandalone(); });
+        window.addEventListener('focus', revalidateStandalone);
+    }
+    if (homeTab) discoverStaff(); else activateStaff();
 })();

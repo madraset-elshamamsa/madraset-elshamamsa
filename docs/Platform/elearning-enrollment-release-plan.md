@@ -1,5 +1,46 @@
 # Course enrollment and learner/Staff refinement
 
+## Follow-up UX revision — 2026-10-26
+
+`PLAN_APPROVED` for a local final preview; publishing awaits review of this
+revision. The teacher tab is named **فصلي**, as explicitly requested.
+
+- Default an unsaved journey to level one (`nursery`), preserving a saved level
+  and explicit browsing URLs. Never infer prior completion.
+- Replace reader header enrollment and repeated login/quiz prompts with one MDB
+  invitation after lesson content: login for guests, join for nonmembers, hidden
+  for members. Reader never offers leaving; authenticated lesson progress remains
+  available independently of enrollment. Add join/leave to the current journey.
+- Improve nested-tab spacing and create a third account tab **الدروس** alongside
+  **مكتبتي** and **بياناتي**. Move saved-lesson hooks there, remove the external
+  quiz shortcut and the eLearning profile's account-settings link.
+- Embed an inert shared Staff view as a role-only **فصلي** home tab. Preserve
+  `/elearning/Staff/` as a standalone entry. Show assigned course buttons and clear
+  year/optional-lesson controls; auto-select the latest valid assigned year.
+  Keep enrollment/admission permissions unchanged. Student results remain lazy
+  until the tab is opened; missing assignments have explicit empty states.
+- Clear private Staff data on account/session resets. Standalone focus and
+  bfcache restoration revalidate permission scope, hiding old data immediately
+  and queuing refresh during an in-flight admission write.
+
+Files: `LearningJourneyService.php`; learner home/profile and reader templates;
+homepage/enrollment/reader/Staff scripts and scoped styles; `myAccount.php`;
+`Staff/index.php` and shared `Staff/staff-view.php`; asset versions and this doc.
+No SQL, schema, role grants or new persistence operations are introduced.
+Fixtures, mock account data, screenshots and new verification probes remain local
+and excluded from release inputs.
+
+Validation: PHP/JS syntax, Vite build and manifest, 11 existing journey and
+gamification contracts, plus ignored level-default, reader invitation, enrollment,
+guest-startup and Staff lifecycle/scope checks pass. Browser previews verify the
+reader's single CTA and join-to-quiz flow, separate account panels, guest-only
+level-one default, role-only Staff tab, and 390px/320px layouts. The Staff results
+scroll horizontally without widening the page. Independent review's standalone
+focus-restoration privacy finding was fixed and rechecked. Final UI review and
+publishing remain pending.
+
+## Published enrollment release
+
 > 2026-10-26 | ARCHITECTURE_APPROVED SQL_APPROVED | Approved for production release
 
 Last checked: 2026-10-26. Enrollment, Staff scope/pagination/admission, session

@@ -370,6 +370,20 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                 </div>
                 <?php elearning_render_coptic_writing($copticWritingActivity); ?>
             <?php endif; ?>
+            <section id="el-reader-invitation" class="note note-info p-3 p-md-4 mb-4 d-print-none" hidden
+                aria-label="تابع رحلتك في المنهج">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <p id="el-reader-invitation-copy" class="mb-0"></p>
+                    <button id="el-reader-join" type="button" class="btn btn-primary" data-enrollment-action="join" hidden>انضم للمنهج</button>
+                    <a id="el-login-prompt"
+                        href="/login.php?redirect=<?php echo rawurlencode('/elearning/Lessons/reader.php?id=' . $lessonId); ?>"
+                        class="btn btn-primary" hidden>
+                        <span class="d-inline-flex align-items-center gap-2"><i class="fas fa-sign-in-alt" aria-hidden="true"></i><span>سجّل دخولك</span></span>
+                    </a>
+                </div>
+                <p id="el-enrollment-status" class="small mb-0 mt-2" role="status" aria-live="polite"></p>
+            </section>
+
             <!-- Quiz Panel -->
             <section id="el-quiz-panel" class="el-quiz-panel container-fluid mb-5" style="display:none;">
                 <div class="card border-0 shadow-sm">
@@ -406,13 +420,6 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                         <i class="fas fa-check-circle mx-2"></i>
                         كملت الدرس
                     </button>
-                    <!-- Logged-out: prompt to login -->
-                    <a id="el-login-prompt"
-                        href="/login.php?redirect=<?php echo urlencode('/elearning/Lessons/reader.php?id=' . $lessonId); ?>"
-                        class="btn btn-outline-primary btn-lg px-2 px-md-4" style="display:none;">
-                        <i class="fas fa-sign-in-alt mx-2"></i>
-                        سجّل دخولك<span class="d-none d-md-inline"> لحفظ تقدّمك</span>
-                    </a>
                 </div>
 
                 <?php if ($nextLesson): ?>
@@ -512,7 +519,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"; ?>
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
     <script src="/elearning/js/elearning-api.js?v=2"></script>
-    <script src="/elearning/js/elearning-enrollment.js?v=1"></script>
+    <script src="/elearning/js/elearning-enrollment.js?v=2"></script>
     <script>
         window.ElearningPage = <?php echo json_encode([
             'type' => 'reader',
@@ -522,7 +529,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
             'loginUrl' => '/login.php?redirect=' . urlencode('/elearning/Lessons/reader.php?id=' . $lessonId)
         ], JSON_UNESCAPED_SLASHES); ?>;
     </script>
-    <script src="/elearning/js/elearning-reader.js?v=13"></script>
+    <script src="/elearning/js/elearning-reader.js?v=14"></script>
     <?php if ($copticWritingActivity !== null): ?>
         <script src="/elearning/js/coptic-keyboard.js?v=2" defer></script>
         <script src="/elearning/js/elearning-coptic-writing.js?v=2" defer></script>

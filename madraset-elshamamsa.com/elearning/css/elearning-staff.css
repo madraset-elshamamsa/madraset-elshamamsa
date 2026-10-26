@@ -18,6 +18,25 @@ html[data-mdb-theme="dark"] #el-staff-app {
 #el-staff-app .card { background: var(--staff-surface); border: 1px solid var(--staff-border); box-shadow: none; border-radius: 16px; }
 #el-staff-app h1, #el-staff-app h2, #el-staff-app h3, #el-staff-app h4 { color: var(--staff-ink); }
 #el-staff-app .btn, #el-staff-app .form-select, #el-staff-app .form-control { min-height: 44px; }
+/* MDB 8.2 styles its enhanced select component, while this view intentionally
+ * uses native selects for keyboard/touch reliability. The site dark theme also
+ * needs an explicit native option surface to keep the available choices legible.
+ * Remove MDB's background arrow because the native control supplies its own. */
+#el-staff-app select.form-select {
+    display: block;
+    width: 100%;
+    padding: .65rem .75rem;
+    appearance: auto;
+    font: inherit;
+    color: var(--mdb-body-color, var(--staff-ink));
+    background-color: var(--staff-surface);
+    background-image: none;
+    border: 1px solid var(--staff-border);
+    border-radius: .375rem;
+}
+#el-staff-app select.form-select option { color: var(--mdb-body-color, var(--staff-ink)); background: var(--staff-surface); }
+html[data-mdb-theme="dark"] #el-staff-app select.form-select { color-scheme: dark; }
+#el-staff-app select.form-select:disabled { opacity: .65; }
 #el-staff-app .btn { text-transform: none; letter-spacing: normal; }
 #el-staff-app .btn-primary { background-color: var(--madrasa-light, #4673a2); color: #fff; }
 #el-staff-app .btn-outline-primary { color: var(--staff-blue); border-color: var(--staff-blue); }
@@ -41,8 +60,9 @@ html[data-mdb-theme="dark"] #el-staff-app {
 #el-staff-app [id$="-cards"] .btn + .btn { margin-top: .5rem; }
 /* MDB responsive tables do not provide RTL sticky names. Keep one horizontally
  * scrollable table at every width, including phones, with the student visible. */
-#el-staff-app .staff-enrolled-scroll { overflow-x: auto; max-width: 100%; isolation: isolate; }
-#el-staff-app .staff-enrolled-table { min-width: 780px; margin-bottom: 0; }
+#el-staff-app .staff-enrolled-scroll { overflow-x: auto; overflow-y: hidden; max-width: 100%; isolation: isolate; }
+#el-staff-app .staff-enrolled-table { width: 100%; margin-bottom: 0; }
+#el-staff-app .staff-results-table { min-width: 780px; }
 #el-staff-app .staff-enrolled-table tr > :first-child { position: sticky; inset-inline-start: 0; z-index: 1; min-width: 150px; max-width: 210px; overflow-wrap: anywhere; background: var(--staff-surface); box-shadow: -1px 0 var(--staff-border); }
 #el-staff-app .staff-enrolled-table thead > tr > :first-child { z-index: 2; }
 #el-staff-app .staff-enrolled-table td { min-width: 110px; }
