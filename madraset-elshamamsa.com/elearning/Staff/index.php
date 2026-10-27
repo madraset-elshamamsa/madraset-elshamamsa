@@ -11,7 +11,7 @@ $pageShortTitle = 'متابعة الطلاب';
 <head>
     <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/head-includes.php'; ?>
     <title><?php echo $pageTitle; ?></title>
-    <link rel="stylesheet" href="/elearning/css/elearning-staff.css?v=3">
+    <link rel="stylesheet" href="/elearning/css/elearning-staff.css?v=4">
     <meta name="robots" content="noindex, nofollow">
 </head>
 
@@ -26,7 +26,7 @@ $pageShortTitle = 'متابعة الطلاب';
     </main>
     <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/footer.php'; ?>
     <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
-    <script src="/elearning/js/elearning-staff.js?v=8"></script>
+    <script src="/elearning/js/elearning-staff.js?v=9"></script>
 </body>
 
 </html>

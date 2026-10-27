@@ -17,15 +17,16 @@
 <h3 id="staff-enrolled-heading" class="h5 fw-bold mb-3">طلاب المنهج</h3>
 <div class="row g-3 mb-3">
 <div class="col-12"><p id="staff-course-choices-label" class="form-label fw-bold mb-2">١. اختَر المنهج</p><div id="staff-course-choices" class="d-flex flex-wrap gap-2" role="group" aria-labelledby="staff-course-choices-label"></div><label class="visually-hidden" for="staff-enrolled-course">المنهج المختار</label><select id="staff-enrolled-course" hidden></select></div>
-<div class="col-6"><label class="form-label fw-bold" for="staff-enrolled-class">٢. السنة الدراسية</label><select id="staff-enrolled-class" class="form-select form-select-lg" disabled></select></div>
-<div class="col-6"><label class="form-label fw-bold" for="staff-enrolled-quiz">٣. نتائج اختبار الدرس</label><select id="staff-enrolled-quiz" class="form-select form-select-lg" disabled></select></div>
+<div class="col-6 col-md-4"><label class="form-label fw-bold" for="staff-enrolled-class">٢. السنة الدراسية</label><select id="staff-enrolled-class" class="form-select form-select-lg" disabled></select></div>
+<div class="col-6 col-md-4"><label class="form-label fw-bold" for="staff-enrolled-quiz">الدرس</label><select id="staff-enrolled-quiz" class="form-select form-select-lg" disabled></select></div>
+<div class="col-12 col-md-4"><label class="form-label" for="staff-enrolled-score-basis">النتيجة المعروضة</label><select id="staff-enrolled-score-basis" class="form-select form-select-lg"><option value="best">أفضل محاولة</option><option value="first">أول محاولة</option></select></div>
 <div class="col-6 col-md-8"><label class="form-label" for="staff-enrolled-search">ابحث عن طالب</label><input id="staff-enrolled-search" type="search" class="form-control form-control-lg" placeholder="اسم الطالب" maxlength="100"></div>
 <div class="col-6 col-md-4"><label class="form-label" for="staff-enrolled-admission">الفصل</label><select id="staff-enrolled-admission" class="form-select form-select-lg"><option value="all">كل الطلاب</option><option value="admitted">في الفصل</option><option value="not_admitted">خارج الفصل</option></select></div>
 </div>
 <p id="staff-enrolled-status" role="status" aria-live="polite">اختر المنهج والسنة الدراسية.</p>
-<p id="staff-enrolled-table-hint" class="small text-body-secondary mb-2" hidden>اسحب الجدول أفقياً لعرض بقية النتائج.</p>
-<div class="table-responsive staff-enrolled-scroll" tabindex="0" role="region" aria-label="طلاب المنهج ونتائج الدرس">
-<table class="table align-middle staff-enrolled-table"><caption class="visually-hidden">طلاب المنهج ونتائج الدرس المختار</caption><thead><tr><th scope="col">الطالب</th><th scope="col">الفصل</th><th scope="col" data-staff-lesson-column hidden>أول نتيجة</th><th scope="col" data-staff-lesson-column hidden>أفضل نتيجة</th><th scope="col" data-staff-lesson-column hidden>المحاولات</th><th scope="col" data-staff-lesson-column hidden>التفاصيل</th></tr></thead><tbody id="staff-enrolled-rows"></tbody></table></div>
+<p id="staff-enrolled-table-hint" class="small text-body-secondary mb-2" hidden>اسحب أفقياً لبقية الدروس. اضغط النتيجة للمحاولات والإجابات. — لم يسلّم؛ لا يدخل في المتوسط.</p>
+<div class="table-responsive staff-enrolled-scroll" tabindex="0" role="region" aria-label="درجات طلاب المنهج" aria-describedby="staff-enrolled-table-hint">
+<table class="table align-middle staff-enrolled-table staff-results-table"><caption class="visually-hidden">درجات الطلاب حسب الدرس، ومتوسط النتائج المسلّمة ونسبة التغطية</caption><thead id="staff-enrolled-head"></thead><tbody id="staff-enrolled-rows"></tbody><tfoot id="staff-enrolled-averages"></tfoot></table></div>
 <button id="staff-enrolled-more" class="btn btn-outline-primary mt-3" type="button" hidden>طلاب أكثر</button>
 <details id="staff-enrolled-questions" class="mt-3" hidden><summary class="fw-bold py-3">ملخص إجابات الأسئلة</summary><p class="small">حسب أول محاولة</p><button id="staff-enrolled-question-load" class="btn btn-outline-primary" type="button" disabled>عرض الملخص</button><div id="staff-enrolled-question-body" class="mt-3"></div></details>
 <div id="staff-enrolled-student" class="mt-4"></div>

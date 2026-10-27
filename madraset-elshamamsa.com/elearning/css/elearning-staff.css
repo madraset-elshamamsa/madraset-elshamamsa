@@ -58,11 +58,18 @@ html[data-mdb-theme="dark"] #el-staff-app select.form-select { color-scheme: dar
 #el-staff-app dialog::backdrop { background: rgb(0 0 0 / .4); }
 #el-staff-app [id$="-cards"] .card { overflow-wrap: anywhere; }
 #el-staff-app [id$="-cards"] .btn + .btn { margin-top: .5rem; }
-/* MDB responsive tables do not provide RTL sticky names. Keep one horizontally
- * scrollable table at every width, including phones, with the student visible. */
+/* MDB responsive tables do not provide RTL sticky names or lesson matrix column
+ * sizing. Keep one horizontally scrollable matrix at every width, including
+ * phones, with the student visible and each lesson heading readable. */
 #el-staff-app .staff-enrolled-scroll { overflow-x: auto; overflow-y: hidden; max-width: 100%; isolation: isolate; }
 #el-staff-app .staff-enrolled-table { width: 100%; margin-bottom: 0; }
 #el-staff-app .staff-results-table { min-width: 780px; }
 #el-staff-app .staff-enrolled-table tr > :first-child { position: sticky; inset-inline-start: 0; z-index: 1; min-width: 150px; max-width: 210px; overflow-wrap: anywhere; background: var(--staff-surface); box-shadow: -1px 0 var(--staff-border); }
 #el-staff-app .staff-enrolled-table thead > tr > :first-child { z-index: 2; }
 #el-staff-app .staff-enrolled-table td { min-width: 110px; }
+#el-staff-app .staff-enrolled-table thead th { min-width: 130px; max-width: 210px; overflow-wrap: anywhere; }
+#el-staff-app .staff-enrolled-table td .btn { white-space: nowrap; }
+/* Leave room for scores beside the sticky student name on narrow phones. */
+@media (max-width: 575.98px) {
+    #el-staff-app .staff-enrolled-table tr > :first-child { min-width: 120px; max-width: 140px; }
+}

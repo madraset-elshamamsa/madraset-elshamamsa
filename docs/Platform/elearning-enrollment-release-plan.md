@@ -1,5 +1,44 @@
 # Course enrollment and learner/Staff refinement
 
+## Gradebook matrix revision — 2026-10-27
+
+`PLAN_APPROVED`; final preview and publishing approval remain pending. The
+**فصلي** default is a horizontally scrollable gradebook: students in rows, class
+admission immediately after the sticky name, and a column for each available
+lesson quiz. A lesson filter narrows the columns. Score cells retain the existing
+attempt-history and saved-answer view.
+
+Best score per student/quiz is the default; first score is selectable. Both use
+the selected academic year. Student averages weight each attempted quiz equally,
+not each attempt. Unattempted quizzes show **—**, are excluded from averages,
+and remain visible in attempted/total coverage. A zero score is included. Lesson
+averages include every matching enrolled student with an attempt, across all
+pages, under the current name/admission/lesson filters. No comparison across
+unrelated course or class scopes is introduced.
+
+The `staff_enrollments` endpoint adds a read-only `view=gradebook` projection;
+legacy report consumers remain compatible. Current course/class authorization,
+snapshot reads, private-response reset rules, reversible admission and existing
+quiz evidence routes remain authoritative. No migration, permissions change or
+new write is required. Custom CSS is limited to the sticky RTL table name,
+readable lesson-column widths and touch-sized score controls, which MDB's generic
+table utilities do not supply.
+
+Files: `StaffEnrollmentService.php`, `PdoStaffEnrollmentRepository.php`,
+`staff_enrollments.php`, shared `Staff/staff-view.php`, Staff JavaScript/CSS,
+both entry-point cache versions, and this document. Fictional multi-lesson
+fixtures and verification probes stay ignored and outside release inputs.
+
+Validation: ignored SQLite repository/service checks cover first/best scores,
+zero/missing values, publication and historical redaction, both authorization
+grants, filtering and full-population aggregates beyond 50 students. Ignored
+client checks cover pagination, admission, correct quiz drilldown and private
+session/focus/restoration races. Existing 11 journey/gamification contracts pass.
+Browser checks cover 320px, 390px, tablet and desktop, RTL and both themes;
+only the table scrolls horizontally. PHP/JS syntax and the production asset build
+are checked locally. Production MySQL execution is not part of this local pass.
+Independent review's historical-quiz regression was fixed and rechecked.
+
 ## Follow-up UX revision — 2026-10-26
 
 `PLAN_APPROVED` for a local final preview; publishing awaits review of this

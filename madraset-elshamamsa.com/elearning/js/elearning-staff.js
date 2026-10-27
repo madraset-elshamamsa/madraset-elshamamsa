@@ -743,25 +743,43 @@
     function enrollmentQuery() {
         const course = Number(get('enrolled-course').value), classId = Number(get('enrolled-class').value);
         if (!course || !classId) return null;
-        const query = { course_id: course, class_year_id: classId, q: get('enrolled-search').value.trim(), admission: get('enrolled-admission').value };
+        const query = { course_id: course, class_year_id: classId, q: get('enrolled-search').value.trim(), admission: get('enrolled-admission').value, view: 'gradebook', score_basis: get('enrolled-score-basis').value };
         if (get('enrolled-quiz').value) query.quiz_id = Number(get('enrolled-quiz').value);
         return query;
     }
     function clearEnrollment() {
         enrollmentSerial++; enrollmentDetailSerial++; enrollmentOffset = null;
-        for (const id of ['enrolled-rows', 'enrolled-student', 'enrolled-question-body']) {
+        for (const id of ['enrolled-head', 'enrolled-rows', 'enrolled-averages', 'enrolled-student', 'enrolled-question-body']) {
             get(id).querySelectorAll('audio').forEach(a => a.pause()); get(id).replaceChildren();
         }
         get('enrolled-more').hidden = true; get('enrolled-questions').open = false;
         get('enrolled-question-load').disabled = !get('enrolled-quiz').value;
     }
-    function enrollmentColumns() {
+    function enrollmentColumns(data) {
         const lesson = !!get('enrolled-quiz').value;
-        app.querySelectorAll('[data-staff-lesson-column]').forEach(el => { el.hidden = !lesson; });
         get('enrolled-questions').hidden = !lesson;
-        get('enrolled-table-hint').hidden = !lesson;
-        get('enrolled-rows').closest('table').classList.toggle('staff-results-table', lesson);
+        get('enrolled-table-hint').hidden = !data;
+        if (!data) return;
+        const header = node('tr');
+        ['الطالب', 'الفصل'].forEach(label => { const cell = node('th', label); cell.scope = 'col'; header.append(cell); });
+        data.columns.forEach(column => {
+            const cell = node('th', column.lesson_name || column.title); cell.scope = 'col';
+            if (column.lesson_name && column.title && column.title !== column.lesson_name) cell.append(node('span', column.title, 'd-block small fw-normal'));
+            header.append(cell);
+        });
+        ['المتوسط', 'التغطية'].forEach(label => { const cell = node('th', label); cell.scope = 'col'; header.append(cell); });
+        get('enrolled-head').replaceChildren(header);
+        const averages = new Map(data.lesson_averages.map(item => [Number(item.quiz_id), item]));
+        const summary = node('tr'), label = node('th', 'متوسط الدرس'); label.scope = 'row';
+        summary.append(label, node('td', 'لكل الطلاب المطابقين', 'small'));
+        data.columns.forEach(column => {
+            const item = averages.get(Number(column.quiz_id)), cell = node('td', enrollmentScore(item?.average));
+            cell.append(node('span', 'سلّم: ' + (item?.attempted_students || 0), 'd-block small text-body-secondary')); summary.append(cell);
+        });
+        summary.append(node('td', '—'), node('td', '—'));
+        get('enrolled-averages').replaceChildren(summary);
     }
+    function enrollmentScore(value) { return value === null || value === undefined ? '—' : Number(value).toLocaleString('ar-EG', { maximumFractionDigits: 1 }) + '٪'; }
     function courseChoiceButtons(courses) {
         const choices = get('course-choices'); choices.replaceChildren();
         courses.forEach(course => {
@@ -800,7 +818,7 @@
         const recent = classes.slice().sort((a, b) => String(b.starts_on).localeCompare(String(a.starts_on)) || Number(b.academic_year_id) - Number(a.academic_year_id))[0];
         choices(get('enrolled-class'), classes.map(c => ({ id: c.id, label: c.label + (counts.get(c.academic_year_id) > 1 ? ' · ' + c.name : '') })), 'اختر السنة الدراسية', classes.some(c => String(c.id) === selected) ? selected : recent?.id);
         get('enrolled-class').disabled = !classes.length;
-        choices(get('enrolled-quiz'), [], 'قائمة الطلاب'); get('enrolled-quiz').disabled = true; enrollmentColumns();
+        choices(get('enrolled-quiz'), [], 'كل الدروس'); get('enrolled-quiz').disabled = true; enrollmentColumns();
         get('enrolled-status').textContent = !context.course_reporting?.available ? 'متابعة تسجيل المناهج غير متاحة حالياً. تواصل مع المنسّق.' : !course ? 'لا توجد مناهج مسموح بها لحسابك حالياً. اطلب من المنسّق منحك صلاحية المنهج والفصل.' : !classes.length ? 'المنهج متاح، لكن لا توجد سنة أو فصول مسندة لك فيه. اطلب من المنسّق إضافة المنهج إلى فصلك ومنحك صلاحية الفصل.' : 'بنحمّل قائمة الطلاب والدروس المتاحة...';
         if (!course || !classes.length) return;
         loadEnrollments(false);
@@ -808,7 +826,7 @@
         try {
             const result = await request('course_report', { course_id: course });
             if (serial !== contextGeneration || courseSerial !== enrollmentCourseSerial) return;
-            choices(get('enrolled-quiz'), result.items.map(q => ({ id: q.quiz_id, name: q.name + (q.available ? '' : ' · غير متاح') })), 'قائمة الطلاب');
+            choices(get('enrolled-quiz'), result.items.map(q => ({ id: q.quiz_id, name: q.name + (q.available ? '' : ' · غير متاح') })), 'كل الدروس');
             get('enrolled-quiz').disabled = !result.items.length;
         } catch (error) { if (serial === contextGeneration && courseSerial === enrollmentCourseSerial) enrollmentFailure(error); }
     }
@@ -828,7 +846,8 @@
         target.replaceChildren(node('p', 'بنحمّل المحاولات...'));
         const data = await request('course_student', { ...params, account_id: row.account_id });
         if (serial !== enrollmentSerial || detail !== enrollmentDetailSerial) return;
-        target.replaceChildren(node('h3', row.name, 'h5'));
+        const heading = node('h3', row.name + (query.lesson_name ? ' · ' + query.lesson_name : ''), 'h5'); heading.tabIndex = -1;
+        target.replaceChildren(heading); heading.focus();
         data.items.forEach(attempt => {
             const details = node('details', null, 'border rounded p-3 mb-3'), body = node('div', null, 'mt-3');
             details.append(node('summary', attempt.score_percentage + '٪ · ' + date(attempt.created_at), 'fw-bold py-3'), body);
@@ -860,23 +879,33 @@
     async function loadEnrollments(append) {
         if (append && enrollmentOffset === null) return;
         if (!append) clearEnrollment();
-        enrollmentColumns();
         const query = enrollmentQuery(); if (!query) return;
         const serial = enrollmentSerial;
         get('enrolled-status').textContent = 'بنحمّل طلاب المنهج...'; get('enrolled-more').disabled = true;
         try {
             const data = await request('staff_enrollments', { ...query, offset: append ? enrollmentOffset : 0 });
             if (serial !== enrollmentSerial) return;
+            enrollmentColumns(data);
             data.items.forEach(row => {
                 const tr = node('tr'); tr.append(node('th', row.name)); tr.firstChild.scope = 'row';
                 const admissionCell = node('td'); admissionCell.append(node('span', row.admitted ? 'في الفصل' : 'خارج الفصل', 'd-block small mb-2'));
                 admissionCell.append(action(row.admitted ? 'إزالة من فصلي' : 'أضف لفصلي', () => toggleEnrollment(row, query, serial), 'btn btn-outline-primary btn-sm'));
                 tr.append(admissionCell);
-                if (query.quiz_id) {
-                    tr.append(node('td', row.first_score === null ? '—' : row.first_score + '٪'), node('td', row.best_score === null ? '—' : row.best_score + '٪'), node('td', row.scope_attempts));
-                    const cell = node('td'), detail = action('المحاولات', () => enrollmentStudent(row, query, serial), 'btn btn-outline-primary btn-sm');
-                    detail.disabled = !row.scope_attempts; cell.append(detail); tr.append(cell);
-                }
+                const scores = new Map(row.scores.map(score => [Number(score.quiz_id), score]));
+                data.columns.forEach(column => {
+                    const score = scores.get(Number(column.quiz_id)), cell = node('td');
+                    const value = score?.[data.score_basis === 'first' ? 'first_score' : 'best_score'];
+                    if (value === null || value === undefined) cell.append(node('span', '—'));
+                    else {
+                        const detail = action(enrollmentScore(value), () => enrollmentStudent({ ...row, scope_attempts: score.scope_attempts }, { ...query, quiz_id: column.quiz_id, lesson_name: column.lesson_name || column.title }, serial), 'btn btn-outline-primary btn-sm');
+                        detail.setAttribute('aria-label', row.name + ' · ' + (column.lesson_name || column.title) + ' · ' + enrollmentScore(value) + ' · عرض المحاولات');
+                        cell.append(detail);
+                    }
+                    tr.append(cell);
+                });
+                const coverage = node('td', row.attempted_count + ' / ' + row.quiz_count); coverage.dir = 'ltr';
+                coverage.setAttribute('aria-label', 'سلّم ' + row.attempted_count + ' من ' + row.quiz_count);
+                tr.append(node('td', enrollmentScore(row.average), 'fw-bold'), coverage);
                 get('enrolled-rows').append(tr);
             });
             enrollmentOffset = data.next_offset; get('enrolled-more').hidden = enrollmentOffset === null;
@@ -885,7 +914,7 @@
         finally { if (serial === enrollmentSerial) get('enrolled-more').disabled = false; }
     }
     get('enrolled-course').addEventListener('change', enrollmentCourseChanged);
-    for (const id of ['enrolled-class', 'enrolled-quiz', 'enrolled-admission']) get(id).addEventListener('change', () => loadEnrollments(false));
+    for (const id of ['enrolled-class', 'enrolled-quiz', 'enrolled-admission', 'enrolled-score-basis']) get(id).addEventListener('change', () => loadEnrollments(false));
     get('enrolled-search').addEventListener('input', () => { clearEnrollment(); clearTimeout(enrollmentTimer); enrollmentTimer = setTimeout(() => loadEnrollments(false), 250); });
     bindButton('enrolled-more', () => loadEnrollments(true));
     bindButton('enrolled-question-load', async () => {
