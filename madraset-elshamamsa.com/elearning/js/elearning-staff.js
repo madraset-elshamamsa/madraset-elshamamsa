@@ -118,7 +118,7 @@
             400: 'راجع البيانات المطلوبة وحاول تاني.', 401: 'سجّل دخولك من جديد عشان تتابع الفصل.',
             403: 'الحساب لا يملك الصلاحية المطلوبة، أو انتهت جلسة الحفظ. أعد التحميل.',
             404: 'البيانات غير متاحة في الفصل والسنة المختارين. أعد تحميل القائمة.',
-            409: 'البيانات تغيّرت أو الحساب مرتبط بطالب آخر في نفس الفصل. أعد تحميل القائمة وراجع الربط.'
+            409: 'البيانات تغيّرت أو الحساب مرتبط بمخدوم آخر في نفس الفصل. أعد تحميل القائمة وراجع الربط.'
         })[error.status]
             || 'تعذّر تحميل أو حفظ البيانات. حاول تاني؛ لا تكرر الإضافة قبل مراجعة القائمة.';
     }
@@ -205,7 +205,7 @@
         get('preview-control').hidden = context.role !== 'coordinator';
         for (const id of ['coordinator', 'new-year', 'new-class', 'course-setup']) get(id).hidden = !coordinator;
         get('scope-title').textContent = 'فصلي';
-        get('setup-hint').textContent = coordinator ? 'اختر أو أضف السنة، ثم الفصل، ثم المنهج. كل اختيار جديد يُحدد تلقائياً.' : 'اختر السنة والفصل لعرض الطلاب وتقارير الاختبارات.';
+        get('setup-hint').textContent = coordinator ? 'اختر أو أضف السنة، ثم الفصل، ثم المنهج. كل اختيار جديد يُحدد تلقائياً.' : 'اختر السنة والفصل لعرض المخدومين وتقارير الاختبارات.';
     }
     function renderCourses() {
         const selected = currentClass();
@@ -279,8 +279,8 @@
         try {
             const result = await request('class_report', { class_year_id: selected.id }); if (serial !== scopeGeneration) return;
             choices(get('quiz'), result.items.map(q => ({ id: q.quiz_id, name: q.name + ' · ' + q.title })), 'اختر الاختبار');
-            get('quiz-status').textContent = result.items.length ? 'اختر اختباراً لعرض التقرير، أو افتح قائمة الطلاب.'
-                : selected.courses.length ? 'المنهج مضاف. لا توجد اختبارات في قائمة الفصل بعد؛ يمكنك إضافة الطلاب الآن.' : 'أضف منهجاً من الخطوة الثالثة لتظهر اختبارات الفصل.';
+            get('quiz-status').textContent = result.items.length ? 'اختر اختباراً لعرض التقرير، أو افتح قائمة المخدومين.'
+                : selected.courses.length ? 'المنهج مضاف. لا توجد اختبارات في قائمة الفصل بعد؛ يمكنك إضافة المخدومين الآن.' : 'أضف منهجاً من الخطوة الثالثة لتظهر اختبارات الفصل.';
         } catch (error) {
             if (serial === scopeGeneration) { get('quiz-status').textContent = errorText(error); fail(error); }
         } finally { if (serial === scopeGeneration) { lessonsBusy = false; updateControls(); } }
@@ -336,7 +336,7 @@
         reportOffset = result.next_offset; get('report-more').hidden = reportOffset === null; filterReport('report');
         get('report').hidden = false; get('roster').hidden = true;
         if (!append) get('report-title').focus();
-        message(totals.roster_total ? 'التقرير جاهز.' : 'قائمة الفصل فارغة. أضف الطلاب من إدارة القائمة.');
+        message(totals.roster_total ? 'التقرير جاهز.' : 'قائمة الفصل فارغة. أضف المخدومين من إدارة القائمة.');
     }
     function trusted(url) {
         try {
@@ -365,7 +365,7 @@
             li.append(node('p', q.correct ? 'إجابة صحيحة' : 'إجابة تحتاج مراجعة', 'fw-bold'));
             q.answers.forEach(a => {
                 if (a.id === q.selected_answer_id || a.id === q.correct_answer_id) {
-                    const labels = []; if (a.id === q.selected_answer_id) labels.push('إجابة الطالب'); if (a.id === q.correct_answer_id) labels.push('الإجابة الصحيحة');
+                    const labels = []; if (a.id === q.selected_answer_id) labels.push('إجابة المخدوم'); if (a.id === q.correct_answer_id) labels.push('الإجابة الصحيحة');
                     li.append(node('p', labels.join(' / ') + ': ' + (a.answer_text || 'صورة أو صوت'))); media(a.media, li);
                 }
             });
@@ -390,7 +390,7 @@
                 if (details.open && !loaded && !load.disabled) load.click();
                 if (!details.open) body.querySelectorAll('audio').forEach(a => a.pause());
             }); target.append(details);
-        }); message('محاولات الطالب خلال السنة المختارة.');
+        }); message('محاولات المخدوم خلال السنة المختارة.');
     }
     async function loadQuestions() {
         const query = scope(true); if (!query) return; const serial = generation;
@@ -400,10 +400,10 @@
     }
     function renderQuestionSummary(result, body) {
         body.querySelectorAll('audio').forEach(a => a.pause());
-        body.replaceChildren(node('p', result.submitted_students ? 'طلاب سلّموا: ' + result.submitted_students : 'لا توجد إجابات بعد.'));
+        body.replaceChildren(node('p', result.submitted_students ? 'مخدومين سلّموا: ' + result.submitted_students : 'لا توجد إجابات بعد.'));
         if (result.evidence_unavailable) body.append(node('p', 'إجابات محفوظة غير متاحة: ' + result.evidence_unavailable));
         result.groups.forEach((group, i) => {
-            body.append(node('h3', 'نسخة ' + (group.quiz_version || 'قديمة') + ' · مجموعة ' + (i + 1) + ' · ' + group.students + ' طالب', 'h6 mt-4'));
+            body.append(node('h3', 'نسخة ' + (group.quiz_version || 'قديمة') + ' · مجموعة ' + (i + 1) + ' · ' + group.students + ' مخدوم', 'h6 mt-4'));
             group.questions.forEach(q => {
                 body.append(node('h4', q.prompt, 'h6 mt-3')); media(q.media, body);
                 body.append(node('p', 'إجابات صحيحة: ' + q.correct + ' من ' + q.denominator));
@@ -437,7 +437,7 @@
         clearCourseViews(); updateCourseControls();
         courseMessage(({ 403: 'لم تعد صلاحية تقارير هذا المنهج متاحة. أعد تحميل الصلاحيات.',
             404: 'الاختبار أو الحساب غير متاح ضمن المنهج والفترة المختارين.',
-            503: 'تقارير المناهج غير متاحة حالياً. يمكنك متابعة الفصل وقائمة الطلاب.' })[error.status] || errorText(error));
+            503: 'تقارير المناهج غير متاحة حالياً. يمكنك متابعة الفصل وقائمة المخدومين.' })[error.status] || errorText(error));
         get('retry').hidden = false;
         if (error.status === 401 || error.status === 403) fail(error);
     }
@@ -459,7 +459,7 @@
         choices(get('report-course'), data.available ? data.courses : [], 'اختر المنهج', oldCourse);
         choices(get('report-year'), data.available ? data.years : [], 'كل الوقت', oldYear);
         choices(get('report-quiz'), [], 'اختر المنهج أولاً');
-        courseMessage(!data.available ? 'تقارير المناهج غير متاحة حالياً. يمكنك متابعة الفصل وقائمة الطلاب.'
+        courseMessage(!data.available ? 'تقارير المناهج غير متاحة حالياً. يمكنك متابعة الفصل وقائمة المخدومين.'
             : data.courses.length ? 'اختر المنهج، ثم الاختبار. الفترة الافتراضية: كل الوقت.' : 'لا توجد مناهج مسموح بها لحسابك حالياً. تواصل مع المنسّق.');
         const grants = get('course-grants'); grants.replaceChildren();
         get('course-grant-availability').textContent = data.available ? '' : 'إدارة صلاحيات المناهج غير متاحة حالياً.';
@@ -566,10 +566,10 @@
         const form = node('form', null, 'mt-3');
         const nameId = 'roster-name-' + row.id, accountId = 'roster-account-' + row.id;
         const name = node('input', null, 'form-control form-control-lg mb-3'); name.id = nameId; name.value = row.name; name.maxLength = 200; name.required = true;
-        const nameLabel = node('label', 'اسم الطالب في القائمة', 'form-label'); nameLabel.htmlFor = nameId;
+        const nameLabel = node('label', 'اسم المخدوم في القائمة', 'form-label'); nameLabel.htmlFor = nameId;
         const account = node('input', null, 'form-control form-control-lg mb-3'); account.id = accountId; account.type = 'number'; account.min = 1; account.max = 2147483647;
         account.value = row.account_id === null ? '' : row.account_id;
-        const accountLabel = node('label', 'رقم حساب الطالب', 'form-label'); accountLabel.htmlFor = accountId;
+        const accountLabel = node('label', 'رقم حساب المخدوم', 'form-label'); accountLabel.htmlFor = accountId;
         const confirmation = node('p', '', 'my-3'); confirmation.setAttribute('role', 'status'); confirmation.setAttribute('aria-live', 'polite');
         let verified = row.account_id === null ? null : Number(row.account_id);
         const save = node('button', 'حفظ الاسم والربط', 'btn btn-primary btn-lg'); save.type = 'submit';
@@ -577,7 +577,7 @@
             const id = Number(account.value); if (!Number.isInteger(id) || id < 1 || id > 2147483647) { confirmation.textContent = 'اكتب رقم حساب صحيح.'; return; }
             const result = await request('class_roster', Object.assign({}, query, { account_id: id }));
             if (serial !== generation || Number(account.value) !== id) return;
-            verified = id; confirmation.textContent = 'الحساب ' + result.account.account_id + ': ' + result.account.name + ' — تأكد أنه حساب هذا الطالب قبل الحفظ.'; save.disabled = false;
+            verified = id; confirmation.textContent = 'الحساب ' + result.account.account_id + ': ' + result.account.name + ' — تأكد أنه حساب هذا المخدوم قبل الحفظ.'; save.disabled = false;
         });
         account.addEventListener('input', function () { verified = null; confirmation.textContent = ''; save.disabled = Number(account.value) !== Number(row.account_id) || row.account_id === null; });
         form.append(nameLabel, name, accountLabel, account, lookup, confirmation, save);
@@ -613,7 +613,7 @@
         rosterOffset = result.next_offset; get('roster-more').hidden = rosterOffset === null;
         get('roster').hidden = false; get('report').hidden = true;
         if (!append) get('roster-title').focus();
-        message(get('roster-rows').children.length ? 'قائمة الفصل جاهزة.' : 'قائمة الفصل فارغة. أضف أول طالب.');
+        message(get('roster-rows').children.length ? 'قائمة الفصل جاهزة.' : 'قائمة الفصل فارغة. أضف أول مخدوم.');
     }
     function bindButton(id, handler) {
         const button = get(id); button.addEventListener('click', async function () {
@@ -672,7 +672,7 @@
             admitted.add(target.id + ':' + pending.row.account_id);
             if (pending !== admission || pending.context !== contextGeneration || pending.serial !== courseGeneration) return;
             admissionUncertain = true;
-            get('admit-status').textContent = 'تمت إضافة ' + pending.row.name + ' إلى ' + target.name + ' · ' + target.label + '. افتح فصلي وحدّث قائمة الطلاب للمراجعة.';
+            get('admit-status').textContent = 'تمت إضافة ' + pending.row.name + ' إلى ' + target.name + ' · ' + target.label + '. افتح فصلي وحدّث قائمة المخدومين للمراجعة.';
             get('admit-close').textContent = 'تم';
         } catch (error) {
             if (pending !== admission) return;
@@ -692,7 +692,7 @@
         modeChosen = true; syncModeButtons(); generation++; clearViews(); clearCourseViews();
         const courseMode = get('mode').value === 'course';
         get('course-mode').hidden = !courseMode; get('class-mode').hidden = courseMode;
-        message(courseMode ? 'اختر المنهج والاختبار للمتابعة.' : 'اختر السنة والفصل لعرض قائمة الطلاب كاملة.');
+        message(courseMode ? 'اختر المنهج والاختبار للمتابعة.' : 'اختر السنة والفصل لعرض قائمة المخدومين كاملة.');
         updateControls(); if (courseMode && get('report-course').value) loadCourseQuizzes();
     });
     get('teacher-preview').addEventListener('change', function () {
@@ -731,7 +731,7 @@
         const selected = context.classes.find(c => Number(c.id) === data.class_year_id);
         const ready = await loadContext({ yearId: selected.academic_year_id, classId: selected.id });
         if (!ready) return false;
-        get('add-course-status').textContent = 'تمت إضافة المنهج للفصل. افتح قائمة الطلاب للمتابعة.';
+        get('add-course-status').textContent = 'تمت إضافة المنهج للفصل. افتح قائمة المخدومين للمتابعة.';
         get('roster-button').focus(); return true;
     });
     bindForm('teacher-form', 'staff_authorization', data => ({ action: 'teacher', account_id: Number(data.get('account_id')), active: data.get('active') === 'true' }), () => loadContext());
@@ -761,7 +761,7 @@
         get('enrolled-table-hint').hidden = !data;
         if (!data) return;
         const header = node('tr');
-        ['الطالب', 'الفصل'].forEach(label => { const cell = node('th', label); cell.scope = 'col'; header.append(cell); });
+        ['المخدوم', 'الفصل'].forEach(label => { const cell = node('th', label); cell.scope = 'col'; header.append(cell); });
         data.columns.forEach(column => {
             const cell = node('th', column.lesson_name || column.title); cell.scope = 'col';
             if (column.lesson_name && column.title && column.title !== column.lesson_name) cell.append(node('span', column.title, 'd-block small fw-normal'));
@@ -771,7 +771,7 @@
         get('enrolled-head').replaceChildren(header);
         const averages = new Map(data.lesson_averages.map(item => [Number(item.quiz_id), item]));
         const summary = node('tr'), label = node('th', 'متوسط الدرس'); label.scope = 'row';
-        summary.append(label, node('td', 'لكل الطلاب المطابقين', 'small'));
+        summary.append(label, node('td', 'لكل المخدومين المطابقين', 'small'));
         data.columns.forEach(column => {
             const item = averages.get(Number(column.quiz_id)), cell = node('td', enrollmentScore(item?.average));
             cell.append(node('span', 'سلّم: ' + (item?.attempted_students || 0), 'd-block small text-body-secondary')); summary.append(cell);
@@ -819,7 +819,7 @@
         choices(get('enrolled-class'), classes.map(c => ({ id: c.id, label: c.label + (counts.get(c.academic_year_id) > 1 ? ' · ' + c.name : '') })), 'اختر السنة الدراسية', classes.some(c => String(c.id) === selected) ? selected : recent?.id);
         get('enrolled-class').disabled = !classes.length;
         choices(get('enrolled-quiz'), [], 'كل الدروس'); get('enrolled-quiz').disabled = true; enrollmentColumns();
-        get('enrolled-status').textContent = !context.course_reporting?.available ? 'متابعة تسجيل المناهج غير متاحة حالياً. تواصل مع المنسّق.' : !course ? 'لا توجد مناهج مسموح بها لحسابك حالياً. اطلب من المنسّق منحك صلاحية المنهج والفصل.' : !classes.length ? 'المنهج متاح، لكن لا توجد سنة أو فصول مسندة لك فيه. اطلب من المنسّق إضافة المنهج إلى فصلك ومنحك صلاحية الفصل.' : 'بنحمّل قائمة الطلاب والدروس المتاحة...';
+        get('enrolled-status').textContent = !context.course_reporting?.available ? 'متابعة تسجيل المناهج غير متاحة حالياً. تواصل مع المنسّق.' : !course ? 'لا توجد مناهج مسموح بها لحسابك حالياً. اطلب من المنسّق منحك صلاحية المنهج والفصل.' : !classes.length ? 'المنهج متاح، لكن لا توجد سنة أو فصول مسندة لك فيه. اطلب من المنسّق إضافة المنهج إلى فصلك ومنحك صلاحية الفصل.' : 'بنحمّل قائمة المخدومين والدروس المتاحة...';
         if (!course || !classes.length) return;
         loadEnrollments(false);
         const serial = contextGeneration;
@@ -833,7 +833,7 @@
     function enrollmentFailure(error) {
         if (error.stale) return;
         clearEnrollment();
-        get('enrolled-status').textContent = error.status === 503 ? 'قائمة طلاب المنهج غير متاحة حالياً. أعد المحاولة بعد استكمال الإعداد.' : errorText(error);
+        get('enrolled-status').textContent = error.status === 503 ? 'قائمة مخدومين المنهج غير متاحة حالياً. أعد المحاولة بعد استكمال الإعداد.' : errorText(error);
         get('retry').hidden = false;
     }
     function enrollmentDetailQuery(query) {
@@ -881,7 +881,7 @@
         if (!append) clearEnrollment();
         const query = enrollmentQuery(); if (!query) return;
         const serial = enrollmentSerial;
-        get('enrolled-status').textContent = 'بنحمّل طلاب المنهج...'; get('enrolled-more').disabled = true;
+        get('enrolled-status').textContent = 'بنحمّل مخدومين المنهج...'; get('enrolled-more').disabled = true;
         try {
             const data = await request('staff_enrollments', { ...query, offset: append ? enrollmentOffset : 0 });
             if (serial !== enrollmentSerial) return;

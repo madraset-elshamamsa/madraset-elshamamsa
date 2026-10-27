@@ -14,20 +14,20 @@
                     <label for="staff-teacher-preview" class="form-check-label">عرض واجهة المدرّس بحسابي الحالي</label>
                 </div>
                 <section class="card p-3 p-md-4 mb-4" aria-labelledby="staff-enrolled-heading">
-<h3 id="staff-enrolled-heading" class="h5 fw-bold mb-3">طلاب المنهج</h3>
+<h3 id="staff-enrolled-heading" class="h5 fw-bold mb-3">مخدومين المنهج</h3>
 <div class="row g-3 mb-3">
 <div class="col-12"><p id="staff-course-choices-label" class="form-label fw-bold mb-2">١. اختَر المنهج</p><div id="staff-course-choices" class="d-flex flex-wrap gap-2" role="group" aria-labelledby="staff-course-choices-label"></div><label class="visually-hidden" for="staff-enrolled-course">المنهج المختار</label><select id="staff-enrolled-course" hidden></select></div>
 <div class="col-6 col-md-4"><label class="form-label fw-bold" for="staff-enrolled-class">٢. السنة الدراسية</label><select id="staff-enrolled-class" class="form-select form-select-lg" disabled></select></div>
 <div class="col-6 col-md-4"><label class="form-label fw-bold" for="staff-enrolled-quiz">الدرس</label><select id="staff-enrolled-quiz" class="form-select form-select-lg" disabled></select></div>
 <div class="col-12 col-md-4"><label class="form-label" for="staff-enrolled-score-basis">النتيجة المعروضة</label><select id="staff-enrolled-score-basis" class="form-select form-select-lg"><option value="best">أفضل محاولة</option><option value="first">أول محاولة</option></select></div>
-<div class="col-6 col-md-8"><label class="form-label" for="staff-enrolled-search">ابحث عن طالب</label><input id="staff-enrolled-search" type="search" class="form-control form-control-lg" placeholder="اسم الطالب" maxlength="100"></div>
-<div class="col-6 col-md-4"><label class="form-label" for="staff-enrolled-admission">الفصل</label><select id="staff-enrolled-admission" class="form-select form-select-lg"><option value="all">كل الطلاب</option><option value="admitted">في الفصل</option><option value="not_admitted">خارج الفصل</option></select></div>
+<div class="col-6 col-md-8"><label class="form-label" for="staff-enrolled-search">ابحث عن مخدوم</label><input id="staff-enrolled-search" type="search" class="form-control form-control-lg" placeholder="اسم المخدوم" maxlength="100"></div>
+<div class="col-6 col-md-4"><label class="form-label" for="staff-enrolled-admission">الفصل</label><select id="staff-enrolled-admission" class="form-select form-select-lg"><option value="all">كل المخدومين</option><option value="admitted">في الفصل</option><option value="not_admitted">خارج الفصل</option></select></div>
 </div>
 <p id="staff-enrolled-status" role="status" aria-live="polite">اختر المنهج والسنة الدراسية.</p>
 <p id="staff-enrolled-table-hint" class="small text-body-secondary mb-2" hidden>اسحب أفقياً لبقية الدروس. اضغط النتيجة للمحاولات والإجابات. — لم يسلّم؛ لا يدخل في المتوسط.</p>
-<div class="table-responsive staff-enrolled-scroll" tabindex="0" role="region" aria-label="درجات طلاب المنهج" aria-describedby="staff-enrolled-table-hint">
-<table class="table align-middle staff-enrolled-table staff-results-table"><caption class="visually-hidden">درجات الطلاب حسب الدرس، ومتوسط النتائج المسلّمة ونسبة التغطية</caption><thead id="staff-enrolled-head"></thead><tbody id="staff-enrolled-rows"></tbody><tfoot id="staff-enrolled-averages"></tfoot></table></div>
-<button id="staff-enrolled-more" class="btn btn-outline-primary mt-3" type="button" hidden>طلاب أكثر</button>
+<div class="table-responsive staff-enrolled-scroll" tabindex="0" role="region" aria-label="درجات مخدومين المنهج" aria-describedby="staff-enrolled-table-hint">
+<table class="table align-middle staff-enrolled-table staff-results-table"><caption class="visually-hidden">درجات المخدومين حسب الدرس، ومتوسط النتائج المسلّمة ونسبة التغطية</caption><thead id="staff-enrolled-head"></thead><tbody id="staff-enrolled-rows"></tbody><tfoot id="staff-enrolled-averages"></tfoot></table></div>
+<button id="staff-enrolled-more" class="btn btn-outline-primary mt-3" type="button" hidden>مخدومين أكثر</button>
 <details id="staff-enrolled-questions" class="mt-3" hidden><summary class="fw-bold py-3">ملخص إجابات الأسئلة</summary><p class="small">حسب أول محاولة</p><button id="staff-enrolled-question-load" class="btn btn-outline-primary" type="button" disabled>عرض الملخص</button><div id="staff-enrolled-question-body" class="mt-3"></div></details>
 <div id="staff-enrolled-student" class="mt-4"></div>
 </section>
@@ -38,7 +38,7 @@
                 <label for="staff-mode" class="visually-hidden">نوع المتابعة</label>
                 <select id="staff-mode" class="form-select" hidden>
                     <option value="course">تقارير اختبارات المنهج</option>
-                    <option value="class">الفصل وقائمة الطلاب</option>
+                    <option value="class">الفصل وقائمة المخدومين</option>
                 </select>
                 <section id="staff-course-mode" aria-labelledby="staff-course-report-heading" class="staff-legacy-course card p-3 p-md-4 mb-4">
                     <h2 id="staff-course-report-heading" class="h4 fw-bold">متعلمو المنهج</h2>
@@ -70,7 +70,7 @@
                         <p id="staff-course-report-period"></p>
 
                         <div class="row g-2 align-items-end mb-3">
-                            <div class="col-12 col-md-6"><label for="staff-course-report-search" class="form-label">ابحث عن طالب</label><input id="staff-course-report-search" type="search" class="form-control form-control-lg" placeholder="ابحث عن طالب" aria-describedby="staff-course-report-loaded"></div>
+                            <div class="col-12 col-md-6"><label for="staff-course-report-search" class="form-label">ابحث عن مخدوم</label><input id="staff-course-report-search" type="search" class="form-control form-control-lg" placeholder="ابحث عن مخدوم" aria-describedby="staff-course-report-loaded"></div>
                             <p id="staff-course-report-loaded" class="col-12 small text-body-secondary mb-0" role="status" aria-live="polite"></p>
                         </div>
                         <div id="staff-course-report-cards" class="d-md-none"></div>
@@ -100,7 +100,7 @@
                 <div id="staff-class-mode" hidden>
                 <section aria-labelledby="staff-scope-title" class="card p-3 p-md-4 mb-4">
                     <h2 id="staff-scope-title" class="h4">اختر فصلك</h2>
-                    <p id="staff-setup-hint">اختر السنة والفصل، ثم افتح قائمة الطلاب أو تقرير الاختبار.</p>
+                    <p id="staff-setup-hint">اختر السنة والفصل، ثم افتح قائمة المخدومين أو تقرير الاختبار.</p>
                     <div class="row g-4">
                         <div class="col-12 col-lg-4">
                             <fieldset class="h-100">
@@ -170,7 +170,7 @@
                     <h2 id="staff-actions-title" class="h5">متابعة الفصل المختار</h2>
                     <p id="staff-boundaries" class="mb-3"></p>
                     <button type="button" id="staff-roster-button" class="btn btn-outline-primary btn-lg mb-3" disabled>إدارة
-                        قائمة الطلاب</button>
+                        قائمة المخدومين</button>
                     <div class="row g-3 align-items-end">
                         <div class="col-12 col-md-8"><label for="staff-quiz" class="form-label">الدرس
                                 والاختبار</label><select id="staff-quiz" class="form-select form-select-lg"
@@ -185,18 +185,18 @@
                     <p id="staff-report-summary"></p>
 
                     <div class="row g-2 align-items-end mb-3">
-                            <div class="col-12 col-md-6"><label for="staff-report-search" class="form-label">ابحث عن طالب</label><input id="staff-report-search" type="search" class="form-control form-control-lg" placeholder="ابحث عن طالب" aria-describedby="staff-report-loaded"></div>
+                            <div class="col-12 col-md-6"><label for="staff-report-search" class="form-label">ابحث عن مخدوم</label><input id="staff-report-search" type="search" class="form-control form-control-lg" placeholder="ابحث عن مخدوم" aria-describedby="staff-report-loaded"></div>
                             <p id="staff-report-loaded" class="col-12 small text-body-secondary mb-0" role="status" aria-live="polite"></p>
                         </div>
                         <div id="staff-report-cards" class="d-md-none"></div>
                     <div class="table-responsive d-none d-md-block" tabindex="0" role="region"
-                        aria-label="نتائج طلاب الفصل">
+                        aria-label="نتائج مخدومين الفصل">
                         <table class="table align-middle">
-                            <caption class="visually-hidden">كل طلاب الفصل، بما فيهم الطلاب غير المرتبطين بحساب
+                            <caption class="visually-hidden">كل مخدومين الفصل، بما فيهم المخدومين غير المرتبطين بحساب
                             </caption>
                             <thead>
                                 <tr>
-                                    <th scope="col">الطالب</th>
+                                    <th scope="col">المخدوم</th>
                                     <th scope="col">الحالة</th>
                                     <th scope="col">أول نتيجة</th>
                                     <th scope="col">أفضل نتيجة</th>
@@ -209,11 +209,11 @@
                             <tbody id="staff-report-rows"></tbody>
                         </table>
                     </div>
-                    <button id="staff-report-more" class="btn btn-outline-primary btn-lg mb-3" type="button" hidden>طلاب
+                    <button id="staff-report-more" class="btn btn-outline-primary btn-lg mb-3" type="button" hidden>مخدومين
                         أكتر</button>
                     <details id="staff-questions">
                         <summary class="fw-bold py-3">ملخص إجابات الأسئلة</summary>
-                        <p>أول محاولة في السنة لكل طالب مرتبط بحساب. الطلاب غير المرتبطين أو الذين لم يسلّموا لا يدخلون
+                        <p>أول محاولة في السنة لكل مخدوم مرتبط بحساب. المخدومين غير المرتبطين أو الذين لم يسلّموا لا يدخلون
                             في العدد. النسخ المختلفة تظهر منفصلة.</p>
                         <button id="staff-questions-load" class="btn btn-outline-primary btn-lg mb-3"
                             type="button">تحميل ملخص الأسئلة</button>
@@ -222,18 +222,18 @@
                     <div id="staff-student" class="mt-4"></div>
                 </section>
                 <section id="staff-roster" class="mb-4" aria-labelledby="staff-roster-title" hidden>
-                    <h2 id="staff-roster-title" class="h4" tabindex="-1">قائمة الطلاب وربط الحسابات</h2>
-                    <p>استخدم رقم الحساب الذي يقدّمه الطالب. راجع الاسم المعروض قبل تأكيد الربط. تصحيح الربط يغيّر
+                    <h2 id="staff-roster-title" class="h4" tabindex="-1">قائمة المخدومين وربط الحسابات</h2>
+                    <p>استخدم رقم الحساب الذي يقدّمه المخدوم. راجع الاسم المعروض قبل تأكيد الربط. تصحيح الربط يغيّر
                         التقرير فقط؛ المحاولات تظل ملك صاحب الحساب.</p>
                     <form id="staff-add-student" class="row g-3 align-items-end mb-4">
-                        <div class="col-12 col-md-8"><label for="staff-new-name" class="form-label">اسم الطالب في قائمة
+                        <div class="col-12 col-md-8"><label for="staff-new-name" class="form-label">اسم المخدوم في قائمة
                                 الفصل</label><input id="staff-new-name" name="name" class="form-control form-control-lg"
                                 maxlength="200" required></div>
                         <div class="col-12 col-md-4"><button class="btn btn-primary btn-lg" type="submit">إضافة
-                                طالب</button></div>
+                                مخدوم</button></div>
                     </form>
                     <div id="staff-roster-rows"></div>
-                    <button id="staff-roster-more" class="btn btn-outline-primary btn-lg" type="button" hidden>طلاب
+                    <button id="staff-roster-more" class="btn btn-outline-primary btn-lg" type="button" hidden>مخدومين
                         أكتر</button>
                 </section>
                 </div>
@@ -286,7 +286,7 @@
                 </details>
             </div>
             <dialog id="staff-admit" class="rounded-4 border p-3 p-md-4" aria-labelledby="staff-admit-title" aria-describedby="staff-admit-help">
-                <h2 id="staff-admit-title" class="h5 fw-bold">أضف الطالب لفصلك</h2>
+                <h2 id="staff-admit-title" class="h5 fw-bold">أضف المخدوم لفصلك</h2>
                 <p id="staff-admit-name" class="fw-bold my-3"></p>
                 <p id="staff-admit-course" class="text-body-secondary small"></p>
                 <form id="staff-admit-form">

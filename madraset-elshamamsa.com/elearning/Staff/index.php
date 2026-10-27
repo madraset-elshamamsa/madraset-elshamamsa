@@ -1,9 +1,9 @@
 <?php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/security.php';
 // No private roster or account data is embedded in this cacheable page shell.
-$pageTitle = 'متابعة الطلاب | المدرسة الإلكترونية';
+$pageTitle = 'متابعة المخدومين | المدرسة الإلكترونية';
 $libraryContainer = '';
-$pageShortTitle = 'متابعة الطلاب';
+$pageShortTitle = 'متابعة المخدومين';
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -26,7 +26,7 @@ $pageShortTitle = 'متابعة الطلاب';
     </main>
     <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/footer.php'; ?>
     <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
-    <script src="/elearning/js/elearning-staff.js?v=9"></script>
+    <script src="/elearning/js/elearning-staff.js?v=10"></script>
 </body>
 
 </html>
