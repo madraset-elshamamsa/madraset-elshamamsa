@@ -19,7 +19,9 @@
     function publish(silent = false) {
         document.querySelectorAll('[data-enrollment-course]').forEach(button => {
             const id = Number(button.dataset.enrollmentCourse), enrolled = memberships.get(id) === true;
-            button.textContent = !authenticated ? 'سجّل دخولك وانضم' : enrolled ? 'مغادرة المنهج' : 'انضم للمنهج';
+            const joinOnly = button.dataset.enrollmentAction === 'join';
+            button.hidden = joinOnly && enrolled;
+            button.textContent = !authenticated ? 'سجّل دخولك وانضم' : enrolled && !joinOnly ? 'مغادرة المنهج' : 'انضم للمنهج';
             button.disabled = validating || busy.size > 0 || authenticated && !available;
             button.classList.toggle('btn-outline-secondary', enrolled);
             button.classList.toggle('btn-primary', !enrolled);
@@ -74,7 +76,7 @@
     window.ElearningEnrollment = { refresh, change, catalog, render: () => publish(true), isEnrolled: id => memberships.get(Number(id)) === true };
     document.addEventListener('click', event => {
         const button = event.target.closest('[data-enrollment-course]');
-        if (button) change(button.dataset.enrollmentCourse, memberships.get(Number(button.dataset.enrollmentCourse)) ? 'leave' : 'join');
+        if (button) change(button.dataset.enrollmentCourse, button.dataset.enrollmentAction === 'join' ? 'join' : memberships.get(Number(button.dataset.enrollmentCourse)) ? 'leave' : 'join');
     });
     document.addEventListener('elearning:dashboard', event => {
         if (event.detail.authenticated === false) { ++revision; authenticated = false; memberships.clear(); publish(); }

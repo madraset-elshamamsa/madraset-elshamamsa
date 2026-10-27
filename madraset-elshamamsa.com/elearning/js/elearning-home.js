@@ -17,7 +17,8 @@
     let retryStage = selectedStage, retrySubject = subject;
     let pendingStage = selectedStage, pendingSubject = subject;
     const phone = window.matchMedia('(max-width: 575.98px)');
-    const viewIds = { journey: 'home-journey', catalog: 'home-catalog', quizzes: 'home-quizzes', achievements: 'home-achievements', saved: 'home-saved' };
+    const viewIds = { journey: 'home-journey', catalog: 'home-catalog', quizzes: 'home-quizzes', achievements: 'home-achievements', saved: 'home-saved', class: 'home-class' };
+    let membershipState = { ready: false, authenticated: false, available: true }, journeyMembershipGeneration = 0;
     const tabs = Array.from(root.querySelectorAll('.home-nav [role="tab"]'));
     const number = value => Number(value).toLocaleString('ar-EG');
 
@@ -180,7 +181,7 @@
                 button.addEventListener('click', () => load(data.next_stage, pendingSubject)); next.append(button);
             }
         }
-        renderLessons(); renderAwards(); updateUrl();
+        renderLessons(); renderAwards(); renderJourneyEnrollment(); updateUrl();
         document.dispatchEvent(new CustomEvent('elearning:journey', { detail: data }));
         if (initialQuizScroll) {
             initialQuizScroll = false;
@@ -262,7 +263,35 @@
         });
     });
     let coursesGeneration = 0;
+    async function renderJourneyEnrollment() {
+        const serial = ++journeyMembershipGeneration;
+        const box = get('home-journey-enrollment'), list = get('home-journey-courses'), message = get('home-journey-enrollment-status');
+        list.replaceChildren(); message.textContent = ''; box.hidden = !data || !membershipState.ready;
+        if (box.hidden) return;
+        if (!membershipState.authenticated) {
+            const link = node('a', 'سجّل دخولك', 'btn btn-primary align-self-start');
+            link.href = '/login.php?redirect=' + encodeURIComponent(window.location.pathname + window.location.search + '#home-journey');
+            list.append(node('p', 'حابب تحفظ رحلتك وتجمع ميداليات وجوايز؟', 'mb-0'), link); return;
+        }
+        if (!membershipState.available) { message.textContent = 'الاشتراك مش متاح دلوقتي. تقدر تتصفّح كل الدروس.'; return; }
+        const ids = data.subjects.find(item => item.key === subject)?.course_ids || [];
+        box.hidden = ids.length === 0;
+        try {
+            const catalog = await window.ElearningEnrollment.catalog();
+            if (serial !== journeyMembershipGeneration) return;
+            catalog.filter(course => ids.includes(Number(course.id))).forEach(course => {
+                const row = node('div', null, 'd-flex align-items-center justify-content-between flex-wrap gap-3');
+                const enrolled = window.ElearningEnrollment.isEnrolled(course.id);
+                const copy = node('div'); copy.append(node('strong', course.name), node('p', enrolled ? 'أنت منضم للمنهج' : 'انضم للمنهج عشان تسجّل اختباراتك.', 'small mb-0 mt-1'));
+                const button = node('button', enrolled ? 'مغادرة المنهج' : 'انضم للمنهج', 'btn btn-primary'); button.type = 'button'; button.dataset.enrollmentCourse = course.id; button.dataset.courseName = course.name;
+                row.append(copy, button); list.append(row);
+            });
+            message.textContent = membershipState.error || '';
+            window.ElearningEnrollment.render();
+        } catch (_) { if (serial === journeyMembershipGeneration) message.textContent = 'تعذّر تحميل الاشتراك. حاول تاني من تبويب دروسي.'; }
+    }
     document.addEventListener('elearning:private-reset', () => {
+        if (!get('home-class').hidden) activateView('journey');
         if (!data) return;
         ++generation;
         data = Object.assign({}, data, {
@@ -275,6 +304,8 @@
         render();
     });
     document.addEventListener('elearning:enrollments', async event => {
+        membershipState = Object.assign({ ready: true }, event.detail);
+        renderJourneyEnrollment();
         const request = ++coursesGeneration;
         const target = get('home-courses-list'), message = get('home-courses-status');
         target.replaceChildren();
@@ -356,6 +387,7 @@
     window.addEventListener('focus', () => { if (!get('home-saved').hidden && !get('home-library-saved').hidden) loadSaved(false); });
     function activateView(key, options = {}) {
         if (!Object.hasOwn(viewIds, key)) return;
+        if (key === 'class' && get('home-tab-class').hidden) return;
         tabs.forEach(tab => {
             const active = tab.dataset.view === key;
             tab.setAttribute('aria-selected', String(active));
@@ -370,7 +402,14 @@
         }
         if (key === 'saved' && get('home-library-saved').hidden === false && !savedPage) loadSaved(false);
         if (options.scroll) get(viewIds[key]).scrollIntoView({ block: 'start', behavior: 'instant' });
+        document.dispatchEvent(new CustomEvent('elearning:view', { detail: { view: key } }));
     }
+    document.addEventListener('elearning:staff-ready', () => {
+        if (window.location.hash === '#home-class') activateView('class', { scroll: true });
+    });
+    document.addEventListener('elearning:staff-access', event => {
+        if (event.detail === false && !get('home-class').hidden) activateView('journey');
+    });
     function openSection(hash, scroll = false, focus = false) {
         if (hash === '#home-profile') {
             activateView('journey');
@@ -398,16 +437,18 @@
     tabs.forEach((tab, index) => {
         tab.addEventListener('click', () => activateView(tab.dataset.view, { updateHash: true, scroll: true }));
         tab.addEventListener('keydown', event => {
+            const visibleTabs = tabs.filter(item => !item.hidden);
+            const visibleIndex = visibleTabs.indexOf(tab);
             let target;
             // Visual tab order is right-to-left: left moves forward through it.
-            if (event.key === 'ArrowLeft') target = (index + 1) % tabs.length;
-            else if (event.key === 'ArrowRight') target = (index - 1 + tabs.length) % tabs.length;
+            if (event.key === 'ArrowLeft') target = (visibleIndex + 1) % visibleTabs.length;
+            else if (event.key === 'ArrowRight') target = (visibleIndex - 1 + visibleTabs.length) % visibleTabs.length;
             else if (event.key === 'Home') target = 0;
-            else if (event.key === 'End') target = tabs.length - 1;
+            else if (event.key === 'End') target = visibleTabs.length - 1;
             else return;
             event.preventDefault();
-            activateView(tabs[target].dataset.view, { updateHash: true });
-            tabs[target].focus({ preventScroll: true });
+            activateView(visibleTabs[target].dataset.view, { updateHash: true });
+            visibleTabs[target].focus({ preventScroll: true });
         });
     });
     document.addEventListener('click', event => {

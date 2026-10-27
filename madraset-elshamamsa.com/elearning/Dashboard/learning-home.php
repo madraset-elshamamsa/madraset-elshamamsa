@@ -9,8 +9,8 @@ $homeStages = require __DIR__ . '/../journeys/learning-stages.php';
         <button type="button" id="home-tab-quizzes" class="nav-link home-nav__link" role="tab" aria-controls="home-quizzes" aria-selected="false" tabindex="-1" data-view="quizzes"><i class="fas fa-clipboard-check" aria-hidden="true"></i> اختباراتي</button>
         <button type="button" id="home-tab-achievements" class="nav-link home-nav__link" role="tab" aria-controls="home-achievements" aria-selected="false" tabindex="-1" data-view="achievements"><i class="fas fa-award" aria-hidden="true"></i> إنجازاتي</button>
         <button type="button" id="home-tab-saved" class="nav-link home-nav__link" role="tab" aria-controls="home-saved" aria-selected="false" tabindex="-1" data-view="saved"><i class="far fa-bookmark" aria-hidden="true"></i> دروسي</button>
+        <button type="button" id="home-tab-class" class="nav-link home-nav__link" role="tab" aria-controls="home-class" aria-selected="false" tabindex="-1" data-view="class" hidden><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> فصلي</button>
     </nav>
-    <div class="home-staff-entry"><?php require __DIR__ . '/staff-panel.php'; ?></div>
     <section id="home-journey" class="home-view" role="tabpanel" aria-labelledby="home-tab-journey" tabindex="0">
     <?php require __DIR__ . "/learner-onboarding.php"; ?>
     <div id="learner-road-content">
@@ -47,6 +47,7 @@ $homeStages = require __DIR__ . '/../journeys/learning-stages.php';
         <section id="learning-road" class="col-lg-9 home-path-column" aria-labelledby="home-path-title" tabindex="-1"><div class="home-path">
             <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap mb-3"><div><h2 id="home-path-title" class="h4 mb-2">خطوات رحلتك</h2><p id="home-path-description" class="home-muted small mb-0">ابدأ بخطوة، وكمّل على مهلك.</p></div><label class="home-stage-select"><span class="visually-hidden">استكشف مستوى</span><select id="home-stage-select" class="form-select"><?php foreach ($homeStages as $stage): ?><option value="<?= htmlspecialchars($stage['key']) ?>"><?= htmlspecialchars($stage['level_label']) ?></option><?php endforeach; ?></select></label></div>
             <div id="home-subjects" class="home-subjects d-flex" role="group" aria-label="مادة التعلّم"><button type="button" class="home-subject" data-subject="taqs" aria-pressed="true"><i class="fas fa-church" aria-hidden="true"></i> طقس</button><button type="button" class="home-subject" data-subject="al7an" aria-pressed="false"><i class="fas fa-music" aria-hidden="true"></i> ألحان</button><button type="button" class="home-subject" data-subject="coptic" aria-pressed="false"><span aria-hidden="true" class="home-coptic-letter">Ϯ</span> قبطي</button></div>
+            <section id="home-journey-enrollment" class="note note-info my-3 p-3" aria-label="الاشتراك في المنهج" hidden><div id="home-journey-courses" class="d-grid gap-3"></div><p id="home-journey-enrollment-status" class="small mb-0" role="status" aria-live="polite"></p></section>
             <div id="home-lessons" class="home-lessons" aria-label="خطوات التعلّم"><div class="home-loading py-5 text-center"><i class="fas fa-book-open fa-2x mb-3" aria-hidden="true"></i><p>كل رحلة بتبدأ بخطوة صغيرة.</p></div></div>
             <div id="home-next-stage" class="home-next-stage p-3 mt-3" hidden></div><p class="home-freedom small mb-0 mt-3"><i class="fas fa-info-circle me-1" aria-hidden="true"></i> تقدر تفتح أي درس في أي وقت.</p><noscript><p>فعّل JavaScript لعرض رحلتك الشخصية، أو تصفّح مناهج <a href="/elearning/taqs/">طقس</a>، <a href="/elearning/al7an/">ألحان</a>، و<a href="/elearning/coptic/">قبطي</a>.</p></noscript>
         </div></section>
@@ -77,5 +78,8 @@ $homeStages = require __DIR__ . '/../journeys/learning-stages.php';
             <button id="home-saved-more" class="btn btn-outline-primary mt-3" type="button" hidden>دروس أكتر</button><button id="home-saved-retry" class="btn btn-outline-primary mt-3" type="button" hidden>حاول تاني</button>
             </section>
         </div>
+    </section>
+    <section id="home-class" class="home-view home-details" role="tabpanel" aria-labelledby="home-tab-class" tabindex="0" hidden>
+        <?php require __DIR__ . '/../Staff/staff-view.php'; ?>
     </section>
 </div>

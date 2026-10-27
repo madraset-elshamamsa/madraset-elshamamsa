@@ -404,11 +404,17 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
         <!-- Start Main Navigation -->
         <!-- Pills navs -->
         <div class="container py-1 my-3 bg-light">
-            <ul class="nav nav-pills nav-justified my-3" id="ex1" role="tablist">
+            <ul class="nav nav-pills nav-justified my-3 px-2 px-md-3" id="ex1" role="tablist">
                 <li class="nav-item mx-2" role="presentation">
                     <a data-mdb-pill-init class="nav-link active" id="activity-tab" data-mdb-toggle="pill"
                         href="#activity-pills" role="tab" aria-controls="activity-pills" aria-selected="true">
                         <span class="h6"><i class="fas fa-bookmark me-2"></i>مكتبتي</span>
+                    </a>
+                </li>
+                <li class="nav-item mx-2" role="presentation">
+                    <a data-mdb-pill-init class="nav-link" id="lessons-tab" data-mdb-toggle="pill"
+                        href="#lessons-pills" role="tab" aria-controls="lessons-pills" aria-selected="false">
+                        <span class="h6"><i class="fas fa-book-open me-2" aria-hidden="true"></i>الدروس</span>
                     </a>
                 </li>
                 <!--<li class="nav-item mx-2" role="presentation">
@@ -441,26 +447,6 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
                     <p class="lead text-center">
                         هنا هتقدر تشوف أقسام الموقع و الصفحات اللي عجبتك
                     </p>
-                    <p class="text-center my-3">
-                        <a href="/elearning/#my-quizzes" class="btn btn-primary btn-lg">اختباراتي في المدرسة الإلكترونية</a>
-                    </p>
-                    <section class="p-3 mb-4" id="el-saved-lessons" data-el-saved-lessons aria-labelledby="el-saved-lessons-heading">
-                        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3">
-                            <h2 class="h4 mb-0" id="el-saved-lessons-heading">الدروس المحفوظة</h2>
-                            <button class="btn btn-outline-secondary btn-lg" type="button" data-saved-refresh hidden>تحديث الدروس المحفوظة</button>
-                        </div>
-                        <p class="small" data-saved-status role="status" aria-live="polite"></p>
-                        <button class="btn btn-outline-secondary btn-lg mb-3" type="button" data-saved-retry hidden>حاول تحميل الدروس تاني</button>
-                        <ul class="list-unstyled mb-3" data-saved-results aria-label="الدروس المحفوظة"></ul>
-                        <nav data-saved-pagination aria-label="صفحات الدروس المحفوظة" hidden>
-                            <div class="d-flex align-items-center gap-3 flex-wrap">
-                                <button class="btn btn-outline-secondary btn-lg" type="button" data-saved-prev>السابق</button>
-                                <span data-saved-page></span>
-                                <button class="btn btn-outline-secondary btn-lg" type="button" data-saved-next>التالي</button>
-                            </div>
-                        </nav>
-                        <noscript><p>فعّل JavaScript لعرض الدروس المحفوظة.</p></noscript>
-                    </section>
                     <section class="my-3">
                         <!-- Tabs navs -->
                         <ul class="nav nav-pills nav-justified mb-3" id="ex-with-icons" role="tablist">
@@ -2707,6 +2693,25 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
                 </div>
                 <!-- Tab content -->
                 <!-- End horizontal nav tabs for libraries -->
+                <div class="tab-pane fade" id="lessons-pills" role="tabpanel" aria-labelledby="lessons-tab">
+                    <section class="p-3 mb-4" id="el-saved-lessons" data-el-saved-lessons aria-labelledby="el-saved-lessons-heading">
+                        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3">
+                            <h2 class="h4 mb-0" id="el-saved-lessons-heading">الدروس المحفوظة</h2>
+                            <button class="btn btn-outline-secondary btn-lg" type="button" data-saved-refresh hidden>تحديث الدروس المحفوظة</button>
+                        </div>
+                        <p class="small" data-saved-status role="status" aria-live="polite"></p>
+                        <button class="btn btn-outline-secondary btn-lg mb-3" type="button" data-saved-retry hidden>حاول تحميل الدروس تاني</button>
+                        <ul class="list-unstyled mb-3" data-saved-results aria-label="الدروس المحفوظة"></ul>
+                        <nav data-saved-pagination aria-label="صفحات الدروس المحفوظة" hidden>
+                            <div class="d-flex align-items-center gap-3 flex-wrap">
+                                <button class="btn btn-outline-secondary btn-lg" type="button" data-saved-prev>السابق</button>
+                                <span data-saved-page></span>
+                                <button class="btn btn-outline-secondary btn-lg" type="button" data-saved-next>التالي</button>
+                            </div>
+                        </nav>
+                        <noscript><p>فعّل JavaScript لعرض الدروس المحفوظة.</p></noscript>
+                    </section>
+                </div>
                 <div class="tab-pane fade" id="account-pills" role="tabpanel" aria-labelledby="account-tab">
                     <p class="lead text-center mb-5">
                         راجع بياناتك و لو حابب تغيّر حاجة غيّرها و دوس (تعديل البيانات)

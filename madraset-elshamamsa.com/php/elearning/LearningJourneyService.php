@@ -83,7 +83,7 @@ final class LearningJourneyService
         $avatars = require __DIR__ . '/../../elearning/journeys/learner-avatars.php';
         if ($avatar !== null && !isset($avatars[$avatar])) $avatar = null;
         if ($homeStage !== null && !$this->validStage($homeStage)) $homeStage = null;
-        $selectedStage = $selectedStage ?? $homeStage ?? 'primary-1-2';
+        $selectedStage = $selectedStage ?? $homeStage ?? 'nursery';
         $paths = [];
         foreach ($this->stages as $stage) {
             foreach (self::SUBJECTS as $key => $name) {
