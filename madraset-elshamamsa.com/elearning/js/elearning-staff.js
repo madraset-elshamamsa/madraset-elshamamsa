@@ -195,14 +195,13 @@
         get('assignment-context').textContent = selected ? 'الفصل: ' + selected.name + ' · ' + selected.label : 'اختر الفصل من أعلى الصفحة أولاً.';
         updateCourseControls(); syncModeButtons(); updateAdmissionControls();
     }
-    function coordinatorPresentation() { return context?.role === 'coordinator' && !get('teacher-preview').checked; }
+    function coordinatorPresentation() { return context?.role === 'coordinator'; }
     function renderPresentation() {
         const coordinator = coordinatorPresentation();
         get('tools').hidden = !coordinator;
         get('role').textContent = context.role === 'coordinator'
-            ? (get('teacher-preview').checked ? 'حسابك: منسّق · معاينة واجهة المدرّس. تعرض المناهج بصلاحيات حسابك الفعلية، دون تغيير الحساب.' : 'حسابك: منسّق · يمكنك متابعة كل المناهج وإدارة الصلاحيات.')
+            ? 'حسابك: منسّق · يمكنك متابعة كل المناهج وإدارة الصلاحيات.'
             : 'حسابك: مدرّس · تعرض المناهج والفصول المسموح بها لحسابك.';
-        get('preview-control').hidden = context.role !== 'coordinator';
         for (const id of ['coordinator', 'new-year', 'new-class', 'course-setup']) get(id).hidden = !coordinator;
         get('scope-title').textContent = 'فصلي';
         get('setup-hint').textContent = coordinator ? 'اختر أو أضف السنة، ثم الفصل، ثم المنهج. كل اختيار جديد يُحدد تلقائياً.' : 'اختر السنة والفصل لعرض المخدومين وتقارير الاختبارات.';
@@ -695,10 +694,6 @@
         message(courseMode ? 'اختر المنهج والاختبار للمتابعة.' : 'اختر السنة والفصل لعرض قائمة المخدومين كاملة.');
         updateControls(); if (courseMode && get('report-course').value) loadCourseQuizzes();
     });
-    get('teacher-preview').addEventListener('change', function () {
-        generation++; clearViews(); clearCourseViews(); renderPresentation(); updateControls();
-        if (get('mode').value === 'course' && get('report-course').value) loadCourseQuizzes();
-    });
     get('report-course').addEventListener('change', loadCourseQuizzes);
     get('report-year').addEventListener('change', function () {
         const needsQuizList = !!get('report-course').value && !get('report-quiz').value;
@@ -804,7 +799,7 @@
         clearEnrollment();
         const courses = context.course_reporting?.available ? context.course_reporting.courses : [];
         const old = get('enrolled-course').value;
-        choices(get('enrolled-course'), courses, 'اختر المنهج', courses.some(c => String(c.id) === old) ? old : courses[0]?.id);
+        choices(get('enrolled-course'), courses, 'اختر الفصل', courses.some(c => String(c.id) === old) ? old : courses[0]?.id);
         courseChoiceButtons(courses);
         get('enrolled-course').disabled = !courses.length;
         enrollmentCourseChanged();
@@ -833,7 +828,7 @@
     function enrollmentFailure(error) {
         if (error.stale) return;
         clearEnrollment();
-        get('enrolled-status').textContent = error.status === 503 ? 'قائمة مخدومين المنهج غير متاحة حالياً. أعد المحاولة بعد استكمال الإعداد.' : errorText(error);
+        get('enrolled-status').textContent = error.status === 503 ? 'قائمة مخدومين الفصل غير متاحة حالياً. أعد المحاولة بعد استكمال الإعداد.' : errorText(error);
         get('retry').hidden = false;
     }
     function enrollmentDetailQuery(query) {
@@ -881,7 +876,7 @@
         if (!append) clearEnrollment();
         const query = enrollmentQuery(); if (!query) return;
         const serial = enrollmentSerial;
-        get('enrolled-status').textContent = 'بنحمّل مخدومين المنهج...'; get('enrolled-more').disabled = true;
+        get('enrolled-status').textContent = 'بنحمّل مخدومين الفصل...'; get('enrolled-more').disabled = true;
         try {
             const data = await request('staff_enrollments', { ...query, offset: append ? enrollmentOffset : 0 });
             if (serial !== enrollmentSerial) return;
