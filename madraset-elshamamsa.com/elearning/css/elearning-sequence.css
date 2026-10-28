@@ -1,0 +1,40 @@
+/* MDB owns buttons, grid/spacing, surfaces, borders and paired theme colors.
+   Scoped exceptions implement spatial drop slots, handles, drag cues and ghost
+   positioning, which MDB does not supply. No lesson-specific palette or font. */
+.el-sequence { position: relative; }
+.el-sequence [hidden] { display: none !important; }
+.el-sequence__list { padding: 0; list-style: none; }
+.el-sequence__slot { display: flex; align-items: center; gap: .75rem; min-block-size: 76px; }
+.el-sequence__position { flex: 0 0 1.5rem; color: var(--mdb-secondary-color); }
+.el-sequence__label { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.el-sequence__moves { flex-wrap: wrap; justify-content: flex-end; margin-inline-start: auto; }
+/* Day hints need their own paired token; lesson strong text uses station colors. */
+.el-sequence .el-sequence__hint { color: var(--mdb-success-text-emphasis) !important; }
+.el-sequence [data-sequence-action="hint"] { color: var(--mdb-success-text-emphasis); border-color: var(--mdb-success-text-emphasis); }
+.el-sequence [data-sequence-action="hint"]:is(:hover,[aria-pressed="true"]) { background-color: var(--mdb-success-bg-subtle); }
+.el-sequence .btn { min-block-size: 44px; }
+.el-sequence__moves .btn, .el-sequence__grip { min-inline-size: 44px; padding-inline: .65rem; }
+.el-sequence__grip { flex: 0 0 44px; cursor: grab; touch-action: none; }
+.el-sequence__bank { min-block-size: 52px; }
+.el-sequence__bank button { touch-action: none; cursor: grab; }
+/* Native button semantics retain tap/keyboard access; MDB card/shadow utilities
+   distinguish movable content from action buttons. Only hover lift is custom. */
+.el-sequence__choice { font: inherit; min-inline-size: 8rem; gap: .25rem; transition: transform 160ms ease; }
+.el-sequence__choice:hover { transform: translateY(-2px); }
+.el-sequence__drop-target { outline: 2px dashed var(--mdb-primary); outline-offset: 2px; background: var(--mdb-primary-bg-subtle) !important; }
+.el-sequence__drag-source { opacity: .4; }
+.el-sequence--dragging, .el-sequence--dragging button { cursor: grabbing; }
+.el-sequence__ghost { position: absolute; z-index: 3; pointer-events: none; max-inline-size: min(300px, 90%); color: var(--mdb-body-color); box-shadow: 0 8px 20px rgba(0, 0, 0, .18); }
+.el-sequence__feedback:empty { display: none; }
+.el-sequence__feedback[data-feedback-state="success"] { background-color: var(--mdb-success-bg-subtle) !important; color: var(--mdb-success-text-emphasis) !important; border: 1px solid var(--mdb-success-border-subtle); }
+.el-sequence__feedback[data-feedback-state="review"] { background-color: var(--mdb-warning-bg-subtle) !important; color: var(--mdb-warning-text-emphasis) !important; border: 1px solid var(--mdb-warning-border-subtle); }
+.el-sequence button:focus-visible { outline: 3px solid var(--mdb-primary); outline-offset: 3px; }
+@media (max-width: 575px) {
+    .el-sequence__slot { flex-wrap: wrap; gap: .5rem; }
+    .el-sequence__position { flex-basis: 1rem; }
+    .el-sequence__label { flex-basis: calc(100% - 84px); }
+    .el-sequence__moves { flex-basis: 100%; margin-inline-start: 0; justify-content: flex-end; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .el-sequence *, .el-sequence *::before, .el-sequence *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
