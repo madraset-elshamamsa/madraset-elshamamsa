@@ -1,0 +1,44 @@
+/* MDB owns surfaces, spacing, grid, forms and buttons. Scoped exceptions below
+   provide native-details focus, hidden-card behavior, Arabic line length, and
+   preview theme tokens without changing shared site styles. */
+.pattern-library {
+    font-family: Cairo, Arial, sans-serif;
+    background: var(--mdb-body-bg, #fff);
+    color: var(--mdb-body-color, #243a51);
+    line-height: 1.75;
+}
+.pattern-library [hidden] { display: none !important; } /* MDB grid display must not override filtered state. */
+.pattern-library h1 { font-size: 2.25rem; line-height: 1.4; }
+.pattern-library h1, .pattern-library h2, .pattern-library h3 { text-wrap: balance; }
+.pattern-library__intro { max-inline-size: 68ch; }
+.pattern-library__card { border-block-start: 3px solid var(--mdb-primary) !important; }
+.pattern-library summary { cursor: pointer; min-block-size: 44px; padding-block: .5rem; }
+.pattern-library summary:focus-visible,
+.pattern-library a:focus-visible,
+.pattern-library button:focus-visible,
+.pattern-library select:focus-visible,
+.pattern-library input:focus-visible {
+    outline: 3px solid var(--mdb-primary);
+    outline-offset: 3px;
+}
+.pattern-library .btn, .pattern-library .form-select, .pattern-library .form-control { min-block-size: 44px; }
+.pattern-library .form-label { font-weight: 700; }
+.pattern-library .form-control::placeholder { color: var(--mdb-secondary-color, #555); opacity: 1; }
+.pattern-library [id] { scroll-margin-block-start: 1.5rem; }
+.pattern-library__skip { position: absolute; inset-inline-start: 1rem; inset-block-start: -10rem; padding: .75rem; background: var(--mdb-body-bg, #fff); }
+.pattern-library__skip:focus { inset-block-start: 1rem; z-index: 10; }
+/* The site bundle includes legacy fixed colors; bridge only this preview's
+   foreground/surface tokens so native MDB controls remain readable in dark mode. */
+[data-mdb-theme="dark"] .pattern-library { --mdb-body-color: #e0e0e0; --mdb-body-bg: #1a1a1a; --mdb-secondary-color: #c1c7ce; --mdb-border-color: #50545a; }
+.pattern-library .text-body { color: var(--mdb-body-color) !important; }
+.pattern-library .text-body-secondary { color: var(--mdb-secondary-color, #555) !important; }
+.pattern-library .text-warning-emphasis { color: var(--mdb-warning-text-emphasis, #704400) !important; }
+[data-mdb-theme="dark"] .pattern-library .text-warning-emphasis { color: #ffda8a !important; }
+[data-mdb-theme="dark"] .pattern-library .text-primary { color: var(--mdb-primary-text-emphasis, #9ec5fe) !important; }
+/* The legacy pressed/hover outline rule darkens the theme switch text. */
+[data-mdb-theme="dark"] .pattern-library [data-theme-toggle] { color: var(--mdb-primary-text-emphasis, #9ec5fe) !important; }
+.pattern-library .bg-body { background-color: var(--mdb-body-bg, #fff) !important; }
+.pattern-library .bg-body-tertiary { background-color: var(--mdb-tertiary-bg, #f4f6f8) !important; }
+[data-mdb-theme="dark"] .pattern-library .bg-body-tertiary { background-color: #25282c !important; }
+@media (max-width: 575px) { .pattern-library h1 { font-size: 1.8rem; } }
+@media (prefers-reduced-motion: reduce) { .pattern-library *, .pattern-library *::before, .pattern-library *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }

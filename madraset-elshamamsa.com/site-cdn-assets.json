@@ -132,6 +132,18 @@
       "r2Key": "static-js-css/elearning/elearning-coptic-greek.js",
       "contentType": "text/javascript; charset=utf-8",
       "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "elearning/css/elearning-sequence.css",
+      "r2Key": "static-js-css/elearning/elearning-sequence.css",
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "elearning/js/elearning-sequence.js",
+      "r2Key": "static-js-css/elearning/elearning-sequence.js",
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400"
     }
   ]
 }

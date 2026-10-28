@@ -118,6 +118,7 @@ $hasMarriageActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])marri
 $hasPronounsActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])pronouns\1/', $lessonContent) === 1;
 $hasCopticGreekActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])coptic-greek\1/', $lessonContent) === 1;
 $hasHolyWeekActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])holy-week\1/', $lessonContent) === 1;
+$hasSequenceActivity = preg_match('/\bdata-elearning-sequence\s*=\s*([\'"])holy-week-four-events\1/', $lessonContent) === 1;
 require_once $_SERVER['DOCUMENT_ROOT'] . '/elearning/coptic-writing-activities.php';
 $copticWritingActivity = elearning_coptic_writing_activity($lessonId);
 $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x{2CFF}]/u', $lessonContent) === 1
@@ -182,6 +183,9 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <?php endif; ?>
     <?php if ($hasCopticGreekActivity): ?>
         <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-coptic-greek.css?v=2" />
+    <?php endif; ?>
+    <?php if ($hasSequenceActivity): ?>
+        <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-sequence.css?v=1" />
     <?php endif; ?>
     <?php if ($hasHolyWeekActivity): ?>
         <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-holy-week.css?v=1" />
@@ -570,6 +574,9 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <?php endif; ?>
     <?php if ($hasCopticGreekActivity): ?>
         <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-coptic-greek.js?v=1" defer></script>
+    <?php endif; ?>
+    <?php if ($hasSequenceActivity): ?>
+        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-sequence.js?v=1" defer></script>
     <?php endif; ?>
     <?php if ($hasHolyWeekActivity): ?>
         <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-holy-week.js?v=1" defer></script>
