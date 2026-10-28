@@ -148,7 +148,7 @@
         previewTeacherId = null;
         if (!preserveDirectory) teacherDirectory = [];
         get('preview-picker').hidden = true; get('preview-banner').hidden = true;
-        get('preview-name').textContent = ''; get('preview-search').value = '';
+        get('preview-name').textContent = '';
         choices(get('preview-teacher'), [], '');
         get('teacher-directory').replaceChildren(); get('teacher-count').textContent = ''; get('teacher-search').value = '';
         privateEpoch++; contextGeneration++; scopeGeneration++; generation++;
@@ -231,9 +231,8 @@
     function normalizedName(value) { return String(value).normalize('NFKC').toLocaleLowerCase('ar'); }
     function filterPreviewTeachers() {
         const selected = get('preview-teacher').value || String(previewTeacherId || '');
-        const term = normalizedName(get('preview-search').value.trim());
-        const teachers = teacherDirectory.filter(t => Number(t.active) && normalizedName(teacherName(t)).includes(term));
-        choices(get('preview-teacher'), teachers.map(t => ({ id: t.user_id, name: teacherName(t) })), teachers.length ? 'اختر المدرّس' : 'لا يوجد مدرّس مطابق', selected);
+        const teachers = teacherDirectory.filter(t => Number(t.active));
+        choices(get('preview-teacher'), teachers.map(t => ({ id: t.user_id, name: teacherName(t) })), teachers.length ? 'اختر المدرّس' : 'لا يوجد مدرّسون مفعّلون', selected);
         get('preview-start').disabled = !get('preview-teacher').value || loadingContext || mutationBusy || enrollmentBusy;
     }
     function renderPreviewPicker() {
@@ -1040,7 +1039,6 @@
     });
 
 
-    get('preview-search').addEventListener('input', filterPreviewTeachers);
     get('preview-teacher').addEventListener('change', filterPreviewTeachers);
     bindButton('preview-start', () => changePreview(Number(get('preview-teacher').value)));
     bindButton('preview-exit', () => changePreview(null));

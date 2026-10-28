@@ -2,7 +2,9 @@
 
 ## Coordinator workspace revision — 2026-10-27
 
-`ARCHITECTURE_APPROVED`; preview required before publishing. Coordinators may
+`ARCHITECTURE_APPROVED`; final UI approved for release on 2026-10-28. The
+separate preview search input was removed at review; the teacher dropdown stays.
+Coordinators may
 select an existing active teacher by name and inspect their actual assigned
 classes and curriculum grants. This is a read-only, request-local report identity,
 not a login/session switch. Each request revalidates coordinator authority and the

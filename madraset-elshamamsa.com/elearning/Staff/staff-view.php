@@ -11,8 +11,7 @@
                 <h3 id="staff-preview-heading" class="h5 fw-bold">العرض كما يراه المدرّس</h3>
                 <p class="small text-body-secondary">اختَر مدرّساً لمراجعة فصوله ونتائجه. هذا العرض للقراءة فقط.</p>
                 <div class="row g-3 align-items-end">
-                    <div class="col-12 col-md-5"><label for="staff-preview-search" class="form-label">ابحث باسم المدرّس</label><input id="staff-preview-search" class="form-control form-control-lg" type="search" maxlength="100" placeholder="اسم المدرّس"></div>
-                    <div class="col-12 col-md-5"><label for="staff-preview-teacher" class="form-label">المدرّس</label><select id="staff-preview-teacher" class="form-select form-select-lg"></select></div>
+                    <div class="col-12 col-md-10"><label for="staff-preview-teacher" class="form-label">المدرّس</label><select id="staff-preview-teacher" class="form-select form-select-lg"></select></div>
                     <div class="col-12 col-md-2"><button id="staff-preview-start" type="button" class="btn btn-outline-primary btn-lg" disabled>عرض الفصل</button></div>
                 </div>
             </section>
