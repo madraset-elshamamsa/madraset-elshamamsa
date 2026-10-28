@@ -6,9 +6,20 @@ final class CourseReportService
 {
     private StaffAuthorization $auth;
     public function __construct(private object $courses,private object $reports) { $this->auth=new StaffAuthorization($courses); }
-    private function scope(int $actor,int $course,int $quiz,?int $year): array
+    private function scope(int $actor,int $course,int $quiz,?int $year,?int $class): array
     {
         $this->auth->courseAccess($actor,$course);
+        // Course enrollment and annual class admission remain separate populations.
+        // Teachers must nevertheless select an assigned class and its year for private results.
+        if ($this->auth->role($actor)==='teacher' || $class!==null) {
+            if ($class===null) throw new QuizException('Assigned class required',403);
+            $this->auth->classAccess($actor,$class);
+            $classYear=$this->courses->classYear($class)??throw new QuizException('Class not found',404);
+            if (!$this->courses->classHasCourse($class,$course)) throw new QuizException('Class does not include course',404);
+            $classAcademicYear=(int)$classYear['academic_year_id'];
+            if ($year!==null && $year!==$classAcademicYear) throw new QuizException('Year not found',404);
+            $year=$classAcademicYear;
+        }
         $definition=$this->courses->course($course)??throw new QuizException('Course not found',404);
         $questionnaire=$this->reports->quiz($course,$quiz)??throw new QuizException('Quiz not found',404);
         $dates=$year===null?null:($this->courses->academicYear($year)??throw new QuizException('Year not found',404));
@@ -28,10 +39,10 @@ final class CourseReportService
         if (!$this->courses->course($course)) throw new QuizException('Course not found',404);
         return ['items'=>$this->reports->lessons($course)];
     }
-    public function report(int $actor,int $course,int $quiz,?int $year,int $offset): array
+    public function report(int $actor,int $course,int $quiz,?int $year,int $offset,?int $class=null): array
     {
-        return $this->reports->snapshot(function () use ($actor,$course,$quiz,$year,$offset) {
-            [$definition,$questionnaire,$dates]=$this->scope($actor,$course,$quiz,$year);
+        return $this->reports->snapshot(function () use ($actor,$course,$quiz,$year,$offset,$class) {
+            [$definition,$questionnaire,$dates]=$this->scope($actor,$course,$quiz,$year,$class);
             $rows=$this->reports->rows($course,$quiz,$dates,$offset,51);
             return ['scope'=>self::label($definition,$questionnaire,$dates),
                 'totals'=>array_map('intval',$this->reports->totals($course,$quiz,$dates)),
@@ -47,10 +58,10 @@ final class CourseReportService
             'lifetime_attempts_used'=>(int)$r['lifetime_count'],
             'attempts_remaining'=>max(0,QuizService::MAX_ATTEMPTS-(int)$r['lifetime_count'])];
     }
-    public function student(int $actor,int $course,int $quiz,?int $year,int $account,?int $attempt): array
+    public function student(int $actor,int $course,int $quiz,?int $year,int $account,?int $attempt,?int $class=null): array
     {
-        return $this->reports->snapshot(function () use ($actor,$course,$quiz,$year,$account,$attempt) {
-            [$definition,$questionnaire,$dates]=$this->scope($actor,$course,$quiz,$year);
+        return $this->reports->snapshot(function () use ($actor,$course,$quiz,$year,$account,$attempt,$class) {
+            [$definition,$questionnaire,$dates]=$this->scope($actor,$course,$quiz,$year,$class);
             $student=$this->reports->participant($course,$quiz,$account,$dates)??throw new QuizException('Student not found',404);
             $student['account_id']=(int)$student['account_id'];
             $result=['scope'=>self::label($definition,$questionnaire,$dates),'student'=>$student];
@@ -62,10 +73,10 @@ final class CourseReportService
             return $result;
         });
     }
-    public function questions(int $actor,int $course,int $quiz,?int $year): array
+    public function questions(int $actor,int $course,int $quiz,?int $year,?int $class=null): array
     {
-        return $this->reports->snapshot(function () use ($actor,$course,$quiz,$year) {
-            [$definition,$questionnaire,$dates]=$this->scope($actor,$course,$quiz,$year);
+        return $this->reports->snapshot(function () use ($actor,$course,$quiz,$year,$class) {
+            [$definition,$questionnaire,$dates]=$this->scope($actor,$course,$quiz,$year,$class);
             return ['scope'=>self::label($definition,$questionnaire,$dates),'basis'=>'first_attempt_per_submitting_account']
                 +ClassReportService::summarize($this->reports->firstEvidence($course,$quiz,$dates));
         });

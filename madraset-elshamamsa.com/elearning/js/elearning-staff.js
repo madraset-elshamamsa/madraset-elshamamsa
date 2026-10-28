@@ -1,7 +1,10 @@
 (function () {
     'use strict';
     const base = '/api/index.php/elearning/';
-    let privateEpoch = 0;
+    let privateEpoch = 0, previewTeacherId = null, teacherDirectory = [];
+    const previewRoutes = new Set(['staff_context', 'staff_enrollments', 'course_report', 'course_student', 'course_questions', 'class_report', 'class_student', 'class_questions']);
+    function readOnlyPreview() { return previewTeacherId !== null || context?.preview?.read_only === true; }
+    function teacherName(teacher) { return teacher?.name || ('حساب ' + (teacher?.user_id || '')); }
     function node(tag, text, classes) {
         const el = document.createElement(tag);
         if (text !== undefined && text !== null) el.textContent = text;
@@ -10,7 +13,11 @@
     }
     async function request(route, query, payload, token) {
         const epoch = privateEpoch;
-        const url = base + route + (query ? '?' + new URLSearchParams(query).toString() : '');
+        // Snapshot scope before fetch. Never mutate shared query objects across teachers.
+        if (payload !== undefined && readOnlyPreview()) throw Object.assign(new Error('Read-only teacher preview'), { status: 403 });
+        if (previewTeacherId !== null && !previewRoutes.has(route)) throw Object.assign(new Error('Preview route unavailable'), { status: 403 });
+        const scopedQuery = previewTeacherId === null ? query : { ...(query || {}), view_as_teacher: previewTeacherId };
+        const url = base + route + (scopedQuery ? '?' + new URLSearchParams(scopedQuery).toString() : '');
         const options = { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } };
         if (payload !== undefined) {
             options.method = 'POST'; options.headers['Content-Type'] = 'application/json';
@@ -42,9 +49,14 @@
     let modeChosen = false, admission = null, admissionUncertain = false;
     const admitted = new Set(), admissionNeedsReview = new Set();
     function syncModeButtons() {
-        const course = get('mode').value === 'course';
-        get('course-mode').hidden = !course; get('class-mode').hidden = course;
-        for (const [id, active] of [['class-tab', !course], ['course-tab', course]]) {
+        const mode = get('mode').value, coordinator = coordinatorPresentation();
+        get('admin-nav').hidden = !coordinator;
+        get('tools').hidden = !coordinator || mode === 'teachers';
+        get('coordinator').hidden = !coordinator || mode !== 'teachers';
+        get('enrolled-panel').hidden = coordinator && mode !== 'class';
+        get('course-mode').hidden = mode !== 'course'; get('class-mode').hidden = mode !== 'class';
+        for (const [id, value] of [['class-tab', 'class'], ['course-tab', 'course'], ['teachers-tab', 'teachers']]) {
+            const active = value === mode;
             get(id).setAttribute('aria-pressed', String(active));
             get(id).classList.toggle('btn-primary', active);
             get(id).classList.toggle('btn-outline-primary', !active);
@@ -84,7 +96,7 @@
         updateAdmissionControls();
     }
     function openAdmission(row, query, serial, opener) {
-        if (mutationBusy || loadingContext || serial !== courseGeneration) return;
+        if (readOnlyPreview() || mutationBusy || loadingContext || serial !== courseGeneration) return;
         const items = eligibleClasses(query.course_id);
         if (!courseAvailable() || !context.course_reporting.courses.some(c => Number(c.id) === Number(query.course_id)) || !items.length) return;
         admission = { row, courseId: query.course_id, serial, context: contextGeneration, opener };
@@ -100,13 +112,14 @@
         updateAdmissionControls(); get('admit').showModal(); get('admit-year').focus();
     }
     function admissionAction(row, query, serial) {
-        if (!eligibleClasses(query.course_id).length) return null;
+        if (readOnlyPreview() || !eligibleClasses(query.course_id).length) return null;
         const button = action('أضف لفصلي', () => openAdmission(row, query, serial, button), 'btn btn-primary btn-sm');
         button.dataset.admitAccount = row.account_id;
         button.setAttribute('aria-label', 'أضف لفصلي: ' + row.name);
         return button;
     }
     function errorText(error) {
+        if (error.area === 'staff_authorization_lookup' && error.status === 404) return 'لم نجد حساباً بهذا الرقم. راجع رقم حساب المدرّس قبل الحفظ.';
         if (error.status === 409 && error.area === 'class_years') {
             return ({
                 year: 'اسم السنة مستخدم بالفعل. اخترها من القائمة أو استخدم اسماً آخر.',
@@ -130,7 +143,14 @@
             resetPrivate();
         }
     }
-    function resetPrivate() {
+    function resetPrivate(options) {
+        const preserveDirectory = options?.preserveTeacherDirectory === true;
+        previewTeacherId = null;
+        if (!preserveDirectory) teacherDirectory = [];
+        get('preview-picker').hidden = true; get('preview-banner').hidden = true;
+        get('preview-name').textContent = ''; get('preview-search').value = '';
+        choices(get('preview-teacher'), [], '');
+        get('teacher-directory').replaceChildren(); get('teacher-count').textContent = ''; get('teacher-search').value = '';
         privateEpoch++; contextGeneration++; scopeGeneration++; generation++;
         clearTimeout(enrollmentTimer); clearViews(); clearCourseViews(); clearEnrollment(); resetAdmission();
         context = null; pendingSelection = null; admitted.clear(); admissionNeedsReview.clear();
@@ -142,9 +162,9 @@
         }
         app.querySelectorAll('form').forEach(form => form.reset());
         for (const id of ['report-search', 'course-report-search', 'enrolled-search']) get(id).value = '';
-        for (const id of ['year', 'class', 'course', 'quiz', 'report-course', 'report-year', 'report-quiz', 'enrolled-course', 'enrolled-class', 'enrolled-quiz', 'assignment-id', 'course-grant-teacher', 'course-grant-course', 'admit-year', 'admit-class']) choices(get(id), [], '');
-        get('tools').open = false; get('enrolled-search').value = '';
-        if (homeTab) {
+        for (const id of ['year', 'class', 'course', 'quiz', 'report-course', 'report-year', 'report-quiz', 'enrolled-course', 'enrolled-class', 'enrolled-quiz', 'assignment-id', 'course-grant-teacher', 'course-grant-course', 'admit-year', 'admit-class', 'assignment-class']) choices(get(id), [], '');
+        get('enrolled-search').value = ''; get('mode').value = 'class'; modeChosen = false;
+        if (homeTab && !preserveDirectory) {
             homeTab.hidden = true;
             document.dispatchEvent(new CustomEvent('elearning:staff-access', { detail: false }));
         }
@@ -191,20 +211,86 @@
         const available = selected && context ? context.courses?.filter(c => !selected.courses.some(added => Number(added.id) === Number(c.id))) : [];
         get('course').disabled = !available?.length || busy;
         get('add-course').querySelector('button[type="submit"]').disabled = !selected || !available?.length || busy;
-        get('assignment-form').querySelector('button[type="submit"]').disabled = !selected || busy;
-        get('assignment-context').textContent = selected ? 'الفصل: ' + selected.name + ' · ' + selected.label : 'اختر الفصل من أعلى الصفحة أولاً.';
+        get('assignment-form').querySelector('button[type="submit"]').disabled = !get('assignment-class').value || busy;
+        get('assignment-context').textContent = 'اختَر الفصل والمدرّس صراحةً. صلاحية المنهج لا تُسند أي فصل تلقائياً.';
         updateCourseControls(); syncModeButtons(); updateAdmissionControls();
+        get('preview-start').disabled = !get('preview-teacher').value || busy || enrollmentBusy; get('preview-exit').disabled = busy || enrollmentBusy;
     }
-    function coordinatorPresentation() { return context?.role === 'coordinator'; }
+    function coordinatorPresentation() { return context?.role === 'coordinator' && !readOnlyPreview(); }
     function renderPresentation() {
         const coordinator = coordinatorPresentation();
-        get('tools').hidden = !coordinator;
+        syncModeButtons(); renderPreviewPicker();
         get('role').textContent = context.role === 'coordinator'
             ? 'حسابك: منسّق · يمكنك متابعة كل المناهج وإدارة الصلاحيات.'
             : 'حسابك: مدرّس · تعرض المناهج والفصول المسموح بها لحسابك.';
-        for (const id of ['coordinator', 'new-year', 'new-class', 'course-setup']) get(id).hidden = !coordinator;
-        get('scope-title').textContent = 'فصلي';
+        for (const id of ['new-year', 'new-class', 'course-setup']) get(id).hidden = !coordinator;
+        get('scope-title').textContent = 'إعداد الفصول: السنة والمنهج والمدرّسون';
+        if (coordinator && !context.classes.length) get('class-setup').open = true;
         get('setup-hint').textContent = coordinator ? 'اختر أو أضف السنة، ثم الفصل، ثم المنهج. كل اختيار جديد يُحدد تلقائياً.' : 'اختر السنة والفصل لعرض المخدومين وتقارير الاختبارات.';
+    }
+    function normalizedName(value) { return String(value).normalize('NFKC').toLocaleLowerCase('ar'); }
+    function filterPreviewTeachers() {
+        const selected = get('preview-teacher').value || String(previewTeacherId || '');
+        const term = normalizedName(get('preview-search').value.trim());
+        const teachers = teacherDirectory.filter(t => Number(t.active) && normalizedName(teacherName(t)).includes(term));
+        choices(get('preview-teacher'), teachers.map(t => ({ id: t.user_id, name: teacherName(t) })), teachers.length ? 'اختر المدرّس' : 'لا يوجد مدرّس مطابق', selected);
+        get('preview-start').disabled = !get('preview-teacher').value || loadingContext || mutationBusy || enrollmentBusy;
+    }
+    function renderPreviewPicker() {
+        const allowed = coordinatorPresentation() || readOnlyPreview();
+        get('preview-picker').hidden = !allowed;
+        get('preview-banner').hidden = !readOnlyPreview();
+        get('preview-name').textContent = readOnlyPreview() ? 'تعرض الآن فصلي كما يراه: ' + (context?.preview?.teacher_name || teacherName(teacherDirectory.find(t => Number(t.user_id) === previewTeacherId))) : '';
+        filterPreviewTeachers();
+    }
+    async function changePreview(teacherId) {
+        if (mutationBusy || enrollmentBusy || loadingContext) return;
+        if (teacherId !== null && !teacherDirectory.some(t => Number(t.user_id) === teacherId && Number(t.active))) return;
+        resetPrivate({ preserveTeacherDirectory: true });
+        previewTeacherId = teacherId; activated = true;
+        renderPreviewPicker();
+        const ready = await loadContext({ yearId: '', classId: '' });
+        if (ready) { get('preview-exit').disabled = false; get('enrolled-heading').tabIndex = -1; get('enrolled-heading').focus(); }
+    }
+    async function changeTeacherGrant(teacher, payload, target) {
+        if (!coordinatorPresentation()) return;
+        if (!window.confirm((payload.active ? 'منح / تفعيل' : 'إلغاء') + ' · ' + teacherName(teacher) + ' · ' + target + '؟')) return;
+        await mutate('staff_authorization', { ...payload, account_id: Number(teacher.user_id) });
+        await loadContext();
+    }
+    function renderTeacherDirectory() {
+        const container = get('teacher-directory'); container.replaceChildren();
+        if (!coordinatorPresentation()) return;
+        const term = normalizedName(get('teacher-search').value.trim());
+        const teachers = context.teachers.filter(t => normalizedName(teacherName(t)).includes(term));
+        get('teacher-count').textContent = 'المدرّسون: ' + teachers.length;
+        teachers.forEach(teacher => {
+            const column = node('div', null, 'col-12 col-xl-6'), card = node('article', null, 'border rounded p-3 h-100');
+            card.append(node('h3', teacherName(teacher), 'h5 fw-bold'), node('p', Number(teacher.active) ? 'صلاحية المدرّس: مفعّلة' : 'صلاحية المدرّس: ملغاة', 'small'));
+            card.append(action(Number(teacher.active) ? 'إلغاء صلاحية المدرّس' : 'تفعيل المدرّس', () => changeTeacherGrant(teacher, { action: 'teacher', active: !Number(teacher.active) }, 'صلاحية المدرّس')));
+            const classes = (context.assignments || []).filter(g => Number(g.user_id) === Number(teacher.user_id));
+            const courses = (context.course_reporting?.assignments || []).filter(g => Number(g.user_id) === Number(teacher.user_id));
+            card.append(node('h4', 'الفصول المسندة', 'h6 fw-bold mt-4'));
+            if (!classes.length) card.append(node('p', 'لا توجد صلاحيات فصول؛ لا يرى المدرّس أي فصل.', 'small'));
+            classes.forEach(grant => {
+                const cls = context.classes.find(c => Number(c.id) === Number(grant.class_year_id));
+                const label = cls ? cls.name + ' · ' + cls.label : 'فصل ' + grant.class_year_id;
+                const item = node('div', null, 'border-bottom pb-2 mb-2');
+                item.append(node('p', label + ' · ' + (Number(grant.active) ? 'مسموح' : 'ملغى'), 'mb-2 small'));
+                item.append(action(Number(grant.active) ? 'إلغاء صلاحية الفصل' : 'منح صلاحية الفصل', () => changeTeacherGrant(teacher, { action: 'assignment', class_year_id: Number(grant.class_year_id), active: !Number(grant.active) }, label)));
+                card.append(item);
+            });
+            card.append(node('h4', 'صلاحيات المناهج', 'h6 fw-bold mt-4'));
+            if (!courses.length) card.append(node('p', 'لا توجد صلاحيات مناهج.', 'small'));
+            courses.forEach(grant => {
+                const course = context.course_reporting.courses.find(c => Number(c.id) === Number(grant.course_id));
+                const label = course?.name || 'منهج ' + grant.course_id, item = node('div', null, 'border-bottom pb-2 mb-2');
+                item.append(node('p', label + ' · ' + (Number(grant.active) ? 'مسموح' : 'ملغى'), 'mb-2 small'));
+                item.append(action(Number(grant.active) ? 'إلغاء صلاحية المنهج' : 'منح صلاحية المنهج', () => changeTeacherGrant(teacher, { action: 'course', course_id: Number(grant.course_id), active: !Number(grant.active) }, label)));
+                card.append(item);
+            });
+            column.append(card); container.append(column);
+        });
     }
     function renderCourses() {
         const selected = currentClass();
@@ -226,7 +312,11 @@
         message('بنحمّل الفصول المتاحة لك...');
         try {
             const data = await request('staff_context'); if (serial !== contextGeneration) return false;
+            if (previewTeacherId !== null && (!data.preview?.read_only || Number(data.preview.teacher_id) !== previewTeacherId || data.preview.actor_role !== 'coordinator')) {
+                throw Object.assign(new Error('Invalid preview scope'), { status: 403 });
+            }
             context = data; loadingContext = false; admissionNeedsReview.clear();
+            if (coordinatorPresentation()) teacherDirectory = (data.teachers || []).map(t => ({ user_id: t.user_id, name: t.name, active: t.active }));
             for (const id of ['add-year-status', 'add-class-status', 'add-course-status']) {
                 if (get(id).textContent.startsWith('تم الحفظ، لكن')) get(id).textContent = 'تم تحديث القائمة بنجاح.';
             }
@@ -239,17 +329,18 @@
             syncModeButtons(); get('content').hidden = standaloneValidationPending; renderPresentation(); renderCourseContext();
             get('new-year').open = coordinator && !options.length;
             if (coordinator) {
-                choices(get('assignment-id'), data.teachers.map(t => ({ id: t.user_id, name: 'حساب ' + t.user_id + (Number(t.active) ? '' : ' · ملغى') })), 'اختر المدرّس');
+                choices(get('assignment-class'), data.classes.map(c => ({ id: c.id, name: c.label + ' · ' + c.name })), 'اختر الفصل', desired.classId);
+                choices(get('assignment-id'), data.teachers.map(t => ({ id: t.user_id, name: teacherName(t) + (Number(t.active) ? '' : ' · ملغى') })), 'اختر المدرّس');
                 const grants = get('grants'); grants.replaceChildren(node('h3', 'صلاحيات الفصول الحالية', 'h6'));
                 data.assignments.forEach(t => {
                     const c = data.classes.find(c => Number(c.id) === Number(t.class_year_id));
-                    grants.append(node('p', 'حساب ' + t.user_id + ' · ' + (c ? c.name + ' / ' + c.label : t.class_year_id) + ' · ' + (Number(t.active) ? 'مسموح' : 'ملغى'), 'mb-2'));
+                    grants.append(node('p', teacherName(data.teachers.find(teacher => Number(teacher.user_id) === Number(t.user_id))) + ' · ' + (c ? c.name + ' / ' + c.label : t.class_year_id) + ' · ' + (Number(t.active) ? 'مسموح' : 'ملغى'), 'mb-2'));
                 });
                 if (!data.assignments.length) grants.append(node('p', 'لم تُمنح صلاحيات لفصول بعد.'));
             }
             await updateClasses(desired.classId);
             if (serial !== contextGeneration) return false;
-            pendingSelection = null; renderEnrollmentContext();
+            pendingSelection = null; renderEnrollmentContext(); renderTeacherDirectory();
             message('');
             return true;
         } catch (error) {
@@ -272,7 +363,7 @@
         get('quiz-status').textContent = ''; get('add-course-status').textContent = '';
         renderCourses(); rememberSelection();
         const selected = currentClass(); lessonsBusy = !!selected; updateControls();
-        if (!selected || !coordinatorPresentation() || !get('tools').open) { lessonsBusy = false; updateControls(); return; }
+        if (!selected || !coordinatorPresentation()) { lessonsBusy = false; updateControls(); return; }
         get('boundaries').textContent = selected.label;
         get('quiz-status').textContent = 'بنحمّل اختبارات الفصل...';
         try {
@@ -463,12 +554,12 @@
         const grants = get('course-grants'); grants.replaceChildren();
         get('course-grant-availability').textContent = data.available ? '' : 'إدارة صلاحيات المناهج غير متاحة حالياً.';
         if (context.role === 'coordinator') {
-            choices(get('course-grant-teacher'), context.teachers.map(t => ({ id: t.user_id, name: 'حساب ' + t.user_id + (Number(t.active) ? '' : ' · ملغى') })), 'اختر المدرّس');
+            choices(get('course-grant-teacher'), context.teachers.map(t => ({ id: t.user_id, name: teacherName(t) + (Number(t.active) ? '' : ' · ملغى') })), 'اختر المدرّس');
             choices(get('course-grant-course'), data.available ? data.courses : [], 'اختر المنهج');
             grants.append(node('h3', 'صلاحيات المناهج الحالية', 'h6'));
             (data.assignments || []).forEach(grant => {
                 const course = data.courses.find(c => Number(c.id) === Number(grant.course_id));
-                grants.append(node('p', 'حساب ' + grant.user_id + ' · ' + (course ? course.name : grant.course_id) + ' · ' + (Number(grant.active) ? 'مسموح' : 'ملغى'), 'mb-2'));
+                grants.append(node('p', teacherName(context.teachers.find(t => Number(t.user_id) === Number(grant.user_id))) + ' · ' + (course ? course.name : grant.course_id) + ' · ' + (Number(grant.active) ? 'مسموح' : 'ملغى'), 'mb-2'));
             });
             if (data.available && !data.assignments?.length) grants.append(node('p', 'لم تُمنح صلاحيات لمناهج بعد.'));
         }
@@ -552,6 +643,7 @@
         renderQuestionSummary(data, get('course-questions-body')); courseMessage('ملخص أول محاولة لكل حساب سلّم خلال الفترة جاهز.');
     }
     async function mutate(route, payload) {
+        if (readOnlyPreview()) throw Object.assign(new Error('Read-only teacher preview'), { status: 403 });
         if (mutationBusy) throw Object.assign(new Error('Busy'), { status: 409 });
         if (route === 'staff_authorization') { generation++; clearViews(); clearCourseViews(); }
         mutationBusy = true; updateControls(); message('بنحفظ التغيير...');
@@ -626,12 +718,39 @@
         if (!status) {
             status = node('p', '', 'mt-3 mb-0'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); form.append(status);
         }
+        let saving = false;
         form.addEventListener('submit', async function (event) {
-            event.preventDefault(); if (!form.reportValidity() || mutationBusy) return;
+            event.preventDefault(); if (!form.reportValidity() || mutationBusy || loadingContext || saving || readOnlyPreview()) return;
+            saving = true;
             const button = form.querySelector('button[type="submit"]'); button.disabled = true;
             status.textContent = 'بنحفظ التغيير...';
             try {
                 const data = payload(new FormData(form)); if (!data) { status.textContent = 'اختر السنة والفصل أولاً.'; return; }
+                if (route === 'staff_authorization') {
+                    const epoch = privateEpoch, serial = contextGeneration;
+                    const teacher = context.teachers.find(t => Number(t.user_id) === Number(data.account_id));
+                    let verifiedName = teacher?.name;
+                    if (!verifiedName) {
+                        status.textContent = 'بنراجع اسم حساب المدرّس قبل التأكيد...';
+                        let verified;
+                        try { verified = await request('staff_authorization', { account_id: data.account_id }); }
+                        catch (error) { error.area = 'staff_authorization_lookup'; throw error; }
+                        if (epoch !== privateEpoch || serial !== contextGeneration || !coordinatorPresentation()) return;
+                        if (Number(verified.account?.account_id) !== Number(data.account_id) || !verified.account?.name?.trim()) {
+                            status.textContent = 'تعذّر التحقق من اسم الحساب. راجع الرقم وحاول مجدداً.'; return;
+                        }
+                        verifiedName = verified.account.name;
+                    }
+                    if (epoch !== privateEpoch || serial !== contextGeneration || mutationBusy || loadingContext || !coordinatorPresentation()) return;
+                    // Inputs may change while the account lookup is pending. A fresh
+                    // submit must verify the new target before any permission write.
+                    if (JSON.stringify(payload(new FormData(form))) !== JSON.stringify(data)) {
+                        status.textContent = 'تغيّرت البيانات أثناء مراجعة الحساب. اضغط الحفظ مجدداً لتأكيد البيانات الجديدة.'; return;
+                    }
+                    const label = verifiedName + ' · حساب ' + data.account_id;
+                    const target = data.action === 'assignment' ? context.classes.find(c => Number(c.id) === Number(data.class_year_id))?.name : data.action === 'course' ? context.course_reporting.courses.find(c => Number(c.id) === Number(data.course_id))?.name : 'صلاحية المدرّس';
+                    if (!window.confirm((data.active ? 'منح / تفعيل' : 'إلغاء') + ' · ' + label + ' · ' + target + '؟')) { status.textContent = 'لم يُحفظ أي تغيير.'; return; }
+                }
                 const result = await mutate(route, data);
                 form.reset();
                 const refreshed = await after(result, data);
@@ -639,11 +758,11 @@
                     status.textContent = 'تم الحفظ، لكن تعذّر تحديث القائمة. استخدم إعادة التحميل دون تكرار الإنشاء.';
                     message(status.textContent); get('retry').hidden = false;
                 } else if (!status.textContent || status.textContent === 'بنحفظ التغيير...') status.textContent = 'تم الحفظ.';
-            } catch (error) { status.textContent = errorText(error); fail(error); }
-            finally { button.disabled = false; updateControls(); }
+            } catch (error) { if (!error.stale) { status.textContent = errorText(error); fail(error); } }
+            finally { saving = false; button.disabled = false; updateControls(); }
         });
     }
-    for (const [id, mode] of [['class-tab', 'class'], ['course-tab', 'course']]) {
+    for (const [id, mode] of [['class-tab', 'class'], ['course-tab', 'course'], ['teachers-tab', 'teachers']]) {
         get(id).addEventListener('click', () => { if (mutationBusy || loadingContext) return; get('mode').value = mode; get('mode').dispatchEvent(new Event('change')); });
     }
     for (const prefix of ['report', 'course-report']) get(prefix + '-search').addEventListener('input', () => filterReport(prefix));
@@ -690,7 +809,7 @@
     get('mode').addEventListener('change', function () {
         modeChosen = true; syncModeButtons(); generation++; clearViews(); clearCourseViews();
         const courseMode = get('mode').value === 'course';
-        get('course-mode').hidden = !courseMode; get('class-mode').hidden = courseMode;
+        syncModeButtons();
         message(courseMode ? 'اختر المنهج والاختبار للمتابعة.' : 'اختر السنة والفصل لعرض قائمة المخدومين كاملة.');
         updateControls(); if (courseMode && get('report-course').value) loadCourseQuizzes();
     });
@@ -720,7 +839,7 @@
         if (!ready) return false;
         get('new-class').open = false;
         get('add-class-status').textContent = 'تم إنشاء الفصل واختياره. أضف المنهج في الخطوة الثالثة.';
-        get('course-setup').open = true; get('course').focus(); return true;
+        get('course').focus(); return true;
     });
     bindForm('add-course', 'class_years', function (data) { const query = scope(false), c = currentClass(); return query && Object.assign({}, query, { action: 'course', course_id: Number(data.get('course_id')), revision: Number(c.revision) }); }, async function (result, data) {
         const selected = context.classes.find(c => Number(c.id) === data.class_year_id);
@@ -730,9 +849,9 @@
         get('roster-button').focus(); return true;
     });
     bindForm('teacher-form', 'staff_authorization', data => ({ action: 'teacher', account_id: Number(data.get('account_id')), active: data.get('active') === 'true' }), () => loadContext());
-    bindForm('assignment-form', 'staff_authorization', function (data) { const query = scope(false); return query && Object.assign({}, query, { action: 'assignment', account_id: Number(data.get('account_id')), active: data.get('active') === 'true' }); }, () => loadContext());
+    bindForm('assignment-form', 'staff_authorization', data => ({ action: 'assignment', class_year_id: Number(data.get('class_year_id')), account_id: Number(data.get('account_id')), active: data.get('active') === 'true' }), () => loadContext());
     bindForm('course-grant-form', 'staff_authorization', data => ({ action: 'course', account_id: Number(data.get('account_id')), course_id: Number(data.get('course_id')), active: data.get('active') === 'true' }), () => loadContext());
-    // Course enrollment is the primary teacher view; old setup tools remain folded for coordinators.
+    // Course enrollment is the primary teacher view; coordinator sections reuse existing APIs.
     let enrollmentSerial = 0, enrollmentOffset = null, enrollmentTimer = null, enrollmentBusy = false, enrollmentCourseSerial = 0;
     let enrollmentDetailSerial = 0;
     function enrollmentQuery() {
@@ -833,7 +952,7 @@
     }
     function enrollmentDetailQuery(query) {
         const cls = context.classes.find(c => Number(c.id) === query.class_year_id);
-        return { course_id: query.course_id, quiz_id: query.quiz_id, academic_year_id: cls.academic_year_id };
+        return { course_id: query.course_id, quiz_id: query.quiz_id, academic_year_id: cls.academic_year_id, class_year_id: query.class_year_id };
     }
     async function enrollmentStudent(row, query, serial) {
         if (!query.quiz_id || !row.scope_attempts) return;
@@ -855,7 +974,7 @@
         });
     }
     async function toggleEnrollment(row, query, serial) {
-        if (enrollmentBusy || mutationBusy || serial !== enrollmentSerial) return;
+        if (readOnlyPreview() || enrollmentBusy || mutationBusy || serial !== enrollmentSerial) return;
         const payload = { action: row.admitted ? 'unadmit' : 'admit', course_id: query.course_id, class_year_id: query.class_year_id, account_id: row.account_id };
         if (row.roster_id !== null) { payload.roster_id = row.roster_id; payload.revision = row.revision; }
         enrollmentBusy = true;
@@ -884,7 +1003,7 @@
             data.items.forEach(row => {
                 const tr = node('tr'); tr.append(node('th', row.name)); tr.firstChild.scope = 'row';
                 const admissionCell = node('td'); admissionCell.append(node('span', row.admitted ? 'في الفصل' : 'خارج الفصل', 'd-block small mb-2'));
-                admissionCell.append(action(row.admitted ? 'إزالة من فصلي' : 'أضف لفصلي', () => toggleEnrollment(row, query, serial), 'btn btn-outline-primary btn-sm'));
+                if (!readOnlyPreview()) admissionCell.append(action(row.admitted ? 'إزالة من فصلي' : 'أضف لفصلي', () => toggleEnrollment(row, query, serial), 'btn btn-outline-primary btn-sm'));
                 tr.append(admissionCell);
                 const scores = new Map(row.scores.map(score => [Number(score.quiz_id), score]));
                 data.columns.forEach(column => {
@@ -920,8 +1039,17 @@
         renderQuestionSummary(result, get('enrolled-question-body'));
     });
 
-    get('tools').addEventListener('toggle', () => {
-        if (get('tools').open && context && coordinatorPresentation()) changeClass();
+
+    get('preview-search').addEventListener('input', filterPreviewTeachers);
+    get('preview-teacher').addEventListener('change', filterPreviewTeachers);
+    bindButton('preview-start', () => changePreview(Number(get('preview-teacher').value)));
+    bindButton('preview-exit', () => changePreview(null));
+    get('teacher-search').addEventListener('input', renderTeacherDirectory);
+    get('assignment-class').addEventListener('change', updateControls);
+    get('setup-teachers').addEventListener('click', () => {
+        if (mutationBusy || loadingContext) return;
+        get('assignment-class').value = get('class').value;
+        get('mode').value = 'teachers'; get('mode').dispatchEvent(new Event('change')); get('assignment-id').focus();
     });
     function activateStaff() {
         viewActive = true;
@@ -970,7 +1098,7 @@
         }
     }
     document.addEventListener('elearning:private-reset', resetPrivate);
-    document.addEventListener('elearning:account-changed', () => { if (homeTab) discoverStaff(); else activateStaff(); });
+    document.addEventListener('elearning:account-changed', () => { resetPrivate(); if (homeTab) discoverStaff(); else activateStaff(); });
     document.addEventListener('elearning:view', event => {
         const view = typeof event.detail === 'string' ? event.detail : event.detail?.view;
         viewActive = view === 'class';

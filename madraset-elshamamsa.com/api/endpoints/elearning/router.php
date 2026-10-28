@@ -12,6 +12,18 @@
  * $elearning_endpoint is set by api/index.php before requiring this file.
  */
 
+// A preview selector is never silently ignored by student or mutation routes.
+if (array_key_exists('view_as_teacher',$_GET)) {
+    require_once $_SERVER['DOCUMENT_ROOT'].'/php/elearning/StaffTeacherPreview.php';
+    if ($_SERVER['REQUEST_METHOD']!=='GET' || !in_array($elearning_endpoint,StaffTeacherPreview::ROUTES,true)) {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: private, no-store');
+        http_response_code(403);
+        echo json_encode(['error'=>'Teacher preview is read-only on supported reports']);
+        return;
+    }
+}
+
 switch ($elearning_endpoint) {
     case 'enrollments':
         require __DIR__ . '/course_enrollments.php';

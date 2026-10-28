@@ -26,7 +26,7 @@ $pageShortTitle = 'متابعة المخدومين';
     </main>
     <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/footer.php'; ?>
     <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
-    <script src="/elearning/js/elearning-staff.js?v=11"></script>
+    <script src="/elearning/js/elearning-staff.js?v=12"></script>
 </body>
 
 </html>

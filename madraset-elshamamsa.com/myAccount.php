@@ -1,4 +1,10 @@
 <?php
+// Saved lessons now live on the eLearning home, including old account bookmarks.
+if (isset($_GET['currenttab']) && is_string($_GET['currenttab'])
+    && in_array(ltrim($_GET['currenttab'], '#'), ['lessons', 'lessons-tab', 'lessons-pills', 'el-saved-lessons'], true)) {
+    header('Location: /elearning/#home-saved', true, 302);
+    exit;
+}
 $useMdbNew = 1;
 include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 include "php/myaccount-start.php";
@@ -9,6 +15,18 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
 <html lang="ar" dir="rtl">
 
 <head>
+    <script>
+        // Fragments are only available in the browser; keep old saved-lesson links working.
+        (function () {
+            function redirectSavedLessons() {
+                if (['#el-saved-lessons', '#lessons-pills', '#lessons-tab'].includes(window.location.hash)) {
+                    window.location.replace('/elearning/#home-saved');
+                }
+            }
+            redirectSavedLessons();
+            window.addEventListener('hashchange', redirectSavedLessons);
+        })();
+    </script>
     <!-- Start Generic parts -->
     <?php include 'common/head-includes.php'; ?>
     <!-- End Generic parts -->
@@ -409,12 +427,6 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
                     <a data-mdb-pill-init class="nav-link active" id="activity-tab" data-mdb-toggle="pill"
                         href="#activity-pills" role="tab" aria-controls="activity-pills" aria-selected="true">
                         <span class="h6"><i class="fas fa-bookmark me-2"></i>مكتبتي</span>
-                    </a>
-                </li>
-                <li class="nav-item mx-2" role="presentation">
-                    <a data-mdb-pill-init class="nav-link" id="lessons-tab" data-mdb-toggle="pill"
-                        href="#lessons-pills" role="tab" aria-controls="lessons-pills" aria-selected="false">
-                        <span class="h6"><i class="fas fa-book-open me-2" aria-hidden="true"></i>الدروس</span>
                     </a>
                 </li>
                 <!--<li class="nav-item mx-2" role="presentation">
@@ -2693,25 +2705,6 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
                 </div>
                 <!-- Tab content -->
                 <!-- End horizontal nav tabs for libraries -->
-                <div class="tab-pane fade" id="lessons-pills" role="tabpanel" aria-labelledby="lessons-tab">
-                    <section class="p-3 mb-4" id="el-saved-lessons" data-el-saved-lessons aria-labelledby="el-saved-lessons-heading">
-                        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3">
-                            <h2 class="h4 mb-0" id="el-saved-lessons-heading">الدروس المحفوظة</h2>
-                            <button class="btn btn-outline-secondary btn-lg" type="button" data-saved-refresh hidden>تحديث الدروس المحفوظة</button>
-                        </div>
-                        <p class="small" data-saved-status role="status" aria-live="polite"></p>
-                        <button class="btn btn-outline-secondary btn-lg mb-3" type="button" data-saved-retry hidden>حاول تحميل الدروس تاني</button>
-                        <ul class="list-unstyled mb-3" data-saved-results aria-label="الدروس المحفوظة"></ul>
-                        <nav data-saved-pagination aria-label="صفحات الدروس المحفوظة" hidden>
-                            <div class="d-flex align-items-center gap-3 flex-wrap">
-                                <button class="btn btn-outline-secondary btn-lg" type="button" data-saved-prev>السابق</button>
-                                <span data-saved-page></span>
-                                <button class="btn btn-outline-secondary btn-lg" type="button" data-saved-next>التالي</button>
-                            </div>
-                        </nav>
-                        <noscript><p>فعّل JavaScript لعرض الدروس المحفوظة.</p></noscript>
-                    </section>
-                </div>
                 <div class="tab-pane fade" id="account-pills" role="tabpanel" aria-labelledby="account-tab">
                     <p class="lead text-center mb-5">
                         راجع بياناتك و لو حابب تغيّر حاجة غيّرها و دوس (تعديل البيانات)
@@ -2803,7 +2796,6 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
     <!-- SCRIPTS -->
     <script type="module" src="https://madraset-elshamamsa.com/js/api/post-of-the-day.js"></script>
     <?php include 'common/script-includes.php'; ?>
-    <script src="/elearning/js/elearning-social.js?v=2" defer></script>
 
     <!-- See https://developers.cloudflare.com/speed/optimization/content/rocket-loader/ignore-javascripts/ -->
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>

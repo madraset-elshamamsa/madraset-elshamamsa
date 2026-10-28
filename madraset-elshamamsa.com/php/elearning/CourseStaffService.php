@@ -5,6 +5,12 @@ require_once __DIR__.'/ClassRosterService.php';
 final class CourseStaffService
 {
     public function __construct(private object $repository) {}
+    public function account(int $actor,int $account): array
+    {
+        (new StaffAuthorization($this->repository))->coordinator($actor);
+        ClassRosterService::id($account);
+        return ['account'=>$this->repository->account($account)??throw new QuizException('Account not found',404)];
+    }
     public function mutate(int $actor,array $input): array
     {
         $auth=new StaffAuthorization($this->repository);
