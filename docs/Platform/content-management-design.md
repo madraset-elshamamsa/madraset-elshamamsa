@@ -1,6 +1,6 @@
 # Content management design
 
-> Last updated: 2026-10-28 | Status: Dormant backend deployed; hosted checks found missing .htaccess in release artifact; packaging fix prepared; backend disabled by default
+> Last updated: 2026-10-28 | Status: Disabled backend deployed and hosted cache checks passed; hosted enablement/access preparation approved; production enablement and grant pending
 
 ## Summary
 
@@ -10,10 +10,11 @@ PHP content module, versioned structured content in the existing MySQL environme
 website accounts and generated delivery representations. The Phase 2 backend is
 implemented behind a disabled-by-default feature gate. The user manually installed
 its seven-table schema on production on 2026-10-26. An explicitly authorized isolated
-local MySQL run passed 22 assertions on 2026-10-27. Authenticated HTTP verification,
-revocation races, full production-definition comparison, public integration and
-retrieval replacement remain pending. Production feature configuration was not
-independently inspected.
+local MySQL run passed 22 assertions on 2026-10-27. Isolated authenticated HTTP,
+revocation-race and schema-complete recovery checks are recorded below. Hosted
+real-account acceptance, public integration and retrieval replacement remain
+pending. The production gate is observed disabled through HTTPS; hosted
+Apache-to-PHP enablement propagation has not been verified.
 
 Continue with the [phased production plan](#phased-production-plan). Its approved
 contracts and recorded user exceptions govern implementation; earlier alternatives
@@ -1985,6 +1986,40 @@ deployment, repeat the hosted CMS header and existing-route checks before any
 separate UserID 1 grant or feature-enable decision. No database migration rerun
 is needed for this packaging fix. Temporary regression fixtures remain ignored
 under `analysis/`; existing repository deployment tests are preserved.
+
+## Hosted access preparation — 2026-10-28
+
+PR #181 was merged and deployed successfully as
+`38d5e2d1de761d92167bb0edcf61041571e31de1`, run `40732063768`.
+The deployment log confirms two incremental uploads (configuration and manifest),
+zero deletions, and transfer of `.htaccess`. Downloaded release validation did not
+need historical reconstruction. Public HTTPS acceptance passed: all nine CMS paths
+had a single private/no-store policy, and six existing routes retained their prior
+status/cache/Pragma/Expires behavior. Known endpoints remain disabled. No grant,
+SQL, content publication or feature-enable action was performed.
+
+The maintainer approved preparing a route-scoped Apache flag and
+[hosted access runbook](cms-hosted-access-runbook.md), with a separate production
+enablement decision and a separately reviewed, manually executed UserID 1 grant.
+The proposed flag reuses the existing CMS request boundary, leaving the PHP gate,
+authentication and public reader/delivery ownership unchanged. The runbook describes
+401 anonymous / 403 before grant / 200 administrator after grant acceptance, private
+headers/cookies, unexpected-grant checks and disabling the flag without deleting
+history. Authenticated validation can refresh normal website session activity.
+
+Local preparation verification passed 54 assertions against loopback Apache
+2.4.66/mod_php 8.3.30: mounted/direct anonymous 401 when enabled, disabled 404,
+method and unknown-route behavior, ignored spoofing headers, eight unchanged
+non-CMS route baselines, excluded-path gate checks and disable/re-enable behavior.
+The fixture used no database, real identity or production connection. Independent
+P0/P1 review found no actionable findings. Temporary checks remain ignored and are
+not release inputs. Existing deployment regression suites also passed.
+
+Production propagation from Apache to AwardSpace's PHP handler remains unverified;
+local mod_php evidence must not be reported as hosted support. This preparation
+creates no public diagnostic route, performs no production mutation or SQL, and
+does not close Phase 2. Merge/deployment, grant creation and acceptance results
+remain explicit subsequent gates.
 
 ## Related files
 
