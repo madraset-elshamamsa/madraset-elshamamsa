@@ -8,6 +8,7 @@ require_once $_SERVER['DOCUMENT_ROOT'].'/php/elearning/ClassReportService.php';
 require_once $_SERVER['DOCUMENT_ROOT'].'/php/elearning/CourseReportService.php';
 require_once $_SERVER['DOCUMENT_ROOT'].'/php/elearning/PdoCourseReportRepository.php';
 require_once $_SERVER['DOCUMENT_ROOT'].'/php/elearning/CourseStaffService.php';
+require_once $_SERVER['DOCUMENT_ROOT'].'/php/elearning/StaffTeacherPreview.php';
 
 function staff_api(array $methods,callable $handler): void
 {
@@ -20,6 +21,8 @@ function staff_api(array $methods,callable $handler): void
         $pdo=db()->getConnection(); // Existing UTF-8 connection throws instead of printing diagnostics.
         $classes=new PdoClassRepository($pdo); $classes->ready();
         (new StaffAuthorization($classes))->role($actor);
+        // Reject query selectors on writes before CSRF parsing or any handler runs.
+        if (array_key_exists('view_as_teacher',$_GET) && $_SERVER['REQUEST_METHOD']!=='GET') throw new QuizException('Teacher preview is read-only',403);
         $input=[];
         if ($_SERVER['REQUEST_METHOD']==='POST') {
             if (stripos($_SERVER['CONTENT_TYPE']??'','application/json')!==0) throw new QuizException('JSON required',400);
@@ -30,8 +33,10 @@ function staff_api(array $methods,callable $handler): void
             try { $input=json_decode($raw,true,16,JSON_THROW_ON_ERROR); } catch (JsonException $e) { throw new QuizException('Invalid JSON',400); }
             if (!is_array($input) || array_is_list($input)) throw new QuizException('JSON object required',400);
         }
-        $result=$handler($actor,$classes,new ClassReportService($classes,new PdoClassReportRepository($pdo)),$input,
+        $identity=(new StaffTeacherPreview($classes))->resolve($actor,$_SERVER['REQUEST_METHOD'],$GLOBALS['elearning_endpoint']??'',$_GET,$input);
+        $result=$handler($identity['actor'],$classes,new ClassReportService($classes,new PdoClassReportRepository($pdo)),$input,
             new CourseReportService($classes,new PdoCourseReportRepository($pdo)));
+        if ($identity['preview']!==null) $result['preview']=$identity['preview'];
         // Starting the CSRF PHP session may replace cache headers.
         header('Cache-Control: private, no-store');
         echo json_encode($result,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);

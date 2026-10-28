@@ -98,7 +98,11 @@ final class PdoClassRepository
         if ($role==='coordinator') {
             $result['years']=$this->query('SELECT id,label,starts_on,ends_before FROM el_academic_years ORDER BY starts_on DESC,id')->fetchAll(PDO::FETCH_ASSOC);
             $result['courses']=$this->query('SELECT id,name FROM el_courses ORDER BY name,id')->fetchAll(PDO::FETCH_ASSOC);
-            $result['teachers']=$this->query("SELECT user_id,active FROM el_staff_accounts WHERE role='teacher' ORDER BY user_id")->fetchAll(PDO::FETCH_ASSOC);
+            $result['teachers']=$this->query("SELECT s.user_id,s.active,TRIM(CONCAT(COALESCE(b.FirstName,''),' ',COALESCE(b.LastName,''))) AS name FROM el_staff_accounts s JOIN BasicInfo b ON b.UserID=s.user_id WHERE s.role='teacher' ORDER BY s.user_id")->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($result['teachers'] as &$teacher) {
+                if ($teacher['name']==='') $teacher['name']='#'.$teacher['user_id'];
+            }
+            unset($teacher);
             $result['assignments']=$this->query('SELECT user_id,class_year_id,active FROM el_teacher_class_access ORDER BY class_year_id,user_id')->fetchAll(PDO::FETCH_ASSOC);
         }
         return $result;

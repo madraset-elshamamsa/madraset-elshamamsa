@@ -1,5 +1,45 @@
 # Course enrollment and learner/Staff refinement
 
+## Coordinator workspace revision — 2026-10-27
+
+`ARCHITECTURE_APPROVED`; final UI approved for release on 2026-10-28. The
+separate preview search input was removed at review; the teacher dropdown stays.
+Coordinators may
+select an existing active teacher by name and inspect their actual assigned
+classes and curriculum grants. This is a read-only, request-local report identity,
+not a login/session switch. Each request revalidates coordinator authority and the
+target teacher. Unsupported routes and writes reject the preview selector.
+Changing or leaving preview clears private rows, details and pending responses.
+
+Class setup, teacher assignments and historical reports have separate coordinator
+sections. The searchable directory shows teacher names and both grant types;
+changes require a named confirmation. Class access is explicit and independent
+of curriculum access. Teacher report/history/question reads require an assigned
+class that includes the requested curriculum, derive its academic year and reject
+conflicting years. Coordinators retain their authorized broad historical reports.
+Online curriculum enrollment and admission to a tracked class remain separate.
+
+Saved eLearning lessons have one home at `/elearning/#home-saved`. My Account's
+duplicate lessons tab is removed, old saved-lesson fragments/query links redirect,
+and the starring toast targets the eLearning tab. No grades, saved lessons,
+enrollments, permissions or schema are migrated or deleted. Existing role/grant
+writes retain their CSRF, audit and session identity behavior.
+
+Validation (2026-10-28): PHP/JS syntax, Vite build/manifest and the 11 existing
+journey/gamification contracts pass. Ignored checks cover 51 preview/authorization
+cases, gradebook aggregates, named account lookup before permission writes,
+changed-input/session races, scope resets, pagination and legacy saved links.
+Independent security review found no P0/P1 blockers within this scope. Local
+browser review covers 320px and 390px phones, desktop RTL and both themes.
+Production account-specific verification remains part of release testing.
+
+New teacher activation resolves the account name before the confirmation; unknown
+accounts and stale/changed form inputs never submit a permission write. The
+existing audited POST path is reused. Local preview data and all new checks remain
+ignored and outside release inputs. No live grants or database changes have been
+performed. Course submission history remains course/year-wide after valid class
+and course authorization, preserving the distinction from admission to a roster.
+
 ## Gradebook matrix revision — 2026-10-27
 
 `PLAN_APPROVED`; final preview and publishing approval remain pending. The

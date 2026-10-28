@@ -138,8 +138,8 @@
                 try {
                     const data = await post({ action: 'like', liked: desired });
                     render(data.stats);
-                    status.textContent = desired ? 'زودنا الدرس في صفحة (حسابي)' : 'شيلنا الدرس من صفحة (حسابي)';
-                    showSocialToast(status.textContent, '/myAccount.php#el-saved-lessons');
+                    status.textContent = desired ? 'زودنا الدرس في (دروسي)' : 'شيلنا الدرس من (دروسي)';
+                    showSocialToast(status.textContent, '/elearning/#home-saved');
                 } catch (error) {
                     if (error.status === 401) {
                         if (session) session.authenticated = false;
