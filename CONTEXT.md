@@ -64,3 +64,42 @@ _Avoid_: Number of submissions, score reward
 A teacher's review of quiz participation, results, and common misunderstandings
 among the students on a class year's roster.
 _Avoid_: Public leaderboard, formal gradebook
+
+## Content publishing language
+
+**Core website content**:
+The website's linked, formatted articles and library material, including Al7an.
+_Avoid_: eLearning curriculum alone
+
+**Content item**:
+A separately identifiable article, hymn or lesson with its own teaching material,
+metadata and revision history.
+_Avoid_: Rendered HTML file, search record
+
+**Shared hymn**:
+A hymn maintained once and used in its library page and any lessons that reference
+it. A published correction updates those uses together.
+_Avoid_: Independently edited lesson copy
+
+**Content editor**:
+A person who maintains teaching or library material through developer-maintained
+templates and approved design blocks.
+_Avoid_: Page designer, template developer
+
+**Content reviewer**:
+A person who approves a proposed content revision for publication.
+_Avoid_: Automatic validation, learner
+
+**Content preview**:
+A representation of a proposed revision as it would appear on the website before
+publication.
+_Avoid_: Published page, public draft
+
+**Published revision**:
+An approved version of a content item made available to its intended audience.
+_Avoid_: Latest edit, saved draft
+
+**Content withdrawal**:
+Removal of previously published material from audience access and search or
+assistant retrieval.
+_Avoid_: Draft edit, deletion of history
