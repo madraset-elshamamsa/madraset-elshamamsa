@@ -1,6 +1,6 @@
 # Content management design
 
-> Last updated: 2026-10-28 | Status: Local workflow, recovery and Apache checks passed; dormant deployment bundle and UserID 1 bootstrap draft prepared; host acceptance pending; backend disabled by default
+> Last updated: 2026-10-28 | Status: Dormant backend deployed; hosted checks found missing .htaccess in release artifact; packaging fix prepared; backend disabled by default
 
 ## Summary
 
@@ -1925,6 +1925,66 @@ Official Codex guidance checked on 2026-10-25:
 parallel code checkouts, and [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 support delegated work but consume more tokens than comparable single-agent runs.
 The recommended phase-by-phase arrangement above is project-specific judgment.
+
+## Dormant deployment and release packaging follow-up — 2026-10-28
+
+PR #179 was squash-merged as `1c7d16ea0574bb4fb3aa171f93622fc24332e268`.
+Production deployment run `40663885901` succeeded, including the Vite build.
+Six existing public routes retained their previous HTTP status and cache headers.
+Nine CMS probes returned 404; the six known endpoints reported the disabled module.
+No SQL, editorial grant, content publication or feature enablement was performed.
+
+Hosted acceptance remains incomplete: the CMS cache header override was absent.
+Inspection of that run's downloaded site artifact confirmed that PHP files were
+present but the root `.htaccess` was missing. The artifact upload action excludes
+hidden files by default; delta preparation silently skipped the missing requested
+file and advanced the successful deployment marker. Existing CMS responses still
+had no-store headers and Cloudflare reported DYNAMIC, but lacked the reviewed
+single private/no-store policy. Earlier retained artifacts share this omission;
+they are not complete backups of the hosted configuration.
+
+The follow-up enables hidden-file upload only for the site artifact, after
+[release validation](../../scripts/ci/validate-site-release.mjs) requires the root
+`.htaccess` and build manifest, rejects every other hidden path, and rejects
+symlinks and other nonregular entries. The reusable deployment validates the
+downloaded artifact before any R2 or SFTP writes. Incremental delta preparation now fails if
+any requested deployable file is absent, preventing a successful marker advance.
+An explanatory comment changes `.htaccess` so the next normal delta retries it
+from the already-advanced marker; its functional rules are unchanged from #179.
+
+A P1 review found that unconditional rejection of old artifacts would break the
+existing rollback workflow. The retained-release preparation step now reconstructs
+a missing root configuration only for target commits at or before the confirmed
+last legacy release, `1c7d16ea0574bb4fb3aa171f93622fc24332e268` (Git ancestry,
+not timestamps). It reads the regular tracked file from that exact target commit,
+writes it exclusively without replacing an existing artifact entry, and then
+runs the same strict release validation before external writes. Existing complete
+artifacts are preserved; releases outside that legacy history still fail if the
+configuration is missing. No other missing file is reconstructed.
+
+This restores the existing rollback run-ID workflow for retained legacy releases
+without using today's configuration for an older target. Artifact retention,
+available Git history and the existing protected production approval still apply.
+This is a Git-based reconstruction, not a backup of host-only changes. Live file
+alignment with Git remains the maintainer's working assumption, not a byte-for-byte
+verification. No automatic remote backup or production rollback is performed.
+
+Local follow-up verification passed: all 11 existing Node deployment tests, all
+six existing shell regression scripts under Node 22, shell syntax checks and
+ignored missing-file/hidden-path/symlink regression fixtures. The exact downloaded
+production artifact fails the new required-configuration check; a local copy with
+the Git-managed configuration restored passes. No new verification tests are
+committed. These local checks do not prove a hosted header fix before deployment.
+
+The rollback correction passed additional ignored regression fixtures covering
+exact Git bytes for two legacy revisions, idempotence, preservation of complete
+artifacts, rejection of incomplete newer releases and invalid/hidden entries.
+Independent P0/P1 re-review found no remaining actionable findings. The user
+subsequently authorized updating and merging PR #181 after checks pass. After
+deployment, repeat the hosted CMS header and existing-route checks before any
+separate UserID 1 grant or feature-enable decision. No database migration rerun
+is needed for this packaging fix. Temporary regression fixtures remain ignored
+under `analysis/`; existing repository deployment tests are preserved.
 
 ## Related files
 
