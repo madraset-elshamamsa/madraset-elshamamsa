@@ -1,6 +1,6 @@
 # Sequence practice pattern
 
-> Last updated: 2026-10-28 | Status: Implemented and verified locally; unpublished
+> Last updated: 2026-10-28 | Status: Published; live guest reader verified
 
 ## Decision and ownership
 
@@ -92,10 +92,42 @@ Updated fragment SHA-256:
 
 ## Release boundary
 
-No production upload, SQL, merge or deployment occurred. Before publication, review
-the exact fragment and two runtime assets together, obtain the separate migration
-approval, then verify reader 1019 live. Hardware touch and assistive-technology
-acceptance remain human checks; desktop pointer and keyboard checks do not prove them.
+The user supplied `MIGRATION_APPROVED` on 2026-10-28 for the reviewed two-stage
+rollout. [Website PR #178](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/178)
+merged as `3c56029fe43b61a3b842eba465934279b878e3f7`;
+[production run 40662153891](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/40662153891)
+passed build, SFTP manifest verification and production smoke checks. The delta
+uploaded 10 site files with zero deletions; the existing workflow also uploaded
+24 registered mutable CDN assets and seven immutable Vite outputs.
+
+[Content PR #46](https://github.com/madraset-elshamamsa/madraset-elshamamsa-content/pull/46)
+merged as `f19117e2fe95f784d8802324408f9dd20ea26fb9`. After website success, the
+isolated no-delete publisher uploaded exactly one object:
+`content/elearning/taqs-e3dady/taqs-e3dady-holy-week-rite.html`, 66,813 bytes,
+SHA-256 `6b32de9eadf7c27deabd3195fa7221ddcc7aadf60a6fd838e8061e46723dce89`,
+`text/html; charset=utf-8`, `public, max-age=300`. Uploaded 1; deleted 0.
+Authenticated readback confirmed the HTML and both sequence runtime hashes,
+content types and cache controls match the approved inventory.
+
+The published sequence CSS is 3,352 bytes, SHA-256
+`96e317eaf2cb72b324a14d33f30ac262c04ae115e68720cd22fb97606ecddfd0`;
+JS is 19,110 bytes, SHA-256
+`4ba20dd6eecc9dfab3c314d18e963de0c2a786dd0426c605025370f65b6b9422`.
+They use `text/css; charset=utf-8` and `text/javascript; charset=utf-8`
+respectively, both with `public, max-age=14400`.
+
+The ordinary live guest reader loaded the new marker and both assets and mounted
+successfully. Browser checks passed hints, Enter-key placement, native pointer drag,
+incorrect-pair feedback and keyboard correction to success. Seven day stops, six
+Friday hours and five MCQs remain present. No SQL or official completion action
+was performed. The library remains an author-facing loopback preview, not a public
+learner gallery. Hardware touch and assistive-technology acceptance remain human checks.
+
+Rollback: the previous 65,264-byte HTML (baseline SHA-256 above) is backed up under
+ignored `.worktrees/sequence-check/release/holy-week-production-before.html`.
+Restore those bytes to the same object key for immediate content rollback; revert
+the content change for durable rollback. Website rollback uses the preceding
+successful release artifact. Neither rollback requires deleting CDN objects.
 
 Related: [pattern library](elearning-pattern-library.md),
 [pilot briefs](elearning-pattern-pilots.md),

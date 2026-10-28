@@ -26,7 +26,7 @@ scoped CSS/JS and its metadata registry are the new local runtime files.
 | P01 | Letters 1003; early primary. Numbers 1018 is a secondary quantity variant | T01; A01, A02 | Existing examples; extract and evaluate a reusable recipe |
 | P02 | Iconostasis 1020; early primary, with optional adult beginner presentation | T06; A03, Q02 | Existing guided scene; evaluate explanation → practice → recap |
 | P03 | Conversation 1010; early primary; optional teen/adult wording | T03; A04, A05, Q04 | Existing matching/contextual practice; distinguish practice from proposed assessment |
-| P04 | Holy Week 1019; preparatory/secondary and adult learners | T02; A07, Q01; Q06 later | Published base lesson; four-event drag/drop builder implemented locally |
+| P04 | Holy Week 1019; preparatory/secondary and adult learners | T02; A07, Q01; Q06 later | Published base lesson and four-event drag/drop builder |
 | P05 | Simoti candidate; `al7an-e3dady-simoti`; teens/adults | T04; A06, A10, Q03 | MDX inspected; canonical delivery and recording/segments require reconciliation |
 | P06 | Liturgical Books 1029; adult/teacher adaptation of primary teaching | T05; A08, A05, A10, Q04; Q05 later | Existing gallery; comparison/application presentation is proposed |
 
@@ -160,7 +160,8 @@ Reader 1019 was selected and compared with the live lesson. The user approved th
 دخول أورشليم → تأسيس الإفخارستيا → الصليب → انتظار القيامة. It preserves the map,
 Friday hours, source teaching and all five MCQs. See the
 [implementation and verification record](elearning-sequence-pattern.md).
-Publication remains separate. Estimated complexity: medium–high.
+Published on 2026-10-28 after separate `MIGRATION_APPROVED`; see the release record
+above. Estimated complexity: medium–high.
 
 ## P05 — Listen, understand, rehearse: Simoti candidate
 

@@ -1,6 +1,6 @@
 # eLearning lesson pattern library
 
-> Last updated: 2026-10-28 | Status: Local gallery and P04 four-event builder implemented
+> Last updated: 2026-10-28 | Status: Local author gallery; P04 four-event builder published
 
 ## Purpose and approval
 
@@ -21,8 +21,8 @@ It does not authorize new teaching, grading, source-fragment edits or publicatio
 
 On 2026-10-28, `ARCHITECTURE_APPROVED` authorized adoption of the selected Holy Week
 “ابنِ المسار” prototype: canonical inert fragment, website mirror, reusable runtime,
-conditional reader assets and gallery wiring. This addition is local; publication is
-a separate step. See [implementation and verification](elearning-sequence-pattern.md).
+conditional reader assets and gallery wiring. The accepted addition was published to reader 1019 on 2026-10-28 after separate
+`MIGRATION_APPROVED`; the author gallery remains local. See [implementation and verification](elearning-sequence-pattern.md).
 
 The initial catalog contains **24 entries: six lesson templates, ten activity
 patterns and eight quiz formats**. An entry is a design recipe, not a claim that
