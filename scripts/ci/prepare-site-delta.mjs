@@ -77,7 +77,7 @@ function parseDiff(repoRoot, baseSha, targetSha) {
 
 function copyReleaseFile(releaseDir, deltaDir, relativePath) {
   const source = path.join(releaseDir, ...relativePath.split('/'));
-  if (!existsSync(source)) return false;
+  if (!existsSync(source)) throw new Error(`Missing required release file: ${relativePath}`);
   const target = path.join(deltaDir, ...relativePath.split('/'));
   mkdirSync(path.dirname(target), { recursive: true });
   copyFileSync(source, target);

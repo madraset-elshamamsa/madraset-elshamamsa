@@ -35,12 +35,15 @@ jobs:
         run: npm ci && npm run build
       - run: node scripts/ci/validate-vite-manifest.mjs madraset-elshamamsa.com/build
       - run: bash scripts/ci/prepare-site-release.sh madraset-elshamamsa.com release/site
+      - run: node scripts/ci/validate-site-release.mjs release/site
       - id: release
         run: echo "commit_sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: site-release-${{ github.sha }}
           path: release/site
+          # Validated above: only the required root .htaccess may be hidden.
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 90
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

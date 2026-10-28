@@ -45,6 +45,9 @@ jobs:
           run-id: ${{ inputs.artifact_run_id }}
           github-token: ${{ github.token }}
 
+      - name: Validate downloaded site release before external writes
+        run: node scripts/ci/validate-site-release.mjs release/site
+
       - name: Upload immutable Vite assets to R2
         env:
           R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
