@@ -1952,13 +1952,22 @@ any requested deployable file is absent, preventing a successful marker advance.
 An explanatory comment changes `.htaccess` so the next normal delta retries it
 from the already-advanced marker; its functional rules are unchanged from #179.
 
-Old artifacts missing `.htaccess` now fail validation, including manual rollback
-runs. Do not bypass the guard or assume those artifacts can restore configuration.
-Prepare and review a complete release from the desired revision for such a
-rollback, with the intended configuration available from Git and any host-only
-changes backed up separately. This follow-up does not reconstruct old artifacts
-or add an automatic remote backup. Live file alignment with Git remains the
-maintainer's working assumption, not a byte-for-byte verification.
+A P1 review found that unconditional rejection of old artifacts would break the
+existing rollback workflow. The retained-release preparation step now reconstructs
+a missing root configuration only for target commits at or before the confirmed
+last legacy release, `1c7d16ea0574bb4fb3aa171f93622fc24332e268` (Git ancestry,
+not timestamps). It reads the regular tracked file from that exact target commit,
+writes it exclusively without replacing an existing artifact entry, and then
+runs the same strict release validation before external writes. Existing complete
+artifacts are preserved; releases outside that legacy history still fail if the
+configuration is missing. No other missing file is reconstructed.
+
+This restores the existing rollback run-ID workflow for retained legacy releases
+without using today's configuration for an older target. Artifact retention,
+available Git history and the existing protected production approval still apply.
+This is a Git-based reconstruction, not a backup of host-only changes. Live file
+alignment with Git remains the maintainer's working assumption, not a byte-for-byte
+verification. No automatic remote backup or production rollback is performed.
 
 Local follow-up verification passed: all 11 existing Node deployment tests, all
 six existing shell regression scripts under Node 22, shell syntax checks and
@@ -1967,7 +1976,11 @@ production artifact fails the new required-configuration check; a local copy wit
 the Git-managed configuration restored passes. No new verification tests are
 committed. These local checks do not prove a hosted header fix before deployment.
 
-The follow-up PR still requires review and a merge/deployment decision. After
+The rollback correction passed additional ignored regression fixtures covering
+exact Git bytes for two legacy revisions, idempotence, preservation of complete
+artifacts, rejection of incomplete newer releases and invalid/hidden entries.
+Independent P0/P1 re-review found no remaining actionable findings. The user
+subsequently authorized updating and merging PR #181 after checks pass. After
 deployment, repeat the hosted CMS header and existing-route checks before any
 separate UserID 1 grant or feature-enable decision. No database migration rerun
 is needed for this packaging fix. Temporary regression fixtures remain ignored
