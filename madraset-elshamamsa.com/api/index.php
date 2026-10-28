@@ -36,6 +36,10 @@ switch ($endpoint) {
         $elearning_endpoint = $request_uri[3] ?? '';
         require 'endpoints/elearning/router.php';
         break;
+    case 'content':
+        $content_endpoint = $request_uri[3] ?? '';
+        require __DIR__ . '/endpoints/content/router.php';
+        break;
     // Add other cases for different endpoints
     default:
         echo json_encode(["url" => $endpoint, "message" => "Invalid endpoint"]);
