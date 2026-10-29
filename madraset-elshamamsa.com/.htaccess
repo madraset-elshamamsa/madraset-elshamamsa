@@ -135,7 +135,7 @@
     # Include mounted and directly callable endpoints; exclude prefix lookalikes.
     # CMS access gate: change only CONTENT_FOUNDATION_ENABLED to 0 to disable.
     # This enables authenticated endpoints, not grants, delivery or public readers.
-    SetEnvIf Request_URI "^/api/(index\.php/content|endpoints/content)(/|$)" IS_CONTENT_API=1 CONTENT_FOUNDATION_ENABLED=1
+    SetEnvIf Request_URI "^/api/(index\.php/content|endpoints/content)(/|$)" IS_CONTENT_API=1 CONTENT_FOUNDATION_ENABLED=0
 
     # PHP/CGI and Apache may use different header tables. Clear both before
     # emitting the private policy, including Apache-generated error responses.
