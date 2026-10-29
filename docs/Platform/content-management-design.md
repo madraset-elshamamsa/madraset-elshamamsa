@@ -1,6 +1,6 @@
 # Content management design
 
-> Last updated: 2026-10-28 | Status: Disabled backend deployed and hosted cache checks passed; hosted enablement/access preparation approved; production enablement and grant pending
+> Last updated: 2026-10-29 | Status: Phase 2 foundation exit verified; CMS API enabled for the initial administrator; Phase 3 planning next
 
 ## Summary
 
@@ -12,9 +12,9 @@ implemented behind a disabled-by-default feature gate. The user manually install
 its seven-table schema on production on 2026-10-26. An explicitly authorized isolated
 local MySQL run passed 22 assertions on 2026-10-27. Isolated authenticated HTTP,
 revocation-race and schema-complete recovery checks are recorded below. Hosted
-real-account acceptance, public integration and retrieval replacement remain
-pending. The production gate is observed disabled through HTTPS; hosted
-Apache-to-PHP enablement propagation has not been verified.
+real-account acceptance and the hosted disable/re-enable exercise have now passed.
+Public integration and retrieval replacement remain future gates. See the
+[Phase 2 closeout](#phase-2-closeout--2026-10-29) for current evidence and limits.
 
 Continue with the [phased production plan](#phased-production-plan). Its approved
 contracts and recorded user exceptions govern implementation; earlier alternatives
@@ -1095,7 +1095,7 @@ The ignored local check entry points are `checks.php`, `storage-contract.php` an
 `http.php` under `analysis/cms-foundation/`. They are local evidence only. No
 production content, MySQL data or external index was changed to run them.
 
-**Phase 2 exit remains pending** until the maintainer installs the reviewed schema
+**Historical exit checklist (subsequently verified in the October 29 closeout):** at this checkpoint the phase remained pending until the maintainer installed the reviewed schema
 in the protected local working database and the following checks are demonstrated.
 Database failure/concurrency checks run locally; actual hosting behavior receives
 the limited production checks below after a separate installation/deployment decision:
@@ -1118,7 +1118,7 @@ the limited production checks below after a separate installation/deployment dec
    behavior. Backup/recovery ownership and evidence are recorded for both existing
    environments; local testing does not destroy the only backup copy.
 
-No host console/account access or confirmed disposable schema was supplied during
+At the original implementation checkpoint, no host console/account access or confirmed disposable schema had been supplied during
 implementation. These are explicit acceptance dependencies, not reasons to mark
 the phase complete. Scheduling, outbound HTTPS and destination credential/ownership
 evidence remain required before Phase 4 automatic delivery. No scheduler or remote
@@ -1807,7 +1807,7 @@ their interfaces; changes to shared authentication are not assumed necessary.
 Later reader integration owns the narrow sermon/hymn body/outline adapters rather
 than replacing the whole page shell. Current anchors include
 `articles/wa3zat/wa3zaGeneration/wa3za-body.php`, `wa3za-outline.php`,
-`wa3za-scripts.php`, `Al7an/la7nGeneration/la7n-text-only.php`, and
+`wa3za-scripts.php`, `al7an/la7nGeneration/la7n-text-only.php`, and
 `elearning/hymn-lesson-content.php`. Existing
 likes, favorites, learned/progress and quiz code are compatibility consumers.
 
@@ -2021,6 +2021,31 @@ creates no public diagnostic route, performs no production mutation or SQL, and
 does not close Phase 2. Merge/deployment, grant creation and acceptance results
 remain explicit subsequent gates.
 
+## Phase 2 closeout — 2026-10-29
+
+This is the current checkpoint; earlier preparation/pending statements above describe their dated state and are superseded here. Phase 2 foundation exit is verified within the evidence boundaries below. It does not authorize a public content switch, external delivery or new production mutations.
+
+| Exit criterion | Result and evidence |
+| --- | --- |
+| Real authorization, HTTP guards, cookies and private cache | PASS: recorded 142 local assertions/41 HTTP requests plus real host anonymous 401, intended account 403 before provisioning and administrator 200 afterward; authenticated private/no-store/DYNAMIC and both cookie attribute checks confirmed by the maintainer |
+| MySQL persistence, Unicode, mapping and concurrent edits | PASS: recorded isolated real MySQL 8.0.39 acceptance, including conflicting saves and published-body preservation; host is 8.0.32, so local execution is not an assertion of identical host race behavior |
+| Concurrent publication and retry/replay | PASS: isolated MySQL/HTTP checks produced one event and three pending destination rows; no external consumer ran |
+| Failed publication rollback and subsequent success | PASS: an injected actual database write failure rolled back pointer/event/work/audit; subsequent local publication succeeded |
+| Revocation races, administrator override and draft restore | PASS: recorded isolated HTTP/database checks; no production revocation or content restore performed |
+| Recovery control and complete-schema restore | PASS: hosted flag off/on round trip plus latest supplied export restored locally with complete-schema supplement; provenance and limits below |
+
+**Hosted configuration recovery.** PR #184 disabled only the CMS flag (commit `785df031c4ebfbc5fa3b6c0c8baf748dc1499b16`, successful production run [40819028907](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/40819028907)). Six known CMS routes returned disabled 404, three unknown routes retained their unknown-endpoint 404, and all nine retained private/no-store, no-cache and expired Expires headers. Six existing public/login/API/article routes retained status/cache/Pragma/Expires baselines. Browse checks retained the existing administrator grant and audit, including their original timestamps.
+
+PR #185 restored the exact prior flag value (commit `201ac9ff9c4764f14ef8bd7e86360cc287ba3390`, successful run [40916830550](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/40916830550)). Final comparison again preserved all six public baselines and all nine CMS private policies: anonymous mounted/direct listing 401, GET on POST-only routes 405, unknown routes 404. The normal website account was privately confirmed as UserID 1 and both listing URLs returned administrator, zero items and token presence. Tokens were not recorded. The 54 isolated Apache assertions also passed again. Both deployments completed their normal build/release jobs; PR CI classified these config changes and skipped unrelated jobs.
+
+**Provisioning incident.** PR #183 had already enabled CMS access (commit `a4bb14e6758954c145b82c69414a35e19776d2de`, run `40738361017`). The user expressly authorized one browser submission of the corrected bootstrap and separately one audit-only repair. The original batch persisted the UserID 1 administrator grant at 04:10:44 UTC on October 29 but skipped its audit due to its SQL `ROW_COUNT()` dependency in phpMyAdmin. It was not an atomic grant/audit success. Audit ID 1, actor/subject 1, `role_change`, was created retrospectively at 04:16:56 UTC with the original grant time and repair method recorded; the six-minute-twelve-second gap remains historical. The original grant was unchanged. Both persisted rows were independently inspected. The offline bootstrap is retired, marked **do not execute or replay**, and is not a future provisioning tool. These specific approvals authorize no further production SQL. See the [current hosted runbook](cms-hosted-access-runbook.md).
+
+**Latest supplied export recovery.** The original October 28 file remains untouched (SHA-256 `1f916c61d2486910cf60ea497ebb14965bd6c48d25c143764fa7e2e557e7adf2`). Run `49ca91d61a` passed 340 assertions on October 29 using new disposable raw/package schemas on the owned loopback MySQL 8.0.39 instance. It verified 84 tables, 20,708 rows, unchanged bytes for all 166 original INSERT statements, matching row digests, 19 enforced CHECK constraints and 33 foreign keys added with existing-row validation enabled. No unexpected schema differences were found against the preserved October 27 schema capture, after accounting for the export's known omitted CHECKs and 15 table-option clauses. Import warnings were the same 427 known legacy deprecations: 25 integer display-width warnings and 402 UTF-8 charset warnings. The instance was stopped after verification; no production restore or application connection to private restored data occurred.
+
+The private package is retained in the maintainer's original checkout under ignored `analysis/cms-foundation/runtime/schema-recovery-49ca91d61a/` with manifest/result/comparison and private SQL/logs. Runnable package SHA-256: `f92774211d54cc7478229f552990421c2e0b7309bca69df1040ae600e1b7a1d9`. Preserve those artifacts outside the webroot and Git. The raw rendered `live-schema.raw.sql` is provenance, not the runnable package. Data was captured October 28 before the grant; schema was captured October 27. Compatibility and snapshot recovery are demonstrated, not present-day live row/schema completeness. A fresh complete backup remains necessary before later approved production data changes, particularly because this snapshot lacks the new grant/audit and later learner/session changes. Never restore it over live data as routine CMS recovery.
+
+The maintainer owns production exports and any separately approved manual recovery; local drills use new disposable schemas. Temporary checks/private evidence remain ignored, excluded from release inputs, and are not contributor/CI prerequisites. The next implementation must follow the [Phase 3 handoff](cms-phase-3-handoff.md), begin with its own plan and approval, and preserve legacy public reader ownership.
+
 ## Related files
 
 - [Project glossary](../../CONTEXT.md)
@@ -2030,13 +2055,13 @@ remain explicit subsequent gates.
 - [Website session manager](../../madraset-elshamamsa.com/php/security_helpers/SessionManager.php)
 - [Staff authentication integration pattern](../../madraset-elshamamsa.com/api/endpoints/elearning/staff_common.php)
 - [Taqs article composition](../../madraset-elshamamsa.com/articles/Taqs/taqsPageGeneration/taqs-article-body.php)
-- [Aligned hymn text rendering](../../madraset-elshamamsa.com/Al7an/la7nGeneration/la7n-text-only.php)
+- [Aligned hymn text rendering](../../madraset-elshamamsa.com/al7an/la7nGeneration/la7n-text-only.php)
 - [Example historical ingestion report](../../analysis/assistant-ingest/bible-summary-report.md)
 - [Ask Zico retrieval implementation](../../../ask-zico/worker/src/retrieval.ts)
 - [Representative article Markdown](../../../madraset-elshamamsa-content/content/blog/wa3zat/ElTariqElDa5ely.md)
 - [Representative article identity](../../madraset-elshamamsa.com/articles/wa3zat/ElTariqElDa5ely.php)
 - [Representative hymn MDX](../../../madraset-elshamamsa-content/content/blog/al7an/OsanaAnagil.mdx)
-- [Representative hymn identity](../../madraset-elshamamsa.com/Al7an/php/Osbo3ElAlam/OsanaAnagil.php)
+- [Representative hymn identity](../../madraset-elshamamsa.com/al7an/php/Osbo3ElAlam/OsanaAnagil.php)
 - [Sibling content repository README](../../../madraset-elshamamsa-content/README.md)
 - [Sibling interactive lesson ownership](../../../madraset-elshamamsa-content/INTERACTIVE-LESSONS.md)
 - [Sibling Ask Zico README](../../../ask-zico/README.md)
