@@ -1,165 +1,58 @@
 # CMS hosted access runbook
 
-> Last updated: 2026-10-28 | Status: Preparation approved; production enablement and administrator grant pending separate approval
+> Last updated: 2026-10-29 | Status: CMS API enabled; initial administrator access verified; Phase 2 recovery closeout recorded in the design record
 
-## Scope and current state
+## Current state
 
-The CMS backend and schema are installed. PR #181 deployed successfully as
-`38d5e2d1de761d92167bb0edcf61041571e31de1`, production run
-[40732063768](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/40732063768).
-Hosted acceptance confirmed private/no-store on nine CMS paths and unchanged
-status/cache behavior on six existing routes. Known CMS endpoints remain disabled.
-No grant, content write or publication was performed.
+PR #183 enabled the authenticated CMS API (commit `a4bb14e6758954c145b82c69414a35e19776d2de`, successful production run `40738361017`). UserID 1 has one active administrator grant and one attributed `role_change` audit. Real-account listing worked on both mounted and direct URLs with an empty item list and a scoped CSRF token; only token presence was recorded. There is no editor UI, public reader switch or delivery runner yet.
 
-This follow-up proposes enabling the existing endpoint gate for authenticated
-access acceptance. Preparing this PR does not authorize merging or deployment.
-Merging it through the normal main workflow enables CMS API access wherever a
-valid editorial grant already exists. There is no editor UI yet, and this change
-does not connect public readers or delivery destinations.
+Anonymous listing is 401. Before the grant, the real website account received 403; after the grant it received 200. The maintainer confirmed authenticated `Cache-Control: private, no-store`, Cloudflare `DYNAMIC`, and Secure/HttpOnly/SameSite=Lax attributes for `session_id` and generated `PHPSESSID`. Session validation may refresh normal activity/expiry records. Never copy cookies or token values into logs or chat.
 
 ## Exact flag and recovery control
 
-The only application change is the existing CMS boundary in
-[the root .htaccess](../../madraset-elshamamsa.com/.htaccess):
+The CMS boundary in [the root .htaccess](../../madraset-elshamamsa.com/.htaccess) is:
 
 ```apache
 SetEnvIf Request_URI "^/api/(index\.php/content|endpoints/content)(/|$)" IS_CONTENT_API=1 CONTENT_FOUNDATION_ENABLED=1
 ```
 
-Only mounted `/api/index.php/content` routes and directly addressed
-`/api/endpoints/content` routes receive the flag. Prefix lookalikes such as
-`/api/index.php/contentious` and `/api/endpoints/contentish/` are excluded.
-[ContentConfiguration](../../madraset-elshamamsa.com/php/content/ContentConfiguration.php)
-continues to require exactly the string `1` from `getenv`; no fallback is added.
-The directive remains within the existing headers module block. If the required
-module is absent, this line does not enable the backend.
+Only mounted `/api/index.php/content` and direct `/api/endpoints/content` paths receive this flag. Prefix lookalikes are excluded. [ContentConfiguration](../../madraset-elshamamsa.com/php/content/ContentConfiguration.php) requires exactly `1`; propagation to the hosted PHP handler is now demonstrated.
 
-The Apache flag reaching the actual hosted PHP handler is unverified. Apache
-supports per-request environment variables, but CGI wrappers may filter them;
-PHP's environment access also depends on its SAPI. See
-[Apache environment documentation](https://httpd.apache.org/docs/2.4/env.html) and
-[PHP getenv documentation](https://www.php.net/manual/en/function.getenv.php).
-A local mod_php pass does not establish AwardSpace propagation. Do not create a
-public phpinfo page, change account-wide php.ini, or weaken the PHP gate to make a
-hosted test pass. A continued disabled response requires diagnosis and review.
+To pause CMS access, change only `CONTENT_FOUNDATION_ENABLED=1` to `0` through a reviewed deployment. Preserve `IS_CONTENT_API=1` and every private cache rule. Known endpoints return 404 with `Content module unavailable`; unknown CMS paths keep their existing unknown-endpoint 404. New requests use the new flag; an already-running request may finish under its prior configuration. Restore `1` through another reviewed deployment. This control preserves stored grants, content and audit history.
 
-To disable, change only `CONTENT_FOUNDATION_ENABLED=1` to
-`CONTENT_FOUNDATION_ENABLED=0` on that directive and deploy the reviewed change.
-Keep `IS_CONTENT_API=1` and all private cache rules. Known endpoints must return
-404 with `Content module unavailable` after disablement. Unknown endpoint paths
-can still return their existing `Unknown content endpoint` 404.
+The approved October 29 exercise used PR #184 to disable (commit `785df031c4ebfbc5fa3b6c0c8baf748dc1499b16`, successful run `40819028907`) and PR #185 to restore (commit `201ac9ff9c4764f14ef8bd7e86360cc287ba3390`, successful run `40916830550`). Six known CMS paths returned disabled 404, three unknown paths retained 404, all nine kept private cache headers, and six public-route status/cache baselines were unchanged while disabled. Original grant/audit timestamps remained present. Re-enabled real-account checks returned administrator listings on both URL forms. See the [design record](content-management-design.md) for final anonymous comparison and backup evidence.
 
-## Gate 1: before production enablement
+## Bootstrap incident and retired SQL
 
-- Review the exact diff, local checks, P0/P1 review and PR CI. Obtain explicit
-  production enablement/deployment approval before merging. This flag exposes the
-  already-implemented authenticated mutation routes as well as listing; it is not
-  a read-only mode. Acceptance itself uses GET requests only.
-- In the private DB interface, confirm the installed CMS schema/version and inspect
-  `cm_editorial_accounts`. Expected initial state: no active editorial grants.
-  Stop if an unexpected grant exists; do not activate other accounts implicitly.
-- Privately verify that website UserID 1 is the intended maintainer account.
-  Do not send passwords, identity rows, cookies or token values to chat or logs.
-- Confirm configuration recovery ownership and retain the last successful disabled
-  release above. Git is the agreed configuration baseline; any host-only changes
-  must be reviewed/backed up separately before overwriting them.
-- Capture existing public route status/cache baselines. Confirm the six known CMS
-  paths are disabled, with the existing single private/no-store header policy.
-- Use the real website login UI with an isolated browser profile. Keep a separate
-  anonymous context. No fake production identities, helper endpoints or copied
-  authentication cookies are required.
+The initial offline proposal under ignored `analysis/cms-foundation/hosting/editorial-bootstrap-proposal.sql` is **retired: do not execute or replay it**. It is not a supported provisioning tool. No migration rerun is required for the existing account.
 
-## Gate 2: enabled access before a grant
+The first manual attempt hit phpMyAdmin's appended LIMIT after `FOR UPDATE`. Both locking SELECTs were corrected to put `LIMIT 1` before `FOR UPDATE`. The user then explicitly authorized one agent browser submission. That batch persisted the grant at **2026-10-29 04:10:44 UTC**, but its SQL `ROW_COUNT()` dependency caused the audit insertion to be skipped. The exact intervening client statement is not established. Do not describe the original batch as an atomic grant-and-audit success.
 
-After the separately approved deployment, use the normal mounted listing URL:
+After inspection, ten isolated local repair checks and an independent review, the user separately authorized one audit-only submission. It created audit ID 1 at **04:16:56 UTC**, actor/subject UserID 1, action `role_change`, explicitly retrospective metadata and the original grant time. The grant was not changed. The historical six-minute-twelve-second audit gap is retained in the record. Independent Browse checks confirmed one grant and one audit. Neither SQL batch may be replayed.
 
-`https://madraset-elshamamsa.com/api/index.php/content/items`
+These two approvals were specific exceptions to the normal manual production SQL handoff; they authorize no future production SQL, grants or repairs. Future permission changes require fresh scope/review, attributed audit and verification of persisted state. Do not use connection-level SQL counters across phpMyAdmin multi-statement execution to infer business success. Application PDO rowCount handling is separate from this retired script's SQL `ROW_COUNT()` dependency.
 
-| Context | Required result |
-| --- | --- |
-| Anonymous GET, mounted and direct items endpoints | 401, `Unauthorized` |
-| Real UserID 1 login, no active CMS grant | 403, `Editorial access required`; no editor CSRF token |
-| Unknown CMS route | Existing 404 unknown-endpoint behavior |
-| Unrelated public, login and existing API routes | Baseline behavior preserved |
+## Hosted verification recipe
 
-The direct listing URL is `/api/endpoints/content/items.php`. A known endpoint
-still returning `Content module unavailable` means the flag did not reach PHP;
-stop before the grant. A 503 means a runtime/schema/storage check failed; inspect
-private server logs without publishing them and stop. Any unexpected authenticated
-200 before the grant requires private permission verification before proceeding.
+Use a separate anonymous client and the intended real website account. Verify identity privately through `/api/index.php/users` (plural), recording only login status and numeric identity.
 
-Every CMS response must have one `Cache-Control: private, no-store`, one
-`Pragma: no-cache`, and the existing expired Expires header, without a public cache
-policy or Cloudflare HIT/Age evidence. Cache directive order is immaterial.
-Check both mounted and direct URLs; do not rely on status alone. Preserve normal
-CORS/security headers and verify the authenticated response in a separate browser
-context, not through a shared or cached response.
+| Request | Enabled | Disabled |
+| --- | --- | --- |
+| Anonymous GET `/api/index.php/content/items` and `/api/endpoints/content/items.php` | 401 Unauthorized | 404 module unavailable |
+| Granted account GET on both listing URLs | 200, expected role/list/token presence | 404 module unavailable |
+| GET on known POST-only revisions/transitions routes | 405 | 404 module unavailable |
+| Unknown CMS paths | 404 unknown endpoint | Same |
 
-Use HTTPS. Inspect cookie attributes without copying cookie values:
-`session_id` and any generated `PHPSESSID` must have the expected Secure, HttpOnly
-and SameSite behavior. The website session validator normally refreshes expiry
-and last activity in the session table. These are content-read checks, not a
-promise of zero session writes. No valid mutation POST is part of acceptance.
+Require one private/no-store Cache-Control policy, no-cache Pragma and expired Expires header for every CMS path. Directive order is immaterial. Authenticated responses must not show shared-cache HIT/Age evidence. Confirm cookie attributes without copying values. A 503 requires private runtime/schema investigation; do not change grants or bypass the gate to work around it.
 
-If accepted, exercise the reviewed disable/re-enable control before the grant:
-known endpoints return disabled 404 while off and anonymous 401 when on again.
-Each production config change still requires its explicit operational approval.
-If a failure occurs, disable first; do not proceed to bootstrap as a workaround.
+Compare existing public/login/API/pilot article status and cache headers before and after each config deployment. Acceptance uses GETs; do not publish, create drafts, revoke grants/sessions, run delivery or change public content without separately approved scope.
 
-## Gate 3: separate manual administrator bootstrap
+## Recovery and ownership
 
-No schema migration rerun is needed. The existing guarded proposal remains in the
-maintainer's original checkout under ignored
-`analysis/cms-foundation/hosting/editorial-bootstrap-proposal.sql`; it is not in
-the release or this PR. Its execution guard stays `0` during preparation.
+The maintainer owns production export retention, manual SQL and any production recovery decision. Git and normal PR deployment own the reviewed application/config baseline. Host-only edits need their own capture before overwrite. Complete schema and data backups belong outside the webroot and Git; the default phpMyAdmin export has omitted CHECK constraints and some table options, so successful raw import alone is insufficient proof.
 
-Review the whole proposal and current schema again before manual execution:
-correct database `2169291_shamamsa`, actual UserID 1 identity, no existing grant,
-transactional account/grant/audit tables, schema version 1, a current recoverable
-backup and the attributed reason. Obtain separate SQL review/permission approval;
-an agent must never execute production SQL. The maintainer runs the approved
-batch in one connection using a client that stops on the first error.
+The supplied October 28 export predates the October 29 administrator grant/audit. Its tested schema-supplemented package is a historical recovery point, not a current production snapshot. Retain its manifest, checksums, schema capture and verification evidence; obtain a fresh complete backup before future approved production data changes. Restore drills use new disposable local schemas only. Never restore the whole DB over later learner data as CMS recovery.
 
-Expected impact is exactly one administrator grant for UserID 1 plus one
-`role_change` audit in the same transaction. Existing grants are never overwritten.
-Only a verified 1/1 grant/audit result counts as applied. A no-op or error requires
-review rather than blind retries. On an error, roll back the same connection and
-stop. Preserve grant/audit history after commit; a later permission deactivation
-requires its own attributed review.
+Keep additive CMS history. Do not delete tables, grants or audit rows, rerun installation, or restore production automatically. The [CI/CD rollback workflow](ci-cd-runbook.md) is broader than a flag change and can revert other files; assess the chosen release and intervening changes before using it. Shared-hymn withdrawal must never disable dependent lesson bodies without the user's explicit approval for affected lessons.
 
-## Gate 4: authenticated acceptance and phase exit
-
-After the separately approved manual bootstrap, the real UserID 1 session should
-receive 200 with `role: administrator` from listing, the actual item list and a
-scoped CSRF token. An empty list is expected only if no CMS content exists. Check
-the token's presence without recording its value. Anonymous access must remain
-401 and private headers/cookie behavior must remain correct on both URL forms.
-
-Do not create drafts, submit, approve, publish, restore, revoke sessions or grants,
-run delivery, or switch public readers during this acceptance. Mutation and race
-coverage already belongs to the isolated local tests; any later hosted write test
-needs a specific approved scope. Do not fabricate a production account for role
-coverage. Shared-hymn withdrawal must never disable dependent lesson bodies without
-the user's explicit approval for those lessons.
-
-Record the deployed commit/run, safe response summaries, manual bootstrap outcome,
-cookie-attribute checks, baseline comparison and recovery-control results in the
-[design record](content-management-design.md). Mark missing hosted evidence as
-pending rather than inferring it from local tests. Close Phase 2 only after the
-foundation acceptance is reviewed; then plan Phase 3 article/hymn editing and
-preview while legacy public ownership remains intact.
-
-## Failure recovery
-
-For an enablement failure, restore the reviewed flag value `0` first. If the
-configuration itself causes an Apache error, restore the exact prior reviewed
-configuration. The existing Roll back production workflow can target disabled run
-`40732063768` while its retained artifacts remain available; verify that selection
-and its scope before dispatch. See the [CI/CD runbook](ci-cd-runbook.md).
-A whole-release rollback can also restore other application files, so it is broader
-than changing the flag and must be assessed against intervening deployments.
-
-Retain all additive CMS data and audit history. Do not reset the database, rerun
-installation, delete grants/audits, revoke unrelated sessions or alter public
-content as automatic recovery. No production rollback or disable/re-enable action
-has been performed by preparing this runbook.
+Next: [Phase 3 handoff](cms-phase-3-handoff.md). Public readers and external delivery remain later approval gates.
