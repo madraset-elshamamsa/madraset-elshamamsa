@@ -1,31 +1,17 @@
 <?php
 declare(strict_types=1);
-use MadrasetElShamamsa\Content\{ContentConfiguration,ContentException,ContentSchema,ContentWorkflow,PdoContentRepository};
-require_once __DIR__.'/../../../php/content/ContentConfiguration.php';
+use MadrasetElShamamsa\Content\{ContentConfiguration,ContentException,ContentSchema,ContentWorkflow};
+require_once __DIR__.'/../../../php/content/ContentAccess.php';
+use MadrasetElShamamsa\Content\ContentAccess;
 require_once __DIR__.'/../../../php/content/ContentException.php';
 
 function content_api(array $methods, callable $handler): void
 {
     header('Content-Type: application/json; charset=utf-8');
-    header('Cache-Control: private, no-store');
+    ContentAccess::privateHeaders();
     header('X-Content-Type-Options: nosniff');
     try {
-        // Check before touching accounts, CSRF state or the new schema.
-        if (!ContentConfiguration::enabled()) throw new ContentException('Content module unavailable', 404);
-        if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', $methods, true)) {
-            header('Allow: '.implode(', ', $methods));
-            throw new ContentException('Method Not Allowed', 405);
-        }
-        if (PHP_VERSION_ID < 80100 || !extension_loaded('pdo_mysql')) throw new ContentException('Content runtime unavailable', 503);
-        require_once __DIR__.'/../../../php/security_helpers/SessionManager.php';
-        require_once __DIR__.'/../../../php/security_helpers/csrf.php';
-        require_once __DIR__.'/../../../php/content/PdoContentRepository.php';
-        require_once __DIR__.'/../../../php/content/ContentWorkflow.php';
-
-        $cookie = $_COOKIE['session_id'] ?? null;
-        if (!is_string($cookie) || $cookie === '' || strlen($cookie) > 64) throw new ContentException('Unauthorized', 401);
-        $session = SessionManager::validateSession();
-        if (!$session || !isset($session['user_id']) || (int)$session['user_id'] < 1) throw new ContentException('Unauthorized', 401);
+        $identity = ContentAccess::session($methods);
         $input = [];
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $mediaType = strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '', 2)[0]));
@@ -44,9 +30,7 @@ function content_api(array $methods, callable $handler): void
             catch (JsonException $error) { throw new ContentException('Invalid JSON', 400); }
             if (!is_array($input) || array_is_list($input)) throw new ContentException('JSON object required', 400);
         }
-        $repository = new PdoContentRepository(db()->getConnection());
-        $repository->ready();
-        $workflow = new ContentWorkflow($repository, (int)$session['user_id'], $cookie);
+        $workflow = ContentAccess::workflow($identity);
         $result = $handler($workflow, $input);
         $response = json_encode($result, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     } catch (ContentException $error) {
@@ -68,7 +52,7 @@ function content_api(array $methods, callable $handler): void
     } finally {
         if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
     }
-    header('Cache-Control: private, no-store');
+    ContentAccess::privateHeaders();
     echo $response;
 }
 

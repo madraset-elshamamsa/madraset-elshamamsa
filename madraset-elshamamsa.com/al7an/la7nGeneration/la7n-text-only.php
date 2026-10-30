@@ -1,4 +1,12 @@
 <?php
+// Only the authenticated preview controller supplies this document. Public query parameters cannot enable it.
+if (isset($contentPreviewDocument)) {
+    require_once $_SERVER['DOCUMENT_ROOT'].'/php/content/ContentRenderer.php';
+    echo \MadrasetElShamamsa\Content\ContentRenderer::body($contentPreviewDocument);
+    return;
+}
+?>
+<?php
 // If the data of the la7n is not passed
 if (!isset($la7nData))
     // Cannot proceed --> redirect to maktabet el al7an

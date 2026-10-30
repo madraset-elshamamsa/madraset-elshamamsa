@@ -129,28 +129,29 @@
 </IfModule>
 
 ####################################################
-# Content editorial API: one private policy on every status
+# Content editorial API and UI: one private policy on every status
 ####################################################
 <IfModule mod_headers.c>
     # Include mounted and directly callable endpoints; exclude prefix lookalikes.
     # CMS access gate: change only CONTENT_FOUNDATION_ENABLED to 0 to disable.
     # This enables authenticated endpoints, not grants, delivery or public readers.
-    SetEnvIf Request_URI "^/api/(index\.php/content|endpoints/content)(/|$)" IS_CONTENT_API=1 CONTENT_FOUNDATION_ENABLED=1
+    SetEnvIf Request_URI "^/api/(index\.php/content|endpoints/content)(/|$)" IS_CONTENT_API=1
+    SetEnvIf Request_URI "^/(api/(index\.php/content|endpoints/content)(/|$)|manage/content(/|$))" IS_CONTENT_PRIVATE=1 IS_PRIVATE=1 CONTENT_FOUNDATION_ENABLED=1
 
     # PHP/CGI and Apache may use different header tables. Clear both before
     # emitting the private policy, including Apache-generated error responses.
     # Files sections merge after directory-level rules; stay in that same
     # merge group so the earlier generic PHP policy cannot override this one.
     <FilesMatch ".*">
-        Header onsuccess unset Cache-Control env=IS_CONTENT_API
-        Header always unset Cache-Control env=IS_CONTENT_API
-        Header always set Cache-Control "private, no-store" env=IS_CONTENT_API
-        Header onsuccess unset Pragma env=IS_CONTENT_API
-        Header always unset Pragma env=IS_CONTENT_API
-        Header always set Pragma "no-cache" env=IS_CONTENT_API
-        Header onsuccess unset Expires env=IS_CONTENT_API
-        Header always unset Expires env=IS_CONTENT_API
-        Header always set Expires "Wed, 11 Jan 1984 05:00:00 GMT" env=IS_CONTENT_API
+        Header onsuccess unset Cache-Control env=IS_CONTENT_PRIVATE
+        Header always unset Cache-Control env=IS_CONTENT_PRIVATE
+        Header always set Cache-Control "private, no-store" env=IS_CONTENT_PRIVATE
+        Header onsuccess unset Pragma env=IS_CONTENT_PRIVATE
+        Header always unset Pragma env=IS_CONTENT_PRIVATE
+        Header always set Pragma "no-cache" env=IS_CONTENT_PRIVATE
+        Header onsuccess unset Expires env=IS_CONTENT_PRIVATE
+        Header always unset Expires env=IS_CONTENT_PRIVATE
+        Header always set Expires "Wed, 11 Jan 1984 05:00:00 GMT" env=IS_CONTENT_PRIVATE
     </FilesMatch>
 </IfModule>
 

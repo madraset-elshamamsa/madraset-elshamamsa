@@ -43,7 +43,7 @@ function isDeployable(relativePath) {
   const parts = normalized.split('/');
   if (!normalized || normalized.startsWith('/') || parts.includes('..')) return false;
   if (parts.some((part) => ['.git', '.github', 'node_modules', '__OLD__'].includes(part))) return false;
-  if (parts[0] === 'build') return false;
+  if (parts[0] === 'build' || parts[0] === 'tests') return false;
   if (normalized === 'elearning/assets/avatars/egyptian-children-v1.webp') return true;
   if (/^elearning\/assets\/journeys\/coptic-primary-1-2\/[^/]+\.webp$/.test(normalized)) return true;
   return !EXCLUDED_EXTENSIONS.has(path.posix.extname(normalized).toLowerCase());

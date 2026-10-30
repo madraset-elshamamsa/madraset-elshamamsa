@@ -1,6 +1,6 @@
 # Content management design
 
-> Last updated: 2026-10-29 | Status: Phase 2 foundation exit verified; CMS API enabled for the initial administrator; Phase 3 planning next
+> Last updated: 2026-10-30 | Status: Phase 3 private UI, v2 amendment and approved recording policy implemented locally; source acceptance pending
 
 ## Summary
 
@@ -2045,6 +2045,98 @@ PR #185 restored the exact prior flag value (commit `201ac9ff9c4764f14ef8bd7e863
 The private package is retained in the maintainer's original checkout under ignored `analysis/cms-foundation/runtime/schema-recovery-49ca91d61a/` with manifest/result/comparison and private SQL/logs. Runnable package SHA-256: `f92774211d54cc7478229f552990421c2e0b7309bca69df1040ae600e1b7a1d9`. Preserve those artifacts outside the webroot and Git. The raw rendered `live-schema.raw.sql` is provenance, not the runnable package. Data was captured October 28 before the grant; schema was captured October 27. Compatibility and snapshot recovery are demonstrated, not present-day live row/schema completeness. A fresh complete backup remains necessary before later approved production data changes, particularly because this snapshot lacks the new grant/audit and later learner/session changes. Never restore it over live data as routine CMS recovery.
 
 The maintainer owns production exports and any separately approved manual recovery; local drills use new disposable schemas. Temporary checks/private evidence remain ignored, excluded from release inputs, and are not contributor/CI prerequisites. The next implementation must follow the [Phase 3 handoff](cms-phase-3-handoff.md), begin with its own plan and approval, and preserve legacy public reader ownership.
+
+## Phase 3 staged editor checkpoint — 2026-10-29
+
+The maintainer approved the scoped article-first editor/private-preview plan with
+`ARCHITECTURE_APPROVED`. Work proceeds from PR #186, `c0e6be9`, using the
+[Phase 3 handoff](cms-phase-3-handoff.md). This approval covers the private UI,
+shared access initialization, semantic renderer, preview-only reader adapters and
+the bounded Apache private-route extension. It does not authorize production
+deployment/data writes, permissions, SQL, schema extension, external delivery or a
+public-reader switch.
+
+The UI uses existing website credentials, MDB components and semantic v1 forms;
+developer-owned templates render saved immutable revisions. It exposes draft save,
+submit, exact approval with attributed administrator override, history previews and
+restore-to-draft, without a Publish control. Aligned passages move as complete units.
+Draft conflicts retain in-memory changes; CSRF credentials are refreshed before
+mutations. Editor/preview modules load only on private surfaces. Existing public
+body hydration and statistics are not invoked by preview.
+
+No teaching content has been imported or accepted. The
+[pilot reconciliation record](cms-phase-3-reconciliation.md) confirms the article
+author/category discrepancy, missing MDX Coptic versus legacy-font index text and
+v1 schema coverage gaps. Source acceptance and any schema adapter amendment remain
+explicit gates. Byte-preserving fixtures cannot establish reviewed Coptic wording
+or typography. Legacy public readers/writers remain owners, dependent lesson
+bodies remain available, and Phase 3 exit is still pending.
+
+## V2 semantic document amendment — 2026-10-30
+
+After confirming the article summary author as `مدرسة الشمامسة` and sermon speaker
+as `مدرسة الإسكندرية`, the maintainer approved the bounded v2 amendment recorded
+in [pilot reconciliation](cms-phase-3-reconciliation.md). Both versions remain
+readable. V2 adds separate speakers, summary/image/source-date metadata, a 4,000-byte
+per-keyword limit, four distinct text marks including a fixed emphasis tone, rich
+note/alert blocks and allowlisted YouTube embed media. All teaching text remains
+semantic data; developer templates own HTML/MDB mappings. A source date carries
+source provenance, not an inferred publication date.
+
+An explicit read-only preparation adapter upgrades a saved editing head; the
+editor requires no unsaved edits, checks the returned revision/version, and only
+the normal guarded save creates a new draft. Stored v1 revisions, fingerprints
+and audit history are not rewritten. Database schema marker remains 1. New local
+checks distinguish v1 regression, actual PHP controller/guard checks with isolated
+identities/repositories, and mocked-API browser behavior from real DB or hosted
+acceptance. Full Phase 3 source acceptance is not established.
+
+The maintainer approved the reviewed recording-policy correction: only the
+click-activated YouTube iframe sends an origin-only referrer, satisfying player
+identification without exposing private paths/selectors/content. Page/link
+policies retain no-referrer. A browser regression checks the exact outgoing header
+against an intercepted recording response; actual provider playback is not
+reported as verified. This amendment performs no import, SQL, deployment,
+production mutation or public cutover.
+
+## Phase 3 local pilot verification and private presentation — 2026-10-30
+
+Both approved pilot candidates passed offline semantic checks and separately
+authorized isolated real-session/API/PDO acceptance. The hymn also passed exact
+Coptic input/save/preview and distinct-publisher review. No local item was published
+or delivered; prior article evidence was retained unchanged. The owned local
+services are stopped, with pre-hymn backup and sanitized results retained ignored.
+These later results supersede the preparation-only status of earlier checkpoints.
+
+The approved private presentation pass puts escaped provenance in a closed native
+disclosure and uses existing Unicode Coptic font assets through a scoped lazy
+preview stylesheet. Text/revision/schema contracts are unchanged. Four viewport/
+theme checks, keyboard/language controls, exact codepoints, legacy/outside-scope
+isolation, build and v1/v2 regression checks passed. Website-origin font responses
+were hash-verified using locally fulfilled preview HTML; localhost font CORS remains
+unsupported by the existing CDN policy. Normal public hymn playback was observed,
+then paused; private-preview playback, physical-device typography, article live
+provider playback and hosted login/cache/runtime compatibility are not inferred.
+
+The [handoff](cms-phase-3-handoff.md#remaining-acceptance-boundaries) and
+[reconciliation](cms-phase-3-reconciliation.md) record exact evidence and remaining
+source/compatibility decisions. Legacy public readers/writers retain ownership;
+there is no production pilot import/deployment, public switch, delivery runner or
+dependent-lesson change. These checks do not declare full Phase 3 acceptance.
+
+## Phase 3 staged-source acceptance — 2026-10-30
+
+The maintainer accepted both current staged pilot sources: article 47 SHA-256
+`8ac8c8f545a7f018ab846693bcf87623cc20a0529b89afc95d8e44c444e7e96a`
+and hymn 40 SHA-256
+`92368f8dbd172da359f6b634b6904ce6873cfe7b697c2f40bb68ba2364021c58`.
+The decision includes attribution, aligned languages, reviewed Coptic/correction,
+usage/reflection placement and media URLs. It closes the staged-source human gate
+of the earlier checkpoints, while leaving hosted validation and the specifically
+recorded device/provider/consumer limits distinct. The approval explicitly excludes
+deployment, production import and publishing. No source/data/schema changed.
+See [accepted source record](cms-phase-3-reconciliation.md#maintainer-staged-source-acceptance--2026-10-30)
+and [handoff](cms-phase-3-handoff.md#staged-pilot-source-acceptance--2026-10-30).
 
 ## Related files
 

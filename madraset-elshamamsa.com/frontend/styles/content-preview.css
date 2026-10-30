@@ -1,0 +1,21 @@
+/* MDB has no Coptic font utility. Reuse the unchanged eLearning font assets;
+   these faces and the scoped rule load only with the private preview module. */
+@font-face {
+  font-family: "FreeSerifAvvaShenouda";
+  src: url("https://assets.madraset-elshamamsa.com/content/elearning/assets/0b7d07dda59ad6aec0cdf6c817387e07ddd63f34e6de195fb578642aa64d5e73.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Coptic";
+  src: url("https://assets.madraset-elshamamsa.com/content/elearning/assets/c3b416ef3dcc14c49d9ecd103c88f92030555a4df7e95bf0f93ad8b635d821a1.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+[data-content-preview] .content-coptic-unicode {
+  font-family: "FreeSerifAvvaShenouda", "Noto Sans Coptic", serif;
+}

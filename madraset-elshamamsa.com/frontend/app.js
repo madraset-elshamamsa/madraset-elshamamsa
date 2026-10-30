@@ -81,6 +81,15 @@ async function initializeSharedAssets() {
 
   setupCsrfAjaxHeaders();
 
+  if (document.querySelector('[data-content-editor]')) {
+    await import('./content-editor.js');
+  }
+  if (document.querySelector('[data-content-preview]')) {
+    await import('./content-preview.js');
+  }
+  // Private authoring pages need no account hydration, announcements or remote integrations.
+  if (document.querySelector('[data-content-editor], [data-content-preview]')) return;
+
   const [toastifyModule] = await Promise.all([
     import('../js/toastify-js.js'),
     import('../js/api/index.js'),
@@ -94,6 +103,7 @@ async function initializeSharedAssets() {
 }
 
 async function initializeDeferredAssets() {
+  if (document.querySelector('[data-content-editor], [data-content-preview]')) return;
   void import('../js/onesignal.js').catch(() => {});
 
   void loadExternalScript('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js', {

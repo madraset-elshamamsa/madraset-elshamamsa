@@ -3,9 +3,23 @@ declare(strict_types=1);
 namespace MadrasetElShamamsa\Content;
 require_once __DIR__.'/ContentException.php';
 
-/** Application-owned semantic document v1. Validation never rewrites teaching text. */
+/** Application-owned semantic documents. Validation never upgrades or rewrites text. */
 final class ContentSchema
 {
+    public const TONES = ['info','warning','danger','primary','success'];
+
+    public static function videoUrl(mixed $value): string
+    {
+        self::url($value);
+        $parts = parse_url($value);
+        if ($parts === false || ($parts['scheme'] ?? '') !== 'https'
+            || !in_array($parts['host'] ?? '', ['www.youtube.com','youtube.com'], true)
+            || isset($parts['port']) || isset($parts['fragment'])
+            || !preg_match('~^/embed/[A-Za-z0-9_-]{11}$~D', $parts['path'] ?? '')) {
+            self::invalid('HTTPS YouTube embed URL required');
+        }
+        return $value;
+    }
     /** MySQL JSON may reorder object keys. Lists and UTF-8 bytes remain significant. */
     public static function fingerprint(array $document): string
     {
@@ -76,9 +90,10 @@ final class ContentSchema
     public static function validate(array $document): array
     {
         self::fields($document, ['schemaVersion','id','type','title','url','legacy','metadata','blocks']);
-        if ($document['schemaVersion'] !== 1 || !in_array($document['type'], ['article','hymn'], true)) {
+        if (!in_array($document['schemaVersion'], [1,2], true) || !in_array($document['type'], ['article','hymn'], true)) {
             self::invalid('Unsupported content schema or type');
         }
+        $version = $document['schemaVersion'];
         self::id($document['id']);
         self::text($document['title'], 500, true);
         self::url($document['url']);
@@ -94,14 +109,27 @@ final class ContentSchema
         }
         self::number($document['legacy']['id']);
         if (!is_array($document['metadata'])) self::invalid('Metadata required');
-        self::fields($document['metadata'], ['library','source','keywords'], ['authors','topics']);
+        self::fields($document['metadata'], ['library','source','keywords'], $version === 1
+            ? ['authors','topics'] : ['authors','topics','speakers','summary','imageUrl','sourceDate']);
         self::text($document['metadata']['library'], 200, true);
         self::text($document['metadata']['source'], 4000);
-        foreach (['keywords','authors','topics'] as $key) {
+        foreach (['keywords','authors','topics','speakers'] as $key) {
             if (!array_key_exists($key, $document['metadata'])) continue;
             $values = $document['metadata'][$key];
             if (!is_array($values) || !array_is_list($values) || count($values) > 50) self::invalid('Invalid metadata list');
-            foreach ($values as $value) self::text($value, 200, true);
+            foreach ($values as $value) self::text($value, $version === 2 && $key === 'keywords' ? 4000 : 200, true);
+        }
+        if ($version === 2) {
+            if (array_key_exists('summary', $document['metadata'])) self::text($document['metadata']['summary'], 4000);
+            if (array_key_exists('imageUrl', $document['metadata'])) {
+                self::url($document['metadata']['imageUrl']);
+                if (str_starts_with($document['metadata']['imageUrl'], '#')) self::invalid('Image URL required');
+            }
+            if (array_key_exists('sourceDate', $document['metadata'])) {
+                $date = self::text($document['metadata']['sourceDate'], 10, true);
+                $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+                if (!$parsed || $parsed->format('Y-m-d') !== $date) self::invalid('Source date must be a valid YYYY-MM-DD date');
+            }
         }
         $blocks = $document['blocks'];
         if (!is_array($blocks) || !array_is_list($blocks) || count($blocks) < 1 || count($blocks) > 500) {
@@ -121,18 +149,26 @@ final class ContentSchema
                     break;
                 case 'prose':
                     self::fields($block, ['id','type','content']);
-                    self::node($block['content'], 'root', 0, $nodes);
+                    self::node($block['content'], 'root', 0, $nodes, $version);
                     break;
                 case 'callout':
-                    self::fields($block, ['id','type','tone','text']);
-                    if (!in_array($block['tone'], ['info','warning'], true)) self::invalid('Unsupported callout');
-                    self::text($block['text']);
+                    if ($version === 1) {
+                        self::fields($block, ['id','type','tone','text']);
+                        if (!in_array($block['tone'], ['info','warning'], true)) self::invalid('Unsupported callout');
+                        self::text($block['text']);
+                    } else {
+                        self::fields($block, ['id','type','tone','presentation','content']);
+                        if (!in_array($block['tone'], self::TONES, true)
+                            || !in_array($block['presentation'], ['note','alert'], true)) self::invalid('Unsupported callout');
+                        self::node($block['content'], 'root', 0, $nodes, $version);
+                    }
                     break;
                 case 'media':
                     self::fields($block, ['id','type','kind','url','alt']);
-                    if (!in_array($block['kind'], ['image','audio'], true)) self::invalid('Unsupported media');
+                    if (!in_array($block['kind'], $version === 1 ? ['image','audio'] : ['image','audio','video'], true)) self::invalid('Unsupported media');
                     self::url($block['url']);
                     if (str_starts_with($block['url'], '#')) self::invalid('Media URL required');
+                    if ($block['kind'] === 'video') self::videoUrl($block['url']);
                     self::text($block['alt'], 2000, true);
                     break;
                 case 'passage':
@@ -162,7 +198,7 @@ final class ContentSchema
         return $document;
     }
 
-    private static function node(mixed $node, string $parent, int $depth, int &$count): void
+    private static function node(mixed $node, string $parent, int $depth, int &$count, int $version): void
     {
         if (!is_array($node) || $depth > 12 || ++$count > 20000) self::invalid('Prose structure limit');
         $allowed = match ($parent) {
@@ -179,12 +215,17 @@ final class ContentSchema
             self::fields($node, ['type','text'], ['marks']);
             self::text($node['text']);
             if (array_key_exists('marks', $node)) {
-                if (!is_array($node['marks']) || !array_is_list($node['marks']) || count($node['marks']) > 3) self::invalid('Invalid text marks');
+                if (!is_array($node['marks']) || !array_is_list($node['marks']) || count($node['marks']) > ($version === 1 ? 3 : 4)) self::invalid('Invalid text marks');
                 $marks = [];
                 foreach ($node['marks'] as $mark) {
-                    if (!is_array($mark) || !in_array($mark['type'] ?? null, ['bold','italic','link'], true) || isset($marks[$mark['type']])) self::invalid('Unsupported or duplicate mark');
+                    if (!is_array($mark) || !in_array($mark['type'] ?? null, $version === 1 ? ['bold','italic','link'] : ['bold','italic','link','emphasis'], true) || isset($marks[$mark['type']])) self::invalid('Unsupported or duplicate mark');
                     $marks[$mark['type']] = true;
-                    self::fields($mark, $mark['type'] === 'link' ? ['type','attrs'] : ['type']);
+                    self::fields($mark, in_array($mark['type'], ['link','emphasis'], true) ? ['type','attrs'] : ['type']);
+                    if ($mark['type'] === 'emphasis') {
+                        if (!is_array($mark['attrs'])) self::invalid('Emphasis attributes required');
+                        self::fields($mark['attrs'], ['tone']);
+                        if (!in_array($mark['attrs']['tone'], self::TONES, true)) self::invalid('Unsupported emphasis tone');
+                    }
                     if ($mark['type'] === 'link') {
                         if (!is_array($mark['attrs'])) self::invalid('Link attributes required');
                         self::fields($mark['attrs'], ['href']); self::url($mark['attrs']['href']);
@@ -205,6 +246,6 @@ final class ContentSchema
         }
         if (!is_array($node['content']) || !array_is_list($node['content'])) self::invalid('Prose children required');
         if (in_array($type, ['doc','bulletList','orderedList','listItem','blockquote'], true) && !$node['content']) self::invalid('Empty prose container');
-        foreach ($node['content'] as $child) self::node($child, $type, $depth + 1, $count);
+        foreach ($node['content'] as $child) self::node($child, $type, $depth + 1, $count, $version);
     }
 }

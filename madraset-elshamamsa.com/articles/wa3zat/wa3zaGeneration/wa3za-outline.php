@@ -1,4 +1,12 @@
 <?php
+// Only the authenticated preview controller supplies this document. Public query parameters cannot enable it.
+if (isset($contentPreviewDocument)) {
+    require_once $_SERVER['DOCUMENT_ROOT'].'/php/content/ContentRenderer.php';
+    echo \MadrasetElShamamsa\Content\ContentRenderer::outline($contentPreviewDocument);
+    return;
+}
+?>
+<?php
 if (!isset($wa3zaId))
     echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/Wa3zat.php"); </script>';
 ?>

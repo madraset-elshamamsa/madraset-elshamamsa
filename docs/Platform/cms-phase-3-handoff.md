@@ -1,6 +1,499 @@
 # Phase 3 CMS handoff
 
-> Last updated: 2026-10-29 | Status: Phase 2 exit verified; Phase 3 implementation plan and approval required
+> Last updated: 2026-10-30 | Status: Both staged pilot sources accepted; isolated DB checks passed; hosted validation and physical-device/desktop-provider limits remain
+
+## Local release-readiness package — 2026-10-30
+
+The maintainer approved local package preparation with `PLAN_APPROVED`. During
+inspection, the current CI package rule was found to include website source tests.
+Two explicit `ARCHITECTURE_APPROVED` replies expanded the scope narrowly: exclude
+root `tests/` in `scripts/ci/prepare-site-release.sh`, reject it in
+`validate-site-release.mjs`, then align `prepare-site-delta.mjs` so test changes,
+renames and deletions cannot request absent package files. Existing tests remain
+unchanged. No workflow, hosting config, production or deployment changed in this
+preparation step. The exclusion does not establish or remove existing host files.
+
+The ignored `analysis/cms-phase-3/release-readiness/` packet contains the local
+packager, README, full path/size/hash inventory, `site/` and separate `build/`.
+There are 1,236 site files, 11 build files and 10,652,658 total bytes. Only the
+manifest lives in `site/build/`; immutable bundles are separate, as in deployment.
+Inventory SHA-256:
+`30cbb2ed59893637c8f9f5d5f63bb87c8d3bd08a258931f7f524006f96eb88ad`.
+Required Phase 3 files/root `.htaccess` are present; candidates, verification cases,
+source tests, sessions, backups, SQL and secrets are excluded by path/guard checks.
+
+The actual site/Vite validators passed with ten manifest references. Eighteen
+filter controls, validator valid/rejection controls and input-addition/removal
+controls passed. All six existing Node delta/workflow tests passed; a separate
+temporary synthetic Git fixture confirmed test add/modify/rename/delete produce
+neither test uploads nor deletions while ordinary source/manifest uploads remain.
+Only temporary fixture Git was changed; workspace Git was not committed/branched.
+Git Bash syntax passed after the sandbox blocked its runtime initialization.
+Read-only review found no remaining blocker. Inventory history explicitly retains
+earlier preparation identities and reviewer refinements without changing payload
+bytes. `--verify` re-enumerates eligible inputs and checks source/package hashes.
+
+This remains a Windows Node translation of pinned rsync rules, not a Linux rsync
+parity run, CI job, exact release commit or observed deployed marker/delta. The
+worktree remains uncommitted at baseline `c0e6be9`; do not label that baseline as
+the commit containing Phase 3. Revalidate the future exact reviewed commit and its
+retained Linux CI artifacts. The [hosted plan](cms-hosted-access-runbook.md#phase-3-release-preparation-and-hosted-validation-plan)
+requires fresh complete backup/host-only override capture and separate deployment
+authorization, then bounded GET-only checks. An empty hosted listing does not
+authorize creating a draft merely to test previews. No upload, deployment, import,
+publication, delivery, new grant or database connection occurred in this step.
+
+## Staged pilot source acceptance — 2026-10-30
+
+The maintainer selected “Accept both staged pilot sources” for article 47 and hymn
+40, including documented author/recording credits, aligned languages, approved
+Coptic and correction, usage/reflection placement and media URLs. The accepted
+candidate file SHA-256 values are:
+
+- Article 47: `8ac8c8f545a7f018ab846693bcf87623cc20a0529b89afc95d8e44c444e7e96a`.
+- Hymn 40: `92368f8dbd172da359f6b634b6904ce6873cfe7b697c2f40bb68ba2364021c58`.
+
+This closes the complete staged-source decision requested after the recorded local
+checks; it supersedes earlier pending human-source acceptance statements below.
+It does not establish complete current production DB inventory, physical-device
+typography, desktop YouTube control behavior or hosted runtime/login/cache proof.
+The question explicitly excluded deployment, production import and publishing;
+none of those actions is authorized by accepting the sources. No candidate bytes,
+application behavior or stored data changed when recording this decision.
+
+## Private preview media verification — 2026-10-30
+
+Final read-only review of the complete uncommitted Phase 3 implementation found
+no remaining substantive code blocker. It checked shared authentication/private
+headers, schema/escaping, version conflicts/upgrades, editor/preview behavior,
+private lazy assets and legacy-preserving adapters. This is code review, not
+hosted acceptance or human source approval. No merge, commit or deployment occurred.
+
+Read-only checks exercised the actual PHP private preview templates with a memory
+repository and locally fulfilled website-origin document/build requests. Candidate
+HTML stayed local; only the public media/provider resources were requested. No
+database, deployed preview, website API, session or production write was involved.
+
+- Hymn: no audio request before Play. The real recording returned HTTP 206 and
+  advanced to 1.014772 seconds of 28.408163, readyState 4, paused false, no media
+  error. Its request had no Referer header, matching the private page's
+  `no-referrer` policy. Playback was paused before browser shutdown.
+- Article: no iframe/provider request before click-to-load. At 390x844, the real
+  YouTube player advanced to 1.103458 seconds of 1406.781, readyState 4, paused
+  false, no media error. The iframe was 334x250.5 and sent only
+  `https://madraset-elshamamsa.com/` as Referer under its `origin` policy. The page
+  remained `no-referrer`; private item/revision selectors were not sent. Playback
+  was paused and the browser stopped. The player was Arabic; its observed Arabic
+  Play control was used after the initial English selector did not match.
+
+These were bounded in-memory checks with no new test files or media downloads.
+The article provider's desktop control click was not verified: the 1280x720 test
+reported its control outside the viewport, whereas the supported mobile viewport
+played. Four-theme/viewport layout checks remain separate evidence. Do not infer
+all-device playback, download-handler behavior, hosted authentication/cache/CSP,
+subjective recording review or physical-device typography from these results.
+They supersede the earlier private-media-unverified statements below within these
+specific limits. Final complete-source acceptance is still a human gate.
+
+## Private preview presentation pass — 2026-10-30
+
+After `PLAN_APPROVED`, provenance moved into a closed native disclosure in the
+private preview. Full source bytes remain escaped, inspectable and keyboard
+accessible. Ordinary metadata and teaching content remain visible; stored
+documents, source hashes and canonical text were not rewritten.
+
+The private preview module now loads a small scoped stylesheet using the existing,
+unchanged FreeSerifAvvaShenouda and Noto Sans Coptic eLearning assets. Only actual
+Unicode Coptic inside the private preview receives the font class; legacy encoded
+text and content outside that surface remain unchanged. MDB still owns all layout,
+colors and spacing; the documented CSS exception supplies only script-specific
+font faces/family. No new font binary, library dependency or public CSS was added.
+
+PHP lint, Vite build, v1/v2 renderer/adapter regression, static safety and both
+offline pilot round trips passed. Refreshed visual checks passed four 390/1440
+light/dark views, all language toggles, disclosure keyboard controls, exact source/
+Coptic bytes, and legacy/outside-scope isolation. The font CDN rejects localhost
+through its existing CORS policy. Checks therefore locally fulfill the preview
+document/build assets at the website origin; candidate HTML never reaches the
+website. Both real public font responses returned 200 and their SHA-256 values
+matched the existing source filenames. This proves website-origin font loading,
+not a hosted editor deployment or physical-device typography acceptance.
+
+The normal public hymn browser was also tested: audio advanced to 8.833896 seconds
+of 28.408163 with readyState 4 and no media error, then was paused and the tab
+closed. Direct HEAD 403 is not evidence of normal-browser playback failure.
+This does not establish private-preview playback/referrer behavior, download
+handler behavior or the article's live YouTube playback. The earlier local DB
+result remains unchanged and was not replayed for this presentation-only step.
+Read-only code review found no blocker. No database or production changes occurred.
+
+### Remaining acceptance boundaries
+
+| Area | Current evidence / remaining boundary |
+| --- | --- |
+| Identity and source | Article 47 and hymn 40 retain website IDs/URLs; both exact staged sources are accepted above. This is not a fresh production DB completeness assertion |
+| Private workflow | Both real local session/API/PDO suites passed; presentation changes add no authentication or storage behavior |
+| Fonts/media | Known font bytes, private hymn audio and mobile article provider playback verified within the bounded locally fulfilled template checks above; desktop provider control, physical devices and download behavior remain unverified |
+| Public compatibility | Legacy body/outline source remains intact; private pages do not activate public readers or statistics. Hymn legacy fragment aliases and full personal-state/lesson consumer behavior belong to a later approved public-switch check |
+| Hosted integration | Real AwardSpace login/cookies, PHP/MySQL runtime differences and Apache/Cloudflare cache/CSP still need separately approved hosted validation |
+| Release boundary | No production import, deployment, publishing/delivery runner or public switch is authorized by these checks |
+
+## Authorized local hymn execution — 2026-10-30
+
+After reviewing the prepared runner and its bounded effects, the maintainer replied
+“Yes, lets do it” to explicit local backup/restart/run/shutdown. This separately
+authorized the retained local fixture, not production access, publishing or delivery.
+The stopped fixture was copied to ignored
+`analysis/cms-phase-3/db-acceptance/runtime/pre-hymn-backup-20261030/`.
+All 201 files (211,839,647 bytes) were hash-verified. Sandbox CIM inspection was
+denied; stopped-process inspection was repeated outside the sandbox with errors
+treated as failures, then source/backup hashes were reverified before restart.
+
+Only the owned MySQL 8.4.3 launcher/child was restarted. Executable, ancestry,
+config hash/arguments and actual server port 13363/datadir/schema were verified.
+The existing reviewed setup SQL was not replayed. Real PDO then enforced the exact
+retained baseline before the two session writes and hymn workflow operations.
+All six groups passed:
+
+- Anonymous private access and real CSRF rejection.
+- Full hymn candidate draft persistence and exact read-back.
+- Actual editor Coptic input/change/restore and faithful second saved revision.
+- Exact saved-revision private preview, all three language toggles, alignment,
+  nested Scripture and recording URL.
+- Editor submission and separate-publisher approval; editor approval denied.
+- Earlier accounts/grants/marker/article/items/revisions/audits/original sessions
+  unchanged by digest, and zero publication/delivery.
+
+Final totals: five accounts, seven sessions, four editorial rows (one inactive),
+three items, eight revisions, twenty audits and one schema marker. Published
+pointers, publication events and delivery work remain zero. The third item is the
+local hymn pilot; the prior two items and original article result remain unchanged.
+The candidate remains
+`92368f8dbd172da359f6b634b6904ce6873cfe7b697c2f40bb68ba2364021c58`.
+
+Sanitized evidence is retained in ignored `runtime/hymn-result.json`, including
+tool/candidate hashes, prior-preservation checks, counts, backup manifest and lifecycle.
+PHP/browser exited; the exact owned MySQL instance was gracefully shut down through
+its unique shared-memory transport after process/config verification. No owned
+MySQL process or PID remains. Data, logs and pre-hymn backup were retained; no
+cleanup SQL or reset ran. **Do not replay either suite or setup on this used fixture.**
+
+This proves local real-session/API/PDO hymn round trips under PHP 8.3.30/MySQL 8.4.3,
+not password login, hosted PHP 8.4.27/MySQL 8.0.32, Apache/Cloudflare behavior,
+playback, legacy-anchor aliases or complete source/consumer compatibility. Font
+fallback and final human typography/source/media acceptance remain open. No public
+reader, dependent lesson or production data changed. Earlier preparation checkpoints
+below are historical and are superseded by this execution result where applicable.
+
+## Hymn visual checks and prepared DB acceptance — 2026-10-30
+
+Approved visual verification completed through the actual PHP preview template
+with a read-only memory repository and built MDB assets. Four ignored captures at
+390/1440 pixels in light/dark themes were inspected. No horizontal page overflow or
+JavaScript exception was detected; the illustration loaded and all three language
+toggles passed. Coptic is visible through font fallback; concrete font identity and
+cross-device typography acceptance remain open. Provenance is long on mobile but
+wraps. This is not authenticated or DB-backed preview evidence. Audio was not
+played; direct HEAD returned 403 and does not determine browser playback behavior.
+
+Ignored `analysis/cms-phase-3/db-acceptance/hymn-acceptance.mjs` and `hymn-helper.php`
+are prepared only. Syntax, offline input/path checks and missing-acknowledgement
+refusal passed; reviewer findings about Save enablement and the actual API response
+URL were fixed and re-reviewed before any writes. The
+[conditional execution review](cms-phase-3-reconciliation.md#conditional-local-execution-review)
+records exact target, required baseline, bounded mutation counts and recovery.
+Future authorized execution would add two local sessions, one hymn item, two
+revisions and four audits, preserving the entire prior fixture by digest and
+keeping publication/delivery zero. It must not replay setup or the article suite.
+No DB connection, MySQL start, session creation or hymn import occurred during
+preparation. Obtain separate explicit local execution authorization; retain a backup
+of the stopped fixture and the earlier article evidence before writes.
+
+## Offline hymn candidate checkpoint — 2026-10-30
+
+After `PLAN_APPROVED`, the ignored `analysis/cms-phase-3/hymn-40.candidate.json`
+was prepared using the existing v2 contract. Its SHA-256 is
+`92368f8dbd172da359f6b634b6904ce6873cfe7b697c2f40bb68ba2364021c58`.
+The [reconciliation](cms-phase-3-reconciliation.md#offline-hymn-candidate-checkpoint--2026-10-30)
+records the ten-block mapping, source provenance and remaining compatibility gaps.
+Actual PHP schema/renderer checks passed for approved Coptic, unchanged Arabic/
+pronunciation, the approved reflection correction, performance note, five usage
+entries, four reflection bullets, nested Scripture and observed recording links.
+Eight negative mutations were caught. Rendered HTML and a machine-readable report
+are ignored alongside the preparation/check tools; no generated checks are release
+inputs. This is offline evidence, not authenticated hymn save/preview or final
+visual/source acceptance. Playback, download-handler behavior, complete source
+inventory and public legacy-anchor/consumer compatibility remain unproven.
+No database, application, schema, sibling source or public reader changed.
+
+## Hymn source review checkpoint — 2026-10-30
+
+The maintainer authorized preparation of a Unicode transcription from the existing
+legacy text, retaining the original encoding/text and keeping the result unapproved.
+`PLAN_APPROVED` then authorized an ignored review package and documentation updates.
+The package is `analysis/cms-phase-3/hymn-40-review.md`; its evidence and open
+decisions are recorded in the [reconciliation](cms-phase-3-reconciliation.md#review-package-checkpoint--2026-10-30).
+It contains aligned Arabic/pronunciation, original Coptic encoding, mechanical
+Unicode output, source hashes, usage, the missing MDX performance note and unchanged
+reflection/Scripture. It is not an importable CMS candidate; the subsequent content decisions are below.
+
+After package review, the maintainer replied “Approved” to the exact Unicode
+transcription (including its existing `Ⲡ⳪` and combining marks) and the correction
+`الملك المسيج` to `الملك المسيح`. See the durable
+[approval record](cms-phase-3-reconciliation.md#maintainer-content-approval--2026-10-30).
+Original text/encoding remains provenance. Independent legacy font/glyph equivalence
+has not been established; these decisions do not imply complete source acceptance. Exporter `Authors` means recording credit here,
+not established authorship. The public-page evidence is cached (labelled crawled
+two months ago); direct anonymous HTML retrieval returned HTTP 403. Exact current
+media URLs, source completeness, optional languages and image semantics are open.
+No application, sibling source, schema or database changed in this review step.
+Full Phase 3 source acceptance remains pending; no public switch is authorized.
+
+### Current public browser evidence — 2026-10-30
+
+A subsequent anonymous browser navigation loaded the current hymn page. Its DOM
+confirms one matching Arabic/pronunciation/legacy-Coptic row and the performance
+note. Recording source is
+`https://assets.madraset-elshamamsa.com/audio/al7an/OsanaAnagil?t=.mp3`
+with MIME `audio/mpeg`, credit `المعلم عماد معلم كنيسة السيدة العذراء بالدقي`,
+a local download-handler link and
+[SoundCloud](https://soundcloud.com/shamamsa-mef/osanaanagil).
+There is one audio element and no iframe in the recording section. Audio playback,
+SoundCloud playback and download-handler behavior were not tested.
+
+The loaded about illustration is
+`https://assets.madraset-elshamamsa.com/images/Sha3anin.jpg` (natural width 300,
+existing alt empty). The source template also uses the image for social preview.
+The reflection has four list items, with the Scripture quote and reference nested
+inside the first. Coptic computed font family is `CopticFont`; font-file identity
+and independent glyph equivalence remain unproven. This current public DOM evidence
+supplements the earlier cached-page/403 checkpoint; no production DB completeness
+or independent audio availability is inferred. Details remain in the ignored review
+package. No login, playback action or production write was performed.
+
+## Authorized local execution — 2026-10-30
+
+After preparation, the maintainer explicitly requested executing the SQL locally
+and selected running the local setup plus acceptance suite. This was a bounded
+exception authorizing those local operations, not standing SQL/production access.
+The exact proposal (`840a24f1a32da8b7653d13077f88a76a2f9e2139b613dd21a0a159f3ecdd1537`)
+ran once on the new owned instance after direct version/port/datadir and absent
+schema/principal checks. It created the expected nine tables and fourteen initial
+application rows. No production export or historical recovery data was imported.
+
+Windows MySQL uses a launcher/child process family. Both executables, config
+arguments, PID file and ancestry were verified. TCP root access was refused before
+setup SQL, so root setup/shutdown used unique local shared memory `CMS_PHASE3_542D`.
+The root account and grant checks were not changed. Application tests used TCP
+127.0.0.1:13363; the actual PDO helper verified database/port/datadir/version before
+writes. OS listener enumeration hid that server, so preflight additionally checks
+the owned process family and exact configuration hash rather than trusting a
+missing listener entry or substituting a different target.
+
+The initial suite passed access, CSRF and full article draft persistence. Its next
+assertion raced the asynchronous editor fetch. Read-only diagnosis confirmed the
+actual editor/preview worked; the test now waits for the loaded title. A guarded
+resume required the original candidate fingerprint, item version 1, draft author
+and status, one revision, five live sessions, four active grants, five audits and
+zero publication/delivery. It reused sessions and did not reset, delete or replay
+setup/creation. All nine acceptance groups then passed:
+
+- Anonymous/ungranted access and private headers; real CSRF rejection.
+- Full candidate save/read-back through actual sessions/API/PDO.
+- Actual editor and exact saved-revision preview with eighteen preserved anchors.
+- Stale-save conflict retaining the browser's unsaved edits.
+- Restore as a new attributed draft, editor denial and separate-publisher approval.
+- Publisher self-review denial and attributed administrator override.
+- V1 readability, read-only upgrade preparation and cross-item revision rejection.
+- Real fixture grant/session revocation denying subsequent requests.
+- Zero activated/publication/delivery state; no external consumer or public switch.
+
+Final local counts: five accounts, five sessions, four editorial rows (the revocation
+fixture inactive), two items, six revisions, sixteen audits and one schema marker;
+publication events/work and published pointers are zero. The two items are the
+staged article and an explicitly synthetic v1 compatibility check. Some temporary
+revisions carry local test-title edits; none is accepted or published teaching text.
+
+Evidence remains ignored under `analysis/cms-phase-3/db-acceptance/runtime/`,
+including sanitized `result.json`, exact proposal/candidate/config/runner hashes,
+initial setup output and owned-server identity. The result explicitly records
+`resume-after-initial-draft`. PHP/browser processes were closed and the verified
+MySQL instance was gracefully shut down; data/logs were retained without cleanup
+SQL. Do not replay the setup or fresh suite against this used fixture.
+
+Limits remain: MySQL 8.4.3 / PHP 8.3.30 differs from production 8.0.32 / 8.4.27;
+minimal synthetic accounts do not establish password login or production cookie
+issuance; loopback PHP does not establish hosted Apache/Cloudflare or whole legacy
+page behavior. Third-party playback was not requested. Human article acceptance,
+reviewed hymn/Coptic/media source and the later deployment/publication gates remain.
+
+### Hosted mis-target report
+
+Before local execution, the maintainer reported submitting the proposal to
+AwardSpace phpMyAdmin and receiving 1044 on its first CREATE DATABASE, then
+confirmed no later successful statement was shown. The denied CREATE did not
+create that database. This is maintainer-reported evidence, not independent
+hosted-state inspection. The agent performed no hosted SQL, grant, cleanup or
+database creation and did not retry there. The proposal remains local-only.
+
+## Database acceptance preparation — 2026-10-30
+
+The maintainer supplied `PLAN_APPROVED` and `SQL_APPROVED` for preparation/review
+only. Six ignored files now live under `analysis/cms-phase-3/db-acceptance/`:
+`README.md`, `setup-proposal.sql`, `mysql.ini`, `preflight.ps1`, `http-router.php`
+and `acceptance.mjs`. The README is the concrete manual setup and SQL-review
+handoff; these local artifacts are not contributor/CI prerequisites or release
+inputs. No application file or production SQL proposal was changed in this step.
+
+The reviewed proposal has 29 statements. On the exact new disposable instance it
+would create schema `cms_phase3_article_542d`, nine InnoDB tables, fourteen initial
+application rows and one new MySQL principal limited to SELECT/INSERT/UPDATE on
+that schema. Five accounts, four grants and four attributed fixture audits are
+synthetic; the marker contributes the remaining row. Sessions/content/revisions/
+events/work start empty. The seven CMS definitions and marker match the foundation
+proposal verbatim. No ALTER, DROP, DELETE, TRUNCATE, root-account change or global
+permission grant is proposed. DDL and CREATE USER/GRANT are HIGH risk on the wrong
+server and do not roll back with the later seed transaction.
+
+Target: a dedicated `runtime/mysql-data` directory, loopback MySQL port 13363 and
+PHP port 18763. The installed binaries report MySQL 8.4.3 and PHP 8.3.30, compared
+with production MySQL 8.0.32 / PHP 8.4.27. The fixture's BasicInfo table is a minimal
+synthetic account contract, not production login schema. Future sessions would be
+issued/validated by the real SessionManager; localhost cookie injection would not
+prove password login or the website-domain cookie issuer. Static browser bundles
+are mirrored locally; auth/save/API/repository responses are not mocked.
+
+The runner is inert by default. A future explicit `--run-local` plus setup
+acknowledgement checks exact schema/port/datadir/version and fresh counts before
+fixture writes. It then exercises candidate save/read-back, private editor/preview,
+stale edits, review separation, administrator override, restored drafts, v1
+readability and grant/session revocation. It never calls publish and checks for
+zero publication pointers/events/delivery rows. Only its own HTTP/browser processes
+are stopped; existing MySQL/data are not removed or reset automatically.
+
+Preparation verification passed: Node/PHP syntax, PowerShell AST parsing, offline
+self-check, read-only host preflight, exact SQL/config hashes, unchanged legacy
+reader source branches, and negative missing-ack/changed-file refusal checks.
+The local signed-file policy prevents running unsigned PowerShell files; no
+policy was changed. Equivalent Node preflight modes use only built-in listener
+inspection and binary version checks, without loading an unsigned script file.
+Independent full SQL/harness review found no blocking issue; the suggested config
+directory/hash hardening was implemented.
+
+**At preparation, no database initialization, connection, SQL execution, server
+startup, session creation or real acceptance run had occurred.** Static review
+alone did not establish SQL syntax/runtime behavior. The separately authorized
+local execution above supersedes that pending state within its recorded limits;
+neither preparation nor local execution authorizes production actions.
+
+## Article staging checkpoint — 2026-10-30
+
+The maintainer approved the bounded offline candidate plan with `PLAN_APPROVED`.
+The ignored article-47 candidate passed the actual PHP schema/renderer round trip:
+75 blocks, 18 heading anchors, 28 rich callouts, 105 lists, verse links, separators,
+blockquotes, meaningful Unicode, per-character emphasis and metadata/provenance.
+Preparation is deterministic and six deliberate content/metadata corruptions were
+rejected. The [reconciliation record](cms-phase-3-reconciliation.md) documents
+methods, source identity and limits. No application file changed in this step.
+
+The candidate and five preparation/check/output files remain under ignored
+`analysis/cms-phase-3/`, outside release inputs. The offline HTML is not an
+authenticated site preview and must not be publicly served. No database was
+started, connected to or written; no content was imported or published. Human
+acceptance of the staged candidate and real database-backed workflow checks are
+the next separate scope, not completed by this evidence.
+
+### Isolated database acceptance prerequisites
+
+1. Issue the exact file/operation plan and approval before creating test data.
+   Any SQL proposal/review follows `SQL_APPROVED` and the repo's manual execution
+   rule; do not infer execution permission from candidate or architecture approval.
+2. Use a new disposable loopback-only instance/schema, with a unique owned data
+   directory and schema name. Verify the resolved directory, host and port before
+   any setup or cleanup; refuse a remote/shared target. Do not reuse production
+   credentials, real accounts or the historical recovery package.
+3. Prefer a MySQL 8.0 environment comparable to production 8.0.32. The installed
+   Laragon binary found in readiness inspection is 8.4.3; its results cannot be
+   called identical production-runtime evidence. The standard root Docker Compose
+   DB mounts a full legacy dump for automatic import; do not start it as this
+   isolated acceptance fixture without a separately reviewed isolated setup.
+4. Review the seven-table foundation plus the minimum genuine website-account and
+   session dependencies. Seed only attributed disposable identities/grants for
+   editor, publisher, administrator and ungranted-account cases. Never replay the
+   retired production bootstrap/audit repair or create/revoke a production grant.
+5. Run the actual session, content API, PDO repository and private pages against
+   that database. Do not replace accounts, repositories or save responses with
+   mocks. Record only statuses/numeric fixture IDs and token presence, not secret
+   values. Restrict access to loopback and keep logs/runtime artifacts ignored.
+6. Stage the reviewed article through the normal CSRF/version-guarded draft save;
+   verify complete read-back, history and private preview. Exercise a stale save
+   retaining edits; review separation/explicit administrator override; restore to
+   a new draft; revoked/ungranted access; and exact source/anchor/media round trips.
+   Database activation/publish testing, if desired, must be explicitly included
+   in that local scope and must not start a delivery runner or external consumer.
+7. Recheck v1 revision readability and unaffected public-reader branches. Keep
+   lesson progress, likes/favorites, shared hymn availability and legacy public
+   editing ownership intact. No public pilot switch or hymn import belongs here.
+8. Record fixture/runtime versions, checks and failures, then stop only owned
+   services. Preserve evidence and delete no existing data/schema automatically.
+   Full Phase 3 completion still requires reviewed hymn source/Coptic/media and
+   explicit human acceptance; production writes require fresh complete backup
+   and separately approved scope.
+
+## V2 amendment checkpoint — 2026-10-30
+
+The maintainer separately approved the exact v2 amendment in the
+[reconciliation record](cms-phase-3-reconciliation.md). It adds optional speaker,
+summary, image and source-date metadata, extended keyword capacity, fixed emphasis,
+rich note/alert blocks and click-to-load YouTube media. V1 remains supported and
+immutable; reading never upgrades a revision. Explicit upgrade preparation is a
+private read-only request on the preview controller, requires the selected editing
+head and retains expected-version checks before the ordinary draft save. New
+forms use v2. Database schema marker and tables are unchanged; no SQL was performed.
+
+Local v1/v2, PHP/controller and mocked-API browser checks passed as detailed in
+the reconciliation record. They do not establish new real-account/DB acceptance,
+hosted propagation or provider playback. Review found a conflict between the
+original no-referrer frame policy and YouTube's player identification requirement.
+The maintainer explicitly approved an origin-only iframe referrer. That narrow
+exception is implemented and browser-tested for the exact outgoing origin with
+no private path/selectors; the rest of the page retains no-referrer. The video
+response was intercepted locally, so actual provider playback remains unverified.
+No pilot import, production write, deployment, public switch or delivery occurred.
+
+## Phase 3 implementation checkpoint
+
+The maintainer supplied `ARCHITECTURE_APPROVED` for the file-level article-first
+editor/private saved-revision preview plan. The local slice introduces website-session
+guarded `manage/content/` pages, a semantic renderer and lazy-loaded MDB forms. It
+reuses the existing save/submit/approve/restore APIs, scoped CSRF and version guards.
+The UI refreshes its scoped token before writes, retains unsaved edits after a
+conflict, and has no Publish control. A preview targets an exact saved revision;
+unsaved edits are labelled and are not sent to external services or browser storage.
+
+The article body/outline and hymn text includes accept a document only from the
+authenticated preview controller. Public readers keep their legacy branches; the
+preview does not run CDN-body hydration, statistics, social actions or notifications.
+No pilot was imported, schema extended, production data changed, or deployment made.
+The [reconciliation record](cms-phase-3-reconciliation.md) lists remaining source
+and schema decisions. This technical slice does not close Phase 3.
+
+Local verification passed PHP syntax/renderer checks, 20 real PHP disabled,
+anonymous and method/header cases, five request-size/JSON/CSRF cases using an
+isolated cached test identity with no DB connection, and Apache private-policy
+checks for six CMS routes plus two excluded/public fixtures. The Vite build and
+nine manifest references passed. Mocked API browser checks covered draft conflicts,
+saves, retained marks, submit/approval, pre-write token refresh, aligned passage
+movement and article/hymn switching. Six RTL viewport/theme combinations were
+captured; desktop/mobile snapshots were visually inspected. Independent static
+review findings were corrected, including the request-limit import, long-session
+CSRF refresh and a stale hymn-block selection when switching to articles.
+
+These distinguish real PHP/Apache access-cache checks from mocked API browser
+checks. Do not claim new real-DB transactions, hosted UI behavior or full
+Coptic/source acceptance from them. Production deployment and data writes remain
+separate approval gates. The earlier paragraphs below describe the Phase 2
+starting point and intended Phase 3 result.
 
 ## Start here
 
