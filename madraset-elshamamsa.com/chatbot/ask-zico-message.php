@@ -6,6 +6,7 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.p
 
 header('Content-Type: application/json; charset=utf-8');
 
+const MIN_MESSAGE_LETTERS_OR_DIGITS = 2;
 const MAX_MESSAGE_CHARS = 400;
 const MAX_FOLLOW_UP_CHARS = 1200;
 const MAX_CITED_CHUNK_IDS = 4;
@@ -29,6 +30,15 @@ if (!is_array($input)) {
 $requestType = isset($input['request_type']) && is_string($input['request_type'])
     ? $input['request_type']
     : 'message';
+
+// Reject invalid queries before session lookup, Turnstile or any Worker call.
+$message = null;
+if ($requestType === 'message') {
+    $message = sanitize_prompt($input['message'] ?? null, MAX_MESSAGE_CHARS);
+    if ($message === null || preg_match_all('/[\p{L}\p{N}]/u', $message) < MIN_MESSAGE_LETTERS_OR_DIGITS) {
+        respond_json(['error' => 'invalid_message'], 400);
+    }
+}
 
 $identitySecret = (string) site_secret('ASSISTANT_IDENTITY_SECRET', '');
 if ($identitySecret === '') {
@@ -86,11 +96,6 @@ if ($requestType === 'quota_status') {
 
 if ($requestType !== 'message') {
     respond_json(['error' => 'invalid_request_type'], 400);
-}
-
-$message = sanitize_prompt($input['message'] ?? null, MAX_MESSAGE_CHARS);
-if ($message === null) {
-    respond_json(['error' => 'invalid_message'], 400);
 }
 
 $payload = [

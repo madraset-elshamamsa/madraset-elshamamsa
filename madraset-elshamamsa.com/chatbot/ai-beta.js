@@ -9,6 +9,7 @@
     ar: {
       ...(configuredMessages.ar || {}),
       settingsError: "فيه مشكلة في الإعدادات.",
+      messageTooShort: "اكتب سؤالاً يحتوي على حرفين أو رقمين على الأقل.",
       messageTooLong: "الرسالة أطول من الحد المسموح. من فضلك اختصرها شوية.",
       networkError: "معلش حصلت مشكلة. جرّب تاني كمان شوية واتأكد إنك متصل بالإنترنت.",
       historyConfirmClear: "مسح كل محادثات Ask Zico المحفوظة على الجهاز ده؟",
@@ -57,6 +58,7 @@
     en: {
       ...(configuredMessages.en || {}),
       settingsError: "There is a problem with the assistant settings.",
+      messageTooShort: "Please enter at least two letters or digits.",
       messageTooLong: "Your message is over the allowed length. Please shorten it.",
       networkError: "Something went wrong. Try again shortly and check your internet connection.",
       historyConfirmClear: "Clear every Ask Zico chat saved on this device?",
@@ -173,6 +175,7 @@
 
   input.maxLength = maxMessageChars;
   input.addEventListener("input", function () {
+    input.setCustomValidity("");
     syncInputHeight();
     updateCharacterCounter();
   });
@@ -304,6 +307,13 @@
     if (!message || isSending || quotaLocked) {
       return;
     }
+
+    if ((message.match(/[\p{L}\p{N}]/gu) || []).length < 2) {
+      input.setCustomValidity(translate("messageTooShort"));
+      input.reportValidity();
+      return;
+    }
+    input.setCustomValidity("");
 
     if (!messageEndpoint) {
       appendAssistantError(translate("settingsError"), "settingsError");

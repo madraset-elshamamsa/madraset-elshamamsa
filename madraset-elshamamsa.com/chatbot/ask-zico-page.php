@@ -2,7 +2,7 @@
 include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/secrets_loader.php';
 
-const ASSISTANT_ASSET_REVISION = '20';
+const ASSISTANT_ASSET_REVISION = '21';
 
 if (!function_exists('esc')) {
     function esc($string)
@@ -316,7 +316,7 @@ $zicoAvatarFullUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/Zico
 
                 <form class="ai-beta-form align-items-end" id="aiBetaForm">
                     <label class="visually-hidden" for="aiBetaInput" data-ai-beta-i18n="inputLabel"><?php echo esc($assistantCopy['inputLabel']); ?></label>
-                    <textarea id="aiBetaInput" rows="1" maxlength="400" data-ai-beta-i18n-placeholder="placeholder"
+                    <textarea id="aiBetaInput" rows="1" minlength="2" maxlength="400" data-ai-beta-i18n-placeholder="placeholder"
                         placeholder="<?php echo esc($assistantCopy['placeholder']); ?>"
                         required></textarea>
                     <div class="ai-beta-character-limit" id="aiBetaCharacterCounter" aria-live="polite"><?php echo esc($assistantCopy['characterInitial']); ?></div>
