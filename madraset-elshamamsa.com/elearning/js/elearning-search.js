@@ -16,8 +16,7 @@
     const digits = new Intl.NumberFormat('ar-EG');
     let controller, revision = 0, page = 1;
     const responseCache = new Map(), cardCache = new Map();
-    let completeCourses = null;
-    const normalize = value => String(value || '').replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/[ىی]/g, 'ي').replace(/ک/g, 'ك').replace(/\s+/g, ' ').trim().toLowerCase();
+    let inputTimer, retryTimer, retryAfter = 0;
 
     function node(tag, text, className) {
         const element = document.createElement(tag);
@@ -96,11 +95,12 @@
         const url = new URL(window.location.href);
         if (kind) { url.searchParams.set('search_type', kind.value); if (school.value) url.searchParams.set('school', school.value); else url.searchParams.delete('school'); if (level.value) url.searchParams.set('level', level.value); else url.searchParams.delete('level'); }
         if (query) url.searchParams.set('q', query); else url.searchParams.delete('q');
-        if (query && page > 1) url.searchParams.set('page', String(page)); else url.searchParams.delete('page');
+        if (page > 1) url.searchParams.set('page', String(page)); else url.searchParams.delete('page');
         window.history.replaceState(null, '', url);
     }
 
     async function search(targetPage = 1, focus = false) {
+        clearTimeout(inputTimer);
         invalidate();
         page = targetPage;
         const query = input.value.trim();
@@ -109,10 +109,9 @@
         results.dataset.layout = courses ? 'courses' : 'lessons';
         results.setAttribute('aria-label', courses ? 'المناهج المتاحة' : 'نتائج البحث عن الدروس');
         if (reset) reset.hidden = !query && !school?.value && !level?.value;
-        if (!query && !courses) {
-            results.replaceChildren();
-            status.textContent = 'اكتب اسم الدرس أو كلمات من ملخصه.';
-            showEmpty('إيه اللي حابب تتعلّمه؟', 'اكتب اسم درس، زي البخور أو الحروف، وهنساعدك تلاقيه.');
+        if (Date.now() < retryAfter) {
+            status.textContent = 'الخدمة مشغولة شوية. استنى لحظة وحاول تاني.';
+            retry.hidden = false; retry.disabled = true;
             return;
         }
         const current = revision;
@@ -124,16 +123,19 @@
             if (school?.value) params.set('school', school.value); if (level?.value) params.set('level', level.value);
             const cacheKey = (courses ? 'courses?' : 'lessons?') + params;
             let data = responseCache.get(cacheKey);
-            if (courses && completeCourses) {
-                const tokens = normalize(query).split(' ').filter(Boolean);
-                const items = completeCourses.filter(item => (!school.value || item.school_key === school.value) && (!level.value || item.stage_key === level.value) && tokens.every(token => normalize(item.name + ' ' + item.summary + ' ' + item.school_name).includes(token)));
-                data = { items: items.slice((page - 1) * 20, page * 20), total: items.length, page, has_more: page * 20 < items.length };
-            }
             if (!data) {
             const response = await fetch('/api/index.php/elearning/' + (courses ? 'courses' : 'lessons') + '?' + params, {
                 credentials: 'same-origin', headers: { Accept: 'application/json' }, signal: controller.signal,
             });
-            if (!response.ok) throw new Error(String(response.status));
+            if (!response.ok) {
+                const error = new Error(String(response.status)); error.status = response.status;
+                if (response.status === 429) {
+                    const header = response.headers.get('Retry-After');
+                    const delay = header && /^\d+$/.test(header) ? Number(header) * 1000 : Date.parse(header || '') - Date.now();
+                    retryAfter = Date.now() + (Number.isFinite(delay) && delay > 0 ? delay : 30000);
+                }
+                throw error;
+            }
             data = await response.json();
             responseCache.set(cacheKey, data);
             }
@@ -155,20 +157,25 @@
             }
         } catch (error) {
             if (current !== revision || error.name === 'AbortError') return;
-            results.replaceChildren();
-            status.textContent = 'تعذّر البحث دلوقتي. حاول تاني.';
-            showEmpty('البحث مش متاح دلوقتي', 'جرّب مرة تانية من الزر اللي فوق.');
-            retry.hidden = false;
+            const limited = error.status === 429;
+            status.textContent = limited ? 'الخدمة مشغولة شوية. جرّب تاني بعد لحظة.' : 'تعذّر تحميل الدروس. حاول تاني.';
+            if (!results.children.length) showEmpty(limited ? 'ناخد لحظة ونكمّل' : 'الدروس مش متاحة دلوقتي', 'تقدر تعيد المحاولة من الزر اللي فوق.');
+            retry.hidden = false; retry.disabled = limited;
+            clearTimeout(retryTimer);
+            if (limited) retryTimer = setTimeout(() => { retry.disabled = false; }, Math.max(0, retryAfter - Date.now()));
         } finally {
             if (current === revision) results.setAttribute('aria-busy', 'false');
         }
     }
 
-    // Match library search: react to typing and the native search-field clear
-    // control immediately. Cancellation/revision checks protect rapid input.
-    input.addEventListener('input', event => { if (!event.isComposing) search(); });
-    input.addEventListener('compositionend', () => search());
-    input.addEventListener('search', () => search());
+    // Abort stale results immediately; debounce typing to avoid request bursts.
+    function scheduleSearch(immediate = false) {
+        clearTimeout(inputTimer); invalidate();
+        inputTimer = setTimeout(() => search(), immediate ? 0 : 300);
+    }
+    input.addEventListener('input', event => { if (!event.isComposing) scheduleSearch(!input.value.trim()); });
+    input.addEventListener('compositionend', () => scheduleSearch());
+    input.addEventListener('search', () => scheduleSearch(true));
     retry.addEventListener('click', () => search(page, true));
     previous.addEventListener('click', () => search(page - 1, true));
     next.addEventListener('click', () => search(page + 1, true));
@@ -182,15 +189,9 @@
         search();
     }));
     if (reset) reset.addEventListener('click', () => { input.value = ''; school.value = ''; level.value = ''; syncChoices(); search(); input.focus(); });
-    if (window.ElearningEnrollment) window.ElearningEnrollment.catalog().then(items => {
-        completeCourses = items;
-        if (kind?.value === 'courses') search(page);
-    }).catch(() => { /* Individual public search responses remain available. */ });
     const initial = new URLSearchParams(window.location.search);
     input.value = (initial.get('q') || '').slice(0, 100);
     if (kind) { kind.value = initial.get('search_type') === 'courses' ? 'courses' : 'lessons'; school.value = subjects[initial.get('school')] ? initial.get('school') : ''; level.value = initial.get('level') || ''; if (!level.value) level.value = ''; [kind, school, level].forEach(el => el.addEventListener('change', () => search())); syncChoices(); }
-    if (input.value.trim() || kind?.value === 'courses') {
-        const requestedPage = Number(initial.get('page') || 1);
-        search(Number.isInteger(requestedPage) && requestedPage > 0 && requestedPage <= 100000 ? requestedPage : 1);
-    } else search();
+    const requestedPage = Number(initial.get('page') || 1);
+    search(Number.isInteger(requestedPage) && requestedPage > 0 && requestedPage <= 100000 ? requestedPage : 1);
 })();

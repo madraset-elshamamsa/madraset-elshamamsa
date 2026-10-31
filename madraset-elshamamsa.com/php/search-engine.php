@@ -1,5 +1,13 @@
 <?php
+require_once __DIR__ . '/../shared/local-search/LocalSearch.php';
 
+/** Local library metadata; retain field boundaries when concatenating table cells. */
+function phpLocalSearchText($value)
+{
+    return ' ' . LocalSearch::normalize(html_entity_decode(strip_tags((string) $value), ENT_QUOTES | ENT_HTML5, 'UTF-8')) . ' ';
+}
+
+// Legacy database/index spelling: keep stable for php/search-page.php.
 function phpProcessSearchStr($inputStr)
 {
     /* https://www.asalhi.info/paper10.pdf Table III */

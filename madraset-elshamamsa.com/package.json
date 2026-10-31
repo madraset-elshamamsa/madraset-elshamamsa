@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "vite",
     "dev:docker": "vite --host 0.0.0.0",
-    "build": "vite build",
+    "build:search": "node scripts/build-local-search.mjs",
+    "build": "npm run build:search && vite build",
     "preview": "vite preview --host",
     "test:visual": "playwright test",
     "test:visual:ai-beta": "playwright test tests/visual/ai-beta.spec.mjs"

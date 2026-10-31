@@ -64,7 +64,7 @@
         }
     }
     function filterReport(prefix) {
-        const term = get(prefix + '-search').value.trim().normalize('NFKC').toLocaleLowerCase('ar');
+        const term = LocalSearch.normalize(get(prefix + '-search').value);
         const rows = Array.from(get(prefix + '-rows').children);
         let visible = 0;
         rows.forEach(row => { row.hidden = !row.dataset.name.includes(term); if (!row.hidden) visible++; });
@@ -72,7 +72,7 @@
         const more = prefix === 'report' ? reportOffset : courseOffset;
         get(prefix + '-loaded').textContent = 'ظاهر: ' + visible;
     }
-    function tagReportItem(element, name) { element.dataset.name = name.normalize('NFKC').toLocaleLowerCase('ar'); }
+    function tagReportItem(element, name) { element.dataset.name = LocalSearch.normalize(name); }
     function resetAdmission() {
         if (get('admit').open) get('admit').close();
         admission = null;
@@ -228,7 +228,7 @@
         if (coordinator && !context.classes.length) get('class-setup').open = true;
         get('setup-hint').textContent = coordinator ? 'اختر أو أضف السنة، ثم الفصل، ثم المنهج. كل اختيار جديد يُحدد تلقائياً.' : 'اختر السنة والفصل لعرض المخدومين وتقارير الاختبارات.';
     }
-    function normalizedName(value) { return String(value).normalize('NFKC').toLocaleLowerCase('ar'); }
+    function normalizedName(value) { return LocalSearch.normalize(value); }
     function filterPreviewTeachers() {
         const selected = get('preview-teacher').value || String(previewTeacherId || '');
         const teachers = teacherDirectory.filter(t => Number(t.active));
@@ -1084,6 +1084,8 @@
     async function discoverStaff() {
         const epoch = privateEpoch;
         try {
+            const session = await window.ElearningApi.loadSession();
+            if (epoch !== privateEpoch || !session.authenticated) return;
             await request('staff_context');
             if (epoch !== privateEpoch) return;
             homeTab.hidden = false;

@@ -23,12 +23,17 @@ final class CourseCatalog
         $rows = LessonCatalog::filterRows($rows, $school, $stage);
         $query = LessonCatalog::normalize($query);
         if ($query !== '') {
-            $tokens = explode(' ', $query);
-            $rows = array_values(array_filter($rows, static function ($row) use ($tokens): bool {
-                $text = LessonCatalog::normalize($row['name'] . ' ' . strip_tags($row['summary'] ?? '') . ' ' . ($row['school_name'] ?? ''));
-                foreach ($tokens as $token) if (!str_contains($text, $token)) return false;
-                return true;
-            }));
+            $matches = [];
+            $prepared = LocalSearch::prepare($query);
+            foreach ($rows as $position => $row) {
+                $rank = LocalSearch::scorePrepared(LocalSearch::prepare($row['name']), $prepared, false);
+                $text = $row['name'] . ' ' . html_entity_decode(strip_tags($row['summary'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8') . ' ' . ($row['school_name'] ?? '');
+                if ($rank === null && LocalSearch::scorePrepared(LocalSearch::prepare($text), $prepared, false) !== null) $rank = 3;
+                if ($rank === null) $rank = LocalSearch::scorePrepared(LocalSearch::prepare($row['name']), $prepared);
+                if ($rank !== null) $matches[] = ['rank'=>$rank, 'position'=>$position, 'row'=>$row];
+            }
+            usort($matches, static fn($a, $b)=>[$a['rank'], $a['position']] <=> [$b['rank'], $b['position']]);
+            $rows = array_column($matches, 'row');
         }
         $total = count($rows);
         return ['items'=>array_map(static fn($row)=>array_merge(LessonCatalog::context($row), [

@@ -19,7 +19,7 @@ if (!isset($monasba))
                 echo "<tr><td scope='row' class='border-top border-bottom py-5'>";
                 require $_SERVER['DOCUMENT_ROOT'] . "/cards/la7nEntry.php";
                 echo "</td>";
-                echo "<td class='d-none'>" . phpProcessSearchStr($rowEntry["la7nText"]) . phpProcessSearchStr($rowEntry["SubCategory"]) . phpProcessSearchStr($rowEntry["Keywords"]) . "</td>";
+                echo "<td class='d-none'>" . phpLocalSearchText($rowEntry["la7nText"]) . phpLocalSearchText($rowEntry["SubCategory"]) . phpLocalSearchText($rowEntry["Keywords"]) . "</td>";
                 echo "</tr>";
             }
             ?>

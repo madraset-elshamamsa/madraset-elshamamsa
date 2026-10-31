@@ -215,7 +215,7 @@
                         echo "<tr><td scope='row' class='border-top border-bottom py-5'>";
                         include($_SERVER['DOCUMENT_ROOT'] . "/cards/wa3zaEntry.php");
                         echo "</td>
-                                <td class='d-none'>" . phpProcessSearchStr($rowEntry["Wa3zaTitle"]) . phpProcessSearchStr($rowEntry["Wa3ez"]) . phpProcessSearchStr($rowEntry["Tags"]) . "</td>
+                                <td class='d-none'>" . phpLocalSearchText($rowEntry["Wa3zaTitle"]) . phpLocalSearchText($rowEntry["Wa3ez"]) . phpLocalSearchText($rowEntry["Tags"]) . "</td>
                             </tr>";
                     }
                     ?>
@@ -239,7 +239,7 @@
     <!-- SCRIPTS -->
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
-    <script src="https://madraset-elshamamsa.com/js/search-engine.js"></script>
+    <script src="/js/search-engine.js?v=2"></script>
 
     <!-- MDBootstrap Datatables  -->
     <script src="http://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
@@ -271,21 +271,21 @@
                 $('input[type="search"]').on('input', scrollToDiv);
             });
 
-            $('.dataTables_filter input').unbind().keyup(function () {
+            $('.dataTables_filter input').off().on('input.localSearch search.localSearch', function () {
                 var e;
                 scrollToDiv(e);
                 var value = prepareSearchString($(this).val());
-                table.search(value).draw();
+                LocalSearch.searchTable(table, value);
             });
 
             // Searchbox in navbar: user inputs something
             $('#search-box').on('input', copySearchString);
             // Searchbox of datatable: Keyup
-            $('.dataTables_filter input').unbind().keyup(function () {
+            $('.dataTables_filter input').off().on('input.localSearch search.localSearch', function () {
                 triggerSearch();
             });
             // Searchbox of datatable: x
-            $('input').on('search', searchXClicked);
+
         });
 
         function copySearchString() {
@@ -310,7 +310,7 @@
             });
 
             value = prepareSearchString(value);
-            table.search(value).draw();
+            LocalSearch.searchTable(table, value);
             scrollToDiv(e);
         }
 
@@ -327,7 +327,7 @@
         });
 
         function searchTable(searchStr) {
-            table.search(searchStr).draw();
+            LocalSearch.searchTable(table, searchStr);
             var e;
             scrollToDiv(e);
         }

@@ -30,7 +30,7 @@
     <meta property="og:image" content="https://madraset-elshamamsa.com/apple-touch-icon.png" />
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
-    <link rel="stylesheet" href="/elearning/css/elearning-home.css?v=12" />
+    <link rel="stylesheet" href="/elearning/css/elearning-home.css?v=13" />
     <link rel="stylesheet" href="/elearning/css/elearning-staff.css?v=4" />
 </head>
 
@@ -67,11 +67,12 @@
     <script src="/elearning/js/elearning-enrollment.js?v=2"></script>
     <script src="/elearning/js/elearning-achievement-share.js?v=1"></script>
     <script src="/elearning/js/elearning-quiz-history.js?v=7"></script>
-    <script src="/elearning/js/elearning-staff.js?v=13"></script>
+    <script src="/js/search-engine.js?v=2"></script>
+    <script src="/elearning/js/elearning-staff.js?v=15"></script>
     <script src="/elearning/js/learner-preferences.js?v=2"></script>
     <script src="/elearning/js/elearning-home.js?v=11"></script>
     <script src="/elearning/js/elearning-dashboard.js?v=9"></script>
-    <script src="/elearning/js/elearning-search.js?v=7"></script>
+    <script src="/elearning/js/elearning-search.js?v=8"></script>
 </body>
 
 </html>

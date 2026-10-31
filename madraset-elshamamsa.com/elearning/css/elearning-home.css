@@ -62,7 +62,7 @@ html[data-mdb-theme="dark"] .el-home-page .btn-primary:hover { color: #fff; }
 .el-home-page .home-view-heading { border-bottom: 1px solid var(--home-border); }
 .el-home-page .home-view-heading h2 { font-weight: 700; }
 .el-home-page .home-nav__link i { margin-inline-end: 8px; }
-.el-home-page .home-nav__link.is-current { border-color: var(--home-blue); }
+.el-home-page .home-nav__link.is-current { border-color: var(--home-blue); box-shadow: inset 0 -3px 0 var(--home-blue); }
 /* MDB cannot set a minimum touch width for a conditional sixth navigation tab. */
 .el-home-page #home-library-tabs .nav-link { padding: 12px 22px; min-height: 48px; }
 .el-home-page #home-journey-enrollment { color: var(--home-ink); background: var(--home-soft); border-inline-start-color: var(--home-blue); }
@@ -166,7 +166,7 @@ html[data-mdb-theme="dark"] .home-art-night { display: block; }
     .el-home-page #learning-road, .el-home-page .home-details { scroll-margin-top: 115px; }
     .el-home-page .home-nav__link { flex: 1 0 60px; min-width: 60px; white-space: nowrap; font-size: .65rem; padding: 6px 8px; text-align: center; border-bottom: none; border-top: 2px solid transparent; }
     .el-home-page .home-nav__link i { display: block; margin: 0 0 5px; font-size: 1.1rem; }
-    .el-home-page .home-nav__link.is-current { border-top-color: var(--home-blue); }
+    .el-home-page .home-nav__link.is-current { border-top-color: var(--home-blue); box-shadow: inset 0 3px 0 var(--home-blue); }
     .el-home-page .home-nav > div { display: none; }
     .el-home-page .home-banner { min-height: 125px; }
     .el-home-page .home-banner__copy { padding: 16px; width: 70%; }
