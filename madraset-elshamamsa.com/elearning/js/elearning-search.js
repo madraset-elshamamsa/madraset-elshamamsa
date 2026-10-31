@@ -188,7 +188,7 @@
     }).catch(() => { /* Individual public search responses remain available. */ });
     const initial = new URLSearchParams(window.location.search);
     input.value = (initial.get('q') || '').slice(0, 100);
-    if (kind) { kind.value = initial.get('search_type') === 'courses' || !initial.get('q') ? 'courses' : 'lessons'; if (initial.get('search_type') === 'lessons') kind.value = 'lessons'; school.value = subjects[initial.get('school')] ? initial.get('school') : ''; level.value = initial.get('level') || ''; if (!level.value) level.value = ''; [kind, school, level].forEach(el => el.addEventListener('change', () => search())); syncChoices(); }
+    if (kind) { kind.value = initial.get('search_type') === 'courses' ? 'courses' : 'lessons'; school.value = subjects[initial.get('school')] ? initial.get('school') : ''; level.value = initial.get('level') || ''; if (!level.value) level.value = ''; [kind, school, level].forEach(el => el.addEventListener('change', () => search())); syncChoices(); }
     if (input.value.trim() || kind?.value === 'courses') {
         const requestedPage = Number(initial.get('page') || 1);
         search(Number.isInteger(requestedPage) && requestedPage > 0 && requestedPage <= 100000 ? requestedPage : 1);

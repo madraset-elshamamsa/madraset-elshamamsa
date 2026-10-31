@@ -11,10 +11,10 @@
                 <input class="form-control form-control-lg w-100 catalog-search-input" id="el-lesson-search-input" name="q" type="search" dir="rtl" maxlength="100" autocomplete="off" aria-controls="el-lesson-search-results" aria-describedby="el-lesson-search-status" placeholder="بتدوّر على إيه؟">
             </div>
             <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
-                <input id="el-search-kind" type="hidden" value="courses">
+                <input id="el-search-kind" type="hidden" value="lessons">
                 <fieldset class="catalog-kind d-flex gap-1 p-1 rounded-3 m-0"><legend class="visually-hidden">نوع النتائج</legend>
-                    <label class="catalog-choice flex-fill"><input class="visually-hidden" type="radio" name="catalog-kind" value="courses" checked><span class="d-flex align-items-center justify-content-center gap-2 rounded-3 px-3"><i class="fas fa-book-open" aria-hidden="true"></i> مناهج</span></label>
-                    <label class="catalog-choice flex-fill"><input class="visually-hidden" type="radio" name="catalog-kind" value="lessons"><span class="d-flex align-items-center justify-content-center gap-2 rounded-3 px-3"><i class="far fa-file-alt" aria-hidden="true"></i> دروس</span></label>
+                    <label class="catalog-choice flex-fill"><input class="visually-hidden" type="radio" name="catalog-kind" value="courses"><span class="d-flex align-items-center justify-content-center gap-2 rounded-3 px-3"><i class="fas fa-book-open" aria-hidden="true"></i> مناهج</span></label>
+                    <label class="catalog-choice flex-fill"><input class="visually-hidden" type="radio" name="catalog-kind" value="lessons" checked><span class="d-flex align-items-center justify-content-center gap-2 rounded-3 px-3"><i class="far fa-file-alt" aria-hidden="true"></i> دروس</span></label>
                 </fieldset>
                 <input id="el-search-school" type="hidden" value="">
                 <fieldset class="catalog-subjects d-flex flex-wrap gap-2 m-0"><legend class="visually-hidden">المادة</legend>
