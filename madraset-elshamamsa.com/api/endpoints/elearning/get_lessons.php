@@ -18,9 +18,7 @@ try {
     if (!is_string($query) || !preg_match('//u', $query) || preg_match_all('/./us', $query) > 100 || $page === false) {
         throw new InvalidArgumentException('Invalid query or page', 400);
     }
-    $result = LessonCatalog::normalize($query) === ''
-        ? LessonCatalog::searchRows([], $query, $page)
-        : (new LessonCatalog(db()->getConnection()))->search($query, $page, $school, $stage);
+    $result = (new LessonCatalog(db()->getConnection()))->search($query, $page, $school, $stage);
     echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 } catch (InvalidArgumentException $error) {
     http_response_code($error->getCode());

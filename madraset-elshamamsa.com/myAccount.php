@@ -2802,6 +2802,7 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
 
     <!-- MDBootstrap Datatables  -->
     <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
+    <script src="/js/search-engine.js?v=2"></script>
 
     <!--<script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>-->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
@@ -3045,7 +3046,10 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
                 "lengthChange": false
             });
 
-            //$('.mdb_upload').mdb_upload();
+            // Keep local saved-library searches consistent without changing table order.
+            $('#al7anTable, #ta2amolatTable, #taqsTable, #copticTable, #tari5Table, #quoteTable, #BibleTable, #verseTable, #cartoonTable, #wa3zaTable, #kotobTable, #ma3lomatTable').each(function () {
+                LocalSearch.bindTable($(this).DataTable());
+            });
 
         });
 

@@ -218,7 +218,7 @@
             <div id="al7anGrid" class="al7an-card-grid mb-5 pb-5">
                 <?php
                 while ($rowEntry = $resultAl7an->fetch_assoc()) {
-                    $searchKeywords = phpProcessSearchStr($rowEntry["la7nText"] . $rowEntry["Keywords"] . $rowEntry["La7nTitle"]);
+                    $searchKeywords = phpLocalSearchText($rowEntry["la7nText"] . " " . $rowEntry["Keywords"] . " " . $rowEntry["La7nTitle"]);
                     echo '<div class="al7an-grid-item" 
                                data-monasba="' . htmlspecialchars($rowEntry["Monasba"], ENT_QUOTES) . '" 
                                data-difficulty="' . $rowEntry["DifficultyLevel"] . '" 
@@ -252,7 +252,7 @@
     <!-- SCRIPTS -->
     <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
-    <script src="https://madraset-elshamamsa.com/js/search-engine.js"></script>
+    <script src="/js/search-engine.js?v=2"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -261,6 +261,7 @@
             const difficultyFilters = document.querySelectorAll('#difficultyFilters .filter-chip');
             const items = document.querySelectorAll('.al7an-grid-item');
             const noResults = document.getElementById('noResults');
+            const searchDocuments = new Map(Array.from(items, item => [item, LocalSearch.prepare(item.getAttribute('data-search'))]));
 
             let activeMonasba = 'all';
             let activeDifficulty = 'all';
@@ -268,14 +269,15 @@
 
             const applyFilters = () => {
                 let count = 0;
+                const preparedQuery = LocalSearch.prepare(searchQuery);
                 items.forEach(item => {
                     const monasba = item.getAttribute('data-monasba');
                     const difficulty = item.getAttribute('data-difficulty');
-                    const searchData = item.getAttribute('data-search');
+                    const searchData = searchDocuments.get(item);
 
                     const matchesMonasba = activeMonasba === 'all' || monasba === activeMonasba;
                     const matchesDifficulty = activeDifficulty === 'all' || difficulty === activeDifficulty;
-                    const matchesSearch = searchQuery === '' || searchData.includes(searchQuery);
+                    const matchesSearch = LocalSearch.scorePrepared(searchData, preparedQuery) !== null;
 
                     if (matchesMonasba && matchesDifficulty && matchesSearch) {
                         item.classList.remove('d-none');

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "replacements": {"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ى":"ي","ی":"ي","ک":"ك","ة":"ه"},
+  "marks": "[\\u0610-\\u061a\\u064b-\\u065f\\u0670\\u06d6-\\u06ed\\u0640]",
+  "minimumFuzzyLength": 4,
+  "twoEditLength": 8,
+  "maximumFuzzyLength": 40
+}

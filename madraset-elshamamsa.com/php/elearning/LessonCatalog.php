@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../elearning/lesson-routing.php';
+require_once __DIR__ . '/../../shared/local-search/LocalSearch.php';
 
 /** Public metadata only: never fetch lesson bodies or quiz definitions for search. */
 final class LessonCatalog
@@ -11,14 +12,11 @@ final class LessonCatalog
 
     public static function normalize(string $value): string
     {
-        $value = preg_replace('/[\x{0610}-\x{061A}\x{064B}-\x{065F}\x{0670}\x{06D6}-\x{06ED}\x{0640}]/u', '', $value) ?? '';
-        $value = strtr($value, ['أ'=>'ا', 'إ'=>'ا', 'آ'=>'ا', 'ٱ'=>'ا', 'ى'=>'ي', 'ی'=>'ي', 'ک'=>'ك']);
-        return trim(preg_replace('/\s+/u', ' ', strtolower($value)) ?? '');
+        return LocalSearch::normalize($value);
     }
 
     public function search(string $query, int $page, string $school = '', ?string $stage = null): array
     {
-        if (self::normalize($query) === '') return self::searchRows([], $query, $page);
         // The curriculum catalog is small. Normalize its published metadata in PHP
         // so Arabic matching does not depend on a server collation or a new index.
         $rows = $this->db->query(
@@ -53,24 +51,18 @@ final class LessonCatalog
 
     public static function searchRows(array $rows, string $query, int $page): array
     {
-        $query = self::normalize($query);
+        $query = LocalSearch::prepare($query);
         $matches = [];
-        if ($query !== '') {
-            $tokens = explode(' ', $query);
-            foreach ($rows as $position => $row) {
-                if (empty($row['to_publish']) || empty($row['course_id'])) continue;
-                $title = self::normalize((string) $row['name']);
-                $text = $title . ' ' . self::normalize(strip_tags((string) ($row['summary'] ?? '')));
-                foreach ($tokens as $token) {
-                    if (!str_contains($text, $token)) continue 2;
-                }
-                $titleOnly = true;
-                foreach ($tokens as $token) {
-                    if (!str_contains($title, $token)) $titleOnly = false;
-                }
-                $rank = $title === $query ? 0 : (str_contains($title, $query) ? 1 : ($titleOnly ? 2 : 3));
-                $matches[] = ['rank'=>$rank, 'position'=>$position, 'row'=>$row];
-            }
+        foreach ($rows as $position => $row) {
+            if (empty($row['to_publish']) || empty($row['course_id'])) continue;
+            $title = (string) $row['name'];
+            $text = $title . ' ' . html_entity_decode(strip_tags((string) ($row['summary'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $rank = LocalSearch::scorePrepared(LocalSearch::prepare($title), $query, false);
+            if ($rank === null && LocalSearch::scorePrepared(LocalSearch::prepare($text), $query, false) !== null) $rank = 3;
+            // Typo tolerance is limited to lesson titles, never long lesson summaries.
+            if ($rank === null) $rank = LocalSearch::scorePrepared(LocalSearch::prepare($title), $query);
+            if ($rank === null) continue;
+            $matches[] = ['rank'=>$rank, 'position'=>$position, 'row'=>$row];
         }
         usort($matches, static fn(array $a, array $b): int => [$a['rank'], $a['position']] <=> [$b['rank'], $b['position']]);
         $total = count($matches);
