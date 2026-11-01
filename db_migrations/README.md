@@ -83,3 +83,8 @@ write bounded by the reviewed historical candidate set. Confirm target, backup,
 actual key types, engines, utf8mb4 and Cairo date conventions. Roll back application
 support first and retain the additive state/history. No SQL has been executed by
 the agent. See [the approved implementation plan](../docs/Platform/elearning-enrollment-release-plan.md).
+
+
+## Marriage lesson 1093 — 021 and 022 (review only, 2026-10-31)
+
+`021_elearning_marriage_quiz.sql` seeds an inactive native quiz from the earlier eight questions: 1 quiz, 8 questions and 24 answers, or zero inserts when a key/lesson quiz already exists. It preserves all existing quiz/attempt rows and contains no publication or COMMIT. `022_elearning_marriage_cover.sql` separately prepares the originally requested cover image_url for exact lesson1093/slug/course only, capturing its old value. Both require target/schema/InnoDB/backup preflight and manual transaction inspection. Neither has been executed. See [SQL review and rollback](../docs/Platform/elearning-marriage-quiz-sql-review.md).
