@@ -66,6 +66,7 @@
             hint: node.querySelector('[data-sequence-hint]')?.textContent.trim() || '' }));
         if (!source || !ui || items.some(item => !item.label)) return null;
         const mode = root.dataset.sequenceMode || 'build';
+        const hintLabel = root.dataset.sequenceHintLabel || 'أسماء الأيام';
         let model;
         try { model = createModel(items.map(item => item.id), mode); } catch { return null; }
         const byId = Object.fromEntries(items.map(item => [item.id, item]));
@@ -117,7 +118,7 @@
         function render(focus) {
             const order = model.snapshot();
             list.replaceChildren(); bank.replaceChildren();
-            hint.textContent = hints ? 'أخفي أسماء الأيام' : 'أظهر أسماء الأيام كتلميح';
+            hint.textContent = hints ? 'أخفي ' + hintLabel : 'أظهر ' + hintLabel + ' كتلميح';
             hint.setAttribute('aria-pressed', String(hints));
             order.forEach((id, index) => {
                 const item = byId[id];
