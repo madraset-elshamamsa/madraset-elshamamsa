@@ -28,6 +28,8 @@
 .el-marriage [data-box-stop="oil"] { left:68%; top:47%; width:11%; height:15%; }
 .el-marriage [data-box-stop="crowns"] { left:20%; top:64%; width:27%; height:15%; }
 .el-marriage [data-box-stop="cloth"] { left:49%; top:64%; width:13%; height:15%; }
+.el-marriage [data-box-stop="advice"] { left:64%; top:64%; width:16%; height:15%; }
+/* Retain legacy geometry while reader assets deploy before the six-stop HTML. */
 .el-marriage [data-box-stop="table"] { left:64%; top:64%; width:16%; height:15%; }
 .el-marriage [data-object-list] .btn { font-size:.85rem; text-transform:none; }
 @media (max-width:480px) { .el-marriage__hotspot { min-width:24px; min-height:24px; } .el-marriage__marker { width:20px; height:20px; font-size:.7rem; } .el-marriage__visited { width:14px; height:14px; font-size:.75rem; } }
@@ -53,4 +55,34 @@
 [data-mdb-theme="dark"] .el-marriage [data-evaluated="wrong"] { color:var(--mdb-danger-text-emphasis) !important; }
 .el-marriage [data-answer-feedback]:empty, .el-marriage [data-audio-status]:empty { display:none; }
 .el-marriage[data-enhanced="true"] [data-answer-fallback] { display:none; }
+/* Ordered discovery and narration motion require state MDB does not provide. */
+.el-marriage [data-open-stop][aria-disabled="true"] { opacity:.4; cursor:not-allowed; }
+.el-marriage [data-open-stop][data-next-stop="true"] { outline:3px solid var(--mdb-success-text-emphasis); outline-offset:3px; background:var(--mdb-success-bg-subtle); color:var(--mdb-success-text-emphasis); }
+.el-marriage [data-box-stop][data-next-stop="true"] { background:transparent; }
+.el-marriage [data-scene] > figure { overflow:hidden; }
+.el-marriage [data-narration-image] { max-height:360px; }
+.el-marriage img[data-narrating="true"] { animation:el-marriage-narration 16s ease-in-out infinite alternate; transform-origin:50% 55%; }
+@keyframes el-marriage-narration { from { transform:scale(1) translateY(0); } to { transform:scale(1.025) translateY(-3px); } }
+/* SVG accents follow the photographed objects, with a separate motion per station.
+   They are decorative, never represent sacramental actions, and run only during audio. */
+.el-marriage__motion { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; display:none; overflow:hidden; }
+.el-marriage [data-scene][data-narrating="true"] .el-marriage__motion { display:block; }
+.el-marriage__glint { transform-box:fill-box; transform-origin:center; animation:el-marriage-glint 5s ease-in-out infinite; }
+.el-marriage__glint--1 { animation-delay:-1.7s; }
+.el-marriage__glint--2 { animation-delay:-3.3s; }
+.el-marriage__stitch { stroke-dasharray:80 230; animation:el-marriage-stitch 6s linear infinite; }
+.el-marriage__ribbon-trace { transform-origin:905px 630px; animation:el-marriage-ribbon 5s ease-in-out infinite alternate; opacity:.5; }
+.el-marriage__ring-trace { transform-origin:872px 579px; animation:el-marriage-ring 6s ease-in-out infinite; }
+.el-marriage__oil-ripple { transform-origin:1115px 620px; animation:el-marriage-oil 5s ease-in-out infinite; }
+.el-marriage__cloth-fold { animation:el-marriage-cloth 7s ease-in-out infinite alternate; opacity:.45; }
+.el-marriage__page { transform-origin:1012px 560px; animation:el-marriage-page 7s ease-in-out infinite; }
+.el-marriage__page-line { stroke-dasharray:50 120; animation:el-marriage-stitch 7s linear infinite; opacity:.7; }
+@keyframes el-marriage-glint { 0%,100% { opacity:.15;transform:scale(.65) rotate(-8deg); } 50% { opacity:.85;transform:scale(1.18) rotate(8deg); } }
+@keyframes el-marriage-stitch { from { stroke-dashoffset:0; } to { stroke-dashoffset:-310; } }
+@keyframes el-marriage-ribbon { from { transform:rotate(-2deg) translateX(-3px); } to { transform:rotate(2deg) translateX(5px); } }
+@keyframes el-marriage-ring { 0%,100% { opacity:.1;transform:scale(.9); } 50% { opacity:.7;transform:scale(1.35); } }
+@keyframes el-marriage-oil { 0%,100% { opacity:.1;transform:scaleX(.85); } 50% { opacity:.65;transform:scaleX(1.15) translateY(-4px); } }
+@keyframes el-marriage-cloth { from { transform:translate(-3px,-4px); } to { transform:translate(6px,5px); } }
+@keyframes el-marriage-page { 0%,15%,100% { opacity:0;transform:scaleX(.05) skewY(0deg); } 45% { opacity:.65;transform:scaleX(.85) skewY(-7deg); } 75% { opacity:.15;transform:scaleX(1) skewY(5deg); } }
+@media (prefers-reduced-motion:reduce) { .el-marriage__motion { display:none !important; } }
 @media (prefers-reduced-motion:reduce) { .el-marriage * { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }

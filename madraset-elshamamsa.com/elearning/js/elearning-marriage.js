@@ -16,10 +16,20 @@
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
     if (Array.isArray(saved.visited)) saved.visited.forEach(id => { if (validStops.has(id)) visited.add(id); });
-    if (Array.isArray(saved.correct)) saved.correct.forEach(id => { if (validQuestions.has(id)) correct.add(id); });
+    if (saved.revision === 2 && Array.isArray(saved.correct)) saved.correct.forEach(id => { if (validQuestions.has(id)) correct.add(id); });
   } catch { /* Browser storage is optional and never controls LMS completion. */ }
+  // Only a contiguous prefix can restore the ordered discovery journey.
+  let gap = false;
+  stops.forEach(stop => { if (!visited.has(stop.dataset.stop)) gap = true; if (gap) visited.delete(stop.dataset.stop); });
+  const frontier = () => { const next = stops.findIndex(stop => !visited.has(stop.dataset.stop)); return next < 0 ? stops.length : next; };
+  const canOpen = next => frontier() === stops.length || next === frontier() || (next === index && visited.has(stops[next]?.dataset.stop));
   const progress = () => {
     all('[data-open-stop]').forEach(link => {
+      const next = stops.findIndex(stop => stop.dataset.stop === link.dataset.openStop);
+      const allowed = canOpen(next);
+      link.setAttribute('aria-disabled', String(!allowed));
+      link.tabIndex = allowed ? 0 : -1;
+      link.dataset.nextStop = String(next === frontier());
       const label = link.querySelector('[data-visited-label]');
       if (label) label.hidden = !visited.has(link.dataset.openStop);
       if (link.hasAttribute('data-box-stop')) {
@@ -28,10 +38,12 @@
       }
     });
     one('[data-local-progress]').textContent = `راجعت ${digits.format(visited.size)} من ${digits.format(stops.length)} رموز، واتدرّبت على ${digits.format(correct.size)} من ${digits.format(validQuestions.size)} أسئلة. تقدر تعيدها في أي وقت.`;
-    try { localStorage.setItem(storageKey, JSON.stringify({ visited: [...visited], correct: [...correct] })); } catch { /* Keep learning available in memory. */ }
+    try { localStorage.setItem(storageKey, JSON.stringify({ revision: 2, visited: [...visited], correct: [...correct] })); } catch { /* Keep learning available in memory. */ }
   };
   const current = () => stage === 'tour' ? stops[index] : stages.find(item => item.dataset.stage === stage);
+  const stopNarrationMotion = () => all('[data-narrating]').forEach(image => image.removeAttribute('data-narrating'));
   const stopAudio = () => {
+    stopNarrationMotion();
     ticket += 1;
     if (player) { player.onerror = null; player.pause(); player.removeAttribute('src'); player.load(); }
     all('[data-audio-status]').forEach(item => { item.textContent = ''; });
@@ -40,10 +52,23 @@
     stopAudio();
     const card = current();
     if (!enabled || document.hidden || !card?.dataset.recording) return;
-    if (!player) { player = document.createElement('audio'); player.preload = 'none'; root.append(player); }
+    if (!player) {
+      player = document.createElement('audio'); player.preload = 'none'; root.append(player);
+      player.addEventListener('playing', () => {
+        if (!enabled || document.hidden || reduced.matches) return;
+        const image = stage === 'tour' ? one(`[data-scene="${stops[index].dataset.stop}"] img`) : current()?.querySelector('[data-narration-image]');
+        if (image) {
+          image.dataset.narrating = 'true';
+          const scene = image.closest('[data-scene]');
+          if (scene) scene.dataset.narrating = 'true';
+        }
+      });
+      ['pause', 'ended', 'error', 'waiting'].forEach(event => player.addEventListener(event, stopNarrationMotion));
+    }
     const revision = ticket;
     const failed = () => {
       if (revision !== ticket || card !== current()) return;
+      stopNarrationMotion();
       card.querySelector('[data-audio-status]').textContent = 'الشرح الصوتي غير متاح دلوقتي. تقدر تقرأ الشرح أو تضغط «اسمع تاني».';
     };
     player.onerror = failed;
@@ -99,9 +124,27 @@
     }
   };
   const focusTitle = item => { item.querySelector('h3,h4')?.focus({preventScroll: true}); };
+  let referenceFrame = null;
+  const removeReferenceVideo = () => {
+    referenceFrame?.remove(); referenceFrame = null;
+    const slot = one('[data-marriage-video]'); if (slot) slot.hidden = true;
+  };
+  const mountReferenceVideo = () => {
+    const slot = one('[data-marriage-video]');
+    if (!slot || referenceFrame) return;
+    // Fixed reference only: authored HTML remains inert and cannot supply a frame URL.
+    referenceFrame = document.createElement('iframe');
+    referenceFrame.src = 'https://www.youtube.com/embed/BNAd9rKfxeg?start=5';
+    referenceFrame.title = 'فيديو شرح طقس الإكليل — من الثانية الخامسة';
+    referenceFrame.allow = 'encrypted-media; picture-in-picture; fullscreen';
+    referenceFrame.referrerPolicy = 'strict-origin-when-cross-origin';
+    referenceFrame.allowFullscreen = true;
+    slot.replaceChildren(referenceFrame); slot.hidden = false;
+  };
   const updateStop = (next, {playback = true, focus = null, align = true, recordVisit = true} = {}) => {
     stopAudio(); cancelMotion();
-    index = Math.max(0, Math.min(stops.length - 1, next));
+    const requested = Math.max(0, Math.min(stops.length - 1, next));
+    index = canOpen(requested) ? requested : Math.min(frontier(), stops.length - 1);
     const selected = stops[index];
     stops.forEach(item => { item.hidden = item !== selected; });
     all('[data-scene]').forEach(item => { item.hidden = item.dataset.scene !== selected.dataset.stop; });
@@ -123,6 +166,7 @@
   const showStage = (id, {playback = true, focus = true} = {}) => {
     if (!stages.some(item => item.dataset.stage === id)) return;
     stopAudio(); cancelMotion(); stage = id;
+    if (id === 'sequence') mountReferenceVideo(); else removeReferenceVideo();
     stages.forEach(item => { item.hidden = item.dataset.stage !== id; });
     all('nav [data-stage-link]').forEach(link => {
       if (link.dataset.stageLink === id) link.setAttribute('aria-current', 'step');
@@ -160,6 +204,7 @@
   });
   all('[data-open-stop]').forEach(link => link.addEventListener('click', event => {
     event.preventDefault();
+    if (link.getAttribute('aria-disabled') === 'true') return;
     index = stops.findIndex(item => item.dataset.stop === link.dataset.openStop);
     if (stage !== 'tour') showStage('tour', {playback: false, focus: false});
     updateStop(index, {focus: true});
@@ -168,10 +213,11 @@
     if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
     const link = event.target.closest('[data-open-stop]'); if (!link) return;
     event.preventDefault();
-    const links = [...event.currentTarget.querySelectorAll('[data-open-stop]')];
+    const links = [...event.currentTarget.querySelectorAll('[data-open-stop]')].filter(item => item.getAttribute('aria-disabled') !== 'true');
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? links.length - 1 : Math.max(0, Math.min(links.length - 1, links.indexOf(link) + (event.key === 'ArrowLeft' ? 1 : -1)));
-    if (stage !== 'tour') { index = next; showStage('tour', {playback: false, focus: false}); }
-    updateStop(next, {focus: links[next]});
+    const selectedIndex = stops.findIndex(item => item.dataset.stop === links[next].dataset.openStop);
+    if (stage !== 'tour') { index = selectedIndex; showStage('tour', {playback: false, focus: false}); }
+    updateStop(selectedIndex, {focus: links[next]});
   };
   all('[data-object-list],.el-marriage__hotspots').forEach(nav => nav.addEventListener('keydown', navigateBox));
   one('[data-audio-toggle]').addEventListener('click', () => { enabled = !enabled; refreshAudio(); if (enabled) play(); else stopAudio(); });
@@ -200,19 +246,22 @@
     if (!reduced.matches && box.animate) reveal = box.animate([{opacity: .5, transform: 'scale(.98)'},{opacity: 1, transform: 'scale(1)'}], {duration:700,easing:'ease-out'});
     play();
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { stopAudio(); cancelMotion(); } });
-  window.addEventListener('pagehide', () => { stopAudio(); cancelMotion(); });
-  window.addEventListener('beforeunload', () => { stopAudio(); cancelMotion(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { stopAudio(); cancelMotion(); removeReferenceVideo(); }
+    else if (stage === 'sequence') mountReferenceVideo();
+  });
+  window.addEventListener('pagehide', () => { stopAudio(); cancelMotion(); removeReferenceVideo(); });
+  window.addEventListener('beforeunload', () => { stopAudio(); cancelMotion(); removeReferenceVideo(); });
   window.addEventListener('resize', () => fit()); window.visualViewport?.addEventListener('resize', () => fit());
   window.addEventListener('scroll', () => {
     if (framePending) return; framePending = true;
     requestAnimationFrame(() => { framePending = false; fit(); });
   }, {passive:true});
-  reduced.addEventListener('change', () => { if (reduced.matches) cancelMotion(); });
+  reduced.addEventListener('change', () => { if (reduced.matches) { cancelMotion(); stopNarrationMotion(); } });
   const enterHash = () => {
     const hash = window.location.hash.slice(1);
-    const selected = stops.find(item => item.id === hash);
-    if (selected) { index = stops.indexOf(selected); showStage('tour', {playback:false,focus:false}); }
+    const selected = stops.find(item => item.id === hash || (item.dataset.stop === 'advice' && hash === 'marriage-advice'));
+    if (selected) { const requested = stops.indexOf(selected); index = canOpen(requested) ? requested : Math.min(frontier(), stops.length - 1); showStage('tour', {playback:false,focus:false}); }
     else showStage(stages.find(item => item.id === hash)?.dataset.stage || 'start', {playback:false,focus:false});
   };
   window.addEventListener('hashchange', enterHash);

@@ -133,3 +133,8 @@ Related: [pattern library](elearning-pattern-library.md),
 [pilot briefs](elearning-pattern-pilots.md),
 [base Holy Week activity](elearning-holy-week-activity.md),
 [content pipeline](elearning-content-pipeline.md).
+
+
+## Marriage 1093 local reuse — 2026-10-31
+
+The approved local v4 revision registers marriage-prayer-1 and marriage-prayer-2 markers for two build-mode rounds (7 + 6 events). Optional data-sequence-hint-label customizes hint text using textContent; absent labels retain the published Holy Week default. State remains page-local and ungraded. See elearning-marriage-activity.md for source, verification and release boundaries. This revision is not published.
