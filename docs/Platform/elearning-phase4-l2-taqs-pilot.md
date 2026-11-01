@@ -1,6 +1,6 @@
 # Phase 4: L2 Taqs classroom quiz pilot
 
-> Last updated: 2026-10-21 (Africa/Cairo) | Status: Migration 015 verified in production; application release and classroom launch pending
+> Last updated: 2026-10-20 (Africa/Cairo) | Status: Preparation approved; classroom launch pending
 
 ## Scope and evidence
 
@@ -8,18 +8,6 @@ Pilot three reviewed quizzes from course **102** with primary 1 and 2 learners,
 then collect coordinator/teacher feedback before expanding to five or the whole
 course. Five short single-answer questions per lesson remain the agreed format.
 These are learning and follow-up results, not formal annual grades.
-
-The user subsequently selected **course-wide visibility of everyone who submits**.
-The default teacher flow no longer needs a roster or learner account linking.
-The [course-report extension](elearning-course-reports-plan.md) is implemented and
-verified locally, but is not deployed. The user manually applied migration 015
-after confirming backup on 2026-10-21. Production postflight confirms the expected
-table, indexes, both foreign keys and CHECK constraint, zero course grants and
-two attempts (also two before migration). See the linked implementation record
-for evidence and remaining prerequisite limits. Application release and live
-permission checks remain pending. Production findings below describe the
-earlier class-report system and do not establish the extension is live. Existing
-full-roster/year reports remain an optional separate mode; no attempts are migrated.
 
 On 2026-10-20 the user approved the four-file documentation plan with
 `PLAN_APPROVED SQL_APPROVED MIGRATION_APPROVED ARCHITECTURE_APPROVED`. This
@@ -123,22 +111,14 @@ IDs are deliberately omitted from this record.
    Keep that acceptance in the authoring workflow; a general implementation
    keyword does not supply educator review.
 2. Identify which existing teacher is the pilot teacher and make a teacher-only
-   session available for assigned-course/report checks after the approved release.
-   Confirm cohort size, session and feedback dates. Class/year setup is optional
-   when using the new all-time course report; existing class grants do not imply
-   permission to view every course submitter.
+   session available for assigned-class/report checks. Confirm whether the
+   observed class/year is the actual cohort, its size, session and feedback dates.
 3. Provide a designated learner session for any new-submission rehearsal. The
    existing coordinator account has one lifetime attempt remaining, deliberately
    preserved. Do not use it for further diagnostic submissions by assumption.
 4. After content acceptance, review an exact private handoff/activation and any
    reader-navigation release scope for the selected lessons. These artifacts and
    operations are not authorized merely by completing this documentation.
-
-5. Course-report implementation/architecture and subsequent SQL preparation are
-   approved. Migration 015 was manually applied and its production postflight
-   verified on 2026-10-21. Check remaining prerequisite contracts and review the
-   exact application release inventory. Release, live course grants and activation
-   remain separately scoped actions.
 
 Until these inputs arrive, the production read checks and preparation are complete
 for the available session; classroom execution, new submission testing and feedback
@@ -187,13 +167,13 @@ account IDs, roster names and screenshots of children out of public PRs.
 | Required input | Owner | Current state |
 | --- | --- | --- |
 | Pilot teacher and coordinator; stable account IDs | Coordinator | Pending |
-| Cohort size, session and feedback dates; optional class/year | Coordinator and teacher | Pending; no class required for the new all-time course view |
+| Cohort size, class/year, dates and feedback date | Coordinator and teacher | Pending |
 | Target URL/environment and exact deployed release | Maintainer | Production selected by coordinator on 2026-10-20; exact URL/release pending confirmation |
-| Inclusive start / exclusive end dates in Africa/Cairo | Coordinator | Required only when a year filter or optional class view is used |
+| Inclusive start / exclusive end dates in Africa/Cairo | Coordinator | Pending |
 | Three lesson-specific educator reviews and media decision | Educator and coordinator | Incense coordinator acceptance only; other reviews pending; text/images selected and audio deferred on 2026-10-20 |
 | Target schema compatibility (003/005/013 report requirements, 009 gamification, 014 staff schema), legacy timestamp semantics and settings | Maintainer | Pending independent confirmation; do not assume or reapply migrations |
 | Backup/restore readiness and exact current quiz rows/definitions/publication state | Maintainer | Pending |
-| Coordinator identity and active teacher/course grants | Maintainer/coordinator | Existing coordinator verified; new course grants not installed or issued |
+| Coordinator provisioning and active teacher/class grants | Maintainer/coordinator | Pending live verification |
 | Recorded rehearsal and decision to start the class | Coordinator and teacher | Pending |
 
 SQL review/preparation requires an exact scope under `SQL_APPROVED`; execution
@@ -206,30 +186,23 @@ can trigger production deployment. Structural changes require their own
 
 ## Short coordinator/teacher runbook
 
-This course-wide procedure applies **after** the separately authorized storage and
-application release. Until then, production only has the earlier class workflow.
-Application code ships through a PR to `main` and the existing CD workflow,
-not a manual PHP upload. Migration 015 is already applied; CD must not rerun it.
-
 1. **Prepare.** Complete the gates above. Use the current deployed release and
    designated test accounts for rehearsal; earlier attempts count toward the cap.
    Do not spend children's attempts on diagnostics.
-2. **Authorize the course.** As coordinator, open `/elearning/Staff/`. In teacher
-   permissions, select the reviewed teacher account and grant access to course
-   **102** through **صلاحيات تقارير المناهج**. Existing class access is separate.
-   Confirm the teacher's own session can access that course. The coordinator can
-   choose **عرض واجهة المدرّس بحسابي الحالي** for presentation, without impersonation.
-3. **Choose the quiz.** Use **تقارير اختبارات المنهج → المنهج → الدرس والاختبار**.
-   Leave **كل الوقت** selected, or choose a reviewed academic-year filter. Signed-in
-   submitters appear automatically with their account name/ID; no learner linking
-   is needed. The report cannot identify absent/non-submitting classroom children.
-   Use **الفصل وقائمة الطلاب** only when a full roster is specifically needed;
-   its manual stable-ID links and year/class setup retain their original behavior.
+2. **Set up the class.** Open `/elearning/Staff/`. Under **١. السنة الدراسية**,
+   select the existing year or use **إضافة سنة جديدة**. Verify Cairo boundaries.
+   Under **٢. الفصل**, select/create the class for that year. Under **٣. المنهج**,
+   add course **102** if absent. Do not create duplicate years/classes to repair
+   a loading error. In **إدارة المنسّق: صلاحيات المدرّسين**, activate the teacher's
+   exact account and grant that class-year access. Confirm the teacher's view.
+3. **Enter the full roster.** Open **إدارة قائمة الطلاب**, including children
+   without accounts. For each link, obtain the stable ID, use **راجع الحساب بهذا
+   الرقم**, confirm ID/name, then save. Never infer links from names or emails.
+   Leave uncertain rows unlinked and record linking time/corrections privately.
 4. **Rehearse.** Complete the learner and teacher checks below. In staging use
-   A with two known submissions (40%, then 80%) and B without a submission.
-   A appears automatically and contributes only the 40% first attempt to the
-   question summary; B is absent from the course report. Test full-roster statuses
-   and corrected links only in the optional class workflow.
+   A with two known submissions (40%, then 80%), B linked without submission,
+   and an unlinked row. A should contribute only the 40% first attempt to the
+   question summary. Use a separate C account for corrected-link checks.
 5. **Run the cohort.** Teacher explains that quizzes are optional, untimed and
    allow three lifetime submissions per account/quiz; adult help is acceptable.
    Each child uses their own account, including siblings sharing a phone.
@@ -237,10 +210,9 @@ not a manual PHP upload. Migration 015 is already applied; CD must not rerun it.
    website sends no assignments or reminders. Start with 1021, then 1020/1029
    once rehearsal and content gates pass. Only Incense's `#quiz` tab/deep-link
    behavior has recorded release evidence; confirm navigation for each lesson.
-6. **Follow up.** Select course/quiz/period, inspect submitter results, saved attempt
-   detail and first-attempt summary. Use the teacher's separate attendance knowledge
-   for follow-up with children who never submitted. Collect the form below through
-   the coordinator. Review the
+6. **Follow up.** Select year/class/quiz, inspect the full roster, saved attempt
+   detail and first-attempt summary. Contact unlinked families separately from
+   non-submitters. Collect the form below through the coordinator. Review the
    cohort before adding lessons or expanding to the whole course.
 
 ## Practical learner acceptance
@@ -272,25 +244,6 @@ Unchecked cases are pending, not failures or passes inferred from earlier tests.
   Cairo date once across quizzes and lesson activity.
 
 ## Practical teacher acceptance
-
-For the course-wide flow after release:
-
-- [ ] Actual teacher sees only granted courses; ordinary learners cannot read
-  course results. Grant/role revocation denies fresh requests. Coordinator preview
-  labels the real role and grants no new authority. Nested foreign IDs are denied.
-- [ ] An unlinked account's first submission appears without a roster entry.
-  A non-submitting account does not appear. Totals count distinct submitters and
-  scoped attempts; first/best, lifetime remaining and saved detail agree.
-- [ ] All-time is default. Optional year boundaries filter results without resetting
-  the lifetime cap. First-attempt summary counts each submitting account once per
-  scope and preserves saved definition groups, missing-evidence and retraction rules.
-- [ ] Paging, rapid course/quiz/year changes and year selection during slow quiz-list
-  loading work; stale private data never returns beneath a new scope. Phone cards,
-  keyboard/focus, both themes and readable unavailable/empty/retry states work.
-
-The following checks apply to the retained **optional class/roster flow**. They are
-not launch prerequisites for a course-only cohort; record them separately rather
-than treating absent non-submitter/unlinked rows in a course report as a defect.
 
 - [ ] Teacher sees only assigned classes; ordinary learners see no private staff
   data. In staging, altered foreign class/roster/attempt IDs are denied; fresh
@@ -334,15 +287,14 @@ Ratings: **1 = very difficult/unhelpful; 5 = very easy/useful**; allow **not tri
 | Device/browser; connection; adult assistance needed | |
 | Question clarity (1–5): what word, choice, image or explanation confused the child? | |
 | Phone usability (1–5): where did reading, playback, selection, review or submission become difficult? | |
-| Setup effort: time to grant teacher/course access; any learner setup difficulty. Optional roster mode: minutes per link, source of IDs and corrections. Mark linking not needed for course-only reports. | |
+| Linking effort: minutes per learner, source of the account ID, lookup/correction problems and adult help | |
 | Report usefulness (1–5): could the teacher distinguish unlinked/non-submitting children and choose follow-up teaching? | |
 | Attempts: used/remaining understood? Was the three-attempt cap an obstacle? | |
 | Observed result: completed / stopped / needed help; approximate minutes | |
 | One change needed before expansion; optional private evidence reference | |
 
 Coordinator closes the pilot with counts invited/participated/completed, clarity
-issues by question, phone failures, teacher/course setup time (and linking time/
-correction count only if optional roster mode was used),
+issues by question, phone failures, median linking time and correction count,
 teacher usefulness ratings and actionable follow-up. Report denominators and
 missing feedback explicitly; participation is not independent mastery.
 

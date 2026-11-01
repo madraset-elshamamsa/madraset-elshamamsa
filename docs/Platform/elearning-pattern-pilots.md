@@ -1,6 +1,18 @@
 # Lesson pattern pilots
 
-> Last updated: 2026-10-28 | Status: Local gallery and three existing examples available; new flows remain proposed
+> Last updated: 2026-11-01 | Status: Consolidated pilot decisions; local, held and released scopes distinguished
+
+## Current reconciliation — 2026-11-01
+
+Use the [Design Library and full lesson tracker](elearning/template-tracker.md) for current consolidated decisions, examples and proposals. Older dated sections below remain the historical baseline.
+
+- **P04 / Holy Week 1019:** four-event drag/drop builder was released, with live checks reported in the referenced chat; website PR 178 and content PR 46. The original teaching and five revision questions were retained.
+- **P05:** Simoti recall/reveal was evaluated and not adopted for chanting. The replacement is L5 conversation reader1053 with checked writing from audio or a situation. User approval covers presentation, five situations and seven recordings; deployment is explicitly held because 11 of 18 phrases lack matched recordings. L4 is a later adaptation; younger activities remain unchanged.
+- **P06 / Books 1029:** two comparisons and four explanatory situations exist as a local preview. Human review of new wording and the adult/teacher adaptation remains pending. The base lesson retains its primary 1–2 identity.
+- **A11–A15:** saved placement, missing-part, completion, image-puzzle and crossword ideas. They are proposals. The tracker adds A16–A18 and W01–W12 as clearly marked online/print ideas, without changing runtime catalogs or quiz support.
+- **Assessment:** existing public practice and local checked writing do not establish a published graded quiz. Q05–Q08 remain grading extensions. Technical checks are not learner-effectiveness results.
+
+The original library started with 24 entries. The saved P05 backlog expanded it to 29; the Design Library now describes 32 online recipes (T01–T06, A01–A18, Q01–Q08) and 12 print/workbook ideas. Stable IDs are preserved. These are documentation counts, not component or deployment counts.
 
 ## Scope and evidence
 
@@ -26,7 +38,7 @@ scoped CSS/JS and its metadata registry are the new local runtime files.
 | P01 | Letters 1003; early primary. Numbers 1018 is a secondary quantity variant | T01; A01, A02 | Existing examples; extract and evaluate a reusable recipe |
 | P02 | Iconostasis 1020; early primary, with optional adult beginner presentation | T06; A03, Q02 | Existing guided scene; evaluate explanation → practice → recap |
 | P03 | Conversation 1010; early primary; optional teen/adult wording | T03; A04, A05, Q04 | Existing matching/contextual practice; distinguish practice from proposed assessment |
-| P04 | Holy Week 1019; preparatory/secondary and adult learners | T02; A07, Q01; Q06 later | Published base lesson and four-event drag/drop builder |
+| P04 | Holy Week 1019; preparatory/secondary and adult learners | T02; A07, Q01; Q06 later | Local sequence-oriented lesson; reconstruct-order activity is proposed |
 | P05 | Simoti candidate; `al7an-e3dady-simoti`; teens/adults | T04; A06, A10, Q03 | MDX inspected; canonical delivery and recording/segments require reconciliation |
 | P06 | Liturgical Books 1029; adult/teacher adaptation of primary teaching | T05; A08, A05, A10, Q04; Q05 later | Existing gallery; comparison/application presentation is proposed |
 
@@ -46,7 +58,7 @@ hashes; do not update them merely because another source edition exists.
 | P01 | `.worktrees/holy-week-content/content/elearning/coptic-primary-1-2/coptic-primary-1-2-letters.mdx`; content main `INTERACTIVE-LESSONS.md` | Letters: `L2-Primary-1&2.docx`, metadata pages 28–46. Historical source hash is recorded in MDX; broad/overlapping source ranges need boundary review before re-extraction |
 | P02 | `.worktrees/content-iconostasis/content/elearning/taqs-primary-1-2/taqs-primary-1-2-iconostasis.mdx`; [activity record](elearning-iconostasis-activity.md) | `L2-Primary-1&2.docx`, printed 9–10; v4 PDF 10–11; recorded source hash begins `6ba8747d` |
 | P03 | `.worktrees/holy-week-content/content/elearning/coptic-primary-1-2/coptic-primary-1-2-conversation-words.mdx`; [activity record](elearning-conversation-activity.md) | `L2-Primary-1&2.docx`, historical metadata page 45; later PDF boundary differs. Nine reviewed phrases; historical and current source editions are distinct |
-| P04 | `.worktrees/holy-week-content/content/elearning/taqs-e3dady/taqs-e3dady-holy-week-rite.mdx`; `migration/elearning/holy-week-activity-review.json` in that worktree | `L5-E3dady.docx`, printed 7 / v2 PDF 8. Ledger maps reader 1019; base publication is recorded in `elearning-holy-week-activity.md`; the older ledger retains its historical accepted/release-pending status; historical hash begins `a08fcb9d`, current-local hash `27926146` |
+| P04 | `.worktrees/holy-week-content/content/elearning/taqs-e3dady/taqs-e3dady-holy-week-rite.mdx`; `migration/elearning/holy-week-activity-review.json` in that worktree | `L5-E3dady.docx`, printed 7 / v2 PDF 8. Ledger maps reader 1019 and records content accepted/release pending; historical hash begins `a08fcb9d`, current-local hash `27926146` |
 | P05 | `C:/Users/Yoga/.codex/worktrees/e009/madraset-elshamamsa-content/content/elearning/al7an-e3dady/al7an-e3dady-simoti.mdx` | `L5-E3dady.docx`, metadata page 74, source hash begins `27926146`; `qaStatus: approved` is source metadata, not approval of this new listening pilot |
 | P06 | `.worktrees/liturgical-books-content/content/elearning/taqs-primary-1-2/taqs-primary-1-2-liturgical-books.mdx`; [activity](elearning-liturgical-books-activity.md) and [later portrait record](elearning-liturgical-books-portrait-release.md) | `L2-Primary-1&2.docx`, printed 17–19 / v4 PDF 18–20; historical hash begins `d11b53c5`. Adult use is an audience adaptation; retain the original primary course identity |
 
@@ -155,13 +167,8 @@ completion coupling is introduced.
 
 **Quiz companion:** begin with Q01 single-choice about a taught relationship.
 Q06 graded ordering needs an explicit scoring/equivalent-order design first.
-Reader 1019 was selected and compared with the live lesson. The user approved the
-“ابنِ المسار” prototype and architecture. The local implementation uses four events:
-دخول أورشليم → تأسيس الإفخارستيا → الصليب → انتظار القيامة. It preserves the map,
-Friday hours, source teaching and all five MCQs. See the
-[implementation and verification record](elearning-sequence-pattern.md).
-Published on 2026-10-28 after separate `MIGRATION_APPROVED`; see the release record
-above. Estimated complexity: medium–high.
+Confirm selection of reader 1019 and inspect current work before implementing.
+Estimated complexity: medium–high; source presentation already exists locally.
 
 ## P05 — Listen, understand, rehearse: Simoti candidate
 

@@ -65,6 +65,33 @@ A teacher's review of quiz participation, results, and common misunderstandings
 among the students on a class year's roster.
 _Avoid_: Public leaderboard, formal gradebook
 
+## Lesson design language
+
+**Lesson template**:
+A reusable teaching flow that arranges explanation, exploration, practice and
+recap into a whole lesson for a particular learning objective.
+_Avoid_: Activity alone, fixed visual skin
+
+**Activity pattern**:
+A reusable interaction within a lesson that helps the learner explore, rehearse
+or apply a specific idea. Its use as practice does not make it a graded quiz.
+_Avoid_: Whole lesson, quiz attempt
+
+**Quiz format**:
+The way a lesson quiz asks for and evaluates an answer, distinct from the
+teaching flow and the visual presentation of the question.
+_Avoid_: Practice game, lesson template
+
+**Lesson pattern library**:
+The shared collection of lesson templates, activity patterns and quiz formats,
+with guidance for choosing them and examples of their use in lessons.
+_Avoid_: Learner course catalog, content editor
+
+**Pattern pilot**:
+A use of a proposed template, activity pattern or quiz format in a named lesson
+to evaluate its teaching value and usability before wider reuse.
+_Avoid_: Published lesson, automatic approval
+
 ## Content publishing language
 
 **Core website content**:

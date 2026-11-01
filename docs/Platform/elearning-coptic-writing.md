@@ -1,6 +1,6 @@
 # Coptic sentence-writing practice
 
-> Last updated: 2026-10-23 | Status: Implemented; deployment tracked by the release PR
+> Last updated: 2026-10-23 | Status: Local implementation; not published
 
 Lesson 1052 provides **أقرأ الدرس / أجرّب الكتابة** stages using the same wrapping
 MDB stage-button pattern as lesson 1093 (Marriage). The writing stage hides
@@ -130,12 +130,9 @@ state. Inspect 320/390/768/1280px in both themes, both reader fonts, focus order
 screen-reader labels and reduced motion. Run the existing relevant reader tests,
 JavaScript syntax checks, PHP lint when available, and the site asset build.
 
-The live lesson could not be reached during initial exploration. During release
-preparation its public reader returned HTTP 200 with title **رشم الصليب | قبطي إعدادي**.
-The user approved production deployment and the existing workflow's R2 uploads
-on 2026-10-23 using `PLAN_APPROVED` and `MIGRATION_APPROVED`. Production reader
-integration and the `#writing` deep link must be checked after deployment.
-No SQL, canonical lesson content, workflow or credential changes are included.
+The live lesson could not be reached during initial exploration. Its real PHP
+reader layout and production integration still require a working PHP/database
+preview before publication. No production upload is authorized by this change.
 
 Local verification on 2026-10-23: the input/scoring checks, JavaScript syntax
 checks, asset build and Edge component browser checks passed. Browser checks

@@ -1,6 +1,18 @@
 # eLearning lesson pattern library
 
-> Last updated: 2026-10-28 | Status: Local author gallery; P04 four-event builder published
+> Last updated: 2026-11-01 | Status: Consolidated pilot decisions; local, held and released scopes distinguished
+
+## Current reconciliation — 2026-11-01
+
+Use the [Design Library and full lesson tracker](elearning/template-tracker.md) for current consolidated decisions, examples and proposals. Older dated sections below remain the historical baseline.
+
+- **P04 / Holy Week 1019:** four-event drag/drop builder was released, with live checks reported in the referenced chat; website PR 178 and content PR 46. The original teaching and five revision questions were retained.
+- **P05:** Simoti recall/reveal was evaluated and not adopted for chanting. The replacement is L5 conversation reader1053 with checked writing from audio or a situation. User approval covers presentation, five situations and seven recordings; deployment is explicitly held because 11 of 18 phrases lack matched recordings. L4 is a later adaptation; younger activities remain unchanged.
+- **P06 / Books 1029:** two comparisons and four explanatory situations exist as a local preview. Human review of new wording and the adult/teacher adaptation remains pending. The base lesson retains its primary 1–2 identity.
+- **A11–A15:** saved placement, missing-part, completion, image-puzzle and crossword ideas. They are proposals. The tracker adds A16–A18 and W01–W12 as clearly marked online/print ideas, without changing runtime catalogs or quiz support.
+- **Assessment:** existing public practice and local checked writing do not establish a published graded quiz. Q05–Q08 remain grading extensions. Technical checks are not learner-effectiveness results.
+
+The original library started with 24 entries. The saved P05 backlog expanded it to 29; the Design Library now describes 32 online recipes (T01–T06, A01–A18, Q01–Q08) and 12 print/workbook ideas. Stable IDs are preserved. These are documentation counts, not component or deployment counts.
 
 ## Purpose and approval
 
@@ -18,11 +30,6 @@ gallery code, lesson edits, assessment changes or publication. On 2026-10-27 a
 separate `PLAN_APPROVED` authorized the local gallery, 24-entry registry, three
 existing example wrappers, scoped CSS/JS and updates to this catalog/pilot record.
 It does not authorize new teaching, grading, source-fragment edits or publication.
-
-On 2026-10-28, `ARCHITECTURE_APPROVED` authorized adoption of the selected Holy Week
-“ابنِ المسار” prototype: canonical inert fragment, website mirror, reusable runtime,
-conditional reader assets and gallery wiring. The accepted addition was published to reader 1019 on 2026-10-28 after separate
-`MIGRATION_APPROVED`; the author gallery remains local. See [implementation and verification](elearning-sequence-pattern.md).
 
 The initial catalog contains **24 entries: six lesson templates, ten activity
 patterns and eight quiz formats**. An entry is a design recipe, not a claim that
@@ -127,7 +134,7 @@ They do not record quiz attempts or mark official lesson completion.
 | A04 Pair matching | Connect phrase/meaning or object/function. Select either side, then its partner; dragging is optional. Primary onward. | Reviewed pairs, mismatch explanation; two-button keyboard/touch path | Existing Conversation/Numbers examples; R01/R06; P03 |
 | A05 Contextual choice | Apply teaching to a short situation, choose a response and read why. All ages, with picture-led child prompts. | Reviewed scenario, alternatives and explanations; native answer buttons | Existing Conversation example; R01/R03/R05; P03 and P06 |
 | A06 Listen and rehearse | Connect sound, passage and meaning. Play a section, inspect aligned words, repeat voluntarily and replay. Coptic/Al7an across ages. | Reviewed audio/segment map and complete text; no-audio reading path | Conversation has phrase audio; segmented hymn flow proposed; R01/R02; P05 |
-| A07 Reconstruct a sequence | Recall meaningful order. Move events with up/down controls, check, inspect a misplaced relationship and retry. Older children/adults; fewer items for younger learners. | Reviewed order and explanations; ordered teaching list and non-drag controls | Holy Week has published sequence teaching; four-event reconstruction implemented locally; R01/R03; P04 |
+| A07 Reconstruct a sequence | Recall meaningful order. Move events with up/down controls, check, inspect a misplaced relationship and retry. Older children/adults; fewer items for younger learners. | Reviewed order and explanations; ordered teaching list and non-drag controls | Holy Week has local sequence-oriented teaching; reconstruction proposed; R01/R03; P04 |
 | A08 Compare by criteria | Distinguish related items. Select two items, compare named properties, then apply the distinction to a case. Older children, adults/teachers. | Reviewed criteria and cases; stacked comparison on mobile | Liturgical Books gallery is a starting example; comparison proposed; R01/R03; P06 |
 | A09 Build a sentence | Understand phrase structure and Coptic spelling. Assemble or enter reviewed segments with hints for letters/marks. Primary onward, including adult beginners. | Reviewed sentence, segmentation, accepted marks; complete sentence remains readable | Existing local Coptic Writing registry, lesson 1052; R01; P07 follow-up mapping |
 | A10 Recall then reveal | Retrieve a taught meaning before revealing explanation. Say/think an answer, choose Reveal, compare and optionally retry. Readers/assisted learners; adult-friendly variant. | Reviewed prompt/answer, native Reveal control; readable answer fallback | Proposed as a shared pattern; R02/R03; P05 hymn meaning and P06 function recall |
@@ -174,7 +181,7 @@ review without making every worktree current.
 | Liturgical Books 1029 | Connected gallery, reading cards, visual choices | [Activity record](elearning-liturgical-books-activity.md) is local review; [later portrait release record](elearning-liturgical-books-portrait-release.md) covers a specific update; current whole-lesson release not audited here |
 | Marriage 1093 | Object exploration and ordered rite | Local implementation/review in [activity record](elearning-marriage-activity.md); no publication inferred |
 | Coptic Writing 1052 | Data-defined phrases, keyboard, combining-mark feedback | Explicitly local/not published in [writing record](elearning-coptic-writing.md) |
-| Holy Week 1019 | Seven-day/six-hour navigation and teaching | Base lesson published; new optional four-event builder implemented locally; see [sequence implementation](elearning-sequence-pattern.md) |
+| Holy Week 1019 | Seven-day/six-hour navigation and teaching | Inspected content worktree review says content accepted, release pending; exact evidence location in P04 |
 
 Content main is not a complete inventory: earlier inspection found 15 MDX lessons
 there and 141 in the `e009` content checkout. Treat those as dated observations,
@@ -210,7 +217,7 @@ records and rendered output. The website owns reader integration and runtime
 CSS/JS; its activity fragments are preview mirrors. MDX and handcrafted HTML
 need explicit reconciliation; there is no automatic semantic merge.
 
-Follow the [content pipeline](elearning-content-pipeline.md): developers
+Follow the [content-management design](content-management-design.md): developers
 maintain templates/blocks; editors maintain approved content. These documents do
 not choose a new authoring platform or add schema fields.
 

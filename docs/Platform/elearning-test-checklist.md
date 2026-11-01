@@ -1,6 +1,6 @@
 # eLearning Lesson Test Checklist
 
-> Last updated: 2026-10-21 | Status: Active; course extension verified locally; Phase 4 human acceptance pending
+> Last updated: 2026-10-20 | Status: Active; Phase 4 human acceptance pending
 
 ## Summary
 
@@ -48,40 +48,6 @@ inputs; preserve existing repository tests.
 - [ ] Run PHP lint, existing gamification policy/service/contract checks and the
   website build. Review the release diff for unintended assets, tests or SQL.
 
-## Course-wide quiz reports — local verification 2026-10-21
-
-Approved with PLAN_APPROVED and ARCHITECTURE_APPROVED. See the
-[implementation record](elearning-course-reports-plan.md). These checked items
-refer only to inspected local fixture evidence, not production or real MySQL.
-
-- [x] Active staff/course authorization, nested course/quiz/account/attempt/year
-  scope and fresh revocation checks pass. Coordinator authority remains unchanged.
-- [x] Course grants are audited, coordinator-only and independent of class grants;
-  inactive-teacher grants can be revoked without reactivating access.
-- [x] Default all-time and optional Cairo-year results preserve lifetime counts,
-  saved evidence/retraction, first-attempt summaries and existing class/history flows.
-- [x] Forty-six isolated localhost endpoint checks pass, including real CSRF,
-  private caching, method/body/ID validation and missing-course-storage fallback.
-- [x] Mocked browser checks pass course/year selection, paging, details/summaries,
-  stale-response rejection, the year-change/list-loading regression, role preview,
-  grant payloads and class-mode fallback. RTL light/dark captures inspected at
-  1280px and 360px using the locked build's CSS and real UTF-8 shell.
-- [x] PHP 8.3.30 lint, JS syntax, existing gamification tests and Vite 8.2.1 build
-  pass. Independent source review findings were fixed and rechecked.
-- [x] Separate SQL_APPROVED received; review-only migration 015 and registry entry
-  prepared. Revised phpMyAdmin preflight uses SHOW TABLE STATUS; static checks
-  classify five SELECT, seven SHOW and one high-risk CREATE;
-  no DML, grant seeds or destructive statements. No SQL executed.
-- [ ] Verify actual target schema/index/engine readiness, existing-table absence,
-  backup/restore and fresh-session preflight before any human application of 015.
-- [ ] Verify actual MySQL reads, transactions, grant concurrency/audit rollback,
-  bounds, date filtering and representative report performance in staging.
-- [ ] Approve/release exact files and live course grants separately; verify real
-  teacher/public/coordinator roles and cache version 3 after release.
-
-Checks and screenshots are ignored in `.worktrees/course-report-verification/`;
-no SQL was executed and no live data/permissions, merge or deployment changed.
-
 ## Phase 4: L2 Taqs pilot acceptance
 
 > Added 2026-10-20 | Documentation approved; classroom results pending
@@ -95,9 +61,6 @@ from it, the user-reported migration, earlier mocked checks or a merged PR.
 - [ ] Record target environment/release, teacher/coordinator, cohort/class/year,
   Cairo boundaries and session/feedback dates in the private pilot record.
 - [ ] Confirm actual prerequisites/settings and coordinator/teacher access.
-  The new default course-wide flow needs explicit course grants, not roster links;
-  it is verified locally but is not deployed. Existing full-roster checks below
-  remain for optional class mode and must not be used to infer course privileges.
 - [ ] Obtain lesson-specific educator acceptance for 1021, 1020 and 1029, including
   explanations/media/alternatives; reference the coordinator's 2026-10-20 decision
   to defer audio for the first text/image cohort. Incense's
@@ -848,146 +811,30 @@ Use an exact hymn/source-row guard for reviewed display transcriptions. Preserve
 
 See the [abbreviation procedure](ai/skills/elearning-lesson-pipeline.md#resolving-a-new-abbreviation-and-checking-its-release) and [script](../../scripts/verify-elearning-hymn-display.php).
 
+## Lesson search and social actions
 
-## Independent pronouns 1017 — local review, 2026-10-18
+2026-10-22: local feature checks; see [behavior/API/rollout notes](elearning-search-and-social.md).
+Existing entries above are preserved. Local fixture checks do not establish production
+readiness or replace the pending migration installation and real-database checks.
 
-User supplied PLAN_APPROVED for the preparatory-Coptic video/reference, church demonstration and revision pattern. See `elearning-pronouns-activity.md` and content `migration/elearning/pronouns-activity-review.json`. No publication permission is implied.
-
-- [x] Approved MDX preserved; original question/teaching/eight Coptic-Arabic pairs/source image retained. Recorded/current DOCX hash mismatch recorded; no re-extraction or promotion.
-- [x] Verified existing video/reference; fixed click-created embed, no autoplay, direct fallback. No duplicate narration or generated recordings/artwork.
-- [x] Four sourced church examples, exact original/converted excerpts recorded; added explanations distinguished from curriculum source. Four deployed CDN images viewed; censer alt matches deployed Virgin-with-censer illustration, not the different local photograph.
-- [x] Inert canonical fragment and byte-identical site mirror; conditional reader CSS/JS; existing LMS completion unchanged.
-- [x] Guided/direct navigation, current/visited labels, RTL Arrow/Home/End, five revision questions, immediate explanation, unlimited retries/reset and browser-local progress.
-- [x] Ignored checks pass for source retention, all eight canonical forms, prospective postprocessing/stale-output and iframe rejection, and no-delete mapping. Production activation patch remains ignored pending human acceptance.
-- [x] Behavior checks pass for all wrong/correct choices, idempotent enhancement, deliberate video loading, reset, no-JS teaching/answer disclosures, image failure and corrupt/denied storage.
-- [x] Four viewports (360×740, 360×520, 844×390, 1280×800), both themes and real Coptic fonts checked; all four CDN images decode; no horizontal overflow/page errors and 44px navigation controls. Screenshots remain ignored.
-- [x] Website Vite build, JS syntax, content validation (22 reviews/7 courses/11 Coptic reviews), content typecheck, existing MDX build-regression tests (2/2) and whitespace checks pass.
-- [ ] Existing content tests: 71/72 pass; L5 heading count remains 36 rather than the expected 37. Unrelated source book/test unchanged.
-- [ ] Full content build: sandbox child-process failure on first attempt; unsandboxed retry compiles and generates most pages, then fails on unrelated `/categories/الإبركسيس` after three 60-second static-page timeouts. No production build success claimed.
-- [ ] Human review: retained source presentation, four added Coptic excerpts/meanings and hymn attributions, explanations, five question/answer sets, deployed images/alt text, and existing video teaching.
-- [ ] Authenticated PHP reader/video embedding/official completion and native touch check. PHP CLI is unavailable; preview uses actual styles in an explicitly labelled fixture.
-- [ ] Apply/review the ignored three-file content integration patch only after content acceptance, rebuild/verify the canonical output, then obtain separate exact migration approval for any upload. No SQL needed.
-
-
-### Pronouns 1017 — browser comments 1–13, 2026-10-19
-
-Explicit user comments revise the prior presentation: immediate fixed-video embed without autoplay; selected copy, YouTube fallback, source-image disclosure, optional prerequisite, visited labels and progress summary removed. Original teaching/table and reference remain. The source-image omission is explicitly requested; canonical MDX/assets remain preserved. Prior click-to-load/fallback/image-display checklist notes are superseded. Local activation and human teaching/Coptic/media review boundaries remain unchanged.
-
-Verification for comments 1–13: requested removals, immediate/idempotent fixed-video embedding, all revision feedback/retries/reset, storage failure tolerance, source/mirror retention and prospective postprocessor checks pass. Website build/JS syntax, content validation and four-viewports/both-themes/font/keyboard checks pass. Tests/screenshots remain ignored.
-
-
-### Pronouns 1017 — release preflight, 2026-10-20
-
-Full content build now passes using the existing environment setting CIRCLE_NODE_TOTAL=3 (two workers), without changing production config or timeouts: all 1,155 pages, 17 fragments and 105 assets. Slow unrelated pages needed retries; the prior failed-build notes remain historical. Current interactive guard and content validation pass. The exact single-HTML dry-run plans one object and zero deletes. Website CD inventory is 18 page assets plus seven Vite objects; only the pronouns CSS/JS are new. Production HTML is backed up read-only. Human lesson/Coptic/media acceptance and exact publication approval remain outstanding; see elearning-pronouns-release.md.
-
-
-### Pronouns 1017 — release acceptance, 2026-10-20
-
-- [x] Exact PLAN_APPROVED MIGRATION_APPROVED received for the named lesson 1017 content/Coptic examples, questions, video, deployed images/alt text and scoped release plan.
-- [x] Acceptance recorded in content review ledger; source MDX/assets preserved.
-- [x] Postprocessor, tenth interactive guard and no-delete publish mapping activated; all ten current outputs match canonical fragments.
-- [x] Complete content build passed with existing two-worker environment limit (1,155 pages, 17 lessons, 105 assets), without a production configuration change.
-- [ ] Actual PR/production/upload results and post-deployment reader verification recorded in elearning-pronouns-release.md after execution.
-
-
-### Lesson 1017 production verification — 2026-10-20
-
-Published successfully: [release outcome](elearning-pronouns-release.md#publication-completed--2026-10-20). Guest reader checks passed for four illustrated stops, both fonts/themes, keyboard navigation, five wrong/correct feedback paths, retries/reset, immediate video player and short phone/landscape layouts. Production HTML/CSS/JS hashes and metadata match acceptance. Deployment and isolated publication deleted zero objects. Full video playback, authenticated LMS completion and physical-device touch testing were not exercised and remain manual. Temporary checks/screenshots/rollback evidence remain ignored. Existing L5 heading-count test failure is recorded in the release outcome.
-
-
-### Lesson 1017 local introduction/surface revision — 2026-10-20
-
-Website Vite build and content validation passed. Existing generated outputs were refreshed through the postprocessor and all ten canonical interactive-output guards passed; no full content rebuild was needed for removal-only markup. Exact diff confirms only the three requested introduction lines were removed, and website/content mirrors match byte-for-byte. Browser checks at 360x520, 844x390 and 1280x800 in both themes found identical card/activity backgrounds and no horizontal overflow. Four section links remain; example selection, Home navigation and a wrong/correct retry with reset passed. No upload, deploy or official LMS mutation occurred. Screenshots and the local reader-style fixture remain ignored under `analysis/pronouns/`. The production publication recorded above still describes the earlier deployed version; this revision awaits preview approval and a fresh scoped upload plan.
-
-
-Revision release authorization received 2026-10-20: `PLAN_APPROVED MIGRATION_APPROVED` for the accepted introduction/surface revision, CSS query bump and exact 26-copy, zero-delete inventory. Read-only reviewer found no blocker. Actual production verification will be recorded after execution.
-
-
-### Lesson 1017 revision production verification — 2026-10-21
-
-Live guest-reader verification on 2026-10-21 confirmed all three introduction lines and the added activity heading absent; four section links remain. The reader requests pronouns CSS v2. Activity/card computed backgrounds match with retained padding in both themes at 360x520 phone and 844x390 landscape, without horizontal overflow. Desktop screenshots in both themes were saved. Censer/Psalm selection, keyboard Home and one wrong/correct question retry with reset passed. The embedded video player remains present; full playback, authenticated official LMS completion and physical-device touch were not exercised. Original dark theme and default viewport were restored. No official LMS state was mutated. Approved HTML/CSS hashes and MIME/cache matched authenticated R2 read-back. Existing production workflow succeeded; SFTP uploaded three and deleted zero; normal 25 R2 copies plus one isolated HTML upload, deleted zero. See [activity release record](elearning-pronouns-activity.md#revision-deployed-and-verified--2026-10-21).
-
-
-## Reader 1016 — Coptic versus Greek local review (2026-10-21)
-
-Status: reviewed presentation accepted by the user on 2026-10-21; local pipeline
-activated. Production publication awaits exact release approval. No SQL, official
-completion or quiz mutation.
-See [activity record](elearning-coptic-greek-activity.md) and content repository
-`migration/elearning/coptic-greek-activity-review.json` for provenance and exact scope.
-
-- [x] Approved MDX, source text and every table cell unchanged; all six rules and
-  exceptions retained. Canonical candidate/mirror bytes and ledger hash match.
-- [x] Two examples, native word selection/reveal and five immediate-feedback MCQs;
-  unlimited wrong/correct retries, reset, focus and optional storage checked.
-- [x] Ten ignored temporary behavioral/integration checks pass. Prepared future
-  mapping preserves ten existing activities and rejects stale eleventh output;
-  presentation removal restores the same key with no deletes.
-- [x] Full content build: 1155 routes; postprocessing complete; current ten output
-  guards pass. Validation and typecheck pass; existing MDX regressions 2/2 pass.
-- [x] Existing eLearning suite: 71/72 pass. The same pre-implementation L5 source
-  heading-count failure remains (36 observed versus 37 expected). No test changed.
-- [x] Website Vite build, JavaScript syntax and installed PHP 8.3.30 reader lint pass.
-- [x] Local browser fixture: 360×520 light/Avva and dark/Noto; 844×390 dark/Avva
-  and light/Noto; desktop inspected. Fonts load, surfaces match, and no measured
-  horizontal overflow or source-cell clipping. Source reflow, selected image plus
-  example navigation, word reveal and keyboard Home inspected.
-- [x] Browser wrong/correct retry and reset inspected. Short landscape photo,
-  choices and feedback fit together. Source image and deployed teaching images load.
-- [x] Fixed existing video player present without autoplay; compact direct-video
-  disclosure and reference retained. No narration or new artwork.
-- [x] Independent read-only review completed; direct-video fallback finding fixed.
-- [x] User acceptance of displayed source retention, added teaching, Coptic spelling/marks,
-  root boundaries, hymn attribution, five questions, imagery/alt and video.
-- [x] Current displayed LesYamin.jpg use/alt accepted; observed 250×293 differs
-  from the older record's 250×320. No immutable-byte approval is inferred.
-- [ ] Full embedded video playback/audio. Player presence is not playback proof.
-- [ ] Authenticated LMS completion/quiz separation in a designated account.
-  No authenticated state was changed by this task.
-- [ ] Physical-device touch, font/mark readability and short-screen use.
-- [x] Accepted mapping applied locally; all eleven canonical output guards pass.
-- [ ] Separately authorize exact website/content release inventories.
-
-Preview server, screenshots, PDF renders, test cases and staged integration
-fixtures remain ignored outside release inputs; no new test deliverables added.
-
-
-### Reader1016 publication and requested revision — 2026-10-21
-
-Initial release succeeded: website #161/content #42; 28 R2 copies, five SFTP uploads,
-deleted0, all deployed hashes/MIME/cache verified. Live guest retries/reset, Home,
-both fonts/themes and no horizontal overflow verified. Authenticated LMS, hardware
-touch and full video playback remain untested. Short-landscape CTA overlap found.
-
-Revision prepared: remove requested video-link row, reverse all rules-table cells
-for RTL while retaining text/markup, and align short-screen illustration above CTA.
-Local behavior checks7/7, eleven output guards and content validation pass. Fresh
-publication approval pending; see activity document and content revision ledger.
-
-
-### Reader1016 revision published — 2026-10-22
-
-Website#163/content#43 and production run39718651118 succeeded:28R2copies,
-3SFTP uploads,deleted0; all hashes/MIME/cache verified. Live RTL table order,
-removed video disclosure, CSSv2,360×520 table reflow and844×390 illustration
-clearance above sticky CTA verified. Wrong/correct retry/reset passed. Original
-reader preferences/default viewport restored; authenticated LMS, hardware and
-full video playback/audio remain untested. See activity record for exact hashes.
-
-## Holy Week1019 — local illustrated road,2026-10-22
-
-- [x] Explicit local implementation request; isolated site/content worktrees preserve existing work.
-- [x] Seven illustrated day stations,26 event/hour choices, five revision questions and a separate Resurrection destination; existing MDX and reader/output identity retained.
-- [x] Twelve curriculum units and substantive article prose/resources checked; omitted scripture blockquotes recorded. PLAN_APPROVED authorizes local reuse of six existing article images; hashes/MIME/byte counts recorded, originals intact.
-- [x] Reader-chrome fixture at360×520 and844×390, both themes/font preferences, selected event/hour and expanded rites; no overlap/page overflow. Revised road matrix confirms all12 image instances load and selected station remains visible.
-- [x] Twelve ignored feature checks, Vite build, JS syntax and validation pass. Initial full static build passed. A later webpack export generated complete output on2026-10-22; fixer processed1122 fragments, postprocessor installed17 lessons/105assets and all12 output guards passed. That Next session ended between turns without a captured exit code, so CI build confirmation remains required. Existing suite remains71/72 with unchanged L5 count failure; MDX checks2/2 pass.
-- [ ] PHP runtime lint (interpreter unavailable; Docker daemon stopped).
-- [x] User explicitly approved Holy Week1019 seven-day/six-Friday-hour teaching, rites, five question/feedback sets, reused images/alt text and previewed presentation on2026-10-23. Current DOCX printed7/PDF8 was reconciled; historical whole-book DOCX equivalence is unverified.
-- [ ] Implemented live guest, authenticated LMS separation and physical-device touch checks.
-- [x] Isolated one-HTML dry run, zero deletes; live original HTML bytes/MIME/cache backed up. Two new site CSS/JS CDN keys return404, three existing CDN copies match local bytes.
-- [ ] Inspect CI-generated 22-site-asset/seven-Vite inventory, actual SFTP deployment marker/delta and prior website release artifact; obtain exact MIGRATION_APPROVED for website assets and isolated HTML immediately before production uploads. Uploaded0/deleted0.
-
-See [the activity record](elearning-holy-week-activity.md) for evidence limits. Video playback is not applicable. Temporary checks/captures remain ignored outside release inputs.
+- [x] Search names and summaries with Arabic diacritic/tatweel/alif normalization; title matches rank first.
+- [x] Published lessons only; canonical links and reader routes retain their existing destinations.
+- [x] Twenty results per page; empty/no-results, pagination, native field clearing, retry and stale-request behavior checked.
+- [x] Like/unlike requests are idempotent in service/API fixtures; account identity is server-derived.
+- [x] CSRF, guest authentication boundaries, private response headers and sanitized unavailable-schema responses checked against actual handlers with substituted data.
+- [x] Browser like/unlike state, clipboard success/failure, guest login prompt and saved-list refresh checked.
+- [x] Retry reads cannot overwrite completed likes; regression checked before and after the queue fix.
+- [x] Arabic RTL layouts at 390/768/1280px, both themes, search/saved text-control contrast and keyboard like activation checked locally.
+- [x] Article toolbar components reused: circular icon buttons, article colors, centered inline list and floating red counter badges.
+- [x] Full-width library-style search updates on typing without Search/Clear buttons or an artificial delay.
+- [x] PHP syntax checks, lesson-routing/gamification service checks and the frontend build pass. Existing hymn test's LTR/RTL baseline mismatch is recorded separately in the feature notes.
+- [x] Download points to the existing Books page on every reader lesson, independent of PDF attachment or JavaScript.
+- [x] Shared article favorites, canonical redirects, progress and quiz code are outside the feature edits.
+- [x] Separate `SQL_APPROVED` received; migration 016 proposed for manual review. No SQL executed.
+- [ ] Maintainer confirms target schema, backup/restore, and installs reviewed migration 016 in a test database.
+- [ ] Verify real concurrent likes, repeated unlikes, channel increments, saved ordering and publication races against that database.
+- [ ] In staging, race account deletion with a validated in-flight like; no like remains for the deleted account, and other accounts remain unchanged.
+- [ ] After authorized release, verify real public search, logged-in saved persistence and guest shares on the deployed reader/account pages.
 
 ## Personal learning journey — B.2 acceptance (2026-10-23)
 
@@ -1027,30 +874,6 @@ simulated account state. It does not establish real database acceptance.
 - [ ] Verify actual authentication, cross-session persistence, transaction rollback and account-deletion races on disposable local accounts.
 - [ ] User reviews the final integrated UI before publishing.
 
-## Lesson search and social actions
-
-2026-10-22: local feature checks; see [behavior/API/rollout notes](elearning-search-and-social.md).
-Existing entries above are preserved. Local fixture checks do not establish production
-readiness or replace the pending migration installation and real-database checks.
-
-- [x] Search names and summaries with Arabic diacritic/tatweel/alif normalization; title matches rank first.
-- [x] Published lessons only; canonical links and reader routes retain their existing destinations.
-- [x] Twenty results per page; empty/no-results, pagination, native field clearing, retry and stale-request behavior checked.
-- [x] Like/unlike requests are idempotent in service/API fixtures; account identity is server-derived.
-- [x] CSRF, guest authentication boundaries, private response headers and sanitized unavailable-schema responses checked against actual handlers with substituted data.
-- [x] Browser like/unlike state, clipboard success/failure, guest login prompt and saved-list refresh checked.
-- [x] Retry reads cannot overwrite completed likes; regression checked before and after the queue fix.
-- [x] Arabic RTL layouts at 390/768/1280px, both themes, search/saved text-control contrast and keyboard like activation checked locally.
-- [x] Article toolbar components reused: circular icon buttons, article colors, centered inline list and floating red counter badges.
-- [x] Full-width library-style search updates on typing without Search/Clear buttons or an artificial delay.
-- [x] PHP syntax checks, lesson-routing/gamification service checks and the frontend build pass. Existing hymn test's LTR/RTL baseline mismatch is recorded separately in the feature notes.
-- [x] Download points to the existing Books page on every reader lesson, independent of PDF attachment or JavaScript.
-- [x] Local preview confirms article-style like/unlike and copy-success toasts; the account toast opens saved lessons, and the denied-clipboard fixture has no success state.
-- [x] Local preview confirms the Books toast opens the existing books page; the direct anchor remains the no-Toastify fallback.
-- [ ] After release, spot-check the new toasts on the production reader.
-- [x] Shared article favorites, canonical redirects, progress and quiz code are outside the feature edits.
-- [x] Separate `SQL_APPROVED` received; migration 016 proposed for manual review. No SQL executed.
-- [ ] Maintainer confirms target schema, backup/restore, and installs reviewed migration 016 in a test database.
-- [ ] Verify real concurrent likes, repeated unlikes, channel increments, saved ordering and publication races against that database.
-- [ ] In staging, race account deletion with a validated in-flight like; no like remains for the deleted account, and other accounts remain unchanged.
-- [ ] After authorized release, verify real public search, logged-in saved persistence and guest shares on the deployed reader/account pages.
+Known pre-existing verification exception: the gamification contract test expects
+reader cache version 9 while the independently changed reader uses version 11.
+Three of its four cases pass; this unrelated assertion was not weakened or altered.

@@ -1,5 +1,12 @@
 # E-Learning Platform Plan
 
+> Historical planning baseline. For the current project reading order, start with
+> [eLearning overview and goals](../Platform/elearning/overview.md),
+> [implementation status](../Platform/elearning/implementation-status.md), and
+> [consolidated roadmap](../Platform/elearning/roadmap.md). Original priorities and
+> recommendations below are retained for context; newer scoped records may
+> implement or supersede them. This note does not change delivery status.
+
 ## 1. Idea Evaluation
 
 - **Added Value (High)**: Transitioning from static Word/PDF documents to an interactive web-based e-learning platform drastically improves UX and reachability. It adds structure, encourages continuous learning through progress tracking, simplifies maintenance, and removes recurring software costs (e.g., Office).

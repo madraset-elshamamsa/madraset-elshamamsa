@@ -1,6 +1,6 @@
 # P1: Lesson Quizzes and Class Follow-up
 
-> Last updated: 2026-10-21 | Status: Phases 1–3 merged; course-wide reporting verified locally; live pilot gates pending
+> Last updated: 2026-10-20 | Status: Phases 1–3 merged; Phase 4 preparation approved; live pilot gates pending
 
 ## Purpose and approval
 
@@ -158,27 +158,7 @@ phone. Adult assistance is acceptable for young learners; the pilot does not
 attempt to certify independent work or require an assistance declaration.
 No separate family-account model is introduced.
 
-## Course-wide teacher results
-
-The user selected course-wide visibility on 2026-10-20 to remove roster/linking
-setup from the default teacher flow. Implementation and architecture were approved;
-the [implementation record](../../Platform/elearning-course-reports-plan.md) records
-local verification and the separate SQL/storage/release gates.
-
-Any signed-in learner can submit a published quiz and retain personal results.
-An active teacher explicitly authorized for the course sees every account submitting
-its quiz, including public learners outside a classroom. The coordinator can see
-all courses and manage those grants. Course → lesson/quiz is the default staff
-flow, with all time selected and an optional Cairo academic-year filter. These
-reports show submitters only; they cannot identify children who never submitted.
-
-The coordinator's teacher-interface preview preserves the real account and authority;
-it is not account impersonation or proof of a different teacher's access. Course
-grants do not reset attempts or alter saved evidence. New trophies remain a separate
-scope. The earlier annual roster features below remain available as an optional
-classroom view, including manual stable-ID linking and non-submitter/unlinked rows.
-
-## Optional class enrollment and access
+## Class enrollment and access
 
 ```mermaid
 erDiagram
