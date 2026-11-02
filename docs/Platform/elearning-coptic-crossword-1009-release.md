@@ -1,6 +1,6 @@
 # First Coptic crossword production release — Our Father (1009)
 
-Status: prepared, not deployed. Date: 2026-11-02. User requested one-by-one deployment after SQL_APPROVED. This branch starts from production `7ff7488`, preserving newer reader features. First release is **only L5 أبانا الذي practice**; graded Numbers1061 follows after production feedback.
+Status: original release deployed; touch-target correction prepared. Date: 2026-11-02. User requested one-by-one deployment after SQL_APPROVED. This branch starts from production `7ff7488`, preserving newer reader features. First release is **only L5 أبانا الذي practice**; graded Numbers1061 follows after production feedback.
 
 ## Scope and behavior
 
@@ -31,3 +31,12 @@ After authorized deployment, check actual1009 reader in both fonts/themes, phone
 Rollback: disable the explicit1009 activation or revert this scoped website patch through the existing release process. Retain uploaded immutable assets. There is no new persistent learner data to delete. Keep the remaining Coptic/Taqs playground work intact.
 
 Offline uploader rehearsal passed: the unchanged upload scripts ran against a local fake AWS command and produced exactly the31 inventory keys, no duplicate keys and no delete operation. Placeholder credentials only; no network or bucket calls. This proves the local command plan, not remote object state.
+
+
+## Production delivery and touch-target correction
+
+MIGRATION_APPROVED received2026-11-02. [PR193](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/193) merged as `8091013c6197e3ce15a962850b64b2e63ca4b054`. [Production run41510912128](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/41510912128) succeeded, including host manifest verification, smoke checks and deployment marker recording. Actual delta:6 host files, deletes0. Production build matches all7 approved Vite hashes; all31 CDN object hashes and3 new public component assets match. Original full lesson body is byte-for-byte unchanged after whitespace trimming of its article wrapper.
+
+Actual public reader passed85 browser assertions across390/1280 widths, light/dark themes and both Coptic fonts. Both fonts loaded; all grid cells solved correctly; no component/page JS errors, no practice-triggered quiz/completion submissions;1052 writing and1061 Numbers remain available without this exercise.
+
+An additional real touch hit-test found the floating Zico launcher covered the ⲩ key at phone width. The correction keeps that launcher hidden only while the crossword keyboard is visible and the chat is closed; it returns immediately on keyboard close. CSS is conditional on the crossword dock, so other pages and the chat UI are unchanged. The reader bumps only this stylesheet to?v=2. Live-page style injection confirmed all keys clear and launcher restoration at360/390/1280 widths. This correction needs only the stylesheet/reader host update plus ordinary manifest; the approved31 R2 objects are unchanged, and their hashes must still match before the follow-up deployment. No SQL or lesson prose is changed.

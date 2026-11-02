@@ -149,7 +149,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
     <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=15" />
     <?php if ($crosswordPractice !== null): ?>
-        <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=1" />
+        <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=2" />
     <?php endif; ?>
     <?php if ($hasAlphaActivity): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-alpha.css?v=1" />

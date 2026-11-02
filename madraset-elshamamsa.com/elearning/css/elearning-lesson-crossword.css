@@ -20,3 +20,6 @@
 .el-lesson-crossword [data-shortcuts="false"] .el-writing__shortcut { display:none; }
 .el-lesson-crossword .el-writing__keyboard-tools .btn { min-width:44px; padding:.5rem; }
 @media(max-width:767px),(pointer:coarse) { .el-lesson-crossword .el-writing__keyboard-tools>:first-child,.el-lesson-crossword .el-writing__shortcut { display:none; } }
+
+/* The floating assistant portal can cover touch keys. Restore it as soon as the keyboard closes. */
+body:has(.el-lesson-crossword__dock:not([hidden])):not(.show-chatbot) .chatbot-toggler { visibility:hidden; }
