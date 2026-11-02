@@ -23,3 +23,11 @@
 
 /* The floating assistant portal can cover touch keys. Restore it as soon as the keyboard closes. */
 body:has(.el-lesson-crossword__dock:not([hidden])):not(.show-chatbot) .chatbot-toggler { visibility:hidden; }
+
+/* MDB has no confetti primitive: mirror the Cross Sign writing exercise's bounded, non-interactive celebration. */
+.el-lesson-crossword__confetti { position:fixed; inset:0; z-index:1100; pointer-events:none; overflow:hidden; }
+.el-lesson-crossword__confetti span { position:absolute; left:var(--x); top:var(--y); width:.45rem; height:.8rem; background:var(--mdb-primary); animation:el-crossword-confetti 2.8s ease-out forwards; }
+.el-lesson-crossword__confetti span:nth-child(3n) { background:var(--mdb-success); }
+.el-lesson-crossword__confetti span:nth-child(3n + 1) { background:var(--mdb-warning); }
+@keyframes el-crossword-confetti { from { opacity:1; transform:translate(0,0) rotate(0); } to { opacity:0; transform:translate(var(--dx),65vh) rotate(540deg); } }
+@media(prefers-reduced-motion:reduce) { .el-lesson-crossword__confetti { display:none; } }

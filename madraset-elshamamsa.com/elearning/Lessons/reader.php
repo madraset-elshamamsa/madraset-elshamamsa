@@ -149,7 +149,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
     <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=15" />
     <?php if ($crosswordPractice !== null): ?>
-        <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=2" />
+        <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=3" />
     <?php endif; ?>
     <?php if ($hasAlphaActivity): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-alpha.css?v=1" />
@@ -547,7 +547,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <script src="/elearning/js/elearning-reader.js?v=15"></script>
     <?php if ($crosswordPractice !== null): ?>
         <script src="/elearning/js/coptic-keyboard.js?v=2"></script>
-        <script src="/elearning/js/elearning-lesson-crossword.js?v=1"></script>
+        <script src="/elearning/js/elearning-lesson-crossword.js?v=2"></script>
     <?php endif; ?>
     <?php if ($copticWritingActivity !== null): ?>
         <?php if ($crosswordPractice === null): ?><script src="/elearning/js/coptic-keyboard.js?v=2" defer></script><?php endif; ?>
