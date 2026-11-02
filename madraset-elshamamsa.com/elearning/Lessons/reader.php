@@ -17,6 +17,7 @@
 require __DIR__ . '/../elearning-start.php';
 require_once __DIR__ . '/../lesson-routing.php';
 require_once __DIR__ . '/../hymn-lesson-content.php';
+require_once __DIR__ . '/../coptic-crossword-practice.php';
 
 // --- Validate lesson ID ---
 $lessonId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
@@ -105,6 +106,7 @@ $lessonContent = is_string($lessonContent) ? $lessonContent : '';
 if (($lesson['school_url'] ?? '') === 'al7an') {
     $lessonContent = elearning_apply_al7an_coptic_direction($lessonContent);
 }
+$crosswordPractice=elearning_coptic_crossword_practice($lessonId,$lesson,$lessonContent);
 $hasAlphaActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])alpha\1/', $lessonContent) === 1;
 $hasLettersActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])letters\1/', $lessonContent) === 1;
 $hasConversationActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])conversation\1/', $lessonContent) === 1;
@@ -146,6 +148,9 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
     <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=15" />
+    <?php if ($crosswordPractice !== null): ?>
+        <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=1" />
+    <?php endif; ?>
     <?php if ($hasAlphaActivity): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-alpha.css?v=1" />
     <?php endif; ?>
@@ -388,6 +393,12 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                 <p id="el-enrollment-status" class="small mb-0 mt-2" role="status" aria-live="polite"></p>
             </section>
 
+            <?php if ($crosswordPractice !== null): ?>
+                <section class="container-fluid mb-5" aria-label="تدريب الكلمات المتقاطعة">
+                    <div class="card"><div class="card-body" id="el-crossword-practice"></div></div>
+                    <script type="application/json" id="el-crossword-practice-data"><?php echo json_encode($crosswordPractice,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR); ?></script>
+                </section>
+            <?php endif; ?>
             <!-- Quiz Panel -->
             <section id="el-quiz-panel" class="el-quiz-panel container-fluid mb-5" style="display:none;">
                 <div class="card border-0 shadow-sm">
@@ -534,8 +545,12 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         ], JSON_UNESCAPED_SLASHES); ?>;
     </script>
     <script src="/elearning/js/elearning-reader.js?v=15"></script>
+    <?php if ($crosswordPractice !== null): ?>
+        <script src="/elearning/js/coptic-keyboard.js?v=2"></script>
+        <script src="/elearning/js/elearning-lesson-crossword.js?v=1"></script>
+    <?php endif; ?>
     <?php if ($copticWritingActivity !== null): ?>
-        <script src="/elearning/js/coptic-keyboard.js?v=2" defer></script>
+        <?php if ($crosswordPractice === null): ?><script src="/elearning/js/coptic-keyboard.js?v=2" defer></script><?php endif; ?>
         <script src="/elearning/js/elearning-coptic-writing.js?v=2" defer></script>
     <?php endif; ?>
     <script src="/elearning/js/elearning-social.js?v=4"></script>

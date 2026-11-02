@@ -1,0 +1,33 @@
+# First Coptic crossword production release — Our Father (1009)
+
+Status: prepared, not deployed. Date: 2026-11-02. User requested one-by-one deployment after SQL_APPROVED. This branch starts from production `7ff7488`, preserving newer reader features. First release is **only L5 أبانا الذي practice**; graded Numbers1061 follows after production feedback.
+
+## Scope and behavior
+
+Five website source inputs: `elearning/Lessons/reader.php`, `elearning/coptic-crossword-practice.php`, `elearning/coptic-crossword-practice.json`, `elearning/js/elearning-lesson-crossword.js`, `elearning/css/elearning-lesson-crossword.css`.
+
+The reader attaches eight accepted Coptic words below the complete existing lesson. The grid stays present; letters give immediate feedback; the shared deployed keyboard v2 is reused unchanged. Missing marks are advisory; correct crossing letters are preserved on a wrong replacement. Unlimited practice does not submit quiz attempts or mark the lesson complete. JSON contains only practice1009 and no official quiz keys.
+
+The helper explicitly activates only1009 when no override is set. An explicitly empty `ELEARNING_COPTIC_CROSSWORDS` disables it. Even a broader override cannot activate another lesson: the hard allowlist and single-lesson dataset restrict this release to1009. Wrong subject or empty lesson content suppresses the exercise. CSS/JS are conditional; other lesson pages load none of the new component assets. Existing writing/quiz/auth/history/social/completion code is preserved.
+
+No database migration, graded-quiz runtime, private registry, teacher report change, Taqs activity or lesson prose replacement is included. The broader private quiz implementation/SQL proposals remain on the separate `codex/coptic-crosswords-lessons` branch.
+
+## Exact deployment/asset plan
+
+Standard existing GitHub production workflow, unchanged. It uploads ordinary Vite build assets and the existing page-asset manifest before applying the changed site files over SFTP. Because a merge triggers R2 uploads, hold merge until exact **MIGRATION_APPROVED**. SQL_APPROVED is not upload approval.
+
+[Exact local asset inventory](elearning-coptic-crossword-1009-assets.json): **31 objects =24 existing mutable page assets +7 immutable Vite assets; deletes0**. Destination bucket `site-assets`; endpoint `https://da5d6373d31abff796e002a39f75bf00.r2.cloudflarestorage.com`; CDN `https://assets.madraset-elshamamsa.com`. These non-secret destination values were read from the GitHub production environment. Credential source is its existing R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY; credentials are neither exported nor printed. Source paths, sizes, SHA-256, expected MIME types and cache policies appear in the inventory. Immutable MIME types are inferred by the existing AWS uploader; mutable page MIME/cache values are explicit. No lesson HTML, images, fonts, private keys or deletion lists are part of this upload.
+
+The prepared local Vite build emits `app-WV34z4ya.css`, `app-YI_-0-Pl.js`, `api-B7vkFB9T.js`, `chatbot-elfIl1fi.js`, `onesignal-BoaVxxuQ.js`, `rolldown-runtime-CbXtAM7H.js`, and `toastify-js-s5u2TXLe.js`; manifest.json goes to the site host, not R2. Re-check any CI-built artifact against this inventory before production; a differing build or moving production base requires renewed review of the exact set. The existing workflow includes mutable-asset dry-run before its upload. Local preparation is an offline plan, not evidence of remote bucket state.
+
+Source release inputs are the five component files plus the ordinary updated build manifest. No source deletion is present in this patch. The SFTP delta must still be reviewed against the recorded deployed SHA before release; stop if it includes unrelated changes/deletions. No upload, merge, remote configuration edit, SQL statement or publication has occurred during this preparation.
+
+## Verification and rollback
+
+Local build/search generation and Vite manifest validation pass. PHP and JS syntax pass. Binding checks verify1009 activation, empty-value disable, wrong school/content suppression and exclusion of1168/1177/1061/1052. Chrome checks:24 assertions across390/1280 widths and both themes using current production keyboard v2; full grid, fixed bottom keyboard, all correct letters, no page overflow, no official submit, no JS errors. Independent read-only reviewer found no significant issues. Verification cases/screenshots remain ignored and are not committed or uploaded.
+
+After authorized deployment, check actual1009 reader in both fonts/themes, phone keyboard/cell visibility, hints and all eight answers. Confirm no practice submit/score/completion writes. Spot-check1052 writing and1061 Numbers to verify their existing controls and content remain intact. Record the production commit, workflow result and public-reader evidence before starting1061.
+
+Rollback: disable the explicit1009 activation or revert this scoped website patch through the existing release process. Retain uploaded immutable assets. There is no new persistent learner data to delete. Keep the remaining Coptic/Taqs playground work intact.
+
+Offline uploader rehearsal passed: the unchanged upload scripts ran against a local fake AWS command and produced exactly the31 inventory keys, no duplicate keys and no delete operation. Placeholder credentials only; no network or bucket calls. This proves the local command plan, not remote object state.
