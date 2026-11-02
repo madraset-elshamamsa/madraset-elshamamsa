@@ -15,4 +15,3 @@ function elearning_coptic_crossword_practice(int $lessonId, array $lesson, strin
         return null;
     }
 }
-
