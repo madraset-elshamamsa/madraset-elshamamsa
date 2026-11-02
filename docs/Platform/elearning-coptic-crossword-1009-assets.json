@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "status": "prepared-not-uploaded",
+  "lessonId": 1009,
+  "bucket": "site-assets",
+  "endpoint": "https://da5d6373d31abff796e002a39f75bf00.r2.cloudflarestorage.com",
+  "cdn": "https://assets.madraset-elshamamsa.com",
+  "credentialSource": "Existing production GitHub environment R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY; no credentials included",
+  "deleteCount": 0,
+  "objects": [
+    {
+      "key": "static-js-css/elearning/elearning-holy-week.css",
+      "source": "madraset-elshamamsa.com/elearning/css/elearning-holy-week.css",
+      "sha256": "74f0ac02116514d64c8dc7367a2aabd650d6e906d495e6ee2564edbb3ee255f9",
+      "bytes": 9007,
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-holy-week.js",
+      "source": "madraset-elshamamsa.com/elearning/js/elearning-holy-week.js",
+      "sha256": "fd392749993b2bc4ef4d80544071a7351c078c00615e130d0c77f5db8c0d8c41",
+      "bytes": 13349,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/chatbot/ai-beta.css",
+      "source": "madraset-elshamamsa.com/chatbot/ai-beta.css",
+      "sha256": "d7bf3985b2f4aa17abdf6f24f878acf17121201de5c785fe3215c532d5e5812f",
+      "bytes": 40083,
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/chatbot/ai-beta.js",
+      "source": "madraset-elshamamsa.com/chatbot/ai-beta.js",
+      "sha256": "b2b00bfb61b5ca94a1d620441ec2cf79c2164b3687ff85274856843921a99542",
+      "bytes": 69276,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-ready-for-liturgy.css",
+      "source": "madraset-elshamamsa.com/elearning/css/elearning-ready-for-liturgy.css",
+      "sha256": "b4be8f526f9aa28086b3bf4dc8dbee2800320b1f0056adacad568ea119f7361d",
+      "bytes": 9986,
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-ready-for-liturgy.js",
+      "source": "madraset-elshamamsa.com/elearning/js/elearning-ready-for-liturgy.js",
+      "sha256": "29e304309f93cdf10086a173668bc5cc92c8e2f47773b860fcd4d13bef6692cd",
+      "bytes": 8452,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-service-vestments.css",
+      "source": "madraset-elshamamsa.com/elearning/css/elearning-service-vestments.css",
+      "sha256": "8d94c20a7087fde6cc0d17fc4f0ecbd5901225b4adde8289a09ba98b3ddd71ad",
+      "bytes": 8991,
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-service-vestments.js",
+      "source": "madraset-elshamamsa.com/elearning/js/elearning-service-vestments.js",
+      "sha256": "4336e4d5f62a5fc4b3ee7999609b7ff833cfe5e57e9d5e906ebb5034076758be",
+      "bytes": 7510,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-iconostasis.css",
+      "source": "madraset-elshamamsa.com/elearning/css/elearning-iconostasis.css",
+      "sha256": "ccc81070e7f4440a8a035770f7cb14890b7737e72e2eb2ccf92189e32b732569",
+      "bytes": 10853,
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-iconostasis.js",
+      "source": "madraset-elshamamsa.com/elearning/js/elearning-iconostasis.js",
+      "sha256": "7dbe0a91c005e8a00a40924a1f6221c65c4ca2d4b84e1faaf9bc53202958e7f7",
+      "bytes": 17583,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-incense.css",
+      "source": "madraset-elshamamsa.com/elearning/css/elearning-incense.css",
+      "sha256": "0102376de567496def3379cbfc1cdf9613b616c8ef6992fb2bcb17cd6fdf87b4",
+      "bytes": 5766,
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-incense.js",
+      "source": "madraset-elshamamsa.com/elearning/js/elearning-incense.js",
+      "sha256": "9193f7911f4ae543426a141977b6d98e1907a54d031bf5e9e78acd50b36eb69f",
+      "bytes": 14235,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/articles/Ma3lomat/assets/exodus-journey/tour.css",
+      "source": "madraset-elshamamsa.com/articles/Ma3lomat/assets/exodus-journey/tour.css",
+      "sha256": "695577b0d2bd98bb4c2c1b0b0e687a7fc6f1490541f0c2113380b164673fc8aa",
+      "bytes": 13044,
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/articles/Ma3lomat/assets/exodus-journey/tour.js",
+      "source": "madraset-elshamamsa.com/articles/Ma3lomat/assets/exodus-journey/tour.js",
+      "sha256": "45703dc74bf7ed82e283cc76734a2fd27f02773204153c14c5b9188e8e1e14ac",
+      "bytes": 14342,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-liturgical-books.css",
+      "source": "madraset-elshamamsa.com/elearning/css/elearning-liturgical-books.css",
+      "sha256": "22106ce357a7793d63acda4d6467e866e69ded0f026e8e3058344c2b6cd992ab",
+      "bytes": 5133,
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-liturgical-books.js",
+      "source": "madraset-elshamamsa.com/elearning/js/elearning-liturgical-books.js",
+      "sha256": "1489577c664366793fbe7cb2893fdd48c4bfd7165f32043f6fc00c65b2349337",
+      "bytes": 16034,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-marriage.css",
+      "source": "madraset-elshamamsa.com/elearning/css/elearning-marriage.css",
+      "sha256": "fd887d6c5955636d357f27c9924c489956524750ff8c0ad22e0a83bbc1f42412",
+      "bytes": 9792,
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-marriage.js",
+      "source": "madraset-elshamamsa.com/elearning/js/elearning-marriage.js",
+      "sha256": "31b66c1982c398e75791043a83503f6a466782594e216374fbd32d0970b2f1bc",
+      "bytes": 17204,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-pronouns.css",
+      "source": "madraset-elshamamsa.com/elearning/css/elearning-pronouns.css",
+      "sha256": "0b6afaa88a83bba542b19789f99d0c45736b5ffb4c010e49c85f99f3f2013fc7",
+      "bytes": 3120,
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-pronouns.js",
+      "source": "madraset-elshamamsa.com/elearning/js/elearning-pronouns.js",
+      "sha256": "dfbe96233a082c3cdd453fc68e390cb3e693c82122a9ebd894f3a462976e5e3b",
+      "bytes": 6327,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-coptic-greek.css",
+      "source": "madraset-elshamamsa.com/elearning/css/elearning-coptic-greek.css",
+      "sha256": "0314441b63b56de2b2b1a7d5270f3ad0a74272982057ba7f4539c357158ec708",
+      "bytes": 6157,
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-coptic-greek.js",
+      "source": "madraset-elshamamsa.com/elearning/js/elearning-coptic-greek.js",
+      "sha256": "80eea9e8f533a09e2102895d72e45ff26658eeeb95894b9b5b1481f1c91b6571",
+      "bytes": 6707,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-sequence.css",
+      "source": "madraset-elshamamsa.com/elearning/css/elearning-sequence.css",
+      "sha256": "96e317eaf2cb72b324a14d33f30ac262c04ae115e68720cd22fb97606ecddfd0",
+      "bytes": 3352,
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/elearning/elearning-sequence.js",
+      "source": "madraset-elshamamsa.com/elearning/js/elearning-sequence.js",
+      "sha256": "cf1d19266ea47c3994af0416944db558b3a77af5d6295db0b2cafcfdef89e6c1",
+      "bytes": 19180,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=14400",
+      "kind": "existing mutable page asset"
+    },
+    {
+      "key": "static-js-css/api-B7vkFB9T.js",
+      "source": "madraset-elshamamsa.com/build/api-B7vkFB9T.js",
+      "sha256": "790b4f96f64b07713eadcab3bb44a4f702dd2f459d61ff6b332c79a3a27b3126",
+      "bytes": 8383,
+      "contentType": "text/javascript",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "kind": "immutable Vite asset"
+    },
+    {
+      "key": "static-js-css/app-WV34z4ya.css",
+      "source": "madraset-elshamamsa.com/build/app-WV34z4ya.css",
+      "sha256": "ce2b76bc8dce6c489f2ebcabe17aed6ab83c0ab2410b5cececdb25fe5ef22133",
+      "bytes": 251129,
+      "contentType": "text/css",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "kind": "immutable Vite asset"
+    },
+    {
+      "key": "static-js-css/app-YI_-0-Pl.js",
+      "source": "madraset-elshamamsa.com/build/app-YI_-0-Pl.js",
+      "sha256": "bff0488526854fbec1ce86502a856ec828c0669826c9dbf55ea9f38bcccfe0b0",
+      "bytes": 109964,
+      "contentType": "text/javascript",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "kind": "immutable Vite asset"
+    },
+    {
+      "key": "static-js-css/chatbot-elfIl1fi.js",
+      "source": "madraset-elshamamsa.com/build/chatbot-elfIl1fi.js",
+      "sha256": "7c9adc746dbf3065d08ac19fffdd55563b81a02545aecd76c0ee8800fcd69e47",
+      "bytes": 2510,
+      "contentType": "text/javascript",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "kind": "immutable Vite asset"
+    },
+    {
+      "key": "static-js-css/onesignal-BoaVxxuQ.js",
+      "source": "madraset-elshamamsa.com/build/onesignal-BoaVxxuQ.js",
+      "sha256": "9951c83a9fc64a4eb9bfdbc46b117f35a89f4664a2dee4a697b4679a5eac1185",
+      "bytes": 631,
+      "contentType": "text/javascript",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "kind": "immutable Vite asset"
+    },
+    {
+      "key": "static-js-css/rolldown-runtime-CbXtAM7H.js",
+      "source": "madraset-elshamamsa.com/build/rolldown-runtime-CbXtAM7H.js",
+      "sha256": "bbf7c5086ae414dc3f33777e3eebf16ea8631325b8bb4690d25091c03567f31a",
+      "bytes": 589,
+      "contentType": "text/javascript",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "kind": "immutable Vite asset"
+    },
+    {
+      "key": "static-js-css/toastify-js-s5u2TXLe.js",
+      "source": "madraset-elshamamsa.com/build/toastify-js-s5u2TXLe.js",
+      "sha256": "73ebee7f4c213fe953fd99a9d1488e89c56db6a6c49427985d5f877763a8e616",
+      "bytes": 6405,
+      "contentType": "text/javascript",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "kind": "immutable Vite asset"
+    }
+  ]
+}
