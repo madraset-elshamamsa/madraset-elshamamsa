@@ -1,6 +1,6 @@
 # First Coptic crossword production release — Our Father (1009)
 
-Status: original release deployed; touch-target correction prepared. Date: 2026-11-02. User requested one-by-one deployment after SQL_APPROVED. This branch starts from production `7ff7488`, preserving newer reader features. First release is **only L5 أبانا الذي practice**; graded Numbers1061 follows after production feedback.
+Status: practice, sound/confetti feedback and touch-target correction deployed. Date: 2026-11-02. User requested one-by-one deployment after SQL_APPROVED. This branch starts from production `7ff7488`, preserving newer reader features. First release is **only L5 أبانا الذي practice**; graded Numbers1061 follows after production feedback.
 
 ## Scope and behavior
 
@@ -42,7 +42,7 @@ Actual public reader passed85 browser assertions across390/1280 widths, light/da
 An additional real touch hit-test found the floating Zico launcher covered the ⲩ key at phone width. The correction keeps that launcher hidden only while the crossword keyboard is visible and the chat is closed; it returns immediately on keyboard close. CSS is conditional on the crossword dock, so other pages and the chat UI are unchanged. The reader bumps only this stylesheet to?v=2. Live-page style injection confirmed all keys clear and launcher restoration at360/390/1280 widths. This correction needs only the stylesheet/reader host update plus ordinary manifest; the approved31 R2 objects are unchanged, and their hashes must still match before the follow-up deployment. No SQL or lesson prose is changed.
 
 
-## Approved feedback revision — local implementation
+## Approved feedback revision — implementation and verification
 
 PLAN_APPROVED received for correct/retry sounds, one completion chime/confetti burst and an Arabic completion message, sound on/off, reduced motion and reset behavior. Bundle this with the pending touch correction in PR194. This approval does not publish the new revision; fresh MIGRATION_APPROVED remains required for its eventual production/CDN release.
 
@@ -51,3 +51,18 @@ Changed files: lesson crossword JS/CSS, reader component versions (CSS3/JS2), th
 Correct sound occurs only for a newly accepted letter; wrong input gives a gentle retry tone without overwriting a previously correct crossing. Finishing all cells under the existing Coptic mark policy shows “أحسنت!” and celebrates once per round. Missing marks remain advisory. Repeat typing, delete/re-entry and correction of marks do not replay completion; explicit restart re-arms it. Reduced motion keeps the completion message/chime but creates no particles. Mute is remembered locally, cancels pending/playing tones, and is available in the keyboard toolbar. Hidden-page/unmount cleanup stops tones and removes particles. Quiz-answering mode never emits correctness sounds or completion effects before grading.
 
 Feedback verification:22 WebAudio/celebration cases and24 practice browser assertions pass. PHP/JS syntax, site/search build and diff whitespace checks pass; independent reviewer reported no significant findings. All31 approved R2 source hashes remain unchanged after this build; no audio files are uploaded. Expected host delta for the bundled revision is reader/JS/CSS plus the normal build manifest (4files), deletes0. The revised component remains local/pending PR194; the production page still runs the original release until fresh migration approval.
+
+
+## Feedback production verification
+
+Fresh MIGRATION_APPROVED received after the combined revision was prepared. [PR194](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/194) merged as `c5e6b79ef2c08bcec1e0035021edcba8050ac985`. [Production run41519998329](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/41519998329) completed successfully, including host verification, smoke checks and recorded deployment marker. Actual host delta:4files; deletes0. The production Vite artifact matches all7 approved hashes; all31 CDN objects remain unchanged.
+
+The live reader passed141 browser checks across phone/desktop, both themes and both Coptic fonts: distinct correct/retry WebAudio note sequences; completion chime,54confetti particles and success message; keyboard close on completion; every key directly touchable; assistant launcher restored after close; no quiz/progress submissions; no page JavaScript errors; unchanged1052 writing and1061 Numbers controls/content. Source lesson body remains identical to the pre-release snapshot.
+
+34live asset hashes were verified:31CDN objects plus the public JSON/JS/CSS. Component checks use the actual cache-versioned URLs from the reader (CSS?v=3 and JS?v=2), both exact matches; unversioned URLs can retain their earlier cached responses. These are successful cache-versioned delivery checks, not a cache purge.
+
+The original preparation/pending notes above are historical and superseded by this production record. No SQL was executed and no graded crossword was activated.
+
+## Next navigation proposal (not implemented)
+
+The user requested two lesson/practice views and shortened the practice label to **أجرب أحل**, paired with **أقرأ الدرس**. Proposed fragments are #lesson and #crossword, with refresh/history support and retained attempt state; switching to lesson should hide the keyboard and stop its sounds. The separately presented navigation plan remains awaiting PLAN_APPROVED. No tab/deep-link implementation is part of these deployed commits.
