@@ -381,6 +381,12 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                 <?php endif; ?>
             </article>
 
+            <?php if ($crosswordPractice !== null): ?>
+                <div class="d-flex justify-content-end mb-4 d-print-none">
+                    <a class="btn btn-primary" href="#crossword" data-crossword-lesson-cta>أجرب أحل <span aria-hidden="true">←</span></a>
+                </div>
+            <?php endif; ?>
+
             <?php if ($copticWritingActivity !== null): ?>
                     <a class="btn btn-primary mb-4" href="#writing" data-writing-stage="writing" hidden>أجرّب الكتابة ←</a>
                 </div>
@@ -555,7 +561,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <script src="/elearning/js/elearning-reader.js?v=15"></script>
     <?php if ($crosswordPractice !== null): ?>
         <script src="/elearning/js/coptic-keyboard.js?v=2"></script>
-        <script src="/elearning/js/elearning-lesson-crossword.js?v=3"></script>
+        <script src="/elearning/js/elearning-lesson-crossword.js?v=4"></script>
     <?php endif; ?>
     <?php if ($copticWritingActivity !== null): ?>
         <?php if ($crosswordPractice === null): ?><script src="/elearning/js/coptic-keyboard.js?v=2" defer></script><?php endif; ?>
