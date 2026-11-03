@@ -15,20 +15,46 @@
         const confetti=make('div',null,'el-lesson-crossword__confetti');confetti.setAttribute('aria-hidden','true');
         const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
         const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-        let audioContext,soundEnabled=true,soundRequest=0,celebrated=false,celebrationTimer;
+        let audioContext,soundEnabled=true,soundRequest=0,celebrated=false,celebrationTimer,audioTimer,audioNeedsReset=false;
+        const audioStatus=make('p','','small mb-0');audioStatus.dataset.crosswordAudioStatus='';audioStatus.setAttribute('role','status');audioStatus.setAttribute('aria-live','polite');
         const voices=new Set();
         try{soundEnabled=localStorage.getItem('el-crossword-sound')!=='off';}catch(_){}
-        function stopSounds(){soundRequest++;for(const voice of voices){try{voice.stop();}catch(_){}}voices.clear();}
+        const canSound=()=>soundEnabled&&!document.hidden&&!root.closest('[hidden]')&&AudioContextClass&&!signal.aborted;
+        function stopSounds(){soundRequest++;clearTimeout(audioTimer);audioStatus.textContent='';for(const voice of voices){try{voice.stop();}catch(_){}}voices.clear();}
+        function prepareAudio(){
+            if(!canSound())return Promise.resolve();
+            try{
+                if(!audioContext||audioContext.state==='closed'||audioNeedsReset){
+                    if(audioContext&&audioContext.state!=='closed')audioContext.close().catch(()=>{});
+                    audioContext=new AudioContextClass();audioNeedsReset=false;
+                }
+                const resumed=audioContext.state==='running'?Promise.resolve():audioContext.resume();
+                // Start a silent source within the tap/key event, before yielding to the resume promise on iOS.
+                if(audioContext.state!=='running'){
+                    const source=audioContext.createBufferSource();source.buffer=audioContext.createBuffer(1,1,audioContext.sampleRate);
+                    source.connect(audioContext.destination);source.onended=()=>source.disconnect();source.start(0);
+                }
+                return resumed;
+            }catch(error){return Promise.reject(error);}
+        }
+        function primeAudio(){if(!canSound())return;const resumed=prepareAudio(),context=audioContext;resumed.catch(()=>{if(audioContext===context&&context?.state!=='running'&&!signal.aborted)audioNeedsReset=true;});}
         async function sound(kind){
-            if(!soundEnabled||document.hidden||!AudioContextClass||signal.aborted)return;
+            if(!canSound())return;
             stopSounds();const request=soundRequest;
-            try{audioContext ||= new AudioContextClass();await audioContext.resume();}catch(_){return;}
-            if(!soundEnabled||request!==soundRequest||document.hidden||signal.aborted||audioContext.state!=='running')return;
-            const notes=kind==='complete'?[523.25,659.25,783.99,1046.5]:kind==='wrong'?[220,196]:[659.25];
+            const unavailable=()=>{if(request!==soundRequest||!canSound())return;stopSounds();audioNeedsReset=true;audioStatus.textContent='الصوت لم يبدأ. اضغط «جرّب الصوت» وتأكد من مستوى صوت الجهاز والوضع الصامت.';};
+            if(kind==='test')audioStatus.textContent='جارٍ بدء الصوت…';
+            // Some browsers leave resume pending instead of rejecting; cancel it so it cannot play late.
+            audioTimer=setTimeout(unavailable,1500);
+            try{await prepareAudio();}catch(_){unavailable();return;}
+            if(!canSound()||request!==soundRequest)return;
+            if(audioContext.state!=='running'){unavailable();return;}
+            clearTimeout(audioTimer);
+            audioStatus.textContent=kind==='test'?'لو لم تسمع نغمة الاختبار، راجع مستوى صوت الجهاز والوضع الصامت.':'';
+            const notes=kind==='complete'?[523.25,659.25,783.99,1046.5]:kind==='wrong'?[440,349.23]:kind==='test'?[659.25,783.99]:[659.25];
             notes.forEach((frequency,index)=>{
                 const voice=audioContext.createOscillator(),gain=audioContext.createGain(),start=audioContext.currentTime+index*.12;
-                voice.type='sine';voice.frequency.value=frequency;
-                gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(.045,start+.012);gain.gain.exponentialRampToValueAtTime(.001,start+.14);
+                voice.type=kind==='wrong'?'triangle':'sine';voice.frequency.value=frequency;
+                gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(kind==='wrong'?.09:.045,start+.012);gain.gain.exponentialRampToValueAtTime(.001,start+.14);
                 voice.connect(gain).connect(audioContext.destination);voices.add(voice);
                 voice.onended=()=>{voices.delete(voice);voice.disconnect();gain.disconnect();};voice.start(start);voice.stop(start+.16);
             });
@@ -41,7 +67,9 @@
         scroller.append(board);boardWrap.append(scroller);layout.append(clues,boardWrap);
         const activeClue=make('p','','fw-bold my-3'),controls=make('div',null,'d-flex gap-2 flex-wrap my-3'),results=make('div');
         const dock=make('div',null,'el-lesson-crossword__dock card'),keyboardHost=make('div',null,'el-writing__keyboard'),space=make('div');dock.hidden=true;dock.append(keyboardHost);
-        boardWrap.prepend(activeClue);root.append(heading,intro,status,completion,layout,notice,controls,results,space,dock,confetti);
+        boardWrap.prepend(activeClue);root.append(heading,intro,status,completion,layout,notice,controls,audioStatus,results,space,dock,confetti);
+        root.addEventListener('click',primeAudio,{capture:true,signal});
+        root.addEventListener('keydown',event=>{if(!event.repeat&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&(event.key==='Enter'||event.key===' '||window.CopticKeyboard.translate(event.key)))primeAudio();},{capture:true,signal});
         const cells=practice?Object.keys(q.cells):q.cells,prefills=practice?Object.fromEntries(q.prefills.map(p=>[p,q.cells[p]])):q.prefills;
         const values={...prefills},inputs=new Map(),clueButtons=new Map();
         let selected=cells[0],active=q.words[0],pending=null,busy=false,result=null,correction=false,markPending=false;
@@ -89,9 +117,10 @@
         function erase(){if(!writable()||!editable(selected))return;if(markPending){markPending=false;keyboard.setPending(false);}else if(marks(values[selected]||'')){values[selected]=base(values[selected]);}else delete values[selected];paint();focus();}
         const keyboard=window.CopticKeyboard.mount(keyboardHost,{onCharacter:enter,onMark:mark,onDelete:erase,onClose:()=>{dock.hidden=true;resize();}});
         const soundToggle=make('button',null,'btn btn-outline-secondary btn-sm');soundToggle.type='button';
-        function updateSound(){soundToggle.textContent=AudioContextClass?(soundEnabled?'الصوت: يعمل':'الصوت: مكتوم'):'الصوت غير متاح';soundToggle.setAttribute('aria-label',soundEnabled?'كتم الصوت':'تشغيل الصوت');soundToggle.setAttribute('aria-pressed',String(soundEnabled));soundToggle.disabled=!AudioContextClass;}
-        soundToggle.addEventListener('click',()=>{soundEnabled=!soundEnabled;stopSounds();try{localStorage.setItem('el-crossword-sound',soundEnabled?'on':'off');}catch(_){}updateSound();},{signal});
-        keyboardHost.querySelector('.el-writing__keyboard-tools').append(soundToggle);updateSound();
+        function updateSound(){soundToggle.textContent=AudioContextClass?(soundEnabled?'الصوت: مفعّل':'الصوت: مكتوم'):'الصوت غير متاح';soundToggle.setAttribute('aria-label',soundEnabled?'كتم الصوت':'تشغيل الصوت');soundToggle.setAttribute('aria-pressed',String(soundEnabled));soundToggle.disabled=!AudioContextClass;testSound.textContent=soundEnabled?'جرّب الصوت':'تشغيل الصوت وتجربته';testSound.disabled=!AudioContextClass;}
+        function saveSound(){try{localStorage.setItem('el-crossword-sound',soundEnabled?'on':'off');}catch(_){}updateSound();}
+        soundToggle.addEventListener('click',()=>{soundEnabled=!soundEnabled;stopSounds();audioStatus.textContent='';saveSound();if(soundEnabled)primeAudio();},{signal});
+        keyboardHost.querySelector('.el-writing__keyboard-tools').append(soundToggle);
         const xs=cells.map(p=>Number(p.split(',')[0])),ys=cells.map(p=>Number(p.split(',')[1])),minX=Math.min(...xs),minY=Math.min(...ys);
         board.style.gridTemplateColumns=`repeat(${Math.max(...xs)-minX+1},var(--el-crossword-cell))`;
         board.style.gridTemplateRows=`repeat(${Math.max(...ys)-minY+1},var(--el-crossword-cell))`;
@@ -102,6 +131,8 @@
         if(practice&&q.support==='bank'){const bank=make('p',q.words.map(w=>w.answer).sort((a,b)=>a.localeCompare(b)).join(' · '),'el-writing__cop border rounded p-3');bank.dir='ltr';bank.lang='cop';root.insertBefore(bank,layout);}
         function button(text,action,cls='btn btn-outline-primary'){const b=make('button',text,cls);b.type='button';b.addEventListener('click',action,{signal});controls.append(b);return b;}
         const showKeyboard=button('لوحة الحروف',()=>{dock.hidden=!dock.hidden;resize();});
+        const testSound=button('جرّب الصوت',()=>{if(!soundEnabled){soundEnabled=true;saveSound();}sound('test');},'btn btn-outline-secondary');updateSound();
+        const audioTools=make('div',null,'d-flex gap-2 flex-wrap align-items-center mb-3');audioTools.append(testSound,audioStatus);root.insertBefore(audioTools,status);
         const submit=practice?null:button('تسليم الاختبار',send,'btn btn-primary');
         const refresh=button('تحديث الاختبار والمحاولات',()=>{try{sessionStorage.removeItem(key);}catch(_){}reload();});refresh.hidden=true;
         const again=button(practice?'ابدأ من جديد':'محاولة جديدة',()=>{if(practice){stopSounds();clearCelebration();celebrated=false;for(const p of cells)delete values[p];Object.assign(values,prefills);say('');paint();}else reload();});again.hidden=!practice;
