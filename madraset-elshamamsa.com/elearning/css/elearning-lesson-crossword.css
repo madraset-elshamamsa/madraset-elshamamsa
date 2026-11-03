@@ -31,3 +31,7 @@ body:has(.el-lesson-crossword__dock:not([hidden])):not(.show-chatbot) .chatbot-t
 .el-lesson-crossword__confetti span:nth-child(3n + 1) { background:var(--mdb-warning); }
 @keyframes el-crossword-confetti { from { opacity:1; transform:translate(0,0) rotate(0); } to { opacity:0; transform:translate(var(--dx),65vh) rotate(540deg); } }
 @media(prefers-reduced-motion:reduce) { .el-lesson-crossword__confetti { display:none; } }
+
+/* Native view regions need an authoritative hidden state; keep the reader CTA clear of the practice dock. */
+[data-crossword-nav][hidden],#lesson[hidden],#crossword[hidden] { display:none!important; }
+.el-reader-wrap[data-el-crossword-active="true"] .el-reader-cta { position:static; }

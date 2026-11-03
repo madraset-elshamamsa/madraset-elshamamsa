@@ -50,7 +50,7 @@
             pending=p;Object.assign(values,p.answers);
         }}catch(_){}
         const editable=p=>!Object.hasOwn(prefills,p);
-        const writable=()=>!busy&&!pending&&(!result||correction)&&(practice||correction||q.attempts_remaining>0);
+        const writable=()=>!root.closest('[hidden]')&&!busy&&!pending&&(!result||correction)&&(practice||correction||q.attempts_remaining>0);
         const complete=()=>cells.every(p=>values[p]&&correct(values[p],q.cells[p]));
         function celebrate(){
             celebrated=true;clearCelebration();sound('complete');dock.hidden=true;resize();
@@ -141,7 +141,39 @@
         const observer=new ResizeObserver(resize);observer.observe(dock);
         const visibility=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting){dock.hidden=true;resize();}});visibility.observe(root);
         document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSounds();clearCelebration();}},{signal});
-        current={destroy(){abort.abort();stopSounds();clearCelebration();if(audioContext)audioContext.close().catch(()=>{});observer.disconnect();visibility.disconnect();keyboard.destroy();}};
+        const navigation=practice&&document.querySelector('[data-crossword-nav]'),lessonPanel=document.getElementById('lesson'),practicePanel=document.getElementById('crossword');
+        const hasViews=navigation&&lessonPanel&&practicePanel&&practicePanel.contains(host);
+        const reader=root.closest('.el-reader-wrap');
+        if(hasViews){
+            const links=[...navigation.querySelectorAll('a[aria-controls]')];
+            function showView(focus=false){
+                const fragment=location.hash,solving=fragment==='#crossword'||fragment==='#el-crossword-practice';
+                lessonPanel.hidden=solving;practicePanel.hidden=!solving;
+                if(reader)reader.dataset.elCrosswordActive=String(solving);
+                links.forEach(link=>{const selected=link.hash===(solving?'#crossword':'#lesson');link.classList.toggle('btn-primary',selected);link.classList.toggle('btn-outline-primary',!selected);if(selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
+                if(!solving){dock.hidden=true;stopSounds();clearCelebration();resize();}
+                if(!focus)return;
+                let target;
+                if(fragment&&!['#lesson','#crossword','#el-crossword-practice'].includes(fragment)){
+                    try{target=document.getElementById(decodeURIComponent(fragment.slice(1)));}catch(_){}
+                }
+                const panel=solving?practicePanel:lessonPanel,heading=target?.getClientRects().length?target:panel;
+                if(!heading.hasAttribute('tabindex'))heading.tabIndex=-1;
+                heading.focus({preventScroll:true});
+                const anchor=heading===panel?navigation:heading;
+                const header=document.querySelector('body > header .fixed-top')||document.querySelector('body > header .navbar');
+                const top=Math.max(0,header?.getBoundingClientRect().bottom||0)+12;
+                window.scrollTo({top:Math.max(0,scrollY+anchor.getBoundingClientRect().top-top),behavior:'instant'});
+            }
+            links.forEach(link=>link.addEventListener('click',event=>{
+                if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+                event.preventDefault();
+                if(location.hash===link.hash)showView(true);else location.hash=link.hash;
+            },{signal}));
+            window.addEventListener('hashchange',()=>showView(true),{signal});
+            navigation.hidden=false;showView(['#lesson','#crossword','#el-crossword-practice'].includes(location.hash));
+        }
+        current={destroy(){abort.abort();stopSounds();clearCelebration();if(audioContext)audioContext.close().catch(()=>{});observer.disconnect();visibility.disconnect();keyboard.destroy();if(hasViews){navigation.hidden=true;lessonPanel.hidden=false;practicePanel.hidden=false;if(reader)delete reader.dataset.elCrosswordActive;}}};
         if(pending){say(pending.quiz_version!==q.version?'نسخة الاختبار اتغيّرت. أكّد الإرسال السابق أولًا للتحقق من حفظ محاولتك الأصلية.':'في إرسال لسه بنتأكد منه. اضغط تأكيد الإرسال السابق.');}
         choose(active.cells.find(editable)||selected);paint();
         if(restored)showResult(restored);

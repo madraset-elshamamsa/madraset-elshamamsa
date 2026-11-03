@@ -63,6 +63,22 @@ The live reader passed141 browser checks across phone/desktop, both themes and b
 
 The original preparation/pending notes above are historical and superseded by this production record. No SQL was executed and no graded crossword was activated.
 
-## Next navigation proposal (not implemented)
+## Navigation proposal (historical)
 
-The user requested two lesson/practice views and shortened the practice label to **أجرب أحل**, paired with **أقرأ الدرس**. Proposed fragments are #lesson and #crossword, with refresh/history support and retained attempt state; switching to lesson should hide the keyboard and stop its sounds. The separately presented navigation plan remains awaiting PLAN_APPROVED. No tab/deep-link implementation is part of these deployed commits.
+The user requested two lesson/practice views and shortened the practice label to **أجرب أحل**, paired with **أقرأ الدرس**. Proposed fragments are #lesson and #crossword, with refresh/history support and retained attempt state; switching to lesson should hide the keyboard and stop its sounds. At the proposal stage, the navigation plan awaited PLAN_APPROVED; the approved local revision is recorded below. No tab/deep-link implementation is part of the earlier deployed commits.
+
+
+## Approved lesson/practice views — local revision
+
+PLAN_APPROVED received2026-11-02 for the navigation proposal above. Locally implemented, not deployed: **أقرأ الدرس** links to #lesson and **أجرب أحل** links to #crossword. Default/no fragment opens the lesson. Direct fragments, refresh and native Back/Forward select the matching view; the earlier #el-crossword-practice anchor also opens the practice view. Existing lesson anchors reveal and focus their lesson target; malformed fragments do not break the activity. Modified anchor clicks retain normal browser link behavior.
+
+The complete media/article/PDF/references are wrapped unchanged in the lesson region. The crossword region remains mounted, so switching preserves its values, selected word/cell, mute preference and completion state. Returning to lesson closes its dock, stops pending/active tones and clears particles. Native MDB link buttons show the current view with aria-current and point to labelled regions. The enhancement's navigation is hidden without JavaScript; complete lesson content stays readable. The reader's existing hidden-ancestor check skips automatic reading progress while practicing; no auth/API/completion code is changed.
+
+Only lesson1009 receives the feature through the existing hard allowlist. Source words, shared keyboard, other lessons, workbook prototypes and official quiz behavior remain unchanged. Changed source files: reader.php, elearning-lesson-crossword.js/css; cache versions become JS3/CSS4. The inline view state does not write attempt data or change quiz scores. CSS exceptions only enforce hidden regions and place the completion bar in normal flow while the practice dock is used.
+
+Local site/search build, PHP/JS syntax and diff checks pass. All31 prior R2 keys and source hashes are unchanged; only the reader/JS/CSS and ordinary build manifest form the expected host delta (4files, deletes0). No new media or dependencies. The independent reviewer found no significant issues; browser verification is recorded below when complete. Fresh MIGRATION_APPROVED is required before publishing this new revision.
+
+
+Tab revision verification:87 browser assertions pass using the complete saved lesson HTML and actual reader scripts with mocked API responses (no database connection). Cases cover phone/desktop, light/dark, default/direct/legacy links, refresh, native Back/Forward, Arabic labels, original lesson anchor and malformed fragments, preserved answers, cancellation of a pending sound, closed keyboard on return, prompt kept in the lesson, page overflow and no-JavaScript reading. An authenticated-session fixture exercises the actual scroll-progress listener: practice scroll causes no progress post; visible lesson scroll can record in_progress; no view switch records completed. No tests or screenshots are release inputs. Production persistence is not tested or changed.
+
+Final local checks for tabs:87 navigation +7 completed-round checks pass (94total), along with all22 sound/confetti regression checks. Local review links and switching pass at http://127.0.0.1:8790/tabs#lesson and #crossword. Phone/desktop screenshots were inspected in both themes. A second reviewer pass confirmed the final invitation placement inside the lesson wrapper. Build and all31 CDN hashes remain unchanged; source syntax and whitespace checks pass. No publication or production tab verification is claimed.

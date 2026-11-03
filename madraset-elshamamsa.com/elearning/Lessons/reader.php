@@ -149,7 +149,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
     <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=15" />
     <?php if ($crosswordPractice !== null): ?>
-        <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=3" />
+        <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=4" />
     <?php endif; ?>
     <?php if ($hasAlphaActivity): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-alpha.css?v=1" />
@@ -293,6 +293,13 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                 <?php endif; ?>
             </header>
 
+            <?php if ($crosswordPractice !== null): ?>
+                <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="مراحل الدرس" data-crossword-nav hidden>
+                    <a id="el-crossword-lesson-tab" class="btn btn-primary" href="#lesson" aria-current="page" aria-controls="lesson">أقرأ الدرس</a>
+                    <a id="el-crossword-solve-tab" class="btn btn-outline-primary" href="#crossword" aria-controls="crossword">أجرب أحل</a>
+                </nav>
+                <div id="lesson" role="region" aria-labelledby="el-crossword-lesson-tab" tabindex="-1">
+            <?php endif; ?>
             <?php if ($copticWritingActivity !== null): ?>
                 <nav class="el-writing-nav d-flex flex-wrap gap-2 mb-4" aria-label="مراحل الدرس" data-writing-nav hidden>
                     <a id="el-writing-lesson-tab" class="btn btn-outline-primary" href="#el-writing-lesson-panel" data-writing-stage="lesson" aria-current="step" aria-controls="el-writing-lesson-panel">أقرأ الدرس</a>
@@ -394,7 +401,8 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
             </section>
 
             <?php if ($crosswordPractice !== null): ?>
-                <section class="container-fluid mb-5" aria-label="تدريب الكلمات المتقاطعة">
+                </div>
+                <section id="crossword" class="container-fluid mb-5" role="region" aria-labelledby="el-crossword-solve-tab" tabindex="-1">
                     <div class="card"><div class="card-body" id="el-crossword-practice"></div></div>
                     <script type="application/json" id="el-crossword-practice-data"><?php echo json_encode($crosswordPractice,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR); ?></script>
                 </section>
@@ -547,7 +555,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <script src="/elearning/js/elearning-reader.js?v=15"></script>
     <?php if ($crosswordPractice !== null): ?>
         <script src="/elearning/js/coptic-keyboard.js?v=2"></script>
-        <script src="/elearning/js/elearning-lesson-crossword.js?v=2"></script>
+        <script src="/elearning/js/elearning-lesson-crossword.js?v=3"></script>
     <?php endif; ?>
     <?php if ($copticWritingActivity !== null): ?>
         <?php if ($crosswordPractice === null): ?><script src="/elearning/js/coptic-keyboard.js?v=2" defer></script><?php endif; ?>
