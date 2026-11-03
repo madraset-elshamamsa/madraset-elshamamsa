@@ -23,6 +23,8 @@
 
 /* The floating assistant portal can cover touch keys. Restore it as soon as the keyboard closes. */
 body:has(.el-lesson-crossword__dock:not([hidden])):not(.show-chatbot) .chatbot-toggler { visibility:hidden; }
+/* OneSignal inserts its bell asynchronously above the dock; keep every letter touchable until the dock closes. */
+body:has(.el-lesson-crossword__dock:not([hidden])) #onesignal-bell-container { visibility:hidden!important; }
 
 /* MDB has no confetti primitive: mirror the Cross Sign writing exercise's bounded, non-interactive celebration. */
 .el-lesson-crossword__confetti { position:fixed; inset:0; z-index:1100; pointer-events:none; overflow:hidden; }
