@@ -8,8 +8,8 @@
 -- Preserve Avva_Shenouda encoding and whitespace; OOXML paragraph/manual breaks become <br>.
 -- Hazzat: original attached PNG, no caption/comment, also used for preview.
 -- Page: /al7an/php/Tasbe7a/5en-oshot.php, hymn ID 179.
--- SoundCloud: https://soundcloud.com/shamamsa-mef/5en-oshot
--- Requires the player's optional Audio.SoundCloudSlug override; do not append -1.
+-- SoundCloud: https://soundcloud.com/shamamsa-mef/5en-oshot-1
+-- Existing player appends -1 for multiple recordings; no shared-player change required.
 -- Owner creates SoundCloud recording after CDN upload, before publication.
 -- CDN inventory: 4 unchanged objects; individual aws s3 cp only; deleted 0.
 -- audio/al7an/5en-oshot-1.ogg: 298535 bytes, audio/ogg, SHA256 1cd6bb7a13eb7a57540388565cb49bbd71fef3f3241f6a0e88e2dbea4d42caaa
@@ -21,7 +21,9 @@
 -- Bucket: site-assets; cache for every object: public, max-age=31536000.
 -- Endpoint: https://da5d6373d31abff796e002a39f75bf00.r2.cloudflarestorage.com
 -- Credentials: R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY from ignored local .env.
--- Upload pending a NEW MIGRATION_APPROVED. No overwrite/sync/prune/deletion.
+-- Uploaded after MIGRATION_APPROVED on 2026-11-03: 4 objects, deleted 0.
+-- Public CDN verified: matching SHA256, MIME/length, one-year cache for every file.
+-- All three audio recordings support seeking (HTTP 206). No overwrite/sync/prune/deletion.
 -- 2026-11-03: all four keys absent; individual upload dry-runs reviewed.
 -- Dry-run totals: planned 4, uploaded 0, deleted 0.
 -- SQL review: SELECT/SET low risk; guarded INSERT and narrow UPDATE medium risk.
@@ -57,7 +59,7 @@ SELECT 179, 'خين أوشوت', 2, 'التسبحة', 'من الهوس الأو�
   'https://madraset-elshamamsa.com/al7an/php/Tasbe7a/5en-oshot.php',
   'خين أوشوت، خين اوشوت، قطعاً انقطع ماء البحر، ألحان تسبحة نصف الليل، الهوس الأول',
   'المعلم عماد معلم كنيسة السيدة العذراء بالدقي',
-  '{"AudioMemebers":[{"ServerFile":"5en-oshot-1.ogg","Description":"الربع الأول","RenameString":"خين_أوشوت_الربع_الأول.ogg"},{"ServerFile":"5en-oshot-2.ogg","Description":"الربع التاني للآخر","RenameString":"خين_أوشوت_الربع_التاني_للآخر.ogg"},{"ServerFile":"5en-oshot-damg.ogg","Description":"دمج","RenameString":"خين_أوشوت_دمج.ogg"}],"VideoMembers":[],"SoundCloudSlug":"5en-oshot"}',
+  '{"AudioMemebers":[{"ServerFile":"5en-oshot-1.ogg","Description":"الربع الأول","RenameString":"خين_أوشوت_الربع_الأول.ogg"},{"ServerFile":"5en-oshot-2.ogg","Description":"الربع التاني للآخر","RenameString":"خين_أوشوت_الربع_التاني_للآخر.ogg"},{"ServerFile":"5en-oshot-damg.ogg","Description":"دمج","RenameString":"خين_أوشوت_دمج.ogg"}],"VideoMembers":[]}',
   '{"la7nCoptic":["Qen ov2wt a42wt:<br>`nge pimwov `nte `fiom:<br>ovoh `fnovn et23k:<br>a42wpi `novma`mmo2i","Ovkahi `na0ovwnh:<br>a`fr3i 2ai higw4:<br>ovmwit `natcini:<br>avmo2i hiwt4","Ovmwov e4b3l `ebol:<br>a4`ohi `erat4:<br>qen ovhwb `n`2f3ri:<br>`mparado7on","Fara`w nem ne4harma:<br>avwmc `epec3t:<br>nen23ri `mP=c=l:<br>averginior `m`fiom","`Ena4hwc qagwov pe:<br>`nge Mw`vc3c pi`prof3t3c:<br>2a`nte4sitov `eqovn:<br>hi `p2a4e `nCina","`Enavhwc `eF5:<br>qen tai hwd3 `mberi:<br>ge marenhwc `ePu:<br>ge qen ov`wov jar a4si`wov","Hiten nievx3:<br>`nte Mw`vc3c piarx3 `prof3t3c:<br>Pu ari`hmot nan:<br>`mpixw `ebol `nte nennobi","Hiten niprecbia:<br>`nte 50e`otokoc =e=0=v Maria:<br>Pu ari`hmot nan:<br>`mpixw `ebol `nte nennobi","Tenovw2t `mmok `w P=x=c:<br>nem Pekiwt `n`aja0oc:<br>nem P=p=n=a =e=0=v:<br>ge ak`i akcw5 `mmon"],"la7nMo3arrab":["خين أوشوت أفشوت:<br>إنجي بى مؤو إنتي إفيوم: أووه إفنون إتشيك:<br>أفشوبى إنؤما إمموشى","أوكاهى إن أؤوونه:<br>آ إفرى شاى هيجوف:<br>أو مويت إن أتسينى:<br>أف موشى هيوتف","أومؤو إف فيل إيفول:<br>أفؤهى إيراتف:<br>خين أوهوب إن إشفيرى:<br>إمباراذوكسون","فاراؤو نيم نيف هارما:<br>أفؤمس إيبيسيت:<br>نين شيرى إمبى إسرائيل:<br>أفئير جينيور إم إفيوم","إيناف هوس خاجؤو بي:<br>إنجي مويسيس بى إبروفيتيس:<br><br>شا إنتيف إتشى تو إيخون:<br>هى إبشافي إنسينا","إيناف هوس إي إفنوتى:<br>خين طاى هوذى إمفيرى:<br>جي مارين هوس إي إبشويس:<br>جيه خين أوأوأو غار أفتشى أوأو","هيتين نى إفشى:<br>إنتي مويسيس بى أرشى إبروفيتيس:<br>إبشويس آرى إهموت نان:<br>إمبيكو إيفول إنتي نين نوفى","هيتين نى إبريسفيا:<br>إنتي تى ثيؤطوكوس إثؤواب ماريا:<br>إبشويس آرى إهموت نان: إمبيكو إيفول إنتي نين نوفى","تين أؤوشت إمموك أو بيخرستوس:<br>نيم بيك يوت إن أغاثوس:<br>نيم بى إبنيفما إثؤواب:<br>جي أكئى أكسوتى إممون"],"la7nArabic":["قطعاً انقطع:<br>ماء البحر:<br>و العمق العميق:<br>صار مسلكاً","أرض غير ظاهرة:<br>أشرقت الشمس عليها:<br>و طريق غير مسلوكة:<br>مشوا عليها","ماء مُنحَلّ:<br>وقف:<br>بفعل عجيب:<br>معجز","غرق فرعون:<br>و مركباته:<br>و عَبَرَ:<br>بنو إسرائيل البحر","و كان موسى النبي:<br>يُسبح قدامهم:<br><br>حتى أدخلهم:<br>بريَة سيناء","و كانوا يسبحون اللَه:<br>بهذه التسبحة الجديدة:<br>قائلين فلنسبح الرب:<br>لأنه بالمجد تمجًّد","بصلوات:<br>موسى رئيس الأنبياء:<br><br>يا رب أنعم لنا:<br>بمغفرة خطايانا","بشفاعات:<br>والدةِ الإله القديسة مريم:<br><br>يار ب أنعم لنا:<br>بمغفرة خطايانا","نسجد لك أيها المسيح:<br><br>مع أبيك الصالح:<br>و الروح القدس:<br>لأنك أتيت وخلصتنا"],"OtherLanguage":null}',
   '{"Hazzat":["https://assets.madraset-elshamamsa.com/images/al7an/5en-oshot-hazzat.png"],"Comments":[]}',
   '{"LoghetElLa7n":"اللحن بيتقال بالقبطي","Byet2alEmta":["بعد الهوس الأول في تسبحة نصف الليل"],"MeenBey2olElLa7n":"المعلم و الشمامسة","MostawaSo3obetElLa7n":"2","CommentOnMostawaSo3obetElLa7n":""}',
@@ -68,7 +70,7 @@ WHERE @khen_oshot_ready = 1;
 SELECT ROW_COUNT() AS hymns_inserted_must_be_1;
 -- STOP on any error or unexpected row count. Do not retry an existing row.
 
--- SECTION 3: HUMAN RELEASE. Deploy PHP page and SoundCloudSlug support first.
+-- SECTION 3: HUMAN RELEASE. Deploy the PHP page first; use the existing player.
 -- Upload four media objects after approval, and create the SoundCloud recording.
 -- Verify all language rows, image without caption, labels, credit, order,
 -- playback/seek/download for all three recordings, and the exact SoundCloud URL.
@@ -87,7 +89,6 @@ SELECT La7nID, La7nTitle, DifficultyLevel, Tasgil, URL, imageURL, la7nTa2amol,
   JSON_LENGTH(la7nText, '$.la7nMo3arrab') AS pronunciation_rows,
   JSON_LENGTH(la7nText, '$.la7nArabic') AS arabic_rows,
   JSON_LENGTH(Audio, '$.AudioMemebers') AS recording_count,
-  JSON_UNQUOTE(JSON_EXTRACT(Audio, '$.SoundCloudSlug')) AS soundcloud_slug,
   JSON_LENGTH(hazzatAndComments, '$.Hazzat') AS hazzat_count,
   JSON_LENGTH(hazzatAndComments, '$.Comments') AS comment_count, toPublish, publishDate
 FROM Al7an WHERE La7nID = 179;

@@ -169,10 +169,7 @@ if (!isset($la7nData))
                     $catFileName = basename($_SERVER['REQUEST_URI'], '?' . $_SERVER['QUERY_STRING']);
                     $ext = pathinfo($catFileName, PATHINFO_EXTENSION);
                     $catName = strtolower(basename($catFileName, "." . $ext));
-                    $soundCloudSlug = $audioObject->{'SoundCloudSlug'} ?? null;
-                    if (is_string($soundCloudSlug) && preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/', $soundCloudSlug))
-                        $catName = $soundCloudSlug;
-                    elseif (sizeof($audioObject->{'AudioMemebers'}) > 1)
+                    if (sizeof($audioObject->{'AudioMemebers'}) > 1)
                         $catName = $catName . "-1";
                     echo '
                     <!-- Start Promo Section -->

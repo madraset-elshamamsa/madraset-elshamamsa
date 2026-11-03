@@ -61,10 +61,10 @@ Use the existing schema rather than adding fields or tables for each hymn:
   `ServerFile`, `Description`, and `RenameString`; `VideoMembers` can be empty.
   Preserve recording order, supply correct download extensions, and use the
   established CDN key conventions. Do not assume all recordings are MP3.
-- `Audio.SoundCloudSlug` optionally supplies an exact lowercase slug containing
-  letters, digits and single separating hyphens. The player otherwise derives
-  the page slug and adds `-1` when there are multiple recordings. Verify that
-  fallback against the current code and do not override existing hymns globally.
+- The player derives the SoundCloud slug from the PHP page filename and adds
+  `-1` when there are multiple recordings. Confirm the resulting URL with the
+  owner before publication. Multiple audio files already work through
+  `AudioMemebers`; they do not require a shared-player change or new JSON field.
 - `hazzatAndComments` uses `Hazzat` and `Comments` arrays. `imageURL` is the preview
   image; record its chosen source explicitly rather than inventing a cover.
 - `la7nCard` uses `LoghetElLa7n`, `Byet2alEmta`, `MeenBey2olElLa7n`,
@@ -105,8 +105,9 @@ separately; do not upload to that service without explicit instructions.
 
 Validate row counts/equality, metadata and JSON; render the actual PHP text,
 audio, hazzat and about templates with representative record data. Check each
-recording, download name and SoundCloud URL. When changing the shared player,
-verify both explicit slugs and legacy single/multiple-recording fallbacks.
+recording, download name and derived SoundCloud URL. Check the established
+single/multiple-recording convention without changing shared behavior merely
+to add recordings.
 
 Run PHP syntax checks and the site build. Use browser playback/visual checks
 when available; distinguish them from CLI rendering checks and describe any
