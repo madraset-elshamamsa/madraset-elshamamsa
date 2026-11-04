@@ -112,6 +112,17 @@ shared correction to each existing source version; do not create or publish a
 missing level merely to make the versions match. Keep publication to the exact
 reviewed lesson HTML objects, with the normal migration approval checkpoint.
 
+For mixed Arabic/Coptic tables, preserve RTL column order while isolating complete
+Coptic expressions LTR, including attached placeholders, hyphens and slash-separated
+alternatives. Put the Arabic meaning and Coptic expression in distinct blocks when
+the reference does so. Preserve exact Coptic code points and combining marks; a
+layout correction is not transcription approval. Compare semantic columns and cell
+spans against the source PDF, not just total grid width. Check both reader fonts,
+themes and narrow screens for clipping, split words, mark clearance and overflow.
+Use MDB alignment/spacing first. If the shared cell minimum forces unnecessary
+width, document a minimal lesson-local geometry exception; do not change all lessons
+or overwrite newer shared CSS for a scoped correction.
+
 ## Children’s Visual Practice
 
 For children’s lessons, make practice picture-led: present a clear, relevant
