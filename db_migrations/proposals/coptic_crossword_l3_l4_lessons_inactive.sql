@@ -1,3 +1,5 @@
+-- SUPERSEDED BY LIVE PREFLIGHT: DO NOT EXECUTE. Both lesson rows already exist.
+-- L4 actual slug/path is coptic-primary-5-6-conversation; this draft would create a duplicate.
 -- HOLD: run the separate lesson preflight first. Operator review only; do not auto-execute.
 -- Existing rows are never updated or replaced. Return their complete bindings for separate review.
 -- DOCX eLearning curriculum manifest (review only)
