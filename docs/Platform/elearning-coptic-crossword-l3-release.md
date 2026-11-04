@@ -1,6 +1,6 @@
 # Coptic L3 release: full lesson, practice and aligned controls
 
-Date:2026-11-03. Status: approved preparation; not deployed. User approved the full L3/L4 teaching lessons, all Coptic text/boundaries and retained illustrations, then PLAN_APPROVED the aligned controls and incremental production rollout. iPhone audio work is explicitly stopped at the current deployed behavior.
+Date:2026-11-04. Status: approved preparation; not deployed. User approved the full L3/L4 teaching lessons, all Coptic text/boundaries and retained illustrations, then PLAN_APPROVED the aligned controls and incremental production rollout. iPhone audio work is explicitly stopped at the current deployed behavior.
 
 ## First release and next stage
 

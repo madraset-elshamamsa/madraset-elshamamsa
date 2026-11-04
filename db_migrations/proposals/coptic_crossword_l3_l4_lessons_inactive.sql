@@ -46,4 +46,3 @@ SELECT ROW_COUNT() AS inserted_lesson_rows; -- Capture immediately in the same c
 SELECT l.id AS lesson_id, l.url AS lesson_url, l.name AS lesson_name, c.id AS course_id, c.url AS course_url, s.id AS school_id, s.url AS school_url, l.content_path, l.to_publish, l.publish_date, l.sort_order
 FROM el_lessons l JOIN el_courses c ON c.id = l.course_id JOIN el_schools s ON s.id = c.school_id
 WHERE l.url IN ('coptic-primary-3-4-definite-indefinite-articles', 'coptic-primary-5-6-conversation-words') ORDER BY c.url, l.sort_order;
-
