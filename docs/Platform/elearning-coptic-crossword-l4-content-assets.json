@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "prepared-not-uploaded",
+  "status": "held-binding-correction-required-not-uploaded",
   "level": "l4",
   "course": "coptic-primary-5-6",
   "slug": "coptic-primary-5-6-conversation-words",
@@ -76,5 +76,12 @@
       "sha256": "b2d904c22315baaeaeab36f53d4d11d1a1856c879a6619356d38d29a90a0f533",
       "bytes": 7085
     }
-  ]
+  ],
+  "liveBinding": {
+    "lessonId": 1177,
+    "courseId": 111,
+    "slug": "coptic-primary-5-6-conversation",
+    "contentPath": "elearning/coptic-primary-5-6/coptic-primary-5-6-conversation.html",
+    "publication": 0
+  }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "prepared-not-uploaded",
+  "status": "uploaded-hashes-verified-lesson-publication-pending",
   "level": "l3",
   "course": "coptic-primary-3-4",
   "slug": "coptic-primary-3-4-definite-indefinite-articles",
@@ -76,5 +76,7 @@
       "sha256": "b2d904c22315baaeaeab36f53d4d11d1a1856c879a6619356d38d29a90a0f533",
       "bytes": 7085
     }
-  ]
+  ],
+  "deployedDate": "2026-11-04",
+  "uploadedCount": 7
 }
