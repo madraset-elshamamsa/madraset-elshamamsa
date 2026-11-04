@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "status": "prepared-not-uploaded",
+  "level": "l3",
+  "course": "coptic-primary-3-4",
+  "slug": "coptic-primary-3-4-definite-indefinite-articles",
+  "bucket": "site-assets",
+  "endpoint": "https://da5d6373d31abff796e002a39f75bf00.r2.cloudflarestorage.com",
+  "cdn": "https://assets.madraset-elshamamsa.com",
+  "prefix": "content/elearning",
+  "sourceDirectory": "C:\\Users\\Yoga\\OneDrive\\Desktop\\MadrasetElShamamsa-2021\\.worktrees\\crossword-source-review\\.generated\\elearning\\l3-publish",
+  "credentialSource": "Existing ignored workspace .env R2 keys passed only to publisher child environment; read-only target HeadBucket verified; no credentials stored in this inventory",
+  "deleteCount": 0,
+  "sharedCssPolicy": "Captured current production baseline, unchanged SHA-256 b2d904c22315baaeaeab36f53d4d11d1a1856c879a6619356d38d29a90a0f533; do not substitute the older checkout CSS",
+  "objects": [
+    {
+      "absolutePath": "C:\\Users\\Yoga\\OneDrive\\Desktop\\MadrasetElShamamsa-2021\\.worktrees\\crossword-source-review\\.generated\\elearning\\l3-publish\\assets\\0b7d07dda59ad6aec0cdf6c817387e07ddd63f34e6de195fb578642aa64d5e73.ttf",
+      "relativePath": "assets/0b7d07dda59ad6aec0cdf6c817387e07ddd63f34e6de195fb578642aa64d5e73.ttf",
+      "key": "content/elearning/assets/0b7d07dda59ad6aec0cdf6c817387e07ddd63f34e6de195fb578642aa64d5e73.ttf",
+      "contentType": "font/ttf",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "sha256": "0b7d07dda59ad6aec0cdf6c817387e07ddd63f34e6de195fb578642aa64d5e73",
+      "bytes": 987796
+    },
+    {
+      "absolutePath": "C:\\Users\\Yoga\\OneDrive\\Desktop\\MadrasetElShamamsa-2021\\.worktrees\\crossword-source-review\\.generated\\elearning\\l3-publish\\assets\\66a8c4a3429043d06a16ea40916d690de6a88a16e5ab2e3706f0eeab580258e0.png",
+      "relativePath": "assets/66a8c4a3429043d06a16ea40916d690de6a88a16e5ab2e3706f0eeab580258e0.png",
+      "key": "content/elearning/assets/66a8c4a3429043d06a16ea40916d690de6a88a16e5ab2e3706f0eeab580258e0.png",
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "sha256": "66a8c4a3429043d06a16ea40916d690de6a88a16e5ab2e3706f0eeab580258e0",
+      "bytes": 66944
+    },
+    {
+      "absolutePath": "C:\\Users\\Yoga\\OneDrive\\Desktop\\MadrasetElShamamsa-2021\\.worktrees\\crossword-source-review\\.generated\\elearning\\l3-publish\\assets\\LICENSE-FreeSerifAvvaShenouda.txt",
+      "relativePath": "assets/LICENSE-FreeSerifAvvaShenouda.txt",
+      "key": "content/elearning/assets/LICENSE-FreeSerifAvvaShenouda.txt",
+      "contentType": "text/plain; charset=utf-8",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "sha256": "b7329e657519e8b4bad032c0e6d665d7567423310daed79ba070ab8bb5cff30c",
+      "bytes": 955
+    },
+    {
+      "absolutePath": "C:\\Users\\Yoga\\OneDrive\\Desktop\\MadrasetElShamamsa-2021\\.worktrees\\crossword-source-review\\.generated\\elearning\\l3-publish\\assets\\OFL-Noto-Sans-Coptic.txt",
+      "relativePath": "assets/OFL-Noto-Sans-Coptic.txt",
+      "key": "content/elearning/assets/OFL-Noto-Sans-Coptic.txt",
+      "contentType": "text/plain; charset=utf-8",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "sha256": "dcb5ce19768d62089ae7abc7574c2c32367f136dd3743a3f431f180805aab75e",
+      "bytes": 4380
+    },
+    {
+      "absolutePath": "C:\\Users\\Yoga\\OneDrive\\Desktop\\MadrasetElShamamsa-2021\\.worktrees\\crossword-source-review\\.generated\\elearning\\l3-publish\\assets\\c3b416ef3dcc14c49d9ecd103c88f92030555a4df7e95bf0f93ad8b635d821a1.woff2",
+      "relativePath": "assets/c3b416ef3dcc14c49d9ecd103c88f92030555a4df7e95bf0f93ad8b635d821a1.woff2",
+      "key": "content/elearning/assets/c3b416ef3dcc14c49d9ecd103c88f92030555a4df7e95bf0f93ad8b635d821a1.woff2",
+      "contentType": "font/woff2",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "sha256": "c3b416ef3dcc14c49d9ecd103c88f92030555a4df7e95bf0f93ad8b635d821a1",
+      "bytes": 20196
+    },
+    {
+      "absolutePath": "C:\\Users\\Yoga\\OneDrive\\Desktop\\MadrasetElShamamsa-2021\\.worktrees\\crossword-source-review\\.generated\\elearning\\l3-publish\\coptic-primary-3-4\\coptic-primary-3-4-definite-indefinite-articles.html",
+      "relativePath": "coptic-primary-3-4/coptic-primary-3-4-definite-indefinite-articles.html",
+      "key": "content/elearning/coptic-primary-3-4/coptic-primary-3-4-definite-indefinite-articles.html",
+      "contentType": "text/html; charset=utf-8",
+      "cacheControl": "public, max-age=300",
+      "sha256": "f541ced1ce783ca22a9f41b02a1ef6246f1f106998f44961ca2bee27c0e9b661",
+      "bytes": 12742
+    },
+    {
+      "absolutePath": "C:\\Users\\Yoga\\OneDrive\\Desktop\\MadrasetElShamamsa-2021\\.worktrees\\crossword-source-review\\.generated\\elearning\\l3-publish\\elearning-content.css",
+      "relativePath": "elearning-content.css",
+      "key": "content/elearning/elearning-content.css",
+      "contentType": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=300",
+      "sha256": "b2d904c22315baaeaeab36f53d4d11d1a1856c879a6619356d38d29a90a0f533",
+      "bytes": 7085
+    }
+  ]
+}

@@ -35,5 +35,7 @@ body:has(.el-lesson-crossword__dock:not([hidden])) #onesignal-bell-container { v
 @media(prefers-reduced-motion:reduce) { .el-lesson-crossword__confetti { display:none; } }
 
 /* Native view regions need an authoritative hidden state; keep the reader CTA clear of the practice dock. */
+/* MDB has no text-measure width utility: match the lesson card's 78ch at its 1.075rem font size without changing other text. */
+.el-crossword-reading-frame { max-width:calc(78ch * 1.075); margin-inline:auto; }
 [data-crossword-nav][hidden],#lesson[hidden],#crossword[hidden] { display:none!important; }
 .el-reader-wrap[data-el-crossword-active="true"] .el-reader-cta { position:static; }
