@@ -161,9 +161,9 @@
             if(!pending){if(q.attempts_remaining<1||cells.some(p=>!values[p]))return;pending={quiz_id:q.id,user_id:q.user_id,quiz_version:q.version,submission_id:crypto.randomUUID(),answers:Object.fromEntries(cells.filter(editable).map(p=>[p,values[p]]))};}
             try{sessionStorage.setItem(key,JSON.stringify(pending));}catch(_){}
             busy=true;dock.hidden=true;resize();paint();say('بنحفظ إجاباتك...');
-            window.ElearningApi.postJson('/api/index.php/elearning/submit_quiz',pending).then(r=>{q.attempts_remaining=r.attempts_remaining;q.attempts_used=r.attempts_used;try{sessionStorage.removeItem(key);}catch(_){}busy=false;
+            window.ElearningApi.postJson('/api/index.php/elearning/submit_quiz',pending).then(r=>{if(signal.aborted)return;q.attempts_remaining=r.attempts_remaining;q.attempts_used=r.attempts_used;try{sessionStorage.removeItem(key);}catch(_){}busy=false;
                 if(r.crossword){mount(host,{...r.crossword,user_id:q.user_id,attempts_remaining:r.attempts_remaining,attempts_used:r.attempts_used,max_attempts:q.max_attempts},{reload,restored:r});return;}showResult(r);
-            }).catch(e=>{busy=false;refresh.hidden=![400,409].includes(e.status);say([400,401,403,404,409].includes(e.status)?'حالة الحساب أو الاختبار اتغيّرت. راجع اختباراتي ثم حدّث الاختبار والمحاولات، أو أكّد الإرسال السابق.':'تعذّر تأكيد الحفظ. اضغط تأكيد الإرسال السابق بنفس الإجابات؛ لن تُحسب محاولة إضافية.');paint();});
+            }).catch(e=>{if(signal.aborted)return;busy=false;refresh.hidden=![400,409].includes(e.status);say([400,401,403,404,409].includes(e.status)?'حالة الحساب أو الاختبار اتغيّرت. راجع اختباراتي ثم حدّث الاختبار والمحاولات، أو أكّد الإرسال السابق.':'تعذّر تأكيد الحفظ. اضغط تأكيد الإرسال السابق بنفس الإجابات؛ لن تُحسب محاولة إضافية.');paint();});
         }
         root.addEventListener('keydown',e=>{if(!inputs.has(e.target.dataset.position)||e.ctrlKey||e.metaKey||e.altKey)return;const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(delta){e.preventDefault();const [x,y]=selected.split(',').map(Number),p=`${x+delta[0]},${y+delta[1]}`;if(inputs.has(p)){choose(p);focus();}return;}
             if(['Backspace','Delete'].includes(e.key)){e.preventDefault();erase();return;}if(e.key==='Escape'){dock.hidden=true;resize();return;}const c=window.CopticKeyboard.translate(e.key);if(c&&!e.repeat){e.preventDefault();if(c==='̀')mark();else enter(c);}
@@ -204,12 +204,12 @@
             window.addEventListener('hashchange',()=>showView(true),{signal});
             navigation.hidden=false;showView(['#lesson','#crossword','#el-crossword-practice'].includes(location.hash));
         }
-        current={destroy(){abort.abort();stopSounds();clearCelebration();if(audioContext)audioContext.close().catch(()=>{});observer.disconnect();visibility.disconnect();keyboard.destroy();if(hasViews){navigation.hidden=true;lessonPanel.hidden=false;practicePanel.hidden=false;if(reader)delete reader.dataset.elCrosswordActive;}}};
+        current={host,destroy(){abort.abort();stopSounds();clearCelebration();if(audioContext)audioContext.close().catch(()=>{});observer.disconnect();visibility.disconnect();keyboard.destroy();if(hasViews){navigation.hidden=true;lessonPanel.hidden=false;practicePanel.hidden=false;if(reader)delete reader.dataset.elCrosswordActive;}}};
         if(pending){say(pending.quiz_version!==q.version?'نسخة الاختبار اتغيّرت. أكّد الإرسال السابق أولًا للتحقق من حفظ محاولتك الأصلية.':'في إرسال لسه بنتأكد منه. اضغط تأكيد الإرسال السابق.');}
         choose(active.cells.find(editable)||selected);paint();
         if(restored)showResult(restored);
     }
-    window.ElearningCrossword={mount};
+    window.ElearningCrossword={mount,unmount(host){if(current?.host===host){current.destroy();current=null;}}};
     const host=document.getElementById('el-crossword-practice'),data=document.getElementById('el-crossword-practice-data');
     if(host&&data)mount(host,JSON.parse(data.textContent),{practice:true});
 })();

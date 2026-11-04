@@ -52,8 +52,8 @@ final class CourseReportService
     }
     public static function row(array $r): array
     {
-        return ['account_id'=>(int)$r['account_id'],'name'=>$r['name'],'first_score'=>(int)$r['first_score'],
-            'best_score'=>(int)$r['best_score'],'scope_attempts'=>(int)$r['scope_count'],
+        return ['account_id'=>(int)$r['account_id'],'name'=>$r['name'],'first_score'=>(float)$r['first_score'],
+            'best_score'=>(float)$r['best_score'],'scope_attempts'=>(int)$r['scope_count'],
             'last_submission'=>QuizAttemptEvidence::date($r['last_at']),
             'lifetime_attempts_used'=>(int)$r['lifetime_count'],
             'attempts_remaining'=>max(0,QuizService::MAX_ATTEMPTS-(int)$r['lifetime_count'])];

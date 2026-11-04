@@ -54,13 +54,15 @@ final class PdoQuizRepository
     }
     public function publishedQuiz(int $id): ?array
     {
-        $s = $this->db->prepare('SELECT q.id,q.title,q.pass_percentage,q.content_version AS version
+        $s = $this->db->prepare('SELECT q.id,q.lesson_id,q.title,q.pass_percentage,q.content_version AS version,q.content_hash
             FROM el_quizzes q JOIN el_lessons l ON l.id=q.lesson_id
             WHERE q.id=? AND q.is_published=1 AND l.to_publish=1
             AND (l.publish_date IS NULL OR l.publish_date<=NOW())');
         $s->execute([$id]); $quiz = $s->fetch(PDO::FETCH_ASSOC);
         if (!$quiz) return null;
-        foreach (['id','pass_percentage','version'] as $field) $quiz[$field] = (int) $quiz[$field];
+        foreach (['id','lesson_id','pass_percentage','version'] as $field) $quiz[$field] = (int) $quiz[$field];
+        $crossword=CrosswordQuiz::registered($quiz);
+        if ($crossword !== null) return $crossword;
         $s = $this->db->prepare('SELECT id,prompt,explanation,media_json FROM el_quiz_questions WHERE quiz_id=? ORDER BY sort_order,id');
         $s->execute([$id]); $quiz['questions'] = [];
         foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $q) {

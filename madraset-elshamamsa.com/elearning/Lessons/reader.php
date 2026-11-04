@@ -107,6 +107,10 @@ if (($lesson['school_url'] ?? '') === 'al7an') {
     $lessonContent = elearning_apply_al7an_coptic_direction($lessonContent);
 }
 $crosswordPractice=elearning_coptic_crossword_practice($lessonId,$lesson,$lessonContent);
+// Asset availability does not publish a quiz; the API/private registry owns that gate.
+$hasCrosswordAssets = $crosswordPractice !== null || ($lessonId === 1061
+    && ($lesson['school_url'] ?? '') === 'coptic' && ($lesson['course_url'] ?? '') === 'coptic-e3dady'
+    && ($lesson['content_path'] ?? '') === 'elearning/coptic-e3dady/coptic-e3dady-numbers.html');
 $hasAlphaActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])alpha\1/', $lessonContent) === 1;
 $hasLettersActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])letters\1/', $lessonContent) === 1;
 $hasConversationActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])conversation\1/', $lessonContent) === 1;
@@ -148,7 +152,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
     <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=15" />
-    <?php if ($crosswordPractice !== null): ?>
+    <?php if ($hasCrosswordAssets): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=5" />
     <?php endif; ?>
     <?php if ($hasAlphaActivity): ?>
@@ -558,13 +562,13 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
             'loginUrl' => '/login.php?redirect=' . urlencode('/elearning/Lessons/reader.php?id=' . $lessonId)
         ], JSON_UNESCAPED_SLASHES); ?>;
     </script>
-    <script src="/elearning/js/elearning-reader.js?v=15"></script>
-    <?php if ($crosswordPractice !== null): ?>
+    <?php if ($hasCrosswordAssets): ?>
         <script src="/elearning/js/coptic-keyboard.js?v=2"></script>
-        <script src="/elearning/js/elearning-lesson-crossword.js?v=4"></script>
+        <script src="/elearning/js/elearning-lesson-crossword.js?v=5"></script>
     <?php endif; ?>
+    <script src="/elearning/js/elearning-reader.js?v=16"></script>
     <?php if ($copticWritingActivity !== null): ?>
-        <?php if ($crosswordPractice === null): ?><script src="/elearning/js/coptic-keyboard.js?v=2" defer></script><?php endif; ?>
+        <?php if (!$hasCrosswordAssets): ?><script src="/elearning/js/coptic-keyboard.js?v=2" defer></script><?php endif; ?>
         <script src="/elearning/js/elearning-coptic-writing.js?v=2" defer></script>
     <?php endif; ?>
     <script src="/elearning/js/elearning-social.js?v=4"></script>

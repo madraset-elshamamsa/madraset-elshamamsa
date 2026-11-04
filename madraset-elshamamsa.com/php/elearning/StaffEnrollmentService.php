@@ -19,7 +19,8 @@ final class StaffEnrollmentService
                 ?$this->reports->gradebook($course,$class,$quiz,$year,trim($search),$admission,$offset,$scoreBasis)
                 :$this->reports->listing($course,$class,$quiz,$year,trim($search),$admission,$offset);
             foreach ($result['items'] as &$row) {
-                foreach (['account_id','roster_id','revision','first_score','best_score','scope_attempts','lifetime_attempts_used'] as $key) $row[$key]=$row[$key]===null?null:(int)$row[$key];
+                foreach (['account_id','roster_id','revision','scope_attempts','lifetime_attempts_used'] as $key) $row[$key]=$row[$key]===null?null:(int)$row[$key];
+                foreach (['first_score','best_score'] as $key) $row[$key]=$row[$key]===null?null:(float)$row[$key];
                 $row['admitted']=(bool)$row['admitted']; $row['enrolled']=true;
             }
             unset($row);
