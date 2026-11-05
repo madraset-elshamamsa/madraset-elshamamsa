@@ -58,7 +58,7 @@ final class PdoQuizRepository
     }
     public function publishedQuiz(int $id): ?array
     {
-        $s = $this->db->prepare('SELECT q.id,q.lesson_id,q.title,q.pass_percentage,q.content_version AS version,q.content_hash,q.is_published
+        $s = $this->db->prepare('SELECT q.id,q.lesson_id,q.title,q.pass_percentage,q.content_version AS version,q.content_hash,q.content_key,q.is_published
             FROM el_quizzes q JOIN el_lessons l ON l.id=q.lesson_id
             WHERE q.id=? AND ' . self::QUIZ_ACCESS . ' AND l.to_publish=1
             AND (l.publish_date IS NULL OR l.publish_date<=NOW())');
@@ -68,7 +68,7 @@ final class PdoQuizRepository
         $crossword=CrosswordQuiz::registered($quiz);
         if ($crossword !== null) return $crossword;
         if ((int) $quiz['is_published'] === 0) return null;
-        unset($quiz['is_published']);
+        unset($quiz['is_published'], $quiz['content_key']);
         $s = $this->db->prepare('SELECT id,prompt,explanation,media_json FROM el_quiz_questions WHERE quiz_id=? ORDER BY sort_order,id');
         $s->execute([$id]); $quiz['questions'] = [];
         foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $q) {

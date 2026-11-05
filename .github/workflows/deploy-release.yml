@@ -71,6 +71,16 @@ jobs:
       - name: Install SFTP client
         run: sudo apt-get update && sudo apt-get install --yes lftp
 
+      - name: Install private crossword answer key
+        env:
+          RELEASE_SHA: ${{ inputs.commit_sha }}
+          SFTP_HOST: ${{ vars.SFTP_HOST }}
+          SFTP_PORT: ${{ vars.SFTP_PORT }}
+          SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+        run: bash scripts/ci/deploy-private-crossword.sh
+
       - name: Read last successfully deployed commit
         env:
           SFTP_HOST: ${{ vars.SFTP_HOST }}

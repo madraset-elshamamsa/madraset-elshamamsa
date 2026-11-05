@@ -29,6 +29,10 @@ All paths below are relative to `madraset-elshamamsa.com/`:
 
 ## Required before activation
 
+Production CD installs the Numbers registry beside the AwardSpace document root using the definition from the selected release commit. The upload is separate from public release artifacts and verifies the uploaded bytes over SFTP. PHP uses the sibling registry by default, with the explicit environment setting taking precedence. The deployment binds quiz 6 to the reviewed lesson 1061 definition and omits the account pilot setting. It assumes production already has decimal score storage, which was verified before the deployment was prepared.
+
+Before publishing quiz 6, verify the deployed PHP process can read the registry and that learners cannot retrieve it directly. Publishing is a separate manual database step. For rollback, unpublish quiz 6 before rolling the runtime back, and retain its private registry and saved attempts.
+
 For the production pilot, keep the Numbers quiz row unpublished. Add `numbers_pilot_quiz_id` as an integer in the private registry using the verified ID of that row. The runtime grants pilot access only to authenticated user 1, and checks the quiz ID, lesson 1061 and Numbers content key. Before setting `decimal_storage_ready` to true for the pilot, verify the live decimal column and existing scores. This lets the owner test persistence before a public release. Remove the pilot setting to end access while retaining the attempt and its private evidence.
 
 Verify anonymous access is rejected and a second enrolled account can neither fetch nor submit the unpublished quiz. Then use account 1 to submit seven correct words and verify 87.5 in the response, stored attempt and history after reload. This is a real graded attempt and runs normal gamification, including learning activity for the submission date. Keep public activation separate.

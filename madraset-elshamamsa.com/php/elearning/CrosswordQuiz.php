@@ -123,7 +123,10 @@ final class CrosswordQuiz
     private static function registry(): array
     {
         $path=getenv('ELEARNING_CROSSWORD_REGISTRY');
-        if (!$path) return [];
+        if (!$path) {
+            $path = dirname(__DIR__, 3) . '/.madraset-private/crossword-registry-v1.json';
+            if (!is_file($path)) return [];
+        }
         $real=realpath($path); $root=realpath(__DIR__.'/../..');
         if (!$real || str_starts_with(strtolower(str_replace('\\','/',$real)),strtolower(str_replace('\\','/',$root)).'/')
             || filesize($real)>2097152) throw new QuizException('Private crossword registry unavailable',503);
@@ -144,7 +147,12 @@ final class CrosswordQuiz
     {
         $registry = self::registry();
         $q=$registry['quizzes'][(string)$metadata['id']] ?? null;
-        if ($q===null) return null;
+        if ($q===null) {
+            if (str_starts_with($metadata['content_key'] ?? '', 'coptic-e3dady-numbers-crossword-')) {
+                throw new QuizException('Private crossword definition unavailable', 503);
+            }
+            return null;
+        }
         if (($registry['decimal_storage_ready'] ?? false)!==true || !is_array($q) || ($q['version'] ?? null)!==$metadata['version']
             || ($q['lesson_id'] ?? null)!==($metadata['lesson_id'] ?? null)
             || !is_string($metadata['content_hash'] ?? null) || !hash_equals($metadata['content_hash'],self::definitionHash($q))
