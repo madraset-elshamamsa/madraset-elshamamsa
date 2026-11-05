@@ -29,6 +29,10 @@ All paths below are relative to `madraset-elshamamsa.com/`:
 
 ## Required before activation
 
+For the production pilot, keep the Numbers quiz row unpublished. Add `numbers_pilot_quiz_id` as an integer in the private registry using the verified ID of that row. The runtime grants pilot access only to authenticated user 1, and checks the quiz ID, lesson 1061 and Numbers content key. Before setting `decimal_storage_ready` to true for the pilot, verify the live decimal column and existing scores. This lets the owner test persistence before a public release. Remove the pilot setting to end access while retaining the attempt and its private evidence.
+
+Verify anonymous access is rejected and a second enrolled account can neither fetch nor submit the unpublished quiz. Then use account 1 to submit seven correct words and verify 87.5 in the response, stored attempt and history after reload. This is a real graded attempt and runs normal gamification, including learning activity for the submission date. Keep public activation separate.
+
 Complete operator read-only schema/binding/quiz-inventory preflight and review its actual outputs. A historical INT column/export is not live proof. Conditional decimal DDL and inactive insertion require their separate reviewed manual sequence, backup/restore evidence and coordinated writers; this runtime authorizes no SQL execution.
 
 Use authorized staging accounts and real PDO/MySQL to prove decimal persistence (`12.5`/`87.5` for the fixed eight-word definition; `83.3` with a separate approved fixture), replay/history/dashboard/staff projections and unchanged MCQs. Exercise real session and missing/expired/invalid CSRF, account switch, enrollment loss, learner/staff authorization, concurrent submissions and publication/version races, lost responses and the attempt limit. Inspect public responses/builds for private key leakage and review Coptic mobile input. Local fixture checks cannot prove these database/session/concurrency properties. Apply the [eLearning checklist](elearning-test-checklist.md) before a separately reviewed publication decision.

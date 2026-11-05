@@ -120,14 +120,29 @@ final class CrosswordQuiz
         return hash('sha256',json_encode($sort($definition),JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
     }
 
-    public static function registered(array $metadata): ?array
+    private static function registry(): array
     {
         $path=getenv('ELEARNING_CROSSWORD_REGISTRY');
-        if (!$path) return null;
+        if (!$path) return [];
         $real=realpath($path); $root=realpath(__DIR__.'/../..');
         if (!$real || str_starts_with(strtolower(str_replace('\\','/',$real)),strtolower(str_replace('\\','/',$root)).'/')
             || filesize($real)>2097152) throw new QuizException('Private crossword registry unavailable',503);
-        $registry=json_decode(file_get_contents($real),true,64,JSON_THROW_ON_ERROR);
+        return json_decode(file_get_contents($real),true,64,JSON_THROW_ON_ERROR);
+    }
+
+    public static function numbersPilotQuizId(int $userId): int
+    {
+        if ($userId !== 1) return 0;
+        $registry = self::registry();
+        $id = $registry['numbers_pilot_quiz_id'] ?? null;
+        return is_int($id) && $id > 0
+            && ($registry['decimal_storage_ready'] ?? false) === true
+            && ($registry['quizzes'][$id]['lesson_id'] ?? null) === 1061 ? $id : 0;
+    }
+
+    public static function registered(array $metadata): ?array
+    {
+        $registry = self::registry();
         $q=$registry['quizzes'][(string)$metadata['id']] ?? null;
         if ($q===null) return null;
         if (($registry['decimal_storage_ready'] ?? false)!==true || !is_array($q) || ($q['version'] ?? null)!==$metadata['version']
