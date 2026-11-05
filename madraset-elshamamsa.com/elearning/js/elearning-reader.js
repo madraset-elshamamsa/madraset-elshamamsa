@@ -416,12 +416,14 @@
     function hideQuiz() {
         if (quizPanel) quizPanel.style.display = 'none';
         const target = document.getElementById('el-quiz-content');
+        window.ElearningCrossword?.unmount(target);
         if (target) target.replaceChildren();
     }
 
     function showQuizMessage(message) {
         if (!quizPanel) return;
         const target = document.getElementById('el-quiz-content');
+        window.ElearningCrossword?.unmount(target);
         quizPanel.style.display = 'block';
         target.replaceChildren(quizNode('p', message, 'mb-3'));
     }
@@ -516,6 +518,7 @@
                 const target = document.getElementById('el-quiz-content');
                 if (panel && target) {
                     panel.style.display = 'block';
+                    window.ElearningCrossword?.unmount(target);
                     target.replaceChildren();
                     target.append(quizNode('p', 'الاختبار مش متاح دلوقتي. تقدر تكمّل تعلّمك وترجع له بعدين.', 'mb-3'));
                     const retry = quizNode('button', 'حاول تحميل الاختبار تاني', 'btn btn-outline-primary');
@@ -577,6 +580,8 @@
         const target = document.getElementById('el-quiz-content');
         if (!panel || !target) return;
         panel.style.display = 'block';
+        if (quiz.type === 'crossword') { window.ElearningCrossword.mount(target,quiz,{reload:()=>loadQuiz(true)}); return; }
+        window.ElearningCrossword?.unmount(target);
         const key = 'el-quiz-pending-' + quiz.user_id + '-' + quiz.id;
         const state = { quiz: quiz, answers: {}, index: 0, pending: null, busy: false, reviewing: false };
         try {

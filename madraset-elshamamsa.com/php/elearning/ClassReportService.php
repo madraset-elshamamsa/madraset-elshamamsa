@@ -42,7 +42,7 @@ final class ClassReportService
         $linked=$r['account_id']!==null; $count=(int)$r['year_count'];
         return ['roster_id'=>(int)$r['id'],'name'=>$r['name'],'account_id'=>$linked?(int)$r['account_id']:null,
             'status'=>!$linked?'unlinked':($count?'submitted':'not_submitted'),
-            'first_score'=>$r['first_score']===null?null:(int)$r['first_score'],'best_score'=>$r['best_score']===null?null:(int)$r['best_score'],
+            'first_score'=>$r['first_score']===null?null:(float)$r['first_score'],'best_score'=>$r['best_score']===null?null:(float)$r['best_score'],
             'year_attempts'=>$count,'last_submission'=>QuizAttemptEvidence::date($r['last_at']),
             'lifetime_attempts_used'=>$linked?(int)$r['lifetime_count']:null,
             'attempts_remaining'=>$linked?max(0,QuizService::MAX_ATTEMPTS-(int)$r['lifetime_count']):null];
@@ -80,6 +80,18 @@ final class ClassReportService
             // Include the saved correct key/explanations in the fingerprint as well as question text.
             $definition=json_decode($row['definition_json'],true,64,JSON_THROW_ON_ERROR);
             $key=(string)$row['quiz_version'].':'.hash('sha256',json_encode($definition,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
+            if (($evidence['type']??'')==='crossword') {
+                if (!isset($groups[$key])) $groups[$key]=['type'=>'crossword','quiz_version'=>$evidence['quiz_version'],
+                    'definition_fingerprint'=>substr($key,strpos($key,':')+1),'students'=>0,'questions'=>[],'words'=>[]];
+                $groups[$key]['students']++;
+                foreach ($evidence['feedback'] as $word) {
+                    $id=$word['word_id'];
+                    if (!isset($groups[$key]['words'][$id])) $groups[$key]['words'][$id]=[
+                        'word_id'=>$id,'clue'=>$word['clue'],'expected'=>$word['expected'],'correct'=>0,'denominator'=>0];
+                    if ($word['scored']) { $groups[$key]['words'][$id]['denominator']++; $groups[$key]['words'][$id]['correct']+=$word['correct']?1:0; }
+                }
+                continue;
+            }
             if (!isset($groups[$key])) {
                 $questions=[];
                 foreach ($evidence['questions'] as $q) $questions[$q['id']]=[
@@ -94,7 +106,7 @@ final class ClassReportService
                 unset($answer,$target);
             }
         }
-        foreach ($groups as &$group) $group['questions']=array_values($group['questions']);
+        foreach ($groups as &$group) { $group['questions']=array_values($group['questions']); if (isset($group['words'])) $group['words']=array_values($group['words']); }
         return ['submitted_students'=>count($rows),'evidence_unavailable'=>$missing,'groups'=>array_values($groups)];
     }
 }

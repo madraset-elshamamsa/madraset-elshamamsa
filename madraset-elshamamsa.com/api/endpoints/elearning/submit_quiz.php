@@ -23,9 +23,10 @@ try {
         throw new QuizException('Invalid submission', 400);
     }
     if ($input['user_id'] !== (int) $session['user_id']) throw new QuizException('Learner account changed; reload the lesson', 409);
+    if (isset($input['quiz_version']) && (!is_int($input['quiz_version']) || $input['quiz_version']<1)) throw new QuizException('Invalid quiz version',400);
     $db = connect();
-    $result = (new QuizService(new PdoQuizRepository($db)))->submit(
-        (int) $session['user_id'], $input['quiz_id'], $input['submission_id'], $input['answers']
+    $result = (new QuizService(new PdoQuizRepository($db, (int) $session['user_id'])))->submit(
+        (int) $session['user_id'], $input['quiz_id'], $input['submission_id'], $input['answers'], $input['quiz_version'] ?? null
     );
     $result['gamification'] = null; $result['new_badges'] = [];
     // The canonical attempt is committed before derived rewards are evaluated.

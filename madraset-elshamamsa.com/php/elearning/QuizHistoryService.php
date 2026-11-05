@@ -25,7 +25,7 @@ final class QuizHistoryService
                 'lesson_url'=>$available?'/elearning/Lessons/reader.php?id='.(int)$row['lesson_id']:null,
                 'available'=>$available,'attempts_used'=>(int)$row['attempts_used'],
                 'attempts_remaining'=>max(0,QuizService::MAX_ATTEMPTS-(int)$row['attempts_used']),
-                'best_score'=>(int)$row['best_score'],'first_score'=>(int)$row['first_score'],
+                'best_score'=>(float)$row['best_score'],'first_score'=>(float)$row['first_score'],
                 'last_at'=>self::date($row['last_at'])];
         },array_slice($rows,0,self::PAGE_SIZE));
         return ['items'=>$items,'next_offset'=>$more?$offset+self::PAGE_SIZE:null];
@@ -77,8 +77,8 @@ final class QuizHistoryService
                 'available'=>$available, 'attempted'=>$used > 0, 'attempts_used'=>$used,
                 'passed'=>$used > 0 && (bool) ($row['passed'] ?? false),
                 'attempts_remaining'=>$available ? max(0, QuizService::MAX_ATTEMPTS - $used) : 0,
-                'best_score'=>$used > 0 ? (int) $row['best_score'] : null,
-                'first_score'=>$used > 0 ? (int) $row['first_score'] : null,
+                'best_score'=>$used > 0 ? (float) $row['best_score'] : null,
+                'first_score'=>$used > 0 ? (float) $row['first_score'] : null,
                 'last_at'=>self::date($row['last_at']),
             ]);
     }

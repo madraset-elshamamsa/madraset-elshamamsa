@@ -46,6 +46,17 @@
             target.append(node('p', 'الشرح المحفوظ مش متاح للمحاولة دي. نتيجتك لسه محفوظة.', 'mb-0'));
             return;
         }
+        if (attempt.type === 'crossword') {
+            target.append(node('p', 'نتيجتك المحفوظة: ' + Number(attempt.score_percentage).toFixed(1) + '٪', 'fw-bold'));
+            attempt.feedback.forEach(function (f) {
+                const item=node('div',null,'border rounded p-3 mb-2');
+                item.append(node('p',f.clue,'fw-bold'),node('p',f.correct?'صحيحة ✓':'راجع الإجابة'));
+                for(const [label,value]of [['إجابتك: ',f.submitted],['الإجابة: ',f.expected]]){const p=node('p',label),cop=node('bdi',value);cop.lang='cop';cop.dir='ltr';p.append(cop);item.append(p);}
+                if(!f.scored)item.append(node('p','الكلمة المعطاة بالكامل لا تدخل في الدرجة.'));
+                target.append(item);
+            });
+            return;
+        }
         const list = node('ol', null, 'ps-4');
         attempt.questions.forEach(function (q) {
             const item = node('li', null, 'mb-4');

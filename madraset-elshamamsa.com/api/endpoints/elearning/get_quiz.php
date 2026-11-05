@@ -12,7 +12,7 @@ try {
     if (!$session || !isset($session['user_id'])) throw new QuizException('Unauthorized', 401);
     $lessonId = filter_var($_GET['lesson_id'] ?? null, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]);
     if (!$lessonId) throw new QuizException('Invalid lesson_id', 400);
-    $repository = new PdoQuizRepository(connect());
+    $repository = new PdoQuizRepository(connect(), (int) $session['user_id']);
     $response = $repository->transaction(function () use ($repository, $lessonId, $session) {
         $courseId = $repository->lessonCourse($lessonId);
         if ($courseId === null) return ['quiz'=>null];
@@ -25,8 +25,8 @@ try {
         $payload['user_id'] = (int) $session['user_id'];
         $summary = $repository->attemptSummary((int) $session['user_id'], $quiz['id']);
         $used = (int) $summary['attempts_used'];
-        $payload['best_score'] = $summary['best_score'] === null ? null : (int) $summary['best_score'];
-        $payload['first_score'] = $summary['first_score'] === null ? null : (int) $summary['first_score'];
+        $payload['best_score'] = $summary['best_score'] === null ? null : (float) $summary['best_score'];
+        $payload['first_score'] = $summary['first_score'] === null ? null : (float) $summary['first_score'];
         $payload['max_attempts'] = QuizService::MAX_ATTEMPTS;
         $payload['attempts_used'] = $used;
         $payload['attempts_remaining'] = max(0, QuizService::MAX_ATTEMPTS - $used);
