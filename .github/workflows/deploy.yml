@@ -1,4 +1,4 @@
-name: Deploy production
+name: Build production release
 
 on:
   push:
@@ -8,6 +8,8 @@ on:
       - 'scripts/ci/**'
       - '.github/workflows/deploy.yml'
       - '.github/workflows/deploy-release.yml'
+      - '.github/workflows/release.yml'
+      - '.github/workflows/rollback.yml'
 
 permissions:
   actions: read
@@ -52,14 +54,3 @@ jobs:
           path: madraset-elshamamsa.com/build
           if-no-files-found: error
           retention-days: 90
-
-  deploy:
-    needs: build
-    permissions:
-      actions: read
-      contents: read
-    uses: ./.github/workflows/deploy-release.yml
-    secrets: inherit
-    with:
-      commit_sha: ${{ needs.build.outputs.commit_sha }}
-      artifact_run_id: ${{ github.run_id }}

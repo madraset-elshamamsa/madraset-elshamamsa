@@ -1,11 +1,136 @@
 # Phase 3 CMS handoff
 
-> Last updated: 2026-10-31 | Status: Local acceptance and PR CI passed; PR #187 closed unmerged; hosted validation remains pending
+> Last updated: 2026-10-31 | Status: Recovery adapter and manual release gate implemented locally; uncommitted, not deployed; Phase 3 hosted validation pending
 
-This docs-only closeout records work retained on the unmerged Phase 3 branch.
-It does not add the editor, preview, schema amendment or packaging changes to
-main. Reconciliation links below are pinned to the retained implementation
-commit because that document is outside this docs-only change.
+This handoff records the unmerged Phase 3 implementation and later local recovery
+preparation. Merged PR #188 was docs-only; the readiness branch now also contains
+the approved local recovery adapter. Neither adds the editor, preview or schema
+amendment to main. Reconciliation links remain pinned to the retained Phase 3
+implementation because that document is absent from main.
+
+## Local manual release gate after further approval — 2026-10-31
+
+Following a separate `ARCHITECTURE_APPROVED`, the readiness branch now locally
+makes main pushes build-only and adds manual plan preparation/promotion. Both
+release and rollback require an exact reviewed plan hash and successful
+preparation run. Trusted build provenance, artifact IDs/ZIP digests, automation
+revision, destination fingerprint, actual marker and full R2/SFTP payload/delta
+are bound and reverified before uploads. No direct target/run-ID deployment
+path remains in these current local entry points. Build-only runs do not count
+as prior-deployment evidence; later records bind source attempts and artifacts.
+
+The new `release.yml`, `prepare-release-plan.mjs` and `verify-release-plan.mjs`
+join updates to the three deployment workflows, existing workflow regression
+test and three operational documents. They build on the recovery adapter, not
+the unmerged editor/application branch. All changes remain local/uncommitted;
+new fixtures are ignored. Ten gate controls and eleven existing Node tests
+passed on Windows Node 24.21.0; YAML entry-point/order checks passed. Independent
+review found no actionable code/workflow issues. Linux Node, Node 22 CI, complete
+release build and hosted execution remain unverified.
+
+No commit, push, merge, workflow dispatch, hosted connection, production setting,
+DB/SQL operation, import or publication occurred. The primary checkout and old
+evidence remain preserved. The handbook already selects the CI/CD source runbook;
+its status must remain local/undeployed when assembled. Do not edit generated
+imports or overwrite the unrelated primary checkout for preview synchronization.
+
+The next readiness decisions concern review/integration, Node 22 CI, legacy
+workflow/environment protections and separately approved hosted preparation.
+Historical workflow reruns retain old definitions and are not retroactively
+controlled by this new gate. Same-marker partial writes still need host-state
+reconciliation; a fresh complete recovery point, host-only overrides and recovery
+ownership remain requirements. No production or Phase 4 authorization follows
+from this implementation. See the [CI/CD runbook](ci-cd-runbook.md#local-manual-release-gate--not-deployed)
+and [hosted runbook](cms-hosted-access-runbook.md#local-exact-artifact-release-gate--2026-10-31).
+
+## Earlier local recovery adapter after architecture approval — 2026-10-31
+
+Following `ARCHITECTURE_APPROVED`, branch `codex/cms-phase3-readiness` now contains
+the local adapter, reusable workflow wiring and exact retained Phase 3 root-test
+packaging/validation/delta exclusions, plus these two updated documents. The seven
+tracked changes remain uncommitted. No editor/application files, other workflows,
+SQL, production configuration or accepted candidate sources changed.
+
+The workflow retains `release/original-site` and the paired `release/build`, then
+prepares separate `release/site` before any upload. Root-test omission requires
+both exact recovery commit `201ac9ff9c4764f14ef8bd7e86360cc287ba3390` and reviewed
+paired inventory `b8d8d8ef5677e160d1010dab31fdfb7d93ab4198a7e0e8ba6f6be617399a8175`.
+Other test-bearing releases or altered inventories fail. Normal releases keep
+strict validation; historical `.htaccess` reconstruction writes only to the
+derived output, with the existing bounded ancestry rule and exact Git bytes.
+
+The actual retained pair passed, omitting exactly 29 root test files; the output
+matches the independent candidate and originals remain unchanged. Changed-test,
+extra-file, changed-build and different-target controls failed before copying.
+Ten ignored adapter controls and all eleven existing Node deployment tests passed
+on Windows Node 24.21.0. Five existing shell regressions passed under Git Bash
+using local stubs; the sixth real-rsync packaging regression, an additional
+root-test control and Bash syntax passed under WSL Linux. Synthetic delta controls
+and workflow YAML/order checks passed. Independent read-only review found no
+actionable issues in the five implementation/workflow files. New checks remain
+ignored under the readiness worktree's `recovery-compatibility/` packet.
+
+WSL Node 12.22.9 is unsupported for these Node checks; Linux Node execution,
+Node 22 CI, full release build and hosted runtime remain unverified. No acceptance
+suite or used fixture was replayed, and no application/fixture service, commit, push, merge, workflow
+dispatch, production connection, SQL, import or publication occurred. The primary
+checkout, old implementation worktree and evidence remain preserved.
+
+At that checkpoint the local package incompatibility was addressed, while
+production recovery remained unproven. The next scope was the exact-artifact
+release gate, now implemented locally above. Keep same-marker partial-write reconciliation, fresh complete backup,
+host-only inventory, actual marker and recovery ownership as release gates.
+At that checkpoint, merging the adapter alone would have triggered production.
+The complete later local gate makes main pushes build-only; review/integration
+and production actions remain separate approvals. Phase 3 remains open; Phase 4
+and the completion handoff/new chat remain later decisions. See the
+[hosted runbook](cms-hosted-access-runbook.md#earlier-local-recovery-adapter-implementation--2026-10-31)
+for the exact adapter contract, verification and remaining limits.
+
+## Earlier local recovery preparation after PR #188 — 2026-10-31
+
+Following `PLAN_APPROVED`, an isolated readiness worktree was created at
+`.worktrees/cms-phase3-readiness` on `codex/cms-phase3-readiness`, based on merged
+docs-only main `a59f4fcf54e63a4f902978adbe8b5acbb72b4529`. At that checkpoint only
+this handoff and the hosted runbook were tracked edits. The primary checkout's unrelated changes
+and old Phase 3 worktree/evidence remain preserved; no used fixture or acceptance
+suite was restarted/replayed. The implementation remains unmerged at
+`eaab76ec3ee6df6d37ce4852bc36fc3c7fffe3c4`.
+
+The ignored `analysis/cms-phase-3/recovery-compatibility/` packet in the readiness
+worktree contains a labelled derivative of the previously downloaded known-good
+run `40916830550` artifacts (`201ac9ff9c4764f14ef8bd7e86360cc287ba3390`). It
+omits only 29 root `site/tests/` files (190,704 bytes). The candidate contains
+1,228 site files plus eight unchanged build files, totaling 10,585,674 bytes.
+Every retained file matches its original path/size/hash, paired manifests match,
+and before/after original inventories match. The strict validators pinned to
+the retained Phase 3 commit accept the candidate without `.htaccess`
+reconstruction and validate seven Vite references; the original still fails
+the root-test rule. Candidate inventory SHA-256:
+`2478fda1d1dd14bd2b65c5f040c884f140c99cc18de0568076069f36450b2433`.
+The packet has full provenance/inventories and a read-only `--verify` mode.
+
+At this candidate-only checkpoint, the evidence did not provide a usable
+production recovery route: the rollback workflow still downloaded the incompatible
+original and could not consume this derivative. No artifact was republished,
+validator relaxed, or workflow/application/configuration or SQL changed at that
+checkpoint. No hosted connection,
+fresh backup/export, deployment, import or publication occurred. Source run
+identity comes from retained evidence; artifact retention/ZIP digests, remote
+head, hosted marker and environment settings were not freshly verified here.
+
+The [hosted runbook](cms-hosted-access-runbook.md#recovery-decision-and-release-preparation-gates)
+distinguished marker-advanced recovery from partial writes with an unchanged
+marker. At that checkpoint the next plan needed to choose the recovery adapter
+and any exact-artifact gate, with `ARCHITECTURE_APPROVED` before implementation.
+The later approved local adapter above supersedes that adapter-planning step;
+the release gate was outstanding then and is now implemented locally above.
+Fresh complete backup, host-only override capture and recovery
+ownership remain deployment gates. Deployment and hosted account/check effects
+need separate approval; no production draft may be invented for an empty list.
+Phase 3 remains open for hosted acceptance and recorded device/provider/consumer
+limits or explicit maintainer deferrals. Phase 4 and the phase-completion
+new-chat handoff have not begun.
 
 ## CI closeout and next scope — 2026-10-31
 
@@ -33,11 +158,14 @@ not substitute it or the earlier Windows snapshot for the production workflow's
 paired, commit-named release artifacts. A later merge may have a different SHA
 and must be reviewed and identified separately.
 
-The approved next preparation is documentation only: reconcile this closeout and
+At that closeout, the approved next preparation was documentation only:
+reconcile this closeout and
 the [hosted release/rollback plan](cms-hosted-access-runbook.md#phase-3-release-preparation-and-hosted-validation-plan).
 No merge, deployment, upload, hosted connection, SQL, content import or publishing
-is authorized by that preparation. A future main-branch merge of these site/CI
-changes triggers production deployment; it is not an additional CI-only step.
+was authorized by that preparation. The later local recovery preparation is
+recorded above. At that closeout the site/CI merge would have triggered production
+deployment. The later local release gate makes matching main pushes build-only;
+its integration and any actual production action still need separate approval.
 
 ### Phase boundary and new-chat handoff
 

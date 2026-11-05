@@ -14,14 +14,14 @@ test('release includes only pilot artwork and the exact learner portrait sheet',
   assert.equal((script.match(/--include /g) || []).length, 2, 'do not broaden media inclusion');
 });
 
-test('reusable deployment reads state, uploads a delta, smokes, then advances state', () => {
+test('reusable deployment verifies an approved delta before uploads, smokes, then advances state', () => {
   const workflow = readFileSync('.github/workflows/deploy-release.yml', 'utf8');
   const checkout = workflow.indexOf('actions/checkout@');
   const fullHistory = workflow.indexOf('fetch-depth: 0', checkout);
   const dryRunPageAssets = workflow.indexOf('upload-site-cdn-assets.sh release/site --dry-run');
   const uploadPageAssets = workflow.indexOf('upload-site-cdn-assets.sh release/site', dryRunPageAssets + 1);
   const readMarker = workflow.indexOf('read-site-deployment-marker.sh');
-  const prepareDelta = workflow.indexOf('prepare-site-delta.mjs');
+  const prepareDelta = workflow.indexOf('verify-release-plan.mjs verify');
   const deployDelta = workflow.indexOf('deploy-site-sftp.sh release/site-delta release/deletions.json');
   const verifyManifest = workflow.indexOf('verify-site-manifest-sftp.sh release/site/build/manifest.json');
   const smoke = workflow.indexOf('smoke-check.sh');
@@ -45,20 +45,31 @@ test('reusable deployment reads state, uploads a delta, smokes, then advances st
   assert.ok(fullHistory < dryRunPageAssets);
   assert.ok(dryRunPageAssets < uploadPageAssets);
   assert.ok(fullHistory < uploadPageAssets);
-  assert.ok(uploadPageAssets < readMarker);
+  assert.ok(readMarker < dryRunPageAssets);
   assert.ok(fullHistory < readMarker);
   assert.ok(readMarker < prepareDelta);
+  assert.ok(prepareDelta < workflow.indexOf('upload-r2-assets.sh'));
   assert.ok(prepareDelta < deployDelta);
   assert.ok(deployDelta < verifyManifest);
   assert.ok(verifyManifest < smoke);
   assert.ok(smoke < markSuccessful);
   assert.match(workflow, /smoke-check\.sh release\/site\/build\/manifest\.json release\/site/);
+  assert.match(workflow, /approved_plan_run_id:/);
+  assert.match(workflow, /approved_plan_sha256:/);
+  assert.match(workflow, /verify-release-plan\.mjs fetch/);
 });
 
 test('rollback uses current deployment scripts while targeting retained old artifacts', () => {
   const workflow = readFileSync('.github/workflows/deploy-release.yml', 'utf8');
   assert.doesNotMatch(workflow, /ref:\s*\$\{\{\s*inputs\.commit_sha\s*\}\}/);
-  assert.match(workflow, /prepare-site-delta\.mjs[\s\S]*inputs\.commit_sha/);
+  assert.match(workflow, /expected_intent:/);
+  assert.doesNotMatch(workflow, /inputs\.commit_sha|inputs\.artifact_run_id/);
+  const rollback = readFileSync('.github/workflows/rollback.yml', 'utf8');
+  assert.match(rollback, /expected_intent: rollback/);
+  assert.match(rollback, /approved_plan_sha256/);
+  assert.doesNotMatch(rollback, /deployment_run_id:/);
+  const build = readFileSync('.github/workflows/deploy.yml', 'utf8');
+  assert.doesNotMatch(build, /uses: \.\/\.github\/workflows\/deploy-release\.yml/);
 });
 
 test('pull request CI runs deployment script regression tests', () => {

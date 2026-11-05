@@ -1,6 +1,6 @@
 # CMS hosted access runbook
 
-> Last updated: 2026-10-31 | Status: Phase 3 PR CI passed and PR closed unmerged; release planning only, not deployed
+> Last updated: 2026-10-31 | Status: Recovery adapter and manual release gate implemented locally; uncommitted, not deployed; Phase 3 hosted acceptance pending
 
 ## Phase 3 release preparation and hosted validation plan
 
@@ -10,8 +10,10 @@ Commit `eaab76ec3ee6df6d37ce4852bc36fc3c7fffe3c4` passed
 [PR CI run 41118922237](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/41118922237).
 The maintainer closed PR #187 without merging; it remains a retained implementation,
 not a deployed release. The successful Linux build/script checks supersede the
-earlier CI-pending status, but did not create a complete site release. The current
-approved scope updates this plan and the handoff only.
+earlier CI-pending status, but did not create a complete site release. The latest
+`ARCHITECTURE_APPROVED` scopes add the local recovery adapter and then the manual
+release gate described below, after the local compatibility candidate. They do not merge
+the Phase 3 application or authorize deployment.
 
 The maintainer previously separately approved preparing
 an ignored review package at `analysis/cms-phase-3/release-readiness/`.
@@ -53,7 +55,11 @@ the retained implementation at `eaab76ec3ee6df6d37ce4852bc36fc3c7fffe3c4`;
 relative script links describe their owning paths. Recheck the selected release
 versions before executing a future plan.
 
-### Release identity and deployment effects
+### Release identity and previously deployed behavior
+
+The automatic deployment behavior in this section describes the last observed
+deployed workflow, not the latest local gated files. The new local behavior is
+recorded next; no main integration, hosted inspection or deployment ran here.
 
 The [PR workflow](../../.github/workflows/ci.yml) uploads only
 `vite-build-pr-187` with 14-day retention. The successful run's artifact was
@@ -85,11 +91,178 @@ the current workflow does not supply that gate: stop and propose a separately
 approved workflow change rather than promising a pause or dispatching rollback
 as a way to deploy the PR build.
 
+### Local exact-artifact release gate — 2026-10-31
+
+After a further `ARCHITECTURE_APPROVED`, the readiness branch locally separates
+build, read-only preparation and manual promotion for all releases. Main pushes
+build/retain paired artifacts only; new `release.yml` prepares a canonical plan
+or executes an approved plan. Both promotion and rollback require a successful
+preparation run and the exact reviewed plan hash. The reusable workflow has no
+direct target/artifact-run upload input. See the authoritative
+[CI/CD runbook](ci-cd-runbook.md#local-manual-release-gate--not-deployed) for inputs,
+provenance, verification, legacy-path limits and the future operational sequence.
+
+Preparation binds trusted main build/run/attempt/commit, immutable artifact IDs
+and verified ZIP digests, derived bytes, automation revision, destination settings,
+actual marker and complete upload/deletion lists. Execution re-fetches and
+recomputes that exact plan before the first R2 or SFTP write. Missing/invalid
+markers stop rather than invoking the older planner's full-upload fallback.
+Target-equals-marker attempts stop for host-state reconciliation. A changed
+script revision, source artifact, destination, marker, intent, payload or delta
+invalidates approval. Build-only success does not establish rollback eligibility;
+later deployment records bind exact source attempts/artifact identities.
+
+The gate uses the approved recovery adapter below and preserves original
+artifacts and the strict validator. No application/editor, SQL, source candidate
+or production setting changed. All new controls remain ignored; the existing
+workflow test now checks approval-before-upload order. Ten local gate controls
+and the eleven existing Node tests passed on Windows Node 24.21.0, including
+safe ZIP extraction, digest rejection, metadata/rollback proof, marker and plan
+invalidation, and altered payloads. Workflow YAML/entry-point checks passed.
+Independent read-only code/workflow review found no actionable issues. Node 22
+CI, Linux Node execution, fresh complete build and hosted exercise remain open.
+
+No workflow was dispatched and no hosted marker/API/SFTP/R2 call was made.
+Production environment activity, credential protection and actual acceptance
+must not be inferred from local tests. Historical workflow reruns keep their old
+definitions; separately approved environment/credential protections remain
+necessary before treating those paths as controlled by the new gate. None was
+changed here. Phase 3 remains incomplete pending hosted evidence or explicit
+maintainer deferrals, with backup/host-only inventory/recovery ownership still
+required before any separately approved release.
+
+### Earlier local recovery adapter implementation — 2026-10-31
+
+At this earlier checkpoint, after `ARCHITECTURE_APPROVED`, the readiness branch added the approved recovery
+adapter and workflow wiring locally. All seven tracked files remain uncommitted:
+this runbook, the handoff, `prepare-retained-site-release.mjs`, the reusable
+deployment workflow, and the three root-test packaging/filter files copied
+exactly from Phase 3 commit `eaab76ec3ee6df6d37ce4852bc36fc3c7fffe3c4`.
+No editor/application files, other workflow, SQL or host configuration changed.
+
+The reusable workflow downloads the site artifact into `release/original-site`
+and its paired build into `release/build`. Before any external writes it validates
+the Vite manifest, then invokes:
+
+```text
+node scripts/ci/prepare-retained-site-release.mjs <full-target-sha> release/original-site release/build release/site
+```
+
+The helper now requires distinct input/build/output directories and refuses an
+existing output. It rejects links/nonregular entries, resolves ancestor junctions
+when checking directory overlap, compares the paired manifests, and inventories
+both inputs by path/size/SHA-256. It creates only the separate `release/site`
+directory; every downstream site consumer uses that derived directory. Build
+assets remain in the unchanged paired `release/build`. No original is rewritten.
+
+Root tests are omitted only when both target and complete paired inventory match:
+
+- Target: `201ac9ff9c4764f14ef8bd7e86360cc287ba3390`, from recorded run `40916830550`.
+- Inventory: `b8d8d8ef5677e160d1010dab31fdfb7d93ab4198a7e0e8ba6f6be617399a8175`.
+
+An unexpected byte, extra path, different build or different test-bearing target
+fails before output copying. Do not broaden this exception by date/ancestry or
+silently repin the inventory. Normal test-free releases still pass the strict
+validator. Missing `.htaccess` reconstruction retains the existing bounded Git
+ancestry rule and exact historical bytes, but now writes only to the output.
+The derived inventory must equal expected retained bytes plus that explicitly
+permitted reconstruction, and repeated input inventories must remain unchanged.
+The helper reports original/derived inventory hashes and omitted-file count.
+Inventory digests are not GitHub ZIP-digest attestations.
+
+Local verification accepted the actual retained pair, omitted exactly 29 test
+files and produced a site inventory identical to the earlier independent
+candidate. Its derived site-only inventory SHA-256 is
+`379046ad445589fcac9b91c48f7a43bbbbc50d7090588fd9ade4a9372fda8d3b`;
+the earlier `2478fda1...` digest below covers site and build together. Changed-test,
+extra-file, changed-build and different-target controls all failed before output
+creation. Ten ignored adapter controls and all eleven existing Node deployment
+tests passed on Windows Node 24.21.0. Five existing shell regressions passed
+under Git Bash with local transport/HTTP stubs; their production-looking output
+does not represent hosted connections. The sixth, real-rsync packaging regression,
+passed under WSL Linux, as did an extra root-test/nested-path control and Bash
+syntax checks. A synthetic Git fixture confirmed root-test add/modify/rename/delete
+exclusions while ordinary uploads and the manifest remain. Workflow YAML parsing
+and upload-order checks passed. Independent read-only review found no actionable
+issues in the five code/workflow files. New controls/evidence remain ignored.
+
+WSL's installed Node 12.22.9 cannot run the Node test suite; no Linux Node adapter
+run, Node 22 CI, fresh complete release build or hosted runtime check is claimed.
+The prior independent candidate and originals were reverified unchanged. The
+packet's `adapter-artifact-*/result.json` retains the successful actual-artifact
+result and four mutation controls; its local check scripts retain the other
+verification recipes. No application/fixture services, used MySQL fixture or CMS
+acceptance suites were started/replayed. No commit, push, merge, dispatch or production action ran.
+
+This resolved the reviewed package incompatibility in local implementation only.
+The workflow wiring is unmerged/unexecuted and the general exact-artifact release
+approval gate was still absent at that checkpoint. The later local gate above
+supersedes that implementation gap. Same-marker partial-write recovery still requires
+the host-state reconciliation below. At that checkpoint, merging those paths
+would have triggered production uploads. The later gate changes the complete
+local proposal to build-only main pushes; review/integration and any production
+operation remain separately authorized actions.
+
+### Earlier local recovery compatibility preparation — 2026-10-31
+
+After `PLAN_APPROVED`, local preparation moved to isolated worktree
+`.worktrees/cms-phase3-readiness`, branch `codex/cms-phase3-readiness`, based on
+docs-only main `a59f4fcf54e63a4f902978adbe8b5acbb72b4529` (merged PR #188).
+The retained Phase 3 worktree remains clean at `eaab76ec3ee6df6d37ce4852bc36fc3c7fffe3c4`.
+The primary checkout's unrelated changes, old evidence and used/stopped MySQL
+fixture were preserved. No acceptance suite or setup SQL was replayed.
+
+The ignored `analysis/cms-phase-3/recovery-compatibility/` packet in the new
+worktree contains a separate derivative of the previously downloaded production
+run `40916830550` artifacts, release `201ac9ff9c4764f14ef8bd7e86360cc287ba3390`.
+Originals remain under the old worktree's `recovery-review-20261031/` directory.
+This step did not redownload them, attest GitHub ZIP digests or freshly check
+remote retention, environment settings or the hosted marker.
+
+Only the exact root `site/tests/` subtree was omitted from the derivative:
+29 files, 190,704 bytes. The original site has 1,257 files; the candidate has
+1,228 site files plus the unchanged eight-file Vite build, totaling 10,585,674
+bytes. Every retained file matches its source path, size and SHA-256; both build
+manifests are byte-identical. Before/after inventories show originals unchanged.
+No host-file deletion is implied by this local omission.
+
+Exact validator blobs were read from `eaab76ec3ee6df6d37ce4852bc36fc3c7fffe3c4`.
+The unchanged original site still fails with `Website tests must not be included
+in a release`. The candidate passes the same strict retained-release preparation,
+with `reconstructed: false` (its original `.htaccess` is present); Vite validates
+seven manifest references. No validator was relaxed. The inventory SHA-256 values
+are local JSON-inventory identities, not GitHub artifact digests:
+
+- Original site/build inventory: `b8d8d8ef5677e160d1010dab31fdfb7d93ab4198a7e0e8ba6f6be617399a8175`.
+- Candidate site/build inventory: `2478fda1d1dd14bd2b65c5f040c884f140c99cc18de0568076069f36450b2433`.
+- Omitted-file inventory: `947974b684354a3110d1da8ddfd99fc69034640b06dc7314360ec638c2bb5514`.
+
+The packet README, full inventories, omitted-path list, pinned validators and
+`result.json` retain provenance. Its ignored `prepare-candidate.mjs --verify`
+mode rechecks original/candidate inventories and pinned Git blobs and reruns
+validation without copying payloads or writing reports. Run it from this new
+worktree with read access to the old evidence directory before further use.
+
+**At this preparation checkpoint, recovery was not operationally resolved.** The candidate is an explicitly
+labelled local derivative containing the old known-good code, not Phase 3.
+At that point the rollback workflow downloaded the original paired artifacts
+and had no input for this derivative. Under the Phase 3 validator that original
+failed. A separate architecture-approved plan was required to select the compatibility
+adapter or recovery transport, identity checks and exact payload before any
+implementation or production use. The later local adapter above implements the
+approved compatibility path; it remains unmerged and not production-authorized.
+Do not replace a retained artifact under its
+old name/digest, bypass validation or dispatch rollback to test this candidate.
+Local success does not prove Linux packaging parity or hosted runtime behavior.
+
 ### Before deployment authorization
 
-Read-only readiness inspection on October 31 confirmed that remote `main` remains
-`c0e6be9d951cfcd70c687e255f654d2851716a60`. The latest successful production run
-listed by GitHub is still
+The earlier October 31 read-only readiness checkpoint recorded remote `main` as
+`c0e6be9d951cfcd70c687e255f654d2851716a60`. Subsequent PR #188 merged only the
+two handoff/runbook documents; the fetched `origin/main` used for local isolation
+is `a59f4fcf54e63a4f902978adbe8b5acbb72b4529`. This is not a fresh remote-head or
+hosted-state check. The latest successful production run observed at the earlier
+GitHub checkpoint was
 [40916830550](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/40916830550),
 release `201ac9ff9c4764f14ef8bd7e86360cc287ba3390`. This is workflow history,
 not a fresh hosted `.deploy-sha` read or host-only change inventory. GitHub's
@@ -100,11 +273,13 @@ Both artifacts for that run were listed unexpired and downloaded to ignored
 `analysis/cms-phase-3/recovery-review-20261031/`. The unchanged site copy failed
 the current `prepare-retained-site-release.mjs` validation with
 `Website tests must not be included in a release`; its root `tests/` is present.
-The separate Vite build passed seven manifest references. Therefore this run is
-not yet an accepted recovery route under the proposed Phase 3 scripts. No artifact
-was filtered, repackaged or uploaded, and no recovery workflow was dispatched.
-Resolve compatibility through a separately reviewed plan before deployment
-authorization; do not bypass the validator. Fresh complete database backup,
+The separate Vite build passed seven manifest references. At that point this run
+was not an accepted recovery route under the proposed Phase 3 scripts. At that
+checkpoint no artifact had been filtered or repackaged. The later approved local
+derivative is recorded above; originals remain unchanged and nothing was uploaded
+or dispatched. The later local adapter is recorded above; its successful local
+check does not establish operational recovery readiness. Review the complete
+recovery route before deployment authorization; do not bypass validation. Fresh complete database backup,
 host-only override capture and actual hosted marker confirmation remain pending.
 The maintainer subsequently stated that the database is unchanged and requested
 worktree cleanup/synchronization first. This is a maintainer report, not a newly
@@ -204,6 +379,45 @@ overwritten files or remove newly uploaded files from the failed attempt. Stop
 for a reviewed host-state reconciliation and explicit recovery plan in this case;
 the ordinary marker-based rollback is insufficient. Do not edit the marker or
 delete host files merely to force a different delta.
+
+### Recovery decision and release preparation gates
+
+Do not treat a successful run ID or the local derivative as blanket rollback
+approval. Prepare a recovery decision record against actual host state:
+
+| Observed condition | Required review before any recovery write |
+| --- | --- |
+| Marker advanced to the attempted release and host files match that release | Review the complete reverse Git delta and target paired artifacts under the selected package rules; reconcile host-only overrides and every upload/deletion. Validate the accepted recovery package before external writes. Marker presence alone is insufficient proof of file alignment. |
+| Marker still names the good release after attempted writes, or host files do not match the marker | Retain attempt logs and exact attempted payload/deletion lists. Compare affected live files against the good artifact and captured host-only overrides. List each overwritten/missing file to restore and each newly introduced file proposed for removal. Review ambiguous paths separately; equal-SHA rollback cannot repair this state. |
+| Marker, target artifacts or host inventory cannot be established | Stop for inventory/recovery planning. Do not force a full upload by editing/removing the marker, infer deletions from packaging exclusions or assume an unchanged marker means unchanged files. |
+
+These are review steps, not an executable recovery authorization. Preserve host
+evidence before repair. Existing root host tests are outside cleanup scope;
+retain immutable CDN objects rather than adding a cleanup operation. Do not
+restore a whole database over newer learner/session activity for code recovery.
+
+The local compatibility adapter and manual release gate above both have scoped
+`ARCHITECTURE_APPROVED` and are implemented locally. Neither is integrated or
+hosted-verified; the previous deployed workflow provides no such gate. Only after
+the resulting release and recovery paths and legacy protections are concrete should the
+maintainer approve production writes, including any separate R2 migration scope.
+
+Before that approval, collect a fresh read-only hosted marker and host-only
+override inventory, confirm the recovery owner/access, and establish a fresh
+complete schema/data backup outside webroot/Git. It must cover current grants,
+audits and learner/session data and retain the schema constraints/table options
+omitted by the historical default export. Record capture time, checksums and
+schema-completeness evidence privately. The database-unchanged report does not
+replace this recovery point; no new export, SQL, database connection or restore
+is part of the approved local preparation.
+
+The separate release proposal must identify its integration base/result, full
+site/CI diff, expected R2 and SFTP uploads/deletions, host overrides, recovery
+path and bounded acceptance requests. If a new normal login is needed, explicitly
+include session creation/activity effects. Carry forward physical-device
+typography, desktop YouTube controls, download behavior and public-consumer
+compatibility checks, recording results or explicit maintainer deferrals. An
+empty listing still allows shell/error checks only, not a new production draft.
 
 ### Phase 3 closeout
 

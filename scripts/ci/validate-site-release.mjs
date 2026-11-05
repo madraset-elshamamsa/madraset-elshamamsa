@@ -8,6 +8,9 @@ export function validateSiteRelease(releaseDir) {
   function visit(directory, prefix = '') {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (relativePath === 'tests') {
+        throw new Error('Website tests must not be included in a release');
+      }
       if (entry.name.startsWith('.') && relativePath !== '.htaccess') {
         throw new Error(`Unexpected hidden release path: ${relativePath}`);
       }
