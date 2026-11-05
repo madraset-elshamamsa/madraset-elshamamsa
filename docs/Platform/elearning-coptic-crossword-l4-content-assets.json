@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "status": "prepared-not-uploaded",
+  "date": "2026-11-04",
+  "lessonId": 1177,
+  "courseId": 111,
+  "schoolId": 3,
+  "slug": "coptic-primary-5-6-conversation",
+  "course": "coptic-primary-5-6",
+  "bucket": "site-assets",
+  "endpoint": "https://da5d6373d31abff796e002a39f75bf00.r2.cloudflarestorage.com",
+  "prefix": "content/elearning",
+  "sourceDirectory": "C:\\Users\\Yoga\\OneDrive\\Desktop\\MadrasetElShamamsa-2021\\.local\\coptic-release\\l4\\publish",
+  "deleteCount": 0,
+  "credentialSource": "Existing ignored workspace .env R2 keys in publisher child environment only; no values stored",
+  "objects": [
+    {
+      "absolutePath": "C:\\Users\\Yoga\\OneDrive\\Desktop\\MadrasetElShamamsa-2021\\.local\\coptic-release\\l4\\publish\\assets\\3d566c74b1db439ab846e8990e5016d5fd16aa1c088c9cd2e969375956a1169c.png",
+      "relativePath": "assets/3d566c74b1db439ab846e8990e5016d5fd16aa1c088c9cd2e969375956a1169c.png",
+      "key": "content/elearning/assets/3d566c74b1db439ab846e8990e5016d5fd16aa1c088c9cd2e969375956a1169c.png",
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "bytes": 20305,
+      "sha256": "3d566c74b1db439ab846e8990e5016d5fd16aa1c088c9cd2e969375956a1169c"
+    },
+    {
+      "absolutePath": "C:\\Users\\Yoga\\OneDrive\\Desktop\\MadrasetElShamamsa-2021\\.local\\coptic-release\\l4\\publish\\coptic-primary-5-6\\coptic-primary-5-6-conversation.html",
+      "relativePath": "coptic-primary-5-6/coptic-primary-5-6-conversation.html",
+      "key": "content/elearning/coptic-primary-5-6/coptic-primary-5-6-conversation.html",
+      "contentType": "text/html; charset=utf-8",
+      "cacheControl": "public, max-age=300",
+      "bytes": 5933,
+      "sha256": "49109596d3243030a5cb52b0d348b0c446c33d56875ced6be6e9eab8cf2087ec"
+    }
+  ]
+}

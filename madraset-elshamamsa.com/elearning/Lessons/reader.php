@@ -153,7 +153,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
     <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=15" />
     <?php if ($hasCrosswordAssets): ?>
-        <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=5" />
+        <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=6" />
     <?php endif; ?>
     <?php if ($hasAlphaActivity): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-alpha.css?v=1" />
@@ -298,6 +298,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
             </header>
 
             <?php if ($crosswordPractice !== null): ?>
+                <div class="el-crossword-reading-frame">
                 <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="مراحل الدرس" data-crossword-nav hidden>
                     <a id="el-crossword-lesson-tab" class="btn btn-primary" href="#lesson" aria-current="page" aria-controls="lesson">أقرأ الدرس</a>
                     <a id="el-crossword-solve-tab" class="btn btn-outline-primary" href="#crossword" aria-controls="crossword">أجرب أحل</a>
@@ -411,6 +412,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
             </section>
 
             <?php if ($crosswordPractice !== null): ?>
+                </div>
                 </div>
                 <section id="crossword" class="container-fluid mb-5" role="region" aria-labelledby="el-crossword-solve-tab" tabindex="-1">
                     <div class="card"><div class="card-body" id="el-crossword-practice"></div></div>
