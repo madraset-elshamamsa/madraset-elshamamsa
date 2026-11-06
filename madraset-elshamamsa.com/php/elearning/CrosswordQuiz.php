@@ -120,43 +120,20 @@ final class CrosswordQuiz
         return hash('sha256',json_encode($sort($definition),JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR));
     }
 
-    private static function registry(): array
+    public static function fromStoredDefinition(array $metadata, string $json): array
     {
-        $path=getenv('ELEARNING_CROSSWORD_REGISTRY');
-        if (!$path) {
-            $path = dirname(__DIR__, 3) . '/.madraset-private/crossword-registry-v1.json';
-            if (!is_file($path)) return [];
+        $definition = json_decode($json, true, 64, JSON_THROW_ON_ERROR);
+        if (!is_array($definition)
+            || ($definition['version'] ?? null) !== $metadata['version']
+            || ($definition['lesson_id'] ?? null) !== $metadata['lesson_id']
+            || ($definition['title'] ?? null) !== $metadata['title']
+            || ($definition['pass_percentage'] ?? null) !== $metadata['pass_percentage']
+            || !is_string($metadata['content_hash'])
+            || !hash_equals($metadata['content_hash'], self::definitionHash($definition))) {
+            throw new QuizException('Private crossword definition does not match quiz metadata', 503);
         }
-        $real=realpath($path); $root=realpath(__DIR__.'/../..');
-        if (!$real || str_starts_with(strtolower(str_replace('\\','/',$real)),strtolower(str_replace('\\','/',$root)).'/')
-            || filesize($real)>2097152) throw new QuizException('Private crossword registry unavailable',503);
-        return json_decode(file_get_contents($real),true,64,JSON_THROW_ON_ERROR);
-    }
-
-    public static function numbersPilotQuizId(int $userId): int
-    {
-        if ($userId !== 1) return 0;
-        $registry = self::registry();
-        $id = $registry['numbers_pilot_quiz_id'] ?? null;
-        return is_int($id) && $id > 0
-            && ($registry['decimal_storage_ready'] ?? false) === true
-            && ($registry['quizzes'][$id]['lesson_id'] ?? null) === 1061 ? $id : 0;
-    }
-
-    public static function registered(array $metadata): ?array
-    {
-        $registry = self::registry();
-        $q=$registry['quizzes'][(string)$metadata['id']] ?? null;
-        if ($q===null) {
-            if (str_starts_with($metadata['content_key'] ?? '', 'coptic-e3dady-numbers-crossword-')) {
-                throw new QuizException('Private crossword definition unavailable', 503);
-            }
-            return null;
-        }
-        if (($registry['decimal_storage_ready'] ?? false)!==true || !is_array($q) || ($q['version'] ?? null)!==$metadata['version']
-            || ($q['lesson_id'] ?? null)!==($metadata['lesson_id'] ?? null)
-            || !is_string($metadata['content_hash'] ?? null) || !hash_equals($metadata['content_hash'],self::definitionHash($q))
-            || ($q['title'] ?? null)!==$metadata['title'] || ($q['pass_percentage'] ?? null)!==$metadata['pass_percentage']) throw new QuizException('Crossword release is not ready',503);
-        $q['id']=$metadata['id']; self::validate($q); return $q;
+        $definition['id'] = $metadata['id'];
+        self::validate($definition);
+        return $definition;
     }
 }

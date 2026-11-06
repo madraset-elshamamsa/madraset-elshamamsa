@@ -12,7 +12,7 @@ try {
     if (!$session || !isset($session['user_id'])) throw new QuizException('Unauthorized', 401);
     $lessonId = filter_var($_GET['lesson_id'] ?? null, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]);
     if (!$lessonId) throw new QuizException('Invalid lesson_id', 400);
-    $repository = new PdoQuizRepository(connect(), (int) $session['user_id']);
+    $repository = new PdoQuizRepository(connect());
     $response = $repository->transaction(function () use ($repository, $lessonId, $session) {
         $courseId = $repository->lessonCourse($lessonId);
         if ($courseId === null) return ['quiz'=>null];
