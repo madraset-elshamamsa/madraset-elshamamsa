@@ -408,12 +408,43 @@
     // Other lessons retain their standalone quiz panel.
     const quizSlot = document.querySelector('[data-quiz-slot]');
     const quizPanel = document.getElementById('el-quiz-panel');
+    const numbersQuizNav = document.querySelector('[data-numbers-quiz-nav]');
+    const numbersQuizView = numbersQuizNav && document.getElementById('quiz');
+    const numbersLessonView = numbersQuizNav && document.getElementById('lesson');
     const quizInTab = !!(quizSlot && quizPanel);
-    if (quizInTab) {
+    if (numbersQuizView && quizPanel) {
+        numbersQuizView.append(quizPanel);
+        window.addEventListener('hashchange', function () { syncNumbersQuizView(true); });
+    } else if (quizInTab) {
         quizSlot.replaceChildren(quizPanel);
     }
 
+    function syncNumbersQuizView(focus) {
+        if (!numbersQuizView || !numbersLessonView) return;
+        const solving = !numbersQuizNav.hidden && location.hash === '#quiz';
+        numbersLessonView.hidden = solving;
+        numbersQuizView.hidden = !solving;
+        const reader = numbersQuizNav.closest('.el-reader-wrap');
+        if (reader) reader.dataset.elCrosswordActive = String(solving);
+        for (const link of numbersQuizNav.querySelectorAll('a[aria-controls]')) {
+            const selected = link.hash === (solving ? '#quiz' : '#lesson');
+            link.classList.toggle('btn-primary', selected);
+            link.classList.toggle('btn-outline-primary', !selected);
+            if (selected) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
+        }
+        if (!solving) window.ElearningCrossword?.pause?.(document.getElementById('el-quiz-content'));
+        if (focus && !numbersQuizNav.hidden && (solving || location.hash === '#lesson')) {
+            (solving ? numbersQuizView : numbersLessonView).focus({ preventScroll: true });
+            numbersQuizNav.scrollIntoView({ block: 'nearest' });
+        }
+    }
+
     function hideQuiz() {
+        if (numbersQuizNav) {
+            numbersQuizNav.hidden = true;
+            syncNumbersQuizView(false);
+        }
         if (quizPanel) quizPanel.style.display = 'none';
         const target = document.getElementById('el-quiz-content');
         window.ElearningCrossword?.unmount(target);
@@ -507,7 +538,8 @@
                     hideQuiz(); return;
                 }
                 if (!data.quiz) {
-                    if (quizInTab) showQuizMessage('مفيش اختبار متاح للدرس ده دلوقتي. تقدر تراجع الدرس وترجع بعدين.');
+                    if (numbersQuizNav) hideQuiz();
+                    else if (quizInTab) showQuizMessage('مفيش اختبار متاح للدرس ده دلوقتي. تقدر تراجع الدرس وترجع بعدين.');
                     else if (panel) panel.style.display = 'none';
                     return;
                 }
@@ -580,7 +612,15 @@
         const target = document.getElementById('el-quiz-content');
         if (!panel || !target) return;
         panel.style.display = 'block';
-        if (quiz.type === 'crossword') { window.ElearningCrossword.mount(target,quiz,{reload:()=>loadQuiz(true)}); return; }
+        if (quiz.type === 'crossword') {
+            if (numbersQuizNav) {
+                numbersQuizNav.hidden = false;
+                syncNumbersQuizView(false);
+            }
+            window.ElearningCrossword.mount(target,quiz,{reload:()=>loadQuiz(true)});
+            if (numbersQuizNav && location.hash === '#quiz') syncNumbersQuizView(true);
+            return;
+        }
         window.ElearningCrossword?.unmount(target);
         const key = 'el-quiz-pending-' + quiz.user_id + '-' + quiz.id;
         const state = { quiz: quiz, answers: {}, index: 0, pending: null, busy: false, reviewing: false };
