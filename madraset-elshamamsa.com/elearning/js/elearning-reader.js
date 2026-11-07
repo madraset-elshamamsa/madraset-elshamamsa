@@ -408,27 +408,27 @@
     // Other lessons retain their standalone quiz panel.
     const quizSlot = document.querySelector('[data-quiz-slot]');
     const quizPanel = document.getElementById('el-quiz-panel');
-    const numbersQuizNav = document.querySelector('[data-numbers-quiz-nav]');
-    const numbersQuizCta = document.querySelector('[data-numbers-quiz-cta]');
-    const numbersQuizView = numbersQuizNav && document.getElementById('quiz');
-    const numbersLessonView = numbersQuizNav && document.getElementById('lesson');
+    const crosswordQuizNav = document.querySelector('[data-crossword-quiz-nav]');
+    const crosswordQuizCta = document.querySelector('[data-crossword-quiz-cta]');
+    const crosswordQuizView = crosswordQuizNav && document.getElementById('quiz');
+    const crosswordQuizLessonView = crosswordQuizNav && document.getElementById('lesson');
     const quizInTab = !!(quizSlot && quizPanel);
-    if (numbersQuizView && quizPanel) {
-        numbersQuizView.append(quizPanel);
-        window.addEventListener('hashchange', function () { syncNumbersQuizView(true); });
+    if (crosswordQuizView && quizPanel) {
+        crosswordQuizView.append(quizPanel);
+        window.addEventListener('hashchange', function () { syncCrosswordQuizView(true); });
     } else if (quizInTab) {
         quizSlot.replaceChildren(quizPanel);
     }
 
-    function syncNumbersQuizView(focus) {
-        if (!numbersQuizView || !numbersLessonView) return;
-        const solving = !numbersQuizNav.hidden && location.hash === '#quiz';
-        if (numbersQuizCta) numbersQuizCta.hidden = numbersQuizNav.hidden;
-        numbersLessonView.hidden = solving;
-        numbersQuizView.hidden = !solving;
-        const reader = numbersQuizNav.closest('.el-reader-wrap');
+    function syncCrosswordQuizView(focus) {
+        if (!crosswordQuizView || !crosswordQuizLessonView) return;
+        const solving = !crosswordQuizNav.hidden && location.hash === '#quiz';
+        if (crosswordQuizCta) crosswordQuizCta.hidden = crosswordQuizNav.hidden;
+        crosswordQuizLessonView.hidden = solving;
+        crosswordQuizView.hidden = !solving;
+        const reader = crosswordQuizNav.closest('.el-reader-wrap');
         if (reader) reader.dataset.elCrosswordActive = String(solving);
-        for (const link of numbersQuizNav.querySelectorAll('a[aria-controls]')) {
+        for (const link of crosswordQuizNav.querySelectorAll('a[aria-controls]')) {
             const selected = link.hash === (solving ? '#quiz' : '#lesson');
             link.classList.toggle('btn-primary', selected);
             link.classList.toggle('btn-outline-primary', !selected);
@@ -436,16 +436,16 @@
             else link.removeAttribute('aria-current');
         }
         if (!solving) window.ElearningCrossword?.pause?.(document.getElementById('el-quiz-content'));
-        if (focus && !numbersQuizNav.hidden && (solving || location.hash === '#lesson')) {
-            (solving ? numbersQuizView : numbersLessonView).focus({ preventScroll: true });
-            numbersQuizNav.scrollIntoView({ block: 'nearest' });
+        if (focus && !crosswordQuizNav.hidden && (solving || location.hash === '#lesson')) {
+            (solving ? crosswordQuizView : crosswordQuizLessonView).focus({ preventScroll: true });
+            crosswordQuizNav.scrollIntoView({ block: 'nearest' });
         }
     }
 
     function hideQuiz() {
-        if (numbersQuizNav) {
-            numbersQuizNav.hidden = true;
-            syncNumbersQuizView(false);
+        if (crosswordQuizNav) {
+            crosswordQuizNav.hidden = true;
+            syncCrosswordQuizView(false);
         }
         if (quizPanel) quizPanel.style.display = 'none';
         const target = document.getElementById('el-quiz-content');
@@ -540,7 +540,7 @@
                     hideQuiz(); return;
                 }
                 if (!data.quiz) {
-                    if (numbersQuizNav) hideQuiz();
+                    if (crosswordQuizNav) hideQuiz();
                     else if (quizInTab) showQuizMessage('مفيش اختبار متاح للدرس ده دلوقتي. تقدر تراجع الدرس وترجع بعدين.');
                     else if (panel) panel.style.display = 'none';
                     return;
@@ -615,12 +615,12 @@
         if (!panel || !target) return;
         panel.style.display = 'block';
         if (quiz.type === 'crossword') {
-            if (numbersQuizNav) {
-                numbersQuizNav.hidden = false;
-                syncNumbersQuizView(false);
+            if (crosswordQuizNav) {
+                crosswordQuizNav.hidden = false;
+                syncCrosswordQuizView(false);
             }
             window.ElearningCrossword.mount(target,quiz,{reload:()=>loadQuiz(true)});
-            if (numbersQuizNav && location.hash === '#quiz') syncNumbersQuizView(true);
+            if (crosswordQuizNav && location.hash === '#quiz') syncCrosswordQuizView(true);
             return;
         }
         window.ElearningCrossword?.unmount(target);

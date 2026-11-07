@@ -108,10 +108,17 @@ if (($lesson['school_url'] ?? '') === 'al7an') {
 }
 $crosswordPractice=elearning_coptic_crossword_practice($lessonId,$lesson,$lessonContent);
 // The quiz API controls whether the graded tab is offered to this learner.
-$hasNumbersQuizTab = $lessonId === 1061
-    && ($lesson['school_url'] ?? '') === 'coptic' && ($lesson['course_url'] ?? '') === 'coptic-e3dady'
-    && ($lesson['content_path'] ?? '') === 'elearning/coptic-e3dady/coptic-e3dady-numbers.html';
-$hasCrosswordAssets = $crosswordPractice !== null || $hasNumbersQuizTab;
+$crosswordQuizLessons = [
+    1061 => ['coptic-e3dady', 'coptic-e3dady-numbers'],
+    1166 => ['coptic-primary-3-4', 'coptic-primary-3-4-numbers'],
+    1175 => ['coptic-primary-5-6', 'coptic-primary-5-6-coptic-greek-words'],
+];
+$crosswordQuizLesson = $crosswordQuizLessons[$lessonId] ?? null;
+$hasCrosswordQuizTab = $crosswordQuizLesson !== null
+    && ($lesson['school_url'] ?? '') === 'coptic'
+    && ($lesson['course_url'] ?? '') === $crosswordQuizLesson[0]
+    && ($lesson['content_path'] ?? '') === "elearning/{$crosswordQuizLesson[0]}/{$crosswordQuizLesson[1]}.html";
+$hasCrosswordAssets = $crosswordPractice !== null || $hasCrosswordQuizTab;
 $hasAlphaActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])alpha\1/', $lessonContent) === 1;
 $hasLettersActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])letters\1/', $lessonContent) === 1;
 $hasConversationActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])conversation\1/', $lessonContent) === 1;
@@ -154,7 +161,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
     <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=15" />
     <?php if ($hasCrosswordAssets): ?>
-        <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=7" />
+        <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=8" />
     <?php endif; ?>
     <?php if ($hasAlphaActivity): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-alpha.css?v=1" />
@@ -305,13 +312,13 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                     <a id="el-crossword-solve-tab" class="btn btn-outline-primary" href="#crossword" aria-controls="crossword">أجرب أحل</a>
                 </nav>
                 <div id="lesson" role="region" aria-labelledby="el-crossword-lesson-tab" tabindex="-1">
-            <?php elseif ($hasNumbersQuizTab): ?>
+            <?php elseif ($hasCrosswordQuizTab): ?>
                 <div class="el-crossword-reading-frame">
-                <nav class="d-flex flex-wrap gap-2 mb-4 d-print-none" aria-label="مراحل الدرس" data-numbers-quiz-nav hidden>
-                    <a id="el-numbers-lesson-tab" class="btn btn-primary" href="#lesson" aria-current="page" aria-controls="lesson">أقرأ الدرس</a>
-                    <a id="el-numbers-quiz-tab" class="btn btn-outline-primary" href="#quiz" aria-controls="quiz">اختبار الدرس</a>
+                <nav class="d-flex flex-wrap gap-2 mb-4 d-print-none" aria-label="مراحل الدرس" data-crossword-quiz-nav hidden>
+                    <a id="el-crossword-quiz-lesson-tab" class="btn btn-primary" href="#lesson" aria-current="page" aria-controls="lesson">أقرأ الدرس</a>
+                    <a id="el-crossword-quiz-tab" class="btn btn-outline-primary" href="#quiz" aria-controls="quiz">اختبار الدرس</a>
                 </nav>
-                <div id="lesson" role="region" aria-labelledby="el-numbers-lesson-tab" tabindex="-1">
+                <div id="lesson" role="region" aria-labelledby="el-crossword-quiz-lesson-tab" tabindex="-1">
             <?php endif; ?>
             <?php if ($copticWritingActivity !== null): ?>
                 <nav class="el-writing-nav d-flex flex-wrap gap-2 mb-4" aria-label="مراحل الدرس" data-writing-nav hidden>
@@ -398,8 +405,8 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                 <div class="d-flex justify-content-end mb-4 d-print-none">
                     <a class="btn btn-primary" href="#crossword" data-crossword-lesson-cta>أجرب أحل <span aria-hidden="true">←</span></a>
                 </div>
-            <?php elseif ($hasNumbersQuizTab): ?>
-                <div class="text-end mb-4 d-print-none" data-numbers-quiz-cta hidden>
+            <?php elseif ($hasCrosswordQuizTab): ?>
+                <div class="text-end mb-4 d-print-none" data-crossword-quiz-cta hidden>
                     <a class="btn btn-primary" href="#quiz">اختبار الدرس <span aria-hidden="true">←</span></a>
                 </div>
             <?php endif; ?>
@@ -430,15 +437,15 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                     <div class="card"><div class="card-body" id="el-crossword-practice"></div></div>
                     <script type="application/json" id="el-crossword-practice-data"><?php echo json_encode($crosswordPractice,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR); ?></script>
                 </section>
-            <?php elseif ($hasNumbersQuizTab): ?>
+            <?php elseif ($hasCrosswordQuizTab): ?>
                 </div>
-                <section id="quiz" role="region" aria-labelledby="el-numbers-quiz-tab" tabindex="-1" hidden></section>
+                <section id="quiz" role="region" aria-labelledby="el-crossword-quiz-tab" tabindex="-1" hidden></section>
                 </div>
             <?php endif; ?>
             <!-- Quiz Panel -->
-            <section id="el-quiz-panel" class="<?php echo $hasNumbersQuizTab ? 'el-lesson-content' : 'el-quiz-panel container-fluid'; ?> mb-5" style="display:none;">
-                <div<?php if (!$hasNumbersQuizTab): ?> class="card border-0 shadow-sm"<?php endif; ?>>
-                    <div<?php if (!$hasNumbersQuizTab): ?> class="card-body p-4"<?php endif; ?>>
+            <section id="el-quiz-panel" class="<?php echo $hasCrosswordQuizTab ? 'el-lesson-content' : 'el-quiz-panel container-fluid'; ?> mb-5" style="display:none;">
+                <div<?php if (!$hasCrosswordQuizTab): ?> class="card border-0 shadow-sm"<?php endif; ?>>
+                    <div<?php if (!$hasCrosswordQuizTab): ?> class="card-body p-4"<?php endif; ?>>
                         <h2 class="h5 mb-2" id="el-quiz-heading"><i class="fas fa-question-circle mx-2 text-primary" aria-hidden="true"></i>اختبار الدرس
                         </h2>
                         <p class="small mb-3">جرّب اللي اتعلّمته على مهلك. الاختبار اختياري ومش بيكمّل الدرس بدل منك.</p>
@@ -584,7 +591,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         <script src="/elearning/js/coptic-keyboard.js?v=2"></script>
         <script src="/elearning/js/elearning-lesson-crossword.js?v=6"></script>
     <?php endif; ?>
-    <script src="/elearning/js/elearning-reader.js?v=18"></script>
+    <script src="/elearning/js/elearning-reader.js?v=19"></script>
     <?php if ($copticWritingActivity !== null): ?>
         <?php if (!$hasCrosswordAssets): ?><script src="/elearning/js/coptic-keyboard.js?v=2" defer></script><?php endif; ?>
         <script src="/elearning/js/elearning-coptic-writing.js?v=2" defer></script>
