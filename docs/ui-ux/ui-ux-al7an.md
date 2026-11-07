@@ -8,7 +8,11 @@ Al7an pilots the shared library search. Its navbar shortcut opens the full-width
 
 Libraries supply separate titles, optional aliases, keywords, body text, links, and filters. The ranking checks exact titles and aliases first, then title prefixes or title words, then keywords and occasion, then lyrics. Al7an uses the site's shared fuzzy matcher as a lower-ranked fallback. It indexes legacy Coptic lyrics in their original encoding and in Unicode where the existing converter can convert them. Results with equal scores sort by title and ID. Query, occasion, and difficulty are stored in the URL. Returning from a result restores the ranked list and its scroll position.
 
-Before expanding to an article library, compare the top five results on the real hymn catalogue for known titles, partial titles, Arabic spelling variants, Coptic and transliterated terms, and lyrics-only queries. Check the full mobile flow on a phone with the keyboard open, including the navbar shortcut, long queries, filters, no results, shared links, and returning from a hymn. The component consumes the existing catalogue; the relevance of alternate names depends on the data supplied by each library.
+Taqs is the second adopter. It supplies article titles, summaries, tags, categories, and links. Its existing paginated table handles browsing, and the shared component searches across all published articles. Category shortcuts select the shared filter. [Taqs library](../../madraset-elshamamsa.com/articles/html/Taqs.php)
+
+To adopt shared search, render the controls with the library's filter options and provide each record's ID, title, URL, and browse element. Pass optional aliases, keywords, body passages, a preview, and a metadata label. A library with its own pagination can provide a browse callback that applies the active filters without reordering ranked results.
+
+Before adding more libraries, check Al7an and Taqs on a phone with the keyboard open. Exercise long queries, title ranking, filters, no results, shared links, and returning from a result. For Taqs, also check category shortcuts and results from outside the current browse page.
 
 ## ✅ 3. Enhanced Gamification & Progress Tracking
 

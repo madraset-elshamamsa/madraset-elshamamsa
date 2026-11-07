@@ -14,7 +14,7 @@ export function indexRecord(record, fallback) {
         text,
         normalized: normalize(text),
     }));
-    const keywords = [record.keywords, record.occasion].filter(Boolean).join(' ');
+    const keywords = [record.keywords, record.metadata].filter(Boolean).join(' ');
     return {
         ...record,
         names: [normalize(record.title), ...aliases].filter(Boolean),
@@ -52,7 +52,7 @@ export function rankRecords(records, query, filters = {}, fallback) {
             const line = record.body.find(line => line.normalized.includes(normalized))
                 ?? record.body.find(line => containsTokens(line.normalized));
             if (line) {
-                matches.push({ record, score: 2, excerpt: lyricExcerpt(line.text, normalized) });
+                matches.push({ record, score: 2, excerpt: textExcerpt(line.text, normalized) });
             } else if (fallbackQuery?.text) {
                 const fallbackScore = fallback.scorePrepared(record.fallback, fallbackQuery);
                 if (fallbackScore !== null) matches.push({ record, score: 1, fallbackScore });
@@ -69,7 +69,7 @@ export function rankRecords(records, query, filters = {}, fallback) {
     return matches;
 }
 
-function lyricExcerpt(text, query = '') {
+function textExcerpt(text, query = '') {
     const words = text.trim().split(/\s+/u);
     const firstToken = query.split(' ')[0];
     const match = firstToken ? words.findIndex(word => normalize(word).includes(firstToken)) : -1;
@@ -89,13 +89,14 @@ function resultRow({ record, excerpt }) {
     title.dir = 'auto';
     title.textContent = record.title;
     link.append(title);
-    if (record.occasion) {
-        const occasion = document.createElement('span');
-        occasion.className = 'd-block small text-body-secondary';
-        occasion.textContent = record.occasion;
-        link.append(occasion);
+    if (record.metadata) {
+        const metadata = document.createElement('span');
+        metadata.className = 'd-block small text-body-secondary';
+        metadata.dir = 'auto';
+        metadata.textContent = record.metadata;
+        link.append(metadata);
     }
-    const previewText = excerpt ?? (record.preview ? lyricExcerpt(record.preview) : '');
+    const previewText = excerpt ?? (record.preview ? textExcerpt(record.preview) : '');
     if (previewText) {
         const preview = document.createElement('span');
         preview.className = 'd-block small text-body-secondary';
@@ -107,7 +108,7 @@ function resultRow({ record, excerpt }) {
     return row;
 }
 
-export function mountLibrarySearch({ root, results, browse, featured, records, shortcut, fallback }) {
+export function mountLibrarySearch({ root, results, browse, featured, records, shortcut, fallback, renderBrowse }) {
     const field = root.querySelector('textarea');
     const status = root.querySelector('[data-search-status]');
     const clear = root.querySelector('[data-search-clear]');
@@ -121,7 +122,6 @@ export function mountLibrarySearch({ root, results, browse, featured, records, s
         const filters = Object.fromEntries(selects.map(select => [select.dataset.searchFilter, select.value]));
         const activeFilters = Object.values(filters).filter(Boolean).length;
         const matches = rankRecords(indexed, query, filters, fallback);
-        const matched = new Set(matches.map(({ record }) => record.id));
         const searching = query !== '';
 
         clear.classList.toggle('d-none', !searching);
@@ -132,7 +132,12 @@ export function mountLibrarySearch({ root, results, browse, featured, records, s
         browse.classList.toggle('d-none', searching);
         featured?.classList.toggle('d-none', searching || activeFilters > 0);
         if (!searching) {
-            for (const record of indexed) record.element.classList.toggle('d-none', !matched.has(record.id));
+            if (renderBrowse) {
+                renderBrowse(filters);
+            } else {
+                const matched = new Set(matches.map(({ record }) => record.id));
+                for (const record of indexed) record.element.classList.toggle('d-none', !matched.has(record.id));
+            }
         }
         results.replaceChildren(...(searching ? matches.map(resultRow) : []));
         results.classList.toggle('d-none', !searching || !matches.length);
@@ -220,21 +225,24 @@ export function mountLibrarySearch({ root, results, browse, featured, records, s
         const scroll = history.state?.librarySearchScroll;
         if (filterPanel) filterPanel.open = Boolean(history.state?.librarySearchFiltersOpen);
         if (Number.isFinite(scroll)) requestAnimationFrame(() => window.scrollTo({ top: scroll, behavior: 'instant' }));
-    } else if (field.value.trim() || location.hash === '#library-search-query') {
+    } else if (field.value.trim() || selects.some(select => select.value) || location.hash === '#library-search-query') {
+        root.scrollIntoView({ block: 'center' });
+    }
+
+    function search(query) {
+        field.value = query;
+        update();
         root.scrollIntoView({ block: 'center' });
     }
 
     return {
-        search(query) {
-            const occasion = selects.find(select => select.dataset.searchFilter === 'occasion');
-            if (occasion && Array.from(occasion.options).some(option => option.value === query)) {
-                occasion.value = query;
-                field.value = '';
-            } else {
-                field.value = query;
-            }
-            update();
-            root.scrollIntoView({ block: 'center' });
+        search,
+        setFilter(name, value) {
+            const select = selects.find(select => select.dataset.searchFilter === name);
+            if (!select || !Array.from(select.options).some(option => option.value === value)) return false;
+            select.value = value;
+            search('');
+            return true;
         },
     };
 }
