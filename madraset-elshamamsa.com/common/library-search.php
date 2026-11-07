@@ -1,6 +1,9 @@
 <?php
 // The library supplies filter names, labels, and value => label options.
 $escapeLibrarySearch = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$encodeLibrarySearchRecord = static fn (array $record) => $escapeLibrarySearch(
+    json_encode($record, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)
+);
 ?>
 <style>
     #library-search-query:placeholder-shown {

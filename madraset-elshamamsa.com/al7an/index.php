@@ -207,17 +207,18 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/elearning/legacy-coptic-converter.php
                         $plainLyric,
                         array_filter($searchableVerses, 'is_string')
                     ))));
-                    $searchRecord = json_encode([
+                    $searchRecord = $encodeLibrarySearchRecord([
                         'id' => (string) $rowEntry['La7nID'],
                         'title' => html_entity_decode(strip_tags($rowEntry['La7nTitle']), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
                         'url' => $rowEntry['URL'],
+                        'metadata' => $rowEntry['Monasba'],
                         'occasion' => $rowEntry['Monasba'],
                         'difficulty' => (string) $rowEntry['DifficultyLevel'],
                         'keywords' => $rowEntry['Keywords'],
                         'preview' => $arabicVerses[0] ?? '',
                         'body' => $searchableVerses,
-                    ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
-                    echo '<div class="al7an-grid-item" data-library-record="' . $escapeLibrarySearch($searchRecord) . '">';
+                    ]);
+                    echo '<div class="al7an-grid-item" data-library-record="' . $searchRecord . '">';
                     echo '<div class="card h-100 p-2 shadow-sm border-0">';
                     require $_SERVER['DOCUMENT_ROOT'] . "/cards/la7nEntry.php";
                     echo '</div>';
@@ -245,7 +246,7 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/elearning/legacy-coptic-converter.php
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
     <script src="/js/search-engine.js?v=2"></script>
     <script type="module">
-        import { mountLibrarySearch } from '/js/library-search.js';
+        import { mountLibrarySearch } from '/js/library-search.js?v=2';
 
         const browse = document.getElementById('al7anGrid');
         const librarySearch = mountLibrarySearch({
@@ -260,7 +261,9 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/elearning/legacy-coptic-converter.php
             shortcut: document.querySelector('[data-library-search-shortcut]'),
             fallback: window.LocalSearch,
         });
-        window.searchTable = query => librarySearch.search(query);
+        window.searchTable = query => {
+            if (!librarySearch.setFilter('occasion', query)) librarySearch.search(query);
+        };
 
         document.querySelectorAll('img[data-lazysrc]').forEach(img => {
             img.loading = 'lazy';
