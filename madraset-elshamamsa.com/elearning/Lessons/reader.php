@@ -398,6 +398,10 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                 <div class="d-flex justify-content-end mb-4 d-print-none">
                     <a class="btn btn-primary" href="#crossword" data-crossword-lesson-cta>أجرب أحل <span aria-hidden="true">←</span></a>
                 </div>
+            <?php elseif ($hasNumbersQuizTab): ?>
+                <div class="text-end mb-4 d-print-none" data-numbers-quiz-cta hidden>
+                    <a class="btn btn-primary" href="#quiz">اختبار الدرس <span aria-hidden="true">←</span></a>
+                </div>
             <?php endif; ?>
 
             <?php if ($copticWritingActivity !== null): ?>
@@ -428,13 +432,13 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                 </section>
             <?php elseif ($hasNumbersQuizTab): ?>
                 </div>
-                </div>
                 <section id="quiz" role="region" aria-labelledby="el-numbers-quiz-tab" tabindex="-1" hidden></section>
+                </div>
             <?php endif; ?>
             <!-- Quiz Panel -->
-            <section id="el-quiz-panel" class="el-quiz-panel container-fluid mb-5" style="display:none;">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-body p-4">
+            <section id="el-quiz-panel" class="<?php echo $hasNumbersQuizTab ? 'el-lesson-content' : 'el-quiz-panel container-fluid'; ?> mb-5" style="display:none;">
+                <div<?php if (!$hasNumbersQuizTab): ?> class="card border-0 shadow-sm"<?php endif; ?>>
+                    <div<?php if (!$hasNumbersQuizTab): ?> class="card-body p-4"<?php endif; ?>>
                         <h2 class="h5 mb-2" id="el-quiz-heading"><i class="fas fa-question-circle mx-2 text-primary" aria-hidden="true"></i>اختبار الدرس
                         </h2>
                         <p class="small mb-3">جرّب اللي اتعلّمته على مهلك. الاختبار اختياري ومش بيكمّل الدرس بدل منك.</p>
@@ -580,7 +584,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         <script src="/elearning/js/coptic-keyboard.js?v=2"></script>
         <script src="/elearning/js/elearning-lesson-crossword.js?v=6"></script>
     <?php endif; ?>
-    <script src="/elearning/js/elearning-reader.js?v=17"></script>
+    <script src="/elearning/js/elearning-reader.js?v=18"></script>
     <?php if ($copticWritingActivity !== null): ?>
         <?php if (!$hasCrosswordAssets): ?><script src="/elearning/js/coptic-keyboard.js?v=2" defer></script><?php endif; ?>
         <script src="/elearning/js/elearning-coptic-writing.js?v=2" defer></script>

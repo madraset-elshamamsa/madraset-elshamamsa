@@ -409,6 +409,7 @@
     const quizSlot = document.querySelector('[data-quiz-slot]');
     const quizPanel = document.getElementById('el-quiz-panel');
     const numbersQuizNav = document.querySelector('[data-numbers-quiz-nav]');
+    const numbersQuizCta = document.querySelector('[data-numbers-quiz-cta]');
     const numbersQuizView = numbersQuizNav && document.getElementById('quiz');
     const numbersLessonView = numbersQuizNav && document.getElementById('lesson');
     const quizInTab = !!(quizSlot && quizPanel);
@@ -422,6 +423,7 @@
     function syncNumbersQuizView(focus) {
         if (!numbersQuizView || !numbersLessonView) return;
         const solving = !numbersQuizNav.hidden && location.hash === '#quiz';
+        if (numbersQuizCta) numbersQuizCta.hidden = numbersQuizNav.hidden;
         numbersLessonView.hidden = solving;
         numbersQuizView.hidden = !solving;
         const reader = numbersQuizNav.closest('.el-reader-wrap');
