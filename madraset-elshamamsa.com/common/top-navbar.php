@@ -30,7 +30,13 @@
         </a>
 
         <?php
-        if (isset($searchBoxInNav) && $searchBoxInNav == 1)
+        if (!empty($librarySearchShortcut))
+            echo '
+                    <a href="#library-search-query" class="btn btn-outline-secondary px-3 py-2" data-library-search-shortcut>
+                        <i class="fas fa-search me-1" aria-hidden="true"></i> ابحث في المكتبة
+                    </a>
+                ';
+        elseif (isset($searchBoxInNav) && $searchBoxInNav == 1)
             echo '
                     <div class="input-group rounded w-auto align-items-center">
                         <label for="search-box" class="d-none" id="search-addon">

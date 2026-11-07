@@ -1,0 +1,239 @@
+function normalize(text = '') {
+    return text.normalize('NFKC').toLowerCase()
+        .replace(/([\u2c80-\u2cff\u03e2-\u03ef])\p{M}+/gu, '$1')
+        .replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06edـ]/gu, '')
+        .replace(/[أإآٱ]/gu, 'ا')
+        .replace(/ى/gu, 'ي')
+        .replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ')
+        .trim();
+}
+
+export function indexRecord(record, fallback) {
+    const aliases = (record.aliases ?? []).map(normalize).filter(Boolean);
+    const body = (record.body ?? []).filter(Boolean).map(text => ({
+        text,
+        normalized: normalize(text),
+    }));
+    const keywords = [record.keywords, record.occasion].filter(Boolean).join(' ');
+    return {
+        ...record,
+        names: [normalize(record.title), ...aliases].filter(Boolean),
+        keywords: normalize(keywords),
+        body,
+        fallback: fallback?.prepare([record.title, ...(record.aliases ?? []), keywords, ...body.map(line => line.text)].join(' ')),
+    };
+}
+
+export function rankRecords(records, query, filters = {}, fallback) {
+    const normalized = normalize(query);
+    const tokens = normalized ? normalized.split(' ') : [];
+    const fallbackQuery = normalized ? fallback?.prepare(query) : null;
+    const matches = [];
+    const activeFilters = Object.entries(filters).filter(([, value]) => value);
+    const containsTokens = text => {
+        const words = text.split(' ');
+        return tokens.every(token => words.includes(token));
+    };
+
+    for (const record of records) {
+        if (activeFilters.some(([key, value]) => record[key] !== value)) continue;
+        if (!query.trim()) {
+            matches.push({ record });
+            continue;
+        }
+        if (!normalized) continue;
+
+        if (record.names.includes(normalized)) matches.push({ record, score: 5 });
+        else if (record.names.some(name => name.startsWith(normalized) || containsTokens(name))) {
+            matches.push({ record, score: 4 });
+        } else if (record.keywords.includes(normalized) || containsTokens(record.keywords)) {
+            matches.push({ record, score: 3 });
+        } else {
+            const line = record.body.find(line => line.normalized.includes(normalized))
+                ?? record.body.find(line => containsTokens(line.normalized));
+            if (line) {
+                matches.push({ record, score: 2, excerpt: lyricExcerpt(line.text, normalized) });
+            } else if (fallbackQuery?.text) {
+                const fallbackScore = fallback.scorePrepared(record.fallback, fallbackQuery);
+                if (fallbackScore !== null) matches.push({ record, score: 1, fallbackScore });
+            }
+        }
+    }
+
+    if (normalized) {
+        matches.sort((a, b) => b.score - a.score
+            || (a.fallbackScore ?? 0) - (b.fallbackScore ?? 0)
+            || a.record.title.localeCompare(b.record.title, 'ar')
+            || a.record.id.localeCompare(b.record.id, 'en', { numeric: true }));
+    }
+    return matches;
+}
+
+function lyricExcerpt(text, query) {
+    const words = text.trim().split(/\s+/u);
+    const firstToken = query.split(' ')[0];
+    const match = words.findIndex(word => normalize(word).includes(firstToken));
+    const start = Math.max(0, match - 4);
+    const end = start + 16;
+    return (start ? '… ' : '') + words.slice(start, end).join(' ') + (words.length > end ? ' …' : '');
+}
+
+function resultRow({ record, excerpt }) {
+    const row = document.createElement('li');
+    row.className = 'list-group-item p-0';
+    const link = document.createElement('a');
+    link.className = 'd-block px-3 py-2 text-break';
+    link.href = record.url;
+    const title = document.createElement('span');
+    title.className = 'd-block fw-bold';
+    title.dir = 'auto';
+    title.textContent = record.title;
+    link.append(title);
+    if (record.occasion) {
+        const occasion = document.createElement('span');
+        occasion.className = 'd-block small text-body-secondary';
+        occasion.textContent = record.occasion;
+        link.append(occasion);
+    }
+    if (excerpt) {
+        const preview = document.createElement('span');
+        preview.className = 'd-block small text-body-secondary';
+        preview.dir = 'auto';
+        preview.textContent = excerpt;
+        link.append(preview);
+    }
+    row.append(link);
+    return row;
+}
+
+export function mountLibrarySearch({ root, results, browse, featured, records, shortcut, fallback }) {
+    const field = root.querySelector('textarea');
+    const status = root.querySelector('[data-search-status]');
+    const clear = root.querySelector('[data-search-clear]');
+    const filterPanel = root.querySelector('details');
+    const filterCount = root.querySelector('[data-search-filter-count]');
+    const selects = Array.from(root.querySelectorAll('[data-search-filter]'));
+    const indexed = records.map(record => indexRecord(record, fallback));
+
+    function render() {
+        const query = field.value.trim();
+        const filters = Object.fromEntries(selects.map(select => [select.dataset.searchFilter, select.value]));
+        const activeFilters = Object.values(filters).filter(Boolean).length;
+        const matches = rankRecords(indexed, query, filters, fallback);
+        const matched = new Set(matches.map(({ record }) => record.id));
+        const searching = query !== '';
+
+        clear.classList.toggle('d-none', !searching);
+        if (filterCount) {
+            filterCount.textContent = activeFilters.toLocaleString('ar');
+            filterCount.classList.toggle('d-none', !activeFilters);
+        }
+        browse.classList.toggle('d-none', searching);
+        featured?.classList.toggle('d-none', searching || activeFilters > 0);
+        if (!searching) {
+            for (const record of indexed) record.element.classList.toggle('d-none', !matched.has(record.id));
+        }
+        results.replaceChildren(...(searching ? matches.map(resultRow) : []));
+        results.classList.toggle('d-none', !searching || !matches.length);
+        const message = matches.length
+            ? `عدد النتائج: ${matches.length.toLocaleString('ar')}`
+            : 'مافيش نتائج. جرّب كلمات تانية أو غيّر التصفية.';
+        if (status.textContent !== message) status.textContent = message;
+    }
+
+    function syncUrl() {
+        const url = new URL(location.href);
+        if (field.value.trim()) url.searchParams.set('q', field.value);
+        else url.searchParams.delete('q');
+        for (const select of selects) {
+            const key = select.dataset.searchFilter;
+            if (select.value) url.searchParams.set(key, select.value);
+            else url.searchParams.delete(key);
+        }
+        if (url.href !== location.href) history.replaceState({ ...history.state, librarySearchScroll: null }, '', url);
+    }
+
+    let pendingUrl;
+    function update() {
+        clearTimeout(pendingUrl);
+        syncUrl();
+        render();
+    }
+
+    function restore() {
+        const params = new URLSearchParams(location.search);
+        field.value = params.get('q') ?? '';
+        for (const select of selects) {
+            const value = params.get(select.dataset.searchFilter);
+            select.value = Array.from(select.options).some(option => option.value === value) ? value : '';
+        }
+        render();
+    }
+
+    function focusSearch() {
+        field.focus({ preventScroll: true });
+        root.scrollIntoView({ block: 'center' });
+    }
+
+    // Batch live input so ranking and URL state update at most once per frame.
+    let pendingInput;
+    field.addEventListener('input', event => {
+        if (event.isComposing) return;
+        cancelAnimationFrame(pendingInput);
+        pendingInput = requestAnimationFrame(render);
+        clearTimeout(pendingUrl);
+        pendingUrl = setTimeout(syncUrl, 350);
+    });
+    for (const select of selects) select.addEventListener('change', update);
+    clear.addEventListener('click', () => {
+        field.value = '';
+        update();
+        focusSearch();
+    });
+    shortcut?.addEventListener('click', event => {
+        event.preventDefault();
+        focusSearch();
+    });
+    results.addEventListener('click', event => {
+        if (event.target.closest('a')) {
+            clearTimeout(pendingUrl);
+            syncUrl();
+            history.replaceState({
+                ...history.state,
+                librarySearchScroll: window.scrollY,
+                librarySearchFiltersOpen: filterPanel?.open,
+            }, '');
+        }
+    });
+    window.addEventListener('pagehide', () => {
+        clearTimeout(pendingUrl);
+        syncUrl();
+    });
+    window.addEventListener('popstate', () => {
+        clearTimeout(pendingUrl);
+        cancelAnimationFrame(pendingInput);
+        restore();
+    });
+    restore();
+    if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+        const scroll = history.state?.librarySearchScroll;
+        if (filterPanel) filterPanel.open = Boolean(history.state?.librarySearchFiltersOpen);
+        if (Number.isFinite(scroll)) requestAnimationFrame(() => window.scrollTo({ top: scroll, behavior: 'instant' }));
+    } else if (field.value.trim() || location.hash === '#library-search-query') {
+        root.scrollIntoView({ block: 'center' });
+    }
+
+    return {
+        search(query) {
+            const occasion = selects.find(select => select.dataset.searchFilter === 'occasion');
+            if (occasion && Array.from(occasion.options).some(option => option.value === query)) {
+                occasion.value = query;
+                field.value = '';
+            } else {
+                field.value = query;
+            }
+            update();
+            root.scrollIntoView({ block: 'center' });
+        },
+    };
+}
