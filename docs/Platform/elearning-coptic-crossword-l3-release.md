@@ -1,6 +1,6 @@
 # Coptic L3 release: full lesson, practice and aligned controls
 
-Date:2026-11-04. Status: approved preparation; not deployed. User approved the full L3/L4 teaching lessons, all Coptic text/boundaries and retained illustrations, then PLAN_APPROVED the aligned controls and incremental production rollout. iPhone audio work is explicitly stopped at the current deployed behavior.
+Date:2026-11-04. Status: L3 content/site deployed; manual lesson publication pending. User approved the full L3/L4 teaching lessons, all Coptic text/boundaries and retained illustrations, then PLAN_APPROVED the aligned controls and incremental production rollout. iPhone audio work is explicitly stopped at the current deployed behavior.
 
 ## First release and next stage
 
@@ -46,3 +46,11 @@ Read user-executed Phase A/B outputs in phpMyAdmin; no SQL executed by the agent
 Both lessons already exist: **do not run the earlier inactive INSERT proposal**. L4 is school3, course111/coptic-primary-5-6, lesson1177, actual slug coptic-primary-5-6-conversation and content path elearning/coptic-primary-5-6/coptic-primary-5-6-conversation.html, unpublished. Its prepared conversation-words source/path/inventory is held for a corrected separate release; do not upload or create a duplicate.
 
 User MIGRATION_APPROVED authorizes the exact L3 content/site release only. The existing L3 lesson remains unpublished until a human reviews and applies [the guarded publication proposal](../../db_migrations/proposals/coptic_crossword_l3_publish.sql) after deployment/hash verification, backup/restore confirmation and writer coordination. Its first SELECT requires course publication1 and an exact path; the UPDATE changes only lesson1168 publication0 to1. It never publishes a course, changes a content path/date, or touches L4/quiz/learner rows. Reads are low risk, the narrow UPDATE medium risk; independent review found no actionable issues. Capture immediate ROW_COUNT=1; zero is a stop for diagnosis. Rollback is a separately reviewed narrow unpublish with all content and learner data retained.
+
+## Deployment record — 2026-11-04
+
+[PR202](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/202) merged as c5198db148115bbaa37f8049c02bad1314f2abc5. [Production run41884305478](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/41884305478) succeeded: build/artifact validation, R2 workflow uploads, exactly5 incremental host files, deleted0, SFTP manifest verification, smoke checks and deployment-marker update. Current production main including the recent hymn was preserved. All31 planned workflow asset hashes matched the local production build before release. Live1009 markup includes the shared frame and CSS6; JS remains4. Fourteen actual production alignment/navigation/overflow/error checks pass at390/1280; screenshots remain ignored local evidence.
+
+The separate L3 content publisher uploaded exactly7 approved objects and deleted0. Every deployed R2 object matches the recorded SHA-256 and size. Public CDN GET hashes match all7; lesson/font/image/license cache headers match the inventory. Shared CSS bytes are unchanged; a cached GET still reports the earlier max-age14400 while origin/HEAD reports the new300s metadata. No CSS rollback or additional mutation was performed. The new lesson fragment returns HTTP200. This content availability does not override the database publication flag.
+
+No SQL was executed. Lesson1168 was unpublished in the last operator output and still requires the reviewed manual publication sequence. L4 and the official quiz are not deployed/activated by this release. Source PR48 remains a draft, with its L4 source/path held for correction to the verified existing binding.
