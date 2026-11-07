@@ -1,6 +1,6 @@
 # L4 Conversation crossword: existing lesson1177
 
-Date:2026-11-04. Status: approved preparation; not deployed or published.
+Date:2026-11-04. Status: website deployed November 5, 2026. Manual lesson publication pending.
 
 Use the existing school3/coptic, course111/coptic-primary-5-6, lesson1177/coptic-primary-5-6-conversation binding, content path elearning/coptic-primary-5-6/coptic-primary-5-6-conversation.html, sort8. User-run Phase A/B established this identity and lesson publication0/publish_dateNULL. The course schema includes to_publish, but its current value was not selected; operator must check it before publication. No lesson/course INSERT, content-path rewrite or new row is needed. The former conversation-words source was a draft mismatch and is renamed to this canonical binding. The superseded inactive-insert proposal remains prohibited.
 
@@ -23,3 +23,10 @@ Validation/build: full renamed source validates24 review records/9courses/13Copt
 After exact approved content/site deployment and hash verification, a maintainer must confirm target2169291_shamamsa, current backup/restore path and coordinated curriculum writers. Review the first SELECT: exactly one row, exact binding/path, lesson0/dateNULL, course publication1. Stop on mismatch, duplicates, missing/unpublished course or already-published state; do not work around the guard. Then a separately authorized operator may apply the guarded UPDATE and capture immediate published_lesson_rows=1 in the same connection. Zero requires diagnosis. Return final metadata; verify real1177 reader/full lesson/exercise. Rollback requires a separately reviewed narrow unpublish, retaining content, lesson, course and every learner record. No SQL executed by this work.
 
 The graded L5 Numbers quiz remains a separate inactive runtime/manual schema handoff. L4 practice does not waive decimal storage, session/persistence, concurrency or quiz activation checks.
+
+
+## November 5 production record
+
+PR207 deployed as 4e9d96c14f577d4d6cbdc4ede5c819badb0df804. Production run42074647308 passed hosting and smoke checks. The deployed practice JSON matches the reviewed definitions. Reader1177 still redirects to the eLearning index, pending the manual publication handoff above.
+
+The canonical lesson and original illustration already existed on the CDN. The existing lesson has the same teaching text with paragraph wrappers and descriptive alt text, and the illustration matches the approved hash. The website release retains these objects. The planned lesson content upload is superseded. The exercise passed160 browser checks in a fixture using the existing canonical HTML. Source PR48 stays in draft pending reconciliation of the L4 source presentation.
