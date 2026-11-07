@@ -3,8 +3,12 @@ name: Roll back production
 on:
   workflow_dispatch:
     inputs:
-      deployment_run_id:
-        description: Successful Deploy production workflow run ID to restore
+      approved_plan_run_id:
+        description: Successful release.yml preparation run with rollback intent
+        required: true
+        type: string
+      approved_plan_sha256:
+        description: Exact reviewed rollback plan.json SHA-256
         required: true
         type: string
 
@@ -17,28 +21,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  resolve-release:
-    runs-on: ubuntu-latest
-    outputs:
-      commit_sha: ${{ steps.release.outputs.commit_sha }}
-    steps:
-      - id: release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ inputs.deployment_run_id }}
-        run: |
-          run="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}")"
-          test "$(jq -r '.conclusion' <<<"$run")" = success
-          test "$(jq -r '.path' <<<"$run")" = .github/workflows/deploy.yml
-          echo "commit_sha=$(jq -r '.head_sha' <<<"$run")" >> "$GITHUB_OUTPUT"
-
   deploy:
-    needs: resolve-release
-    permissions:
-      actions: read
-      contents: read
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/deploy-release.yml
     secrets: inherit
     with:
-      commit_sha: ${{ needs.resolve-release.outputs.commit_sha }}
-      artifact_run_id: ${{ inputs.deployment_run_id }}
+      approved_plan_run_id: ${{ inputs.approved_plan_run_id }}
+      approved_plan_sha256: ${{ inputs.approved_plan_sha256 }}
+      expected_intent: rollback

@@ -1,0 +1,97 @@
+name: Review and promote production release
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Prepare a read-only plan, or deploy an already reviewed plan
+        required: true
+        type: choice
+        options: [prepare, deploy]
+      intent:
+        description: Must match the reviewed plan when deploying
+        required: true
+        type: choice
+        options: [release, rollback]
+      source_run_id:
+        description: Prepare only - successful build run from deploy.yml
+        type: string
+      target_sha:
+        description: Prepare only - full source build commit SHA
+        type: string
+      prior_deployment_run_id:
+        description: Rollback preparation only - promotion record run, or 0 for historical deployed build
+        default: '0'
+        type: string
+      approved_plan_run_id:
+        description: Deploy only - successful preparation run
+        type: string
+      approved_plan_sha256:
+        description: Deploy only - exact reviewed plan.json SHA-256
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' && inputs.action == 'prepare'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN: ${{ inputs.source_run_id }}
+      TARGET_SHA: ${{ inputs.target_sha }}
+      RELEASE_INTENT: ${{ inputs.intent }}
+      PRIOR_DEPLOYMENT_RUN: ${{ inputs.prior_deployment_run_id }}
+      R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+      R2_BUCKET: ${{ vars.R2_BUCKET }}
+      SFTP_HOST: ${{ vars.SFTP_HOST }}
+      SFTP_PORT: ${{ vars.SFTP_PORT }}
+      SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+      PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+      ASSET_BASE_URL: ${{ vars.ASSET_BASE_URL }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Fetch trusted paired artifacts and verify archive digests
+        run: node scripts/ci/prepare-release-plan.mjs fetch "$SOURCE_RUN" "$TARGET_SHA" "$RELEASE_INTENT" "$PRIOR_DEPLOYMENT_RUN" release
+      - name: Install read-only SFTP client
+        run: sudo apt-get update && sudo apt-get install --yes lftp
+      - name: Read actual deployment marker
+        env:
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+        run: bash scripts/ci/read-site-deployment-marker.sh release/deployed-sha.txt
+      - name: Prepare exact upload and deletion report without production writes
+        run: |
+          node scripts/ci/prepare-release-plan.mjs plan release release/deployed-sha.txt
+          cat release/review.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain review plan only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            release/plan.json
+            release/plan.sha256
+            release/review.md
+          if-no-files-found: error
+          retention-days: 90
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.action == 'deploy'
+    uses: ./.github/workflows/deploy-release.yml
+    secrets: inherit
+    with:
+      approved_plan_run_id: ${{ inputs.approved_plan_run_id }}
+      approved_plan_sha256: ${{ inputs.approved_plan_sha256 }}
+      expected_intent: ${{ inputs.intent }}

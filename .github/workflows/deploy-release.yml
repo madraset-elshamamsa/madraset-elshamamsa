@@ -3,12 +3,16 @@ name: Deploy release
 on:
   workflow_call:
     inputs:
-      commit_sha:
-        description: Commit whose retained release artifacts should be deployed
+      approved_plan_run_id:
+        description: Successful manual plan preparation run
         required: true
         type: string
-      artifact_run_id:
-        description: Workflow run containing the retained release artifacts
+      approved_plan_sha256:
+        description: Exact reviewed plan.json SHA-256
+        required: true
+        type: string
+      expected_intent:
+        description: release or rollback; must match the approved plan
         required: true
         type: string
 
@@ -18,35 +22,49 @@ permissions:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     name: Deploy to protected production
     runs-on: ubuntu-latest
     environment:
       name: production
       url: ${{ vars.PUBLIC_SITE_URL }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EXPECTED_RELEASE_INTENT: ${{ inputs.expected_intent }}
+      APPROVED_PLAN_RUN: ${{ inputs.approved_plan_run_id }}
+      APPROVED_PLAN_HASH: ${{ inputs.approved_plan_sha256 }}
+      R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+      R2_BUCKET: ${{ vars.R2_BUCKET }}
+      SFTP_HOST: ${{ vars.SFTP_HOST }}
+      SFTP_PORT: ${{ vars.SFTP_PORT }}
+      SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+      PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+      ASSET_BASE_URL: ${{ vars.ASSET_BASE_URL }}
     steps:
       - name: Check out current deployment scripts and release history
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
-      - name: Download site release artifact
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          name: site-release-${{ inputs.commit_sha }}
-          path: release/site
-          run-id: ${{ inputs.artifact_run_id }}
-          github-token: ${{ github.token }}
+          node-version: '22'
 
-      - name: Download Vite build artifact
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: vite-build-${{ inputs.commit_sha }}
-          path: release/build
-          run-id: ${{ inputs.artifact_run_id }}
-          github-token: ${{ github.token }}
+      - name: Fetch approved plan and exact source artifacts
+        run: node scripts/ci/verify-release-plan.mjs fetch "$APPROVED_PLAN_RUN" "$APPROVED_PLAN_HASH" release
 
-      - name: Prepare and validate retained release before external writes
-        run: node scripts/ci/prepare-retained-site-release.mjs '${{ inputs.commit_sha }}' release/site
+      - name: Install SFTP client
+        run: sudo apt-get update && sudo apt-get install --yes lftp
+
+      - name: Read actual deployment marker before any upload
+        env:
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+        run: bash scripts/ci/read-site-deployment-marker.sh release/deployed-sha.txt
+
+      - name: Recompute and verify approved payload and delta before external writes
+        id: approved
+        run: node scripts/ci/verify-release-plan.mjs verify "$APPROVED_PLAN_HASH" release release/deployed-sha.txt
 
       - name: Upload immutable Vite assets to R2
         env:
@@ -67,27 +85,6 @@ jobs:
         run: |
           bash scripts/ci/upload-site-cdn-assets.sh release/site --dry-run
           bash scripts/ci/upload-site-cdn-assets.sh release/site
-
-      - name: Install SFTP client
-        run: sudo apt-get update && sudo apt-get install --yes lftp
-
-      - name: Read last successfully deployed commit
-        env:
-          SFTP_HOST: ${{ vars.SFTP_HOST }}
-          SFTP_PORT: ${{ vars.SFTP_PORT }}
-          SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
-          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
-          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
-        run: bash scripts/ci/read-site-deployment-marker.sh release/deployed-sha.txt
-
-      - name: Prepare changed site files and explicit deletions
-        run: >-
-          node scripts/ci/prepare-site-delta.mjs
-          release/deployed-sha.txt
-          '${{ inputs.commit_sha }}'
-          release/site
-          release/site-delta
-          release/deletions.json
 
       - name: Upload changed site files and manifest via SFTP
         env:
@@ -120,4 +117,13 @@ jobs:
           SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
           SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
-        run: bash scripts/ci/mark-site-deployed-sftp.sh '${{ inputs.commit_sha }}'
+          TARGET_SHA: ${{ steps.approved.outputs.target_sha }}
+        run: bash scripts/ci/mark-site-deployed-sftp.sh "$TARGET_SHA"
+
+      - name: Retain successful deployment evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: deployment-record-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release/record/deployment-record.json
+          if-no-files-found: error
+          retention-days: 90
