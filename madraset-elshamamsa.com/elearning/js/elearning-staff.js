@@ -448,6 +448,18 @@
     }
     function evidence(attempt, target) {
         if (!attempt.feedback_available) { target.append(node('p', 'الشرح المحفوظ غير متاح لهذه المحاولة. النتيجة المسجلة محفوظة.')); return; }
+        if (attempt.type === 'crossword') {
+            attempt.feedback.forEach(f => {
+                const item = node('div', null, 'border rounded p-3 mb-2');
+                item.append(node('h4', f.clue, 'h6'), node('p', f.correct ? 'إجابة صحيحة' : 'إجابة تحتاج مراجعة'));
+                for (const [label, value] of [['إجابة المخدوم: ', f.submitted], ['الإجابة الصحيحة: ', f.expected]]) {
+                    const p = node('p', label), cop = node('bdi', value); cop.lang = 'cop'; cop.dir = 'ltr'; p.append(cop); item.append(p);
+                }
+                if (!f.scored) item.append(node('p', 'الكلمة المعطاة بالكامل لا تدخل في الدرجة.'));
+                target.append(item);
+            });
+            return;
+        }
         const list = node('ol');
         attempt.questions.forEach(q => {
             const li = node('li', null, 'mb-4'); li.append(node('h4', q.prompt, 'h6')); media(q.media, li);
@@ -493,6 +505,13 @@
         if (result.evidence_unavailable) body.append(node('p', 'إجابات محفوظة غير متاحة: ' + result.evidence_unavailable));
         result.groups.forEach((group, i) => {
             body.append(node('h3', 'نسخة ' + (group.quiz_version || 'قديمة') + ' · مجموعة ' + (i + 1) + ' · ' + group.students + ' مخدوم', 'h6 mt-4'));
+            if (group.type === 'crossword') {
+                group.words.forEach(w => {
+                    const answer = node('bdi', w.expected); answer.lang = 'cop'; answer.dir = 'ltr';
+                    body.append(node('h4', w.clue, 'h6 mt-3'), answer, node('p', w.denominator ? 'إجابات صحيحة: ' + w.correct + ' من ' + w.denominator : 'الكلمة معطاة بالكامل؛ خارج التقييم.'));
+                });
+                return;
+            }
             group.questions.forEach(q => {
                 body.append(node('h4', q.prompt, 'h6 mt-3')); media(q.media, body);
                 body.append(node('p', 'إجابات صحيحة: ' + q.correct + ' من ' + q.denominator));

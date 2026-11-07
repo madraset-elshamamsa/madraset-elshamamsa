@@ -17,7 +17,8 @@ final class PdoQuizRepository
         $s = $this->db->prepare('SELECT q.id FROM el_quizzes q JOIN el_lessons l ON l.id=q.lesson_id
             WHERE q.lesson_id=? AND q.is_published=1 AND l.to_publish=1
             AND (l.publish_date IS NULL OR l.publish_date<=NOW()) ORDER BY q.id LIMIT 1');
-        $s->execute([$lessonId]); $id = $s->fetchColumn();
+        $s->execute([$lessonId]);
+        $id = $s->fetchColumn();
         return $id ? $this->publishedQuiz((int) $id) : null;
     }
     public function lessonCourse(int $lessonId): ?int
@@ -50,17 +51,33 @@ final class PdoQuizRepository
         $s = $this->db->prepare('SELECT q.id FROM el_quizzes q JOIN el_lessons l ON l.id = q.lesson_id
             WHERE q.id=? AND q.is_published=1 AND l.to_publish = 1
             AND (l.publish_date IS NULL OR l.publish_date<=NOW()) FOR UPDATE');
-        $s->execute([$id]); return $s->fetchColumn() !== false;
+        $s->execute([$id]);
+        return $s->fetchColumn() !== false;
     }
     public function publishedQuiz(int $id): ?array
     {
-        $s = $this->db->prepare('SELECT q.id,q.title,q.pass_percentage,q.content_version AS version
+        $s = $this->db->prepare('SELECT q.id,q.lesson_id,q.title,q.pass_percentage,q.content_version AS version,q.content_hash,q.content_key
             FROM el_quizzes q JOIN el_lessons l ON l.id=q.lesson_id
             WHERE q.id=? AND q.is_published=1 AND l.to_publish=1
             AND (l.publish_date IS NULL OR l.publish_date<=NOW())');
         $s->execute([$id]); $quiz = $s->fetch(PDO::FETCH_ASSOC);
         if (!$quiz) return null;
-        foreach (['id','pass_percentage','version'] as $field) $quiz[$field] = (int) $quiz[$field];
+        foreach (['id','lesson_id','pass_percentage','version'] as $field) $quiz[$field] = (int) $quiz[$field];
+        if (preg_match('/-crossword-v[1-9][0-9]*$/D', $quiz['content_key'] ?? '') === 1) {
+            $key = $this->db->prepare('SELECT answer_key_json FROM el_quiz_answer_keys
+                WHERE quiz_id=? AND content_version=?
+                AND EXISTS (
+                    SELECT 1 FROM information_schema.COLUMNS
+                    WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=\'el_quiz_attempts\'
+                    AND COLUMN_NAME=\'score_percentage\' AND DATA_TYPE=\'decimal\'
+                    AND NUMERIC_SCALE>=1 AND NUMERIC_PRECISION-NUMERIC_SCALE>=3
+                )');
+            $key->execute([$id, $quiz['version']]);
+            $json = $key->fetchColumn();
+            if (!is_string($json)) throw new QuizException('Private crossword definition unavailable', 503);
+            return CrosswordQuiz::fromStoredDefinition($quiz, $json);
+        }
+        unset($quiz['content_key']);
         $s = $this->db->prepare('SELECT id,prompt,explanation,media_json FROM el_quiz_questions WHERE quiz_id=? ORDER BY sort_order,id');
         $s->execute([$id]); $quiz['questions'] = [];
         foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $q) {

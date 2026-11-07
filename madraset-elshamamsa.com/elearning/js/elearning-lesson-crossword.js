@@ -41,7 +41,7 @@
         async function sound(kind){
             if(!canSound())return;
             stopSounds();const request=soundRequest;
-            const unavailable=()=>{if(request!==soundRequest||!canSound())return;stopSounds();audioNeedsReset=true;audioStatus.textContent='الصوت لم يبدأ. اضغط «جرّب الصوت» وتأكد من مستوى صوت الجهاز والوضع الصامت.';};
+            const unavailable=()=>{if(request!==soundRequest||!canSound())return;stopSounds();audioNeedsReset=true;audioStatus.textContent=practice?'الصوت لم يبدأ. اضغط «جرّب الصوت» وتأكد من مستوى صوت الجهاز والوضع الصامت.':'الصوت لم يبدأ. تأكد من مستوى صوت الجهاز والوضع الصامت.';};
             if(kind==='test')audioStatus.textContent='جارٍ بدء الصوت…';
             // Some browsers leave resume pending instead of rejecting; cancel it so it cannot play late.
             audioTimer=setTimeout(unavailable,1500);
@@ -117,7 +117,7 @@
         function erase(){if(!writable()||!editable(selected))return;if(markPending){markPending=false;keyboard.setPending(false);}else if(marks(values[selected]||'')){values[selected]=base(values[selected]);}else delete values[selected];paint();focus();}
         const keyboard=window.CopticKeyboard.mount(keyboardHost,{onCharacter:enter,onMark:mark,onDelete:erase,onClose:()=>{dock.hidden=true;resize();}});
         const soundToggle=make('button',null,'btn btn-outline-secondary btn-sm');soundToggle.type='button';
-        function updateSound(){soundToggle.textContent=AudioContextClass?(soundEnabled?'الصوت: مفعّل':'الصوت: مكتوم'):'الصوت غير متاح';soundToggle.setAttribute('aria-label',soundEnabled?'كتم الصوت':'تشغيل الصوت');soundToggle.setAttribute('aria-pressed',String(soundEnabled));soundToggle.disabled=!AudioContextClass;testSound.textContent=soundEnabled?'جرّب الصوت':'تشغيل الصوت وتجربته';testSound.disabled=!AudioContextClass;}
+        function updateSound(){soundToggle.textContent=AudioContextClass?(soundEnabled?'الصوت: مفعّل':'الصوت: مكتوم'):'الصوت غير متاح';soundToggle.setAttribute('aria-label',soundEnabled?'كتم الصوت':'تشغيل الصوت');soundToggle.setAttribute('aria-pressed',String(soundEnabled));soundToggle.disabled=!AudioContextClass;if(testSound){testSound.textContent=soundEnabled?'جرّب الصوت':'تشغيل الصوت وتجربته';testSound.disabled=!AudioContextClass;}}
         function saveSound(){try{localStorage.setItem('el-crossword-sound',soundEnabled?'on':'off');}catch(_){}updateSound();}
         soundToggle.addEventListener('click',()=>{soundEnabled=!soundEnabled;stopSounds();audioStatus.textContent='';saveSound();if(soundEnabled)primeAudio();},{signal});
         keyboardHost.querySelector('.el-writing__keyboard-tools').append(soundToggle);
@@ -131,8 +131,11 @@
         if(practice&&q.support==='bank'){const bank=make('p',q.words.map(w=>w.answer).sort((a,b)=>a.localeCompare(b)).join(' · '),'el-writing__cop border rounded p-3');bank.dir='ltr';bank.lang='cop';root.insertBefore(bank,layout);}
         function button(text,action,cls='btn btn-outline-primary'){const b=make('button',text,cls);b.type='button';b.addEventListener('click',action,{signal});controls.append(b);return b;}
         const showKeyboard=button('لوحة الحروف',()=>{dock.hidden=!dock.hidden;resize();});
-        const testSound=button('جرّب الصوت',()=>{if(!soundEnabled){soundEnabled=true;saveSound();}sound('test');},'btn btn-outline-secondary');updateSound();
-        const audioTools=make('div',null,'d-flex gap-2 flex-wrap align-items-center mb-3');audioTools.append(testSound,audioStatus);root.insertBefore(audioTools,status);
+        const testSound=practice?button('جرّب الصوت',()=>{if(!soundEnabled){soundEnabled=true;saveSound();}sound('test');},'btn btn-outline-secondary'):null;
+        updateSound();
+        const audioTools=make('div',null,'d-flex gap-2 flex-wrap align-items-center mb-3');
+        if(testSound)audioTools.append(testSound);
+        audioTools.append(audioStatus);root.insertBefore(audioTools,status);
         const submit=practice?null:button('تسليم الاختبار',send,'btn btn-primary');
         const refresh=button('تحديث الاختبار والمحاولات',()=>{try{sessionStorage.removeItem(key);}catch(_){}reload();});refresh.hidden=true;
         const again=button(practice?'ابدأ من جديد':'محاولة جديدة',()=>{if(practice){stopSounds();clearCelebration();celebrated=false;for(const p of cells)delete values[p];Object.assign(values,prefills);say('');paint();}else reload();});again.hidden=!practice;
@@ -161,9 +164,9 @@
             if(!pending){if(q.attempts_remaining<1||cells.some(p=>!values[p]))return;pending={quiz_id:q.id,user_id:q.user_id,quiz_version:q.version,submission_id:crypto.randomUUID(),answers:Object.fromEntries(cells.filter(editable).map(p=>[p,values[p]]))};}
             try{sessionStorage.setItem(key,JSON.stringify(pending));}catch(_){}
             busy=true;dock.hidden=true;resize();paint();say('بنحفظ إجاباتك...');
-            window.ElearningApi.postJson('/api/index.php/elearning/submit_quiz',pending).then(r=>{q.attempts_remaining=r.attempts_remaining;q.attempts_used=r.attempts_used;try{sessionStorage.removeItem(key);}catch(_){}busy=false;
+            window.ElearningApi.postJson('/api/index.php/elearning/submit_quiz',pending).then(r=>{if(signal.aborted)return;q.attempts_remaining=r.attempts_remaining;q.attempts_used=r.attempts_used;try{sessionStorage.removeItem(key);}catch(_){}busy=false;
                 if(r.crossword){mount(host,{...r.crossword,user_id:q.user_id,attempts_remaining:r.attempts_remaining,attempts_used:r.attempts_used,max_attempts:q.max_attempts},{reload,restored:r});return;}showResult(r);
-            }).catch(e=>{busy=false;refresh.hidden=![400,409].includes(e.status);say([400,401,403,404,409].includes(e.status)?'حالة الحساب أو الاختبار اتغيّرت. راجع اختباراتي ثم حدّث الاختبار والمحاولات، أو أكّد الإرسال السابق.':'تعذّر تأكيد الحفظ. اضغط تأكيد الإرسال السابق بنفس الإجابات؛ لن تُحسب محاولة إضافية.');paint();});
+            }).catch(e=>{if(signal.aborted)return;busy=false;refresh.hidden=![400,409].includes(e.status);say([400,401,403,404,409].includes(e.status)?'حالة الحساب أو الاختبار اتغيّرت. راجع اختباراتي ثم حدّث الاختبار والمحاولات، أو أكّد الإرسال السابق.':'تعذّر تأكيد الحفظ. اضغط تأكيد الإرسال السابق بنفس الإجابات؛ لن تُحسب محاولة إضافية.');paint();});
         }
         root.addEventListener('keydown',e=>{if(!inputs.has(e.target.dataset.position)||e.ctrlKey||e.metaKey||e.altKey)return;const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(delta){e.preventDefault();const [x,y]=selected.split(',').map(Number),p=`${x+delta[0]},${y+delta[1]}`;if(inputs.has(p)){choose(p);focus();}return;}
             if(['Backspace','Delete'].includes(e.key)){e.preventDefault();erase();return;}if(e.key==='Escape'){dock.hidden=true;resize();return;}const c=window.CopticKeyboard.translate(e.key);if(c&&!e.repeat){e.preventDefault();if(c==='̀')mark();else enter(c);}
@@ -204,12 +207,12 @@
             window.addEventListener('hashchange',()=>showView(true),{signal});
             navigation.hidden=false;showView(['#lesson','#crossword','#el-crossword-practice'].includes(location.hash));
         }
-        current={destroy(){abort.abort();stopSounds();clearCelebration();if(audioContext)audioContext.close().catch(()=>{});observer.disconnect();visibility.disconnect();keyboard.destroy();if(hasViews){navigation.hidden=true;lessonPanel.hidden=false;practicePanel.hidden=false;if(reader)delete reader.dataset.elCrosswordActive;}}};
+        current={host,pause(){dock.hidden=true;resize();stopSounds();clearCelebration();},destroy(){abort.abort();stopSounds();clearCelebration();if(audioContext)audioContext.close().catch(()=>{});observer.disconnect();visibility.disconnect();keyboard.destroy();if(hasViews){navigation.hidden=true;lessonPanel.hidden=false;practicePanel.hidden=false;if(reader)delete reader.dataset.elCrosswordActive;}}};
         if(pending){say(pending.quiz_version!==q.version?'نسخة الاختبار اتغيّرت. أكّد الإرسال السابق أولًا للتحقق من حفظ محاولتك الأصلية.':'في إرسال لسه بنتأكد منه. اضغط تأكيد الإرسال السابق.');}
         choose(active.cells.find(editable)||selected);paint();
         if(restored)showResult(restored);
     }
-    window.ElearningCrossword={mount};
+    window.ElearningCrossword={mount,pause(host){if(current?.host===host)current.pause();},unmount(host){if(current?.host===host){current.destroy();current=null;}}};
     const host=document.getElementById('el-crossword-practice'),data=document.getElementById('el-crossword-practice-data');
     if(host&&data)mount(host,JSON.parse(data.textContent),{practice:true});
 })();

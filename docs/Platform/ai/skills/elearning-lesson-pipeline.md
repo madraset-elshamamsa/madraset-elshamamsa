@@ -95,6 +95,34 @@ delivery type, and keep enough low/medium-complexity lessons that one unresolved
 media, or table-heavy lesson cannot block the entire batch. Explain any exception in the
 candidate proposal rather than forcing artificial balance.
 
+## Paragraphs and lists in generated MDX
+
+Preserve teaching paragraphs and reviewed list structure as real HTML blocks.
+Standalone MDX expressions such as `{"نص الفقرة"}` separated by blank source
+lines do not reliably produce paragraphs: adjacent expressions can render as one
+continuous text run. Use explicit `<p>` elements for prose, `<ul>`/`<ol>` with
+`<li>` elements for lists, and a separate block for a section label above a table.
+Native Word numbering is supported by the extractor; that does not repair older
+promoted MDX. Compare the compiled fragment, not only the source line breaks.
+
+For a formatting-only correction, preserve wording, Unicode, Coptic marks,
+tables, illustrations and exercise bindings. Check mobile and desktop paragraph
+spacing, visible list markers and the block before the table. Apply an approved
+shared correction to each existing source version; do not create or publish a
+missing level merely to make the versions match. Keep publication to the exact
+reviewed lesson HTML objects, with the normal migration approval checkpoint.
+
+For mixed Arabic/Coptic tables, preserve RTL column order while isolating complete
+Coptic expressions LTR, including attached placeholders, hyphens and slash-separated
+alternatives. Put the Arabic meaning and Coptic expression in distinct blocks when
+the reference does so. Preserve exact Coptic code points and combining marks; a
+layout correction is not transcription approval. Compare semantic columns and cell
+spans against the source PDF, not just total grid width. Check both reader fonts,
+themes and narrow screens for clipping, split words, mark clearance and overflow.
+Use MDB alignment/spacing first. If the shared cell minimum forces unnecessary
+width, document a minimal lesson-local geometry exception; do not change all lessons
+or overwrite newer shared CSS for a scoped correction.
+
 ## Children’s Visual Practice
 
 For children’s lessons, make practice picture-led: present a clear, relevant

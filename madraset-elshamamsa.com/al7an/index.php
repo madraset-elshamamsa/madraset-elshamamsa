@@ -1,4 +1,7 @@
-<?php require("php/al7an-library-start.php"); ?>
+<?php
+require "php/al7an-library-start.php";
+require_once $_SERVER['DOCUMENT_ROOT'] . '/elearning/legacy-coptic-converter.php';
+?>
 
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -49,18 +52,6 @@
             }
         }
 
-        .filter-chip {
-            cursor: pointer;
-            transition: all 0.2s;
-            user-select: none;
-        }
-
-        .filter-chip.active {
-            background-color: #2F2D2E !important;
-            color: white !important;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-        }
-
         .al7an-grid-item {
             transition: transform 0.3s ease;
         }
@@ -74,7 +65,10 @@
 <body>
 
     <header>
-        <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"; ?>
+        <?php
+        $librarySearchShortcut = true;
+        require $_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php";
+        ?>
     </header>
 
     <main>
@@ -160,48 +154,22 @@
         <!-- End title and description -->
 
         <section class="container mt-3">
-            <!-- Start Faceted Search -->
-            <div class="row mb-4">
-                <div class="col-12">
-                    <div class="card p-3 shadow-1-soft">
-                        <div class="input-group mb-3">
-                            <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
-                            <input type="search" id="al7anSearch" class="form-control border-start-0 py-2" placeholder="بتدوّر على إيه؟" aria-label="Search">
-                        </div>
-                        
-                        <div class="mb-3">
-                            <div class="fw-bold mb-2 small text-muted"><i class="fas fa-filter me-1"></i> فلتر بالمناسبة:</div>
-                            <div class="d-flex flex-wrap gap-2" id="monasbaFilters">
-                                <span class="badge badge-pill badge-light border filter-chip active" data-filter="all">الكل</span>
-                                <?php
-                                for ($i = 0; $i < $nbMonasbat; $i++) {
-                                    $mName = htmlspecialchars($lookUpMonasba[$i], ENT_QUOTES);
-                                    echo '<span class="badge badge-pill badge-light border filter-chip" data-filter="' . $mName . '">' . $lookUpMonasba[$i] . '</span>';
-                                }
-                                ?>
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="fw-bold mb-2 small text-muted"><i class="fas fa-signal me-1"></i> مستوى الصعوبة:</div>
-                            <div class="d-flex flex-wrap gap-2" id="difficultyFilters">
-                                <span class="badge badge-pill badge-light border filter-chip active" data-filter="all">الكل</span>
-                                <span class="badge badge-pill badge-light border filter-chip" data-filter="1">سهل</span>
-                                <span class="badge badge-pill badge-light border filter-chip" data-filter="2">متوسط</span>
-                                <span class="badge badge-pill badge-light border filter-chip" data-filter="3">صعب</span>
-                                <span class="badge badge-pill badge-light border filter-chip" data-filter="4">صعب جداً</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- End Faceted Search -->
+            <?php
+            $occasions = array_slice($lookUpMonasba, 0, $nbMonasbat);
+            $librarySearchFilters = [
+                'occasion' => ['label' => 'المناسبة', 'options' => array_combine($occasions, $occasions)],
+                'difficulty' => ['label' => 'مستوى الصعوبة', 'options' => [
+                    1 => 'سهل', 2 => 'متوسط', 3 => 'صعب', 4 => 'صعب جداً',
+                ]],
+            ];
+            require $_SERVER['DOCUMENT_ROOT'] . '/common/library-search.php';
+            ?>
 
             <!-- Start La7n gedid -->
             <?php
             if ($showRecentLa7n == true) {
                 echo '
-                    <div class="container bg-light py-5 my-3">
+                    <div id="al7anFeatured" class="container bg-light py-5 my-3">
                         <h2 class="fw-light">لحن جديد</h2>
                             <div class="card p-2 bg-white">';
                 $rowEntry = $rowRecentLa7n;
@@ -217,12 +185,39 @@
             <!-- Start Search section -->
             <div id="al7anGrid" class="al7an-card-grid mb-5 pb-5">
                 <?php
+                $plainLyric = static fn ($line) => trim(strip_tags(elearning_normalize_source_breaks(
+                    html_entity_decode($line, ENT_QUOTES | ENT_HTML5, 'UTF-8')
+                )));
                 while ($rowEntry = $resultAl7an->fetch_assoc()) {
-                    $searchKeywords = phpLocalSearchText($rowEntry["la7nText"] . " " . $rowEntry["Keywords"] . " " . $rowEntry["La7nTitle"]);
-                    echo '<div class="al7an-grid-item" 
-                               data-monasba="' . htmlspecialchars($rowEntry["Monasba"], ENT_QUOTES) . '" 
-                               data-difficulty="' . $rowEntry["DifficultyLevel"] . '" 
-                               data-search="' . htmlspecialchars($searchKeywords, ENT_QUOTES) . '">';
+                    $hymnText = json_decode($rowEntry['la7nText'] ?? '');
+                    $arabicVerses = array_values(array_filter(array_map(
+                        $plainLyric,
+                        array_filter((array) ($hymnText->la7nArabic ?? []), 'is_string')
+                    ), static fn ($line) => $line !== ''));
+                    $copticVerses = array_filter((array) ($hymnText->la7nCoptic ?? []), 'is_string');
+                    $unicodeVerses = array_map('elearning_convert_avva_shenouda', $copticVerses);
+                    $searchableVerses = array_merge(
+                        $unicodeVerses,
+                        $copticVerses,
+                        (array) ($hymnText->la7nMo3arrab ?? []),
+                        (array) ($hymnText->OtherLanguage->OtherLanguageText ?? []),
+                        (array) ($hymnText->OtherLanguage->OtherLanguageMo3arrabText ?? [])
+                    );
+                    $searchableVerses = array_values(array_unique(array_merge($arabicVerses, array_map(
+                        $plainLyric,
+                        array_filter($searchableVerses, 'is_string')
+                    ))));
+                    $searchRecord = json_encode([
+                        'id' => (string) $rowEntry['La7nID'],
+                        'title' => html_entity_decode(strip_tags($rowEntry['La7nTitle']), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                        'url' => $rowEntry['URL'],
+                        'occasion' => $rowEntry['Monasba'],
+                        'difficulty' => (string) $rowEntry['DifficultyLevel'],
+                        'keywords' => $rowEntry['Keywords'],
+                        'preview' => $arabicVerses[0] ?? '',
+                        'body' => $searchableVerses,
+                    ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+                    echo '<div class="al7an-grid-item" data-library-record="' . $escapeLibrarySearch($searchRecord) . '">';
                     echo '<div class="card h-100 p-2 shadow-sm border-0">';
                     require $_SERVER['DOCUMENT_ROOT'] . "/cards/la7nEntry.php";
                     echo '</div>';
@@ -231,10 +226,6 @@
                 ?>
             </div>
             <!-- End Search section -->
-            <div id="noResults" class="text-center py-5 d-none">
-                <i class="fas fa-search fa-3x text-muted mb-3"></i>
-                <h5>مافيش لحن باللي انت بتدوّر عليه</h5>
-            </div>
         </section>
         <!-- End Al7an tab -->
 
@@ -253,126 +244,28 @@
     <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
     <script src="/js/search-engine.js?v=2"></script>
+    <script type="module">
+        import { mountLibrarySearch } from '/js/library-search.js';
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const searchInput = document.getElementById('al7anSearch');
-            const monasbaFilters = document.querySelectorAll('#monasbaFilters .filter-chip');
-            const difficultyFilters = document.querySelectorAll('#difficultyFilters .filter-chip');
-            const items = document.querySelectorAll('.al7an-grid-item');
-            const noResults = document.getElementById('noResults');
-            const searchDocuments = new Map(Array.from(items, item => [item, LocalSearch.prepare(item.getAttribute('data-search'))]));
-
-            let activeMonasba = 'all';
-            let activeDifficulty = 'all';
-            let searchQuery = '';
-
-            const applyFilters = () => {
-                let count = 0;
-                const preparedQuery = LocalSearch.prepare(searchQuery);
-                items.forEach(item => {
-                    const monasba = item.getAttribute('data-monasba');
-                    const difficulty = item.getAttribute('data-difficulty');
-                    const searchData = searchDocuments.get(item);
-
-                    const matchesMonasba = activeMonasba === 'all' || monasba === activeMonasba;
-                    const matchesDifficulty = activeDifficulty === 'all' || difficulty === activeDifficulty;
-                    const matchesSearch = LocalSearch.scorePrepared(searchData, preparedQuery) !== null;
-
-                    if (matchesMonasba && matchesDifficulty && matchesSearch) {
-                        item.classList.remove('d-none');
-                        count++;
-                    } else {
-                        item.classList.add('d-none');
-                    }
-                });
-
-                if (count === 0) {
-                    noResults.classList.remove('d-none');
-                } else {
-                    noResults.classList.add('d-none');
-                }
-            };
-
-            // Search box from navbar hook
-            const externalSearch = document.getElementById('search-box');
-            if(externalSearch) {
-                externalSearch.addEventListener('input', (e) => {
-                    const val = e.target.value;
-                    if(val) {
-                        searchInput.value = val;
-                        searchQuery = prepareSearchString(val);
-                        e.target.value = '';
-                        searchInput.focus();
-                        applyFilters();
-                        window.scrollTo({
-                            top: searchInput.offsetTop - 100,
-                            behavior: 'smooth'
-                        });
-                    }
-                });
-            }
-
-            searchInput.addEventListener('input', (e) => {
-                searchQuery = prepareSearchString(searchInput.value);
-                applyFilters();
-            });
-
-            monasbaFilters.forEach(chip => {
-                chip.addEventListener('click', () => {
-                    monasbaFilters.forEach(c => c.classList.remove('active'));
-                    chip.classList.add('active');
-                    activeMonasba = chip.getAttribute('data-filter');
-                    applyFilters();
-                });
-            });
-
-            difficultyFilters.forEach(chip => {
-                chip.addEventListener('click', () => {
-                    difficultyFilters.forEach(c => c.classList.remove('active'));
-                    chip.classList.add('active');
-                    activeDifficulty = chip.getAttribute('data-filter');
-                    applyFilters();
-                });
-            });
-
-            // Handle direct link with query
-            const urlParams = new URLSearchParams(window.location.search);
-            const q = urlParams.get('q');
-            if (q) {
-                searchInput.value = q;
-                searchQuery = prepareSearchString(q);
-                applyFilters();
-                setTimeout(() => {
-                    searchInput.scrollIntoView({ behavior: 'smooth', block: 'center'});
-                }, 500);
-            }
-
-            ReLoadImages();
+        const browse = document.getElementById('al7anGrid');
+        const librarySearch = mountLibrarySearch({
+            root: document.querySelector('[data-library-search]'),
+            results: document.getElementById('library-search-results'),
+            browse,
+            featured: document.getElementById('al7anFeatured'),
+            records: Array.from(browse.querySelectorAll('[data-library-record]'), element => ({
+                ...JSON.parse(element.dataset.libraryRecord),
+                element,
+            })),
+            shortcut: document.querySelector('[data-library-search-shortcut]'),
+            fallback: window.LocalSearch,
         });
+        window.searchTable = query => librarySearch.search(query);
 
-        // External function called by cards if needed
-        function searchTable(searchStr) {
-            const searchInput = document.getElementById('al7anSearch');
-            if(searchInput) {
-                searchInput.value = searchStr;
-                searchInput.dispatchEvent(new Event('input'));
-                searchInput.scrollIntoView({ behavior: 'smooth', block: 'center'});
-            }
-        }
-
-        // Reload images async
-        function ReLoadImages() {
-            document.querySelectorAll('img[data-lazysrc]').forEach(img => {
-                img.src = img.getAttribute('data-lazysrc');
-            });
-
-            const badge = document.getElementById("newBadge");
-            if (badge) {
-                badge.style.display = "none";
-                badge.style.display = "inline";
-            }
-        }
+        document.querySelectorAll('img[data-lazysrc]').forEach(img => {
+            img.loading = 'lazy';
+            img.src = img.dataset.lazysrc;
+        });
     </script>
 
 </body>

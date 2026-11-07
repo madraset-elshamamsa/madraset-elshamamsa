@@ -66,9 +66,9 @@
 
     <script src="/elearning/js/elearning-enrollment.js?v=2"></script>
     <script src="/elearning/js/elearning-achievement-share.js?v=1"></script>
-    <script src="/elearning/js/elearning-quiz-history.js?v=7"></script>
+    <script src="/elearning/js/elearning-quiz-history.js?v=8"></script>
     <script src="/js/search-engine.js?v=2"></script>
-    <script src="/elearning/js/elearning-staff.js?v=15"></script>
+    <script src="/elearning/js/elearning-staff.js?v=16"></script>
     <script src="/elearning/js/learner-preferences.js?v=2"></script>
     <script src="/elearning/js/elearning-home.js?v=11"></script>
     <script src="/elearning/js/elearning-dashboard.js?v=9"></script>

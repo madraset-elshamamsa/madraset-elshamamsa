@@ -2,10 +2,13 @@
 
 final class QuizException extends RuntimeException {}
 
+require_once __DIR__ . '/CrosswordQuiz.php';
+
 final class QuizDefinition
 {
     public static function validate(array $quiz): void
     {
+        if (($quiz['type'] ?? '') === 'crossword') { CrosswordQuiz::validate($quiz); return; }
         if (!is_string($quiz['title'] ?? null) || trim($quiz['title']) === '' || preg_match('/^.{1,255}$/usD', $quiz['title']) !== 1
             || !is_int($quiz['pass_percentage'] ?? null) || $quiz['pass_percentage'] < 0
             || $quiz['pass_percentage'] > 100 || !is_int($quiz['version'] ?? null) || $quiz['version'] < 1 || $quiz['version'] > 2147483647
@@ -70,6 +73,7 @@ final class QuizDefinition
     public static function learner(array $quiz): array
     {
         self::validate($quiz);
+        if (($quiz['type'] ?? '') === 'crossword') return CrosswordQuiz::learner($quiz);
         return [
             'id' => $quiz['id'], 'title' => $quiz['title'], 'version' => $quiz['version'],
             'pass_percentage' => $quiz['pass_percentage'],

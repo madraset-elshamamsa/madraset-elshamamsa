@@ -11,6 +11,18 @@ final class QuizAttemptEvidence
         try {
             $definition=json_decode($row['definition_json'],true,64,JSON_THROW_ON_ERROR);
             $saved=json_decode($row['feedback_json'],true,64,JSON_THROW_ON_ERROR);
+            if (($definition['type']??'')==='crossword') {
+                $public=CrosswordQuiz::learner($definition);
+                $editable=array_diff_key($saved['submitted_grid']??[],array_flip($definition['prefills']));
+                $graded=CrosswordQuiz::grade($definition,$editable);
+                if (($saved['policy']??'')!==$graded['policy'] || $saved['feedback']!==$graded['feedback']
+                    || $saved['submitted_grid']!==$graded['submitted_grid']
+                    || (float)$saved['score_percentage']!==(float)$graded['score_percentage']
+                    || (float)$row['score_percentage']!==(float)$graded['score_percentage']) return $result;
+                return array_merge($result,['type'=>'crossword','feedback_available'=>true,
+                    'crossword'=>$public,'feedback'=>$graded['feedback'],'submitted_grid'=>$saved['submitted_grid'],
+                    'letter_accuracy'=>$graded['letter_accuracy'],'missing_marks'=>$graded['missing_marks']]);
+            }
             $quiz=QuizDefinition::learner($definition);
             if (!is_array($saved['feedback']??null) || count($saved['feedback'])!==count($quiz['questions'])) return $result;
             $feedback=array_column($saved['feedback'],null,'question_id'); $questions=[];
@@ -26,7 +38,7 @@ final class QuizAttemptEvidence
     }
     public static function metadata(array $row): array
     {
-        return ['attempt_id'=>(int)$row['id'],'quiz_id'=>(int)$row['quiz_id'],'score_percentage'=>(int)$row['score_percentage'],
+        return ['attempt_id'=>(int)$row['id'],'quiz_id'=>(int)$row['quiz_id'],'score_percentage'=>(float)$row['score_percentage'],
             'passed'=>(bool)$row['passed'],'created_at'=>self::date($row['created_at']),
             'quiz_version'=>$row['quiz_version']===null?null:(int)$row['quiz_version']];
     }

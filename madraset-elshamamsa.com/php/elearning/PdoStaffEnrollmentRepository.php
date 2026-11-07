@@ -39,7 +39,7 @@ final class PdoStaffEnrollmentRepository
             if ($accounts!==[]) {
                 [$pageSql,$pageArgs]=$this->gradebookScoreQuery($course,$class,$quiz,$year,$search,$admission,$available,$accounts);
                 foreach ($this->query($pageSql,$pageArgs)->fetchAll(PDO::FETCH_ASSOC) as $row) {
-                    $scores[(int)$row['user_id']][(int)$row['quiz_id']]=['quiz_id'=>(int)$row['quiz_id'],'first_score'=>(int)$row['first_score'],'best_score'=>(int)$row['best_score'],'scope_attempts'=>(int)$row['scope_attempts']];
+                    $scores[(int)$row['user_id']][(int)$row['quiz_id']]=['quiz_id'=>(int)$row['quiz_id'],'first_score'=>(float)$row['first_score'],'best_score'=>(float)$row['best_score'],'scope_attempts'=>(int)$row['scope_attempts']];
                 }
             }
         }

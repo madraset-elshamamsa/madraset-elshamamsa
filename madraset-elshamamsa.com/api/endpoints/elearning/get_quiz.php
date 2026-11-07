@@ -25,8 +25,8 @@ try {
         $payload['user_id'] = (int) $session['user_id'];
         $summary = $repository->attemptSummary((int) $session['user_id'], $quiz['id']);
         $used = (int) $summary['attempts_used'];
-        $payload['best_score'] = $summary['best_score'] === null ? null : (int) $summary['best_score'];
-        $payload['first_score'] = $summary['first_score'] === null ? null : (int) $summary['first_score'];
+        $payload['best_score'] = $summary['best_score'] === null ? null : (float) $summary['best_score'];
+        $payload['first_score'] = $summary['first_score'] === null ? null : (float) $summary['first_score'];
         $payload['max_attempts'] = QuizService::MAX_ATTEMPTS;
         $payload['attempts_used'] = $used;
         $payload['attempts_remaining'] = max(0, QuizService::MAX_ATTEMPTS - $used);

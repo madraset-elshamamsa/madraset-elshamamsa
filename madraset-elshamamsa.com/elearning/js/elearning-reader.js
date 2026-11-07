@@ -408,20 +408,55 @@
     // Other lessons retain their standalone quiz panel.
     const quizSlot = document.querySelector('[data-quiz-slot]');
     const quizPanel = document.getElementById('el-quiz-panel');
+    const crosswordQuizNav = document.querySelector('[data-crossword-quiz-nav]');
+    const crosswordQuizCta = document.querySelector('[data-crossword-quiz-cta]');
+    const crosswordQuizView = crosswordQuizNav && document.getElementById('quiz');
+    const crosswordQuizLessonView = crosswordQuizNav && document.getElementById('lesson');
     const quizInTab = !!(quizSlot && quizPanel);
-    if (quizInTab) {
+    if (crosswordQuizView && quizPanel) {
+        crosswordQuizView.append(quizPanel);
+        window.addEventListener('hashchange', function () { syncCrosswordQuizView(true); });
+    } else if (quizInTab) {
         quizSlot.replaceChildren(quizPanel);
     }
 
+    function syncCrosswordQuizView(focus) {
+        if (!crosswordQuizView || !crosswordQuizLessonView) return;
+        const solving = !crosswordQuizNav.hidden && location.hash === '#quiz';
+        if (crosswordQuizCta) crosswordQuizCta.hidden = crosswordQuizNav.hidden;
+        crosswordQuizLessonView.hidden = solving;
+        crosswordQuizView.hidden = !solving;
+        const reader = crosswordQuizNav.closest('.el-reader-wrap');
+        if (reader) reader.dataset.elCrosswordActive = String(solving);
+        for (const link of crosswordQuizNav.querySelectorAll('a[aria-controls]')) {
+            const selected = link.hash === (solving ? '#quiz' : '#lesson');
+            link.classList.toggle('btn-primary', selected);
+            link.classList.toggle('btn-outline-primary', !selected);
+            if (selected) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
+        }
+        if (!solving) window.ElearningCrossword?.pause?.(document.getElementById('el-quiz-content'));
+        if (focus && !crosswordQuizNav.hidden && (solving || location.hash === '#lesson')) {
+            (solving ? crosswordQuizView : crosswordQuizLessonView).focus({ preventScroll: true });
+            crosswordQuizNav.scrollIntoView({ block: 'nearest' });
+        }
+    }
+
     function hideQuiz() {
+        if (crosswordQuizNav) {
+            crosswordQuizNav.hidden = true;
+            syncCrosswordQuizView(false);
+        }
         if (quizPanel) quizPanel.style.display = 'none';
         const target = document.getElementById('el-quiz-content');
+        window.ElearningCrossword?.unmount(target);
         if (target) target.replaceChildren();
     }
 
     function showQuizMessage(message) {
         if (!quizPanel) return;
         const target = document.getElementById('el-quiz-content');
+        window.ElearningCrossword?.unmount(target);
         quizPanel.style.display = 'block';
         target.replaceChildren(quizNode('p', message, 'mb-3'));
     }
@@ -505,7 +540,8 @@
                     hideQuiz(); return;
                 }
                 if (!data.quiz) {
-                    if (quizInTab) showQuizMessage('مفيش اختبار متاح للدرس ده دلوقتي. تقدر تراجع الدرس وترجع بعدين.');
+                    if (crosswordQuizNav) hideQuiz();
+                    else if (quizInTab) showQuizMessage('مفيش اختبار متاح للدرس ده دلوقتي. تقدر تراجع الدرس وترجع بعدين.');
                     else if (panel) panel.style.display = 'none';
                     return;
                 }
@@ -516,6 +552,7 @@
                 const target = document.getElementById('el-quiz-content');
                 if (panel && target) {
                     panel.style.display = 'block';
+                    window.ElearningCrossword?.unmount(target);
                     target.replaceChildren();
                     target.append(quizNode('p', 'الاختبار مش متاح دلوقتي. تقدر تكمّل تعلّمك وترجع له بعدين.', 'mb-3'));
                     const retry = quizNode('button', 'حاول تحميل الاختبار تاني', 'btn btn-outline-primary');
@@ -577,6 +614,16 @@
         const target = document.getElementById('el-quiz-content');
         if (!panel || !target) return;
         panel.style.display = 'block';
+        if (quiz.type === 'crossword') {
+            if (crosswordQuizNav) {
+                crosswordQuizNav.hidden = false;
+                syncCrosswordQuizView(false);
+            }
+            window.ElearningCrossword.mount(target,quiz,{reload:()=>loadQuiz(true)});
+            if (crosswordQuizNav && location.hash === '#quiz') syncCrosswordQuizView(true);
+            return;
+        }
+        window.ElearningCrossword?.unmount(target);
         const key = 'el-quiz-pending-' + quiz.user_id + '-' + quiz.id;
         const state = { quiz: quiz, answers: {}, index: 0, pending: null, busy: false, reviewing: false };
         try {
