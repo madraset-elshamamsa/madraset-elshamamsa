@@ -6,7 +6,10 @@
 -- Source: user-provided الهوس التاني.docx (28 rows); Avva_Shenouda Coptic retained.
 -- CDN: site-assets/audio/al7an/hos-2.m4a, 3780568 bytes, audio/mp4, public max-age=31536000.
 -- SHA256: 346c9a356bfdee1535c19082b54e886bea96c5fb0ec2e4929469ad4287b59a55
--- AAC packet hash matches the supplied MP4. CDN upload requires MIGRATION_APPROVED.
+-- AAC packet hash matches the supplied MP4.
+-- 2026-11-07: uploaded after MIGRATION_APPROVED (1 object, 0 deleted).
+-- Public CDN verified: matching SHA256, audio/mp4, expected length and one-year cache.
+-- The player URL returns HTTP 206 for byte-range requests.
 -- R2 endpoint and credentials: existing R2_ENDPOINT and R2 keys from ignored local .env.
 -- 2026-11-06: key absent and dry-run passed; planned 1, uploaded 0, deleted 0.
 -- Deploy /al7an/43.php and /al7an/php/Tasbe7a/hos-2.php before publication.
