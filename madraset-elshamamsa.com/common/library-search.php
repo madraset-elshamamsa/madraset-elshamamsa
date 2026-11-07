@@ -2,6 +2,12 @@
 // The library supplies filter names, labels, and value => label options.
 $escapeLibrarySearch = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
+<style>
+    #library-search-query:placeholder-shown {
+        direction: rtl;
+        text-align: start;
+    }
+</style>
 <section class="card p-3 shadow-1-soft mb-3" data-library-search aria-labelledby="library-search-label">
     <div role="search" aria-labelledby="library-search-label">
         <label id="library-search-label" for="library-search-query" class="form-label fw-bold">ابحث في المكتبة</label>
@@ -32,4 +38,4 @@ $escapeLibrarySearch = static fn ($value) => htmlspecialchars((string) $value, E
         <?php endif; ?>
     </div>
 </section>
-<ul id="library-search-results" class="list-group list-group-light mb-4 d-none" aria-label="نتائج البحث"></ul>
+<ul id="library-search-results" class="card list-group list-group-light shadow-1-soft overflow-hidden mb-4 d-none" aria-label="نتائج البحث"></ul>

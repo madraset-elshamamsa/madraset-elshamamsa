@@ -69,10 +69,10 @@ export function rankRecords(records, query, filters = {}, fallback) {
     return matches;
 }
 
-function lyricExcerpt(text, query) {
+function lyricExcerpt(text, query = '') {
     const words = text.trim().split(/\s+/u);
     const firstToken = query.split(' ')[0];
-    const match = words.findIndex(word => normalize(word).includes(firstToken));
+    const match = firstToken ? words.findIndex(word => normalize(word).includes(firstToken)) : -1;
     const start = Math.max(0, match - 4);
     const end = start + 16;
     return (start ? '… ' : '') + words.slice(start, end).join(' ') + (words.length > end ? ' …' : '');
@@ -95,11 +95,12 @@ function resultRow({ record, excerpt }) {
         occasion.textContent = record.occasion;
         link.append(occasion);
     }
-    if (excerpt) {
+    const previewText = excerpt ?? (record.preview ? lyricExcerpt(record.preview) : '');
+    if (previewText) {
         const preview = document.createElement('span');
         preview.className = 'd-block small text-body-secondary';
         preview.dir = 'auto';
-        preview.textContent = excerpt;
+        preview.textContent = previewText;
         link.append(preview);
     }
     row.append(link);
