@@ -155,10 +155,18 @@ both inputs by path/size/SHA-256. It creates only the separate `release/site`
 directory; every downstream site consumer uses that derived directory. Build
 assets remain in the unchanged paired `release/build`. No original is rewritten.
 
-Root tests are omitted only when both target and complete paired inventory match:
+Root tests are omitted only for a reviewed target and its complete paired inventory.
 
-- Target: `201ac9ff9c4764f14ef8bd7e86360cc287ba3390`, from recorded run `40916830550`.
-- Inventory: `b8d8d8ef5677e160d1010dab31fdfb7d93ab4198a7e0e8ba6f6be617399a8175`.
+| Production run | Target commit | Paired inventory SHA-256 |
+| --- | --- | --- |
+| `40916830550` | `201ac9ff9c4764f14ef8bd7e86360cc287ba3390` | `b8d8d8ef5677e160d1010dab31fdfb7d93ab4198a7e0e8ba6f6be617399a8175` |
+| `42074647308` | `4e9d96c14f577d4d6cbdc4ede5c819badb0df804` | `f3d03d48702daf1ef6a4f22ab4f5fac06d6c0e7288f9fa4f94549e04631a030d` |
+| `42385280872` | `2687c637e07e891c7b4ad6aaad59fac342e2dc79` | `160be7996196ccd68c48d879e97b0e4d28c51286f01c689ad50f30a7d4e5d2ed` |
+
+On November 7, both newly listed pairs passed provenance and ZIP digest checks.
+The adapter prepared each locally, omitted exactly 29 root test files and verified
+the remaining inventory. It rejected a mixed pair and an unknown target before
+creating output. These checks establish artifact compatibility for draft PR #209.
 
 An unexpected byte, extra path, different build or different test-bearing target
 fails before output copying. Do not broaden this exception by date/ancestry or

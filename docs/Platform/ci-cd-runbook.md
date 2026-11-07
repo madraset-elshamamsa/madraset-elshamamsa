@@ -69,7 +69,7 @@ digests fail rather than weakening validation. Extraction rejects traversal,
 links, duplicate paths and nonregular entries; archive expansion is limited to
 1 GiB. Originals remain separate from the validated derived site. The narrow
 [recovery compatibility rule](cms-hosted-access-runbook.md#earlier-local-recovery-adapter-implementation--2026-10-31)
-still applies to the known historical root-test-bearing release.
+applies to the exact reviewed historical artifact pairs listed there.
 
 The job reads the hosted marker over SFTP and prepares the exact delta. A missing,
 invalid or unavailable-in-Git marker stops planning; there is no full-upload

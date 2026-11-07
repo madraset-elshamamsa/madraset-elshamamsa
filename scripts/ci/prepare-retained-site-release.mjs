@@ -9,10 +9,15 @@ import { validateSiteRelease } from './validate-site-release.mjs';
 // Only ancestors of this immutable commit qualify for historical reconstruction.
 const LAST_LEGACY_COMMIT = '1c7d16ea0574bb4fb3aa171f93622fc24332e268';
 const CONFIG_PATH = 'madraset-elshamamsa.com/.htaccess';
-// Explicitly reviewed local inventory of the paired artifacts from run 40916830550.
-// This is not a GitHub ZIP digest. Do not broaden by date/ancestry or silently repin.
-const TEST_COMPATIBILITY_COMMIT = '201ac9ff9c4764f14ef8bd7e86360cc287ba3390';
-const TEST_COMPATIBILITY_INVENTORY = 'b8d8d8ef5677e160d1010dab31fdfb7d93ab4198a7e0e8ba6f6be617399a8175';
+// Reviewed extracted site/build inventories. Keep each exception tied to an exact pair.
+const TEST_COMPATIBILITY_INVENTORIES = new Map([
+  // Production run 40916830550.
+  ['201ac9ff9c4764f14ef8bd7e86360cc287ba3390', 'b8d8d8ef5677e160d1010dab31fdfb7d93ab4198a7e0e8ba6f6be617399a8175'],
+  // Production run 42074647308.
+  ['4e9d96c14f577d4d6cbdc4ede5c819badb0df804', 'f3d03d48702daf1ef6a4f22ab4f5fac06d6c0e7288f9fa4f94549e04631a030d'],
+  // Production run 42385280872.
+  ['2687c637e07e891c7b4ad6aaad59fac342e2dc79', '160be7996196ccd68c48d879e97b0e4d28c51286f01c689ad50f30a7d4e5d2ed'],
+]);
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const inventoryHash = value => hash(`${JSON.stringify(value, null, 2)}\n`);
 const isRootTest = relative => relative === 'tests' || relative.startsWith('tests/');
@@ -68,8 +73,9 @@ export function prepareRetainedSiteRelease({ repoRoot, targetSha, releaseDir, bu
   const originalInventorySha256 = inventoryHash(originals);
   const hasTests = [...originals.site.directories, ...originals.site.files.map(file => file.path)].some(isRootTest);
   if (hasTests) {
-    if (targetSha !== TEST_COMPATIBILITY_COMMIT) throw new Error('Root tests require an explicitly reviewed historical target');
-    if (originalInventorySha256 !== TEST_COMPATIBILITY_INVENTORY) throw new Error('Historical paired artifact inventory does not match the reviewed recovery release');
+    const reviewedInventory = TEST_COMPATIBILITY_INVENTORIES.get(targetSha);
+    if (!reviewedInventory) throw new Error('Root tests require an explicitly reviewed historical target');
+    if (originalInventorySha256 !== reviewedInventory) throw new Error('Historical paired artifact inventory does not match the reviewed recovery release');
   }
   const expected = {
     directories: originals.site.directories.filter(relative => !isRootTest(relative)),
