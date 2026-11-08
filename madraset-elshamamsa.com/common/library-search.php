@@ -10,13 +10,54 @@ $encodeLibrarySearchRecord = static fn (array $record) => $escapeLibrarySearch(
         direction: rtl;
         text-align: start;
     }
+    <?php if (!empty($librarySearchCopticKeyboard)): ?>
+    /* Keep the controls visible while the Coptic keys scroll on short screens. */
+    [data-search-keyboard-toggle], #library-search-keyboard .btn {
+        min-block-size: 44px;
+        min-inline-size: 44px;
+    }
+    #library-search-keyboard .el-writing__keys {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+        gap: .25rem;
+        max-block-size: min(30vh, 15rem);
+        max-block-size: min(30dvh, 15rem);
+        overflow-y: auto;
+    }
+    #library-search-keyboard .el-writing__keys .btn {
+        padding: .125rem;
+        font-size: 1.25rem;
+        text-transform: none;
+    }
+    #library-search-keyboard .el-writing__keyboard-tools .btn {
+        padding-inline: .5rem;
+    }
+    #library-search-keyboard .el-writing__shortcut {
+        display: block;
+        font-size: .75rem;
+    }
+    #library-search-keyboard[data-shortcuts="false"] .el-writing__shortcut {
+        display: none;
+    }
+    <?php endif; ?>
 </style>
 <section class="card p-3 shadow-1-soft mb-3" data-library-search aria-labelledby="library-search-label">
     <div role="search" aria-labelledby="library-search-label">
-        <label id="library-search-label" for="library-search-query" class="form-label fw-bold">ابحث في المكتبة</label>
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+            <label id="library-search-label" for="library-search-query" class="form-label fw-bold mb-0">ابحث في المكتبة</label>
+            <?php if (!empty($librarySearchCopticKeyboard)): ?>
+                <button type="button" class="btn btn-outline-secondary text-body px-2 d-none" data-search-keyboard-toggle
+                    aria-label="لوحة مفاتيح قبطية" title="لوحة مفاتيح قبطية" aria-expanded="false" aria-controls="library-search-keyboard">
+                    <span class="fs-5 lh-1" lang="cop" dir="ltr" aria-hidden="true">Ⲁ Ⲱ</span>
+                </button>
+            <?php endif; ?>
+        </div>
         <textarea id="library-search-query" class="form-control fs-6" rows="2" dir="auto"
             style="field-sizing: content; min-block-size: 3.5rem; max-block-size: 12rem;"
             placeholder="بتدوّر على إيه؟" aria-controls="library-search-results"></textarea>
+        <?php if (!empty($librarySearchCopticKeyboard)): ?>
+            <div id="library-search-keyboard" class="border rounded mt-2" data-search-keyboard hidden></div>
+        <?php endif; ?>
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
             <p class="small mb-0" role="status" data-search-status></p>
             <button type="button" class="btn btn-outline-secondary d-none" data-search-clear>مسح البحث</button>
