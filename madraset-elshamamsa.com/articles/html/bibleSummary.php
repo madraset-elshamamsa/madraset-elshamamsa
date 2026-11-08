@@ -37,24 +37,9 @@
     <!-- Image -->
     <meta property="og:image" content="https://assets.madraset-elshamamsa.com/images/Bible.png" />
 
-    <link href="http://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" rel="stylesheet">
 
     <style>
-        .datatable table td,
-        .datatable table th {
-            white-space: normal;
-        }
-
-        .dataTables_filter,
-        .dataTables_filter label,
-        input[type=search] {
-            width: 100%;
-            text-align: right;
-            height: 50px;
-            margin-bottom: 25px;
-            background-color: white;
-            font-size: 20px;
-        }
 
         /** Animations **/
         .animation {
@@ -140,7 +125,10 @@
 <body>
 
     <header>
-        <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"); ?>
+        <?php
+        $librarySearchShortcut = true;
+        require $_SERVER['DOCUMENT_ROOT'] . '/common/top-navbar.php';
+        ?>
     </header>
 
     <main>
@@ -241,7 +229,7 @@
                 <!-- Start Cartoons search -->
                 <ul class="nav md-pills pills-primary d-flex justify-content-center text-center ma3loma-nav">
                     <li class="nav-item">
-                        <a class="nav-link text-reset" onclick="searchTable('التوراة');">
+                        <a class="nav-link text-reset" data-article-search-shortcut href="?q=<?= rawurlencode('التوراة') ?>">
                             <div style="font-size:35px" class="pulse m-0 p-0">
                                 🔍
                             </div>
@@ -249,7 +237,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-reset" onclick="searchTable('أسفار الحكمة');">
+                        <a class="nav-link text-reset" data-article-search-shortcut href="?q=<?= rawurlencode('أسفار الحكمة') ?>">
                             <div style="font-size:35px" class="pulse m-0 p-0">
                                 💡
                             </div>
@@ -257,7 +245,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-reset" onclick="searchTable('الأسفار التاريخية');">
+                        <a class="nav-link text-reset" data-article-search-shortcut href="?q=<?= rawurlencode('الأسفار التاريخية') ?>">
                             <div style="font-size:35px" class="rotateVertical">
                                 ⏳
                             </div>
@@ -265,7 +253,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-reset" onclick="searchTable('الأسفار القانونية التانية');">
+                        <a class="nav-link text-reset" data-article-search-shortcut href="?q=<?= rawurlencode('الأسفار القانونية التانية') ?>">
                             <div style="font-size:35px">
                                 ✅
                             </div>
@@ -273,7 +261,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-reset" onclick="searchTable('الأنبياء');">
+                        <a class="nav-link text-reset" data-article-search-shortcut href="?q=<?= rawurlencode('الأنبياء') ?>">
                             <div style="font-size:35px" class="rotateVertical">
                                 ⚠️
                             </div>
@@ -281,7 +269,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-reset" onclick="searchTable('الأناجيل');">
+                        <a class="nav-link text-reset" data-article-search-shortcut href="?q=<?= rawurlencode('الأناجيل') ?>">
                             <div style="font-size:35px" class="pulse m-0 p-0">
                                 🎁
                             </div>
@@ -289,7 +277,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-reset" onclick="searchTable('الإبركسيس');">
+                        <a class="nav-link text-reset" data-article-search-shortcut href="?q=<?= rawurlencode('الإبركسيس') ?>">
                             <div style="font-size:35px">
                                 🕊️
                             </div>
@@ -297,7 +285,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-reset" onclick="searchTable('البولس');">
+                        <a class="nav-link text-reset" data-article-search-shortcut href="?q=<?= rawurlencode('البولس') ?>">
                             <div style="font-size:35px">
                                 📜
                             </div>
@@ -305,7 +293,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-reset" onclick="searchTable('الكاثوليكون');">
+                        <a class="nav-link text-reset" data-article-search-shortcut href="?q=<?= rawurlencode('الكاثوليكون') ?>">
                             <div style="font-size:35px">
                                 📚
                             </div>
@@ -313,7 +301,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-reset" onclick="searchTable('رؤيا');">
+                        <a class="nav-link text-reset" data-article-search-shortcut href="?q=<?= rawurlencode('رؤيا') ?>">
                             <div style="font-size:35px">
                                 📖
                             </div>
@@ -336,50 +324,57 @@
         </section>
         <!-- End title and description -->
 
-        <!-- Start Recent section -->
-        <?php
-        if ($showRecentSummary == true) {
-            echo '
-                <section class="container bg-light py-3 my-5">
-                    <h2 class="fw-light">ملخص جديد</h2>
-                    <div class="card p-2 bg-white">';
-            $rowEntry = $rowRecentSummary;
-            include($_SERVER['DOCUMENT_ROOT'] . "/cards/bibleSummaryEntry.php");
-            $showRecentSummary = false; // no need to show it again in the next section
-            echo '
-                    </div>
-                </section>';
-        }
-        ?>
-        <!-- End Recent section -->
+        <section class="container mt-3">
+            <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/library-search.php'; ?>
 
-        <div dir='ltr' class="container bg-light card py-5 mb-5">
-            <table dir='rtl' class='table-lg w-100' id='sefrTable'>
-                <thead class="mb-5">
-                    <tr class='d-none'>
-                        <td>Shown text</td>
-                        <td>Tags</td>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php
-                    while ($rowEntry = $resultBibleSummary->fetch_assoc()) {
-                        echo "<tr><td scope='row' class='border-top border-bottom my-5'>";
-                        include($_SERVER['DOCUMENT_ROOT'] . "/cards/bibleSummaryEntry.php");
-                        echo "</td>";
-                        echo "<td class='d-none'>"
-                            . phpLocalSearchText($rowEntry["Title"])
-                            . phpLocalSearchText($rowEntry["Category"])
-                            . phpLocalSearchText($rowEntry["Summary"])
-                            . phpLocalSearchText($rowEntry["Tags"])
-                            . "</td>";
-                        echo "</tr>";
-                    }
-                    ?>
-                </tbody>
-            </table>
-        </div>
-        <!-- End El Asfar tab -->
+            <!-- Start Recent section -->
+            <?php
+            if ($showRecentSummary == true) {
+                echo '
+                    <section data-article-library-featured class="container bg-light py-3 my-5">
+                        <h2 class="fw-light">ملخص جديد</h2>
+                        <div class="card p-2 bg-white">';
+                $rowEntry = $rowRecentSummary;
+                include($_SERVER['DOCUMENT_ROOT'] . "/cards/bibleSummaryEntry.php");
+                $showRecentSummary = false; // no need to show it again in the next section
+                echo '
+                        </div>
+                    </section>';
+            }
+            ?>
+            <!-- End Recent section -->
+
+            <div data-article-library-browse="سفر" dir="ltr" class="card p-3 mb-5">
+                <table dir="rtl" class="table-lg w-100" id="sefrTable">
+                    <thead class="d-none">
+                        <tr><th>الموضوع</th></tr>
+                    </thead>
+                    <tbody>
+                        <?php
+                        while ($rowEntry = $resultBibleSummary->fetch_assoc()) {
+                            $rawSummary = $rowEntry['Summary'] ?? '';
+                            $summary = json_decode($rawSummary);
+                            $preview = is_object($summary) ? ($summary->Mola5as ?? '')
+                                : (is_string($summary) ? $summary : $rawSummary);
+                            $passages = [$summary->She3ar ?? ''];
+                            $searchRecord = $encodeLibrarySearchRecord([
+                                'id' => (string) $rowEntry['ID'],
+                                'title' => $rowEntry['Title'],
+                                'url' => $rowEntry['URL'],
+                                'metadata' => $rowEntry['Category'] ?? '',
+                                'keywords' => $rowEntry['Tags'] ?? '',
+                                'preview' => $preview,
+                                'body' => array_values(array_filter($passages, 'is_string')),
+                            ]);
+                            echo '<tr data-library-record="' . $searchRecord . '"><td class="border-top border-bottom py-4">';
+                            include $_SERVER['DOCUMENT_ROOT'] . '/cards/bibleSummaryEntry.php';
+                            echo '</td></tr>';
+                        }
+                        ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
         <!-- Start Contact Us Section -->
         <?php
@@ -400,127 +395,9 @@
     <script src="/js/search-engine.js?v=2"></script>
 
     <!-- MDBootstrap Datatables  -->
-    <script src="http://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
 
-    <script>
-        var table;
-        $(document).ready(function () {
-            table = $('#sefrTable').DataTable({
-                "language": {
-                    "info": "إظهار _START_ إلى _END_ من _TOTAL_ ملخص",
-                    "infoEmpty": "",
-                    "infoFiltered": "(متفلترين من _MAX_ ملخص)",
-                    "lengthMenu": " _MENU_ ملخص",
-                    "zeroRecords": "مافيش ملخص باللي انت بتدوّر عليه",
-                    "search": "_INPUT_",
-                    "searchPlaceholder": "بتدوّر على إيه؟",
-                    "paginate": {
-                        "previous": "السابق",
-                        "next": "التالي"
-                    }
-                },
-                "ordering": false,
-                autoFill: true,
-                "lengthChange": false
-            });
-
-            $('#sefrTable_wrapper .dataTables_filter').find('input').each(function () {
-                $('input[type="search"]').on('input', scrollToDiv);
-            });
-
-            $('.dataTables_filter input').off().on('input.localSearch search.localSearch', function () {
-                var e;
-                scrollToDiv(e);
-                var value = prepareSearchString($(this).val());
-                LocalSearch.searchTable(table, value);
-            });
-
-            // Searchbox in navbar: user inputs something
-            $('#search-box').on('input', copySearchString);
-            // Searchbox of datatable: Keyup
-            $('.dataTables_filter input').off().on('input.localSearch search.localSearch', function () {
-                triggerSearch();
-            });
-            // Searchbox of datatable: x
-
-        });
-
-        function searchLibrary() {
-            var e;
-            scrollToDiv(e);
-            $('.dataTables_filter').find('input').each(function () {
-                $('input[type="search"]').val($('#search-box').val());
-                $('input[type="search"]').focus();
-                $('#search-box').val("")
-            });
-        }
-
-        function scrollToDiv(e) {
-            $('html, body').animate({
-                scrollTop: $(".dataTables_wrapper").offset().top - 100
-            }, 'fast');
-        }
-
-        $('#sefrTable').on('page.dt', function () {
-            $('html, body').animate({
-                scrollTop: $(".dataTables_wrapper").offset().top
-            }, 'fast');
-        });
-
-        function copySearchString() {
-            $('.dataTables_filter').find('input').each(function () {
-                $('input[type="search"]').val($('#search-box').val());
-                $('input[type="search"]').focus();
-                $('#search-box').val("")
-            });
-            triggerSearch();
-        }
-
-        function searchXClicked(e) {
-            triggerSearch();
-        }
-
-        function triggerSearch() {
-            var e;
-            var value;
-
-            $('.dataTables_filter input').each(function () {
-                value = $(this).val();
-            });
-
-            value = prepareSearchString(value);
-            LocalSearch.searchTable(table, value);
-            scrollToDiv(e);
-        }
-
-        function searchTable(searchStr) {
-            LocalSearch.searchTable(table, searchStr);
-            var e;
-            scrollToDiv(e);
-        }
-
-        // Reload images async
-        function ReLoadImages() {
-            $('img[data-lazysrc]').each(function () {
-                //* set the img src from data-src
-                $(this).attr('src', $(this).attr('data-lazysrc'));
-            });
-        }
-
-        document.addEventListener('readystatechange', event => {
-            if (event.target.readyState === "interactive") { //or at "complete" if you want it to execute in the most last state of window.
-                ReLoadImages();
-            }
-        });
-
-        window.addEventListener('load', (event) => {
-            if (<?php echo "'" . $queryParameter . "'"; ?> != "") {
-                window.setTimeout(() => {
-                    searchTable(prepareSearchString(<?php echo "'" . $queryParameter . "'"; ?>));
-                }, 500);
-            }
-        });
-    </script>
+    <script type="module" src="/js/article-library-search.js?v=2"></script>
 
 </body>
 
