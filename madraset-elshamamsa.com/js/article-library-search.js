@@ -21,7 +21,7 @@ const records = Array.from(articleTable.querySelectorAll('[data-library-record]'
         keywords: plainText(record.keywords),
         metadata: plainText(record.metadata),
         preview,
-        body: [preview],
+        body: [preview, ...(record.body ?? []).map(plainText)].filter(Boolean),
         element,
     };
 });

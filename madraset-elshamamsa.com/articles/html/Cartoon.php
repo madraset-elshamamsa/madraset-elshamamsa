@@ -34,32 +34,17 @@
     <!-- Image -->
     <meta property="og:image" content="https://assets.madraset-elshamamsa.com/images/BibleCartoon.jpg" />
 
-    <link href="http://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" rel="stylesheet">
-
-    <style>
-        .datatable table td,
-        .datatable table th {
-            white-space: normal;
-        }
-
-        .dataTables_filter,
-        .dataTables_filter label,
-        input[type=search] {
-            width: 100%;
-            text-align: right;
-            height: 50px;
-            margin-bottom: 25px;
-            background-color: white;
-            font-size: 20px;
-        }
-    </style>
+    <link href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" rel="stylesheet">
 
 </head>
 
 <body>
 
     <header>
-        <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"); ?>
+        <?php
+        $librarySearchShortcut = true;
+        require $_SERVER['DOCUMENT_ROOT'] . '/common/top-navbar.php';
+        ?>
     </header>
 
     <main>
@@ -85,7 +70,7 @@
                         if ($rowEntry["BibleAsfar"])
                             echo '
                             <li class="nav-item m-1 rounded-2">
-                                <a class="nav-link chip bg-cartoon" onclick="searchTable(\'' . $rowEntry["BibleAsfar"] . '\');">
+                                <a class="nav-link chip bg-cartoon" data-article-search-shortcut href="?q=' . rawurlencode($rowEntry["BibleAsfar"]) . '">
                                 📖 ' . $rowEntry["BibleAsfar"] . '</a>
                             </li>
                             ';
@@ -118,55 +103,58 @@
         </section>
         <!-- End title and description -->
 
-        <!-- Start Recent section -->
-        <?php
-        if ($showRecentCartoon == true) {
-            echo '
-                <div class="container bg-light py-3 my-5">
-                        <h2 class="fw-normal mb-3">كارتون جديد</h2>
-                            <div class="card p-2 bg-white">';
-            $rowEntry = $rowRecentCartoon;
-            include($_SERVER['DOCUMENT_ROOT'] . "/cards/cartoonEntry.php");
-            $showRecentArticle = false; // no need to show it again in the next section
-            echo '
-                            </div>
-                    </div>';
-        }
-        ?>
-        <!-- End Recent section -->
+        <section class="container mt-3">
+            <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/library-search.php'; ?>
 
-        <!-- Start Cartoons search -->
-        <div dir='ltr' class="container bg-light card py-5 mb-5">
-            <table dir='rtl' class='table-lg w-100' id='sefrTable'>
-                <thead class="mb-5">
-                    <tr class='d-none'>
-                        <td>Shown text</td>
-                        <td>Tags</td>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php
-                    /*$countsTillHide = 1;
-                    $startUsingVideo = 0;*/
-                    while ($rowEntry = $resultCartoon->fetch_assoc()) {
-                        echo "<tr><td scope='row' class='border-top border-bottom my-5'>";
-                        include($_SERVER['DOCUMENT_ROOT'] . "/cards/cartoonEntry.php");
-                        echo "</td>
-                            <td class='d-none'>"
-                            . phpLocalSearchText($rowEntry["CartoonTitle"])
-                            . phpLocalSearchText($rowEntry["CartoonSummary"])
-                            . phpLocalSearchText($rowEntry["Tags"])
-                            . phpLocalSearchText($rowEntry["Shahed"])
-                            . phpLocalSearchText($rowEntry["BibleText"]) . "</td>
-                        </tr>";
-                        /*if ($countsTillHide < 1) $countsTillHide++;
-                        else $startUsingVideo = 1;*/
-                    }
-                    ?>
-                </tbody>
-            </table>
-        </div>
-        <!-- End Cartoons search -->
+            <!-- Start Recent section -->
+            <?php
+            if ($showRecentCartoon == true) {
+                echo '
+                    <div data-article-library-featured class="container bg-light py-3 my-5">
+                            <h2 class="fw-normal mb-3">كارتون جديد</h2>
+                                <div class="card p-2 bg-white">';
+                $rowEntry = $rowRecentCartoon;
+                include($_SERVER['DOCUMENT_ROOT'] . "/cards/cartoonEntry.php");
+                $showRecentCartoon = false; // no need to show it again in the next section
+                echo '
+                                </div>
+                        </div>';
+            }
+            ?>
+            <!-- End Recent section -->
+
+            <div data-article-library-browse="كارتون" dir="ltr" class="card p-3 mb-5">
+                <table dir="rtl" class="table-lg w-100" id="sefrTable">
+                    <thead class="d-none">
+                        <tr><th>الموضوع</th></tr>
+                    </thead>
+                    <tbody>
+                        <?php
+                        while ($rowEntry = $resultCartoon->fetch_assoc()) {
+                            $bibleText = $rowEntry['BibleText'] ?? '';
+                            $scripture = json_decode($bibleText);
+                            $passages = is_object($scripture) ? array_merge(
+                                [$scripture->Shahed ?? ''],
+                                (array) ($scripture->Verses ?? [])
+                            ) : [is_string($scripture) ? $scripture : $bibleText];
+                            $searchRecord = $encodeLibrarySearchRecord([
+                                'id' => (string) $rowEntry['CartoonID'],
+                                'title' => $rowEntry['CartoonTitle'],
+                                'url' => $rowEntry['URL'],
+                                'metadata' => $rowEntry['Shahed'] ?? '',
+                                'keywords' => $rowEntry['Tags'] ?? '',
+                                'preview' => $rowEntry['CartoonSummary'] ?? '',
+                                'body' => array_values(array_filter($passages, 'is_string')),
+                            ]);
+                            echo '<tr data-library-record="' . $searchRecord . '"><td class="border-top border-bottom py-4">';
+                            include $_SERVER['DOCUMENT_ROOT'] . '/cards/cartoonEntry.php';
+                            echo '</td></tr>';
+                        }
+                        ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
         <!-- Start Contact Us Section -->
         <?php
@@ -186,125 +174,9 @@
     <script src="/js/search-engine.js?v=2"></script>
 
     <!-- MDBootstrap Datatables  -->
-    <script src="http://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
 
-    <script>
-        var table;
-        $(document).ready(function () {
-            table = $('#sefrTable').DataTable({
-                "language": {
-                    "info": "إظهار _START_ إلى _END_ من _TOTAL_ كارتون",
-                    "infoEmpty": "",
-                    "infoFiltered": "(متفلترين من _MAX_ كارتون)",
-                    "lengthMenu": " _MENU_ كارتون",
-                    "zeroRecords": "مافيش كارتون باللي انت بتدوّر عليه",
-                    "search": "_INPUT_",
-                    "searchPlaceholder": "بتدوّر على إيه؟",
-                    "paginate": {
-                        "previous": "السابق",
-                        "next": "التالي"
-                    }
-                },
-                "ordering": false,
-                autoFill: true,
-                "lengthChange": false
-            });
-
-            $('#sefrTable_wrapper .dataTables_filter').find('input').each(function () {
-                //$('input').focus();
-                $('input[type="search"]').on('input', scrollToDiv);
-            });
-
-            $('.dataTables_filter input').off().on('input.localSearch search.localSearch', function () {
-                var e;
-                scrollToDiv(e);
-                var value = prepareSearchString($(this).val());
-                LocalSearch.searchTable(table, value);
-            });
-
-            // Searchbox in navbar: user inputs something
-            $('#search-box').on('input', copySearchString);
-            // Searchbox of datatable: Keyup
-            $('.dataTables_filter input').off().on('input.localSearch search.localSearch', function () {
-                triggerSearch();
-            });
-            // Searchbox of datatable: x
-
-        });
-
-        function copySearchString() {
-            $('.dataTables_filter').find('input').each(function () {
-                $('input[type="search"]').val($('#search-box').val());
-                $('input[type="search"]').focus();
-                $('#search-box').val("")
-            });
-            triggerSearch();
-        }
-
-        function searchXClicked(e) {
-            triggerSearch();
-        }
-
-        function triggerSearch() {
-            var e;
-            var value;
-
-            $('.dataTables_filter input').each(function () {
-                value = $(this).val();
-            });
-
-            value = prepareSearchString(value);
-            LocalSearch.searchTable(table, value);
-            scrollToDiv(e);
-        }
-
-        function scrollToDiv(e) {
-            $('html, body').animate({
-                scrollTop: $(".dataTables_wrapper").offset().top - 100
-            }, 'fast');
-        }
-
-        $('#sefrTable').on('page.dt', function () {
-            $('html, body').animate({
-                scrollTop: $(".dataTables_wrapper").offset().top
-            }, 'fast');
-        });
-
-        function searchTable(searchStr) {
-            LocalSearch.searchTable(table, searchStr);
-            var e;
-            scrollToDiv(e);
-        }
-        // Reload images async
-        function ReLoadImages() {
-            $('img[data-lazysrc]').each(function () {
-                //* set the img src from data-src
-                $(this).attr('src', $(this).attr('data-lazysrc'));
-            });
-
-            // Reset newBadge visibility to be seen on mobile
-            var x = document.getElementById("newBadge");
-            if (x != null) {
-                x.style.display = "none";
-                x.style.display = "inline";
-            }
-        }
-
-        document.addEventListener('readystatechange', event => {
-            if (event.target.readyState === "interactive") { //or at "complete" if you want it to execute in the most last state of window.
-                ReLoadImages();
-            }
-        });
-
-        window.addEventListener('load', (event) => {
-            if (<?php echo "'" . $queryParameter . "'"; ?> != "") {
-                window.setTimeout(() => {
-                    searchTable(<?php echo "'" . $queryParameter . "'"; ?>);
-                }, 500);
-            }
-        });
-
-    </script>
+    <script type="module" src="/js/article-library-search.js?v=2"></script>
 
 </body>
 
