@@ -15,7 +15,7 @@ export function createQuizSession(value) {
     function seed(){attempt.reset();for(const p of prefilled)attempt.reveal(p);}
     seed();
     return Object.freeze({
-        definition,puzzle,values:attempt.values,prefilled,positions:attempt.positions,
+        definition,puzzle,values:attempt.values,prefilled,positions:attempt.positions,accepts:attempt.accepts,
         get phase(){return phase;},get result(){return result;},
         enter(p,text){if(phase==='submitted'||prefilled.has(p))return false;const before=attempt.values.get(p);attempt.enter(p,text);return attempt.values.has(p)&&(attempt.values.get(p)!==before||attempt.values.get(p)===text);},
         clear(p){if(phase!=='submitted'&&!prefilled.has(p))attempt.clear(p);},
@@ -31,8 +31,7 @@ export function createQuizSession(value) {
             });
             const correctWords=words.filter(w=>w.scored&&w.correct).length;
             const letterCells=[...puzzle.grid].filter(([p])=>!prefilled.has(p));
-            const compare=definition.subject==='taqs'?arabic:base;
-            const correctLetters=letterCells.filter(([p,c])=>compare(attempt.values.get(p))===compare(c.letter)).length;
+            const correctLetters=letterCells.filter(([p])=>attempt.accepts(p,attempt.values.get(p))).length;
             result=freeze({score:percentage(correctWords,eligible.length),correctWords,totalWords:eligible.length,
                 unknownWords:eligible.length-correctWords,excludedWords:puzzle.entries.length-eligible.length,
                 correctLetters,totalLetters:letterCells.length,letterAccuracy:percentage(correctLetters,letterCells.length),
@@ -81,7 +80,7 @@ function mount(){
             input.dataset.active=String(positions.includes(p));input.dataset.prefilled=String((!started?preset:session.prefilled).has(p));
             input.dataset.state='';
             if(started&&session.phase!=='answering'&&session.values.get(p)){
-                const expected=session.puzzle.grid.get(p).letter,value=session.values.get(p),correct=(isArabic()?arabic(value)===arabic(expected):base(value)===base(expected)&&(!mark(value)||mark(value)===mark(expected)));
+                const expected=session.puzzle.grid.get(p).letter,value=session.values.get(p),correct=(isArabic()?session.accepts(p,value):base(value)===base(expected)&&(!mark(value)||mark(value)===mark(expected)));
                 input.dataset.state=correct?'correct':'retry';
             }
             input.tabIndex=p===current()?0:-1;input.setAttribute('aria-current',String(p===current()));
@@ -100,7 +99,7 @@ function mount(){
         const p=current(),value=character+(!isArabic()&&pending&&!mark(character)?'̀':'');
         if(session.prefilled.has(p)){say('ده حرف معطى ثابت. اختَر مربعًا تاني.');return false;}
         if(session.phase==='practice'){
-            const expected=session.puzzle.grid.get(p).letter,correct=isArabic()?arabic(value)===arabic(expected):base(value)===base(expected);
+            const expected=session.puzzle.grid.get(p).letter,correct=isArabic()?session.accepts(p,value):base(value)===base(expected);
             if(!correct){say('جرّب تاني؛ الحرف مش صحيح. الدرجة الأصلية ثابتة.');resetPending();return false;}
         }
         if(!session.enter(p,value))return false;

@@ -10,11 +10,19 @@ export function normalizeActivity(value) {
     if(!value||typeof value!=='object'||value.version!==1)throw new Error('ملف النشاط غير مدعوم.');
     const subject=value.subject??'coptic';if(!['coptic','taqs'].includes(subject))throw new Error('المادة غير صالحة.');
     for(const [field,max]of [['title',120],['lesson',160],['instructions',350]])if(typeof value[field]!=='string'||!value[field].trim()||value[field].length>max)throw new Error('راجع طول العنوان والدرس والتعليمات.');
-    if(!['L3','L4','L5'].includes(value.level)||!['bank','initial','none'].includes(value.support))throw new Error('المستوى أو المساعدة غير صالح.');
+    if(!['L3','L4','L5'].includes(value.level)||!['bank','word-bank','initial','none'].includes(value.support))throw new Error('المستوى أو المساعدة غير صالح.');
+    const spelling=subject==='taqs'&&['final-ta','alef'].includes(value.spelling)?value.spelling:null;
     if(!Array.isArray(value.entries)||value.entries.length<2||value.entries.length>12)throw new Error('استخدم من كلمتين إلى ١٢ كلمة.');
     const entries=value.entries.map(e=>{
         if(!e||typeof e.answer!=='string'||e.answer.length>120||typeof e.clue!=='string'||!e.clue.trim()||e.clue.length>150||typeof e.source!=='string'||!e.source.trim()||e.source.length>180)throw new Error('كل إجابة تحتاج تلميحًا ومصدرًا قصيرين.');
-        return {answer:subject==='taqs'?arabicIdentity(e.answer).trim():e.answer.trim().normalize('NFC'),clue:e.clue.trim(),source:e.source.trim()};
+        const answer=subject==='taqs'?arabicIdentity(e.answer).trim():e.answer.trim().normalize('NFC');
+        const entry={answer,clue:e.clue.trim(),source:e.source.trim()};
+        if(subject==='taqs'&&e.aliases!==undefined){
+            if(!Array.isArray(e.aliases)||e.aliases.length>4||e.aliases.some(alias=>typeof alias!=='string'||alias.length>120||
+                !/^[\u0621-\u063a\u0641-\u064a\s]+$/u.test(arabicIdentity(alias))||letters(arabicIdentity(alias)).length!==letters(answer).length))throw new Error('راجع تهجئات الإجابة البديلة.');
+            entry.aliases=e.aliases.map(arabicIdentity);
+        }
+        return entry;
     });
     if(subject==='coptic')validateWorksheet({...value,entries});
     else {
@@ -28,7 +36,7 @@ export function normalizeActivity(value) {
         const answer=subject==='taqs'?arabicIdentity(h.answer).trim():h.answer.trim().normalize('NFC');
         if(entries.some(e=>e.answer===answer&&h.index<letters(answer).length)&&!letterHints.some(p=>p.answer===answer&&p.index===h.index))letterHints.push({answer,index:h.index});
     }
-    return {version:1,subject,level:value.level,title:value.title.trim(),lesson:value.lesson.trim(),instructions:value.instructions.trim(),support:value.support,source:typeof value.source==='string'?value.source.slice(0,300):entries[0].source,entries,letterHints};
+    return {version:1,subject,level:value.level,title:value.title.trim(),lesson:value.lesson.trim(),instructions:value.instructions.trim(),support:value.support,spelling,dense:value.dense===true,source:typeof value.source==='string'?value.source.slice(0,300):entries[0].source,entries,letterHints};
 }
 
 export function selectedHints(puzzle,hints) {
@@ -42,15 +50,24 @@ export function buildPracticeCrossword(definition) {
         if(!e||typeof e.answer!=='string'||typeof e.clue!=='string'||!e.clue.trim()||!e.source)throw new Error('كل إجابة تحتاج تلميحًا ومصدرًا.');
         const answer=arabicIdentity(e.answer).trim();
         if(!/^[\u0621-\u063a\u0641-\u064a\s]+$/u.test(answer)||letters(answer).length<2||letters(answer).length>20)throw new Error('اكتب إجابة عربية من حرفين إلى ٢٠ حرفًا.');
-        return {...e,answer};
+        const glyphs=letters(answer), alternatives=(e.aliases??[]).map(letters);
+        const accepted=glyphs.map((glyph,index)=>{
+            const variants=new Set([glyph,...alternatives.map(alias=>alias[index])]);
+            if(definition.spelling==='final-ta'&&index===glyphs.length-1&&['ة','ه'].includes(glyph)){variants.add('ة');variants.add('ه');}
+            if(definition.spelling==='alef'&&['ا','أ'].includes(glyph)){variants.add('ا');variants.add('أ');}
+            return [...variants];
+        });
+        return {...e,answer,accepted,variantPositions:accepted.flatMap((variants,index)=>variants.length>1?[index]:[])};
     });
     if(new Set(entries.map(e=>letters(e.answer).join(''))).size!==entries.length)throw new Error('يوجد جواب مكرر.');
-    const puzzle=buildCrossword(entries),b=puzzle.bounds;
+    const puzzle=buildCrossword(entries,{preferCrossings:definition.dense===true}),b=puzzle.bounds;
     puzzle.grid=new Map([...puzzle.grid].map(([p,c])=>{const [x,y]=p.split(',').map(Number);return [`${-x},${y}`,c];}));
     puzzle.bounds={minX:-b.maxX,maxX:-b.minX,minY:b.minY,maxY:b.maxY};
     puzzle.entries.forEach(e=>{e.x=-e.x;e.rtl=true;});puzzle.subject='taqs';
     const starts=[...new Set(puzzle.entries.map(e=>position(e,0)))].sort((a,b)=>{const [ax,ay]=a.split(',').map(Number),[bx,by]=b.split(',').map(Number);return ay-by||bx-ax;});
     puzzle.entries.forEach(e=>{e.number=starts.indexOf(position(e,0))+1;});puzzle.entries.sort((a,b)=>a.number-b.number);
+    puzzle.accepted=new Map();
+    for(const e of puzzle.entries)for(const i of e.variantPositions)puzzle.accepted.set(position(e,i),e.accepted[i]);
     return puzzle;
 }
 
@@ -58,12 +75,18 @@ export function createAttempt(puzzle) {
     const arabic=puzzle.subject==='taqs',compare=arabic?arabicIdentity:identity;
     const values=new Map([...puzzle.grid.keys()].map(p=>[p,''])),revealed=new Set();
     const positions=entry=>entry.cells.map((_,i)=>position(entry,i));
+    const accepts=(p,value)=>{
+        const expected=puzzle.grid.get(p)?.letter;
+        if(!expected)return false;
+        const typed=compare(value),variants=puzzle.accepted?.get(p);
+        return variants?variants.includes(typed):typed===compare(expected);
+    };
     function result(entry) {
         const missing=[],wrong=[],missingMarks=[],extraMarks=[];
         positions(entry).forEach((p,i)=>{
             const value=values.get(p),expected=entry.cells[i];
             if(!value)missing.push(i);
-            else if(compare(value)!==compare(expected))wrong.push(i);
+            else if(!accepts(p,value))wrong.push(i);
             else if(!arabic&&marks(value)!==marks(expected)) {
                 if(!marks(value) && marks(expected))missingMarks.push(i);
                 else extraMarks.push(i);
@@ -72,12 +95,12 @@ export function createAttempt(puzzle) {
         return {missing,wrong,missingMarks,extraMarks,solved:!missing.length&&!wrong.length&&!extraMarks.length};
     }
     return {
-        values,revealed,positions,result,
+        values,revealed,positions,result,accepts,
         tryLetter(p,value) {
             const before=values.get(p),expected=puzzle.grid.get(p)?.letter;
             if(!expected)return {correct:false};
-            const correct=compare(value)===compare(expected);
-            if(!correct&&before&&compare(before)===compare(expected))return {correct:false};
+            const correct=accepts(p,value);
+            if(!correct&&before&&accepts(p,before))return {correct:false};
             this.enter(p,value);
             return {correct,markIssue:correct&&!arabic&&marks(value)!==marks(expected)};
         },
@@ -122,7 +145,14 @@ function mount() {
     }
     function fillEditor(){for(const field of ['title','lesson','instructions','support'])$(`edit-${field}`).value=definition[field];$('edit-entries').replaceChildren();definition.entries.forEach(addEditorEntry);editorDirty=false;}
     function markEditorDirty(){editorDirty=true;unsavedConfig=true;authorStatus('طبّق التعديلات لإعادة بناء الشبكة قبل الحفظ أو الرجوع للتدريب.');}
-    function readEditor(){return normalizeActivity({...definition,title:$('edit-title').value,lesson:$('edit-lesson').value,instructions:$('edit-instructions').value,support:$('edit-support').value,entries:[...$('edit-entries').children].map(row=>Object.fromEntries([...row.querySelectorAll('input')].map(input=>[input.dataset.field,input.value])))});}
+    function readEditor(){
+        const entries=[...$('edit-entries').children].map(row=>{
+            const entry=Object.fromEntries([...row.querySelectorAll('input')].map(input=>[input.dataset.field,input.value]));
+            const existing=definition.entries.find(item=>item.answer===entry.answer.trim());
+            return {...entry,aliases:existing?.aliases};
+        });
+        return normalizeActivity({...definition,title:$('edit-title').value,lesson:$('edit-lesson').value,instructions:$('edit-instructions').value,support:$('edit-support').value,entries});
+    }
     function togglePrefill(p){
         if(editorDirty){authorStatus('طبّق تعديلات الإجابات أولًا.');return;}
         const positions=presetPositions();
@@ -180,7 +210,10 @@ function mount() {
     }
     function selectEntry(entry,index=0) {
         active=entry;selected=index;setPending(false);$('dock-clue').textContent=`${entry.number} · ${entry.direction==='across'?'أفقي':'رأسي'}: ${entry.clue}`;
-        $('bank').replaceChildren();$('bank-panel').hidden=definition.support!=='bank';
+        $('bank').replaceChildren();$('bank-panel').hidden=!['bank','word-bank'].includes(definition.support);
+        $('bank-label').textContent=definition.support==='word-bank'?'اختَر الإجابة من الكلمات دي:':'حروف مساعدة للإجابة المحددة، بترتيب مختلف:';
+        $('bank').dir=definition.support==='word-bank'?'rtl':'ltr';
+        if(definition.support==='word-bank')for(const word of definition.entries.map(item=>item.answer).sort())$('bank').append(make('span','badge rounded-pill text-bg-light border',word));
         if(definition.support==='bank') {
             const bank=[...new Set(entry.cells.map(c=>arabic()?arabicIdentity(c):identity(c)))].sort();
             for(const letter of bank){const button=make('button',`btn btn-outline-primary ${arabic()?'cw-arabic':'cw-coptic'}`,letter);button.type='button';button.setAttribute('aria-label',letter);button.addEventListener('click',()=>onCharacter(letter));$('bank').append(button);}
@@ -191,7 +224,7 @@ function mount() {
         if(retries.has(p))return 'retry';
         const value=attempt.values.get(p);if(!value)return '';
         const expected=puzzle.grid.get(p).letter;
-        return (arabic()?arabicIdentity(value)===arabicIdentity(expected):identity(value)===identity(expected)&&(!marks(value)||marks(value)===marks(expected)))?'correct':'retry';
+        return (arabic()?attempt.accepts(p,value):identity(value)===identity(expected)&&(!marks(value)||marks(value)===marks(expected)))?'correct':'retry';
     }
     function paint() {
         if(!active)return;

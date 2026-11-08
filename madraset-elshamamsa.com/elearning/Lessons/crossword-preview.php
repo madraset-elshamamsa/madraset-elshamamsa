@@ -61,7 +61,7 @@ if (is_file($manifestPath)) {
                 <label for="cw-edit-title" class="form-label">عنوان النشاط</label><input id="cw-edit-title" class="form-control mb-2" maxlength="120" required>
                 <label for="cw-edit-lesson" class="form-label">الدرس / المصدر</label><input id="cw-edit-lesson" class="form-control mb-2" maxlength="160" required>
                 <label for="cw-edit-instructions" class="form-label">التعليمات</label><textarea id="cw-edit-instructions" class="form-control mb-2" maxlength="350" required></textarea>
-                <label for="cw-edit-support" class="form-label">المساعدة</label><select id="cw-edit-support" class="form-select mb-3"><option value="bank">حروف للاختيار منها</option><option value="initial">إتاحة مساعدة أول حرف</option><option value="none">بدون مساعدة إضافية</option></select>
+                <label for="cw-edit-support" class="form-label">المساعدة</label><select id="cw-edit-support" class="form-select mb-3"><option value="bank">حروف للاختيار منها</option><option value="word-bank">كلمات للاختيار منها</option><option value="initial">إتاحة مساعدة أول حرف</option><option value="none">بدون مساعدة إضافية</option></select>
                 <div id="cw-edit-entries"></div>
                 <div class="d-flex flex-wrap gap-2"><button id="cw-add-entry" type="button" class="btn btn-outline-primary btn-sm">إضافة إجابة</button><button type="submit" class="btn btn-primary btn-sm">تطبيق التعديلات وإعادة البناء</button></div>
             </form>
@@ -78,7 +78,7 @@ if (is_file($manifestPath)) {
         <div class="d-flex flex-wrap gap-2 mb-2"><button id="cw-hint" type="button" class="btn btn-outline-primary btn-sm">ساعدني بحرف</button><button id="cw-initials" type="button" class="btn btn-outline-primary btn-sm" hidden>إظهار أول حرف من كل إجابة</button><button id="cw-show-keyboard" type="button" class="btn btn-link btn-sm">إظهار لوحة الحروف</button></div>
         <p id="cw-pending" class="small" hidden>الجنكم جاهز؛ اكتب الحرف الذي يحمل العلامة.</p>
         <p id="cw-arabic-help" class="small mb-1" hidden>اكتب بالعربي في المربع المحدد باستخدام لوحة جهازك. التشكيل اختياري؛ الهمزة والتاء المربوطة حرفان مميزان.</p>
-        <div id="cw-bank-panel" class="mb-2" hidden><p class="small mb-1">حروف مساعدة للإجابة المحددة، بترتيب مختلف:</p><div id="cw-bank" class="d-flex flex-wrap gap-2" dir="ltr"></div></div>
+        <div id="cw-bank-panel" class="mb-2" hidden><p id="cw-bank-label" class="small mb-1">حروف مساعدة للإجابة المحددة، بترتيب مختلف:</p><div id="cw-bank" class="d-flex flex-wrap gap-2" dir="ltr"></div></div>
         <div id="cw-keyboard" class="el-writing__keyboard card shadow-0 border"></div>
     </section>
     <details class="mt-4"><summary>المصدر وطريقة التدريب</summary><p id="cw-source" class="mt-2"></p><p class="small">الكلمات من الدرس المحدد فقط. التلميحات الجديدة محتاجة مراجعة المعلّم. في القبطي نوضح الجنكم الناقص بشكل مستقل. في العربي نتجاهل التشكيل والتطويل مع الحفاظ على اختلافات الحروف. المساعدة لا تُحسب كحل مستقل؛ لا يوجد تسجيل إكمال أو درجة في حسابك. تغيير التجربة أو تحديث الصفحة يبدأ محاولة جديدة.</p></details>

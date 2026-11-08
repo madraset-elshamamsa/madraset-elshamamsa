@@ -55,11 +55,11 @@ export function toggleHint(puzzle,hints,position) {
     return hints;
 }
 
-export function buildCrossword(entries) {
+export function buildCrossword(entries, { preferCrossings = false } = {}) {
     const words = entries.map((e, index) => ({...e, index, cells:letters(e.answer)}));
     let best = null;
     // Fixed deterministic alternatives; only crossing placements are considered.
-    for (let attempt = 0; attempt < 96; attempt++) {
+    for (let attempt = 0; attempt < (preferCrossings ? 512 : 96); attempt++) {
         const order = [...words].sort((a,b) => ((b.cells.length + ((b.index * 17 + attempt * 13) % 19)) - (a.cells.length + ((a.index * 17 + attempt * 13) % 19))));
         const grid = new Map(), placed = [];
         let bounds = {minX:0,minY:0,maxX:0,maxY:0};
@@ -70,7 +70,8 @@ export function buildCrossword(entries) {
             for (let i=0;i<word.cells.length;i++) {
                 const cx=x+dx*i,cy=y+dy*i, cell=grid.get(key(cx,cy));
                 if (cell) {
-                    if (!equal(cell.letter,word.cells[i]) || cell.directions.includes(direction)) return null;
+                    if (!equal(cell.letter,word.cells[i]) || cell.directions.includes(direction)
+                        || cell.variant || word.variantPositions?.includes(i)) return null;
                     crossings++;
                 } else if (grid.has(key(cx+dy,cy+dx)) || grid.has(key(cx-dy,cy-dx))) return null;
             }
@@ -97,13 +98,15 @@ export function buildCrossword(entries) {
                         if(equal(letter,cell.letter)) choices.push(candidate(word,cx-(direction==='across'?i:0),cy-(direction==='down'?i:0),direction));
                     });
                 }
-                const choice=choices.filter(Boolean).sort((a,b)=>a.score-b.score)[0];
+                const ranked=choices.filter(Boolean).sort((a,b)=>a.score-b.score);
+                const alternatives=preferCrossings ? Math.max(1,Math.min(3,ranked.length)) : 1;
+                const choice=ranked[(attempt * (word.index + 1) + placed.length) % alternatives];
                 if(!choice) continue;
                 const entry={...word,x:choice.x,y:choice.y,direction:choice.direction};
                 for(let i=0;i<word.cells.length;i++) {
                     const position=key(entry.x+(entry.direction==='across'?i:0),entry.y+(entry.direction==='down'?i:0));
                     const old=grid.get(position);
-                    grid.set(position,{letter:old?.letter ?? word.cells[i],directions:[...(old?.directions ?? []),entry.direction]});
+                    grid.set(position,{letter:old?.letter ?? word.cells[i],directions:[...(old?.directions ?? []),entry.direction],variant:word.variantPositions?.includes(i)});
                 }
                 bounds=choice.next;placed.push(entry);pending.splice(pending.indexOf(word),1);progress=true;
             }
@@ -111,7 +114,9 @@ export function buildCrossword(entries) {
         }
         if(placed.length!==words.length) continue;
         const area=(bounds.maxX-bounds.minX+1)*(bounds.maxY-bounds.minY+1);
-        if(!best || area<best.area) best={grid,entries:placed,bounds,area};
+        const crossings = [...grid.values()].filter(cell=>cell.directions.length===2).length;
+        const score = preferCrossings ? area - 150 * crossings : area;
+        if(!best || score<best.score) best={grid,entries:placed,bounds,area,score};
     }
     if(!best) throw new Error('لم نصل إلى تقاطع يضم كل الكلمات. جرّب مجموعة أخرى من الكلمات المتعلَّمة أو احذف كلمة؛ لن تُحذف أي إجابة تلقائيًا.');
     const starts=[...new Set(best.entries.map(e=>key(e.x,e.y)))].sort((a,b)=>{
