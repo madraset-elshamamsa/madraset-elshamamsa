@@ -1,0 +1,9 @@
+/* Reuse MDB and A15's geometry/font/theme. These scoped exceptions provide the
+   quiz keyboard dock and its measured space without a second answer editor. */
+#cq-dock { position: fixed; bottom: var(--cq-keyboard-offset, 0px); inset-inline: 12px; max-width: 1076px; margin-inline: auto; max-height: 42vh; max-height: 42dvh; overflow-y: auto; z-index: 5; box-shadow: 0 -3px 12px #0002; }
+#cq-keyboard > .card-body { max-height: 28vh; max-height: 28dvh; }
+#cq-grid input, #cq-clues button { scroll-margin-block-end: calc(var(--cq-dock-height, 0px) + 16px); }
+#cq-clues [aria-current="true"] { background: var(--mdb-primary-bg-subtle); color: var(--mdb-primary-text-emphasis); border-color: var(--mdb-primary); }
+#cq-grid .cw-cell[data-state=""] { background-color: var(--mdb-body-bg); color: var(--mdb-body-color); }
+#cq-grid .cw-cell[data-prefilled="true"] { background: var(--mdb-success-bg-subtle); color: var(--mdb-success-text-emphasis); border: 3px double var(--mdb-success-text-emphasis); }
+#cq-result { scroll-margin-top: 1rem; }

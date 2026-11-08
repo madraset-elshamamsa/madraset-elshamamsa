@@ -1,0 +1,27 @@
+/* MDB supplies controls/layout. These exceptions supply Unicode Coptic,
+   a physical paper preview, canvas scaling and isolated A4 print output. */
+@font-face {
+    font-family: "Workbook Coptic";
+    src: url("/elearning/Lessons/workbook-preview.php?font=coptic") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+}
+.wb-coptic { font-family: "Workbook Coptic", serif; direction: ltr; unicode-bidi: isolate; font-size: 1.4rem; }
+.wb-paper { background: white; aspect-ratio: 2480 / 3508; }
+#wb-canvas { display: block; width: 100%; height: auto; }
+#wb-print-area { display: none; }
+#wb-status { overflow-wrap: anywhere; }
+/* Canvas hit testing and Coptic letter targets are not provided by MDB. */
+.wb-pick-hints { cursor: crosshair; }
+.wb-hint-letter { min-width: 44px; min-height: 44px; font: 1.4rem "Workbook Coptic", serif; padding: .4rem; }
+.wb-hint-letter:focus-visible { outline: 3px solid var(--mdb-primary); outline-offset: 3px; }
+/* MDB does not style aria-pressed controls; expose selection with color and a tick. */
+.wb-hint-letter[aria-pressed="true"], #wb-hint-mode[aria-pressed="true"] { background: var(--mdb-primary); color: var(--mdb-white, white); }
+.wb-hint-letter[aria-pressed="true"]::after { content: " ✓"; font: .85rem Arial, sans-serif; }
+@page { size: A4 portrait; margin: 0; }
+@media print {
+    body > :not(#wb-print-area) { display: none !important; }
+    #wb-print-area { display: block; width: 210mm; height: 297mm; }
+    #wb-print-area img { display: block; width: 210mm; height: 297mm; }
+    body { margin: 0; padding: 0; background: white; }
+}

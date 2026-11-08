@@ -8,6 +8,9 @@ export function validateSiteRelease(releaseDir) {
   function visit(directory, prefix = '') {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (/^elearning\/(?:pattern-library\/(?:crossword(?:-quiz)?|workbook)-examples\.php|Lessons\/(?:crossword(?:-quiz)?|workbook)-preview\.php|(?:css|js)\/elearning-(?:crossword(?:-quiz)?|workbook)\.(?:css|js))$/.test(relativePath)) {
+        throw new Error(`Local playground path in production release: ${relativePath}`);
+      }
       if (entry.name.startsWith('.') && relativePath !== '.htaccess') {
         throw new Error(`Unexpected hidden release path: ${relativePath}`);
       }
