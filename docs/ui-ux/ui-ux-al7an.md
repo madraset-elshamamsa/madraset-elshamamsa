@@ -10,6 +10,10 @@ Libraries supply separate titles, optional aliases, keywords, body text, links, 
 
 Taqs is the second adopter. It supplies article titles, summaries, tags, categories, and links. Its existing paginated table handles browsing, and the shared component searches across all published articles. Category shortcuts select the shared filter. [Taqs library](../../madraset-elshamamsa.com/articles/html/Taqs.php)
 
+General, Wa3zat, and Tari5Kenisa use the same article adapter as Taqs. Their topic shortcuts fill the search field, as do Wa3zat's preacher shortcuts. The adapter reads all article records before DataTables paginates them and keeps the current browse page when a text query is cleared. [Article adapter](../../madraset-elshamamsa.com/js/article-library-search.js)
+
+For a paginated article library, render the shared controls and mark the browse container with `data-article-library-browse`. Use the attribute value as the Arabic noun for the pagination count. Add an encoded `data-library-record` to each table row with the article's ID, title, URL, and optional summary preview, keywords, and metadata label. Mark query shortcuts with `data-article-search-shortcut` and a `?q=` link. Taqs also supplies a category select and a hidden DataTables category column, marked with `data-article-category-column` on the table, to support exact category filtering.
+
 To adopt shared search, render the controls with the library's filter options and provide each record's ID, title, URL, and browse element. Pass optional aliases, keywords, body passages, a preview, and a metadata label. A library with its own pagination can provide a browse callback that applies the active filters without reordering ranked results.
 
 Before adding more libraries, check Al7an and Taqs on a phone with the keyboard open. Exercise long queries, title ranking, filters, no results, shared links, and returning from a result. For Taqs, also check category shortcuts and results from outside the current browse page.
