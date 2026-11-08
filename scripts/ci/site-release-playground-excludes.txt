@@ -1,0 +1,12 @@
+/elearning/Lessons/crossword-preview.php
+/elearning/Lessons/crossword-quiz-preview.php
+/elearning/Lessons/workbook-preview.php
+/elearning/css/elearning-crossword.css
+/elearning/css/elearning-crossword-quiz.css
+/elearning/css/elearning-workbook.css
+/elearning/js/elearning-crossword.js
+/elearning/js/elearning-crossword-quiz.js
+/elearning/js/elearning-workbook.js
+/elearning/pattern-library/crossword-examples.php
+/elearning/pattern-library/crossword-quiz-examples.php
+/elearning/pattern-library/workbook-examples.php

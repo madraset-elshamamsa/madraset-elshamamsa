@@ -1,6 +1,7 @@
 import { lstatSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isLocalPlaygroundPath } from './site-release-playground-excludes.mjs';
 
 // Hidden-file artifact uploads are enabled only after this allowlist check.
 export function validateSiteRelease(releaseDir) {
@@ -8,7 +9,7 @@ export function validateSiteRelease(releaseDir) {
   function visit(directory, prefix = '') {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
-      if (/^elearning\/(?:pattern-library\/(?:crossword(?:-quiz)?|workbook)-examples\.php|Lessons\/(?:crossword(?:-quiz)?|workbook)-preview\.php|(?:css|js)\/elearning-(?:crossword(?:-quiz)?|workbook)\.(?:css|js))$/.test(relativePath)) {
+      if (isLocalPlaygroundPath(relativePath)) {
         throw new Error(`Local playground path in production release: ${relativePath}`);
       }
       if (entry.name.startsWith('.') && relativePath !== '.htaccess') {

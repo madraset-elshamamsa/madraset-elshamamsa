@@ -10,6 +10,7 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isLocalPlaygroundPath } from './site-release-playground-excludes.mjs';
 
 const SITE_PREFIX = 'madraset-elshamamsa.com/';
 const EXCLUDED_EXTENSIONS = new Set([
@@ -42,6 +43,7 @@ function isDeployable(relativePath) {
   const normalized = relativePath.replaceAll('\\', '/');
   const parts = normalized.split('/');
   if (!normalized || normalized.startsWith('/') || parts.includes('..')) return false;
+  if (isLocalPlaygroundPath(normalized)) return false;
   if (parts.some((part) => ['.git', '.github', 'node_modules', '__OLD__'].includes(part))) return false;
   if (parts[0] === 'build') return false;
   if (normalized === 'elearning/assets/avatars/egyptian-children-v1.webp') return true;
