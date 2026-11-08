@@ -447,7 +447,10 @@
             crosswordQuizNav.hidden = true;
             syncCrosswordQuizView(false);
         }
-        if (quizPanel) quizPanel.style.display = 'none';
+        if (quizPanel) {
+            window.ElearningQuizCelebration.clear(quizPanel);
+            quizPanel.style.display = 'none';
+        }
         const target = document.getElementById('el-quiz-content');
         window.ElearningCrossword?.unmount(target);
         if (target) target.replaceChildren();
@@ -753,6 +756,7 @@
                 clearStage(); updateStatus();
                 stage.append(heading('النتيجة: ' + result.score_percentage + '٪'));
                 notice.textContent = 'إجاباتك اتحفظت. بنحمّل الشرح المحفوظ...';
+                window.ElearningQuizCelebration.saved(panel, result);
                 function showResult(savedQuestions) {
                     if (renderRequest !== quizRequest || !readerAuthenticated) return;
                     clearStage();

@@ -28,9 +28,28 @@ final class CrosswordQuiz
             && (self::marks($actual) === '' || self::marks($actual) === self::marks($expected));
     }
 
+    private static function correctCell(string $actual, string $expected, bool $arabic): bool
+    {
+        if (!$arabic) return self::correct($actual, $expected);
+        return self::arabicLetter($actual) === self::arabicLetter($expected);
+    }
+
+    private static function arabicLetter(string $text): string
+    {
+        return preg_replace('/[\x{0640}\x{064B}-\x{0652}\x{0670}]/u', '', Normalizer::normalize($text, Normalizer::FORM_C));
+    }
+
+    private static function validCell(string $value, bool $arabic): bool
+    {
+        if (count(self::glyphs($value)) !== 1) return false;
+        return $arabic
+            ? preg_match('/^[\x{0621}-\x{063A}\x{0641}-\x{064A}]$/uD', self::arabicLetter($value)) === 1
+            : preg_match('/^[\x{2C80}-\x{2CFF}\x{03E2}-\x{03EF}][\x{0300}\x{0305}]*$/uD', $value) === 1;
+    }
+
     public static function validate(array $q): void
     {
-        if (($q['type'] ?? '') !== 'crossword' || ($q['policy'] ?? '') !== 'coptic-words-v1'
+        if (($q['type'] ?? '') !== 'crossword' || !in_array($q['policy'] ?? '', ['coptic-words-v1', 'arabic-words-v1'], true)
             || !is_string($q['title'] ?? null) || trim($q['title']) === '' || mb_strlen($q['title']) > 255
             || !is_int($q['version'] ?? null) || $q['version'] < 1
             || !is_int($q['pass_percentage'] ?? null) || $q['pass_percentage'] < 0 || $q['pass_percentage'] > 100
@@ -39,10 +58,10 @@ final class CrosswordQuiz
             || !is_array($q['words'] ?? null) || !array_is_list($q['words']) || count($q['words']) < 2 || count($q['words']) > 12) {
             throw new QuizException('Invalid crossword definition', 503);
         }
+        $arabic = $q['policy'] === 'arabic-words-v1';
         foreach ($q['cells'] as $pos => $letter) {
             if (!preg_match('/^-?\d{1,2},-?\d{1,2}$/D', (string)$pos) || !is_string($letter)
-                || !preg_match('/^[\x{2C80}-\x{2CFF}\x{03E2}-\x{03EF}][\x{0300}\x{0305}]*$/uD', $letter)
-                || count(self::glyphs($letter)) !== 1) throw new QuizException('Invalid crossword cell', 503);
+                || !self::validCell($letter, $arabic)) throw new QuizException('Invalid crossword cell', 503);
         }
         $xs = []; $ys = [];
         foreach (array_keys($q['cells']) as $p) { [$x,$y] = array_map('intval', explode(',', $p)); $xs[]=$x; $ys[]=$y; }
@@ -58,11 +77,11 @@ final class CrosswordQuiz
             $ids[$w['id']]=true; $letters=self::glyphs($w['answer']);
             if (count($letters)!==count($w['cells'])) throw new QuizException('Crossword answer length mismatch', 503);
             foreach ($w['cells'] as $i=>$p) {
-                if (!is_string($p) || !isset($q['cells'][$p]) || !self::correct($q['cells'][$p],$letters[$i])
-                    || !self::correct($letters[$i],$q['cells'][$p]) || isset($directions[$p][$w['direction']])) throw new QuizException('Inconsistent crossword key', 503);
+                if (!is_string($p) || !isset($q['cells'][$p]) || !self::correctCell($q['cells'][$p],$letters[$i],$arabic)
+                    || !self::correctCell($letters[$i],$q['cells'][$p],$arabic) || isset($directions[$p][$w['direction']])) throw new QuizException('Inconsistent crossword key', 503);
                 if ($i) {
                     [$x,$y]=array_map('intval',explode(',',$w['cells'][$i-1]));
-                    $next=($x+($w['direction']==='across'?1:0)).','.($y+($w['direction']==='down'?1:0));
+                    $next=($x+($w['direction']==='across'?($arabic?-1:1):0)).','.($y+($w['direction']==='down'?1:0));
                     if ($p!==$next) throw new QuizException('Noncontiguous crossword word', 503);
                 }
                 $directions[$p][$w['direction']]=true; $covered[$p]=true;
@@ -84,21 +103,21 @@ final class CrosswordQuiz
     public static function grade(array $q, array $answers): array
     {
         self::validate($q);
+        $arabic = $q['policy'] === 'arabic-words-v1';
         $editable=array_diff(array_keys($q['cells']),$q['prefills']);
         if (count($answers)!==count($editable) || array_diff(array_keys($answers),$editable)) throw new QuizException('Complete every editable cell',400);
         foreach ($answers as $value) {
-            if (!is_string($value) || strlen($value)>24 || count(self::glyphs($value))!==1
-                || preg_match('/^[\x{2C80}-\x{2CFF}\x{03E2}-\x{03EF}][\x{0300}\x{0305}]*$/uD',$value)!==1) throw new QuizException('Invalid Coptic letter',400);
+            if (!is_string($value) || strlen($value)>24 || !self::validCell($value, $arabic)) throw new QuizException('Invalid crossword letter',400);
         }
         $grid=$answers+array_intersect_key($q['cells'],array_flip($q['prefills']));
         $feedback=[]; $correct=0; $total=0; $correctLetters=0; $missingMarks=0;
         foreach ($editable as $p) {
-            if (self::correct($grid[$p],$q['cells'][$p])) $correctLetters++;
-            if (self::base($grid[$p])===self::base($q['cells'][$p]) && self::marks($grid[$p])==='' && self::marks($q['cells'][$p])!=='') $missingMarks++;
+            if (self::correctCell($grid[$p],$q['cells'][$p],$arabic)) $correctLetters++;
+            if (!$arabic && self::base($grid[$p])===self::base($q['cells'][$p]) && self::marks($grid[$p])==='' && self::marks($q['cells'][$p])!=='') $missingMarks++;
         }
         foreach ($q['words'] as $w) {
             $scored=(bool)array_diff($w['cells'],$q['prefills']); $right=true;
-            foreach ($w['cells'] as $p) if (!self::correct($grid[$p],$q['cells'][$p])) $right=false;
+            foreach ($w['cells'] as $p) if (!self::correctCell($grid[$p],$q['cells'][$p],$arabic)) $right=false;
             if ($scored) { $total++; if ($right) $correct++; }
             $feedback[]=['word_id'=>$w['id'],'clue'=>$w['clue'],'expected'=>$w['answer'],
                 'submitted'=>implode('',array_map(static fn($p)=>$grid[$p],$w['cells'])),'correct'=>$right,'scored'=>$scored];
