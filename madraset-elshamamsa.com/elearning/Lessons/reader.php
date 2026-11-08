@@ -109,7 +109,9 @@ if (($lesson['school_url'] ?? '') === 'al7an') {
 $crosswordPractice=elearning_coptic_crossword_practice($lessonId,$lesson,$lessonContent);
 $taqsCrosswordCourse = ($lesson['school_url'] ?? '') === 'taqs'
     && ($lesson['course_url'] ?? '') === 'taqs-primary-3-4';
-if ($taqsCrosswordCourse && $lessonId === 1076 && trim(strip_tags($lessonContent)) !== '') {
+if ($taqsCrosswordCourse && $lessonId === 1076
+    && ($lesson['content_path'] ?? '') === 'elearning/taqs-primary-3-4/taqs-primary-3-4-readings.html'
+    && trim(strip_tags($lessonContent)) !== '') {
     $crosswordPractice = json_decode(file_get_contents(__DIR__ . '/../taqs-crossword-1076-practice.json'), true, 64, JSON_THROW_ON_ERROR);
 }
 // The quiz API controls whether the graded tab is offered to this learner.
@@ -123,7 +125,8 @@ $hasCrosswordQuizTab = $crosswordQuizLesson !== null
     && ($lesson['school_url'] ?? '') === 'coptic'
     && ($lesson['course_url'] ?? '') === $crosswordQuizLesson[0]
     && ($lesson['content_path'] ?? '') === "elearning/{$crosswordQuizLesson[0]}/{$crosswordQuizLesson[1]}.html";
-$hasCrosswordQuizTab = $hasCrosswordQuizTab || ($taqsCrosswordCourse && $lessonId === 1091);
+$hasCrosswordQuizTab = $hasCrosswordQuizTab || ($taqsCrosswordCourse && $lessonId === 1091
+    && ($lesson['content_path'] ?? '') === 'elearning/taqs-primary-3-4/taqs-primary-3-4-church-feasts.html');
 $hasCrosswordAssets = $crosswordPractice !== null || $hasCrosswordQuizTab;
 $hasAlphaActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])alpha\1/', $lessonContent) === 1;
 $hasLettersActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])letters\1/', $lessonContent) === 1;
