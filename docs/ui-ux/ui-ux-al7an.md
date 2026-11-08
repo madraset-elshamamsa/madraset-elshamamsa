@@ -16,6 +16,8 @@ Aqwal Aba2, hymn reflections, and book summaries also use the article adapter. A
 
 Bible Summary and Cartoon preserve their canonical book order when browsing and use the same adapter for ranked search. Bible Summary shows an Arabic excerpt from the book summary and indexes the theme separately. Cartoon indexes scripture references and individual verses alongside its summary.
 
+Maktabty includes book authors, language, genre, and the same page-count ranges shown on its browse cards. Coptic searches lesson titles, headlines, and keywords from above the level tabs, with the paginated lesson list in the statistics tab.
+
 For a paginated article library, render the shared controls and mark the browse container with `data-article-library-browse`. Use the attribute value as the Arabic noun for the pagination count. Add an encoded `data-library-record` to each table row with the article's ID, title, URL, and optional summary preview, keywords, metadata label, and `body` array of additional searchable passages. Mark query shortcuts with `data-article-search-shortcut` and a `?q=` link. Taqs also supplies a category select and a hidden DataTables category column, marked with `data-article-category-column` on the table, to support exact category filtering.
 
 To adopt shared search, render the controls with the library's filter options and provide each record's ID, title, URL, and browse element. Pass optional aliases, keywords, body passages, a preview, and a metadata label. A library with its own pagination can provide a browse callback that applies the active filters without reordering ranked results.
