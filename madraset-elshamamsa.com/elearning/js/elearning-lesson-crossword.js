@@ -81,9 +81,13 @@
         const writable=()=>!root.closest('[hidden]')&&!busy&&!pending&&(!result||correction)&&(practice||correction||q.attempts_remaining>0);
         const complete=()=>cells.every(p=>values[p]&&correct(values[p],q.cells[p]));
         function celebrate(){
-            celebrated=true;clearCelebration();sound('complete');dock.hidden=true;resize();
+            celebrated=true;sound('complete');dock.hidden=true;resize();
             say('أحسنت! أكملت الكلمات المتقاطعة كلها. تقدر ترجع تضيف الجنكم الناقص لو حبيت.');
-            if(reducedMotion.matches)return;
+            showConfetti();
+        }
+        function showConfetti(){
+            clearCelebration();
+            if(reducedMotion.matches||document.hidden||root.closest('[hidden]'))return;
             for(let i=0;i<54;i++){
                 const particle=make('span');particle.style.setProperty('--x',`${(i%9+.5)*100/9}%`);particle.style.setProperty('--y',`${Math.floor(i/9)*9}%`);particle.style.setProperty('--dx',`${(i%5-2)*20}px`);confetti.append(particle);
             }
@@ -158,6 +162,7 @@
             for(const f of r.feedback){const item=make('div',null,'border rounded p-3 mb-2');item.append(make('p',f.clue,'fw-bold'),make('p',f.correct?'صحيحة ✓':'راجع الإجابة'),answerLine('إجابتك: ',f.submitted),answerLine('الإجابة: ',f.expected));if(!f.scored)item.append(make('p','الكلمة المعطاة بالكامل لا تدخل في الدرجة.'));results.append(item);}
             if(r.missing_marks)results.append(make('p','لاحظ الجنكم في الإجابات؛ لا توجد درجات مخصومة بسبب الجنكم الناقص.'));
             again.hidden=q.attempts_remaining<1;practise.hidden=false;say('تم حفظ إجاباتك ودرجتك. التدريب على التصحيح لا يغيّر النتيجة.');paint();
+            if(r.replayed===false&&Number(r.score_percentage)===100)showConfetti();
         }
         function send(){
             if(busy||result)return;
