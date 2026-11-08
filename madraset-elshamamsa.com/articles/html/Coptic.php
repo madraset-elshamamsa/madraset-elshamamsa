@@ -1,4 +1,8 @@
-<?php include("php/coptic-start.php"); ?>
+<?php
+require 'php/coptic-start.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/elearning/legacy-coptic-converter.php';
+$copticPassageIndex = json_decode(file_get_contents(__DIR__ . '/php/coptic-search-passages.json'), true) ?? [];
+?>
 
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -35,25 +39,10 @@
     <!-- Image -->
     <meta property="og:image" content="https://assets.madraset-elshamamsa.com/images/CopticCross.png" />
 
-    <link href="http://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" rel="stylesheet">
     <link href="https://assets.madraset-elshamamsa.com/static-js-css/articles/pie-chart.css" rel="stylesheet">
 
     <style>
-        .datatable table td,
-        .datatable table th {
-            white-space: normal;
-        }
-
-        .dataTables_filter,
-        .dataTables_filter label,
-        input[type=search] {
-            width: 100%;
-            text-align: right;
-            height: 50px;
-            margin-bottom: 25px;
-            background-color: white;
-            font-size: 20px;
-        }
 
         .nav-pills .nav-link.active,
         .nav-pills .nav-link.active:hover,
@@ -74,7 +63,10 @@
 <body>
 
     <header>
-        <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"); ?>
+        <?php
+        $librarySearchShortcut = true;
+        require $_SERVER['DOCUMENT_ROOT'] . '/common/top-navbar.php';
+        ?>
     </header>
 
     <main>
@@ -146,6 +138,10 @@
 
         <!-- Start Local Navigation -->
         <!-- Pills navs -->
+        <section class="container mt-3">
+            <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/library-search.php'; ?>
+        </section>
+
         <div class="container py-1 my-3 bg-white">
             <ul class="nav nav-pills nav-justified my-3" id="ex1" role="tablist">
                 <li class="nav-item mx-2" role="presentation">
@@ -253,22 +249,29 @@
 
                     <!-- Start Articles search -->
                     <h2 class="fw-normal">كل الدروس</h2>
-                    <div dir='ltr' class="bg-light card py-5 mb-5">
-                        <table dir='rtl' class='table-lg w-100' id='articleTable'>
-                            <thead class="mb-5">
-                                <tr class='d-none'>
-                                    <td>Shown text</td>
-                                    <td>Tags</td>
-                                </tr>
+                    <div data-article-library-browse="درس" data-coptic-search dir="ltr" class="card p-3 mb-5">
+                        <table dir="rtl" class="table-lg w-100" id="articleTable">
+                            <thead class="d-none">
+                                <tr><th>الدرس</th></tr>
                             </thead>
                             <tbody>
                                 <?php
                                 while ($rowEntry = $resultArticles->fetch_assoc()) {
-                                    echo "<tr><td scope='row' class='border-top border-bottom py-5'>";
-                                    include($_SERVER['DOCUMENT_ROOT'] . "/cards/copticEntry.php");
-                                    echo "</td>";
-                                    echo "<td class='d-none'>" . phpLocalSearchText($rowEntry["DarsTitle"]) . phpLocalSearchText($rowEntry["Keywords"]) . "</td>";
-                                    echo "</tr>";
+                                    $bodyFile = basename($rowEntry['DarsBodyHTML'] ?? '');
+                                    $passages = $copticPassageIndex[$bodyFile] ?? [];
+                                    $unicodePassages = array_filter(array_map('elearning_convert_avva_shenouda', $passages), 'is_string');
+                                    $searchRecord = $encodeLibrarySearchRecord([
+                                        'id' => (string) $rowEntry['DarsID'],
+                                        'title' => $rowEntry['DarsTitle'],
+                                        'url' => $rowEntry['URL'],
+                                        'metadata' => 'المستوى ' . $rowEntry['DifficultyLevel'],
+                                        'keywords' => $rowEntry['Keywords'] ?? '',
+                                        'preview' => $rowEntry['DarsHeadline'] ?? '',
+                                        'copticPassages' => array_values(array_unique(array_merge($unicodePassages, $passages))),
+                                    ]);
+                                    echo '<tr data-library-record="' . $searchRecord . '"><td class="border-top border-bottom py-4">';
+                                    include $_SERVER['DOCUMENT_ROOT'] . '/cards/copticEntry.php';
+                                    echo '</td></tr>';
                                 }
                                 ?>
                             </tbody>
@@ -350,129 +353,17 @@
     <script src="/js/search-engine.js?v=2"></script>
 
     <!-- MDBootstrap Datatables  -->
-    <script src="http://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
 
+    <script src="/elearning/js/coptic-keyboard.js"></script>
+    <script type="module" src="/js/article-library-search.js?v=3"></script>
     <script>
-        var table;
-        $(document).ready(function () {
-            table = $('#articleTable').DataTable({
-                "language": {
-                    "info": "إظهار _START_ إلى _END_ من _TOTAL_ درس",
-                    "infoEmpty": "",
-                    "infoFiltered": "(متفلترين من _MAX_ درس)",
-                    "lengthMenu": " _MENU_ درس",
-                    "zeroRecords": "مافيش درس باللي انت بتدوّر عليه",
-                    "search": "_INPUT_",
-                    "searchPlaceholder": "بتدوّر على إيه؟",
-                    "paginate": {
-                        "previous": "السابق",
-                        "next": "التالي"
-                    }
-                },
-                "ordering": false,
-                autoFill: true,
-                "lengthChange": false
-            });
-
-            $('#articleTable_wrapper .dataTables_filter').find('input').each(function () {
-                $('input[type="search"]').on('input', scrollToDiv);
-            });
-
-            $('.dataTables_filter input').off().on('input.localSearch search.localSearch', function () {
-                var e;
-                scrollToDiv(e);
-                var value = prepareSearchString($(this).val());
-                LocalSearch.searchTable(table, value);
-            });
-
-            // Searchbox in navbar: user inputs something
-            $('#search-box').on('input', copySearchString);
-            // Searchbox of datatable: Keyup
-            $('.dataTables_filter input').off().on('input.localSearch search.localSearch', function () {
-                triggerSearch();
-            });
-            // Searchbox of datatable: x
-
-        });
-
-        function copySearchString() {
-            $('.dataTables_filter').find('input').each(function () {
-                $('input[type="search"]').val($('#search-box').val());
-                $('input[type="search"]').focus();
-                $('#search-box').val("")
-            });
-            triggerSearch();
-        }
-
-        function searchXClicked(e) {
-            triggerSearch();
-        }
-
-        function triggerSearch() {
-            var e;
-            var value;
-
-            $('.dataTables_filter input').each(function () {
-                value = $(this).val();
-            });
-
-            value = prepareSearchString(value);
-            LocalSearch.searchTable(table, value);
-            scrollToDiv(e);
-        }
-
-        function scrollToDiv(e) {
-            $('html, body').animate({
-                scrollTop: $(".dataTables_wrapper").offset().top - 100
-            }, 'fast');
-        }
-
-        $('#articleTable').on('page.dt', function () {
-            $('html, body').animate({
-                scrollTop: $(".dataTables_wrapper").offset().top
-            }, 'fast');
-        });
-
-        function searchTable(searchStr) {
-            LocalSearch.searchTable(table, searchStr);
-            var e;
-            scrollToDiv(e);
-        }
-        // Reload images async
-        function ReLoadImages() {
-            $('img[data-lazysrc]').each(function () {
-                //* set the img src from data-src
-                $(this).attr('src', $(this).attr('data-lazysrc'));
-            });
-
-            // Reset newBadge visibility to be seen on mobile
-            var x = document.getElementById("newBadge");
-            if (x != null) {
-                x.style.display = "none";
-                x.style.display = "inline";
-            }
-        }
-
-        document.addEventListener('readystatechange', event => {
-            if (event.target.readyState === "interactive") { //or at "complete" if you want it to execute in the most last state of window.
-                ReLoadImages();
-            }
-        });
-
-        window.addEventListener('load', (event) => {
-            if (<?php echo "'" . $queryParameter . "'"; ?> != "") {
-                window.setTimeout(() => {
-                    searchTable(<?php echo "'" . $queryParameter . "'"; ?>);
-                }, 500);
-            }
-        });
-
         function showTab(tabId) {
-            var tab = '#ex1 a[href="#ex3-pills-'.concat(tabId).concat('"]');
-            $(tab).tab('show') // Select tab by name
-            $('html, body').animate({
-                scrollTop: $("#ex1").offset().top - 100
-            }, 'slow');
+            const tab = document.getElementById('ex3-tab-' + tabId);
+            if (tab) {
+                tab.click();
+                document.getElementById('ex1').scrollIntoView({ block: 'center' });
+            }
         }
     </script>
 

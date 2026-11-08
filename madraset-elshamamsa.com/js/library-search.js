@@ -1,11 +1,20 @@
 function normalize(text = '') {
     return text.normalize('NFKC').toLowerCase()
+        .replace(/\p{M}+(?=[\u2c80-\u2cff\u03e2-\u03ef])/gu, '')
         .replace(/([\u2c80-\u2cff\u03e2-\u03ef])\p{M}+/gu, '$1')
         .replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06edـ]/gu, '')
         .replace(/[أإآٱ]/gu, 'ا')
         .replace(/ى/gu, 'ي')
         .replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ')
         .trim();
+}
+
+function convertLegacyQuery(query, translateCopticKey) {
+    if (!translateCopticKey) return '';
+    const keys = query.normalize('NFKC');
+    if (/[^\x00-\x7f\u0300]/u.test(keys)) return '';
+    const converted = Array.from(keys, key => translateCopticKey(key) ?? key).join('');
+    return /[\u2c80-\u2cff\u03e2-\u03ef]/u.test(converted) ? normalize(converted) : '';
 }
 
 export function indexRecord(record, fallback) {
@@ -24,8 +33,9 @@ export function indexRecord(record, fallback) {
     };
 }
 
-export function rankRecords(records, query, filters = {}, fallback) {
+export function rankRecords(records, query, filters = {}, fallback, translateCopticKey) {
     const normalized = normalize(query);
+    const converted = convertLegacyQuery(query, translateCopticKey);
     const tokens = normalized ? normalized.split(' ') : [];
     const fallbackQuery = normalized ? fallback?.prepare(query) : null;
     const matches = [];
@@ -41,18 +51,23 @@ export function rankRecords(records, query, filters = {}, fallback) {
             matches.push({ record });
             continue;
         }
-        if (!normalized) continue;
+        if (!normalized && !converted) continue;
 
-        if (record.names.includes(normalized)) matches.push({ record, score: 5 });
-        else if (record.names.some(name => name.startsWith(normalized) || containsTokens(name))) {
+        if (normalized && record.names.includes(normalized)) matches.push({ record, score: 5 });
+        else if (normalized && record.names.some(name => name.startsWith(normalized) || containsTokens(name))) {
             matches.push({ record, score: 4 });
-        } else if (record.keywords.includes(normalized) || containsTokens(record.keywords)) {
+        } else if (normalized && (record.keywords.includes(normalized) || containsTokens(record.keywords))) {
             matches.push({ record, score: 3 });
         } else {
-            const line = record.body.find(line => line.normalized.includes(normalized))
-                ?? record.body.find(line => containsTokens(line.normalized));
+            const line = normalized && (record.body.find(line => line.normalized.includes(normalized))
+                ?? record.body.find(line => containsTokens(line.normalized)));
+            const convertedLine = !line && converted && record.body.find(line => line.normalized.includes(converted));
             if (line) {
                 matches.push({ record, score: 2, excerpt: textExcerpt(line.text, normalized) });
+            } else if (convertedLine) {
+                matches.push({ record, score: 1.5, excerpt: textExcerpt(convertedLine.text, converted) });
+            } else if (converted && (record.names.some(name => name.includes(converted)) || record.keywords.includes(converted))) {
+                matches.push({ record, score: 1.5 });
             } else if (fallbackQuery?.text) {
                 const fallbackScore = fallback.scorePrepared(record.fallback, fallbackQuery);
                 if (fallbackScore !== null) matches.push({ record, score: 1, fallbackScore });
@@ -60,7 +75,7 @@ export function rankRecords(records, query, filters = {}, fallback) {
         }
     }
 
-    if (normalized) {
+    if (normalized || converted) {
         matches.sort((a, b) => b.score - a.score
             || (a.fallbackScore ?? 0) - (b.fallbackScore ?? 0)
             || a.record.title.localeCompare(b.record.title, 'ar')
@@ -108,7 +123,7 @@ function resultRow({ record, excerpt }) {
     return row;
 }
 
-export function mountLibrarySearch({ root, results, browse, featured, records, shortcut, fallback, renderBrowse }) {
+export function mountLibrarySearch({ root, results, browse, featured, records, shortcut, fallback, renderBrowse, translateCopticKey }) {
     const field = root.querySelector('textarea');
     const status = root.querySelector('[data-search-status]');
     const clear = root.querySelector('[data-search-clear]');
@@ -121,7 +136,7 @@ export function mountLibrarySearch({ root, results, browse, featured, records, s
         const query = field.value.trim();
         const filters = Object.fromEntries(selects.map(select => [select.dataset.searchFilter, select.value]));
         const activeFilters = Object.values(filters).filter(Boolean).length;
-        const matches = rankRecords(indexed, query, filters, fallback);
+        const matches = rankRecords(indexed, query, filters, fallback, translateCopticKey);
         const searching = query !== '';
 
         clear.classList.toggle('d-none', !searching);

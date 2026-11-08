@@ -245,8 +245,9 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/elearning/legacy-coptic-converter.php
     <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
     <script src="/js/search-engine.js?v=2"></script>
+    <script src="/elearning/js/coptic-keyboard.js"></script>
     <script type="module">
-        import { mountLibrarySearch } from '/js/library-search.js?v=2';
+        import { mountLibrarySearch } from '/js/library-search.js?v=3';
 
         const browse = document.getElementById('al7anGrid');
         const librarySearch = mountLibrarySearch({
@@ -260,6 +261,7 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/elearning/legacy-coptic-converter.php
             })),
             shortcut: document.querySelector('[data-library-search-shortcut]'),
             fallback: window.LocalSearch,
+            translateCopticKey: window.CopticKeyboard?.translate,
         });
         window.searchTable = query => {
             if (!librarySearch.setFilter('occasion', query)) librarySearch.search(query);
