@@ -1,4 +1,8 @@
-<?php include("php/coptic-start.php"); ?>
+<?php
+require 'php/coptic-start.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/elearning/legacy-coptic-converter.php';
+$copticPassageIndex = json_decode(file_get_contents(__DIR__ . '/php/coptic-search-passages.json'), true) ?? [];
+?>
 
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -245,7 +249,7 @@
 
                     <!-- Start Articles search -->
                     <h2 class="fw-normal">كل الدروس</h2>
-                    <div data-article-library-browse="درس" dir="ltr" class="card p-3 mb-5">
+                    <div data-article-library-browse="درس" data-coptic-search dir="ltr" class="card p-3 mb-5">
                         <table dir="rtl" class="table-lg w-100" id="articleTable">
                             <thead class="d-none">
                                 <tr><th>الدرس</th></tr>
@@ -253,6 +257,9 @@
                             <tbody>
                                 <?php
                                 while ($rowEntry = $resultArticles->fetch_assoc()) {
+                                    $bodyFile = basename($rowEntry['DarsBodyHTML'] ?? '');
+                                    $passages = $copticPassageIndex[$bodyFile] ?? [];
+                                    $unicodePassages = array_filter(array_map('elearning_convert_avva_shenouda', $passages), 'is_string');
                                     $searchRecord = $encodeLibrarySearchRecord([
                                         'id' => (string) $rowEntry['DarsID'],
                                         'title' => $rowEntry['DarsTitle'],
@@ -260,6 +267,7 @@
                                         'metadata' => 'المستوى ' . $rowEntry['DifficultyLevel'],
                                         'keywords' => $rowEntry['Keywords'] ?? '',
                                         'preview' => $rowEntry['DarsHeadline'] ?? '',
+                                        'copticPassages' => array_values(array_unique(array_merge($unicodePassages, $passages))),
                                     ]);
                                     echo '<tr data-library-record="' . $searchRecord . '"><td class="border-top border-bottom py-4">';
                                     include $_SERVER['DOCUMENT_ROOT'] . '/cards/copticEntry.php';
@@ -347,7 +355,8 @@
     <!-- MDBootstrap Datatables  -->
     <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
 
-    <script type="module" src="/js/article-library-search.js?v=2"></script>
+    <script src="/elearning/js/coptic-keyboard.js"></script>
+    <script type="module" src="/js/article-library-search.js?v=3"></script>
     <script>
         function showTab(tabId) {
             const tab = document.getElementById('ex3-tab-' + tabId);
