@@ -589,7 +589,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     </script>
     <?php if ($hasCrosswordAssets): ?>
         <script src="/elearning/js/coptic-keyboard.js?v=2"></script>
-        <script src="/elearning/js/elearning-lesson-crossword.js?v=6"></script>
+        <script src="/elearning/js/elearning-lesson-crossword.js?v=7"></script>
     <?php endif; ?>
     <script src="/elearning/js/elearning-reader.js?v=19"></script>
     <?php if ($copticWritingActivity !== null): ?>
