@@ -1,4 +1,4 @@
-import { mountLibrarySearch } from './library-search.js?v=2';
+import { mountLibrarySearch } from './library-search.js?v=3';
 
 const browse = document.querySelector('[data-article-library-browse]');
 const articleTable = browse.querySelector('table');
@@ -21,7 +21,7 @@ const records = Array.from(articleTable.querySelectorAll('[data-library-record]'
         keywords: plainText(record.keywords),
         metadata: plainText(record.metadata),
         preview,
-        body: [preview, ...(record.body ?? []).map(plainText)].filter(Boolean),
+        body: [preview, ...(record.body ?? []).map(plainText), ...(record.copticPassages ?? [])].filter(Boolean),
         element,
     };
 });
@@ -56,6 +56,7 @@ const librarySearch = mountLibrarySearch({
     records,
     shortcut: document.querySelector('[data-library-search-shortcut]'),
     fallback: window.LocalSearch,
+    translateCopticKey: browse.hasAttribute('data-coptic-search') ? window.CopticKeyboard?.translate : undefined,
     renderBrowse: categoryColumn ? ({ category }) => {
         const pattern = category ? '^' + $.fn.dataTable.util.escapeRegex(category) + '$' : '';
         if (categoryColumn.search() !== pattern) categoryColumn.search(pattern, true, false).draw();

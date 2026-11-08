@@ -18,6 +18,14 @@ Bible Summary and Cartoon preserve their canonical book order when browsing and 
 
 Maktabty includes book authors, language, genre, and the same page-count ranges shown on its browse cards. Coptic searches lesson titles, headlines, and keywords from above the level tabs, with the paginated lesson list in the statistics tab.
 
+Coptic also searches passages marked `coptic-text` in the cached lesson HTML. The generated index is keyed by the lesson body filename, and the PHP page indexes the original passage and its Unicode form when the existing converter can convert it. Coptic and Al7an both accept legacy Avva Shenouda keystrokes against Unicode passages. Direct matches rank ahead of converted matches.
+
+Regenerate the lesson passage index from the repository root after refreshing the cached lesson HTML.
+
+```sh
+python scripts/generate-coptic-search-passages.py cdn/content/articles/Coptic madraset-elshamamsa.com/articles/html/php/coptic-search-passages.json
+```
+
 For a paginated article library, render the shared controls and mark the browse container with `data-article-library-browse`. Use the attribute value as the Arabic noun for the pagination count. Add an encoded `data-library-record` to each table row with the article's ID, title, URL, and optional summary preview, keywords, metadata label, and `body` array of additional searchable passages. Mark query shortcuts with `data-article-search-shortcut` and a `?q=` link. Taqs also supplies a category select and a hidden DataTables category column, marked with `data-article-category-column` on the table, to support exact category filtering.
 
 To adopt shared search, render the controls with the library's filter options and provide each record's ID, title, URL, and browse element. Pass optional aliases, keywords, body passages, a preview, and a metadata label. A library with its own pagination can provide a browse callback that applies the active filters without reordering ranked results.
