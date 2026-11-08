@@ -24,6 +24,32 @@ echo '
 <link rel="icon" href="https://madraset-elshamamsa.com/favicon.ico" type="image/x-icon" />
 <link rel="manifest" href="https://madraset-elshamamsa.com/manifest.json"/>';
 
+// iOS matches startup PNGs by logical screen dimensions, scale, and orientation.
+$iphoneStartupSizes = [
+    [375, 667, 2],
+    [360, 780, 3],
+    [375, 812, 3],
+    [390, 844, 3],
+    [393, 852, 3],
+    [402, 874, 3],
+    [420, 912, 3],
+    [428, 926, 3],
+    [430, 932, 3],
+    [440, 956, 3],
+    [466, 678, 3],
+    [626, 890, 3],
+];
+foreach ($iphoneStartupSizes as [$width, $height, $scale]) {
+    printf(
+        "\n" . '<link rel="apple-touch-startup-image" href="https://assets.madraset-elshamamsa.com/images/pwa/startup/iphone-%dx%d-v2.png" media="(device-width: %dpx) and (device-height: %dpx) and (-webkit-device-pixel-ratio: %d) and (orientation: portrait)">',
+        $width * $scale,
+        $height * $scale,
+        $width,
+        $height,
+        $scale
+    );
+}
+
 echo csrf_meta('default');
 
 vite_head_tags();

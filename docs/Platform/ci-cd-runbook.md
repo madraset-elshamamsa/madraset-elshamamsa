@@ -67,6 +67,19 @@ public manifest checks use a browser-like user agent and log runner-only 403
 responses as warnings. SFTP manifest equality and the concrete R2 asset URLs
 remain strict deployment checks and must all succeed.
 
+### iPhone startup images
+
+The release packages the versioned PNGs from `pwa/startup/` and uploads the
+entries listed in `site-cdn-assets.json` to `images/pwa/startup/` on the asset
+CDN before deploying PHP. Incremental SFTP releases omit the PNGs. A full
+SFTP fallback can also copy them as part of the complete release artifact.
+
+Each PNG is cached for one year as immutable. When its artwork changes,
+increment the filename version in the shared head and CDN manifest. Retain
+earlier CDN objects for installed clients and rollbacks. After release, check
+that the startup URLs serve the matching PNGs, then install the site from
+Safari and cold-launch it from the Home Screen in portrait.
+
 ## Rollback
 
 Run **Roll back production** with the run ID of a successful **Deploy
