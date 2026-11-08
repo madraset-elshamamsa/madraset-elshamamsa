@@ -107,6 +107,11 @@ if (($lesson['school_url'] ?? '') === 'al7an') {
     $lessonContent = elearning_apply_al7an_coptic_direction($lessonContent);
 }
 $crosswordPractice=elearning_coptic_crossword_practice($lessonId,$lesson,$lessonContent);
+$taqsCrosswordCourse = ($lesson['school_url'] ?? '') === 'taqs'
+    && ($lesson['course_url'] ?? '') === 'taqs-primary-3-4';
+if ($taqsCrosswordCourse && $lessonId === 1076 && trim(strip_tags($lessonContent)) !== '') {
+    $crosswordPractice = json_decode(file_get_contents(__DIR__ . '/../taqs-crossword-1076-practice.json'), true, 64, JSON_THROW_ON_ERROR);
+}
 // The quiz API controls whether the graded tab is offered to this learner.
 $crosswordQuizLessons = [
     1061 => ['coptic-e3dady', 'coptic-e3dady-numbers'],
@@ -118,6 +123,7 @@ $hasCrosswordQuizTab = $crosswordQuizLesson !== null
     && ($lesson['school_url'] ?? '') === 'coptic'
     && ($lesson['course_url'] ?? '') === $crosswordQuizLesson[0]
     && ($lesson['content_path'] ?? '') === "elearning/{$crosswordQuizLesson[0]}/{$crosswordQuizLesson[1]}.html";
+$hasCrosswordQuizTab = $hasCrosswordQuizTab || ($taqsCrosswordCourse && $lessonId === 1091);
 $hasCrosswordAssets = $crosswordPractice !== null || $hasCrosswordQuizTab;
 $hasAlphaActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])alpha\1/', $lessonContent) === 1;
 $hasLettersActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])letters\1/', $lessonContent) === 1;
@@ -159,9 +165,9 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         content="https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=<?php echo $lessonId; ?>" />
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
-    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=15" />
+    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=16" />
     <?php if ($hasCrosswordAssets): ?>
-        <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=8" />
+        <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=9" />
     <?php endif; ?>
     <?php if ($hasAlphaActivity): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-alpha.css?v=1" />
@@ -587,11 +593,12 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
             'loginUrl' => '/login.php?redirect=' . urlencode('/elearning/Lessons/reader.php?id=' . $lessonId)
         ], JSON_UNESCAPED_SLASHES); ?>;
     </script>
+    <script src="/elearning/js/elearning-quiz-celebration.js?v=1"></script>
     <?php if ($hasCrosswordAssets): ?>
         <script src="/elearning/js/coptic-keyboard.js?v=2"></script>
-        <script src="/elearning/js/elearning-lesson-crossword.js?v=7"></script>
+        <script src="/elearning/js/elearning-lesson-crossword.js?v=8"></script>
     <?php endif; ?>
-    <script src="/elearning/js/elearning-reader.js?v=19"></script>
+    <script src="/elearning/js/elearning-reader.js?v=20"></script>
     <?php if ($copticWritingActivity !== null): ?>
         <?php if (!$hasCrosswordAssets): ?><script src="/elearning/js/coptic-keyboard.js?v=2" defer></script><?php endif; ?>
         <script src="/elearning/js/elearning-coptic-writing.js?v=2" defer></script>

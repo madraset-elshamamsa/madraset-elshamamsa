@@ -621,3 +621,11 @@
 
 /* MDB has no minimum touch target utility for the enrollment action. */
 #el-reader-wrap [data-enrollment-course] { min-height: 44px; }
+
+/* MDB has no confetti primitive: mirror the Cross Sign writing exercise's bounded, non-interactive celebration. */
+.el-quiz-confetti { position:fixed; inset:0; z-index:1100; pointer-events:none; overflow:hidden; }
+.el-quiz-confetti span { position:absolute; left:var(--x); top:var(--y); width:.45rem; height:.8rem; background:var(--mdb-primary); animation:el-quiz-confetti-fall 2.8s ease-out forwards; }
+.el-quiz-confetti span:nth-child(3n) { background:var(--mdb-success); }
+.el-quiz-confetti span:nth-child(3n + 1) { background:var(--mdb-warning); }
+@keyframes el-quiz-confetti-fall { from { opacity:1; transform:translate(0,0) rotate(0); } to { opacity:0; transform:translate(var(--dx),65vh) rotate(540deg); } }
+@media(prefers-reduced-motion:reduce) { .el-quiz-confetti { display:none; } }

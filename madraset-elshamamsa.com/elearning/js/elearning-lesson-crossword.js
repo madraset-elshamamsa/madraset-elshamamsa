@@ -5,17 +5,18 @@
     const glyphs=s=>[...new Intl.Segmenter('cop',{granularity:'grapheme'}).segment(s.normalize('NFC').replace(/\s/gu,''))].map(x=>x.segment);
     const base=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
     const marks=s=>[...s.normalize('NFD')].filter(c=>/\p{M}/u.test(c)).sort().join('');
-    const correct=(a,b)=>base(a)===base(b)&&(!marks(a)||marks(a)===marks(b));
+    const arabicLetter=text=>text.normalize('NFC').replace(/[\u0640\u064b-\u0652\u0670]/gu,'');
+    const copticCorrect=(a,b)=>base(a)===base(b)&&(!marks(a)||marks(a)===marks(b));
     let current=null;
     function mount(host,q,{practice=false,reload=()=>{},restored=null}={}) {
         current?.destroy();
+        const arabic=q.policy==='arabic-words-v1';
+        const correct=arabic?(actual,expected)=>arabicLetter(actual)===arabicLetter(expected):copticCorrect;
         const abort=new AbortController(),signal=abort.signal;
         const root=make('div',null,'el-lesson-crossword');host.replaceChildren(root);
         const completion=make('p','أحسنت! أكملت الكلمات المتقاطعة كلها 🎉','alert alert-success');completion.hidden=true;completion.setAttribute('role','status');
-        const confetti=make('div',null,'el-lesson-crossword__confetti');confetti.setAttribute('aria-hidden','true');
-        const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
         const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-        let audioContext,soundEnabled=true,soundRequest=0,celebrated=false,celebrationTimer,audioTimer,audioNeedsReset=false;
+        let audioContext,soundEnabled=true,soundRequest=0,celebrated=false,audioTimer,audioNeedsReset=false;
         const audioStatus=make('p','','small mb-0');audioStatus.dataset.crosswordAudioStatus='';audioStatus.setAttribute('role','status');audioStatus.setAttribute('aria-live','polite');
         const voices=new Set();
         try{soundEnabled=localStorage.getItem('el-crossword-sound')!=='off';}catch(_){}
@@ -59,15 +60,15 @@
                 voice.onended=()=>{voices.delete(voice);voice.disconnect();gain.disconnect();};voice.start(start);voice.stop(start+.16);
             });
         }
-        function clearCelebration(){clearTimeout(celebrationTimer);confetti.replaceChildren();}
-        const heading=make('h3',q.title,'h5'),intro=make('p',practice?'اقرأ التلميح واكتب بالقبطي. تقدر تحاول تاني.':'أكمل الشبكة ثم سلّم إجاباتك. كل كلمة لها نفس الدرجة؛ الجنكم الناقص لا يخصم درجات.','mb-3');
+        function clearCelebration(){window.ElearningQuizCelebration.clear(root);}
+        const heading=make('h3',q.title,'h5'),intro=make('p',arabic?(practice?'اقرأ التلميح واكتب بالعربي. تقدر تحاول تاني.':'أكمل الشبكة بالعربي ثم سلّم إجاباتك. كل كلمة لها نفس الدرجة.'):(practice?'اقرأ التلميح واكتب بالقبطي. تقدر تحاول تاني.':'أكمل الشبكة ثم سلّم إجاباتك. كل كلمة لها نفس الدرجة؛ الجنكم الناقص لا يخصم درجات.'),'mb-3');
         const status=make('p','','small'),notice=make('p','','mt-3');notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');
         const layout=make('div',null,'row g-3'),clues=make('div',null,'col-12 col-lg-5'),boardWrap=make('div',null,'col-12 col-lg-7 order-first order-lg-last');
         const scroller=make('div',null,'el-lesson-crossword__scroll border rounded p-2'),board=make('div',null,'el-lesson-crossword__grid');board.dir='ltr';
         scroller.append(board);boardWrap.append(scroller);layout.append(clues,boardWrap);
         const activeClue=make('p','','fw-bold my-3'),controls=make('div',null,'d-flex gap-2 flex-wrap my-3'),results=make('div');
         const dock=make('div',null,'el-lesson-crossword__dock card'),keyboardHost=make('div',null,'el-writing__keyboard'),space=make('div');dock.hidden=true;dock.append(keyboardHost);
-        boardWrap.prepend(activeClue);root.append(heading,intro,status,completion,layout,notice,controls,audioStatus,results,space,dock,confetti);
+        boardWrap.prepend(activeClue);root.append(heading,intro,status,completion,layout,notice,controls,audioStatus,results,space,dock);
         root.addEventListener('click',primeAudio,{capture:true,signal});
         root.addEventListener('keydown',event=>{if(!event.repeat&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&(event.key==='Enter'||event.key===' '||window.CopticKeyboard.translate(event.key)))primeAudio();},{capture:true,signal});
         const cells=practice?Object.keys(q.cells):q.cells,prefills=practice?Object.fromEntries(q.prefills.map(p=>[p,q.cells[p]])):q.prefills;
@@ -82,28 +83,20 @@
         const complete=()=>cells.every(p=>values[p]&&correct(values[p],q.cells[p]));
         function celebrate(){
             celebrated=true;sound('complete');dock.hidden=true;resize();
-            say('أحسنت! أكملت الكلمات المتقاطعة كلها. تقدر ترجع تضيف الجنكم الناقص لو حبيت.');
-            showConfetti();
-        }
-        function showConfetti(){
-            clearCelebration();
-            if(reducedMotion.matches||document.hidden||root.closest('[hidden]'))return;
-            for(let i=0;i<54;i++){
-                const particle=make('span');particle.style.setProperty('--x',`${(i%9+.5)*100/9}%`);particle.style.setProperty('--y',`${Math.floor(i/9)*9}%`);particle.style.setProperty('--dx',`${(i%5-2)*20}px`);confetti.append(particle);
-            }
-            celebrationTimer=setTimeout(()=>confetti.replaceChildren(),3000);
+            say(arabic?'أحسنت! أكملت الكلمات المتقاطعة كلها.':'أحسنت! أكملت الكلمات المتقاطعة كلها. تقدر ترجع تضيف الجنكم الناقص لو حبيت.');
+            window.ElearningQuizCelebration.play(root);
         }
         function say(text){notice.textContent=text;}
-        function focus(){inputs.get(selected)?.focus({preventScroll:true});inputs.get(selected)?.scrollIntoView({block:'nearest',inline:'nearest'});const b=inputs.get(selected)?.getBoundingClientRect(),d=dock.getBoundingClientRect();if(b&&!dock.hidden&&b.bottom>d.top-8)window.scrollBy({top:b.bottom-d.top+8,behavior:'instant'});}
+        function focus(){const cell=inputs.get(selected);(arabic?cell?.lastChild:cell)?.focus({preventScroll:true});inputs.get(selected)?.scrollIntoView({block:'nearest',inline:'nearest'});const b=inputs.get(selected)?.getBoundingClientRect(),d=dock.getBoundingClientRect();if(b&&!dock.hidden&&b.bottom>d.top-8)window.scrollBy({top:b.bottom-d.top+8,behavior:'instant'});}
         function choose(p,toggle=false){
             const options=q.words.filter(w=>w.cells.includes(p));
             if(!options.length)return;
-            const i=options.indexOf(active);active=options[i>=0?(toggle&&selected===p?(i+1)%options.length:i):0];selected=p;markPending=false;keyboard.setPending(false);paint();
+            const i=options.indexOf(active);active=options[i>=0?(toggle&&selected===p?(i+1)%options.length:i):0];selected=p;markPending=false;keyboard?.setPending(false);paint();
         }
         function next(){const i=active.cells.indexOf(selected);selected=active.cells.slice(i+1).find(editable)||selected;}
         function enter(letter){
             if(!writable()||!editable(selected))return;
-            if(markPending){letter+='̀';markPending=false;keyboard.setPending(false);}
+            if(markPending){letter+='̀';markPending=false;keyboard?.setPending(false);}
             const learning=practice||correction,wasCorrect=learning&&values[selected]&&correct(values[selected],q.cells[selected]);
             if(learning&&!correct(letter,q.cells[selected])){
                 sound('wrong');
@@ -117,24 +110,42 @@
             }
             next();paint();focus();
         }
-        function mark(){if(!writable()||!editable(selected))return;markPending=!markPending;keyboard.setPending(markPending);say(markPending?'اكتب الحرف الذي عليه الجنكم.':'تم إلغاء الجنكم.');}
-        function erase(){if(!writable()||!editable(selected))return;if(markPending){markPending=false;keyboard.setPending(false);}else if(marks(values[selected]||'')){values[selected]=base(values[selected]);}else delete values[selected];paint();focus();}
-        const keyboard=window.CopticKeyboard.mount(keyboardHost,{onCharacter:enter,onMark:mark,onDelete:erase,onClose:()=>{dock.hidden=true;resize();}});
+        function mark(){if(!writable()||!editable(selected))return;markPending=!markPending;keyboard?.setPending(markPending);say(markPending?'اكتب الحرف الذي عليه الجنكم.':'تم إلغاء الجنكم.');}
+        function erase(){if(!writable()||!editable(selected))return;if(markPending){markPending=false;keyboard?.setPending(false);}else if(marks(values[selected]||'')){values[selected]=base(values[selected]);}else delete values[selected];paint();focus();}
+        const keyboard=arabic?null:window.CopticKeyboard.mount(keyboardHost,{onCharacter:enter,onMark:mark,onDelete:erase,onClose:()=>{dock.hidden=true;resize();}});
         const soundToggle=make('button',null,'btn btn-outline-secondary btn-sm');soundToggle.type='button';
         function updateSound(){soundToggle.textContent=AudioContextClass?(soundEnabled?'الصوت: مفعّل':'الصوت: مكتوم'):'الصوت غير متاح';soundToggle.setAttribute('aria-label',soundEnabled?'كتم الصوت':'تشغيل الصوت');soundToggle.setAttribute('aria-pressed',String(soundEnabled));soundToggle.disabled=!AudioContextClass;if(testSound){testSound.textContent=soundEnabled?'جرّب الصوت':'تشغيل الصوت وتجربته';testSound.disabled=!AudioContextClass;}}
         function saveSound(){try{localStorage.setItem('el-crossword-sound',soundEnabled?'on':'off');}catch(_){}updateSound();}
         soundToggle.addEventListener('click',()=>{soundEnabled=!soundEnabled;stopSounds();audioStatus.textContent='';saveSound();if(soundEnabled)primeAudio();},{signal});
-        keyboardHost.querySelector('.el-writing__keyboard-tools').append(soundToggle);
+        if(arabic)controls.append(soundToggle);else keyboardHost.querySelector('.el-writing__keyboard-tools').append(soundToggle);
         const xs=cells.map(p=>Number(p.split(',')[0])),ys=cells.map(p=>Number(p.split(',')[1])),minX=Math.min(...xs),minY=Math.min(...ys);
         board.style.gridTemplateColumns=`repeat(${Math.max(...xs)-minX+1},var(--el-crossword-cell))`;
         board.style.gridTemplateRows=`repeat(${Math.max(...ys)-minY+1},var(--el-crossword-cell))`;
         const starts=new Map(q.words.map(w=>[w.cells[0],w.number]));
-        for(const p of cells){const [x,y]=p.split(',').map(Number),b=make('button',null,'el-lesson-crossword__cell border rounded');b.type='button';b.lang='cop';b.dataset.position=p;b.style.gridColumn=String(x-minX+1);b.style.gridRow=String(y-minY+1);
-            const number=make('small',starts.has(p)?String(starts.get(p)):'');number.setAttribute('aria-hidden','true');const text=make('span');b.append(number,text);b.addEventListener('click',()=>{choose(p,true);if(writable()){dock.hidden=false;resize();}focus();},{signal});board.append(b);inputs.set(p,b);}
+        for(const p of cells){
+            const [x,y]=p.split(',').map(Number),b=make(arabic?'div':'button',null,'el-lesson-crossword__cell border rounded');
+            if(!arabic)b.type='button';
+            b.lang=arabic?'ar':'cop';b.dataset.position=p;b.style.gridColumn=String(x-minX+1);b.style.gridRow=String(y-minY+1);
+            const number=make('small',starts.has(p)?String(starts.get(p)):'');number.setAttribute('aria-hidden','true');
+            const text=make(arabic?'input':'span');
+            if(arabic){
+                text.type='text';text.dir='rtl';text.dataset.position=p;text.autocomplete='off';text.spellcheck=false;
+                text.addEventListener('focus',()=>{if(selected!==p)choose(p);text.select();},{signal});
+                text.addEventListener('input',event=>{
+                    if(event.isComposing||!writable()||!editable(p))return;
+                    if(selected!==p)choose(p);
+                    const letter=arabicLetter(text.value).slice(-1);
+                    if(!letter){delete values[p];paint();return;}
+                    if(/^[\u0621-\u063a\u0641-\u064a]$/u.test(letter))enter(letter);else paint();
+                },{signal});
+                text.addEventListener('click',()=>{choose(p,true);text.select();},{signal});
+            }else b.addEventListener('click',()=>{choose(p,true);if(writable()){dock.hidden=false;resize();}focus();},{signal});
+            b.append(number,text);board.append(b);inputs.set(p,b);
+        }
         for(const direction of ['across','down']){clues.append(make('h4',direction==='across'?'أفقي':'رأسي','h6 mt-3'));for(const w of q.words.filter(w=>w.direction===direction)){const b=make('button',`${w.number}. ${w.clue}`,'btn btn-outline-primary d-block w-100 text-end mb-2');b.type='button';b.addEventListener('click',()=>{active=w;choose(w.cells.find(editable)||w.cells[0]);focus();},{signal});clues.append(b);clueButtons.set(w.id,b);}}
-        if(practice&&q.support==='bank'){const bank=make('p',q.words.map(w=>w.answer).sort((a,b)=>a.localeCompare(b)).join(' · '),'el-writing__cop border rounded p-3');bank.dir='ltr';bank.lang='cop';root.insertBefore(bank,layout);}
+        if(practice&&q.support==='bank'){const bank=make('p',q.words.map(w=>w.answer).sort((a,b)=>a.localeCompare(b)).join(' · '),arabic?'border rounded p-3':'el-writing__cop border rounded p-3');bank.dir=arabic?'rtl':'ltr';bank.lang=arabic?'ar':'cop';root.insertBefore(bank,layout);}
         function button(text,action,cls='btn btn-outline-primary'){const b=make('button',text,cls);b.type='button';b.addEventListener('click',action,{signal});controls.append(b);return b;}
-        const showKeyboard=button('لوحة الحروف',()=>{dock.hidden=!dock.hidden;resize();});
+        const showKeyboard=arabic?null:button('لوحة الحروف',()=>{dock.hidden=!dock.hidden;resize();});
         const testSound=practice?button('جرّب الصوت',()=>{if(!soundEnabled){soundEnabled=true;saveSound();}sound('test');},'btn btn-outline-secondary'):null;
         updateSound();
         const audioTools=make('div',null,'d-flex gap-2 flex-wrap align-items-center mb-3');
@@ -148,21 +159,21 @@
         function paint(){
             completion.hidden=!(practice||correction)||!celebrated||!complete();
             activeClue.textContent=`${active.number} · ${active.direction==='across'?'أفقي':'رأسي'}: ${active.clue}`;
-            for(const [p,b]of inputs){b.lastChild.textContent=values[p]||'·';b.tabIndex=p===selected?0:-1;b.dataset.active=String(active.cells.includes(p));b.dataset.selected=String(p===selected);b.dataset.prefilled=String(!editable(p));
+            for(const [p,b]of inputs){const control=arabic?b.lastChild:b;if(arabic){control.value=values[p]||'';control.readOnly=!writable()||!editable(p);}else b.lastChild.textContent=values[p]||'·';control.tabIndex=p===selected?0:-1;b.dataset.active=String(active.cells.includes(p));b.dataset.selected=String(p===selected);b.dataset.prefilled=String(!editable(p));
                 b.dataset.state=(practice||correction)&&values[p]?(correct(values[p],q.cells[p])?'correct':'retry'):'';
-                b.setAttribute('aria-label',`${q.words.filter(w=>w.cells.includes(p)).map(w=>`${w.number} ${w.direction==='across'?'أفقي':'رأسي'}`).join(' / ')}: ${values[p]||'فارغ'}${!editable(p)?'، حرف معطى':''}${b.dataset.state==='retry'?'، جرّب مرة أخرى':''}`);b.setAttribute('aria-current',String(p===selected));}
+                control.setAttribute('aria-label',`${q.words.filter(w=>w.cells.includes(p)).map(w=>`${w.number} ${w.direction==='across'?'أفقي':'رأسي'}`).join(' / ')}: ${values[p]||'فارغ'}${!editable(p)?'، حرف معطى':''}${b.dataset.state==='retry'?'، جرّب مرة أخرى':''}`);control.setAttribute('aria-current',String(p===selected));}
             for(const w of q.words)clueButtons.get(w.id).setAttribute('aria-current',String(w===active));
             status.textContent=`المربعات المكتوبة: ${cells.filter(p=>values[p]).length} / ${cells.length}`+(practice?'':` · متبقي ${q.attempts_remaining} من ${q.max_attempts} محاولات`);
             if(submit){submit.disabled=busy||(!pending&&(!!result||q.attempts_remaining===0||cells.some(p=>!values[p])));submit.textContent=pending?'تأكيد الإرسال السابق':'تسليم الاختبار';}
-            showKeyboard.disabled=!writable();root.setAttribute('aria-busy',String(busy));
+            if(showKeyboard)showKeyboard.disabled=!writable();root.setAttribute('aria-busy',String(busy));
         }
-        function answerLine(label,value){const p=make('p',label),cop=make('bdi',value,'el-writing__cop');cop.dir='ltr';cop.lang='cop';p.append(cop);return p;}
+        function answerLine(label,value){const p=make('p',label),cop=make('bdi',value,arabic?'':'el-writing__cop');cop.dir=arabic?'rtl':'ltr';cop.lang=arabic?'ar':'cop';p.append(cop);return p;}
         function showResult(r){result=JSON.parse(JSON.stringify(r));Object.freeze(result);Object.assign(values,r.submitted_grid);pending=null;correction=false;dock.hidden=true;resize();
             results.replaceChildren(make('h4',`النتيجة المحفوظة: ${Number(r.score_percentage).toFixed(1)}٪`,'h5'),make('p',`${r.correct_words} / ${r.total_words} كلمات صحيحة · دقة الحروف: ${Number(r.letter_accuracy).toFixed(1)}٪`));
             for(const f of r.feedback){const item=make('div',null,'border rounded p-3 mb-2');item.append(make('p',f.clue,'fw-bold'),make('p',f.correct?'صحيحة ✓':'راجع الإجابة'),answerLine('إجابتك: ',f.submitted),answerLine('الإجابة: ',f.expected));if(!f.scored)item.append(make('p','الكلمة المعطاة بالكامل لا تدخل في الدرجة.'));results.append(item);}
             if(r.missing_marks)results.append(make('p','لاحظ الجنكم في الإجابات؛ لا توجد درجات مخصومة بسبب الجنكم الناقص.'));
             again.hidden=q.attempts_remaining<1;practise.hidden=false;say('تم حفظ إجاباتك ودرجتك. التدريب على التصحيح لا يغيّر النتيجة.');paint();
-            if(r.replayed===false&&Number(r.score_percentage)===100)showConfetti();
+            window.ElearningQuizCelebration.saved(root,r);
         }
         function send(){
             if(busy||result)return;
@@ -174,6 +185,7 @@
             }).catch(e=>{if(signal.aborted)return;busy=false;refresh.hidden=![400,409].includes(e.status);say([400,401,403,404,409].includes(e.status)?'حالة الحساب أو الاختبار اتغيّرت. راجع اختباراتي ثم حدّث الاختبار والمحاولات، أو أكّد الإرسال السابق.':'تعذّر تأكيد الحفظ. اضغط تأكيد الإرسال السابق بنفس الإجابات؛ لن تُحسب محاولة إضافية.');paint();});
         }
         root.addEventListener('keydown',e=>{if(!inputs.has(e.target.dataset.position)||e.ctrlKey||e.metaKey||e.altKey)return;const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(delta){e.preventDefault();const [x,y]=selected.split(',').map(Number),p=`${x+delta[0]},${y+delta[1]}`;if(inputs.has(p)){choose(p);focus();}return;}
+            if(arabic)return;
             if(['Backspace','Delete'].includes(e.key)){e.preventDefault();erase();return;}if(e.key==='Escape'){dock.hidden=true;resize();return;}const c=window.CopticKeyboard.translate(e.key);if(c&&!e.repeat){e.preventDefault();if(c==='̀')mark();else enter(c);}
         },{signal});
         function resize(){const height=dock.hidden?0:dock.getBoundingClientRect().height;space.style.height=height?`${height+16}px`:'0';root.style.setProperty('--el-crossword-dock',`${height}px`);}
@@ -212,7 +224,7 @@
             window.addEventListener('hashchange',()=>showView(true),{signal});
             navigation.hidden=false;showView(['#lesson','#crossword','#el-crossword-practice'].includes(location.hash));
         }
-        current={host,pause(){dock.hidden=true;resize();stopSounds();clearCelebration();},destroy(){abort.abort();stopSounds();clearCelebration();if(audioContext)audioContext.close().catch(()=>{});observer.disconnect();visibility.disconnect();keyboard.destroy();if(hasViews){navigation.hidden=true;lessonPanel.hidden=false;practicePanel.hidden=false;if(reader)delete reader.dataset.elCrosswordActive;}}};
+        current={host,pause(){dock.hidden=true;resize();stopSounds();clearCelebration();},destroy(){abort.abort();stopSounds();clearCelebration();if(audioContext)audioContext.close().catch(()=>{});observer.disconnect();visibility.disconnect();keyboard?.destroy();if(hasViews){navigation.hidden=true;lessonPanel.hidden=false;practicePanel.hidden=false;if(reader)delete reader.dataset.elCrosswordActive;}}};
         if(pending){say(pending.quiz_version!==q.version?'نسخة الاختبار اتغيّرت. أكّد الإرسال السابق أولًا للتحقق من حفظ محاولتك الأصلية.':'في إرسال لسه بنتأكد منه. اضغط تأكيد الإرسال السابق.');}
         choose(active.cells.find(editable)||selected);paint();
         if(restored)showResult(restored);
