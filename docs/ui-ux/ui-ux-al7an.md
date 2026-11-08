@@ -12,6 +12,8 @@ Taqs is the second adopter. It supplies article titles, summaries, tags, categor
 
 General, Wa3zat, and Tari5Kenisa use the same article adapter as Taqs. Their topic shortcuts fill the search field, as do Wa3zat's preacher shortcuts. The adapter reads all article records before DataTables paginates them and keeps the current browse page when a text query is cleared. [Article adapter](../../madraset-elshamamsa.com/js/article-library-search.js)
 
+Aqwal Aba2, hymn reflections, and book summaries also use the article adapter. Aqwal Aba2 ranks quote text and includes the author's name. Hymn reflections include the occasion, and book summaries include their authors and category. The existing topic, author, and category shortcuts still fill the shared search field.
+
 For a paginated article library, render the shared controls and mark the browse container with `data-article-library-browse`. Use the attribute value as the Arabic noun for the pagination count. Add an encoded `data-library-record` to each table row with the article's ID, title, URL, and optional summary preview, keywords, and metadata label. Mark query shortcuts with `data-article-search-shortcut` and a `?q=` link. Taqs also supplies a category select and a hidden DataTables category column, marked with `data-article-category-column` on the table, to support exact category filtering.
 
 To adopt shared search, render the controls with the library's filter options and provide each record's ID, title, URL, and browse element. Pass optional aliases, keywords, body passages, a preview, and a metadata label. A library with its own pagination can provide a browse callback that applies the active filters without reordering ranked results.
