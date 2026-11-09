@@ -359,7 +359,7 @@ $copticPassageIndex = json_decode(file_get_contents(__DIR__ . '/php/coptic-searc
     <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
 
     <script src="/elearning/js/coptic-keyboard.js"></script>
-    <script type="module" src="/js/article-library-search.js?v=4"></script>
+    <script type="module" src="/js/article-library-search.js?v=5"></script>
     <script>
         function showTab(tabId) {
             const tab = document.getElementById('ex3-tab-' + tabId);
