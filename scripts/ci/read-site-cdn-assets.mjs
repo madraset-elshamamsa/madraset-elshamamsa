@@ -35,12 +35,18 @@ for (const entry of document.assets) {
   }
   const source = validateRelative(entry.source, 'source path');
   const r2Key = validateRelative(entry.r2Key, 'R2 key');
-  if (!r2Key.startsWith('static-js-css/')) {
-    throw new Error(`Site code asset must stay under static-js-css/: ${r2Key}`);
-  }
-  const extension = [...allowedTypes.keys()].find((suffix) => source.endsWith(suffix));
-  if (!extension || entry.contentType !== allowedTypes.get(extension)) {
-    throw new Error(`Content type does not match code asset: ${source}`);
+  if (/^pwa\/startup\/iphone-\d+x\d+-v\d+\.png$/.test(source)) {
+    if (r2Key !== `images/${source}` || entry.contentType !== 'image/png') {
+      throw new Error(`Invalid startup image mapping: ${source} -> ${r2Key}`);
+    }
+  } else {
+    if (!r2Key.startsWith('static-js-css/')) {
+      throw new Error(`Site code asset must stay under static-js-css/: ${r2Key}`);
+    }
+    const extension = [...allowedTypes.keys()].find((suffix) => source.endsWith(suffix));
+    if (!extension || entry.contentType !== allowedTypes.get(extension)) {
+      throw new Error(`Content type does not match code asset: ${source}`);
+    }
   }
   if (typeof entry.cacheControl !== 'string' || !safeCache.test(entry.cacheControl)) {
     throw new Error(`Unsafe cache control for ${source}: ${JSON.stringify(entry.cacheControl)}`);

@@ -21,6 +21,21 @@
     ادخل على صفحتنا عشان تشوف مناهجنا و كتبنا و دروسنا لكل المراحل العمرية.">
 
     <style>
+        /* Keep the launch screen styled before the app bundle is ready. */
+        #pwa-launch-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 1100;
+            display: grid;
+            place-items: center;
+            background: #4673a2;
+        }
+
+        #pwa-launch-screen img {
+            width: min(84vw, 84vh);
+            height: auto;
+        }
+
         #post-of-the-day-ad {
             margin-top: 110px;
         }
@@ -100,6 +115,42 @@
 </head>
 
 <body>
+    <template id="pwa-launch-template">
+        <div id="pwa-launch-screen" aria-hidden="true">
+            <img src="https://assets.madraset-elshamamsa.com/images/icons/icon-512x512.png" alt="" width="512" height="512">
+        </div>
+    </template>
+    <script>
+        (() => {
+            const launchUrl = new URL(location.href);
+            if (launchUrl.searchParams.get('pwa_launch') !== '1') return;
+
+            launchUrl.searchParams.delete('pwa_launch');
+            history.replaceState(history.state, '', launchUrl);
+
+            const isAndroid = navigator.userAgentData?.platform === 'Android'
+                || /\bAndroid\b/.test(navigator.userAgent);
+            if (!isAndroid || !matchMedia('(display-mode: standalone)').matches) return;
+
+            const screen = document.getElementById('pwa-launch-template').content.firstElementChild.cloneNode(true);
+            document.body.prepend(screen);
+
+            const timeout = setTimeout(dismiss, 2500);
+            function dismiss() {
+                clearTimeout(timeout);
+                screen.remove();
+            }
+
+            const pageReady = new Promise(resolve => {
+                document.addEventListener('DOMContentLoaded', resolve, { once: true });
+            });
+            // Give the decoded logo a brief moment on screen, even when the page loads quickly.
+            const logoShown = screen.querySelector('img').decode().then(
+                () => new Promise(resolve => setTimeout(resolve, 250))
+            );
+            Promise.all([pageReady, logoShown]).then(dismiss, dismiss);
+        })();
+    </script>
     <header>
         <?php include("common/top-navbar.php"); ?>
     </header>

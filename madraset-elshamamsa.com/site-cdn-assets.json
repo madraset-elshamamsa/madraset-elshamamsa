@@ -144,6 +144,78 @@
       "r2Key": "static-js-css/elearning/elearning-sequence.js",
       "contentType": "text/javascript; charset=utf-8",
       "cacheControl": "public, max-age=14400"
+    },
+    {
+      "source": "pwa/startup/iphone-750x1334-v2.png",
+      "r2Key": "images/pwa/startup/iphone-750x1334-v2.png",
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "pwa/startup/iphone-1080x2340-v2.png",
+      "r2Key": "images/pwa/startup/iphone-1080x2340-v2.png",
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "pwa/startup/iphone-1125x2436-v2.png",
+      "r2Key": "images/pwa/startup/iphone-1125x2436-v2.png",
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "pwa/startup/iphone-1170x2532-v2.png",
+      "r2Key": "images/pwa/startup/iphone-1170x2532-v2.png",
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "pwa/startup/iphone-1179x2556-v2.png",
+      "r2Key": "images/pwa/startup/iphone-1179x2556-v2.png",
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "pwa/startup/iphone-1206x2622-v2.png",
+      "r2Key": "images/pwa/startup/iphone-1206x2622-v2.png",
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "pwa/startup/iphone-1260x2736-v2.png",
+      "r2Key": "images/pwa/startup/iphone-1260x2736-v2.png",
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "pwa/startup/iphone-1284x2778-v2.png",
+      "r2Key": "images/pwa/startup/iphone-1284x2778-v2.png",
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "pwa/startup/iphone-1290x2796-v2.png",
+      "r2Key": "images/pwa/startup/iphone-1290x2796-v2.png",
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "pwa/startup/iphone-1320x2868-v2.png",
+      "r2Key": "images/pwa/startup/iphone-1320x2868-v2.png",
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "pwa/startup/iphone-1398x2034-v2.png",
+      "r2Key": "images/pwa/startup/iphone-1398x2034-v2.png",
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=31536000, immutable"
+    },
+    {
+      "source": "pwa/startup/iphone-1878x2670-v2.png",
+      "r2Key": "images/pwa/startup/iphone-1878x2670-v2.png",
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=31536000, immutable"
     }
   ]
 }

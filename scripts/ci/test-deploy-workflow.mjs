@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-test('release includes only pilot artwork and the exact learner portrait sheet', () => {
+test('release includes only pilot artwork, the learner portrait sheet, and iPhone startup images', () => {
   const script = readFileSync('scripts/ci/prepare-site-release.sh', 'utf8');
   const pilotInclude = "--include '/elearning/assets/journeys/coptic-primary-1-2/*.webp'";
   assert.ok(script.includes(pilotInclude), 'pilot artwork must be packaged');
@@ -11,7 +11,10 @@ test('release includes only pilot artwork and the exact learner portrait sheet',
   const avatarInclude = "--include '/elearning/assets/avatars/egyptian-children-v1.webp'";
   assert.ok(script.includes(avatarInclude), 'learner portraits must be packaged');
   assert.ok(script.indexOf(avatarInclude) < script.indexOf("--exclude '**/*.webp'"));
-  assert.equal((script.match(/--include /g) || []).length, 2, 'do not broaden media inclusion');
+  const startupInclude = "--include '/pwa/startup/iphone-*-v*.png'";
+  assert.ok(script.includes(startupInclude), 'startup images must be packaged for the CDN');
+  assert.ok(script.indexOf(startupInclude) < script.indexOf("--exclude '**/*.png'"));
+  assert.equal((script.match(/--include /g) || []).length, 3, 'do not broaden media inclusion');
 });
 
 test('reusable deployment reads state, uploads a delta, smokes, then advances state', () => {
