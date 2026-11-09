@@ -20,7 +20,7 @@ Maktabty includes book authors, language, genre, and the same page-count ranges 
 
 Coptic also searches passages marked `coptic-text` in the cached lesson HTML. The generated index is keyed by the lesson body filename, and the PHP page indexes the original passage and its Unicode form when the existing converter can convert it. Coptic and Al7an both accept legacy Avva Shenouda keystrokes against Unicode passages. Direct matches rank ahead of converted matches.
 
-On Coptic and Al7an, the **Ⲁ Ⲱ** button opens the lesson keyboard beside the query field. Its keys insert Unicode Coptic, a space, or genkem at the current editing position and update results as the query changes.
+On Coptic and Al7an, the **Ⲁ Ⲱ** button opens the lesson keyboard and focuses the query field. While the keyboard is open, typing with the Avva Shenouda key layout inserts Unicode Coptic directly. The on-screen keys also insert letters, a space, or genkem at the cursor. Closing the keyboard returns to ordinary typing and keeps the query. Coptic letters in the field, keyboard, and results use the lesson reader's FreeSerif Avva Shenouda Unicode font.
 
 Regenerate the lesson passage index from the repository root after refreshing the cached lesson HTML.
 

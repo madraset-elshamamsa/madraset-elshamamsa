@@ -143,10 +143,29 @@ function mountSearchKeyboard(root, field, copticKeyboard) {
         field.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
+    function insertCharacter(character) {
+        const text = pendingMark ? character.replace(/[\u2c80-\u2cff\u03e2-\u03ef]/u, '$&' + genkem) : character;
+        replaceText(text);
+    }
+
+    function toggleMark() {
+        const end = field.selectionEnd;
+        const previous = field.value.slice(0, end).match(/[\u2c80-\u2cff\u03e2-\u03ef]\p{M}*$/u)?.[0];
+        if (previous) {
+            const marked = previous.includes(genkem) ? previous.replace(genkem, '') : previous + genkem;
+            replaceText(marked, end - previous.length, end);
+        } else {
+            setPendingMark(!pendingMark);
+        }
+    }
+
+    const copticInputAttributes = { autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' };
+
     function close() {
         setPendingMark(false);
         host.hidden = true;
         toggle.setAttribute('aria-expanded', 'false');
+        for (const attribute of Object.keys(copticInputAttributes)) field.removeAttribute(attribute);
         toggle.focus({ preventScroll: true });
     }
 
@@ -158,17 +177,8 @@ function mountSearchKeyboard(root, field, copticKeyboard) {
         }
         if (!keyboard) {
             keyboard = copticKeyboard.mount(host, {
-                onCharacter: character => replaceText(pendingMark ? character + genkem : character),
-                onMark: () => {
-                    const end = field.selectionEnd;
-                    const previous = field.value.slice(0, end).match(/[\u2c80-\u2cff\u03e2-\u03ef]\p{M}*$/u)?.[0];
-                    if (previous) {
-                        const marked = previous.includes(genkem) ? previous.replace(genkem, '') : previous + genkem;
-                        replaceText(marked, end - previous.length, end);
-                    } else {
-                        setPendingMark(!pendingMark);
-                    }
-                },
+                onCharacter: insertCharacter,
+                onMark: toggleMark,
                 onDelete: () => {
                     if (pendingMark) {
                         setPendingMark(false);
@@ -192,8 +202,20 @@ function mountSearchKeyboard(root, field, copticKeyboard) {
         }
         host.hidden = false;
         toggle.setAttribute('aria-expanded', 'true');
-        toggle.focus({ preventScroll: true });
-        host.scrollIntoView({ block: 'nearest' });
+        for (const [attribute, value] of Object.entries(copticInputAttributes)) field.setAttribute(attribute, value);
+        field.focus({ preventScroll: true });
+        field.scrollIntoView({ block: 'nearest' });
+    });
+    host.addEventListener('pointerdown', event => {
+        if (document.activeElement === field && event.target.closest('button')) event.preventDefault();
+    });
+    field.addEventListener('beforeinput', event => {
+        if (host.hidden || !event.cancelable || event.isComposing || event.inputType !== 'insertText' || !event.data) return;
+        const converted = Array.from(event.data, key => copticKeyboard.translate(key) ?? key).join('');
+        if (converted === event.data) return;
+        event.preventDefault();
+        if (converted === genkem) toggleMark();
+        else insertCharacter(converted);
     });
     root.addEventListener('keydown', event => {
         if (event.key === 'Escape' && !host.hidden) {

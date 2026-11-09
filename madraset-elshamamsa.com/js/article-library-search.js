@@ -1,4 +1,4 @@
-import { mountLibrarySearch } from './library-search.js?v=4';
+import { mountLibrarySearch } from './library-search.js?v=5';
 
 const browse = document.querySelector('[data-article-library-browse]');
 const articleTable = browse.querySelector('table');

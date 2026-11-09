@@ -11,6 +11,16 @@ $encodeLibrarySearchRecord = static fn (array $record) => $escapeLibrarySearch(
         text-align: start;
     }
     <?php if (!empty($librarySearchCopticKeyboard)): ?>
+    @font-face {
+        font-family: "FreeSerifAvvaShenouda";
+        src: url("https://assets.madraset-elshamamsa.com/content/elearning/assets/0b7d07dda59ad6aec0cdf6c817387e07ddd63f34e6de195fb578642aa64d5e73.ttf") format("truetype");
+        font-display: swap;
+        unicode-range: U+0300, U+0305, U+03E2-03EF, U+2C80-2CFF;
+    }
+    #library-search-query, #library-search-results,
+    [data-search-keyboard-toggle] [lang="cop"], #library-search-keyboard [lang="cop"] {
+        font-family: "FreeSerifAvvaShenouda", Cairo, var(--mdb-font-sans-serif, sans-serif);
+    }
     /* Keep the controls visible while the Coptic keys scroll on short screens. */
     [data-search-keyboard-toggle], #library-search-keyboard .btn {
         min-block-size: 44px;
