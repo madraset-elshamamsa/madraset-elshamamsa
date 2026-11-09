@@ -123,7 +123,88 @@ function resultRow({ record, excerpt }) {
     return row;
 }
 
-export function mountLibrarySearch({ root, results, browse, featured, records, shortcut, fallback, renderBrowse, translateCopticKey }) {
+function mountSearchKeyboard(root, field, copticKeyboard) {
+    const toggle = root.querySelector('[data-search-keyboard-toggle]');
+    const host = root.querySelector('[data-search-keyboard]');
+    if (!toggle || !host || !copticKeyboard?.mount) return;
+
+    const genkem = '̀';
+    let keyboard;
+    let pendingMark = false;
+
+    function setPendingMark(pending) {
+        pendingMark = pending;
+        keyboard?.setPending(pending);
+    }
+
+    function replaceText(text, start = field.selectionStart, end = field.selectionEnd) {
+        setPendingMark(false);
+        field.setRangeText(text, start, end, 'end');
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function close() {
+        setPendingMark(false);
+        host.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.focus({ preventScroll: true });
+    }
+
+    toggle.classList.remove('d-none');
+    toggle.addEventListener('click', () => {
+        if (!host.hidden) {
+            close();
+            return;
+        }
+        if (!keyboard) {
+            keyboard = copticKeyboard.mount(host, {
+                onCharacter: character => replaceText(pendingMark ? character + genkem : character),
+                onMark: () => {
+                    const end = field.selectionEnd;
+                    const previous = field.value.slice(0, end).match(/[\u2c80-\u2cff\u03e2-\u03ef]\p{M}*$/u)?.[0];
+                    if (previous) {
+                        const marked = previous.includes(genkem) ? previous.replace(genkem, '') : previous + genkem;
+                        replaceText(marked, end - previous.length, end);
+                    } else {
+                        setPendingMark(!pendingMark);
+                    }
+                },
+                onDelete: () => {
+                    if (pendingMark) {
+                        setPendingMark(false);
+                        return;
+                    }
+                    const { selectionStart, selectionEnd, value } = field;
+                    const previous = value.slice(0, selectionStart).match(/\P{M}\p{M}*$|\p{M}+$/u)?.[0];
+                    const start = selectionStart === selectionEnd && previous
+                        ? selectionStart - previous.length
+                        : selectionStart;
+                    if (start < selectionEnd) replaceText('', start, selectionEnd);
+                },
+                onClose: close,
+            });
+            const space = document.createElement('button');
+            space.type = 'button';
+            space.className = 'btn btn-secondary flex-grow-1';
+            space.textContent = 'مسافة';
+            space.addEventListener('click', () => replaceText(' '));
+            host.querySelector('.el-writing__keyboard-tools').append(space);
+        }
+        host.hidden = false;
+        toggle.setAttribute('aria-expanded', 'true');
+        toggle.focus({ preventScroll: true });
+        host.scrollIntoView({ block: 'nearest' });
+    });
+    root.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !host.hidden) {
+            event.preventDefault();
+            close();
+        }
+    });
+    field.addEventListener('input', () => setPendingMark(false));
+}
+
+export function mountLibrarySearch({ root, results, browse, featured, records, shortcut, fallback, renderBrowse, copticKeyboard }) {
     const field = root.querySelector('textarea');
     const status = root.querySelector('[data-search-status]');
     const clear = root.querySelector('[data-search-clear]');
@@ -136,7 +217,7 @@ export function mountLibrarySearch({ root, results, browse, featured, records, s
         const query = field.value.trim();
         const filters = Object.fromEntries(selects.map(select => [select.dataset.searchFilter, select.value]));
         const activeFilters = Object.values(filters).filter(Boolean).length;
-        const matches = rankRecords(indexed, query, filters, fallback, translateCopticKey);
+        const matches = rankRecords(indexed, query, filters, fallback, copticKeyboard?.translate);
         const searching = query !== '';
 
         clear.classList.toggle('d-none', !searching);
@@ -205,6 +286,7 @@ export function mountLibrarySearch({ root, results, browse, featured, records, s
         clearTimeout(pendingUrl);
         pendingUrl = setTimeout(syncUrl, 350);
     });
+    mountSearchKeyboard(root, field, copticKeyboard);
     for (const select of selects) select.addEventListener('change', update);
     clear.addEventListener('click', () => {
         field.value = '';

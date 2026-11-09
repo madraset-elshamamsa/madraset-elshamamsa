@@ -1,4 +1,4 @@
-import { mountLibrarySearch } from './library-search.js?v=3';
+import { mountLibrarySearch } from './library-search.js?v=4';
 
 const browse = document.querySelector('[data-article-library-browse]');
 const articleTable = browse.querySelector('table');
@@ -56,7 +56,7 @@ const librarySearch = mountLibrarySearch({
     records,
     shortcut: document.querySelector('[data-library-search-shortcut]'),
     fallback: window.LocalSearch,
-    translateCopticKey: browse.hasAttribute('data-coptic-search') ? window.CopticKeyboard?.translate : undefined,
+    copticKeyboard: browse.hasAttribute('data-coptic-search') ? window.CopticKeyboard : undefined,
     renderBrowse: categoryColumn ? ({ category }) => {
         const pattern = category ? '^' + $.fn.dataTable.util.escapeRegex(category) + '$' : '';
         if (categoryColumn.search() !== pattern) categoryColumn.search(pattern, true, false).draw();
