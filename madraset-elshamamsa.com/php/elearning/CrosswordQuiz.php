@@ -63,6 +63,16 @@ final class CrosswordQuiz
             if (!preg_match('/^-?\d{1,2},-?\d{1,2}$/D', (string)$pos) || !is_string($letter)
                 || !self::validCell($letter, $arabic)) throw new QuizException('Invalid crossword cell', 503);
         }
+        if (array_key_exists('cell_variants', $q)) {
+            if (!$arabic || !is_array($q['cell_variants'])) throw new QuizException('Invalid crossword variants', 503);
+            foreach ($q['cell_variants'] as $pos => $variants) {
+                if (!isset($q['cells'][$pos]) || !is_array($variants) || !array_is_list($variants)
+                    || !$variants || count($variants) > 4) throw new QuizException('Invalid crossword variants', 503);
+                foreach ($variants as $letter) {
+                    if (!is_string($letter) || !self::validCell($letter, true)) throw new QuizException('Invalid crossword variant', 503);
+                }
+            }
+        }
         $xs = []; $ys = [];
         foreach (array_keys($q['cells']) as $p) { [$x,$y] = array_map('intval', explode(',', $p)); $xs[]=$x; $ys[]=$y; }
         if (max($xs)-min($xs)>22 || max($ys)-min($ys)>22 || count(array_unique($q['prefills'])) !== count($q['prefills'])
@@ -110,21 +120,24 @@ final class CrosswordQuiz
             if (!is_string($value) || strlen($value)>24 || !self::validCell($value, $arabic)) throw new QuizException('Invalid crossword letter',400);
         }
         $grid=$answers+array_intersect_key($q['cells'],array_flip($q['prefills']));
+        $matches = static fn(string $p): bool => self::correctCell($grid[$p], $q['cells'][$p], $arabic)
+            || ($arabic && in_array(self::arabicLetter($grid[$p]), $q['cell_variants'][$p] ?? [], true));
         $feedback=[]; $correct=0; $total=0; $correctLetters=0; $missingMarks=0;
         foreach ($editable as $p) {
-            if (self::correctCell($grid[$p],$q['cells'][$p],$arabic)) $correctLetters++;
+            if ($matches($p)) $correctLetters++;
             if (!$arabic && self::base($grid[$p])===self::base($q['cells'][$p]) && self::marks($grid[$p])==='' && self::marks($q['cells'][$p])!=='') $missingMarks++;
         }
         foreach ($q['words'] as $w) {
             $scored=(bool)array_diff($w['cells'],$q['prefills']); $right=true;
-            foreach ($w['cells'] as $p) if (!self::correctCell($grid[$p],$q['cells'][$p],$arabic)) $right=false;
+            foreach ($w['cells'] as $p) if (!$matches($p)) $right=false;
             if ($scored) { $total++; if ($right) $correct++; }
             $feedback[]=['word_id'=>$w['id'],'clue'=>$w['clue'],'expected'=>$w['answer'],
                 'submitted'=>implode('',array_map(static fn($p)=>$grid[$p],$w['cells'])),'correct'=>$right,'scored'=>$scored];
         }
         return ['type'=>'crossword','policy'=>$q['policy'],'score_percentage'=>round(100*$correct/$total,1),
             'correct_words'=>$correct,'total_words'=>$total,'letter_accuracy'=>round(100*$correctLetters/count($editable),1),
-            'missing_marks'=>$missingMarks,'feedback'=>$feedback,'submitted_grid'=>$grid];
+            'missing_marks'=>$missingMarks,'feedback'=>$feedback,'submitted_grid'=>$grid]
+            + (isset($q['cell_variants']) ? ['cell_variants'=>$q['cell_variants']] : []);
     }
 
     /** Explicit operator installation outside the document root; absent config leaves MCQs unchanged. */
