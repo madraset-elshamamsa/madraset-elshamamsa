@@ -39,7 +39,7 @@
 
     <!-- Specific CSS for al7an -->
     <link href="https://assets.madraset-elshamamsa.com/static-js-css/la7nGeneration/la7nGeneration.min.css?v=2" rel="stylesheet">
-    <link href="http://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" rel="stylesheet">
 
     <style>
         .nav-pills .nav-link.active,
@@ -127,20 +127,5 @@
             color: white !important;
         }
 
-        .datatable table td,
-        .datatable table th {
-            white-space: normal;
-        }
-
-        .dataTables_filter,
-        .dataTables_filter label,
-        input[type=search] {
-            width: 100%;
-            text-align: right;
-            height: 50px;
-            margin-bottom: 25px;
-            background-color: white;
-            font-size: 20px;
-        }
     </style>
 </head>

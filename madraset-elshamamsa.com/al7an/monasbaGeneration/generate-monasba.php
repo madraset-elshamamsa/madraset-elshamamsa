@@ -10,7 +10,10 @@
     <!-- Body start for any la7n -->
 
     <header>
-        <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"; ?>
+        <?php
+        $librarySearchShortcut = true;
+        require $_SERVER['DOCUMENT_ROOT'] . '/common/top-navbar.php';
+        ?>
     </header>
 
     <main>
