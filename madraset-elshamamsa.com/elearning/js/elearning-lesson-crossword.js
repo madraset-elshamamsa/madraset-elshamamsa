@@ -11,7 +11,11 @@
     function mount(host,q,{practice=false,reload=()=>{},restored=null}={}) {
         current?.destroy();
         const arabic=q.policy==='arabic-words-v1';
-        const correct=arabic?(actual,expected)=>arabicLetter(actual)===arabicLetter(expected):copticCorrect;
+        const correct=(actual,p)=>{
+            if(!arabic)return copticCorrect(actual,q.cells[p]);
+            const letter=arabicLetter(actual);
+            return letter===arabicLetter(q.cells[p])||(result?.cell_variants??q.cell_variants)?.[p]?.includes(letter)===true;
+        };
         const abort=new AbortController(),signal=abort.signal;
         const root=make('div',null,'el-lesson-crossword');host.replaceChildren(root);
         const completion=make('p','أحسنت! أكملت الكلمات المتقاطعة كلها 🎉','alert alert-success');completion.hidden=true;completion.setAttribute('role','status');
@@ -80,7 +84,7 @@
         }}catch(_){}
         const editable=p=>!Object.hasOwn(prefills,p);
         const writable=()=>!root.closest('[hidden]')&&!busy&&!pending&&(!result||correction)&&(practice||correction||q.attempts_remaining>0);
-        const complete=()=>cells.every(p=>values[p]&&correct(values[p],q.cells[p]));
+        const complete=()=>cells.every(p=>values[p]&&correct(values[p],p));
         function celebrate(){
             celebrated=true;sound('complete');dock.hidden=true;resize();
             say(arabic?'أحسنت! أكملت الكلمات المتقاطعة كلها.':'أحسنت! أكملت الكلمات المتقاطعة كلها. تقدر ترجع تضيف الجنكم الناقص لو حبيت.');
@@ -97,8 +101,8 @@
         function enter(letter){
             if(!writable()||!editable(selected))return;
             if(markPending){letter+='̀';markPending=false;keyboard?.setPending(false);}
-            const learning=practice||correction,wasCorrect=learning&&values[selected]&&correct(values[selected],q.cells[selected]);
-            if(learning&&!correct(letter,q.cells[selected])){
+            const learning=practice||correction,wasCorrect=learning&&values[selected]&&correct(values[selected],selected);
+            if(learning&&!correct(letter,selected)){
                 sound('wrong');
                 if(wasCorrect){say('الحرف الصحيح محفوظ.');return;}
                 values[selected]=letter;say('جرّب حرفًا آخر.');paint();return;
@@ -160,7 +164,7 @@
             completion.hidden=!(practice||correction)||!celebrated||!complete();
             activeClue.textContent=`${active.number} · ${active.direction==='across'?'أفقي':'رأسي'}: ${active.clue}`;
             for(const [p,b]of inputs){const control=arabic?b.lastChild:b;if(arabic){control.value=values[p]||'';control.readOnly=!writable()||!editable(p);}else b.lastChild.textContent=values[p]||'·';control.tabIndex=p===selected?0:-1;b.dataset.active=String(active.cells.includes(p));b.dataset.selected=String(p===selected);b.dataset.prefilled=String(!editable(p));
-                b.dataset.state=(practice||correction)&&values[p]?(correct(values[p],q.cells[p])?'correct':'retry'):'';
+                b.dataset.state=(practice||correction)&&values[p]?(correct(values[p],p)?'correct':'retry'):'';
                 control.setAttribute('aria-label',`${q.words.filter(w=>w.cells.includes(p)).map(w=>`${w.number} ${w.direction==='across'?'أفقي':'رأسي'}`).join(' / ')}: ${values[p]||'فارغ'}${!editable(p)?'، حرف معطى':''}${b.dataset.state==='retry'?'، جرّب مرة أخرى':''}`);control.setAttribute('aria-current',String(p===selected));}
             for(const w of q.words)clueButtons.get(w.id).setAttribute('aria-current',String(w===active));
             status.textContent=`المربعات المكتوبة: ${cells.filter(p=>values[p]).length} / ${cells.length}`+(practice?'':` · متبقي ${q.attempts_remaining} من ${q.max_attempts} محاولات`);

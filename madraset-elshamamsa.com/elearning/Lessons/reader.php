@@ -107,26 +107,32 @@ if (($lesson['school_url'] ?? '') === 'al7an') {
     $lessonContent = elearning_apply_al7an_coptic_direction($lessonContent);
 }
 $crosswordPractice=elearning_coptic_crossword_practice($lessonId,$lesson,$lessonContent);
-$taqsCrosswordCourse = ($lesson['school_url'] ?? '') === 'taqs'
-    && ($lesson['course_url'] ?? '') === 'taqs-primary-3-4';
-if ($taqsCrosswordCourse && $lessonId === 1076
-    && ($lesson['content_path'] ?? '') === 'elearning/taqs-primary-3-4/taqs-primary-3-4-readings.html'
-    && trim(strip_tags($lessonContent)) !== '') {
-    $crosswordPractice = json_decode(file_get_contents(__DIR__ . '/../taqs-crossword-1076-practice.json'), true, 64, JSON_THROW_ON_ERROR);
+$taqsPracticeLessons = [
+    1076 => ['taqs-primary-3-4', 'readings'],
+    1100 => ['taqs-primary-5-6', 'reconciliation-prayer'],
+    1019 => ['taqs-e3dady', 'holy-week-rite'],
+];
+$taqsPracticeLesson = $taqsPracticeLessons[$lessonId] ?? null;
+if (($lesson['school_url'] ?? '') === 'taqs' && $taqsPracticeLesson !== null && trim(strip_tags($lessonContent)) !== '') {
+    [$course, $topic] = $taqsPracticeLesson;
+    if (($lesson['course_url'] ?? '') === $course
+        && ($lesson['content_path'] ?? '') === "elearning/{$course}/{$course}-{$topic}.html") {
+        $crosswordPractice = json_decode(file_get_contents(__DIR__ . "/../taqs-crossword-{$lessonId}-practice.json"), true, 64, JSON_THROW_ON_ERROR);
+    }
 }
 // The quiz API controls whether the graded tab is offered to this learner.
 $crosswordQuizLessons = [
-    1061 => ['coptic-e3dady', 'coptic-e3dady-numbers'],
-    1166 => ['coptic-primary-3-4', 'coptic-primary-3-4-numbers'],
-    1175 => ['coptic-primary-5-6', 'coptic-primary-5-6-coptic-greek-words'],
+    1061 => ['coptic', 'coptic-e3dady', 'numbers'],
+    1166 => ['coptic', 'coptic-primary-3-4', 'numbers'],
+    1175 => ['coptic', 'coptic-primary-5-6', 'coptic-greek-words'],
+    1091 => ['taqs', 'taqs-primary-3-4', 'church-feasts'],
+    1004 => ['taqs', 'taqs-e3dady', 'midnight-praise-rite'],
 ];
 $crosswordQuizLesson = $crosswordQuizLessons[$lessonId] ?? null;
 $hasCrosswordQuizTab = $crosswordQuizLesson !== null
-    && ($lesson['school_url'] ?? '') === 'coptic'
-    && ($lesson['course_url'] ?? '') === $crosswordQuizLesson[0]
-    && ($lesson['content_path'] ?? '') === "elearning/{$crosswordQuizLesson[0]}/{$crosswordQuizLesson[1]}.html";
-$hasCrosswordQuizTab = $hasCrosswordQuizTab || ($taqsCrosswordCourse && $lessonId === 1091
-    && ($lesson['content_path'] ?? '') === 'elearning/taqs-primary-3-4/taqs-primary-3-4-church-feasts.html');
+    && ($lesson['school_url'] ?? '') === $crosswordQuizLesson[0]
+    && ($lesson['course_url'] ?? '') === $crosswordQuizLesson[1]
+    && ($lesson['content_path'] ?? '') === "elearning/{$crosswordQuizLesson[1]}/{$crosswordQuizLesson[1]}-{$crosswordQuizLesson[2]}.html";
 $hasCrosswordAssets = $crosswordPractice !== null || $hasCrosswordQuizTab;
 $hasAlphaActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])alpha\1/', $lessonContent) === 1;
 $hasLettersActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])letters\1/', $lessonContent) === 1;
@@ -599,7 +605,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <script src="/elearning/js/elearning-quiz-celebration.js?v=1"></script>
     <?php if ($hasCrosswordAssets): ?>
         <script src="/elearning/js/coptic-keyboard.js?v=2"></script>
-        <script src="/elearning/js/elearning-lesson-crossword.js?v=8"></script>
+        <script src="/elearning/js/elearning-lesson-crossword.js?v=9"></script>
     <?php endif; ?>
     <script src="/elearning/js/elearning-reader.js?v=20"></script>
     <?php if ($copticWritingActivity !== null): ?>

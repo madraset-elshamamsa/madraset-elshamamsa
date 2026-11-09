@@ -54,7 +54,7 @@ export function buildPracticeCrossword(definition) {
         const accepted=glyphs.map((glyph,index)=>{
             const variants=new Set([glyph,...alternatives.map(alias=>alias[index])]);
             if(definition.spelling==='final-ta'&&index===glyphs.length-1&&['ة','ه'].includes(glyph)){variants.add('ة');variants.add('ه');}
-            if(definition.spelling==='alef'&&['ا','أ'].includes(glyph)){variants.add('ا');variants.add('أ');}
+            if(definition.spelling==='alef'&&['ا','أ','إ'].includes(glyph))['ا','أ','إ'].forEach(letter=>variants.add(letter));
             return [...variants];
         });
         return {...e,answer,accepted,variantPositions:accepted.flatMap((variants,index)=>variants.length>1?[index]:[])};
