@@ -72,6 +72,7 @@ function elearning_crossword_examples(): array
     ];
     $taqs['taqs-L4']['spelling'] = 'final-ta';
     $taqs['taqs-L5']['spelling'] = 'alef';
+    $taqs['taqs-L5']['letterHints'] = [['answer' => 'العظيمة', 'index' => 2]];
     foreach ($taqs as &$example) {
         $example['subject'] = 'taqs';
         $example['instructions'] = 'اقرأ التلميح واكتب الإجابة بالعربي.';
