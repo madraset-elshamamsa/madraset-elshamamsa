@@ -4,26 +4,29 @@ if (!isset($monasba))
     // Cannot proceed --> redirect to maktabet el al7an
     echo '<script> location.replace("https://madraset-elshamamsa.com/al7an/"); </script>';
 ?>
-<!-- Start Articles search -->
-<div dir='ltr' class="container bg-light card py-5 mb-5">
-    <table dir='rtl' class='table-lg w-100' id='articleTable'>
-        <thead class="mb-5">
-            <tr class='d-none'>
-                <td>Shown text</td>
-                <td>Tags</td>
-            </tr>
-        </thead>
-        <tbody>
-            <?php
-            while ($rowEntry = $resultMonasba->fetch_assoc()) {
-                echo "<tr><td scope='row' class='border-top border-bottom py-5'>";
-                require $_SERVER['DOCUMENT_ROOT'] . "/cards/la7nEntry.php";
-                echo "</td>";
-                echo "<td class='d-none'>" . phpLocalSearchText($rowEntry["la7nText"]) . phpLocalSearchText($rowEntry["SubCategory"]) . phpLocalSearchText($rowEntry["Keywords"]) . "</td>";
-                echo "</tr>";
-            }
-            ?>
-        </tbody>
-    </table>
-</div>
-<!-- End Articles search -->
+<section class="container mt-3">
+    <?php
+    require_once __DIR__ . '/../php/library-search-record.php';
+    $librarySearchCopticKeyboard = true;
+    require $_SERVER['DOCUMENT_ROOT'] . '/common/library-search.php';
+    ?>
+    <div data-article-library-browse="لحن" data-coptic-search dir="ltr" class="card p-3 mb-5">
+        <table dir="rtl" class="table-lg w-100" id="articleTable">
+            <thead class="d-none">
+                <tr><th>اللحن</th></tr>
+            </thead>
+            <tbody>
+                <?php
+                while ($rowEntry = $resultMonasba->fetch_assoc()) {
+                    $record = hymnLibrarySearchRecord($rowEntry);
+                    $record['keywords'] = trim(($record['keywords'] ?? '') . ' ' . ($rowEntry['SubCategory'] ?? ''));
+                    $searchRecord = $encodeLibrarySearchRecord($record);
+                    echo '<tr data-library-record="' . $searchRecord . '"><td class="border-top border-bottom py-4">';
+                    require $_SERVER['DOCUMENT_ROOT'] . '/cards/la7nEntry.php';
+                    echo '</td></tr>';
+                }
+                ?>
+            </tbody>
+        </table>
+    </div>
+</section>

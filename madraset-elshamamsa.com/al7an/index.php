@@ -1,6 +1,6 @@
 <?php
 require "php/al7an-library-start.php";
-require_once $_SERVER['DOCUMENT_ROOT'] . '/elearning/legacy-coptic-converter.php';
+require_once __DIR__ . '/php/library-search-record.php';
 ?>
 
 <!DOCTYPE html>
@@ -186,39 +186,8 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/elearning/legacy-coptic-converter.php
             <!-- Start Search section -->
             <div id="al7anGrid" class="al7an-card-grid mb-5 pb-5">
                 <?php
-                $plainLyric = static fn ($line) => trim(strip_tags(elearning_normalize_source_breaks(
-                    html_entity_decode($line, ENT_QUOTES | ENT_HTML5, 'UTF-8')
-                )));
                 while ($rowEntry = $resultAl7an->fetch_assoc()) {
-                    $hymnText = json_decode($rowEntry['la7nText'] ?? '');
-                    $arabicVerses = array_values(array_filter(array_map(
-                        $plainLyric,
-                        array_filter((array) ($hymnText->la7nArabic ?? []), 'is_string')
-                    ), static fn ($line) => $line !== ''));
-                    $copticVerses = array_filter((array) ($hymnText->la7nCoptic ?? []), 'is_string');
-                    $unicodeVerses = array_map('elearning_convert_avva_shenouda', $copticVerses);
-                    $searchableVerses = array_merge(
-                        $unicodeVerses,
-                        $copticVerses,
-                        (array) ($hymnText->la7nMo3arrab ?? []),
-                        (array) ($hymnText->OtherLanguage->OtherLanguageText ?? []),
-                        (array) ($hymnText->OtherLanguage->OtherLanguageMo3arrabText ?? [])
-                    );
-                    $searchableVerses = array_values(array_unique(array_merge($arabicVerses, array_map(
-                        $plainLyric,
-                        array_filter($searchableVerses, 'is_string')
-                    ))));
-                    $searchRecord = $encodeLibrarySearchRecord([
-                        'id' => (string) $rowEntry['La7nID'],
-                        'title' => html_entity_decode(strip_tags($rowEntry['La7nTitle']), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
-                        'url' => $rowEntry['URL'],
-                        'metadata' => $rowEntry['Monasba'],
-                        'occasion' => $rowEntry['Monasba'],
-                        'difficulty' => (string) $rowEntry['DifficultyLevel'],
-                        'keywords' => $rowEntry['Keywords'],
-                        'preview' => $arabicVerses[0] ?? '',
-                        'body' => $searchableVerses,
-                    ]);
+                    $searchRecord = $encodeLibrarySearchRecord(hymnLibrarySearchRecord($rowEntry));
                     echo '<div class="al7an-grid-item" data-library-record="' . $searchRecord . '">';
                     echo '<div class="card h-100 p-2 shadow-sm border-0">';
                     require $_SERVER['DOCUMENT_ROOT'] . "/cards/la7nEntry.php";

@@ -18,6 +18,8 @@ Bible Summary and Cartoon preserve their canonical book order when browsing and 
 
 Maktabty includes book authors, language, genre, and the same page-count ranges shown on its browse cards. Coptic searches lesson titles, headlines, and keywords from above the level tabs, with the paginated lesson list in the statistics tab.
 
+Verse of the Day searches the verse text, Scripture reference, author, and topic. Clearing the query returns to the daily card and the newest-first archive. Al7an's occasion pages share the main hymn catalogue's record builder and Coptic keyboard. They search the current occasion, including subcategory terms, and keep their existing browse order and pagination.
+
 Coptic also searches passages marked `coptic-text` in the cached lesson HTML. The generated index is keyed by the lesson body filename, and the PHP page indexes the original passage and its Unicode form when the existing converter can convert it. Coptic and Al7an both accept legacy Avva Shenouda keystrokes against Unicode passages. Direct matches rank ahead of converted matches.
 
 On Coptic and Al7an, the **Ⲁ Ⲱ** button opens the lesson keyboard and focuses the query field. While the keyboard is open, typing with the Avva Shenouda key layout inserts Unicode Coptic directly. The on-screen keys also insert letters, a space, or genkem at the cursor. Closing the keyboard returns to ordinary typing and keeps the query. Coptic letters in the field, keyboard, and results use the lesson reader's FreeSerif Avva Shenouda Unicode font.
