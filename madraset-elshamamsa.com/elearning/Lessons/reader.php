@@ -138,6 +138,8 @@ $hasCrosswordAssets = $crosswordPractice !== null || $hasCrosswordQuizTab;
 $hasAlphaActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])alpha\1/', $lessonContent) === 1;
 $hasLettersActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])letters\1/', $lessonContent) === 1;
 $hasConversationActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])conversation\1/', $lessonContent) === 1;
+$hasCopticArticlesActivity = $lessonId === 1008
+    && preg_match('/\bdata-elearning-activity\s*=\s*([\'"])coptic-articles-compare\1/', $lessonContent) === 1;
 $hasNumbersActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])numbers\1/', $lessonContent) === 1;
 $hasReadyForLiturgyActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])ready-for-liturgy\1/', $lessonContent) === 1;
 $hasServiceVestmentsActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])service-vestments\1/', $lessonContent) === 1;
@@ -355,6 +357,9 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
 
             <!-- Lesson Content -->
             <article class="el-lesson-content mb-5" id="el-lesson-content">
+                <?php if ($hasCopticArticlesActivity): ?>
+                    <p><a class="btn btn-outline-primary" href="#coptic-articles-practice">جرّب لاحظ الفرق، صلّح، وفسّر</a></p>
+                <?php endif; ?>
                 <!-- Outline -->
                 <?php if (!empty($outline) && !$hasLettersActivity && !$hasConversationActivity && !$hasNumbersActivity && !$hasReadyForLiturgyActivity && !$hasServiceVestmentsActivity && !$hasIconostasisActivity && !$hasIncenseActivity && !$hasLiturgicalBooksActivity && !$hasMarriageActivity && !$hasPronounsActivity && !$hasCopticGreekActivity && !$hasHolyWeekActivity): ?>
                     <nav id="el-lesson-outline" class="el-lesson-outline" aria-label="محتويات الدرس">
@@ -627,6 +632,9 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <?php endif; ?>
     <?php if ($hasConversationActivity): ?>
         <script src="/elearning/js/elearning-conversation.js?v=1" defer></script>
+    <?php endif; ?>
+    <?php if ($hasCopticArticlesActivity): ?>
+        <script src="/elearning/js/elearning-coptic-articles.js?v=1" defer></script>
     <?php endif; ?>
     <?php if ($hasReadyForLiturgyActivity): ?>
         <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-ready-for-liturgy.js?v=2" defer></script>

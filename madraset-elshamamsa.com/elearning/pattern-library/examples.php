@@ -8,6 +8,7 @@ function elearning_pattern_examples(): array
 {
     // All paths are maintained in code; request values never become file paths.
     return [
+        'coptic-articles-compare' => ['title' => 'لاحظ الفرق، صلّح، وفسّر', 'marker' => 'coptic-articles-compare', 'file' => 'coptic-articles.html', 'js' => 'elearning-coptic-articles.js'],
         'holy-week' => ['title' => 'طقس أسبوع الآلام — أبني المسار', 'marker' => 'holy-week', 'file' => 'holy-week.html', 'css' => 'elearning-holy-week.css', 'js' => 'elearning-holy-week.js', 'sequence' => true],
         'letters' => ['title' => 'الحروف', 'marker' => 'letters', 'file' => 'letters.html', 'css' => 'elearning-letters.css', 'js' => 'elearning-letters.js'],
         'conversation' => ['title' => 'كلمات للمحادثة', 'marker' => 'conversation', 'file' => 'conversation.html', 'css' => 'elearning-conversation.css', 'js' => 'elearning-conversation.js'],
