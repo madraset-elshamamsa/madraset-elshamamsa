@@ -617,11 +617,11 @@
         const target = document.getElementById('el-quiz-content');
         if (!panel || !target) return;
         panel.style.display = 'block';
+        if (crosswordQuizNav) {
+            crosswordQuizNav.hidden = false;
+            syncCrosswordQuizView(false);
+        }
         if (quiz.type === 'crossword') {
-            if (crosswordQuizNav) {
-                crosswordQuizNav.hidden = false;
-                syncCrosswordQuizView(false);
-            }
             window.ElearningCrossword.mount(target,quiz,{reload:()=>loadQuiz(true)});
             if (crosswordQuizNav && location.hash === '#quiz') syncCrosswordQuizView(true);
             return;
@@ -845,6 +845,7 @@
             const history = quizNode('a', 'شوف نتائجك في اختباراتي', 'btn btn-outline-primary btn-lg');
             history.href = '/elearning/#my-quizzes'; stage.append(history);
         } else showQuestion(!!focus);
+        if (crosswordQuizNav && location.hash === '#quiz' && !focus) syncCrosswordQuizView(true);
     }
 
     function escapeHtml(value) {
