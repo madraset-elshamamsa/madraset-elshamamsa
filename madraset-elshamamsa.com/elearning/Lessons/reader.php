@@ -142,6 +142,8 @@ $hasNumbersActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])number
 $hasReadyForLiturgyActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])ready-for-liturgy\1/', $lessonContent) === 1;
 $hasServiceVestmentsActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])service-vestments\1/', $lessonContent) === 1;
 $hasIconostasisActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])iconostasis\1/', $lessonContent) === 1;
+$hasIconostasisQuizTab = $lessonId === 1020 && $hasIconostasisActivity;
+$hasLessonQuizTab = $hasCrosswordQuizTab || $hasIconostasisQuizTab;
 $hasIncenseActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])incense\1/', $lessonContent) === 1;
 $hasLiturgicalBooksActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])liturgical-books\1/', $lessonContent) === 1;
 $hasMarriageActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])marriage\1/', $lessonContent) === 1;
@@ -176,7 +178,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
     <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=16" />
-    <?php if ($hasCrosswordAssets): ?>
+    <?php if ($hasCrosswordAssets || $hasIconostasisQuizTab): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=9" />
     <?php endif; ?>
     <?php if ($hasAlphaActivity): ?>
@@ -328,11 +330,11 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                     <a id="el-crossword-solve-tab" class="btn btn-outline-primary" href="#crossword" aria-controls="crossword">أجرب أحل</a>
                 </nav>
                 <div id="lesson" role="region" aria-labelledby="el-crossword-lesson-tab" tabindex="-1">
-            <?php elseif ($hasCrosswordQuizTab): ?>
-                <div class="el-crossword-reading-frame">
+            <?php elseif ($hasLessonQuizTab): ?>
+                <div<?php if (!$hasIconostasisQuizTab): ?> class="el-crossword-reading-frame"<?php endif; ?>>
                 <nav class="d-flex flex-wrap gap-2 mb-4 d-print-none" aria-label="مراحل الدرس" data-crossword-quiz-nav hidden>
                     <a id="el-crossword-quiz-lesson-tab" class="btn btn-primary" href="#lesson" aria-current="page" aria-controls="lesson">أقرأ الدرس</a>
-                    <a id="el-crossword-quiz-tab" class="btn btn-outline-primary" href="#quiz" aria-controls="quiz">اختبار الدرس</a>
+                    <a id="el-crossword-quiz-tab" class="btn btn-outline-primary" href="#quiz" aria-controls="quiz"><?php echo $hasIconostasisQuizTab ? 'أمتحن' : 'اختبار الدرس'; ?></a>
                 </nav>
                 <div id="lesson" role="region" aria-labelledby="el-crossword-quiz-lesson-tab" tabindex="-1">
             <?php endif; ?>
@@ -421,9 +423,9 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                 <div class="d-flex justify-content-end mb-4 d-print-none">
                     <a class="btn btn-primary" href="#crossword" data-crossword-lesson-cta>أجرب أحل <span aria-hidden="true">←</span></a>
                 </div>
-            <?php elseif ($hasCrosswordQuizTab): ?>
+            <?php elseif ($hasLessonQuizTab): ?>
                 <div class="text-end mb-4 d-print-none" data-crossword-quiz-cta hidden>
-                    <a class="btn btn-primary" href="#quiz">اختبار الدرس <span aria-hidden="true">←</span></a>
+                    <a class="btn btn-primary" href="#quiz"><?php echo $hasIconostasisQuizTab ? 'أمتحن' : 'اختبار الدرس'; ?> <span aria-hidden="true">←</span></a>
                 </div>
             <?php endif; ?>
 
@@ -453,15 +455,15 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                     <div class="card"><div class="card-body" id="el-crossword-practice"></div></div>
                     <script type="application/json" id="el-crossword-practice-data"><?php echo json_encode($crosswordPractice,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR); ?></script>
                 </section>
-            <?php elseif ($hasCrosswordQuizTab): ?>
+            <?php elseif ($hasLessonQuizTab): ?>
                 </div>
                 <section id="quiz" role="region" aria-labelledby="el-crossword-quiz-tab" tabindex="-1" hidden></section>
                 </div>
             <?php endif; ?>
             <!-- Quiz Panel -->
-            <section id="el-quiz-panel" class="<?php echo $hasCrosswordQuizTab ? 'el-lesson-content' : 'el-quiz-panel container-fluid'; ?> mb-5" style="display:none;">
-                <div<?php if (!$hasCrosswordQuizTab): ?> class="card border-0 shadow-sm"<?php endif; ?>>
-                    <div<?php if (!$hasCrosswordQuizTab): ?> class="card-body p-4"<?php endif; ?>>
+            <section id="el-quiz-panel" class="<?php echo $hasLessonQuizTab ? 'el-lesson-content' : 'el-quiz-panel container-fluid'; ?> mb-5" style="display:none;">
+                <div<?php if (!$hasLessonQuizTab): ?> class="card border-0 shadow-sm"<?php endif; ?>>
+                    <div<?php if (!$hasLessonQuizTab): ?> class="card-body p-4"<?php endif; ?>>
                         <h2 class="h5 mb-2" id="el-quiz-heading"><i class="fas fa-question-circle mx-2 text-primary" aria-hidden="true"></i>اختبار الدرس
                         </h2>
                         <p class="small mb-3">جرّب اللي اتعلّمته على مهلك. الاختبار اختياري ومش بيكمّل الدرس بدل منك.</p>
@@ -608,7 +610,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         <script src="/elearning/js/coptic-keyboard.js?v=2"></script>
         <script src="/elearning/js/elearning-lesson-crossword.js?v=9"></script>
     <?php endif; ?>
-    <script src="/elearning/js/elearning-reader.js?v=20"></script>
+    <script src="/elearning/js/elearning-reader.js?v=21"></script>
     <?php if ($copticWritingActivity !== null): ?>
         <?php if (!$hasCrosswordAssets): ?><script src="/elearning/js/coptic-keyboard.js?v=2" defer></script><?php endif; ?>
         <script src="/elearning/js/elearning-coptic-writing.js?v=2" defer></script>
