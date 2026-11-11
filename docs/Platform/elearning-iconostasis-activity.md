@@ -20,6 +20,24 @@ The explanation is adjacent to the image on desktop. On mobile, the image is fol
 
 MDB 8.2.0 cards, grids, badges, buttons, and spacing are reused. Scoped CSS supplies the camera/photo coordinates, responsive card flow, answer selection indicators, focus and target size where MDB has no utility. Cairo/RTL and existing Taqs/theme tokens are retained. No new Coptic teaching text is added; future approved Coptic must use Unicode/LTR isolation and existing fonts. Touch, keyboard, visible focus, 360/768/1280px layouts, light/dark themes, no-JS reading, missing-image fallback, and reduced motion are release checks.
 
+## A11 local practice pilot
+
+The **حُطّ كل حاجة في مكانها** pilot starts **أجرّب** in the website preview fragment for reader 1020. On November 10 the pilot moved from matching labels to restoring missing picture pieces. Use the existing [local Design Library setup](elearning-pattern-library.md) and open [the Iconostasis practice preview](http://127.0.0.1:8096/elearning/Lessons/pattern-library-preview.php?example=iconostasis#iconostasis-practice). The canonical content-repo fragment is outside this pilot's scope.
+
+The activity reuses the unannotated review scene, including the original photo crops. It covers three regions while their pieces are in the tray. The upper cross group (الصليب ومريم ويوحنا), the horizontal icon beneath it (العشاء الرباني), and the central sanctuary opening (الباب الوسطاني) are the three pieces. Each piece uses the same physical coordinates as its slot, so RTL preserves the scene. Matching reveals the original artwork in that slot. Scoped CSS provides the bounds, shape and drag preview. MDB supplies the surrounding layout and buttons.
+
+The names come from the tour and lesson. The central door match explains that it is one of three doors and leads to the altar. Teaching paragraphs 186–188 and 192 in the local Primary 1–2 DOCX corroborate the positions and explanations, including يوحنا الحبيب. The inspected DOCX SHA-256 is `d11b53c53fdf442d30bf4d26b999ef1b43b9774ea11a7eaddec54f791f810b5c2`. The earlier release record above identifies a different DOCX hash. The local v4 PDF matches its recorded hash. The local architecture, upper crop, and doors crop match the approved media record.
+
+Drag a piece with a mouse or touch, or select a piece and activate a slot by tap or with Tab and Enter or Space. Page scrolling starts outside the active pieces. The slot buttons have positional names and visible keyboard focus. A correct placement restores the image and announces a short explanation. After all three matches, **أجرّب من غير علامات** hides the tray and asks **فين العشاء الرباني؟** on the completed scene. The result and retries are session-only. A facilitator can observe the first response. The exercise checks recognition on this specific scene. The fallback explains the locations when images or scripting are unavailable.
+
+Local verification of the picture puzzle on 2026-11-10 passed the Vite build, JavaScript syntax, and PHP preview lint. Chromium checks on the PHP preview passed at 360, 768, and 1280 px in both themes using hash-matched local images. They covered mouse dragging, tap-to-place, the keyboard-only flow, reduced motion, cue removal, reset, missing images, and no-JavaScript reading. At 360 × 640, a simulated touch drag verified wrong-drop feedback, retry, all three matches, and recognition without scrolling the page during the gesture. The guided tour, narration toggle and source clearing, and existing practice questions were also exercised. Live CDN audio playback and learner observation remain pending.
+
+## Puzzle-only release candidate and lesson quiz
+
+The November 11 candidate keeps A11 and its recognition prompt as the exercise in **أجرّب**. The six former practice topics are in the private quiz draft for **أمتحن**, pending educator review and a guarded import. The Last Supper item asks about Communion. The lamp item completes the earlier five-question draft.
+
+The website build and PHP syntax check passed. Chromium passed the puzzle-only flow, including simulated touch dragging, keyboard placement and the missing-image and no-script fallbacks. The content postprocessor produced the same bytes as the website fragment for lesson 1020, and the publisher dry-run listed one lesson object with zero deletions. Production release is pending.
+
 ## Exact media candidate
 
 The 2026-10-04 control refinement keeps narration enabled at the start of each visit and uses a slashed speaker icon when disabled. The enabled state has a subtle theme-token background. Both lesson fragments must remain byte-identical; this refinement adds no recording or image.

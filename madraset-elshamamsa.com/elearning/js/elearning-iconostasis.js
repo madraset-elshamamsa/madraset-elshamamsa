@@ -282,6 +282,174 @@
     img.addEventListener('error', failed);
     if (img.complete && !img.naturalWidth) failed();
   });
+
+  const placement = one('[data-a11]');
+  if (placement) {
+    const game = placement.querySelector('[data-a11-game]');
+    const fallback = placement.querySelector('[data-a11-fallback]');
+    const bank = game.querySelector('[data-a11-bank]');
+    const pieces = [...bank.querySelectorAll('[data-a11-piece]')];
+    const targets = [...game.querySelectorAll('[data-a11-target]')];
+    const targetsById = new Map(targets.map(target => [target.dataset.a11Target, target]));
+    const viewport = game.querySelector('[data-a11-scene]');
+    const prompt = game.querySelector('[data-a11-prompt]');
+    const feedback = game.querySelector('[role="status"]');
+    const next = game.querySelector('[data-a11-next]');
+    const placementPrompt = prompt.textContent;
+    const explanations = new Map([...fallback.querySelectorAll('[data-a11-explanation]')]
+      .map(item => [item.dataset.a11Explanation, item.textContent]));
+    const matched = new Set();
+    let selectedPiece = null;
+    let recognizing = false;
+    let recognized = false;
+    let drag = null;
+    let suppressClick = false;
+
+    const selectPiece = piece => {
+      selectedPiece = piece;
+      pieces.forEach(button => button.setAttribute('aria-pressed', String(button === piece)));
+    };
+    const clearMatches = () => {
+      [...pieces, ...targets].forEach(button => {
+        button.removeAttribute('data-matched');
+        button.removeAttribute('aria-disabled');
+      });
+      pieces.forEach(piece => { piece.querySelector('[data-a11-check]').hidden = true; });
+    };
+    const tryTarget = (target, keyboard = false) => {
+      const id = target?.dataset.a11Target;
+      if (recognizing) {
+        if (recognized) return;
+        recognized = id === 'supper';
+        feedback.textContent = recognized ? `أيوه! ${explanations.get('supper')}` : 'جرّب مكان تاني.';
+        return;
+      }
+      if (!selectedPiece) {
+        feedback.textContent = placementPrompt;
+        return;
+      }
+      if (selectedPiece.dataset.a11Piece !== id) {
+        feedback.textContent = 'جرّب مكان تاني للقطعة دي.';
+        return;
+      }
+      matched.add(id);
+      [selectedPiece, target].forEach(button => {
+        button.setAttribute('data-matched', '');
+        button.setAttribute('aria-disabled', 'true');
+      });
+      selectedPiece.querySelector('[data-a11-check]').hidden = false;
+      selectPiece(null);
+      feedback.textContent = `أيوه! ${explanations.get(id)}`;
+      next.hidden = matched.size !== pieces.length;
+      if (keyboard) {
+        const nextControl = pieces.find(piece => !matched.has(piece.dataset.a11Piece)) ?? next;
+        nextControl.focus();
+      }
+    };
+    bank.addEventListener('click', event => {
+      const piece = event.target.closest('[data-a11-piece]');
+      if (!piece || (suppressClick && event.detail !== 0) || matched.has(piece.dataset.a11Piece)) return;
+      selectPiece(selectedPiece === piece ? null : piece);
+      feedback.textContent = selectedPiece ? 'دلوقتي دوس على مكان القطعة في الصورة.' : placementPrompt;
+    });
+    bank.addEventListener('dragstart', event => event.preventDefault());
+    bank.addEventListener('pointerdown', event => {
+      const piece = event.target.closest('[data-a11-piece]');
+      if (drag || !event.isPrimary || event.button !== 0) return;
+      suppressClick = false;
+      if (!piece || matched.has(piece.dataset.a11Piece)) return;
+      drag = { piece, pointerId: event.pointerId, x: event.clientX, y: event.clientY, ghost: null };
+      piece.setPointerCapture(event.pointerId);
+    });
+    bank.addEventListener('pointermove', event => {
+      if (drag?.pointerId !== event.pointerId) return;
+      if (!drag.ghost) {
+        if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 7) return;
+        const crop = drag.piece.querySelector('[data-a11-crop]');
+        const target = targetsById.get(drag.piece.dataset.a11Piece);
+        drag.ghost = crop.cloneNode(true);
+        drag.ghost.dataset.a11Ghost = '';
+        drag.ghost.style.width = `${target.getBoundingClientRect().width}px`;
+        document.body.append(drag.ghost);
+        selectPiece(drag.piece);
+        feedback.textContent = '';
+      }
+      drag.ghost.style.left = `${event.clientX}px`;
+      drag.ghost.style.top = `${event.clientY}px`;
+    });
+    const endDrag = event => {
+      if (drag?.pointerId !== event.pointerId) return;
+      const ghost = drag.ghost;
+      drag = null;
+      if (!ghost) return;
+      ghost.remove();
+      suppressClick = true;
+      if (event.type === 'pointerup') {
+        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-a11-target]');
+        tryTarget(viewport.contains(target) ? target : null);
+      }
+    };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => bank.addEventListener(type, endDrag));
+    viewport.addEventListener('click', event => {
+      const target = event.target.closest('[data-a11-target]');
+      if (target || recognizing || selectedPiece) tryTarget(target, event.detail === 0);
+    });
+    next.addEventListener('click', () => {
+      recognizing = true;
+      game.dataset.a11Phase = 'recognition';
+      bank.hidden = true;
+      next.hidden = true;
+      clearMatches();
+      feedback.textContent = '';
+      prompt.textContent = 'فين العشاء الرباني؟';
+      prompt.focus();
+    });
+    game.querySelector('[data-a11-reset]').addEventListener('click', () => {
+      recognizing = false;
+      recognized = false;
+      matched.clear();
+      selectPiece(null);
+      clearMatches();
+      delete game.dataset.a11Phase;
+      bank.hidden = false;
+      next.hidden = true;
+      feedback.textContent = '';
+      prompt.textContent = placementPrompt;
+      prompt.focus();
+    });
+
+    // Reuse the unmarked review artwork without copying the tour controls or camera.
+    const scene = one('[data-stage="review"] .parish-scene').cloneNode(true);
+    viewport.prepend(scene);
+    const crops = pieces.map(piece => {
+      const id = piece.dataset.a11Piece;
+      const target = targetsById.get(id);
+      const [x, y, width, height] = ['--x', '--y', '--w', '--h'].map(name => parseFloat(target.style.getPropertyValue(name)));
+      const ratio = (width / height) * 1.5;
+      const crop = document.createElement('span');
+      crop.className = 'parish-puzzle-crop';
+      crop.dataset.a11Crop = id;
+      crop.setAttribute('aria-hidden', 'true');
+      crop.style.setProperty('--piece-ratio', ratio);
+      crop.style.setProperty('--piece-width', `${ratio * 3.75}rem`);
+      const art = document.createElement('span');
+      art.className = scene.className;
+      art.append(...scene.cloneNode(true).childNodes);
+      art.style.width = `${10000 / width}%`;
+      art.style.left = `${-100 * x / width}%`;
+      art.style.top = `${-100 * y / height}%`;
+      crop.append(art);
+      piece.querySelector('[data-a11-slot]').append(crop);
+      return crop;
+    });
+    const images = [scene, ...crops].flatMap(art => [...art.querySelectorAll('img')]);
+    Promise.all(images.map(img => img.decode())).then(() => {
+      game.hidden = false;
+      fallback.hidden = true;
+    }, () => {
+      placement.querySelector('[data-a11-image-error]').hidden = false;
+    });
+  }
   all('[data-enhanced]').forEach(item => { item.hidden = false; });
   root.dataset.enhanced = 'true'; showView('overview'); chooseStage('start', false); stageFromHash(); refreshProgress();
 })();
