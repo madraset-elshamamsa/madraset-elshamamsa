@@ -93,7 +93,9 @@ $referenceLinks = [
         <link rel="stylesheet" href="/elearning/css/elearning.css">
         <link rel="stylesheet" href="/elearning/css/elearning-reader.css">
         <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/content/elearning/elearning-content.css">
-        <link rel="stylesheet" href="/elearning/css/<?= pattern_h($example['css']) ?>">
+        <?php if (isset($example['css'])): ?>
+            <link rel="stylesheet" href="/elearning/css/<?= pattern_h($example['css']) ?>">
+        <?php endif; ?>
         <?php if (!empty($example['sequence'])): ?><link rel="stylesheet" href="/elearning/css/elearning-sequence.css"><?php endif; ?>
     <?php endif; ?>
     <link rel="stylesheet" href="/elearning/css/elearning-pattern-library.css">
@@ -135,7 +137,7 @@ $referenceLinks = [
         <div class="d-flex flex-wrap gap-2 mt-4">
             <a class="btn btn-primary" href="?example=conversation">جرّب درس المحادثة</a>
             <a class="btn btn-outline-primary" href="#catalog">تصفّح الـ 24 فكرة</a>
-            <a class="btn btn-link" href="#pilots">التجارب الست</a>
+            <a class="btn btn-link" href="#pilots">تجارب الدروس</a>
         </div>
         <p class="small text-body-secondary mt-3 mb-0">الوصفات مقترحة لإعادة الاستخدام. وجود مثال سابق لا يعني اعتماد كل تطبيق جديد.</p>
     </section>
@@ -202,8 +204,7 @@ $referenceLinks = [
         <p class="mb-0">النص والصورة والصوت والموقف أربع طرق لعرض سؤال اختيار واحد. الترتيب والمطابقة المُقيّمة والاختيار المتعدد والإجابة القصيرة أفكار تحتاج تصميم تصحيح جديد؛ مش اختبارات عاملة في المعرض.</p>
     </section>
     <section id="pilots" aria-labelledby="pilots-title">
-        <h2 id="pilots-title" class="h3">التجارب الست</h2>
-        <p class="text-body-secondary">ثلاثة أمثلة قائمة نجربها الآن، وثلاثة تدفقات مقترحة نراجعها قبل التنفيذ.</p>
+        <h2 id="pilots-title" class="h3">تجارب الدروس</h2>
         <div class="row g-4">
         <?php foreach ($pilots as $id => $pilot): if ($id === 'P07') continue; ?>
             <div class="col-md-6" id="pilot-<?= $id ?>"><div class="border-top pt-3">
@@ -214,7 +215,7 @@ $referenceLinks = [
             </div></div>
         <?php endforeach; ?>
         </div>
-        <div class="mt-4 border-top pt-3" id="pilot-P07"><p class="small mb-0"><strong>متابعة لاحقة — الكتابة القبطية 1052:</strong> نشاط محلي لبناء الجملة. ليس ضمن التجارب الست الأولى، وإضافة تصحيح مسجّل تحتاج مراجعة مستقلة.</p></div>
+        <div class="mt-4 border-top pt-3" id="pilot-P07"><p class="small mb-0"><strong>متابعة لاحقة — الكتابة القبطية 1052:</strong> نشاط محلي لبناء الجملة. ليس ضمن تجارب الدروس الأولى، وإضافة تصحيح مسجّل تحتاج مراجعة مستقلة.</p></div>
     </section>
     <footer class="border-top mt-5 pt-3 small text-body-secondary">معرض للمراجعة والتجربة المحلية · المحتوى الأصلي للدروس يظل في مصادره المعتمدة.</footer>
 </main>
