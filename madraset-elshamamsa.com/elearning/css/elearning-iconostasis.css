@@ -112,6 +112,86 @@
 .parish-practice-crop{position:relative;overflow:hidden;border-radius:var(--mdb-border-radius-lg)}
 .parish-practice-crop>img{position:absolute;max-width:none;height:auto;display:block}
 .parish-practice-scene{width:min(100%,560px)}
+
+/* The board and tray share image-relative crops. These shapes are outside MDB. */
+.el-iconostasis [data-a11-target] {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  touch-action: manipulation;
+  transition: none;
+}
+.el-iconostasis [data-a11-target]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #243a51;
+  opacity: 1;
+}
+.el-iconostasis [data-a11-target="supper"]::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0 -9px;
+}
+.el-iconostasis [data-a11-target="cross"]::before,
+.parish-puzzle-crop[data-a11-crop="cross"] {
+  clip-path: polygon(50% 0,70% 16%,86% 39%,100% 100%,0 100%,14% 39%,30% 16%);
+}
+.el-iconostasis [data-a11-target]:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px #243a51;
+  z-index: 1;
+}
+.el-iconostasis [data-a11-target][data-matched]::before,
+.el-iconostasis [data-a11-phase="recognition"] [data-a11-target]::before {
+  opacity: 0;
+}
+.el-iconostasis [data-a11-bank] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.el-iconostasis [data-a11-piece] {
+  color: var(--icon-text);
+  font-size: .875rem;
+  line-height: 1.35;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.el-iconostasis [data-a11-piece]:active { cursor: grabbing; }
+.el-iconostasis [data-a11-piece][aria-pressed="true"] {
+  background: var(--mdb-primary-bg-subtle);
+  color: var(--mdb-primary-text-emphasis);
+  border-color: currentColor;
+}
+.el-iconostasis [data-a11-piece][data-matched] {
+  background: var(--mdb-success-bg-subtle);
+  color: var(--mdb-success-text-emphasis);
+  border-color: currentColor;
+  cursor: default;
+  touch-action: pan-y;
+}
+.el-iconostasis [data-a11-slot] { min-height: 3.75rem; }
+.el-iconostasis [data-a11-piece][data-matched] [data-a11-slot] { opacity: .5; }
+.parish-puzzle-crop {
+  display: block;
+  position: relative;
+  width: min(100%, var(--piece-width));
+  aspect-ratio: var(--piece-ratio);
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+}
+.parish-puzzle-crop[data-a11-ghost] {
+  position: fixed;
+  z-index: 1080;
+  transform: translate(-50%, -50%);
+}
 .parish-review-scene{width:min(100%,720px)}
 .el-iconostasis .el-iconostasis__guides{max-width:230px;border-radius:0}
 .parish-view-upper{aspect-ratio:3/1.05}
