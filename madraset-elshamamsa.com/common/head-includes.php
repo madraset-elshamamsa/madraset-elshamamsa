@@ -75,8 +75,8 @@ echo '
 </script>
 ';
 
-echo '
-
+if (empty($skipPageAnalytics)) {
+    echo '
 <!-- Analytics -->
 <script>
   (function (i, s, o, g, r, a, m) {
@@ -89,7 +89,10 @@ echo '
   ga(\'create\', \'UA-84164834-1\', \'auto\');
   ga(\'send\', \'pageview\');
 </script>
+';
+}
 
+echo '
 <!--FB share-->
 <script type="application/ld+json">
     {

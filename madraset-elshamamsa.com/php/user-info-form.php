@@ -33,13 +33,22 @@
 <article class="my-5">
     <p class="text-info">Password من حرفين على الأقل، تكون عارفها بس مش مستخدمها في حساباتك المهمة
     </p>
-    <div data-mdb-input-init class="form-outline">
-        <input type="password" id="password" name="password" class="form-control form-control-lg"
-            autocomplete="new-password" required
-            value="<?php if ($rowUser)
-                echo '********'; // Do not echo actual password ?>" />
-        <label for="password" class="form-label"><i class="fas fa-lock me-1"></i>Password*</label>
-        <div class="invalid-feedback">من فضلك دخّل ال password</div>
+    <div class="d-flex align-items-start gap-2">
+        <div data-mdb-input-init class="form-outline flex-grow-1">
+            <input type="password" id="password" name="password" class="form-control form-control-lg"
+                autocomplete="new-password" required
+                value="<?php if ($rowUser)
+                    echo '********'; // Do not echo actual password ?>" />
+            <label for="password" class="form-label"><i class="fas fa-lock me-1"></i>Password*</label>
+            <div class="invalid-feedback">من فضلك دخّل ال password</div>
+        </div>
+        <?php if (!$rowUser): ?>
+            <button type="button" class="btn btn-outline-secondary btn-lg px-3"
+                data-password-toggle="password" aria-controls="password"
+                aria-label="إظهار كلمة المرور" hidden>
+                <i class="fas fa-eye" aria-hidden="true"></i>
+            </button>
+        <?php endif; ?>
     </div>
 </article>
 <article class="my-5">

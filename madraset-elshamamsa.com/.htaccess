@@ -48,6 +48,10 @@
     Header set X-Frame-Options "DENY"
     Header set X-XSS-Protection "1; mode=block"
     Header set Referrer-Policy "strict-origin-when-cross-origin"
+    <Files "reset-password.php">
+        Header onsuccess unset Referrer-Policy
+        Header always set Referrer-Policy "no-referrer"
+    </Files>
     Header set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 </IfModule>
 
@@ -74,7 +78,7 @@
     SetEnvIfNoCase Request_URI "^/(landing-page\.php|my-notifications\.php)?$" IS_SSG=1
 
     # Private/auth pages: must never be cached (they check login and redirect)
-    SetEnvIfNoCase Request_URI "^/(myAccount|login|signup|logout|register)(\.php)?$" IS_PRIVATE=1
+    SetEnvIfNoCase Request_URI "^/(myAccount|login|signup|logout|register|forgot-password|reset-password)(\.php)?$" IS_PRIVATE=1
 
     <FilesMatch "\.(html|htm|php)$">
         # 1. Standard dynamic pages: 1 hour cache (when not SSG, not PRIVATE, and not an API route)

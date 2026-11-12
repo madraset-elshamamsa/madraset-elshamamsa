@@ -27,6 +27,25 @@ function getJQuery() {
   return window.jQuery || window.$ || null;
 }
 
+function initializePasswordToggles() {
+  for (const button of document.querySelectorAll('[data-password-toggle]')) {
+    const input = document.getElementById(button.dataset.passwordToggle);
+    const icon = button.querySelector('i');
+    if (input?.type !== 'password' || !icon) {
+      continue;
+    }
+
+    button.addEventListener('click', () => {
+      const reveal = input.type === 'password';
+      input.type = reveal ? 'text' : 'password';
+      button.setAttribute('aria-label', reveal ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+      icon.classList.toggle('fa-eye', !reveal);
+      icon.classList.toggle('fa-eye-slash', reveal);
+    });
+    button.hidden = false;
+  }
+}
+
 function setupCsrfAjaxHeaders() {
   const jQuery = getJQuery();
   const csrfToken = document
@@ -79,6 +98,7 @@ async function initializeSharedAssets() {
   };
   initMDB(mdbComponents);
 
+  initializePasswordToggles();
   setupCsrfAjaxHeaders();
 
   const [toastifyModule] = await Promise.all([

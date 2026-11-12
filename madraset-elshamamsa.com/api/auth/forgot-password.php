@@ -7,13 +7,14 @@
 // Load helpers
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/db.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/security.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/resend/send-mail.php';
 
 header('Content-Type: application/json');
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/csrf.php';
 
 // CSRF Protection
-CSRF::protectRoute('forgot_password');
+CSRF::protectRoute('forgot_password', false);
 
 // Only allow POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -52,13 +53,6 @@ try {
         // Generate secure token
         $token = bin2hex(random_bytes(32));
         $tokenHash = hash('sha256', $token);
-        $expiresAt = date('Y-m-d H:i:s', time() + 24*60*60); // 1 day
-
-        // Store reset token in BasicInfo
-        $db->update(
-            "UPDATE BasicInfo SET password_reset_token = ?, password_reset_expires_at = ? WHERE UserID = ?",
-            [$tokenHash, $expiresAt, $user['UserID']]
-        );
 
         // Send Email with enhanced HTML template
         $resetLink = "https://madraset-elshamamsa.com/reset-password.php?token=" . $token;
@@ -169,15 +163,26 @@ try {
 </body>
 </html>';
 
-        // Send via resend with HTML
-        resend_send($email, $subject, $htmlMessage, "contactus@madraset-elshamamsa.com");
+        if (resend_send($email, $subject, $htmlMessage, "contactus@madraset-elshamamsa.com")) {
+            $userId = $user['UserID'];
+            // A delivery failure should leave the previous emailed link usable.
+            SessionManager::withPasswordLock($userId, function ($db) use ($tokenHash, $userId) {
+                $expiresAt = date('Y-m-d H:i:s', time() + 24 * 60 * 60);
+                $db->update(
+                    "UPDATE BasicInfo SET password_reset_token = ?, password_reset_expires_at = ? WHERE UserID = ?",
+                    [$tokenHash, $expiresAt, $userId]
+                );
+            });
+        } else {
+            error_log('Password reset email was not accepted by the mail provider.');
+        }
     }
     
     // Always return success
     echo json_encode($genericResponse);
 
-} catch (Exception $e) {
+} catch (Throwable $e) {
     error_log("Forgot password error: " . $e->getMessage());
-    echo json_encode(['message' => 'حدث خطأ ما', 'code' => 0]);
+    echo json_encode($genericResponse);
 }
 ?>

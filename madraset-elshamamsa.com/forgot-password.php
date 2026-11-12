@@ -175,7 +175,10 @@ mysqli_close($db);
                     accountFormToast.classList.remove('alert-info');
                     accountFormToast.classList.remove('alert-success');
                     accountFormToast.classList.add('alert-danger');
-                    accountFormToastMessage.innerHTML = '<span class="fw-bold text-large"><i class="fas fa-exclamation-triangle me-3"></i>حدث خطأ، حاول مرة أخرى<span>';
+                    const message = jqXHR.status === 403
+                        ? 'انتهت صلاحية النموذج. <a class="alert-link" href="">حدّث الصفحة</a> وحاول تاني.'
+                        : 'حصل خطأ في طلب تغيير كلمة المرور. حاول تاني.';
+                    accountFormToastMessage.innerHTML = '<span class="fw-bold text-large"><i class="fas fa-exclamation-triangle me-3"></i>' + message + '</span>';
                     accountFormToast.classList.remove('d-none');
                 }
             });
