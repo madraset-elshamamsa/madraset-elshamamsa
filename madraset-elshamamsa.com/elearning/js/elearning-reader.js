@@ -412,39 +412,49 @@
     const crosswordQuizCta = document.querySelector('[data-crossword-quiz-cta]');
     const crosswordQuizView = crosswordQuizNav && document.getElementById('quiz');
     const crosswordQuizLessonView = crosswordQuizNav && document.getElementById('lesson');
+    const practiceView = crosswordQuizNav && document.getElementById('crossword');
+    const quizTab = crosswordQuizNav?.querySelector('a[href="#quiz"]');
     const quizInTab = !!(quizSlot && quizPanel);
     if (crosswordQuizView && quizPanel) {
         crosswordQuizView.append(quizPanel);
         window.addEventListener('hashchange', function () { syncCrosswordQuizView(true); });
+        syncCrosswordQuizView(false);
     } else if (quizInTab) {
         quizSlot.replaceChildren(quizPanel);
     }
 
     function syncCrosswordQuizView(focus) {
         if (!crosswordQuizView || !crosswordQuizLessonView) return;
-        const solving = !crosswordQuizNav.hidden && location.hash === '#quiz';
-        if (crosswordQuizCta) crosswordQuizCta.hidden = crosswordQuizNav.hidden;
-        crosswordQuizLessonView.hidden = solving;
-        crosswordQuizView.hidden = !solving;
+        const hash = location.hash;
+        const takingQuiz = !quizTab.hidden && hash === '#quiz';
+        const practicing = !!practiceView && ['#crossword', '#el-crossword-practice'].includes(hash);
+        const activePanel = takingQuiz ? crosswordQuizView : practicing ? practiceView : crosswordQuizLessonView;
+        const activeHash = '#' + activePanel.id;
+        crosswordQuizNav.hidden = quizTab.hidden && !practiceView;
+        if (crosswordQuizCta) crosswordQuizCta.hidden = quizTab.hidden;
+        crosswordQuizLessonView.hidden = takingQuiz || practicing;
+        crosswordQuizView.hidden = !takingQuiz;
+        if (practiceView) practiceView.hidden = !practicing;
         const reader = crosswordQuizNav.closest('.el-reader-wrap');
-        if (reader) reader.dataset.elCrosswordActive = String(solving);
+        if (reader) reader.dataset.elCrosswordActive = String(takingQuiz || practicing);
         for (const link of crosswordQuizNav.querySelectorAll('a[aria-controls]')) {
-            const selected = link.hash === (solving ? '#quiz' : '#lesson');
+            const selected = link.hash === activeHash;
             link.classList.toggle('btn-primary', selected);
             link.classList.toggle('btn-outline-primary', !selected);
             if (selected) link.setAttribute('aria-current', 'page');
             else link.removeAttribute('aria-current');
         }
-        if (!solving) window.ElearningCrossword?.pause?.(document.getElementById('el-quiz-content'));
-        if (focus && !crosswordQuizNav.hidden && (solving || location.hash === '#lesson')) {
-            (solving ? crosswordQuizView : crosswordQuizLessonView).focus({ preventScroll: true });
+        if (!takingQuiz) window.ElearningCrossword?.pause?.(document.getElementById('el-quiz-content'));
+        if (!practicing && practiceView) window.ElearningCrossword?.pause?.(document.getElementById('el-crossword-practice'));
+        if (focus && !crosswordQuizNav.hidden && (takingQuiz || practicing || hash === '#lesson')) {
+            activePanel.focus({ preventScroll: true });
             crosswordQuizNav.scrollIntoView({ block: 'nearest' });
         }
     }
 
     function hideQuiz() {
         if (crosswordQuizNav) {
-            crosswordQuizNav.hidden = true;
+            quizTab.hidden = true;
             syncCrosswordQuizView(false);
         }
         if (quizPanel) {
@@ -618,7 +628,7 @@
         if (!panel || !target) return;
         panel.style.display = 'block';
         if (crosswordQuizNav) {
-            crosswordQuizNav.hidden = false;
+            quizTab.hidden = false;
             syncCrosswordQuizView(false);
         }
         if (quiz.type === 'crossword') {
