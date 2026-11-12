@@ -12,6 +12,27 @@ class SessionManager {
     private static $sessionDuration = 1209600; // 14 days in seconds
     private static $currentSession = null;
 
+    public static function withPasswordLock($userId, callable $operation) {
+        // BasicInfo can be MyISAM, so a row lock or rollback is not sufficient.
+        $db = db();
+        $lockName = 'madraset-password-' . (int) $userId;
+        $lock = $db->selectOne('SELECT GET_LOCK(?, 5) AS acquired', [$lockName]);
+        if ((int) ($lock['acquired'] ?? 0) !== 1) {
+            throw new RuntimeException('Could not acquire password lock.');
+        }
+
+        try {
+            return $operation($db);
+        } finally {
+            try {
+                $db->selectOne('SELECT RELEASE_LOCK(?)', [$lockName]);
+            } catch (Exception $e) {
+                // The non-persistent connection will release the lock when this request ends.
+                error_log('Could not release the password lock.');
+            }
+        }
+    }
+
     /**
      * Create a new session for a user
      * @param string $userId

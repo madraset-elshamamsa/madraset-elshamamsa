@@ -12,8 +12,8 @@ require_once __DIR__ . '/../../php/security_helpers/csrf.php';
 // Set JSON response header
 header('Content-Type: application/json');
 
-// CSRF Protection (Skipping standard check for login but can use dedicated form name)
-CSRF::protectRoute('login');
+// Keep the form token usable after a mistyped password.
+CSRF::protectRoute('login', false);
 
 // Input capturing - support both JSON and FormData
 $data = [];
@@ -51,46 +51,43 @@ function findUserByEmail($identifier) {
 }
 
 /**
- * Update user password to modern hash
- */
-function updateUserPassword($userId, $hash, $algo) {
-    try {
-        $db = db();
-        $db->update(
-            'UPDATE BasicInfo SET password_hash = ?, password_algo = ? WHERE UserID = ?',
-            [$hash, $algo, $userId]
-        );
-    } catch (Exception $e) {
-        error_log('Database error in updateUserPassword: ' . $e->getMessage());
-    }
-}
-
-/**
- * Clear legacy plaintext password
- */
-function clearLegacyPassword($userId) {
-    try {
-        $db = db();
-        $db->update(
-            'UPDATE BasicInfo SET Password = NULL WHERE UserID = ?',
-            [$userId]
-        );
-    } catch (Exception $e) {
-        error_log('Database error in clearLegacyPassword: ' . $e->getMessage());
-    }
-}
-
-/**
  * Log user in - create session and return success
  */
-function loginUser($user) {
-    // Create new secure session
-    $sessionId = SessionManager::createSession($user['UserID']);
+function loginUser($user, $replacementHash = null) {
+    $userId = $user['UserID'];
+    try {
+        $sessionId = SessionManager::withPasswordLock($userId, function ($db) use ($user, $userId, $replacementHash) {
+            // A reset can finish while this request is checking the submitted password.
+            $current = $db->selectOne(
+                'SELECT Password, password_hash, password_algo FROM BasicInfo WHERE UserID = ?',
+                [$userId]
+            );
+            if (!$current || $current['Password'] !== $user['Password'] ||
+                $current['password_hash'] !== $user['password_hash'] ||
+                $current['password_algo'] !== $user['password_algo']) {
+                return false;
+            }
+
+            if ($replacementHash !== null) {
+                $db->update(
+                    "UPDATE BasicInfo SET password_hash = ?, password_algo = 'bcrypt', Password = NULL WHERE UserID = ?",
+                    [$replacementHash, $userId]
+                );
+            }
+
+            return SessionManager::createSession($userId);
+        });
+    } catch (Exception $e) {
+        error_log('Login session error: ' . $e->getMessage());
+        $sessionId = false;
+    }
     
     if (!$sessionId) {
         failLogin("حدث خطأ أثناء إنشاء الجلسة. من فضلك حاول مرة أخرى");
     }
     
+    CSRF::deleteToken('login');
+
     // Session is now created and session_id cookie is set by SessionManager
     // Legacy UserID cookie is no longer used for security
     
@@ -134,11 +131,7 @@ if (!empty($user['Password']) && (empty($user['password_algo']) || $user['passwo
         strtoupper(trim($inputPassword))
     )) {
         // Upgrade to modern hash
-        $hash = Security::hashPassword($inputPassword);
-        updateUserPassword($user['UserID'], $hash, 'bcrypt');
-        clearLegacyPassword($user['UserID']);
-
-        loginUser($user);
+        loginUser($user, Security::hashPassword($inputPassword));
     } else {
         // Legacy behavior: provide hint to avoid friction for old users
         $password = trim($user['Password']);
@@ -156,11 +149,8 @@ if (!empty($user['Password']) && (empty($user['password_algo']) || $user['passwo
  */
 else if (!empty($user['password_hash'])) {
     if (Security::verifyPassword($inputPassword, $user['password_hash'])) {
-        if (Security::needsRehash($user['password_hash'])) {
-            $hash = Security::hashPassword($inputPassword);
-            updateUserPassword($user['UserID'], $hash, 'bcrypt');
-        }
-        loginUser($user);
+        $replacementHash = Security::needsRehash($user['password_hash']) ? Security::hashPassword($inputPassword) : null;
+        loginUser($user, $replacementHash);
     } else {
         failLogin("ال password اللي دخلتها مش صح");
     }

@@ -82,8 +82,9 @@ class CSRF {
             return '';
         }
 
-        if (isset($_SESSION[self::$tokenName][$formName])) {
-            return $_SESSION[self::$tokenName][$formName]['token'];
+        $storedData = $_SESSION[self::$tokenName][$formName] ?? null;
+        if ($storedData && time() - $storedData['time'] <= self::$tokenLifetime) {
+            return $storedData['token'];
         }
 
         // Generate new token if doesn't exist
@@ -101,9 +102,7 @@ class CSRF {
         self::init();
 
         // Check if token exists in session
-        if (!isset($_SESSION[self::$tokenName][$formName])) {
-            error_log("CSRF Failure: Token for '$formName' not found in session. Session ID: " . session_id());
-            self::$lastError = "Token for '$formName' not found in session. Available keys: " . (isset($_SESSION[self::$tokenName]) ? implode(', ', array_keys($_SESSION[self::$tokenName])) : 'none');
+        if (!is_string($token) || !isset($_SESSION[self::$tokenName][$formName])) {
             return false;
         }
 
@@ -111,19 +110,12 @@ class CSRF {
 
         // Check token expiration
         if (time() - $storedData['time'] > self::$tokenLifetime) {
-            error_log("CSRF Failure: Token for '$formName' expired.");
-            self::$lastError = "Token for '$formName' expired.";
             unset($_SESSION[self::$tokenName][$formName]);
             return false;
         }
 
         // Validate token using timing-safe comparison
         $isValid = hash_equals($storedData['token'], $token);
-
-        if (!$isValid) {
-            error_log("CSRF Failure: Token mismatch for '$formName'. Submitted: $token, Stored: " . $storedData['token']);
-            self::$lastError = "Token mismatch.";
-        }
 
         // Delete token if one-time use
         if ($once && $isValid) {
@@ -160,29 +152,21 @@ class CSRF {
         return false;
     }
 
-    private static $lastError = 'Unknown error';
-
     /**
      * Require valid CSRF token or die
      * @param string $formName Optional form name
+     * @param bool $once Consume the token after a valid request
      */
-    public static function require($formName = 'default') {
-        if (!self::validate($formName)) {
+    public static function require($formName = 'default', $once = true) {
+        if (!self::validate($formName, $once)) {
             http_response_code(403);
             header('Content-Type: application/json');
             
-            $debugInfo = [
+            echo json_encode([
                 'success' => false,
-                'message' => 'CSRF validation failed: ' . self::$lastError,
+                'message' => 'Form expired. Reload the page and try again.',
                 'code' => 403,
-                'debug' => [
-                    'session_id' => session_id(),
-                    'form_name' => $formName,
-                    'has_session_data' => isset($_SESSION[self::$tokenName]),
-                ]
-            ];
-            
-            echo json_encode($debugInfo);
+            ]);
             exit;
         }
     }
@@ -190,11 +174,12 @@ class CSRF {
     /**
      * Automatically protect POST/PUT/DELETE routes
      * @param string $formName Optional form name
+     * @param bool $once Consume the token after a valid request
      */
-    public static function protectRoute($formName = 'default') {
+    public static function protectRoute($formName = 'default', $once = true) {
         $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
         if (in_array($method, ['POST', 'PUT', 'DELETE'])) {
-            self::require($formName);
+            self::require($formName, $once);
         }
     }
 

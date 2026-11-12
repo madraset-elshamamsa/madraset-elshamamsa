@@ -1,7 +1,9 @@
 <?php
 /* Use new MDB package */
 $useMdbNew = 1;
+$skipPageAnalytics = true;
 include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
+header('Referrer-Policy: no-referrer');
 // Close connection to DB
 mysqli_close($db);
 
@@ -75,24 +77,34 @@ $token = isset($_GET['token']) ? htmlspecialchars($_GET['token']) : '';
                     <?php require_once $_SERVER['DOCUMENT_ROOT'] . "/php/security_helpers/csrf.php"; echo csrf_field('reset_password'); ?>
                     <input type="hidden" id="reset-token" name="token" value="<?php echo $token; ?>">
 
-                    <article class="my-5">
-                        <div data-mdb-input-init class="form-outline">
+                    <article class="my-5 d-flex align-items-start gap-2">
+                        <div data-mdb-input-init class="form-outline flex-grow-1">
                             <input type="password" id="form-new-password" name="password"
                                 class="form-control form-control-lg" autocomplete="new-password" required />
                             <label class="form-label" for="form-new-password"><i class="fas fa-lock me-1"></i>Password الجديدة*
                             </label>
                             <div class="invalid-feedback">من فضلك دخّل ال password</div>
                         </div>
+                        <button type="button" class="btn btn-outline-secondary btn-lg px-3"
+                            data-password-toggle="form-new-password" aria-controls="form-new-password"
+                            aria-label="إظهار كلمة المرور" hidden>
+                            <i class="fas fa-eye" aria-hidden="true"></i>
+                        </button>
                     </article>
 
-                    <article class="my-5">
-                        <div data-mdb-input-init class="form-outline">
+                    <article class="my-5 d-flex align-items-start gap-2">
+                        <div data-mdb-input-init class="form-outline flex-grow-1">
                             <input type="password" id="form-confirm-password" name="confirm_password"
                                 class="form-control form-control-lg" autocomplete="new-password" required />
                             <label class="form-label" for="form-confirm-password"><i class="fas fa-lock me-1"></i>تأكيد ال Password*
                             </label>
                             <div class="invalid-feedback">من فضلك أكد ال password</div>
                         </div>
+                        <button type="button" class="btn btn-outline-secondary btn-lg px-3"
+                            data-password-toggle="form-confirm-password" aria-controls="form-confirm-password"
+                            aria-label="إظهار كلمة المرور" hidden>
+                            <i class="fas fa-eye" aria-hidden="true"></i>
+                        </button>
                     </article>
 
                     <div class="alert d-none mt-3 d-flex justify-content-between" role="alert" id="account-form-toast">
@@ -195,20 +207,10 @@ $token = isset($_GET['token']) ? htmlspecialchars($_GET['token']) : '';
                 processData: false,
                 contentType: false,
                 success: function (data, textStatus, jqXHR) {
-                    resetPasswordBtn.disabled = false;
                     if (data.code == 1) {
-                        accountFormToast.classList.add('d-none');
-                        accountFormToast.classList.remove('alert-danger');
-                        accountFormToast.classList.remove('alert-info');
-                        accountFormToast.classList.add('alert-success');
-                        accountFormToastMessage.innerHTML = '<span class="fw-bold text-large"><i class="fas fa-check me-3"></i>' + data.message + '<br>جاري التحويل لصفحة تسجيل الدخول...<span>';
-                        accountFormToast.classList.remove('d-none');
-                        
-                        // Redirect to login page after 2 seconds
-                        setTimeout(function() {
-                            window.location.href = 'login.php';
-                        }, 2000);
+                        window.location.replace('login.php?password-reset=1');
                     } else {
+                        resetPasswordBtn.disabled = false;
                         accountFormToast.classList.add('d-none');
                         accountFormToast.classList.remove('alert-info');
                         accountFormToast.classList.remove('alert-success');
@@ -223,7 +225,10 @@ $token = isset($_GET['token']) ? htmlspecialchars($_GET['token']) : '';
                     accountFormToast.classList.remove('alert-info');
                     accountFormToast.classList.remove('alert-success');
                     accountFormToast.classList.add('alert-danger');
-                    accountFormToastMessage.innerHTML = '<span class="fw-bold text-large"><i class="fas fa-exclamation-triangle me-3"></i>حدث خطأ، حاول مرة أخرى<span>';
+                    const message = jqXHR.status === 403
+                        ? 'انتهت صلاحية النموذج. <a class="alert-link" href="">حدّث الصفحة</a> وحاول تاني.'
+                        : 'حصل خطأ في تغيير كلمة المرور. حاول تاني.';
+                    accountFormToastMessage.innerHTML = '<span class="fw-bold text-large"><i class="fas fa-exclamation-triangle me-3"></i>' + message + '</span>';
                     accountFormToast.classList.remove('d-none');
                 }
             });

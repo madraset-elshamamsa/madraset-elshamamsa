@@ -66,6 +66,11 @@ mysqli_close($db);
 
             <form id="loginForm" onsubmit="login(event); return false;">
                 <?php require_once 'php/security_helpers/csrf.php'; echo csrf_field('login'); ?>
+                <?php if (($_GET['password-reset'] ?? '') === '1'): ?>
+                    <div class="alert alert-success" role="status">
+                        اتغيّرت كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.
+                    </div>
+                <?php endif; ?>
                 <article class="my-5">
                     <div data-mdb-input-init class="form-outline">
                         <input type="email" id="form-register-email" name="email"
@@ -76,14 +81,19 @@ mysqli_close($db);
                     </div>
                 </article>
 
-                <article class="my-5">
-                    <div data-mdb-input-init class="form-outline">
+                <article class="my-5 d-flex align-items-start gap-2">
+                    <div data-mdb-input-init class="form-outline flex-grow-1">
                         <input type="password" id="form-register-password" name="password"
                             class="form-control form-control-lg" autocomplete="current-password" required />
                         <label for="form-register-password" class="form-label"><i
                                 class="fas fa-lock me-1"></i>Password*</label>
                         <div class="invalid-feedback">من فضلك دخّل ال password</div>
                     </div>
+                    <button type="button" class="btn btn-outline-secondary btn-lg px-3"
+                        data-password-toggle="form-register-password" aria-controls="form-register-password"
+                        aria-label="إظهار كلمة المرور" hidden>
+                        <i class="fas fa-eye" aria-hidden="true"></i>
+                    </button>
                 </article>
 
                 <div class="alert d-none mt-3 d-flex justify-content-between" role="alert" id="account-form-toast">
@@ -210,7 +220,10 @@ mysqli_close($db);
                     accountFormToast.classList.remove('alert-info');
                     accountFormToast.classList.remove('alert-success');
                     accountFormToast.classList.add('alert-danger');
-                    accountFormToastMessage.innerHTML = '<span class="fw-bold text-large"><i class="fas fa-exclamation-triangle me-3"></i>' + jqXHR + '<span>';
+                    const message = jqXHR.status === 403
+                        ? 'انتهت صلاحية النموذج. <a class="alert-link" href="">حدّث الصفحة</a> وحاول تاني.'
+                        : 'حصل خطأ في تسجيل الدخول. حاول تاني.';
+                    accountFormToastMessage.innerHTML = '<span class="fw-bold text-large"><i class="fas fa-exclamation-triangle me-3"></i>' + message + '</span>';
                     accountFormToast.classList.remove('d-none');
                 }
             });

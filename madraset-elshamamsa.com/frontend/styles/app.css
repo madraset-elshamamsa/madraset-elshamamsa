@@ -13,6 +13,11 @@
   navigation: auto;
 }
 
+/* MDB has no utility for the native Edge eye. Suppress it only when the site button is active. */
+.form-outline:has(+ [data-password-toggle]:not([hidden])) input::-ms-reveal {
+  display: none;
+}
+
 /* MDB cannot express overlapping slides that reserve the tallest item's height.
    These layout constraints also prevent flex content from overflowing on narrow screens. */
 .announcement-banner,
