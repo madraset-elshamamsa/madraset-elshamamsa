@@ -30,9 +30,12 @@ function resend_send($to, $subject, $html, $from = 'birthday@madraset-elshamamsa
         $payload['reply_to'] = $replyTo;
     }
 
-    $ch = curl_init('https://api.resend.com/email');
+    $ch = curl_init('https://api.resend.com/emails');
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 10,
+        CURLOPT_USERAGENT => 'MadrasetElShamamsa/1.0',
         CURLOPT_HTTPHEADER => [
             'Authorization: Bearer ' . $apiKey,
             'Content-Type: application/json',
@@ -42,9 +45,14 @@ function resend_send($to, $subject, $html, $from = 'birthday@madraset-elshamamsa
     ]);
 
     $response = curl_exec($ch);
-    $info = curl_getinfo($ch);
+    $status = (int) curl_getinfo($ch)['http_code'];
     curl_close($ch);
 
-    // 202 Accepted = success
-    return (int) $info['http_code'] === 202;
+    $data = is_string($response) ? json_decode($response, true) : null;
+    $accepted = $status >= 200 && $status < 300
+        && is_string($data['id'] ?? null) && trim($data['id']) !== '';
+    if (!$accepted) {
+        error_log('Resend send failed (HTTP ' . $status . ').');
+    }
+    return $accepted;
 }

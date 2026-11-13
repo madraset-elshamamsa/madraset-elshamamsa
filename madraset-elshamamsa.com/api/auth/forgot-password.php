@@ -163,19 +163,34 @@ try {
 </body>
 </html>';
 
-        if (resend_send($email, $subject, $htmlMessage, "contactus@madraset-elshamamsa.com")) {
-            $userId = $user['UserID'];
-            // A delivery failure should leave the previous emailed link usable.
-            SessionManager::withPasswordLock($userId, function ($db) use ($tokenHash, $userId) {
-                $expiresAt = date('Y-m-d H:i:s', time() + 24 * 60 * 60);
-                $db->update(
-                    "UPDATE BasicInfo SET password_reset_token = ?, password_reset_expires_at = ? WHERE UserID = ?",
-                    [$tokenHash, $expiresAt, $userId]
-                );
-            });
-        } else {
-            error_log('Password reset email was not accepted by the mail provider.');
-        }
+        $userId = $user['UserID'];
+        SessionManager::withPasswordLock($userId, function ($db) use ($tokenHash, $userId, $email, $subject, $htmlMessage) {
+            $previous = $db->selectOne(
+                "SELECT password_reset_token, password_reset_expires_at FROM BasicInfo WHERE UserID = ?",
+                [$userId]
+            );
+            $expiresAt = date('Y-m-d H:i:s', time() + 24 * 60 * 60);
+            $saved = $db->update(
+                "UPDATE BasicInfo SET password_reset_token = ?, password_reset_expires_at = ? WHERE UserID = ?",
+                [$tokenHash, $expiresAt, $userId]
+            );
+            if ($saved !== 1) {
+                return;
+            }
+
+            $accepted = false;
+            try {
+                $accepted = resend_send($email, $subject, $htmlMessage, "contactus@madraset-elshamamsa.com");
+            } finally {
+                if (!$accepted) {
+                    $db->update(
+                        "UPDATE BasicInfo SET password_reset_token = ?, password_reset_expires_at = ?
+                         WHERE UserID = ? AND password_reset_token = ?",
+                        [$previous['password_reset_token'] ?? null, $previous['password_reset_expires_at'] ?? null, $userId, $tokenHash]
+                    );
+                }
+            }
+        });
     }
     
     // Always return success
