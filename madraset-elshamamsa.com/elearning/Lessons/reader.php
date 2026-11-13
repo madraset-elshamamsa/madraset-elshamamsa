@@ -21,6 +21,7 @@ require_once __DIR__ . '/../coptic-crossword-practice.php';
 
 // --- Validate lesson ID ---
 $lessonId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+$hasPriesthoodIntro = $lessonId === 1098;
 if ($lessonId <= 0) {
     header('Location: /elearning/');
     exit;
@@ -196,6 +197,9 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
     <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=16" />
+    <?php if ($hasPriesthoodIntro): ?>
+        <link rel="stylesheet" href="/elearning/css/elearning-priesthood-intro.css?v=2" />
+    <?php endif; ?>
     <?php if ($hasCrosswordAssets || $hasLessonQuizTab): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=9" />
     <?php endif; ?>
@@ -366,6 +370,10 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                 </nav>
                 <div id="el-writing-lesson-panel" role="region" aria-labelledby="el-writing-lesson-tab" tabindex="-1">
             <?php endif; ?>
+            <?php if ($hasPriesthoodIntro): ?>
+                <?php require __DIR__ . '/intro-1098.php'; ?>
+                <div id="priesthood-lesson-panel">
+            <?php endif; ?>
             <!-- Media (if any) -->
             <?php if ($lesson['media_url']): ?>
                 <div class="ratio ratio-16x9 mb-4 rounded overflow-hidden">
@@ -448,6 +456,9 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                     </div>
                 <?php endif; ?>
             </article>
+            <?php if ($hasPriesthoodIntro): ?>
+                </div>
+            <?php endif; ?>
 
             <?php if ($crosswordPractice !== null): ?>
                 <div class="d-flex justify-content-end mb-4 d-print-none">
@@ -643,6 +654,9 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         <script src="/elearning/js/elearning-lesson-crossword.js?v=9"></script>
     <?php endif; ?>
     <script src="/elearning/js/elearning-reader.js?v=22"></script>
+    <?php if ($hasPriesthoodIntro): ?>
+        <script type="module" src="/elearning/js/elearning-priesthood-intro.js?v=2"></script>
+    <?php endif; ?>
     <?php if ($copticWritingActivity !== null): ?>
         <?php if (!$hasCrosswordAssets): ?><script src="/elearning/js/coptic-keyboard.js?v=2" defer></script><?php endif; ?>
         <script src="/elearning/js/elearning-coptic-writing.js?v=2" defer></script>
