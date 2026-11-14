@@ -198,7 +198,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
     <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=16" />
     <?php if ($hasPriesthoodIntro): ?>
-        <link rel="stylesheet" href="/elearning/css/elearning-priesthood-intro.css?v=2" />
+        <link rel="stylesheet" href="/elearning/css/elearning-priesthood-intro.css?v=3" />
     <?php endif; ?>
     <?php if ($hasCrosswordAssets || $hasLessonQuizTab): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=9" />
@@ -655,7 +655,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <?php endif; ?>
     <script src="/elearning/js/elearning-reader.js?v=22"></script>
     <?php if ($hasPriesthoodIntro): ?>
-        <script type="module" src="/elearning/js/elearning-priesthood-intro.js?v=2"></script>
+        <script type="module" src="/elearning/js/elearning-priesthood-intro.js?v=3"></script>
     <?php endif; ?>
     <?php if ($copticWritingActivity !== null): ?>
         <?php if (!$hasCrosswordAssets): ?><script src="/elearning/js/coptic-keyboard.js?v=2" defer></script><?php endif; ?>

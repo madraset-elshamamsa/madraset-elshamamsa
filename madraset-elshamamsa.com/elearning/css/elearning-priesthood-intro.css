@@ -11,8 +11,18 @@
     scroll-margin-top: 6rem;
 }
 
-.priesthood-tabs .nav-link {
+/* Match the reader's 78ch measure and the font size that defines it. */
+.priesthood-tabs,
+#priesthood-intro-panel {
+    max-inline-size: 78ch;
+    margin-inline: auto;
+    font-size: 1.075rem;
+}
+
+.priesthood-tabs.nav-pills .nav-link {
     min-block-size: 44px;
+    min-inline-size: 6rem;
+    padding-inline: 1.25rem;
     text-align: center;
 }
 
@@ -122,6 +132,9 @@
     --vessel: var(--mdb-emphasis-color, #243a51);
     --water: #329cdd;
     position: relative;
+    display: block;
+    border: 0;
+    cursor: pointer;
     width: min(100%, 23rem);
     height: 11rem;
     background: var(--mdb-tertiary-bg, #e3f2fd);

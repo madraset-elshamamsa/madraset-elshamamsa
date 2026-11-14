@@ -1,5 +1,5 @@
 <div class="nav nav-pills gap-2 mb-4 priesthood-tabs" role="tablist" aria-label="أجزاء درس سر الكهنوت" data-priesthood-tabs hidden>
-    <button class="nav-link active" type="button" id="priesthood-intro-tab" role="tab" aria-selected="true" aria-controls="priesthood-intro-panel">النشاط التمهيدي</button>
+    <button class="nav-link active" type="button" id="priesthood-intro-tab" role="tab" aria-selected="true" aria-controls="priesthood-intro-panel">مقدمة</button>
     <button class="nav-link" type="button" id="priesthood-lesson-tab" role="tab" aria-selected="false" aria-controls="priesthood-lesson-panel" tabindex="-1">شرح الدرس</button>
 </div>
 <div id="priesthood-intro-panel">
@@ -20,8 +20,8 @@
         <details class="priesthood-intro__envelope border rounded-3" data-priesthood-envelope>
             <summary><span class="priesthood-intro__mail" aria-hidden="true"></span><span>افتح الظرف الأول</span></summary>
             <div class="px-3 pb-3">
-                <img class="priesthood-intro__art rounded-3 mb-3" src="/elearning/assets/priesthood-intro/patriarchs.webp"
-                    alt="قوس قزح فوق مذبح حجري وأسرة واقفة تصلّي" width="960" height="640" loading="lazy">
+                <img class="priesthood-intro__art rounded-3 mb-3" src="/elearning/assets/priesthood-intro/patriarchs.webp?v=2"
+                    alt="نوح ومراته بيصلّوا جنب مذبح حجري وتحت قوس قزح" width="960" height="640" loading="lazy">
                 <h4 class="h5">زمن الآباء الأولين</h4>
                 <p class="mb-0">اقروا الأسماء بصوت عالي: آدم، نوح، إبراهيم، أيوب. مين فيهم فكّركم بيه قوس قزح؟ والمذبح كان بيستخدم في إيه؟</p>
             </div>
@@ -52,8 +52,8 @@
         <details class="priesthood-intro__envelope border rounded-3" data-priesthood-envelope>
             <summary><span class="priesthood-intro__mail" aria-hidden="true"></span><span>افتح الظرف الثالث</span></summary>
             <div class="px-3 pb-3">
-                <img class="priesthood-intro__art rounded-3 mb-3" src="/elearning/assets/priesthood-intro/tabernacle.webp"
-                    alt="خيمة الاجتماع ومذبح أمامها وهارون بملابس الكهنوت مع اثنين من اللاويين" width="960" height="640" loading="lazy">
+                <img class="priesthood-intro__art rounded-3 mb-3" src="/elearning/assets/priesthood-intro/tabernacle.webp?v=2"
+                    alt="هارون بملابس الكهنوت متّجه ناحية مدخل خيمة الاجتماع، وقدّامه المذبح" width="960" height="640" loading="lazy">
                 <h4 class="h5">الكهنوت في زمن موسى</h4>
                 <p class="mb-2">في زمن موسى ربنا نظّم العبادة واختار سبط لاوي للخدمة. هارون وأولاده كانوا الكهنة. كان لهم ملابس وطقوس وذبائح خاصة، وكانوا بيصلّوا عن الشعب.</p>
                 <p class="mb-0">إيه اللي مميّز لبس هارون في الصورة؟ تقدروا تشاوروا على المذبح؟</p>
@@ -63,7 +63,7 @@
         <details class="priesthood-intro__envelope border rounded-3" data-priesthood-envelope>
             <summary><span class="priesthood-intro__mail" aria-hidden="true"></span><span>افتح الظرف الرابع</span></summary>
             <div class="px-3 pb-3">
-                <img class="priesthood-intro__art rounded-3 mb-3" src="/elearning/assets/priesthood-intro/ordination.webp"
+                <img class="priesthood-intro__art rounded-3 mb-3" src="/elearning/assets/priesthood-intro/ordination.webp?v=2"
                     alt="أبونا حاطط إيده على رأس ولد لابس أزرق قدّام حامل الأيقونات في الكنيسة" width="960" height="640" loading="lazy">
                 <h4 class="h5">الكهنوت في الكنيسة</h4>
                 <blockquote class="d-inline-block rounded-3 border px-3 py-2 fw-bold mb-3">«اقبلوا الروح القدس»</blockquote>
@@ -80,12 +80,12 @@
         <h3 class="h5" id="priesthood-pour-title">تجربة الإبريق والقمع والكوباية</h3>
         <p>لو صبّينا الميّه من الإبريق في القمع، تفتكروا الميّه هتروح فين؟</p>
         <div data-priesthood-experiment hidden>
-            <div class="priesthood-intro__diagram rounded-3 mb-3" data-priesthood-diagram aria-hidden="true">
-                <span class="priesthood-intro__jug"></span>
-                <span class="priesthood-intro__stream"></span>
-                <span class="priesthood-intro__funnel"></span>
-                <span class="priesthood-intro__cup"></span>
-            </div>
+            <button class="priesthood-intro__diagram rounded-3 mb-3" type="button" data-priesthood-diagram aria-label="صبّ الميّه وشوف">
+                <span class="priesthood-intro__jug" aria-hidden="true"></span>
+                <span class="priesthood-intro__stream" aria-hidden="true"></span>
+                <span class="priesthood-intro__funnel" aria-hidden="true"></span>
+                <span class="priesthood-intro__cup" aria-hidden="true"></span>
+            </button>
             <button class="btn btn-primary mb-3" type="button" data-priesthood-pour>صبّ الميّه وشوف</button>
             <span class="visually-hidden" role="status" data-priesthood-pour-status></span>
         </div>

@@ -71,9 +71,13 @@ if (intro) {
     const pourStatus = intro.querySelector('[data-priesthood-pour-status]');
     experiment.hidden = false;
 
-    pour.addEventListener('click', () => {
+    function togglePour() {
         const filled = diagram.toggleAttribute('data-filled');
         pour.textContent = filled ? 'فضّي الكوباية وجرّب تاني' : 'صبّ الميّه وشوف';
+        diagram.setAttribute('aria-label', pour.textContent);
         pourStatus.textContent = filled ? 'الميّه عدّت من القمع وملّت الكوباية.' : 'الكوباية فاضية وجاهزة للتجربة من جديد.';
-    });
+    }
+
+    pour.addEventListener('click', togglePour);
+    diagram.addEventListener('click', togglePour);
 }
