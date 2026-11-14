@@ -9,6 +9,21 @@
 
 .a14 [hidden] { display: none !important; }
 
+.a14[hidden], [data-a14-reading][hidden] { display: none !important; }
+
+.a14-nav.el-lesson-content { padding-block: .75rem; scroll-margin-block-start: 7rem; }
+.a14-nav .btn { display: inline-flex; align-items: center; min-block-size: 44px; }
+
+/* Match the illustrated Letters reader's wider frame and smaller inset. */
+.a14-letters-frame.el-lesson-content {
+    max-width: 1160px;
+    padding-inline: clamp(.5rem, 2vw, 1.5rem);
+}
+
+@media print {
+    [data-a14-reading][hidden] { display: block !important; }
+}
+
 .a14 .a14-picture { width: min(100%, 25rem); }
 
 .a14 .btn, .a14 summary { min-block-size: 44px; }
