@@ -104,6 +104,13 @@ if ($hymnSourceId !== null) {
     $lessonContent = file_get_contents($lessonPath);
 }
 $lessonContent = is_string($lessonContent) ? $lessonContent : '';
+$lessonImagePuzzle = null;
+$puzzleHelper = __DIR__ . '/../lesson-image-puzzle-activities.php';
+// An incremental upload can install this reader before the optional helper.
+if (in_array($lessonId, [1003, 1068], true) && is_file($puzzleHelper)) {
+    require_once $puzzleHelper;
+    $lessonImagePuzzle = elearning_lesson_image_puzzle($lessonId, $lesson, $lessonContent);
+}
 if (($lesson['school_url'] ?? '') === 'al7an') {
     $lessonContent = elearning_apply_al7an_coptic_direction($lessonContent);
 }
@@ -197,6 +204,9 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
     <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=17" />
+    <?php if ($lessonImagePuzzle !== null): ?>
+        <link rel="stylesheet" href="/elearning/css/elearning-lesson-image-puzzle.css?v=1" />
+    <?php endif; ?>
     <?php if ($hasPriesthoodIntro): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-priesthood-intro.css?v=3" />
     <?php endif; ?>
@@ -456,6 +466,9 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                     </div>
                 <?php endif; ?>
             </article>
+            <?php if ($lessonImagePuzzle !== null): ?>
+                <?php elearning_render_lesson_image_puzzle($lessonId, $lessonImagePuzzle); ?>
+            <?php endif; ?>
             <?php if ($hasPriesthoodIntro): ?>
                 </div>
             <?php endif; ?>
@@ -667,6 +680,9 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <?php endif; ?>
     <?php if ($hasLettersActivity): ?>
         <script src="/elearning/js/elearning-letters.js?v=3" defer></script>
+    <?php endif; ?>
+    <?php if ($lessonImagePuzzle !== null): ?>
+        <script src="/elearning/js/elearning-lesson-image-puzzle.js?v=1" defer></script>
     <?php endif; ?>
     <?php if ($hasNumbersActivity): ?>
         <script src="/elearning/js/elearning-numbers.js?v=3" defer></script>

@@ -2,6 +2,29 @@
 
 > Last updated: 2026-10-28 | Status: Local author gallery; P04 four-event builder published
 
+## A14 lesson-image puzzle
+
+Reader integration prepared on 2026-11-14. The exercise appears after the
+teaching content under **أجرّب** when the lesson ID, school, course and content
+path match an approved entry.
+
+| Reader | Pieces | Learning step |
+| --- | --- | --- |
+| 1003 · الحروف | Four | Assemble the church photograph and choose ⲉⲕⲕⲗⲏⲥⲓⲁ, the taught word for church. |
+| 1068 · القربانة | Six | Assemble the offering bread seal and identify whom the central cross represents. |
+
+A14 uses the drag and select-and-place pattern from A11 on lesson 1020. It adds
+a full-image grid, an on-demand reference, a hint and a reveal that still leads
+to the teaching question. Tap and keyboard controls call the same placement
+action as dragging. The reader's font preference applies to the Unicode Coptic
+choices and feedback. Optional practice state is held in memory.
+
+The website binds both exercises without modifying the canonical lesson HTML.
+The image references use the existing curriculum assets. To verify a release,
+check both public readers and complete an exercise at each piece count; check
+1020 as the separate A11 reference. Educator and learner review of piece counts
+remains pending.
+
 ## Purpose and approval
 
 Choose a teaching flow and interactions by learning objective, subject and learner
