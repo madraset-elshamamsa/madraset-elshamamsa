@@ -1,0 +1,142 @@
+/* MDB supplies layout utilities, buttons and theme tokens. The puzzle needs
+   proportional image crops, a physically oriented grid and a pointer ghost. */
+.a14 [lang="cop"] {
+    font-family: var(--el-coptic-font-family, "FreeSerifAvvaShenouda", "Noto Sans Coptic", serif);
+    font-size: 1.25em;
+    text-transform: none;
+    unicode-bidi: isolate;
+}
+
+.a14 [hidden] { display: none !important; }
+
+.a14 .a14-picture { width: min(100%, 25rem); }
+
+.a14 .btn, .a14 summary { min-block-size: 44px; }
+
+[data-mdb-theme="dark"] .a14 {
+    --mdb-tertiary-bg: #25282c;
+    --mdb-secondary-color: #c1c7ce;
+    --a14-focus: #9ec5fe;
+    background-color: #1a1a1a;
+    color: #e0e0e0;
+}
+
+[data-mdb-theme="dark"] .a14 :is(h3, h4),
+[data-mdb-theme="dark"] .a14 .text-body-secondary {
+    color: inherit !important;
+}
+
+[data-mdb-theme="dark"] .a14 .btn-outline-primary {
+    --mdb-btn-color: #9ec5fe;
+    --mdb-btn-border-color: #9ec5fe;
+}
+
+.a14 :is(button, select, summary):focus-visible {
+    outline: 3px solid var(--a14-focus, var(--mdb-primary, #3568a4));
+    outline-offset: 3px;
+}
+
+.a14-game-layout {
+    display: grid;
+    gap: 1rem;
+    max-inline-size: 30rem;
+}
+
+.a14-board, .a14-bank {
+    display: grid;
+    grid-template-columns: repeat(var(--a14-columns), minmax(0, 1fr));
+}
+
+.a14-board {
+    direction: ltr;
+    aspect-ratio: var(--a14-picture-ratio);
+    background: var(--mdb-tertiary-bg, #eee);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.a14-bank {
+    gap: .25rem;
+    grid-template-columns: repeat(var(--a14-count), minmax(44px, 1fr));
+}
+
+@media (max-width: 359px) {
+    .a14-bank { grid-template-columns: repeat(var(--a14-columns), minmax(44px, 1fr)); }
+}
+
+.a14 .a14-tile {
+    position: relative;
+    display: block;
+    padding: 0;
+    box-shadow: none;
+    border: 0;
+}
+
+.a14-bank .a14-tile {
+    aspect-ratio: var(--a14-tile-ratio);
+    touch-action: none;
+    cursor: grab;
+}
+
+.a14-bank .a14-tile[data-placed] { visibility: hidden; }
+
+.a14-crop {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-repeat: no-repeat;
+}
+
+.a14-board .a14-tile:not([data-filled]) {
+    box-shadow: inset 0 0 0 1px var(--mdb-secondary-color, #666);
+}
+
+.a14-board .a14-tile:not([data-filled]) .a14-crop { visibility: hidden; }
+
+.a14-board .a14-tile[data-filled] { opacity: 1; }
+
+.a14 .a14-tile[data-hint], .a14 .a14-tile[aria-pressed="true"] {
+    outline: 3px dashed var(--a14-focus, var(--mdb-primary, #3568a4));
+    outline-offset: -4px;
+}
+
+.a14 .a14-tile:focus-visible { z-index: 1; }
+
+.a14 .a14-tile:focus-visible[data-hint],
+.a14 .a14-tile:focus-visible[aria-pressed="true"] {
+    outline-style: double;
+    outline-offset: 2px;
+}
+
+.a14-ghost {
+    position: fixed;
+    inset: auto;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    opacity: .85;
+}
+
+.a14 [data-state="correct"] {
+    background: var(--mdb-success-bg-subtle, #c9e9d5);
+    color: var(--mdb-success-text-emphasis, #134c2d);
+    border-color: currentColor;
+}
+
+.a14 [data-state="retry"] {
+    background: var(--mdb-warning-bg-subtle, #fff1c8);
+    color: var(--mdb-warning-text-emphasis, #634800);
+    border-color: currentColor;
+}
+
+@media (min-width: 768px) {
+    .a14-game-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+        max-inline-size: none;
+        align-items: start;
+    }
+
+    .a14-bank {
+        gap: .5rem;
+        grid-template-columns: repeat(var(--a14-columns), minmax(0, 1fr));
+        inline-size: min(100%, 20rem);
+    }
+}
