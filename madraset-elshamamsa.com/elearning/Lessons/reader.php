@@ -446,6 +446,14 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                     </p>
                 <?php endif; ?>
 
+                <?php if ($lessonImagePuzzle !== null): ?>
+                    <div class="d-flex justify-content-end mt-4 d-print-none">
+                        <a class="btn btn-primary py-2" href="#lesson-image-puzzle" aria-controls="lesson-image-puzzle">
+                            التالي: أجرّب <span aria-hidden="true">←</span>
+                        </a>
+                    </div>
+                <?php endif; ?>
+
                 <!-- PDF Attachment -->
                 <?php if ($lesson['pdf_path']): ?>
                     <div class="alert alert-light border mt-4">
