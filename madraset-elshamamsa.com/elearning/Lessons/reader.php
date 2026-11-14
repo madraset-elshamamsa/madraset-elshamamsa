@@ -653,7 +653,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         <script src="/elearning/js/coptic-keyboard.js?v=2"></script>
         <script src="/elearning/js/elearning-lesson-crossword.js?v=9"></script>
     <?php endif; ?>
-    <script src="/elearning/js/elearning-reader.js?v=23"></script>
+    <script src="/elearning/js/elearning-reader.js?v=24"></script>
     <?php if ($hasPriesthoodIntro): ?>
         <script type="module" src="/elearning/js/elearning-priesthood-intro.js?v=3"></script>
     <?php endif; ?>
