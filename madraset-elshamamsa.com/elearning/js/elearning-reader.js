@@ -579,7 +579,22 @@
 
     function quizNode(tag, text, classes) {
         const element = document.createElement(tag);
-        if (text !== null && text !== undefined) element.textContent = text;
+        if (text !== null && text !== undefined) {
+            const copticRun = /([\p{Script=Coptic}][\p{Script=Coptic}\p{Mark}]*(?:[ \u00a0]+[\p{Script=Coptic}][\p{Script=Coptic}\p{Mark}]*)*)/u;
+            String(text).split(copticRun).forEach(function (part, index) {
+                if (!part) return;
+                if (index % 2 === 0) {
+                    element.append(part);
+                    return;
+                }
+                const coptic = document.createElement('bdi');
+                coptic.className = 'el-quiz-coptic';
+                coptic.lang = 'cop';
+                coptic.dir = 'ltr';
+                coptic.textContent = part;
+                element.append(coptic);
+            });
+        }
         if (classes) element.className = classes;
         return element;
     }

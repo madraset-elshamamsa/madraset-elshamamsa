@@ -36,6 +36,9 @@
 .el-quiz-panel p {
     overflow-wrap: anywhere;
 }
+#el-quiz-panel .el-quiz-coptic {
+    font-family: var(--el-coptic-font-family);
+}
 @media (prefers-reduced-motion: reduce) {
     .el-quiz-panel *, .el-quiz-panel *::before, .el-quiz-panel *::after {
         animation: none !important;
