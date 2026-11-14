@@ -1,6 +1,22 @@
 # eLearning lesson pattern library
 
-> Last updated: 2026-10-28 | Status: Local author gallery; P04 four-event builder published
+> Last updated: 2026-11-14 | Status: Author gallery and published lesson examples
+
+## Reader layout for optional exercises
+
+- Put **أقرأ الدرس** and **أجرّب** above the teaching content. Open the lesson
+  by default and show the selected view clearly. Keep practice available by
+  direct link and support keyboard activation and browser Back.
+- Match the tab row and exercise panel to the lesson's outer width. Use the
+  same horizontal inset as the teaching text, including lesson-specific
+  layouts such as the wider Letters reader. Give the tab row vertical padding
+  and each tab at least a 44px touch target.
+- Put a primary **التالي: أجرّب ←** button immediately after the explanation,
+  before downloads and references. Use the same destination as the top tab so
+  learners can start the exercise without scrolling back.
+- Verify both navigation entry points, focus, width and padding at narrow and
+  wide viewports in the reader. If an activity has a completion celebration,
+  keep the visible success alert available with reduced motion.
 
 ## A14 lesson-image puzzle
 
