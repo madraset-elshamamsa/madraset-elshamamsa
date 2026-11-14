@@ -4,9 +4,11 @@
 
 ## A14 lesson-image puzzle
 
-Reader integration prepared on 2026-11-14. The exercise appears after the
-teaching content under **أجرّب** when the lesson ID, school, course and content
-path match an approved entry.
+The reader offers **أقرأ الدرس** and **أجرّب** when the lesson ID, school,
+course and content path match an approved entry. Both views and the tab row
+use the lesson reading width. The row uses the same horizontal padding as the
+lesson text. The lesson opens by default, and `#lesson-image-puzzle` opens
+practice directly.
 
 | Reader | Pieces | Learning step |
 | --- | --- | --- |
@@ -18,6 +20,12 @@ a full-image grid, an on-demand reference, a hint and a reveal that still leads
 to the teaching question. Tap and keyboard controls call the same placement
 action as dragging. The reader's font preference applies to the Unicode Coptic
 choices and feedback. Optional practice state is held in memory.
+
+A completed grid shows a visible success alert and plays the reader's shared
+confetti before the follow-up. Reduced-motion preferences suppress confetti.
+Reveal goes straight to the follow-up. When adding a reader exercise, verify
+the two-tab layout, matching panel widths and padding, and the completion
+state in the real reader on mobile and desktop.
 
 The website binds both exercises without modifying the canonical lesson HTML.
 The image references use the existing curriculum assets. To verify a release,

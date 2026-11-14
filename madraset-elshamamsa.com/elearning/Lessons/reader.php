@@ -205,7 +205,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
     <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=17" />
     <?php if ($lessonImagePuzzle !== null): ?>
-        <link rel="stylesheet" href="/elearning/css/elearning-lesson-image-puzzle.css?v=1" />
+        <link rel="stylesheet" href="/elearning/css/elearning-lesson-image-puzzle.css?v=2" />
     <?php endif; ?>
     <?php if ($hasPriesthoodIntro): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-priesthood-intro.css?v=3" />
@@ -384,6 +384,16 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                 <?php require __DIR__ . '/intro-1098.php'; ?>
                 <div id="priesthood-lesson-panel">
             <?php endif; ?>
+            <?php if ($lessonImagePuzzle !== null): ?>
+                <nav class="a14-nav el-lesson-content d-flex flex-wrap gap-2 mb-3 d-print-none<?= $hasLettersActivity ? ' a14-letters-frame' : '' ?>"
+                     aria-label="مراحل الدرس" data-a14-nav>
+                    <a id="a14-read-tab" href="#lesson" class="btn btn-primary"
+                       aria-current="page" aria-controls="lesson">أقرأ الدرس</a>
+                    <a id="a14-try-tab" href="#lesson-image-puzzle" class="btn btn-outline-primary"
+                       aria-controls="lesson-image-puzzle">أجرّب</a>
+                </nav>
+                <div id="lesson" role="region" aria-labelledby="a14-read-tab" tabindex="-1" data-a14-reading>
+            <?php endif; ?>
             <!-- Media (if any) -->
             <?php if ($lesson['media_url']): ?>
                 <div class="ratio ratio-16x9 mb-4 rounded overflow-hidden">
@@ -467,7 +477,8 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                 <?php endif; ?>
             </article>
             <?php if ($lessonImagePuzzle !== null): ?>
-                <?php elearning_render_lesson_image_puzzle($lessonId, $lessonImagePuzzle); ?>
+                </div>
+                <?php elearning_render_lesson_image_puzzle($lessonId, $lessonImagePuzzle, $hasLettersActivity); ?>
             <?php endif; ?>
             <?php if ($hasPriesthoodIntro): ?>
                 </div>
@@ -682,7 +693,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         <script src="/elearning/js/elearning-letters.js?v=3" defer></script>
     <?php endif; ?>
     <?php if ($lessonImagePuzzle !== null): ?>
-        <script src="/elearning/js/elearning-lesson-image-puzzle.js?v=1" defer></script>
+        <script src="/elearning/js/elearning-lesson-image-puzzle.js?v=2" defer></script>
     <?php endif; ?>
     <?php if ($hasNumbersActivity): ?>
         <script src="/elearning/js/elearning-numbers.js?v=3" defer></script>

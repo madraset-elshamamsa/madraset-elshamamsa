@@ -34,14 +34,14 @@ function elearning_lesson_image_puzzle(int $lessonId, array $lesson, string $con
     return $activity;
 }
 
-function elearning_render_lesson_image_puzzle(int $id, array $lesson): void
+function elearning_render_lesson_image_puzzle(int $id, array $lesson, bool $lettersFrame = false): void
 {
     $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $src = 'https://assets.madraset-elshamamsa.com/content/elearning/assets/' . $lesson['image'];
     ?>
-    <details id="lesson-image-puzzle" class="a14 border rounded p-3 mb-4 d-print-none"
-             data-a14 data-columns="<?= $lesson['columns'] ?>">
-        <summary class="fw-bold mb-2">أجرّب: ركّب صورة الدرس</summary>
+    <section id="lesson-image-puzzle" class="a14 el-lesson-content mb-5 d-print-none<?= $lettersFrame ? ' a14-letters-frame' : '' ?>" role="region"
+             aria-labelledby="a14-try-tab" tabindex="-1" data-a14 data-columns="<?= $lesson['columns'] ?>">
+        <h2 class="h4">ركّب صورة الدرس</h2>
         <p class="small text-body-secondary">تدريب اختياري من غير درجات.</p>
         <figure class="a14-picture mb-3">
             <img class="img-fluid rounded border" data-a14-image src="<?= $escape($src) ?>" loading="lazy" alt="<?= $escape($lesson['alt']) ?>" draggable="false">
@@ -71,6 +71,7 @@ function elearning_render_lesson_image_puzzle(int $id, array $lesson): void
             </div>
             <p class="mt-2 mb-0" data-a14-feedback role="status" aria-live="polite"></p>
         </div>
+        <div class="alert alert-success mb-3" role="alert" data-a14-celebration hidden></div>
         <div class="border rounded p-3 mb-3" data-a14-question hidden>
             <p class="small text-body-secondary mb-2" data-a14-outcome></p>
             <h3 class="h5" id="a14-question-<?= $id ?>" tabindex="-1"><?= $escape($lesson['question']) ?></h3>
@@ -89,6 +90,6 @@ function elearning_render_lesson_image_puzzle(int $id, array $lesson): void
             <p class="mt-2 mb-1"><?= $escape($lesson['alt']) ?></p>
             <p class="mb-0" data-a14-explanation><?php if ($lesson['coptic']): ?><bdi lang="cop" dir="ltr">ⲉⲕⲕⲗⲏⲥⲓⲁ</bdi> معناها كنيسة، و<bdi lang="cop" dir="ltr">ⲃⲁⲕⲓ</bdi> معناها مدينة.<?php else: ?>الصليب الكبير في النص بيرمز للسيد المسيح، والـ١٢ صليب الصغيرين بيرمزوا للاثني عشر رسولًا.<?php endif; ?></p>
         </details>
-    </details>
+    </section>
     <?php
 }

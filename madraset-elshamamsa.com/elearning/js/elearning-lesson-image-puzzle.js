@@ -3,6 +3,44 @@
     const root = document.querySelector('[data-a14]');
     if (!root) return;
     const find = (scope, key) => scope.querySelector('[data-a14-' + key + ']');
+    const nav = find(document, 'nav');
+    const reading = find(document, 'reading');
+    const celebration = find(root, 'celebration');
+
+    if (nav && reading) {
+        const readTab = nav.querySelector('[aria-controls="lesson"]');
+        const practiceHash = '#' + root.id;
+        function syncTab(focus) {
+            const practicing = location.hash === practiceHash;
+            reading.hidden = practicing;
+            root.hidden = !practicing;
+            if (!practicing) {
+                window.ElearningQuizCelebration?.clear(root);
+                root.dispatchEvent(new Event('a14-hide'));
+            }
+            const active = practicing ? root : reading;
+            for (const link of nav.querySelectorAll('a[aria-controls]')) {
+                const selected = link.getAttribute('aria-controls') === active.id;
+                link.classList.toggle('btn-primary', selected);
+                link.classList.toggle('btn-outline-primary', !selected);
+                if (selected) link.setAttribute('aria-current', 'page');
+                else link.removeAttribute('aria-current');
+            }
+            if (focus || practicing) {
+                active.focus({preventScroll: true});
+                nav.scrollIntoView({block: 'start'});
+            }
+        }
+        window.addEventListener('hashchange', event => {
+            const previousHash = new URL(event.oldURL).hash;
+            if (location.hash === practiceHash && previousHash !== practiceHash) {
+                readTab.hash = previousHash || '#lesson';
+            }
+            syncTab(location.hash === practiceHash || previousHash === practiceHash || location.hash === '#lesson');
+        });
+        syncTab(false);
+    }
+
     function createRound(panel) {
         const el = key => find(panel, key);
         const image = el('image');
@@ -40,9 +78,15 @@
                 active.piece.releasePointerCapture(active.pointerId);
             }
         }
+        panel.addEventListener('a14-hide', cancelDrag);
 
         function showPreview() {
             cancelDrag();
+            window.ElearningQuizCelebration?.clear(root);
+            if (celebration) {
+                celebration.hidden = true;
+                celebration.textContent = '';
+            }
             select(null);
             phase = 'preview';
             suppressClick = false;
@@ -64,8 +108,17 @@
             picture.hidden = false;
             game.hidden = true;
             question.hidden = false;
+            el('outcome').hidden = assembled && Boolean(celebration);
             el('outcome').textContent = assembled ? 'الصورة اكتملت!' : 'دي الصورة كاملة.';
-            question.querySelector('h3').focus();
+            if (assembled && celebration) {
+                celebration.hidden = false;
+                celebration.textContent = 'برافو! ركّبت الصورة';
+                question.querySelector('h3').focus({preventScroll: true});
+                celebration.scrollIntoView({block: 'center'});
+                window.ElearningQuizCelebration?.play(root);
+            } else {
+                question.querySelector('h3').focus();
+            }
         }
 
         function makeTile(kind, id, columns) {
