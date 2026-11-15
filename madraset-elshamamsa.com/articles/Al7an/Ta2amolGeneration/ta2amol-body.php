@@ -64,7 +64,14 @@ if ($articleData["ArticleOutline"] != null) {
                     <?php
 
                     if ($introObject != "") {
-                        echo '
+                        if (is_string($introObject))
+                            echo '<div class="text-secondary my-3">
+                            <i class="fas fa-info-circle text-primary fa-2x me-3"></i>
+                            ' . $introObject . '
+                        </div>
+                        <hr>';
+                        else
+                            echo '
                         <div class="text-secondary my-3">
                             <i class="fas fa-' . $introObject->{'icon'} . ' ' . $introObject->{'iconColor'} . ' fa-2x me-3"></i>
                             ' . $introObject->{'IntroText'} . '
@@ -124,7 +131,14 @@ if ($articleData["ArticleOutline"] != null) {
                     }
 
                     if ($outroObject != "") {
-                        echo '
+                        if (is_string($outroObject))
+                            echo '<div class="text-secondary my-3">
+                            <i class="fas fa-info-circle text-primary fa-2x me-3"></i>
+                            ' . $outroObject . '
+                        </div>
+                        <hr>';
+                        else
+                            echo '
                         <hr class="my-3">
                         <div class="text-secondary">
                             <i class="fas fa-' . $outroObject->{'icon'} . ' ' . $outroObject->{'iconColor'} . ' fa-2x me-3"></i>
