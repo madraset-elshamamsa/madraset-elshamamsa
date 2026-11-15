@@ -1,0 +1,282 @@
+# Offline PWA implementation plan
+
+> Last updated: 2026-11-15 | Status: Architecture approved, implementation pending
+
+## Scope
+
+After an online visit, readers can open the app in airplane mode and browse
+the homepage, About, the Manhag index, the 12 libraries promoted on the
+homepage, and the public eLearning catalog. The Arabic offline start page
+and an expandable navbar menu list pages available on the device.
+
+The goal is site-wide offline reading. Any previously visited public
+article or page can use the shared 50-entry reading cache once its route
+has an approved public copy. Hymns can be the first proof of concept.
+Expand by route family and include non-hymn articles and standalone pages
+in release tests. The 16 prefetched pages use a separate budget. A saved
+copy shows when its public content was last checked online.
+
+The first release includes the text, Coptic fonts, and illustrations needed
+to read an article. Streaming and downloads keep their current online
+behavior. Reconsider individual media types after measuring actual storage
+use. Offline learner progress is a follow-up. Native sharing and any move
+away from OneSignal are separate work.
+
+## Phase 1 · Public reading copies and offline storage
+
+### App shell and prefetched pages
+
+Precache the small, session-free Arabic app shell when the worker installs.
+Include the offline start page, expandable navbar, and the CSS, JavaScript,
+and icons required to use them. Keep this revisioned precache independent
+of runtime eviction. The worker updates it with each relevant release.
+Once offline setup succeeds, the shell is ready to use until browser data
+is cleared or evicted.
+
+Use Network First for public page content, including the homepage. Reserve
+Stale While Revalidate for selected nonessential assets. The app shell
+itself comes from the revisioned precache, so opening it offline requires no
+network request.
+
+Maintain the prefetch inventory in `pwa/public-routes.php`. Confirm the 12
+library URLs against the [homepage](../../madraset-elshamamsa.com/index.php)
+and [site navigation](../../madraset-elshamamsa.com/common/top-navbar.php).
+Resolve the Al7an landing redirect to its canonical same-origin URL.
+
+| Landing | URL |
+| --- | --- |
+| Homepage | `/` |
+| About | `/Aboutus.php` |
+| Manhag | `/manhag/Books.php` |
+| Al7an | `/al7an/` |
+| Hymn reflections | `/articles/html/Al7an.php` |
+| Rites | `/articles/html/Taqs.php` |
+| Coptic | `/articles/html/Coptic.php` |
+| Church history | `/articles/html/Tari5Kenisa.php` |
+| Bible summaries | `/articles/html/bibleSummary.php` |
+| Verse reflections | `/verseOfTheDay.php` |
+| Bible cartoons | `/articles/html/Cartoon.php` |
+| Sermons | `/articles/html/Wa3zat.php` |
+| Books and articles | `/articles/html/Mola5asat.php` |
+| General knowledge | `/articles/html/General.php` |
+| Sayings of the Fathers | `/articles/html/AqwalAba2.php` |
+| eLearning | `/elearning/` |
+
+- [ ] Create `pwa/offline.html` and its small, revisioned dependencies. Add
+  an expandable **متاح بدون إنترنت** menu to the shared navbar for the
+  offline shell and saved page views. Show the currently available
+  prefetched pages and recent reading copies, with a retry action in the
+  offline shell. Use accessible disclosure controls and Arabic RTL layout.
+  Base the list on the worker's verified local availability and refresh it
+  after a page is saved or evicted.
+- [ ] Prefetch copies of the 16 pages in the background after an online visit with
+  the worker active. Fetch a few at a time and track readiness per page.
+  A failed fetch leaves the other landings available and can be retried on
+  a subsequent online visit. Map the installed launch URL `/?pwa_launch=1`
+  to the homepage copy for offline lookup, and serve the shell if that copy
+  is unavailable. Keep the existing online launch and splash behavior.
+- [ ] Once the first registration becomes active, send it the current
+  eligible public page as well as the prefetch request. Use the same
+  publication and privacy checks as for subsequent navigations. This saves
+  the first article even if the worker was unable to intercept the original
+  navigation. Keep ready status tied to the completed writes.
+- [ ] Allow the public Manhag index to open offline and mark its download
+  links as requiring a connection. Keep large assets out of the install step.
+- [ ] Give the eLearning offline landing the public catalog. Personal views
+  such as progress, quiz history, and class follow-up require a connection.
+  Label dated material with its actual date, including on the verse landing.
+
+### Public page eligibility and reuse
+
+- [ ] Audit the shared renderers and standalone public pages across the
+  site. Use each library's public listing to check published records and
+  canonical links, and explicitly register standalone public pages.
+  Inventory routes with semantic query parameters separately from tracking
+  parameters. Validate the hymn proof of concept, then expand to non-hymn
+  articles, public lessons where the reading body can be separated from
+  learner features, and other public pages. Test an unpublished ID-based
+  route and confirm that it yields no offline copy.
+- [ ] Store the navigation response directly when the server explicitly
+  marks it as a successful, canonical, published and session-free reading
+  copy. This uses the response the user already received, including during a
+  signed-in visit if the response body is public. Generic public HTTP
+  headers and a successful status alone are insufficient. Validate the
+  marker, same-origin URL, expected media type, and response cache policy.
+- [ ] Add `pwa/public-page.php` for personalized pages. It resolves an
+  approved content identifier, checks that the item is published, and reuses
+  existing content rendering for a session-free copy. Where a page already
+  provides the same server-approved public content separately, reuse it to
+  avoid a second read. Use the dedicated read when the online response
+  contains account state, session tokens, or other personalized markup.
+  Keep the regular online rendering and actions available at the original
+  URL. Use the same public-copy contract for personalized landings.
+- [ ] Keep query handling explicit. Strip known tracking parameters from
+  the offline key and retain any inputs that identify the content. Reject
+  unknown variants, unapproved origins, preview routes, and responses
+  without a matching publication check. Preserve the original URL in the
+  browser when opening an approved copy offline.
+
+The [hymn renderer](../../madraset-elshamamsa.com/al7an/la7nGeneration/la7n-page-start.php)
+and [Coptic landing](../../madraset-elshamamsa.com/articles/html/php/coptic-start.php)
+are useful cases for testing signed-in responses. The route audit determines
+the exact renderer edits before implementation.
+
+### Freshness and storage
+
+| Resource | Strategy |
+| --- | --- |
+| Offline app shell, navbar, and essential dependencies | Small, revisioned Workbox precache |
+| Verified hashed Vite and immutable vendor assets needed offline | Cache First with bounds |
+| Approved public reading and landing pages | Network First, with a labeled copy when the network request fails |
+| Approved low-stakes images and fonts | Bounded Stale While Revalidate where offline use warrants it |
+| Account pages, APIs without an explicit public contract, and writes | Browser network behavior |
+| Audio, video, and PDFs | Existing streaming and download behavior |
+
+- [ ] Create `frontend/pwa/storage.js` for the public reading index,
+  accounting, and removal. Start at 50 previously visited public pages or
+  25 MiB, whichever limit is reached first. Track least recently opened
+  pages and count shared dependencies once. Keep the 16 prefetched pages
+  and the app shell on separate budgets. Record measured page and
+  dependency sizes on staging before adjusting limits.
+- [ ] Keep public copies without a fixed age limit. An online success
+  refreshes the copy and check time. Honor authoritative withdrawal or
+  confirmed missing responses and evict the corresponding copy.
+  On reconnect, revalidate saved content in small batches using validators
+  where available. While disconnected, the last confirmed copy can remain
+  readable until eviction or local removal. Derive availability from the
+  payload and its required dependencies, including after browser eviction.
+- [ ] Verify the actual browser and Cloudflare behavior for the public
+  reading routes. Revalidate mutable public content and check that publishing,
+  corrections and withdrawal reach the worker despite any edge cache.
+  Preserve authoritative redirects and errors online. Update the existing
+  [Cloudflare cache reference](../references/cloudflare_cache_rules.md) if
+  these routes need targeted cache rule changes.
+
+[HTTP and service worker caching](https://web.dev/articles/service-worker-caching-and-http-caching)
+explains why Network First still needs a verified HTTP cache policy.
+
+## Phase 2 · Worker build, release, and rollback
+
+Keep the deployed worker at `/OneSignalSDKWorker.js` with scope `/`.
+Use the generic implementation source name
+`frontend/pwa/service-worker.js`. See the
+[worker decision](decisions/pwa-root-service-worker.md).
+
+- [ ] Add `frontend/pwa/service-worker.js` and `scripts/build-pwa.mjs` in
+  the site. Update the site `package.json`, lockfile, and
+  `OneSignalSDKWorker.js` entry. Bundle a classic worker, preserve the
+  OneSignal import, and use Workbox `injectManifest` for the small
+  same-origin precache. Package the built entry under the current public
+  URL. Fail the build if required dependencies are missing.
+- [ ] Add `frontend/pwa/register.js` and start it from `frontend/app.js`
+  without blocking normal page rendering. Register the same worker URL and
+  root scope independently of the OneSignal page SDK and notification
+  permission. Keep `js/onesignal.js` aligned with this registration so
+  both use the same URL and scope. Send the initial warming request to
+  the active registration when ready, including when the current tab
+  is still uncontrolled. On registration failure, keep the site usable
+  online and leave offline readiness unset.
+- [ ] Update the site `.htaccess` so the worker receives JavaScript MIME
+  and a revalidation policy instead of the broad immutable asset header.
+  Verify the public response over HTTPS, along with the live registration
+  scope and update behavior. Let routine updates activate when clients
+  close. Provide a user-initiated refresh only if needed after testing.
+- [ ] Update `scripts/ci/prepare-site-release.sh`,
+  `prepare-site-delta.mjs`, `validate-site-release.mjs`, and
+  `smoke-check.sh`. Include the generated root worker even if the tracked
+  entry is unchanged between releases. In `.github/workflows/deploy-release.yml`,
+  publish dependencies before the worker, verify the worker bytes and required
+  assets, and advance the release marker after the checks pass. Keep earlier
+  immutable assets available to open tabs and saved copies, including across
+  rollback. If a verified fallback is needed for pre-PWA archives, use the
+  same deployed URL and preserve push.
+- [ ] Rehearse an emergency release serving a push-only worker at the same
+  URL, with a path to activate the recovery promptly and discard only
+  project-owned offline caches. Verify delivery and notification clicks
+  on subscriptions created before the rollout. Include an already-open tab,
+  an installed app, a browser tab, and a client that skipped a release.
+  See the [CI/CD runbook](ci-cd-runbook.md).
+
+## Phase 3 · Install experience
+
+- [ ] Update site `manifest.json` with an Arabic description and screenshots
+  of the actual catalog and reader for narrow and wide form factors. Put the
+  screenshot assets under `pwa/install/` and include them explicitly in
+  the release. Preserve the manifest ID, scope, launch URL, and existing
+  splash setup.
+- [ ] Add `frontend/pwa/install.js` and load it from `frontend/app.js`.
+  Add a compact install icon button to `common/top-navbar.php` with the
+  accessible name and tooltip **تثبيت التطبيق**. Add a quiet text link near
+  the public article footer through `common/footer.php`. Open the native
+  prompt from a user action when the browser offers it. For iPhone and iPad,
+  reuse the Arabic manual install instructions from `my-notifications.php`.
+  Hide the promotion in standalone windows and after observed installation.
+  Verify screenshots, prompt dismissal, and cold launch on real devices.
+  [Chromium richer install UI](https://developer.chrome.com/blog/richer-pwa-installation)
+
+## Verification before web rollout
+
+Run `npm --prefix madraset-elshamamsa.com run build` from the repo root
+after installing the locked dependencies. Run the repository's release
+packaging and smoke checks against the staging artifact. Keep any temporary
+browser cases outside release inputs. Include these acceptance checks:
+
+- Restart an installed app in airplane mode before the page prefetch has
+  finished and again after it completes. Check the shell, the launch URL,
+  the expandable offline navbar, all 16 prefetched pages, and a hymn,
+  non-hymn article, and standalone page opened online beforehand. Check RTL
+  and Coptic rendering, never-visited pages, and storage eviction.
+- Start from a fresh browser profile directly on a public article.
+  Verify it and the prefetch can become available without a manual reload
+  or a push subscription. Repeat with notification permission denied and
+  with only the OneSignal page SDK blocked. Simulate a failed worker install,
+  including when the worker-side import fails, and verify online browsing
+  still works and any already-active worker remains in service.
+- Open an article signed in, inspect the stored public copy, sign out, switch
+  accounts, and reopen offline. Inspect Cache Storage for account content,
+  tokens, and draft material.
+- Publish a correction and then a withdrawal. Reconnect an installed app and
+  verify the corrected page is visible and the withdrawn copy is removed.
+  Check reload and repeated use after several releases without reinstalling.
+- Confirm existing push delivery and notification clicks on supported
+  platforms, including eligible iOS Home Screen installs. Exercise rollout
+  and same-URL rollback with a subscription created before the first change.
+- Compare initial load and added requests to the existing site on a slow
+  connection. Background prefetch and offline failures must leave normal
+  online reading, account actions, and quiz submissions usable.
+
+## Store packaging after web validation
+
+- [ ] Use [PWABuilder](https://www.pwabuilder.com/) for a Google Play Trusted
+  Web Activity. Add site `/.well-known/assetlinks.json` once the package name
+  and Play App Signing fingerprint are known, verify that the actual bundle
+  meets Play's current target API requirement, and test a signed build with
+  Play's testing tracks. Prepare listing assets, privacy and Data safety
+  information, and the account deletion link. Verify the existing
+  account deletion flow in the wrapper. Recheck submission rules and target
+  API when packaging. [Android TWA quick start](https://developer.chrome.com/docs/android/trusted-web-activity/quick-start/) ·
+  [Play account deletion requirements](https://support.google.com/googleplay/android-developer/answer/13327111)
+- [ ] Use Partner Center and PWABuilder to prepare the Microsoft Store
+  package after the manifest settles. Test the Windows launch and update
+  behavior. Budget for repackaging when manifest metadata changes.
+  [Microsoft Store packaging](https://learn.microsoft.com/en-us/microsoft-edge/progressive-web-apps/how-to/microsoft-store)
+- [ ] Use browser Home Screen installation on iOS and iPadOS. Evaluate an
+  App Store wrapper separately against Apple's minimum-functionality rule.
+  [App Review Guideline 4.2](https://developer.apple.com/app-store/review/guidelines/#minimum-functionality)
+
+## Follow-up · Offline learner progress
+
+The [learning journey endpoint](../../madraset-elshamamsa.com/api/endpoints/elearning/learning_journey.php)
+returns session-dependent data with `Cache-Control: private, no-store`.
+Keep that response out of the public offline cache. Consider a read-only
+progress summary scoped to the active learner account, starting with course
+position and completed lesson indicators. Show when it was last synced.
+Exclude quiz answers, scores, class records, tokens and writes from this
+proposal.
+
+Before enabling the summary, decide how a learner can reopen it while
+disconnected and someone else using the same device cannot. The design
+needs account isolation, prompt cleanup on sign-out or account switch
+across open tabs, and revalidation on reconnect. Verify those cases on a
+shared device, including reopening while offline after sign-out. The web
+release can ship the public catalog independently of this decision.

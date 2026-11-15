@@ -1,6 +1,6 @@
 # CI/CD Runbook
 
-> Last updated: 2026-08-16 | Status: Active
+> Last updated: 2026-11-15 | Status: Active
 
 ## Production environment
 
@@ -79,6 +79,13 @@ increment the filename version in the shared head and CDN manifest. Retain
 earlier CDN objects for installed clients and rollbacks. After release, check
 that the startup URLs serve the matching PNGs, then install the site from
 Safari and cold-launch it from the Home Screen in portrait.
+
+### Offline PWA rollout
+
+The [approved offline PWA plan](pwa-offline-plan.md)
+describes packaging and validation steps to add before enabling offline
+support. The [worker decision](decisions/pwa-root-service-worker.md) records
+why the public worker URL is part of the rollout and rollback contract.
 
 ## Rollback
 
