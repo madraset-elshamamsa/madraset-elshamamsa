@@ -103,3 +103,13 @@ _Avoid_: Latest edit, saved draft
 Removal of previously published material from audience access and search or
 assistant retrieval.
 _Avoid_: Draft edit, deletion of history
+
+## Offline reading language
+
+**Library landing page**:
+The public starting page for browsing a library or the eLearning catalog.
+
+**Offline reading copy**:
+The public material from a library landing page or published content item
+that a reader can open on their device without a connection.
+_Avoid_: Draft, learner account page
