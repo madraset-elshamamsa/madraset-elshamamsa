@@ -1,6 +1,50 @@
 # eLearning lesson pattern library
 
-> Last updated: 2026-11-14 | Status: Author gallery and published lesson examples
+> Last updated: 2026-11-15 | Status: Author gallery and published lesson examples
+
+## Exercise audio feedback
+
+Use the shared exercise feedback player where the activity already evaluates a
+learner action. Play the correct or retry cue on the checked response and use
+the completion cue when that action completes an exercise. The completion cue
+replaces the correct cue on the same action. Keep the explanation and accessible
+status in the activity. Restore, navigation, hints and reveals are silent.
+An official quiz plays its completion cue only after a fresh save is confirmed.
+Narration, pronunciation and ambience keep their own controls.
+
+The learner's exercise-sound and Coptic-font choices are available in
+`/elearning/#home-settings` and persist in the current browser. Readers retain
+a quick sound switch and link to Settings for the font. Home level is saved to
+the learner's account through the existing journey endpoint.
+
+### Reader inventory
+
+Public reader responses were checked on 2026-11-15, before deployment of the
+shared audio change. The following pages served the corresponding activity
+marker or controller. Guest checks establish reader and script availability.
+Actual graded attempts depend on the learner session and quiz activation.
+
+| Exercise | Public reader IDs |
+| --- | --- |
+| Letter recognition and tracing | 1003 |
+| Conversation matching and situational choices | 1010 |
+| Count, compare, and match | 1018 |
+| Coptic Articles, Readings, and Possessives Compare & Repair | 1008, 1076, 1089 |
+| Coptic–Greek words and Pronouns | 1016, 1017 |
+| Coptic Writing | 1052 |
+| Ready for Liturgy and Service Vestments | 1012, 1013 |
+| Holy Week and Marriage, including sequence builders | 1019, 1093 |
+| Iconostasis practice and placement, Incense questions, Liturgical Books questions | 1020, 1021, 1029 |
+| Lesson-image puzzles | 1003, 1068 |
+| Crossword practice | 1009, 1019, 1076, 1100, 1168, 1177 |
+| Graded crossword reader bindings | 1004, 1061, 1091, 1101, 1166, 1175 |
+
+Standard lesson quizzes share the same reader result flow. The dedicated
+Alpha, Letters, Conversation, crossword and crossword quiz previews and the
+playable Design Library examples load the shared player. Alpha has a working
+preview and a marker-based reader integration. A public Alpha binding was not
+identified in this inventory. Proposed catalog recipes have no executable
+feedback path.
 
 ## Reader layout for optional exercises
 

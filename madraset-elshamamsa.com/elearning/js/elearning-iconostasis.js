@@ -270,7 +270,9 @@
     choice.dataset.evaluated = correct ? 'correct' : 'wrong';
     if (correct) choice.dataset.correct = 'true';
     question.querySelector('[data-answer-feedback]').textContent = `${correct ? 'بالظبط! ' : 'جرّب إجابة تانية. '}${question.querySelector('[data-explanation]').textContent}`;
-    if (all('[data-mcq]').every(item => item.dataset.correct === 'true')) {
+    const solved = all('[data-mcq]').every(item => item.dataset.correct === 'true');
+    window.ElearningExerciseFeedback?.play(question, solved ? 'complete' : correct ? 'correct' : 'wrong');
+    if (solved) {
       readProgress().forEach(id => completed.add(id)); completed.add('understand');
       try { localStorage.setItem(storageKey, JSON.stringify([...completed].sort())); } catch { /* In-memory practice is still usable. */ }
       refreshProgress();
@@ -321,6 +323,7 @@
       if (recognizing) {
         if (recognized) return;
         recognized = id === 'supper';
+        window.ElearningExerciseFeedback?.play(placement, recognized ? 'complete' : 'wrong');
         feedback.textContent = recognized ? `أيوه! ${explanations.get('supper')}` : 'جرّب مكان تاني.';
         return;
       }
@@ -329,10 +332,12 @@
         return;
       }
       if (selectedPiece.dataset.a11Piece !== id) {
+        window.ElearningExerciseFeedback?.play(placement, 'wrong');
         feedback.textContent = 'جرّب مكان تاني للقطعة دي.';
         return;
       }
       matched.add(id);
+      window.ElearningExerciseFeedback?.play(placement, matched.size === pieces.length ? 'complete' : 'correct');
       [selectedPiece, target].forEach(button => {
         button.setAttribute('data-matched', '');
         button.setAttribute('aria-disabled', 'true');

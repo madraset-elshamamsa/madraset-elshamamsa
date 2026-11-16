@@ -153,7 +153,7 @@
     }
     questions.forEach(question => {
         question.querySelectorAll('[data-answer]').forEach((button, i) => {
-            button.addEventListener('click', () => { evaluate(question, i); save(); });
+            button.addEventListener('click', () => { evaluate(question, i); window.ElearningExerciseFeedback?.play(question, button.dataset.answer === 'correct' ? 'correct' : 'wrong'); save(); });
         });
         if (Number.isInteger(answers[question.dataset.mcq])) evaluate(question, answers[question.dataset.mcq]);
     });

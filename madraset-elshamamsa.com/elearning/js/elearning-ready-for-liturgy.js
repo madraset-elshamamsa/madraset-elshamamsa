@@ -97,6 +97,7 @@
     const card = cards[choiceIndex];
     if (button.dataset.choiceAnswer !== card.dataset.answer) {
       choiceFeedback.textContent = 'جرّب تاني. افتكر اللي اتعلّمناه في بداية الدرس.';
+      window.ElearningExerciseFeedback?.play(button, 'wrong');
       choiceFeedback.dataset.state = 'retry';
       return;
     }
@@ -104,6 +105,7 @@
     choiceButtons.forEach((answer) => { answer.disabled = true; });
     choiceFeedback.textContent = `صح! ${card.dataset.explanation}`;
     choiceFeedback.dataset.state = 'correct';
+    window.ElearningExerciseFeedback?.play(button, choiceIndex === cards.length - 1 ? 'complete' : 'correct');
     celebrate();
     if (choiceIndex === cards.length - 1) {
       completed.add('sort');
@@ -148,6 +150,7 @@
       return;
     }
     if (selected.dataset.answer !== target.dataset.sortTarget) {
+      window.ElearningExerciseFeedback?.play(target, 'wrong');
       announceRoutine('فكّر هل ده بيحصل بالليل أو الصبح، وجرّب تاني.', 'retry');
       selected.focus();
       return;
@@ -158,6 +161,7 @@
     item.setAttribute('aria-pressed', 'false');
     selected = null;
     const count = routineItems.filter((candidate) => candidate.disabled).length;
+    window.ElearningExerciseFeedback?.play(target, count === routineItems.length ? 'complete' : 'correct');
     routineProgress.textContent = `اكتمل ${number.format(count)} من ${number.format(routineItems.length)}`;
     announceRoutine(`صح! «${item.textContent.trim()}» في الوقت المناسب.`, 'correct');
     if (count === routineItems.length) {

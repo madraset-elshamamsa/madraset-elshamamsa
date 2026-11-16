@@ -255,8 +255,9 @@ function mount() {
         const p=position(active,selected);
         if(attempt.revealed.has(p)){say('ده حرف مساعدة ثابت. اختَر مربعًا تاني.');return false;}
         const value=character+(!arabic()&&pending&&!marks(character)?JENKIM:''),result=attempt.tryLetter(p,value);hasChecked=true;invalidate(p);setPending(false);
-        if(!result.correct){retries.add(p);paint();if(focus)focusCell();say('جرّب تاني. الحرف ده مش في المكان الصحيح.');return false;}
-        if(result.markIssue&&marks(value)){retries.add(p);paint();if(focus)focusCell();say('الحرف صح؛ الجنكم مش مطلوب هنا. اضغط مسح لإزالة العلامة.');return false;}
+        if(!result.correct){window.ElearningExerciseFeedback?.play(root, 'wrong');retries.add(p);paint();if(focus)focusCell();say('جرّب تاني. الحرف ده مش في المكان الصحيح.');return false;}
+        if(result.markIssue&&marks(value)){window.ElearningExerciseFeedback?.play(root, 'wrong');retries.add(p);paint();if(focus)focusCell();say('الحرف صح؛ الجنكم مش مطلوب هنا. اضغط مسح لإزالة العلامة.');return false;}
+        window.ElearningExerciseFeedback?.play(root, puzzle.entries.every(entry => attempt.result(entry).solved) ? 'complete' : 'correct');
         nextSlot(focus);say(result.markIssue?'صح! لاحظ الجنكم الناقص؛ تقدر ترجع تضيفه.':'صح! نكمّل الحرف اللي بعده.');return true;
     }
     function onMark() {
@@ -333,6 +334,9 @@ function mount() {
         catch(error){authorStatus(error instanceof SyntaxError?'ملف JSON غير صالح.':error.message);}finally{$('import').value='';}
     });
     window.addEventListener('beforeunload',event=>{if(unsavedConfig||editorDirty){event.preventDefault();event.returnValue='';}});
+    root.addEventListener('click', event => {
+        if (event.target.closest('#cw-grid [data-position]')) window.ElearningExerciseFeedback?.prime(root);
+    }, true);
     root.addEventListener('keydown',event=>{
         if(event.ctrlKey||event.altKey||event.metaKey||event.isComposing||!event.target.closest('#cw-grid, #cw-keyboard, #cw-bank'))return;
         const cell=event.target.closest('[data-position]');

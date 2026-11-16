@@ -209,6 +209,7 @@
     if (!button) return;
     question.querySelectorAll('[data-answer]').forEach(answer => { answer.removeAttribute('data-evaluated'); answer.setAttribute('aria-pressed', 'false'); });
     const correct = button.dataset.answer === 'correct';
+    window.ElearningExerciseFeedback?.play(question, correct ? 'correct' : 'wrong');
     button.dataset.evaluated = correct ? 'correct' : 'wrong';
     button.setAttribute('aria-pressed', 'true');
     question.querySelector('[data-answer-feedback]').textContent = `${correct ? 'صح! ' : 'جرّب تاني. '}${question.dataset.explanation}`;

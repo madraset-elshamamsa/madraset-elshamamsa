@@ -34,6 +34,7 @@
             button.disabled = false;
             button.setAttribute('aria-pressed', 'false');
             button.addEventListener('click', () => {
+                window.ElearningExerciseFeedback?.play(button, button.dataset.alphaMatch === 'true' ? 'correct' : 'wrong');
                 if (button.dataset.alphaMatch === 'true') {
                     matched = true;
                     button.setAttribute('aria-pressed', 'true');
@@ -49,10 +50,13 @@
             button.setAttribute('aria-pressed', 'false');
             button.addEventListener('click', () => {
                 if (button.dataset.alphaLetter !== 'true') {
+                    if (found.size < 2) window.ElearningExerciseFeedback?.play(button, 'wrong');
                     huntFeedback.textContent = found.size === 2 ? 'إنت لقيت الاتنين! ألفا في أول الكلمة وآخرها.' : 'ده حرف تاني. بصّ على شكل ألفا ⲁ وجرّب كمان مرة.';
                     return;
                 }
+                if (found.has(button)) return;
                 found.add(button);
+                window.ElearningExerciseFeedback?.play(button, found.size === 2 ? 'complete' : 'correct');
                 button.setAttribute('aria-pressed', 'true');
                 huntFeedback.textContent = found.size === 2 ? 'لقيت الاتنين! ألفا في أول الكلمة وآخرها.' : 'لقيت واحد! فاضل ألفا كمان. دوّر في الطرف التاني.';
                 render(false);

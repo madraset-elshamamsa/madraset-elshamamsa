@@ -99,6 +99,8 @@ $referenceLinks = [
         <?php if (!empty($example['sequence'])): ?><link rel="stylesheet" href="/elearning/css/elearning-sequence.css"><?php endif; ?>
     <?php endif; ?>
     <link rel="stylesheet" href="/elearning/css/elearning-pattern-library.css">
+    <script src="/elearning/js/elearning-device-preferences.js?v=1" defer></script>
+    <script src="/elearning/js/elearning-exercise-feedback.js?v=1" defer></script>
     <script src="/elearning/js/elearning-pattern-library.js" defer></script>
 </head>
 <body class="pattern-library">

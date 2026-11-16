@@ -30,6 +30,8 @@ if (is_file($manifestPath)) {
     <?php if ($cssUrl): ?><link rel="stylesheet" href="<?= htmlspecialchars($cssUrl, ENT_QUOTES, 'UTF-8') ?>"><?php endif; ?>
     <link rel="stylesheet" href="/elearning/css/elearning-coptic-writing.css">
     <link rel="stylesheet" href="/elearning/css/elearning-crossword.css">
+    <script src="/elearning/js/elearning-device-preferences.js?v=1" defer></script>
+    <script src="/elearning/js/elearning-exercise-feedback.js?v=1" defer></script>
     <script src="/elearning/js/elearning-pattern-library.js" defer></script>
     <script src="/elearning/js/coptic-keyboard.js" defer></script>
     <script src="/elearning/js/elearning-crossword.js" type="module"></script>

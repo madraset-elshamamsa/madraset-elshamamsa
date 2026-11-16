@@ -31,6 +31,8 @@ if (is_file($manifestPath)) {
     <link rel="stylesheet" href="/elearning/css/elearning-coptic-writing.css">
     <link rel="stylesheet" href="/elearning/css/elearning-crossword.css">
     <link rel="stylesheet" href="/elearning/css/elearning-crossword-quiz.css">
+    <script src="/elearning/js/elearning-device-preferences.js?v=1" defer></script>
+    <script src="/elearning/js/elearning-exercise-feedback.js?v=1" defer></script>
     <script src="/elearning/js/elearning-pattern-library.js" defer></script>
     <script src="/elearning/js/coptic-keyboard.js" defer></script>
     <script src="/elearning/js/elearning-crossword-quiz.js" type="module"></script>

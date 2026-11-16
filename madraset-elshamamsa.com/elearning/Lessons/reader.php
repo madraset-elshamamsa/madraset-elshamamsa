@@ -203,7 +203,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         content="https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=<?php echo $lessonId; ?>" />
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
-    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=17" />
+    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=18" />
     <?php if ($lessonImagePuzzle !== null): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-lesson-image-puzzle.css?v=2" />
     <?php endif; ?>
@@ -344,15 +344,15 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                     <button data-social-retry class="btn btn-outline-secondary btn-lg mt-2" type="button" hidden>حاول تحميل الإعجابات تاني</button>
                     <noscript><p class="small mt-2">فعّل JavaScript للإعجاب بالدرس وحفظه. روابط المشاركة متاحة.</p></noscript>
                 </section>
-                <?php if ($hasCopticContent): ?>
-                    <div class="el-coptic-font-preference mt-3">
-                        <label for="el-coptic-font-select">خط اللغة القبطية</label>
-                        <select id="el-coptic-font-select" class="form-select form-select-sm">
-                            <option value="avva">FreeSerif Avva Shenouda — تقليدي</option>
-                            <option value="noto">Noto Sans Coptic — حديث</option>
-                        </select>
-                    </div>
+                <?php if ($hasCopticContent || in_array($lesson['school_url'] ?? '', ['coptic', 'al7an'], true)): ?>
+                    <a class="btn btn-link btn-sm mt-2" href="/elearning/#home-settings">إعدادات الخط القبطي</a>
                 <?php endif; ?>
+                <div class="d-print-none mt-2" id="el-reader-feedback-control" hidden>
+                    <div class="form-check form-switch d-inline-block">
+                        <input class="form-check-input" type="checkbox" role="switch" id="el-reader-feedback-sound">
+                        <label class="form-check-label" for="el-reader-feedback-sound">أصوات التمارين</label>
+                    </div>
+                </div>
             </header>
 
             <?php if ($crosswordPractice !== null && !$hasLessonQuizTab): ?>
@@ -680,70 +680,72 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
             'loginUrl' => '/login.php?redirect=' . urlencode('/elearning/Lessons/reader.php?id=' . $lessonId)
         ], JSON_UNESCAPED_SLASHES); ?>;
     </script>
+    <script src="/elearning/js/elearning-device-preferences.js?v=1"></script>
+    <script src="/elearning/js/elearning-exercise-feedback.js?v=1"></script>
     <script src="/elearning/js/elearning-quiz-celebration.js?v=1"></script>
     <?php if ($hasCrosswordAssets): ?>
         <script src="/elearning/js/coptic-keyboard.js?v=2"></script>
-        <script src="/elearning/js/elearning-lesson-crossword.js?v=9"></script>
+        <script src="/elearning/js/elearning-lesson-crossword.js?v=10"></script>
     <?php endif; ?>
-    <script src="/elearning/js/elearning-reader.js?v=24"></script>
+    <script src="/elearning/js/elearning-reader.js?v=25"></script>
     <?php if ($hasPriesthoodIntro): ?>
         <script type="module" src="/elearning/js/elearning-priesthood-intro.js?v=3"></script>
     <?php endif; ?>
     <?php if ($copticWritingActivity !== null): ?>
         <?php if (!$hasCrosswordAssets): ?><script src="/elearning/js/coptic-keyboard.js?v=2" defer></script><?php endif; ?>
-        <script src="/elearning/js/elearning-coptic-writing.js?v=2" defer></script>
+        <script src="/elearning/js/elearning-coptic-writing.js?v=3" defer></script>
     <?php endif; ?>
     <script src="/elearning/js/elearning-social.js?v=4"></script>
     <?php if ($hasAlphaActivity): ?>
-        <script src="/elearning/js/elearning-alpha.js?v=1" defer></script>
+        <script src="/elearning/js/elearning-alpha.js?v=2" defer></script>
     <?php endif; ?>
     <?php if ($hasLettersActivity): ?>
-        <script src="/elearning/js/elearning-letters.js?v=3" defer></script>
+        <script src="/elearning/js/elearning-letters.js?v=4" defer></script>
     <?php endif; ?>
     <?php if ($lessonImagePuzzle !== null): ?>
-        <script src="/elearning/js/elearning-lesson-image-puzzle.js?v=2" defer></script>
+        <script src="/elearning/js/elearning-lesson-image-puzzle.js?v=3" defer></script>
     <?php endif; ?>
     <?php if ($hasNumbersActivity): ?>
-        <script src="/elearning/js/elearning-numbers.js?v=3" defer></script>
+        <script src="/elearning/js/elearning-numbers.js?v=4" defer></script>
     <?php endif; ?>
     <?php if ($hasConversationActivity): ?>
-        <script src="/elearning/js/elearning-conversation.js?v=1" defer></script>
+        <script src="/elearning/js/elearning-conversation.js?v=2" defer></script>
     <?php endif; ?>
     <?php if ($hasCompareRepairActivity): ?>
-        <script src="/elearning/js/elearning-compare-repair.js?v=1" defer></script>
+        <script src="/elearning/js/elearning-compare-repair.js?v=2" defer></script>
     <?php endif; ?>
     <?php if ($hasCopticArticlesActivity): ?>
-        <script src="/elearning/js/elearning-coptic-articles.js?v=1" defer></script>
+        <script src="/elearning/js/elearning-coptic-articles.js?v=2" defer></script>
     <?php endif; ?>
     <?php if ($hasReadyForLiturgyActivity): ?>
-        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-ready-for-liturgy.js?v=2" defer></script>
+        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-ready-for-liturgy.js?v=3" defer></script>
     <?php endif; ?>
     <?php if ($hasServiceVestmentsActivity): ?>
-        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-service-vestments.js?v=1" defer></script>
+        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-service-vestments.js?v=2" defer></script>
     <?php endif; ?>
     <?php if ($hasIconostasisActivity): ?>
-        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-iconostasis.js?v=7" defer></script>
+        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-iconostasis.js?v=8" defer></script>
     <?php endif; ?>
     <?php if ($hasLiturgicalBooksActivity): ?>
-        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-liturgical-books.js?v=1" defer></script>
+        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-liturgical-books.js?v=2" defer></script>
     <?php endif; ?>
     <?php if ($hasIncenseActivity): ?>
-        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-incense.js?v=4" defer></script>
+        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-incense.js?v=5" defer></script>
     <?php endif; ?>
     <?php if ($hasMarriageActivity): ?>
-        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-marriage.js?v=3" defer></script>
+        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-marriage.js?v=4" defer></script>
     <?php endif; ?>
     <?php if ($hasPronounsActivity): ?>
-        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-pronouns.js?v=1" defer></script>
+        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-pronouns.js?v=2" defer></script>
     <?php endif; ?>
     <?php if ($hasCopticGreekActivity): ?>
-        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-coptic-greek.js?v=1" defer></script>
+        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-coptic-greek.js?v=2" defer></script>
     <?php endif; ?>
     <?php if ($hasSequenceActivity): ?>
-        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-sequence.js?v=2" defer></script>
+        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-sequence.js?v=3" defer></script>
     <?php endif; ?>
     <?php if ($hasHolyWeekActivity): ?>
-        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-holy-week.js?v=1" defer></script>
+        <script src="https://assets.madraset-elshamamsa.com/static-js-css/elearning/elearning-holy-week.js?v=2" defer></script>
     <?php endif; ?>
 </body>
 

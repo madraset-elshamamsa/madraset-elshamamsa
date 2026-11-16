@@ -162,6 +162,7 @@
         }
         function review() {
             const result = model.check();
+            if (result.complete) window.ElearningExerciseFeedback?.play(ui, result.correct ? 'complete' : 'wrong');
             if (!result.complete) say('كمّل المحطات، وبعدها راجع ترتيبك.', 'review');
             else if (result.correct) say('الترتيب صحيح. ارجع للمحطات لو حابب تراجع معنى كل حدث.', 'success');
             else {

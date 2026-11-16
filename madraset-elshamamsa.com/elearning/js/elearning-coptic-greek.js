@@ -79,6 +79,7 @@
                     answer.setAttribute('aria-pressed', 'false');
                 });
                 const isCorrect = button.dataset.answer === 'correct';
+                window.ElearningExerciseFeedback?.play(question, isCorrect ? 'correct' : 'wrong');
                 button.dataset.evaluated = isCorrect ? 'correct' : 'wrong';
                 button.setAttribute('aria-pressed', 'true');
                 feedbackText(feedback, `${isCorrect ? 'صحيح. ' : 'جرّب تاني. '}${question.dataset.explanation}`);

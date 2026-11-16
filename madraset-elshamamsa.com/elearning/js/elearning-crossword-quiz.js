@@ -100,10 +100,11 @@ function mount(){
         if(session.prefilled.has(p)){say('ده حرف معطى ثابت. اختَر مربعًا تاني.');return false;}
         if(session.phase==='practice'){
             const expected=session.puzzle.grid.get(p).letter,correct=isArabic()?session.accepts(p,value):base(value)===base(expected);
-            if(!correct){say('جرّب تاني؛ الحرف مش صحيح. الدرجة الأصلية ثابتة.');resetPending();return false;}
+            if(!correct){window.ElearningExerciseFeedback?.play(root, 'wrong');say('جرّب تاني؛ الحرف مش صحيح. الدرجة الأصلية ثابتة.');resetPending();return false;}
         }
         if(!session.enter(p,value))return false;
-        if(session.phase==='practice'&&!isArabic()&&mark(value)&&mark(value)!==mark(session.puzzle.grid.get(p).letter)){resetPending();paint();say('الحرف صحيح؛ راجع الجنكم في هذا المربع. الدرجة الأصلية ثابتة.');return false;}
+        if(session.phase==='practice'&&!isArabic()&&mark(value)&&mark(value)!==mark(session.puzzle.grid.get(p).letter)){window.ElearningExerciseFeedback?.play(root, 'wrong');resetPending();paint();say('الحرف صحيح؛ راجع الجنكم في هذا المربع. الدرجة الأصلية ثابتة.');return false;}
+        if (session.phase === 'practice') window.ElearningExerciseFeedback?.play(root, 'correct');
         const next=session.positions(active).findIndex((p,i)=>i>selected&&!session.prefilled.has(p));if(next>=0)selected=next;
         resetPending();paint();say(session.phase==='answering'?'تم إدخال الحرف؛ تقدر تعدّل قبل التسليم.':'الحرف صحيح للتدريب؛ الدرجة الأصلية لم تتغيّر.');if(focus)focusCurrent();return true;
     }
@@ -148,12 +149,15 @@ function mount(){
     $('load').addEventListener('click',()=>build());$('teacher').addEventListener('change',()=>{teacher=$('teacher').value;paint();});
     $('clear-hints').addEventListener('click',()=>{if(started)return;definition.letterHints=[];paint();validateSetup();});
     $('start').addEventListener('click',()=>{try{session=createQuizSession(definition);started=true;$('setup').hidden=true;choose(session.puzzle.entries[0]);say('اكتب بحرية؛ لا توجد مراجعة للحروف قبل التسليم.');requestAnimationFrame(()=>{resizeDock();requestAnimationFrame(()=>$('grid-panel').scrollIntoView({block:'start',behavior:'instant'}));});}catch(e){$('setup-status').textContent=e.message;}});
-    $('submit').addEventListener('click',()=>{try{session.submit();resetPending();showResult();paint();$('result').scrollIntoView({block:'start',behavior:'instant'});}catch(e){say(e.message);const empty=[...session.values].find(([,v])=>!v)?.[0];if(empty){gridSelect(empty);focusCurrent();}}});
+    $('submit').addEventListener('click',()=>{try{session.submit();window.ElearningExerciseFeedback?.play(root, 'complete');resetPending();showResult();paint();$('result').scrollIntoView({block:'start',behavior:'instant'});}catch(e){say(e.message);const empty=[...session.values].find(([,v])=>!v)?.[0];if(empty){gridSelect(empty);focusCurrent();}}});
     $('practise').addEventListener('click',()=>{session.practise();paint();say('صحّح براحتك؛ الدرجة المعروضة تخص التسليم الأصلي.');});
     $('reset').addEventListener('click',()=>{teacher='student';$('teacher').value=teacher;build(definition);});
     $('show-keyboard').addEventListener('click',()=>{keyboardVisible=true;$('keyboard').hidden=false;});
     $('save').addEventListener('click',()=>{if(started)return;const url=URL.createObjectURL(new Blob([JSON.stringify(definition,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=`crossword-quiz-${definition.subject}-${definition.level}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);});
     $('import').addEventListener('change',async()=>{const f=$('import').files[0];if(!f)return;try{if(started)throw new Error('ابدأ جولة جديدة قبل تغيير الإعدادات.');if(f.size>64000)throw new Error('الملف أكبر من 64 KB.');const value=normalizeActivity(JSON.parse(await f.text()));if(started)throw new Error('بدأت المحاولة؛ افتح الملف في جولة جديدة.');build(value);}catch(e){$('setup-status').textContent=e.message;}finally{$('import').value='';}});
+    root.addEventListener('click', event => {
+        if (event.target.closest('#cq-grid [data-position]')) window.ElearningExerciseFeedback?.prime(root);
+    }, true);
     root.addEventListener('keydown',e=>{
         if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||!e.target.closest('#cq-grid,#cq-keyboard'))return;const cell=e.target.closest('[data-position]');if(cell&&current()!==cell.dataset.position)gridSelect(cell.dataset.position);
         if(!started&&teacher==='hints'&&cell&&[' ','Enter'].includes(e.key)){e.preventDefault();toggleHint(cell.dataset.position);return;}
