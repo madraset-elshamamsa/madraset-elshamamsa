@@ -34,6 +34,8 @@ if ($lessonContent === false) {
             <?php echo $lessonContent; /* Trusted repository fragment. */ ?>
         </article>
     </main>
-    <script src="/elearning/js/elearning-conversation.js?v=1" defer></script>
+    <script src="/elearning/js/elearning-device-preferences.js?v=1" defer></script>
+    <script src="/elearning/js/elearning-exercise-feedback.js?v=1" defer></script>
+    <script src="/elearning/js/elearning-conversation.js?v=2" defer></script>
 </body>
 </html>

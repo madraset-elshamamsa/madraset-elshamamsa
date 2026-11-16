@@ -188,6 +188,7 @@
         delete answer.dataset.evaluated;
       });
       const correct = button.dataset.correct === 'true';
+      window.ElearningExerciseFeedback?.play(question, correct ? 'correct' : 'wrong');
       button.dataset.evaluated = correct ? 'correct' : 'wrong';
       feedback.textContent = correct ? feedback.dataset.right : feedback.dataset.wrong;
       if (correct) {

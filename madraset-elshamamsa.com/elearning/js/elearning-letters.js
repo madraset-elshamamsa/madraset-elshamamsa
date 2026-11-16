@@ -113,6 +113,7 @@
             const precision = near / Math.max(1, totalInk);
             const close = coverage >= .65 && precision >= .65 && totalInk < totalTarget * 4 && length < 4000;
             feedback.dataset.result = close ? 'close' : 'try';
+            window.ElearningExerciseFeedback?.play(panel, close ? 'correct' : 'wrong');
             feedback.textContent = close ? 'رسمتك قريبة من الحرف! برافو، جرّب تقوله وإنت بترسمه.'
                 : precision < .65 || length >= 4000 ? 'نقرّب من الحرف الفاتح أكتر؟ ارسم براحة، خط بخط.'
                     : 'بداية جميلة! لسه فيه أجزاء فاتحة نقدر نمشي عليها.';
@@ -179,6 +180,7 @@
                 initTracing(tracing);
             });
             detail.querySelectorAll('[data-choice]').forEach(button => button.addEventListener('click', () => {
+                window.ElearningExerciseFeedback?.play(button, button.dataset.choice === 'correct' ? 'correct' : 'wrong');
                 if (button.dataset.choice === 'correct') {
                     state.matched = true;
                     detail.querySelector('[data-match-feedback]').textContent = 'أيوه، لقيتها! نكمل اكتشافنا.';
@@ -191,11 +193,14 @@
             }));
             targets.forEach((button, index) => button.addEventListener('click', () => {
                 if (button.dataset.find !== 'correct') {
+                    window.ElearningExerciseFeedback?.play(button, 'wrong');
                     detail.querySelector('[data-hunt-feedback]').textContent = 'ده حرف تاني. قارن شكله بالحرف اللي بندوّر عليه.';
                     return;
                 }
+                if (state.found.has(index)) return;
                 state.found.add(index);
                 const remaining = Number(detail.dataset.expected) - state.found.size;
+                window.ElearningExerciseFeedback?.play(button, remaining === 0 ? 'complete' : 'correct');
                 detail.querySelector('[data-hunt-feedback]').textContent = remaining === 0
                     ? (detail.dataset.number === 'true' ? 'عدّينا ستة! ده عدد سوو.' : 'لقيتهم كلهم! عينك بتلاحظ كويس.')
                     : `اكتشفنا ${numbers.format(state.found.size)}، وفاضل ${numbers.format(remaining)}. خد وقتك.`;

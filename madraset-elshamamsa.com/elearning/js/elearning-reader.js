@@ -22,7 +22,6 @@
     const achievementToast = document.getElementById('el-achievement-toast');
     const achievementToastName = document.getElementById('el-achievement-toast-name');
     const achievementToastIcon = document.getElementById('el-achievement-toast-icon');
-    const copticFontSelect = document.getElementById('el-coptic-font-select');
 
     // Interactive lessons have different content widths. Keep the invitation and
     // completion controls aligned to the rendered lesson, including font changes.
@@ -38,8 +37,6 @@
     if (content && window.ResizeObserver) new window.ResizeObserver(alignReaderSurfaces).observe(content);
     window.addEventListener('resize', alignReaderSurfaces);
 
-    const COPTIC_FONT_KEY = 'el-coptic-font';
-    const COPTIC_FONT_VALUES = ['avva', 'noto'];
     let inProgressFired = false;
     let quizRequest = 0;
     let privateRevision = 0;
@@ -62,30 +59,23 @@
         if (enrollmentNotice) enrollmentNotice.textContent = message || '';
     }
 
-    function applyCopticFont(value) {
-        const font = COPTIC_FONT_VALUES.includes(value) ? value : 'avva';
-        if (wrap) wrap.dataset.elCopticFont = font;
-        if (copticFontSelect) copticFontSelect.value = font;
-        return font;
+    const preferences = window.ElearningDevicePreferences;
+    const soundToggle = document.getElementById('el-reader-feedback-sound');
+    if (preferences) {
+        const refreshPreferences = () => {
+            if (wrap) wrap.dataset.elCopticFont = preferences.font();
+            if (soundToggle) soundToggle.checked = preferences.soundEnabled();
+        };
+        refreshPreferences();
+        window.addEventListener('elearning:device-preferences', refreshPreferences);
+        soundToggle?.addEventListener('change', () => preferences.setSound(soundToggle.checked));
     }
-
-    let savedCopticFont = 'avva';
-    try {
-        savedCopticFont = window.localStorage.getItem(COPTIC_FONT_KEY) || 'avva';
-    } catch (error) {
-        savedCopticFont = 'avva';
+    function showFeedbackControl() {
+        const control = document.getElementById('el-reader-feedback-control');
+        if (control && window.ElearningExerciseFeedback?.available) control.hidden = false;
     }
-    applyCopticFont(savedCopticFont);
-
-    if (copticFontSelect) {
-        copticFontSelect.addEventListener('change', function () {
-            const font = applyCopticFont(copticFontSelect.value);
-            try {
-                window.localStorage.setItem(COPTIC_FONT_KEY, font);
-            } catch (error) {
-                // The selection still applies for this page when storage is unavailable.
-            }
-        });
+    if (document.querySelector('[data-elearning-activity], [data-elearning-sequence], #writing, #lesson-image-puzzle, #crossword, #quiz')) {
+        showFeedbackControl();
     }
 
     function normalizeOutlineTitle(value) {
@@ -761,6 +751,7 @@
             if (!complete && !state.pending) stage.append(quizNode('p', 'جاوب كل الأسئلة عشان تقدر تبعت إجاباتك.', 'mt-3 mb-0'));
             updateStatus(); if (focus) focusStage();
         }
+        showFeedbackControl();
         function submitQuiz() {
             if (state.busy) return;
             if (!state.pending) {
@@ -768,6 +759,7 @@
                 state.pending = { user_id: quiz.user_id, quiz_id: quiz.id, submission_id: window.crypto.randomUUID(), answers: Object.assign({}, state.answers) };
             }
             try { sessionStorage.setItem(key, JSON.stringify(state.pending)); } catch (_) {}
+            const playResultCue = window.ElearningExerciseFeedback?.prepare(panel);
             state.busy = true;
             stage.querySelectorAll('button').forEach(function (node) { node.disabled = true; });
             stage.setAttribute('aria-busy', 'true'); notice.textContent = 'بنحفظ إجاباتك...';
@@ -781,6 +773,8 @@
                 clearStage(); updateStatus();
                 stage.append(heading('النتيجة: ' + result.score_percentage + '٪'));
                 notice.textContent = 'إجاباتك اتحفظت. بنحمّل الشرح المحفوظ...';
+                if (result.replayed === false) playResultCue?.('complete');
+                else window.ElearningExerciseFeedback?.stop(panel);
                 window.ElearningQuizCelebration.saved(panel, result);
                 function showResult(savedQuestions) {
                     if (renderRequest !== quizRequest || !readerAuthenticated) return;

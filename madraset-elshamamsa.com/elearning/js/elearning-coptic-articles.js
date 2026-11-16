@@ -26,6 +26,7 @@
             choice.addEventListener('click', () => {
                 const article = choice.dataset.articleChoice;
                 const correct = article === repair.dataset.correct;
+                window.ElearningExerciseFeedback?.play(repair, correct ? 'correct' : 'wrong');
                 for (const button of choices) {
                     const selected = button === choice;
                     button.setAttribute('aria-pressed', String(selected));

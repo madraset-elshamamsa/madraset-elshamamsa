@@ -226,6 +226,7 @@
     const answer = event.target.closest('[data-answer]'); if (!answer) return;
     question.querySelectorAll('[data-answer]').forEach(item => { item.removeAttribute('data-evaluated'); item.setAttribute('aria-pressed', 'false'); });
     const right = answer.dataset.answer === 'correct';
+    window.ElearningExerciseFeedback?.play(question, right ? 'correct' : 'wrong');
     answer.dataset.evaluated = right ? 'correct' : 'wrong'; answer.setAttribute('aria-pressed', 'true');
     question.querySelector('[data-answer-feedback]').textContent = `${right ? 'صح! ' : 'جرّب تاني. '}${question.dataset.explanation}`;
     if (right) { correct.add(question.dataset.mcq); progress(); }

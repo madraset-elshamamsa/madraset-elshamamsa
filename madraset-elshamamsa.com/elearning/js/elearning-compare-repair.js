@@ -13,6 +13,7 @@
             choice.disabled = false;
             choice.addEventListener('click', () => {
                 const correct = choice.hasAttribute('data-repair-correct');
+                window.ElearningExerciseFeedback?.play(repair, correct ? 'correct' : 'wrong');
                 for (const button of choices) {
                     const selected = button === choice;
                     button.setAttribute('aria-pressed', String(selected));

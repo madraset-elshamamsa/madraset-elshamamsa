@@ -178,6 +178,7 @@
                 return;
             }
             if (!slot || selected.dataset.a14Piece !== slot.dataset.a14Slot) {
+                window.ElearningExerciseFeedback?.play(root, 'wrong');
                 feedback.textContent = 'جرّب مكان تاني للقطعة.';
                 return;
             }
@@ -187,6 +188,7 @@
             slot.disabled = true;
             select(null);
             remaining -= 1;
+            window.ElearningExerciseFeedback?.play(root, remaining ? 'correct' : 'complete');
             if (!remaining) {
                 showQuestion(true);
                 return;
@@ -266,6 +268,7 @@
         answers.forEach(button => button.addEventListener('click', () => {
             answers.forEach(answer => answer.removeAttribute('data-state'));
             const correct = button.hasAttribute('data-correct');
+            window.ElearningExerciseFeedback?.play(root, correct ? 'correct' : 'wrong');
             button.dataset.state = correct ? 'correct' : 'retry';
             const message = el('answer-feedback');
             message.replaceChildren(document.createTextNode(correct ? 'أيوه! ' : 'جرّب الإجابة التانية.'));

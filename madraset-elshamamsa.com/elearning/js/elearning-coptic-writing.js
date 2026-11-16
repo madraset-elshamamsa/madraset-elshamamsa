@@ -182,11 +182,13 @@
         const pair = [character.toLowerCase(), attempt.expected[index].replace(/\p{M}/gu, '').toLowerCase()];
         const hint = pair.every((c) => ['ⲟ', 'ⲱ'].includes(c)) ? ' لاحظ الشكل: ⲟ حلقة واحدة، وⲱ له جزآن.'
           : pair.every((c) => ['ⲫ', 'ϥ'].includes(c)) ? ' قارن شكل ⲫ وشكل ϥ؛ هما حرفان مختلفان.' : '';
+        window.ElearningExerciseFeedback?.play(root, 'wrong');
         say(`جرّب تاني. الحرف ده مش في المكان الصحيح.${hint}`);
         update();
         return;
       }
       const misplaced = attempt.wrongMarks[index];
+      window.ElearningExerciseFeedback?.play(root, !celebrated && attempt.values.every(Boolean) ? 'complete' : misplaced ? 'wrong' : 'correct');
       setPending(false);
       say(misplaced ? 'الحرف صح! علامة الجنكم مش مطلوبة في المكان ده.' : 'صح! نكمل الحرف اللي بعده.');
       const word = words.find((item) => item.indices.includes(index));
@@ -201,6 +203,7 @@
       const index = selected;
       if (attempt.values[index]) {
         const correct = attempt.mark(index);
+        window.ElearningExerciseFeedback?.play(root, correct ? 'correct' : 'wrong');
         say(correct ? 'الجنكم في مكانه الصحيح! نقطة إضافية.' : 'الحرف ده مش محتاج جنكم.');
         const word = words.find((item) => item.indices.includes(index));
         updateWordNote(word);

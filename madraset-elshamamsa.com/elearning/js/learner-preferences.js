@@ -58,7 +58,7 @@
             get('learner-edit-stage').disabled = !data.storage_available;
             get('learner-profile-storage').textContent = !data.storage_available ? 'حفظ المستوى والشخصية غير متاح حالياً.' : !data.avatar_storage_available ? 'حفظ الشخصية غير متاح حالياً؛ مستواك يفضل محفوظ.' : '';
         }
-        const explicitContent = ['#my-quizzes', '#home-quizzes', '#learning-road', '#home-profile'].includes(window.location.hash);
+        const explicitContent = ['#my-quizzes', '#home-quizzes', '#learning-road', '#home-profile', '#home-settings'].includes(window.location.hash);
         if (!opened && data.authenticated && !data.home_stage && !dismissed && !explicitContent && !get('home-journey').hidden) open();
         updateButtons();
     }
@@ -92,4 +92,87 @@
     form.addEventListener('submit', event => { event.preventDefault(); save(form.querySelector('[name="learner_stage"]:checked')?.value); });
     document.addEventListener('elearning:journey', event => render(event.detail));
     document.addEventListener('elearning:journey-saving', event => { externalBusy = Boolean(event.detail); updateButtons(); });
+
+    const settings = get('home-settings');
+    if (!settings) return;
+    const preferences = window.ElearningDevicePreferences;
+    const sound = get('learner-feedback-sound');
+    const fonts = [...settings.querySelectorAll('[name="learner_coptic_font"]')];
+    if (preferences) {
+        const refreshDevice = () => {
+            sound.checked = preferences.soundEnabled();
+            fonts.forEach(input => { input.checked = input.value === preferences.font(); });
+        };
+        sound.addEventListener('change', () => preferences.setSound(sound.checked));
+        fonts.forEach(input => input.addEventListener('change', () => preferences.setFont(input.value)));
+        window.addEventListener('elearning:device-preferences', refreshDevice);
+        refreshDevice();
+    }
+
+    const stageForm = get('learner-settings-stage');
+    const stageFields = stageForm.querySelector('fieldset');
+    const saveStage = stageForm.querySelector('[type="submit"]');
+    const stageRadios = [...stageForm.querySelectorAll('[name="settings_stage"]')];
+    const stageStatus = get('learner-settings-status');
+    let draftStage = null;
+    let stageUnavailable = false;
+    let settingsBusy = false;
+    function renderSettings() {
+        const signedIn = state?.authenticated;
+        get('learner-settings-loading').hidden = Boolean(state) || stageUnavailable;
+        get('learner-settings-unavailable').hidden = Boolean(state) || !stageUnavailable;
+        get('learner-settings-guest').hidden = !state || signedIn;
+        stageForm.hidden = !signedIn;
+        stageFields.disabled = settingsBusy || busy || externalBusy || !state?.storage_available;
+        stageRadios.forEach(input => { input.checked = input.value === (draftStage ?? state?.home_stage); });
+        saveStage.disabled = stageFields.disabled || !draftStage || draftStage === state.home_stage;
+        if (signedIn && !state.storage_available) stageStatus.textContent = 'حفظ المستوى مش متاح دلوقتي.';
+    }
+    stageForm.addEventListener('change', event => {
+        draftStage = event.target.value;
+        stageStatus.textContent = '';
+        renderSettings();
+    });
+    stageForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (saveStage.disabled) return;
+        settingsBusy = true;
+        externalBusy = true;
+        updateButtons();
+        renderSettings();
+        stageStatus.textContent = 'بنحفظ مستواك…';
+        document.dispatchEvent(new CustomEvent('elearning:preferences-busy', {detail: true}));
+        try {
+            const result = await window.ElearningApi.postJson('/api/index.php/elearning/journey', {
+                stage_key: draftStage,
+                subject: state.selected_subject
+            });
+            draftStage = null;
+            document.dispatchEvent(new CustomEvent('elearning:preferences-saved', {detail: result}));
+            stageStatus.textContent = 'حفظنا مستواك على حسابك.';
+        } catch (error) {
+            stageStatus.textContent = error.status === 401 || error.status === 403
+                ? 'سجّل دخولك من جديد عشان تحفظ اختيارك.'
+                : 'تعذّر حفظ مستواك. جرّب تاني.';
+        } finally {
+            settingsBusy = false;
+            externalBusy = false;
+            updateButtons();
+            document.dispatchEvent(new CustomEvent('elearning:preferences-busy', {detail: false}));
+            renderSettings();
+        }
+    });
+    document.addEventListener('elearning:journey', renderSettings);
+    document.addEventListener('elearning:journey-unavailable', () => {
+        stageUnavailable = true;
+        renderSettings();
+    });
+    get('learner-settings-retry').addEventListener('click', () => {
+        stageUnavailable = false;
+        renderSettings();
+        get('home-retry').click();
+    });
+    document.addEventListener('elearning:journey-saving', renderSettings);
+    document.addEventListener('elearning:preferences-busy', renderSettings);
+    renderSettings();
 })();

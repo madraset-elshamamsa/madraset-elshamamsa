@@ -61,10 +61,12 @@
         const first = selected;
         clearSelection();
         if (first.dataset.pair !== button.dataset.pair) {
+            window.ElearningExerciseFeedback?.play(button, 'wrong');
             status.textContent = 'لسه مش دول مع بعض. جرّب تاني، أو بصّ على الكلمات فوق وخد وقتك.';
             return;
         }
         matches[round].add(button.dataset.pair);
+        window.ElearningExerciseFeedback?.play(button, matches[round].size === rounds[round].length ? 'complete' : 'correct');
         for (const pair of [first, button]) {
             pair.dataset.matched = 'true';
             pair.setAttribute('aria-disabled', 'true');
@@ -150,6 +152,7 @@
             button.addEventListener('click', () => {
                 choices.querySelectorAll('[data-correct]').forEach(node => delete node.dataset.correct);
                 const correct = id === scene.dataset.answer;
+                window.ElearningExerciseFeedback?.play(button, correct ? 'correct' : 'wrong');
                 if (correct) button.dataset.correct = 'true';
                 scene.querySelector('[role="status"]').textContent = correct
                     ? `بالظبط! ${phrase.pronunciation} = ${phrase.meaning}.`

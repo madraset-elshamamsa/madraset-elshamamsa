@@ -101,7 +101,9 @@
     const explanation = question.querySelector('[data-explanation]').textContent;
     question.querySelector('[data-answer-feedback]').textContent = (valid ? 'بالظبط! ' : 'جرّب تاني. ') + explanation;
     const practice = question.closest('[data-practice]');
-    if (Array.from(practice.querySelectorAll('fieldset')).every(field => field.dataset.correct === 'true')) complete(practice.dataset.practice);
+    const solved = Array.from(practice.querySelectorAll('fieldset')).every(field => field.dataset.correct === 'true');
+    window.ElearningExerciseFeedback?.play(practice, solved ? 'complete' : valid ? 'correct' : 'wrong');
+    if (solved) complete(practice.dataset.practice);
   }));
   all('[data-enhanced]').forEach(element => { element.hidden = false; });
   chooseFigure('deacon'); chooseStage('explore'); stageFromHash();

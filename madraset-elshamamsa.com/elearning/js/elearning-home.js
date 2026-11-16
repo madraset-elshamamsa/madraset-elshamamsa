@@ -17,7 +17,7 @@
     let retryStage = selectedStage, retrySubject = subject;
     let pendingStage = selectedStage, pendingSubject = subject;
     const phone = window.matchMedia('(max-width: 575.98px)');
-    const viewIds = { journey: 'home-journey', catalog: 'home-catalog', quizzes: 'home-quizzes', achievements: 'home-achievements', saved: 'home-saved', class: 'home-class' };
+    const viewIds = { journey: 'home-journey', catalog: 'home-catalog', quizzes: 'home-quizzes', achievements: 'home-achievements', saved: 'home-saved', class: 'home-class', settings: 'home-settings' };
     let membershipState = { ready: false, authenticated: false, available: true }, journeyMembershipGeneration = 0;
     const tabs = Array.from(root.querySelectorAll('.home-nav [role="tab"]'));
     const number = value => Number(value).toLocaleString('ar-EG');
@@ -209,6 +209,7 @@
             pendingStage = selectedStage; pendingSubject = subject;
             status('مش قادرين نحمّل الرحلة دلوقتي. جرّب تاني أو افتح تبويب كل المناهج.');
             get('home-retry').hidden = false;
+            if (!data) document.dispatchEvent(new Event('elearning:journey-unavailable'));
         } finally {
             if (request === generation) {
                 journeyPane.setAttribute('aria-busy', 'false');
@@ -394,7 +395,10 @@
             tab.tabIndex = active ? 0 : -1;
             tab.classList.toggle('is-current', active);
         });
-        Object.entries(viewIds).forEach(([name, id]) => { get(id).hidden = name !== key; });
+        Object.entries(viewIds).forEach(([name, id]) => {
+            const panel = get(id);
+            if (panel) panel.hidden = name !== key;
+        });
         if (options.updateHash) {
             const url = new URL(window.location.href);
             url.hash = viewIds[key];
@@ -425,7 +429,7 @@
             return;
         }
         const key = Object.keys(viewIds).find(name => '#' + viewIds[name] === hash);
-        if (key) {
+        if (key && get(viewIds[key])) {
             activateView(key, { scroll });
             if (focus) get(viewIds[key]).focus({ preventScroll: true });
         }

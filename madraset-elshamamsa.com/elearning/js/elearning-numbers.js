@@ -193,29 +193,6 @@
         button.hidden = false;
         button.addEventListener('click', () => playRecording(button.dataset.recording, button));
     });
-    const playSound = async () => {
-        if (!soundEnabled || document.hidden || !AudioContextClass) return;
-        const request = soundRequest;
-        try { audioContext ||= new AudioContextClass(); await audioContext.resume(); } catch { return; }
-        if (!soundEnabled || request !== soundRequest || document.hidden || audioContext.state !== 'running') return;
-        stopSounds();
-        const notes = [523.25, 659.25, 783.99];
-        notes.forEach((frequency, index) => {
-            const oscillator = audioContext.createOscillator();
-            const gain = audioContext.createGain();
-            const start = audioContext.currentTime + index * .13;
-            oscillator.type = 'sine';
-            oscillator.frequency.value = frequency;
-            gain.gain.setValueAtTime(0, start);
-            gain.gain.linearRampToValueAtTime(.055, start + .012);
-            gain.gain.exponentialRampToValueAtTime(.001, start + .16);
-            oscillator.connect(gain).connect(audioContext.destination);
-            voices.add(oscillator);
-            oscillator.onended = () => { voices.delete(oscillator); oscillator.disconnect(); gain.disconnect(); };
-            oscillator.start(start);
-            oscillator.stop(start + .18);
-        });
-    };
     const pasture = one('.el-numbers__pasture');
     let celebrationTimer;
     const celebrate = (withSound = true) => {
@@ -224,7 +201,7 @@
         void pasture.offsetWidth;
         pasture.classList.add('is-celebrating');
         celebrationTimer = setTimeout(() => pasture.classList.remove('is-celebrating'), 1400);
-        if (withSound) playSound();
+        if (withSound) window.ElearningExerciseFeedback?.play(pasture, 'complete');
     };
     one('[data-celebrate]').addEventListener('click', () => celebrate());
     const updateTotal = () => {
@@ -287,6 +264,7 @@
         sheep.classList.add('is-playing');
         showNumber(assigned);
         if (fresh && counted === herd) {
+            window.ElearningExerciseFeedback?.play(sheep, 'complete');
             one('[data-celebrate]').hidden = false;
             celebrate(false);
             status.textContent = `برافو! عدّينا ${ar(herd)}. كل خروف مرة واحدة.`;
@@ -312,6 +290,7 @@
         if (!activeMatch().contains(first) || !activeMatch().contains(second)) return;
         if (first.dataset.side === second.dataset.side) { clearSelection(); selected = second; second.setAttribute('aria-pressed', 'true'); return; }
         clearSelection();
+        window.ElearningExerciseFeedback?.play(second, first.dataset.pair === second.dataset.pair ? 'correct' : 'wrong');
         if (first.dataset.pair === second.dataset.pair) {
             for (const button of [first, second]) {
                 button.dataset.matched = 'true';
@@ -365,6 +344,7 @@
             delete button.dataset.correct;
         });
         const correct = choice.dataset.answer === 'true';
+        window.ElearningExerciseFeedback?.play(choice, correct ? 'correct' : 'wrong');
         if (correct) choice.dataset.correct = 'true';
         question.querySelector('[role="status"]').textContent = correct
             ? `صح! العدد ${ar(Number(question.dataset.question))}. برافو!`

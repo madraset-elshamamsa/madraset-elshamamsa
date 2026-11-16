@@ -10,7 +10,9 @@ $homeStages = require __DIR__ . '/../journeys/learning-stages.php';
         <button type="button" id="home-tab-achievements" class="nav-link home-nav__link" role="tab" aria-controls="home-achievements" aria-selected="false" tabindex="-1" data-view="achievements"><i class="fas fa-award" aria-hidden="true"></i> إنجازاتي</button>
         <button type="button" id="home-tab-saved" class="nav-link home-nav__link" role="tab" aria-controls="home-saved" aria-selected="false" tabindex="-1" data-view="saved"><i class="far fa-bookmark" aria-hidden="true"></i> دروسي</button>
         <button type="button" id="home-tab-class" class="nav-link home-nav__link" role="tab" aria-controls="home-class" aria-selected="false" tabindex="-1" data-view="class" hidden><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> فصلي</button>
+        <button type="button" id="home-tab-settings" class="nav-link home-nav__link" role="tab" aria-controls="home-settings" aria-selected="false" tabindex="-1" data-view="settings"><i class="fas fa-cog" aria-hidden="true"></i> الإعدادات</button>
     </nav>
+    <?php require __DIR__ . '/learner-settings.php'; ?>
     <section id="home-journey" class="home-view" role="tabpanel" aria-labelledby="home-tab-journey" tabindex="0">
     <?php require __DIR__ . "/learner-onboarding.php"; ?>
     <div id="learner-road-content">

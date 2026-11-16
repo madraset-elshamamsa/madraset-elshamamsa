@@ -249,6 +249,11 @@ html[data-mdb-theme="dark"] .home-art-night { display: block; }
 .el-home-page .learner-choice input:focus-visible + .learner-choice__body { outline: 3px solid var(--home-blue); outline-offset: 4px; }
 .el-home-page .learner-choice input:disabled + .learner-choice__body { opacity: .6; cursor: default; }
 .el-home-page .learner-stage-choices .learner-choice__body { min-height: 100px; }
+/* MDB provides spacing and flex layout. Scope the type samples and card sizing to Settings. */
+#home-settings .learner-font-choices .learner-choice { flex: 1 1 10rem; }
+#home-settings .learner-font-sample { font-size: 1.5rem; line-height: 1.5; }
+#home-settings .learner-font-sample[data-font="avva"] { font-family: "FreeSerifAvvaShenouda", serif; }
+#home-settings .learner-font-sample[data-font="noto"] { font-family: "Noto Sans Coptic", sans-serif; }
 .el-home-page .learner-stage-choices i { font-size: 1.5rem; color: var(--home-blue); }
 .el-home-page .learner-profile { color: var(--home-ink); }
 @media (max-width: 575.98px) {
