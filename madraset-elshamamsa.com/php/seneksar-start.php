@@ -98,7 +98,8 @@ $showSeneksarImage = true;
 
 // Check link to AqwalAba2
 $seneksarId = $rowSeneksar["ID"];
-$sql = "SELECT Author, SeneksarSaintOrderInDay FROM AqwalAba2 WHERE SeneksarID = $seneksarId";
+$sql = "SELECT Author, SeneksarSaintOrderInDay FROM AqwalAba2 WHERE SeneksarID = $seneksarId"
+    . (empty($pwaRenderingPublicCopy) ? '' : ' AND toPublish = 1');
 $resultQuotes = mysqli_query($db, $sql);
 $rowQuotes = mysqli_fetch_array($resultQuotes, MYSQLI_ASSOC);
 $quoteSaint = $rowQuotes["Author"] ?? "";

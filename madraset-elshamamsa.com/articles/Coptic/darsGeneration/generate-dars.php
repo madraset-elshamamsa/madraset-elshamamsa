@@ -14,6 +14,7 @@
         <?php require ($_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"); ?>
     </header>
 
+    <main>
     <!-- Start breadcrumb -->
     <?php require ($_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"); ?>
     <!-- End breadcrumb -->

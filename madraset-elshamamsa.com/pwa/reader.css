@@ -1,0 +1,145 @@
+@font-face {
+    font-family: Cairo;
+    src: url('/pwa/fonts/cairo-arabic-400.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+@font-face {
+    font-family: Cairo;
+    src: url('/pwa/fonts/cairo-arabic-700.woff2') format('woff2');
+    font-weight: 600 900;
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+@font-face {
+    font-family: 'Avva Shenouda';
+    src: url('https://assets.madraset-elshamamsa.com/fonts/Avva_Shenouda/avva_shenouda-webfont.woff2') format('woff2');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: FreeSerifAvvaShenouda;
+    src: url('https://assets.madraset-elshamamsa.com/content/elearning/assets/0b7d07dda59ad6aec0cdf6c817387e07ddd63f34e6de195fb578642aa64d5e73.ttf') format('truetype');
+    font-display: swap;
+}
+
+.pwa-reader {
+    --pwa-brand: #243a51;
+    --pwa-surface: #fff;
+    --pwa-background: #f4f7fa;
+    --pwa-border: #d9e2eb;
+    --pwa-link: #305c87;
+    background: var(--pwa-background);
+    font-family: Cairo, Arial, sans-serif;
+    line-height: 1.75;
+}
+
+[data-mdb-theme="dark"] .pwa-reader {
+    color-scheme: dark;
+    --pwa-brand: #d5e8ff;
+    --pwa-surface: #2d2d2d;
+    --pwa-background: #1a1a1a;
+    --pwa-border: #404040;
+    --pwa-link: #a9cdf5;
+}
+
+.pwa-width {
+    max-width: 70rem;
+}
+
+/* The vector map needs an explicit height, which MDB spacing cannot supply. */
+#pwa-apostles-map {
+    height: 26rem;
+}
+
+.pwa-bar {
+    color: var(--pwa-brand);
+    background: var(--pwa-surface);
+    border-bottom: 1px solid var(--pwa-border);
+}
+
+.pwa-bar .navbar-brand,
+.pwa-content h1 {
+    color: var(--pwa-brand);
+}
+
+.pwa-bar [data-pwa-connection] {
+    font-size: .95rem;
+}
+
+.pwa-content [data-pwa-check-time] {
+    color: var(--pwa-brand);
+}
+
+.pwa-content [data-pwa-check-time] time {
+    white-space: nowrap;
+}
+
+/* Constrain reading sections whose legacy templates have no MDB card wrapper. */
+.pwa-content {
+    overflow-wrap: anywhere;
+}
+
+.pwa-content a {
+    color: var(--pwa-link);
+}
+
+.pwa-content .card,
+.pwa-content .accordion-body {
+    background: var(--pwa-surface);
+}
+
+.pwa-content .card {
+    border: 1px solid var(--pwa-border);
+    box-shadow: none;
+    margin-block-end: 1rem;
+}
+
+.pwa-content .card > h1:first-child,
+.pwa-content .card > h2:first-child {
+    padding-inline: 1rem;
+    padding-block-start: .75rem;
+}
+
+.pwa-content .accordion-header {
+    color: var(--pwa-brand);
+    padding: .75rem 1rem;
+    font-size: 1.125rem;
+}
+
+.pwa-content img {
+    max-width: 100%;
+    height: auto;
+}
+
+.pwa-content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.pwa-content section + section {
+    margin-block-start: 1rem;
+}
+
+.pwa-legacy-coptic,
+.pwa-unicode-coptic {
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+.pwa-legacy-coptic {
+    font-family: 'Avva Shenouda', serif;
+}
+
+.pwa-unicode-coptic {
+    font-family: FreeSerifAvvaShenouda, serif;
+}
+
+[data-pwa-list] ul {
+    padding-inline-start: 0;
+    list-style: none;
+}

@@ -19,7 +19,8 @@ $pieces = explode(" -", $sefrData['Title']);
 $cat = $pieces[0];
 $sql = "SELECT * FROM VerseWithExplanation WHERE Shahed REGEXP '" . $cat . " [0-9]+.*' ORDER BY publishDate DESC";
 $resultNavigationVerse = mysqli_query($db, $sql);
-$sql = "SELECT * FROM BibleCartoon WHERE Shahed REGEXP '" . $cat . " [0-9]+.*' ORDER BY publishDate DESC";
+$sql = "SELECT * FROM BibleCartoon WHERE Shahed REGEXP '" . $cat . " [0-9]+.*'"
+    . (empty($pwaRenderingPublicCopy) ? '' : ' AND toPublish = 1') . " ORDER BY publishDate DESC";
 $resultNavigationCartoon = mysqli_query($db, $sql);
 
 $catSefr = $sefrData['Category'];

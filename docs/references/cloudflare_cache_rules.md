@@ -1,5 +1,30 @@
 # Cloudflare Cache Rules Guide
 
+## Offline public reading
+
+On staging, make `/pwa/public-page.php` and `/pwa/public-routes.php` bypass
+edge caching. Place this exception after any matching cache eligibility
+rule. Keep the browser policy and validators supplied by the origin. The
+worker revalidates saved copies through these endpoints. Confirm that an
+unchanged copy returns `304` with its publication marker, a correction
+returns the new copy and validator, and a withdrawal returns the marked
+`404` even when the browser sends an older validator. Compare Cloudflare
+response headers with the origin and check these transitions in the
+browser's offline menu. Record the page and required asset bytes on
+staging before changing storage limits.
+
+Also test the canonical article navigation, especially the older pseudo-SSG
+routes below. The browser asks to revalidate the HTTP response, but a
+Cloudflare rule with a forced edge TTL can still hide an origin change.
+On staging, confirm that a correction and withdrawal are visible at the
+original URL. For any matching rule that overrides origin freshness, add
+a targeted exception for the affected public reading routes.
+
+The worker requests the homepage with `X-PWA-Navigation: 1` to receive
+an embedded reading view in the same response. Add an edge cache bypass
+for that root navigation variant. Verify the publication marker on the
+variant and the existing homepage response without the request header.
+
 To achieve the "Pseudo-SSG" performance level, follow these steps in your Cloudflare Dashboard for **madraset-elshamamsa.com**.
 
 ## 1. Article Cache Rule (The "SSG" Core)

@@ -11,7 +11,7 @@ $useMdbNew  = 1;
 include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
-$userID = SessionManager::getUserId();
+$userID = empty($pwaRenderingPublicCopy) ? SessionManager::getUserId() : null;
 if ($userID) {
     $userExists = 1;
 } else {

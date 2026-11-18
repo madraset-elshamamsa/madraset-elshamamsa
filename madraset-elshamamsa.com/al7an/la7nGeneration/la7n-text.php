@@ -28,11 +28,33 @@ if (!isset($la7nData))
                     $hazzatObject = json_decode($la7nData["hazzatAndComments"]);
                     if ($hazzatObject != null) {
                         echo '<section class="my-5">';
-                        $hazzat = $hazzatObject->{'Hazzat'};
-                        $comments = $hazzatObject->{'Comments'};
+                        $hazzat = is_array($hazzatObject->Hazzat ?? null) ? $hazzatObject->Hazzat : [];
+                        $comments = is_array($hazzatObject->Comments ?? null) ? $hazzatObject->Comments : [];
+                        // The published files for these legacy notation URLs
+                        // now live on the asset host.
+                        $legacyNotationBase = 'https://madraset-elshamamsa.com/images/';
+                        $notationMirrors = [
+                            'FaiEtavEnf.JPG' => 'al7an/FaiEtavEnf.JPG?v=2',
+                            'Agios7azayny.JPG' => 'Agios7azayny.JPG',
+                            'Ethve1.JPG' => 'Ethve1.JPG',
+                            'Ethve2.JPG' => 'Ethve2.JPG',
+                            '5etam3eza.jpg' => '5etam3eza.jpg',
+                            'Okaty.jpg' => 'Okaty.jpg',
+                            'TaiShory1.jpg' => 'TaiShory1.jpg',
+                            'TaiShory2.jpg' => 'TaiShory2.jpg',
+                            'tishory7azayny.jpg' => 'tishory7azayny.jpg',
+                        ];
                         for ($loopCounter = 0; $loopCounter < sizeof($hazzat); $loopCounter++) {
+                            $notationUrl = $hazzat[$loopCounter];
+                            if (str_starts_with($notationUrl, $legacyNotationBase)) {
+                                $filename = substr($notationUrl, strlen($legacyNotationBase));
+                                if (isset($notationMirrors[$filename])) {
+                                    $notationUrl = 'https://assets.madraset-elshamamsa.com/images/' . $notationMirrors[$filename];
+                                }
+                            }
                             echo '<div class="text-center">
-            <img class="img-rounded img-fluid my-2" src="' . $hazzat[$loopCounter] . '" alt=””>
+            <img class="img-rounded img-fluid my-2" data-pwa-notation src="'
+                                . htmlspecialchars($notationUrl, ENT_QUOTES, 'UTF-8') . '" alt="هزّات اللحن">
             </div>';
                         }
                         for ($loopCounter = 0; $loopCounter < sizeof($comments); $loopCounter++) {

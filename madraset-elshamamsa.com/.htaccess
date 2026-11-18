@@ -68,8 +68,9 @@
 <IfModule mod_headers.c>
     # Static assets: 1 year (immutable = never revalidate)
     # Cache-busting via versioned filenames (e.g., main.abc123.css)
+    SetEnvIf Request_URI "^/pwa/(public-(page|routes)\.php|offline\.html|client\.js|reader\.css)$" IS_PWA_READING=1
     <FilesMatch "\.(css|js|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|webp)$">
-        Header set Cache-Control "public, max-age=31536000, immutable"
+        Header set Cache-Control "public, max-age=31536000, immutable" env=!IS_PWA_READING
     </FilesMatch>
 
     # Generic HTML & PHP pages: 1 hour
@@ -82,7 +83,7 @@
 
     <FilesMatch "\.(html|htm|php)$">
         # 1. Standard dynamic pages: 1 hour cache (when not SSG, not PRIVATE, and not an API route)
-        Header set Cache-Control "public, max-age=3600, s-maxage=3600" "expr=-z reqenv('IS_SSG') && -z reqenv('IS_PRIVATE') && -z reqenv('IS_API_PRIVATE') && -z reqenv('IS_API_CACHEABLE')"
+        Header set Cache-Control "public, max-age=3600, s-maxage=3600" "expr=-z reqenv('IS_SSG') && -z reqenv('IS_PRIVATE') && -z reqenv('IS_API_PRIVATE') && -z reqenv('IS_API_CACHEABLE') && -z reqenv('IS_PWA_READING')"
         
         # 2. Private pages: never cache (to ensure redirection and session checks always hit origin)
         Header always set Cache-Control "no-store, no-cache, must-revalidate, max-age=0" env=IS_PRIVATE
@@ -100,6 +101,18 @@
     Header always unset Vary env=IS_SSG
     Header always set Vary "Accept-Encoding" env=IS_SSG
     Header always set Cache-Control "public, max-age=3600, s-maxage=31536000" env=IS_SSG
+
+    # The explicitly requested homepage projection is part of its navigation
+    # response. Keep it distinct from the ordinary pseudo-SSG homepage.
+    SetEnvIf Request_URI "^/$" IS_HOME=1
+    SetEnvIfExpr "%{REQUEST_URI} == '/' && req('X-PWA-Navigation') == '1'" IS_PWA_HOME=1
+    Header always merge Vary "X-PWA-Navigation" env=IS_HOME
+    Header always set Cache-Control "public, no-cache, max-age=0, must-revalidate" env=IS_PWA_HOME
+
+    # Preserve the PHP publication contract. Static shell files also revalidate
+    # at the origin when opened outside the revisioned worker precache.
+    SetEnvIf Request_URI "^/pwa/(offline\.html|client\.js|reader\.css)$" IS_PWA_SHELL=1
+    Header set Cache-Control "public, no-cache" env=IS_PWA_SHELL
 </IfModule>
 
 ####################################################
@@ -117,9 +130,9 @@
 
     # --- Step 2: Clear any previously set Cache-Control headers (from PHP, hosting, or earlier rules) ---
     # This ensures exactly ONE Cache-Control header is sent per /api response.
-    Header unset Cache-Control
-    Header unset Pragma
-    Header unset Expires
+    Header unset Cache-Control env=!IS_PWA_READING
+    Header unset Pragma env=!IS_PWA_READING
+    Header unset Expires env=!IS_PWA_READING
 
     # --- Step 3: Apply the correct header based on the mutually exclusive env flags ---
 

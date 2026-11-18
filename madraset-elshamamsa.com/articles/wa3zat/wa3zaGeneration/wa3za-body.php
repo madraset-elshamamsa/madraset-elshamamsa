@@ -29,6 +29,47 @@ $picturesData = is_object($cardObject) ? ($cardObject->{'PicturesData'} ?? []) :
 
 $cdnContentPrefix = "https://assets.madraset-elshamamsa.com/content/articles/wa3zat/";
 
+if (!empty($pwaRenderingPublicCopy)) {
+    $readPublicSermonBody = static function (string $url) use ($cdnContentPrefix): string {
+        if (!str_starts_with($url, $cdnContentPrefix) || strpbrk($url, "?#\\\r\n") !== false) {
+            throw new RuntimeException('Unexpected sermon body URL');
+        }
+        $parts = explode('/', substr($url, strlen($cdnContentPrefix)));
+        foreach ($parts as &$part) {
+            $part = rawurldecode($part);
+            if ($part === '' || $part === '.' || $part === '..' ||
+                preg_match('~[/\\\\\x00-\x1f\x7f]~', $part)) {
+                throw new RuntimeException('Unexpected sermon body path');
+            }
+            $part = rawurlencode($part);
+        }
+        unset($part);
+        $context = stream_context_create(['http' => ['timeout' => 8, 'follow_location' => 0]]);
+        $stream = @fopen($cdnContentPrefix . implode('/', $parts), 'rb', false, $context);
+        if ($stream === false) {
+            throw new RuntimeException('Sermon body is unavailable');
+        }
+        try {
+            $limit = 1024 * 1024;
+            $description = stream_get_contents($stream, $limit + 1);
+            $metadata = stream_get_meta_data($stream);
+            $headers = $metadata['wrapper_data'] ?? [];
+            $lengthHeaders = preg_grep('~^Content-Length:\s*\d+\s*$~i', $headers);
+            $expectedLength = $lengthHeaders ? (int) substr(reset($lengthHeaders), strlen('Content-Length:')) : null;
+            if (!preg_match('~^HTTP/\S+ 200(?:\s|$)~', $headers[0] ?? '') ||
+                !preg_grep('~^Content-Type:\s*text/(?:html|plain)(?:\s*;|\s*$)~i', $headers) ||
+                $metadata['timed_out'] || !feof($stream) || $description === false || strlen($description) > $limit ||
+                ($expectedLength !== null && strlen($description) !== $expectedLength) ||
+                trim(strip_tags($description)) === '') {
+                throw new RuntimeException('Sermon body is incomplete');
+            }
+            return $description;
+        } finally {
+            fclose($stream);
+        }
+    };
+}
+
 $outlineArticle = [];
 $hasArticleOutline = !empty($articleData["ArticleOutline"]);
 if ($hasArticleOutline) {
@@ -55,7 +96,9 @@ if ($hasArticleOutline) {
                 <div class="accordion-body text-large">
 
                     <?php
-                    if ($articleData["cdnFile"] != null) {
+                    if (!empty($articleData["cdnFile"]) && isset($readPublicSermonBody)) {
+                        echo '<div id="wa3zaBodyContent">' . $readPublicSermonBody($articleData["cdnFile"]) . '</div>';
+                    } elseif ($articleData["cdnFile"] != null) {
                         echo '
                         <div id="wa3zaBodyContent" data-cdn-url="' . $articleData["cdnFile"] . '">
                             <div class="d-flex justify-content-center my-5">
@@ -84,7 +127,10 @@ if ($hasArticleOutline) {
                             if ($picturesData[$i]->{"Description"} != "") {
                                 echo '
                                 <div class="text-large text-readable">';
-                                $description = file_get_contents($cdnContentPrefix . $picturesData[$i]->{"Description"});
+                                $descriptionUrl = $cdnContentPrefix . $picturesData[$i]->{"Description"};
+                                $description = isset($readPublicSermonBody)
+                                    ? $readPublicSermonBody($descriptionUrl)
+                                    : file_get_contents($descriptionUrl);
                                 echo $description;
                                 echo '
                                 </div>';

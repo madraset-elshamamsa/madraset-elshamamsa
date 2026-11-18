@@ -81,7 +81,7 @@ mysqli_close($db);
 <?php
 // Avoid error of setting cookie after starting
 error_reporting(E_ERROR | E_PARSE);
-if (!isset($_COOKIE["Al7anSettings"]) || is_null($_COOKIE["Al7anSettings"]))
+if (empty($pwaRenderingPublicCopy) && (!isset($_COOKIE["Al7anSettings"]) || is_null($_COOKIE["Al7anSettings"])))
     setcookie('Al7anSettings', $_COOKIE["Al7anSettings"], time() + (366 * 60 * 60), '/', 'madraset-elshamamsa.com');
 ?>
 
