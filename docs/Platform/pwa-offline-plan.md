@@ -1,13 +1,13 @@
 # Offline PWA implementation plan
 
-> Last updated: 2026-11-15 | Status: Architecture approved, implementation pending
+> Last updated: 2026-11-18 | Status: Phase 1 implemented locally; Phase 2 integration and live acceptance pending
 
 ## Scope
 
 After an online visit, readers can open the app in airplane mode and browse
 the homepage, About, the Manhag index, the 12 libraries promoted on the
 homepage, and the public eLearning catalog. The Arabic offline start page
-and an expandable navbar menu list pages available on the device.
+and a searchable navbar dialog list pages available on the device.
 
 The goal is site-wide offline reading. Any previously visited public
 article or page can use the shared 50-entry reading cache once its route
@@ -62,33 +62,45 @@ Resolve the Al7an landing redirect to its canonical same-origin URL.
 | Sayings of the Fathers | `/articles/html/AqwalAba2.php` |
 | eLearning | `/elearning/` |
 
-- [ ] Create `pwa/offline.html` and its small, revisioned dependencies. Add
-  an expandable **متاح بدون إنترنت** menu to the shared navbar for the
-  offline shell and saved page views. Show the currently available
-  prefetched pages and recent reading copies, with a retry action in the
-  offline shell. Use accessible disclosure controls and Arabic RTL layout.
+- [x] Create `pwa/offline.html` and its small, revisioned dependencies. Add
+  a **قراءاتك الأخيرة** control to the shared navbar: an online clock/history
+  dropdown with the latest 20 visits, newest first, and **عرض كل السجل**;
+  an offline book icon opening the searchable, sortable MDB dialog. Keep the latest 100
+  distinct public reading and library-index visits in localStorage independently of cached
+  copies. Mark verified offline availability and offer a saved-only filter.
+  Put recent readings before the available prefetched pages. The connection
+  notice opens the same dialog with the saved-only filter selected.
+  Include a hint linking online readers to **مكتبتي** in their account for
+  starred pages; explain that clearing history does not remove account stars
+  and that account actions require internet. Prefetch must not create visits.
+  Include a retry action in the shell and accessible Arabic RTL controls.
   Base the list on the worker's verified local availability and refresh it
   after a page is saved or evicted.
-- [ ] Prefetch copies of the 16 pages in the background after an online visit with
+- [x] Show the Arabic shell when a same-origin public navigation loses its
+  network connection, even when the URL has no approved reading copy.
+  Keep the original URL for retry. Use a sticky connection notice below
+  the navbar. When the site becomes reachable, offer a reload on the
+  shell and saved copies. Keep already-open online pages in place.
+- [x] Prefetch copies of the 16 pages in the background after an online visit with
   the worker active. Fetch a few at a time and track readiness per page.
   A failed fetch leaves the other landings available and can be retried on
   a subsequent online visit. Map the installed launch URL `/?pwa_launch=1`
   to the homepage copy for offline lookup, and serve the shell if that copy
   is unavailable. Keep the existing online launch and splash behavior.
-- [ ] Once the first registration becomes active, send it the current
+- [x] Once the first registration becomes active, send it the current
   eligible public page as well as the prefetch request. Use the same
   publication and privacy checks as for subsequent navigations. This saves
   the first article even if the worker was unable to intercept the original
   navigation. Keep ready status tied to the completed writes.
-- [ ] Allow the public Manhag index to open offline and mark its download
+- [x] Allow the public Manhag index to open offline and mark its download
   links as requiring a connection. Keep large assets out of the install step.
-- [ ] Give the eLearning offline landing the public catalog. Personal views
+- [x] Give the eLearning offline landing the public catalog. Personal views
   such as progress, quiz history, and class follow-up require a connection.
   Label dated material with its actual date, including on the verse landing.
 
 ### Public page eligibility and reuse
 
-- [ ] Audit the shared renderers and standalone public pages across the
+- [x] Audit the shared renderers and standalone public pages across the
   site. Use each library's public listing to check published records and
   canonical links, and explicitly register standalone public pages.
   Inventory routes with semantic query parameters separately from tracking
@@ -96,13 +108,13 @@ Resolve the Al7an landing redirect to its canonical same-origin URL.
   articles, public lessons where the reading body can be separated from
   learner features, and other public pages. Test an unpublished ID-based
   route and confirm that it yields no offline copy.
-- [ ] Store the navigation response directly when the server explicitly
+- [x] Store the navigation response directly when the server explicitly
   marks it as a successful, canonical, published and session-free reading
   copy. This uses the response the user already received, including during a
   signed-in visit if the response body is public. Generic public HTTP
   headers and a successful status alone are insufficient. Validate the
   marker, same-origin URL, expected media type, and response cache policy.
-- [ ] Add `pwa/public-page.php` for personalized pages. It resolves an
+- [x] Add `pwa/public-page.php` for personalized pages. It resolves an
   approved content identifier, checks that the item is published, and reuses
   existing content rendering for a session-free copy. Where a page already
   provides the same server-approved public content separately, reuse it to
@@ -110,7 +122,7 @@ Resolve the Al7an landing redirect to its canonical same-origin URL.
   contains account state, session tokens, or other personalized markup.
   Keep the regular online rendering and actions available at the original
   URL. Use the same public-copy contract for personalized landings.
-- [ ] Keep query handling explicit. Strip known tracking parameters from
+- [x] Keep query handling explicit. Strip known tracking parameters from
   the offline key and retain any inputs that identify the content. Reject
   unknown variants, unapproved origins, preview routes, and responses
   without a matching publication check. Preserve the original URL in the
@@ -120,6 +132,42 @@ The [hymn renderer](../../madraset-elshamamsa.com/al7an/la7nGeneration/la7n-page
 and [Coptic landing](../../madraset-elshamamsa.com/articles/html/php/coptic-start.php)
 are useful cases for testing signed-in responses. The route audit determines
 the exact renderer edits before implementation.
+
+The Phase 1 public route inventory also includes `/al7an/Learn.php` and the
+12 occasion pages linked by the hymn library. Their offline views contain
+the published hymn catalogue, grouped by level or occasion, with links to
+individual hymn readers. These visited views share the 50-entry reading
+budget. Personal memorization records and statistics require a connection.
+
+The approved expansion also includes the 41 published, numbered hymn
+subcategories linked by those occasion pages, such as `/al7an/5.php`.
+Their copies retain sibling navigation, hymn anchors and full published
+hymn texts. `/page-of-the-day.php` and valid current-year `m`/`d` variants
+retain the requested date, public topic card where eligible, verse and
+Synaxarion. Quiz and account controls are excluded. Topics without a
+publication contract are omitted. These visited pages use the same reading
+budget; following a link does not save all of its destinations automatically.
+
+Reading history works without a service worker and remains after a reading
+copy is evicted. It is device-local for guests and signed-in users, contains
+public page titles, canonical URLs and last-visit times, and can be cleared
+from the dialog. Account/database sync remains a later, low-priority feature.
+See [recent reading history](recent-reading-history.md) for storage and privacy.
+
+For scripted articles, preserve the original title, introduction, references
+and closing text, and materialize the reading body in the public copy.
+The current inventory includes `AdraInBible.php`, `ApostlesPreach.php`,
+`ElSomFelKetab.php` and `Afra75amasin.php`. Expandable reading cards make
+their content accessible offline. The seasonal reader includes its seven
+weeks and 49 selectable daily readings from the existing public fragments.
+The apostles reader retains its interactive world map and complete table.
+
+Declare reviewed reader JavaScript, stylesheets and map geometry as required
+dependencies. Version local reader scripts by content hash and pin external
+library versions and paths. Include their bytes in storage accounting and
+publish local availability only after required dependency writes succeed.
+Verify the actual reading content and interactions alongside route coverage
+with browser screenshots and scrollable full-page previews.
 
 ### Freshness and storage
 
@@ -132,13 +180,13 @@ the exact renderer edits before implementation.
 | Account pages, APIs without an explicit public contract, and writes | Browser network behavior |
 | Audio, video, and PDFs | Existing streaming and download behavior |
 
-- [ ] Create `frontend/pwa/storage.js` for the public reading index,
+- [x] Create `frontend/pwa/storage.js` for the public reading index,
   accounting, and removal. Start at 50 previously visited public pages or
   25 MiB, whichever limit is reached first. Track least recently opened
   pages and count shared dependencies once. Keep the 16 prefetched pages
   and the app shell on separate budgets. Record measured page and
   dependency sizes on staging before adjusting limits.
-- [ ] Keep public copies without a fixed age limit. An online success
+- [x] Keep public copies without a fixed age limit. An online success
   refreshes the copy and check time. Honor authoritative withdrawal or
   confirmed missing responses and evict the corresponding copy.
   On reconnect, revalidate saved content in small batches using validators
@@ -151,6 +199,17 @@ the exact renderer edits before implementation.
   Preserve authoritative redirects and errors online. Update the existing
   [Cloudflare cache reference](../references/cloudflare_cache_rules.md) if
   these routes need targeted cache rule changes.
+
+Local Apache and Chromium checks cover validators, corrections, withdrawal,
+required dependency failures and cache bounds. The live HTTPS/Cloudflare
+acceptance item remains open for the integrated staging release in Phase 2.
+The original local browser audit covered 1,181 registered public routes.
+The expansion adds 41 numbered categories and 366 daily URL variants
+(365 dates plus the current-day URL), bringing the local preview inventory
+to 1,588. HTTP sweeps and targeted browser evidence for the expansion are
+kept in ignored `test-results/pwa-phase-1/library-audit/`; the original
+1,181-route browser sweep is historical evidence rather than a claim that
+every added date has been manually examined.
 
 [HTTP and service worker caching](https://web.dev/articles/service-worker-caching-and-http-caching)
 explains why Network First still needs a verified HTTP cache policy.

@@ -143,7 +143,7 @@
                     </div>
                 </div>
                 <div class="divider-new my-2">
-                    <h1 id="Day" class="mx-3 fw-light">Loading...</h1>
+                    <h1 id="Day" class="mx-3 fw-light"><?= empty($pwaRenderingPublicCopy) ? 'Loading...' : 'السنكسار' ?></h1>
                 </div>
                 <!--
                 <p class="note note-info my-5">
@@ -155,11 +155,22 @@
                 </p>
                 -->
                 <div class="seneksar-div text-readable text-large mx-auto my-3" id="textSeneksar">
-                    <?php
-                    echo '
                     <div class="text-start card shadow-5 border p-3">
-                    <h2 class="text-tari5"><i class="fas fa-users me-2"></i>سنكسار اليوم</h2>
-                    <ul>';
+                        <?php if (!empty($pwaRenderingPublicCopy)): ?>
+                            <?php
+                            $pwaDate = isset($_GET['q']) ? $rowSeneksar['DateMilady'] :
+                                ($monthParameter && $dayParameter
+                                    ? date('Y-m-d', mktime(0, 0, 0, $monthParameter, $dayParameter, $yearParameter))
+                                    : date('Y-m-d'));
+                            $pwaDate = htmlspecialchars($pwaDate, ENT_QUOTES, 'UTF-8');
+                            ?>
+                            <h2 class="text-tari5">سير القديسين</h2>
+                            <p>التاريخ <time datetime="<?= $pwaDate ?>"><?= $pwaDate ?></time></p>
+                        <?php else: ?>
+                            <h2 class="text-tari5"><i class="fas fa-users me-2"></i>سنكسار اليوم</h2>
+                        <?php endif; ?>
+                        <ul>
+                    <?php
                     for ($i = 0; $i < sizeof($saintsArray); $i++) {
                         $currentSaint = $saintsArray[$i];
                         echo '<li><a href="#saint' . $i . '">' . $currentSaint->{'Title'} . '</a></li>';

@@ -1,5 +1,13 @@
 <?php include "php/landing-page-start.php"; ?>
 <?php include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php"; ?>
+<?php
+$pwaProjectHome = empty($pwaRenderingPublicCopy) && ($_SERVER['HTTP_X_PWA_NAVIGATION'] ?? '') === '1'
+    && parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/';
+if ($pwaProjectHome) {
+    require_once __DIR__ . '/pwa/reading-copy.php';
+    ob_start();
+}
+?>
 
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -828,3 +836,4 @@
 </body>
 
 </html>
+<?php if ($pwaProjectHome) { echo pwa_publish_home_projection(ob_get_clean()); } ?>

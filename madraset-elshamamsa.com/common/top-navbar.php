@@ -49,6 +49,9 @@
 
         <!-- Left side -->
         <ul class="navbar-nav d-flex flex-row float-end align-items-center">
+            <?php if (empty($pwaRenderingPublicCopy)): ?>
+                <li class="px-1" data-pwa-menu hidden></li>
+            <?php endif; ?>
             <li class="px-1">
                 <a href="https://madraset-elshamamsa.com/search.php" aria-label="الذهاب لصفحة البحث">
                     <i class="fa-brands fa-searchengin text-success fa-xl my-0 py-0"></i>
@@ -82,6 +85,12 @@
         </ul>
     </nav>
     <!-- End Secondary navbar -->
+
+    <?php if (empty($pwaRenderingPublicCopy)): ?>
+        <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/pwa/reading-copy.php'; ?>
+        <script src="<?= pwa_escape(pwa_history_script()) ?>" defer></script>
+        <script src="<?= pwa_escape(pwa_client_script()) ?>" defer></script>
+    <?php endif; ?>
 
     <!-- Start Primary navbar -->
     <article id="primary-nav">
@@ -210,4 +219,7 @@
             form.submit();
         }
     </script>
+    <?php if (empty($pwaRenderingPublicCopy)): ?>
+        <div data-pwa-connection hidden dir="rtl"></div>
+    <?php endif; ?>
 </section>

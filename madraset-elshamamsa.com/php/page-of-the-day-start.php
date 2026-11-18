@@ -125,8 +125,19 @@ if ($count > 0) {
 
     if ($topicTableName != "") {
         $sql = "SELECT * FROM $topicTableName WHERE $idField = $postOfTheDayID";
+        // Public saved copies must never expose scheduled/unpublished topics.
+        // The verse table is entirely public and has no publication flag.
+        // A3iad has neither a publication flag nor an eligible saved reader.
+        if (!empty($pwaRenderingPublicCopy) && $topicTableName !== 'VerseWithExplanation') {
+            $sql .= $topicTableName === 'A3iad' ? ' AND 1 = 0' : ' AND toPublish = 1';
+        }
         $result = mysqli_query($db, $sql);
         $rowEntry = mysqli_fetch_array($result, MYSQLI_ASSOC);
+        if (!empty($pwaRenderingPublicCopy) && !$rowEntry) {
+            $postOfTheDayType = '';
+            $postOfTheDayComment = '';
+            $badgeText = '';
+        }
     }
 
     // Get Seneksar
@@ -140,6 +151,12 @@ if ($count > 0) {
     $postOfTheDayType = "";
     $topicTableName = "";
     $badgeText = "";
+}
+
+// Saved daily pages contain public reading content only.
+if (!empty($pwaRenderingPublicCopy)) {
+    mysqli_close($db);
+    return;
 }
 
 // Number of answered questions

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-mdb-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>بدون إنترنت | مدرسة الشمامسة</title>
+    <link rel="icon" href="/apple-touch-icon.webp">
+    <link rel="stylesheet" href="/css/mdb.rtl.min.css">
+    <link rel="stylesheet" href="/pwa/reader.css">
+    <script src="/js/recent-history.js" defer></script>
+    <script src="/pwa/client.js" defer></script>
+</head>
+<body class="pwa-reader">
+    <header class="sticky-top pwa-bar">
+        <nav class="navbar container-fluid pwa-width d-flex align-items-center justify-content-between py-2" aria-label="التصفح بدون إنترنت">
+            <a class="navbar-brand d-inline-flex align-items-center gap-2 m-0" href="/">
+                <img src="/apple-touch-icon.webp" width="36" height="36" alt=""> مدرسة الشمامسة
+            </a>
+            <span data-pwa-menu hidden></span>
+        </nav>
+        <div data-pwa-connection hidden></div>
+    </header>
+    <main class="container-fluid pwa-width pwa-content py-4">
+        <section class="card">
+            <div class="card-body p-4">
+                <h1 class="h3">الصفحة مش متاحة بدون إنترنت</h1>
+                <p><button class="btn btn-link px-0" type="button" data-pwa-open aria-haspopup="dialog" aria-expanded="false" hidden>تقدر تفتح الصفحات المحفوظة</button></p>
+                <button class="btn btn-primary" type="button" data-pwa-retry>حاول تاني</button>
+                <p class="mt-2 mb-0" data-pwa-retry-status role="status"></p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
