@@ -1,3 +1,16 @@
+<?php
+$pwaInstallPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+if (empty($pwaRenderingPublicCopy) &&
+    (str_starts_with($pwaInstallPath, '/articles/') || str_starts_with($pwaInstallPath, '/al7an/php/'))):
+    require_once dirname(__DIR__) . '/pwa/public-routes.php';
+    $pwaInstallRoute = pwa_resolve_route($pwaInstallPath);
+    if (($pwaInstallRoute[2] ?? null) === 'reading' && (int) http_response_code() < 400): ?>
+        <div class="text-center d-print-none">
+            <button type="button" class="btn btn-link btn-sm text-body" data-pwa-install hidden>تثبيت التطبيق</button>
+        </div>
+    <?php endif;
+endif;
+?>
 <footer class="small pt-4 mt-3 text-white" id="commonPageFooter" style="background-color: #0a4275;">
     <!-- Footer Elements -->
     <div>

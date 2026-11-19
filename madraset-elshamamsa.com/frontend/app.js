@@ -1,5 +1,6 @@
 import './styles/app.css';
 import '../js/theme-manager.js';
+import { initializePwaInstall } from './pwa/install.js';
 import { registerOfflineWorker } from './pwa/register.js';
 import {
   Alert,
@@ -10,6 +11,7 @@ import {
   Modal,
   Ripple,
   Tab,
+  Tooltip,
   initMDB,
 } from 'mdb-ui-kit/js/mdb.es.min.js';
 
@@ -99,6 +101,7 @@ async function initializeSharedAssets() {
   };
   initMDB(mdbComponents);
 
+  initializePwaInstall(Modal, Tooltip);
   initializePasswordToggles();
   setupCsrfAjaxHeaders();
 

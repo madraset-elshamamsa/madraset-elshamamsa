@@ -1,0 +1,108 @@
+const installedKey = 'shamamsa-pwa-installed';
+const standalone = window.matchMedia('(display-mode: standalone)');
+const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+let installOffer;
+let prompting = false;
+let installed = false;
+let updateControls = () => {};
+
+function readInstallation() {
+  try {
+    installed ||= window.localStorage.getItem(installedKey) === '1';
+  } catch {
+    // Installation can still be observed for this page when storage is blocked.
+  }
+}
+
+function promotionAllowed() {
+  return !installed && !standalone.matches && navigator.standalone !== true;
+}
+
+// The browser can offer installation before the shared UI is initialized.
+window.addEventListener('beforeinstallprompt', event => {
+  if (!promotionAllowed() || typeof event.prompt !== 'function' ||
+      !document.querySelectorAll('[data-pwa-install]').length) return;
+  event.preventDefault();
+  installOffer = event;
+  updateControls();
+});
+
+window.addEventListener('appinstalled', () => {
+  installed = true;
+  installOffer = undefined;
+  try {
+    window.localStorage.setItem(installedKey, '1');
+  } catch {
+    // The in-memory observation still applies.
+  }
+  updateControls();
+});
+
+export function initializePwaInstall(Modal, Tooltip) {
+  const buttons = [...document.querySelectorAll('[data-pwa-install]')];
+  if (!buttons.length) return;
+
+  const dialog = document.getElementById('pwaInstallInstructions');
+  const manualAvailable = appleMobile && !!dialog;
+  const toolbarButton = document.querySelector('[data-pwa-install-tooltip]');
+  const tooltip = toolbarButton && Tooltip.getOrCreateInstance(toolbarButton);
+  let dialogTrigger;
+
+  updateControls = () => {
+    const visible = promotionAllowed() && (prompting || !!installOffer || manualAvailable);
+    if (!visible) tooltip?.hide();
+    for (const button of buttons) button.hidden = !visible;
+    if (dialogTrigger && !promotionAllowed()) Modal.getInstance(dialog)?.hide();
+  };
+
+  for (const button of buttons) {
+    button.addEventListener('click', async () => {
+      if (!promotionAllowed() || prompting) return;
+      if (installOffer) {
+        const offer = installOffer;
+        installOffer = undefined;
+        prompting = true;
+        tooltip?.hide();
+        try {
+          await offer.prompt();
+        } catch {
+          // A consumed or rejected offer must not be reused.
+        } finally {
+          prompting = false;
+          updateControls();
+        }
+      } else if (manualAvailable) {
+        tooltip?.hide();
+        dialogTrigger = button;
+        Modal.getOrCreateInstance(dialog).show(button);
+      }
+    });
+  }
+
+  if (manualAvailable) {
+    dialog.addEventListener('shown.mdb.modal', () => {
+      if (promotionAllowed()) dialog.querySelector('.btn-close')?.focus();
+      else Modal.getInstance(dialog)?.hide();
+    });
+    dialog.addEventListener('hidden.mdb.modal', () => {
+      if (dialogTrigger && !dialogTrigger.hidden) dialogTrigger.focus();
+      dialogTrigger = undefined;
+    });
+  }
+
+  standalone.addEventListener?.('change', updateControls);
+  window.addEventListener('storage', event => {
+    if (event.key !== installedKey || event.newValue !== '1') return;
+    installed = true;
+    installOffer = undefined;
+    updateControls();
+  });
+  window.addEventListener('pageshow', () => {
+    readInstallation();
+    updateControls();
+  });
+  readInstallation();
+  updateControls();
+}
