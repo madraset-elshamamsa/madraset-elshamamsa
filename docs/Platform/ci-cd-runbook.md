@@ -95,6 +95,10 @@ reverse deltas. The existing CDN upload retains earlier hashed Vite assets.
 Runner access to the worker and dependencies is required. Check whether
 Cloudflare or AwardSpace blocks the runner or returns stale bytes before
 rollout. A blocked, redirected or stale PWA response fails verification.
+Apply the [worker cache rule](../references/cloudflare_cache_rules.md#offline-pwa-release-assets)
+before approving the production job. The origin supplies explicit MIME types
+for the PWA scripts, WebP icon and Cairo WOFF2 fonts. It sends `no-transform`
+for the offline HTML so its public bytes match the precache integrity hash.
 
 The workflow records each SFTP attempt in `.deploy-pending/` before the site
 upload. The next run compares the target to the last good commit and every
@@ -102,6 +106,15 @@ recorded attempt, so it can restore changed files and remove tracked paths
 introduced by a failed attempt. It clears the journal after verifying the
 new `.deploy-sha`. See the [offline PWA plan](pwa-offline-plan.md) and
 [root worker decision](decisions/pwa-root-service-worker.md).
+
+If the pre-worker HTTPS check fails after SFTP verification, the site files
+may already be updated while the root worker and `.deploy-sha` still identify
+the previous release. Compare the reported hashes and response headers with
+the retained artifact. If the CDN is serving old MIME headers, purge only
+the affected URLs after the origin has the corrected headers. After an edge
+correction, an authorized retry can use the same artifact. After a repository
+fix, use the new deployment run so it includes the corrected artifact. If
+the site needs immediate recovery, use the last successful run below.
 
 ## Rollback
 
@@ -123,8 +136,10 @@ verified Phase 2 run with the push-only option cleared.
 
 ### Actual-website PWA acceptance
 
-Run on the approved HTTPS staging release. Repeat the public-response and
-push checks during an authorized production rollout.
+Use an approved HTTPS staging release when one is available. Otherwise,
+confirm the production approval gate, record the last successful run with
+retained artifacts and test an existing push subscription before rollout.
+Run the live checks immediately after the authorized worker publication.
 
 1. At the public hostname, check the worker for HTTP 200, JavaScript MIME,
    artifact byte equality, and revalidation at Apache and Cloudflare. Check
