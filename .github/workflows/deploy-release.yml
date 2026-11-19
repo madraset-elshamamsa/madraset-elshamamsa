@@ -11,6 +11,10 @@ on:
         description: Workflow run containing the retained release artifacts
         required: true
         type: string
+      push_only:
+        description: Replace the combined worker with the same-URL push recovery worker
+        type: boolean
+        default: false
 
 permissions:
   actions: read
@@ -46,7 +50,10 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Prepare and validate retained release before external writes
-        run: node scripts/ci/prepare-retained-site-release.mjs '${{ inputs.commit_sha }}' release/site
+        env:
+          TARGET_SHA: ${{ inputs.commit_sha }}
+          WORKER_MODE: ${{ inputs.push_only && 'push-only' || 'combined' }}
+        run: node scripts/ci/prepare-retained-site-release.mjs "$TARGET_SHA" release/site "$WORKER_MODE"
 
       - name: Upload immutable Vite assets to R2
         env:
@@ -71,14 +78,16 @@ jobs:
       - name: Install SFTP client
         run: sudo apt-get update && sudo apt-get install --yes lftp
 
-      - name: Read last successfully deployed commit
+      - name: Read last successfully deployed commit and incomplete attempts
         env:
           SFTP_HOST: ${{ vars.SFTP_HOST }}
           SFTP_PORT: ${{ vars.SFTP_PORT }}
           SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
           SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
-        run: bash scripts/ci/read-site-deployment-marker.sh release/deployed-sha.txt
+        run: |
+          bash scripts/ci/read-site-deployment-marker.sh release/deployed-sha.txt
+          bash scripts/ci/site-deployment-journal.sh read release/pending-shas.txt
 
       - name: Prepare changed site files and explicit deletions
         run: >-
@@ -88,6 +97,10 @@ jobs:
           release/site
           release/site-delta
           release/deletions.json
+          release/pending-shas.txt
+
+      - name: Hold root worker for ordered upload
+        run: mv release/site-delta/OneSignalSDKWorker.js release/OneSignalSDKWorker.js
 
       - name: Upload changed site files and manifest via SFTP
         env:
@@ -96,16 +109,36 @@ jobs:
           SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
           SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
-        run: bash scripts/ci/deploy-site-sftp.sh release/site-delta release/deletions.json
+          TARGET_SHA: ${{ inputs.commit_sha }}
+        run: |
+          bash scripts/ci/site-deployment-journal.sh record "$TARGET_SHA" release/pending-shas.txt
+          bash scripts/ci/deploy-site-sftp.sh release/site-delta release/deletions.json transfer-all
 
-      - name: Verify deployed manifest over SFTP
+      - name: Verify manifest and PWA dependencies over SFTP
         env:
           SFTP_HOST: ${{ vars.SFTP_HOST }}
           SFTP_PORT: ${{ vars.SFTP_PORT }}
           SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
           SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
-        run: bash scripts/ci/verify-site-manifest-sftp.sh release/site/build/manifest.json
+        run: bash scripts/ci/verify-site-manifest-sftp.sh release/site/build/manifest.json release/site dependencies
+
+      - name: Verify PWA dependencies at the public endpoints before publishing the worker
+        env:
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+          ASSET_BASE_URL: ${{ vars.ASSET_BASE_URL }}
+        run: bash scripts/ci/smoke-check.sh release/site/build/manifest.json release/site dependencies
+
+      - name: Publish and verify the root worker via SFTP
+        env:
+          SFTP_HOST: ${{ vars.SFTP_HOST }}
+          SFTP_PORT: ${{ vars.SFTP_PORT }}
+          SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+        run: |
+          bash scripts/ci/publish-site-worker-sftp.sh release/OneSignalSDKWorker.js
+          bash scripts/ci/verify-site-manifest-sftp.sh release/site/build/manifest.json release/site worker
 
       - name: Smoke check production
         env:
@@ -120,4 +153,7 @@ jobs:
           SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
           SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
-        run: bash scripts/ci/mark-site-deployed-sftp.sh '${{ inputs.commit_sha }}'
+          TARGET_SHA: ${{ inputs.commit_sha }}
+        run: |
+          bash scripts/ci/mark-site-deployed-sftp.sh "$TARGET_SHA"
+          bash scripts/ci/site-deployment-journal.sh clear release/pending-shas.txt

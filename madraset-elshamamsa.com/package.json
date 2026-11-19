@@ -10,7 +10,8 @@
     "dev": "vite",
     "dev:docker": "vite --host 0.0.0.0",
     "build:search": "node scripts/build-local-search.mjs",
-    "build": "npm run build:search && vite build",
+    "build:pwa": "node scripts/build-pwa.mjs",
+    "build": "npm run build:search && vite build && npm run build:pwa",
     "preview": "vite preview --host",
     "test:visual": "playwright test",
     "test:visual:ai-beta": "playwright test tests/visual/ai-beta.spec.mjs"
@@ -19,7 +20,10 @@
     "@fullhuman/postcss-purgecss": "8.0.0",
     "@playwright/test": "1.62.1",
     "glob-all": "3.3.1",
+    "rolldown": "1.2.4",
     "vite": "8.2.1",
-    "vite-imagetools": "12.0.0"
+    "vite-imagetools": "12.0.0",
+    "workbox-build": "7.4.0",
+    "workbox-precaching": "7.4.0"
   }
 }

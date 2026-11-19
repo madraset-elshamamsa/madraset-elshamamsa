@@ -4,23 +4,40 @@ set -euo pipefail
 : "${SFTP_HOST:?}" "${SFTP_PORT:?}" "${SFTP_REMOTE_DIR:?}" "${SFTP_USERNAME:?}" "${SFTP_PASSWORD:?}"
 
 local_manifest="$1"
-remote_manifest="${SFTP_REMOTE_DIR%/}/build/manifest.json"
-[[ -f "$local_manifest" ]]
+release_dir="${2:-}"
+selection="${3:-dependencies}"
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 [[ "$SFTP_HOST" =~ ^[A-Za-z0-9.-]+$ ]]
 [[ "$SFTP_PORT" =~ ^[0-9]+$ ]]
-[[ "$remote_manifest" =~ ^/[A-Za-z0-9._/-]+$ ]]
+[[ "${SFTP_REMOTE_DIR%/}" =~ ^/[A-Za-z0-9._/-]+$ ]]
 
 downloaded_manifest="$(mktemp)"
 trap 'rm -f "$downloaded_manifest"' EXIT
-LFTP_PASSWORD="$SFTP_PASSWORD" lftp \
+verify_bytes() {
+  local expected="$1" relative="$2" remote="${SFTP_REMOTE_DIR%/}/$2"
+  [[ -f "$expected" ]]
+  LFTP_PASSWORD="$SFTP_PASSWORD" lftp \
   --user "$SFTP_USERNAME" \
   --env-password \
   --port "$SFTP_PORT" \
-  --execute "set sftp:auto-confirm yes; cat \"${remote_manifest}\"; bye" \
+  --execute "set cmd:fail-exit yes; set sftp:auto-confirm yes; cat -b \"${remote}\"; bye" \
   "sftp://${SFTP_HOST}" > "$downloaded_manifest"
+  if ! cmp --silent "$expected" "$downloaded_manifest"; then
+    echo "AwardSpace bytes do not match the release: $relative" >&2
+    return 1
+  fi
+}
 
-if ! cmp --silent "$local_manifest" "$downloaded_manifest"; then
-  echo 'AwardSpace manifest does not match the release manifest.' >&2
-  exit 1
+if [[ "$selection" == 'dependencies' ]]; then
+  verify_bytes "$local_manifest" 'build/manifest.json'
+  echo 'Verified AwardSpace manifest over SFTP.'
 fi
-echo 'Verified AwardSpace manifest over SFTP.'
+if [[ -n "$release_dir" ]]; then
+  if [[ "$selection" == 'dependencies' ]]; then verify_bytes "$release_dir/.htaccess" '.htaccess'; fi
+  paths="$(node "$script_dir/pwa-release.mjs" "$release_dir" "$selection")"
+  while IFS= read -r relative; do
+    [[ -n "$relative" ]] || continue
+    verify_bytes "$release_dir/$relative" "$relative"
+    echo "Verified AwardSpace PWA file over SFTP: $relative"
+  done <<< "$paths"
+fi

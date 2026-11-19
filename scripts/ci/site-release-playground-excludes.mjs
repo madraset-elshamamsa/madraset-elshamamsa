@@ -9,5 +9,6 @@ const playgroundPaths = new Set(
 );
 
 export function isLocalPlaygroundPath(relativePath) {
-  return playgroundPaths.has(relativePath);
+  return playgroundPaths.has(relativePath) ||
+    /^(?:test-results|playwright-report)(?:\/|$)/.test(relativePath);
 }

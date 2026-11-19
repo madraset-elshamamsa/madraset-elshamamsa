@@ -1,6 +1,7 @@
+import { storageNames, storagePrefix } from './release-assets.js';
+
 const MIB = 1024 * 1024;
 const limits = { reading: { count: 50, bytes: 25 * MIB }, landings: { count: 16, bytes: 64 * MIB } };
-const prefix = 'shamamsa-pwa-v1-';
 
 export function createStorage(origin) {
     const indexKey = new URL('/pwa/.reading-index', origin).href;
@@ -14,7 +15,7 @@ export function createStorage(origin) {
 
     async function open() {
         const [index, reading, landings, assets] = await Promise.all(
-            ['index', 'reading', 'landings', 'assets'].map(name => caches.open(prefix + name))
+            storageNames.map(name => caches.open(storagePrefix + name))
         );
         const entries = await (await index.match(indexKey))?.json() ?? [];
         return { index, reading, landings, assets, entries };
@@ -163,7 +164,7 @@ export function createStorage(origin) {
             });
         },
         async asset(url) {
-            return (await caches.open(prefix + 'assets')).match(url);
+            return (await caches.open(storagePrefix + 'assets')).match(url);
         },
         async isOptionalAsset(url) {
             const { entries } = await open();

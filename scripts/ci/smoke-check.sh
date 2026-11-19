@@ -5,7 +5,52 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 manifest_file="$1"
 site_root="${2:?site release directory is required}"
+selection="${3:-all}"
 [[ -f "$manifest_file" ]]
+asset_list="$(mktemp)"
+page_asset_dir="$(mktemp -d)"
+trap 'rm -f "$asset_list"; rm -rf "$page_asset_dir"' EXIT
+curl_options=(--silent --show-error --location --retry 5 --retry-delay 10 --retry-all-errors)
+browser_user_agent='Mozilla/5.0 (compatible; MadrasetElShamamsa-CD/1.0; +https://madraset-elshamamsa.com)'
+
+check_pwa_release() {
+  local mode="$1" paths relative status mime cache_control
+  paths="$(node "$script_dir/pwa-release.mjs" "$site_root" "$mode")"
+  while IFS= read -r relative; do
+    [[ -n "$relative" ]] || continue
+    echo "Checking public PWA file: $relative"
+    status="$(curl --silent --show-error --fail --compressed --retry 3 --retry-delay 2 --max-time 30 \
+      --user-agent "$browser_user_agent" --dump-header "$page_asset_dir/pwa-headers" \
+      --output "$page_asset_dir/pwa-body" --write-out '%{http_code}' "${PUBLIC_SITE_URL%/}/$relative")"
+    if [[ "$status" != 200 ]] || ! cmp --silent "$site_root/$relative" "$page_asset_dir/pwa-body"; then
+      echo "Public PWA response does not match the release: $relative (HTTP $status)" >&2
+      return 1
+    fi
+    mime="$(awk 'tolower($0) ~ /^content-type:/ {sub(/^[^:]+:[[:space:]]*/, ""); sub(/\r$/, ""); print tolower($0)}' "$page_asset_dir/pwa-headers")"
+    cache_control="$(awk 'tolower($0) ~ /^cache-control:/ {print tolower($0)}' "$page_asset_dir/pwa-headers")"
+    case "$relative" in
+      *.js) [[ "$mime" =~ ^(text|application)/(java|ecma)script([[:space:]\;]|$) ]] ;;
+      *.css) [[ "$mime" =~ ^text/css([[:space:]\;]|$) ]] ;;
+      *.html) [[ "$mime" =~ ^text/html([[:space:]\;]|$) ]] ;;
+      *.png) [[ "$mime" == 'image/png' ]] ;;
+      *.webp) [[ "$mime" == 'image/webp' ]] ;;
+      *.woff2) [[ "$mime" =~ ^(font/woff2|application/(font-woff|octet-stream))([[:space:]\;]|$) ]] ;;
+    esac || { echo "Unexpected PWA MIME type for $relative: $mime" >&2; return 1; }
+    if [[ "$relative" == 'OneSignalSDKWorker.js' ]]; then
+      if [[ "$cache_control" != *no-cache* || "$cache_control" == *immutable* ||
+            "$cache_control" =~ (^|[^[:alpha:]])s?-?maxage=[1-9] || "$cache_control" =~ max-age=[1-9] ]]; then
+        echo "Unexpected worker Cache-Control: $cache_control" >&2
+        return 1
+      fi
+    fi
+  done <<< "$paths"
+}
+
+if [[ "$selection" == 'dependencies' ]]; then
+  check_pwa_release dependencies
+  exit
+fi
+[[ "$selection" == all ]]
 revision_source="${site_root%/}/chatbot/ask-zico-page.php"
 [[ -f "$revision_source" ]]
 asset_revision="$(sed -n "s/^const ASSISTANT_ASSET_REVISION = '\([0-9][0-9]*\)';$/\1/p" "$revision_source" | head -n 1)"
@@ -16,11 +61,6 @@ if [[ ! "$asset_revision" =~ ^[0-9]+$ ]]; then
   echo 'Unable to read the Ask Zico asset revision from the release.' >&2
   exit 1
 fi
-asset_list="$(mktemp)"
-page_asset_dir="$(mktemp -d)"
-trap 'rm -f "$asset_list"; rm -rf "$page_asset_dir"' EXIT
-curl_options=(--silent --show-error --location --retry 5 --retry-delay 10 --retry-all-errors)
-browser_user_agent='Mozilla/5.0 (compatible; MadrasetElShamamsa-CD/1.0; +https://madraset-elshamamsa.com)'
 
 check_awardspace_url() {
   local label="$1"
@@ -73,3 +113,4 @@ done < "$asset_list"
 
 check_page_asset_matches_release 'chatbot/ai-beta.css'
 check_page_asset_matches_release 'chatbot/ai-beta.js'
+check_pwa_release all
