@@ -29,7 +29,7 @@ jobs:
       - id: classify
         run: |
           files="$(git diff --name-only '${{ github.event.pull_request.base.sha }}' '${{ github.event.pull_request.head.sha }}')"
-          if printf '%s\n' "$files" | grep -Eq '^(madraset-elshamamsa\.com/(frontend/|css/|js/|vite\.config\.js$|package(-lock)?\.json$)|scripts/ci/|\.github/workflows/|\.github/dependabot\.yml$)'; then
+          if printf '%s\n' "$files" | grep -Eq '^(madraset-elshamamsa\.com/(frontend/|css/|js/|pwa/|scripts/build-pwa\.mjs$|OneSignalSDKWorker\.js$|favicon-32x32\.png$|apple-touch-icon\.webp$|vite\.config\.js$|package(-lock)?\.json$)|scripts/ci/|\.github/workflows/|\.github/dependabot\.yml$)'; then
             echo 'frontend=true' >> "$GITHUB_OUTPUT"
           else
             echo 'frontend=false' >> "$GITHUB_OUTPUT"
@@ -81,7 +81,9 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: vite-build-pr-${{ github.event.pull_request.number }}
-          path: madraset-elshamamsa.com/build
+          path: |
+            madraset-elshamamsa.com/build
+            !madraset-elshamamsa.com/build/.pwa/**
           if-no-files-found: error
           retention-days: 14
 

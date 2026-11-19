@@ -11,6 +11,7 @@ import {
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isLocalPlaygroundPath } from './site-release-playground-excludes.mjs';
+import { pwaIndexPath, validatePwaRelease, workerPath } from './pwa-release.mjs';
 
 const SITE_PREFIX = 'madraset-elshamamsa.com/';
 const EXCLUDED_EXTENSIONS = new Set([
@@ -46,6 +47,8 @@ function isDeployable(relativePath) {
   if (isLocalPlaygroundPath(normalized)) return false;
   if (parts.some((part) => ['.git', '.github', 'node_modules', '__OLD__'].includes(part))) return false;
   if (parts[0] === 'build') return false;
+  if (/^pwa\/versioned\//.test(normalized)) return false;
+  if (['apple-touch-icon.webp', 'favicon-32x32.png'].includes(normalized)) return true;
   if (normalized === 'elearning/assets/avatars/egyptian-children-v1.webp') return true;
   if (/^elearning\/assets\/journeys\/coptic-primary-1-2\/[^/]+\.webp$/.test(normalized)) return true;
   if (/^elearning\/assets\/priesthood-intro\/(mystery|ordination|patriarchs|tabernacle)\.webp$/.test(normalized)) return true;
@@ -94,21 +97,43 @@ export function prepareSiteDelta({
   releaseDir,
   deltaDir,
   deletionsPath,
+  pendingShas = [],
 }) {
   if (!commitExists(repoRoot, targetSha)) {
     throw new Error(`Target commit is unavailable: ${targetSha}`);
   }
   mkdirSync(path.dirname(deletionsPath), { recursive: true });
+  const pwa = validatePwaRelease(releaseDir);
+  const knownBase = commitExists(repoRoot, baseSha);
+  const uploads = new Set();
+  const deletions = new Set();
+  const possibleBases = new Set([...(knownBase ? [baseSha] : []), ...pendingShas]);
+  for (const possibleBase of possibleBases) {
+    if (!commitExists(repoRoot, possibleBase)) throw new Error(`Pending deployment commit is unavailable: ${possibleBase}`);
+    const diff = parseDiff(repoRoot, possibleBase, targetSha);
+    for (const file of diff.uploads) uploads.add(file);
+    for (const file of diff.deletions) if (!existsSync(path.join(releaseDir, file))) deletions.add(file);
+  }
 
-  if (!commitExists(repoRoot, baseSha)) {
-    cpSync(releaseDir, deltaDir, { recursive: true });
-    writeFileSync(deletionsPath, '[]\n');
-    return { mode: 'full', uploadCount: null, deleteCount: 0 };
+  if (!knownBase) {
+    cpSync(releaseDir, deltaDir, {
+      recursive: true,
+      filter: source => path.relative(releaseDir, source).split(path.sep).join('/') !== pwaIndexPath
+    });
+    writeFileSync(deletionsPath, `${JSON.stringify([...deletions].sort(), null, 2)}\n`);
+    return { mode: 'full', uploadCount: null, deleteCount: deletions.size };
   }
 
   mkdirSync(deltaDir, { recursive: true });
-  const { uploads, deletions } = parseDiff(repoRoot, baseSha, targetSha);
   uploads.add('build/manifest.json');
+  if (pwa) {
+    uploads.add('.htaccess');
+    for (const entry of [pwa.worker, ...pwa.dependencies, ...pwa.retained]) {
+      uploads.add(entry.path);
+      deletions.delete(entry.path);
+    }
+    deletions.delete(workerPath);
+  }
   let uploadCount = 0;
   for (const relativePath of [...uploads].sort()) {
     if (copyReleaseFile(releaseDir, deltaDir, relativePath)) uploadCount += 1;
@@ -122,11 +147,12 @@ const isMain = process.argv[1]
   && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isMain) {
-  const [markerPath, targetSha, releaseDir, deltaDir, deletionsPath] = process.argv.slice(2);
+  const [markerPath, targetSha, releaseDir, deltaDir, deletionsPath, pendingPath] = process.argv.slice(2);
   if (!markerPath || !targetSha || !releaseDir || !deltaDir || !deletionsPath) {
     throw new Error('Usage: prepare-site-delta.mjs <marker-file> <target-sha> <release-dir> <delta-dir> <deletions-json>');
   }
   const baseSha = existsSync(markerPath) ? readFileSync(markerPath, 'utf8').trim() : '';
+  const pendingShas = pendingPath ? readFileSync(pendingPath, 'utf8').split(/\r?\n/).filter(Boolean) : [];
   const result = prepareSiteDelta({
     repoRoot: process.cwd(),
     baseSha,
@@ -134,6 +160,7 @@ if (isMain) {
     releaseDir,
     deltaDir,
     deletionsPath,
+    pendingShas,
   });
   process.stdout.write(`${JSON.stringify(result)}\n`);
 }

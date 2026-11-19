@@ -1,6 +1,6 @@
 # Offline PWA implementation plan
 
-> Last updated: 2026-11-18 | Status: Phase 1 implemented locally; Phase 2 integration and live acceptance pending
+> Last updated: 2026-11-18 | Status: Phase 1 deployed. Phase 2 verified locally and pending live acceptance.
 
 ## Scope
 
@@ -221,13 +221,13 @@ Use the generic implementation source name
 `frontend/pwa/service-worker.js`. See the
 [worker decision](decisions/pwa-root-service-worker.md).
 
-- [ ] Add `frontend/pwa/service-worker.js` and `scripts/build-pwa.mjs` in
-  the site. Update the site `package.json`, lockfile, and
+- [x] Build the existing `frontend/pwa/service-worker.js` with the site's
+  `scripts/build-pwa.mjs`. Update the site `package.json`, lockfile, and
   `OneSignalSDKWorker.js` entry. Bundle a classic worker, preserve the
   OneSignal import, and use Workbox `injectManifest` for the small
   same-origin precache. Package the built entry under the current public
   URL. Fail the build if required dependencies are missing.
-- [ ] Add `frontend/pwa/register.js` and start it from `frontend/app.js`
+- [x] Add `frontend/pwa/register.js` and start it from `frontend/app.js`
   without blocking normal page rendering. Register the same worker URL and
   root scope independently of the OneSignal page SDK and notification
   permission. Keep `js/onesignal.js` aligned with this registration so
@@ -235,12 +235,11 @@ Use the generic implementation source name
   the active registration when ready, including when the current tab
   is still uncontrolled. On registration failure, keep the site usable
   online and leave offline readiness unset.
-- [ ] Update the site `.htaccess` so the worker receives JavaScript MIME
-  and a revalidation policy instead of the broad immutable asset header.
-  Verify the public response over HTTPS, along with the live registration
-  scope and update behavior. Let routine updates activate when clients
-  close. Provide a user-initiated refresh only if needed after testing.
-- [ ] Update `scripts/ci/prepare-site-release.sh`,
+- [x] Configure JavaScript MIME and origin revalidation in `.htaccess`.
+  Let routine updates activate when clients close.
+- [ ] Verify the public HTTPS response and Cloudflare behavior, registration
+  scope, and live update behavior. Add a user-initiated refresh if needed.
+- [x] Update `scripts/ci/prepare-site-release.sh`,
   `prepare-site-delta.mjs`, `validate-site-release.mjs`, and
   `smoke-check.sh`. Include the generated root worker even if the tracked
   entry is unchanged between releases. In `.github/workflows/deploy-release.yml`,
@@ -249,12 +248,13 @@ Use the generic implementation source name
   immutable assets available to open tabs and saved copies, including across
   rollback. If a verified fallback is needed for pre-PWA archives, use the
   same deployed URL and preserve push.
-- [ ] Rehearse an emergency release serving a push-only worker at the same
-  URL, with a path to activate the recovery promptly and discard only
-  project-owned offline caches. Verify delivery and notification clicks
-  on subscriptions created before the rollout. Include an already-open tab,
-  an installed app, a browser tab, and a client that skipped a release.
-  See the [CI/CD runbook](ci-cd-runbook.md).
+- [x] Rehearse a push-only release at the same URL in local Chromium. Verify
+  prompt recovery on an open tab, deletion limited to the project's offline
+  caches, and preservation of history and unrelated browser data. Exercise a
+  client that skipped a release.
+- [ ] Verify delivery and notification clicks on subscriptions created before
+  rollout. Rehearse with an installed app and browser tabs on supported real
+  devices. See the [CI/CD runbook](ci-cd-runbook.md).
 
 ## Phase 3 · Install experience
 
@@ -274,6 +274,10 @@ Use the generic implementation source name
   [Chromium richer install UI](https://developer.chrome.com/blog/richer-pwa-installation)
 
 ## Verification before web rollout
+
+See the [actual-website checklist](ci-cd-runbook.md#actual-website-pwa-acceptance)
+for HTTPS/Cloudflare, authenticated-account, real-device and existing-push
+acceptance. Local artifact checks and browser rehearsal precede those gates.
 
 Run `npm --prefix madraset-elshamamsa.com run build` from the repo root
 after installing the locked dependencies. Run the repository's release

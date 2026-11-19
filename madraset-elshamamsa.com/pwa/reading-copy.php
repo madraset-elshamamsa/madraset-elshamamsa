@@ -14,19 +14,26 @@ function pwa_escape(string $value): string
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function pwa_versioned_script(string $path): string
+{
+    $revision = hash_file('sha256', dirname(__DIR__) . $path);
+    $versioned = '/pwa/versioned/' . basename($path, '.js') . '.' . $revision . '.js';
+    return is_file(dirname(__DIR__) . $versioned) ? $versioned : $path . '?v=' . $revision;
+}
+
 function pwa_lesson_script(): string
 {
-    return '/pwa/lesson.js?v=' . hash_file('sha256', __DIR__ . '/lesson.js');
+    return pwa_versioned_script('/pwa/lesson.js');
 }
 
 function pwa_client_script(): string
 {
-    return '/pwa/client.js?v=' . hash_file('sha256', __DIR__ . '/client.js');
+    return pwa_versioned_script('/pwa/client.js');
 }
 
 function pwa_history_script(): string
 {
-    return '/js/recent-history.js?v=' . hash_file('sha256', dirname(__DIR__) . '/js/recent-history.js');
+    return pwa_versioned_script('/js/recent-history.js');
 }
 
 function pwa_link(string $value, string $key): ?string

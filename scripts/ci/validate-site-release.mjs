@@ -1,7 +1,8 @@
-import { lstatSync, readdirSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isLocalPlaygroundPath } from './site-release-playground-excludes.mjs';
+import { validatePwaRelease } from './pwa-release.mjs';
 
 // Hidden-file artifact uploads are enabled only after this allowlist check.
 export function validateSiteRelease(releaseDir) {
@@ -26,6 +27,7 @@ export function validateSiteRelease(releaseDir) {
     catch (error) { if (error.code !== 'ENOENT') throw error; }
     if (!regularFile) throw new Error(`Required release file is missing or not regular: ${required}`);
   }
+  validatePwaRelease(releaseDir, existsSync(path.join(releaseDir, 'scripts/build-pwa.mjs')));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

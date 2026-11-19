@@ -242,17 +242,17 @@
                                         </select>
                                     </label>
                                 </div>
-                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-3">
-                                    <label class="form-check" data-history-filter hidden>
-                                        <input type="checkbox" class="form-check-input" data-history-available>
-                                        <span class="form-check-label">المتاح بدون إنترنت فقط</span>
-                                    </label>
-                                    <button type="button" class="btn btn-outline-danger btn-sm" data-history-clear>مسح السجل</button>
-                                </div>
-                                <p class="small mt-2 mb-0" role="status" data-history-feedback></p>
-                                ${accountHint()}
+                                <label class="form-check mt-3" data-history-filter hidden>
+                                    <input type="checkbox" class="form-check-input" data-history-available>
+                                    <span class="form-check-label">المتاح بدون إنترنت فقط</span>
+                                </label>
                                 <p class="small text-muted mt-3" data-pwa-empty role="status"></p>
                                 <div data-pwa-list></div>
+                                <div class="mt-3">
+                                    <button type="button" class="btn btn-outline-danger btn-sm" data-history-clear>مسح السجل</button>
+                                    <p class="small mt-2 mb-0" role="status" data-history-feedback></p>
+                                    ${accountHint()}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -440,10 +440,10 @@
         channel.port1.onmessage = ({ data }) => {
             clearTimeout(timeout);
             channel.port1.close();
-            if (current !== revision || !Array.isArray(data)) return;
-            entries = data;
-            hasLibrary = true;
-            history?.importCached(data);
+            if (current !== revision) return;
+            hasLibrary = Array.isArray(data);
+            entries = hasLibrary ? data : [];
+            if (hasLibrary) history?.importCached(data);
             toggleVisibility();
             render();
         };
@@ -497,6 +497,12 @@
         if (data?.type === 'pwa:changed') refresh().catch(() => {});
     });
     serviceWorker?.addEventListener('controllerchange', () => {
+        revision++;
+        entries = [];
+        hasLibrary = false;
+        if (element) element.querySelector('[data-history-available]').checked = false;
+        toggleVisibility();
+        render();
         refresh().catch(() => {});
     });
     addEventListener('offline', () => {
@@ -524,6 +530,5 @@
     toggleVisibility();
     serviceWorker?.ready.then(() => {
         refresh().catch(() => {});
-        if (!reader) warm('pwa:warm').catch(() => {});
     });
 })();

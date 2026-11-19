@@ -1,18 +1,13 @@
 import { PrecacheController } from 'workbox-precaching';
 import { acceptsCopy, canUseOfflineShell, canonicalKey } from './public-copy.js';
 import { createStorage } from './storage.js';
+import { readerScripts, shell, shellCache, shellURLs, versionedReaderScript } from './release-assets.js';
 
 const origin = self.location.origin;
-const shell = '/pwa/offline.html';
 const endpoint = '/pwa/public-page.php';
 const storage = createStorage(origin);
-const precache = new PrecacheController({ cacheName: 'shamamsa-pwa-shell' });
-precache.addToCacheList(self.__WB_MANIFEST);
-const shellURLs = [
-    shell, '/pwa/client.js', '/js/recent-history.js', '/pwa/reader.css', '/favicon-32x32.png', '/apple-touch-icon.webp',
-    '/css/mdb.rtl.min.css', '/js/2025/mdb.umd.min.js', '/pwa/fonts/cairo-arabic-400.woff2',
-    '/pwa/fonts/cairo-arabic-700.woff2'
-];
+const precache = new PrecacheController({ cacheName: shellCache });
+precache.addToCacheList(self.__SHAMAMSA_PRECACHE__);
 if (shellURLs.some(url => !precache.getCacheKeyForURL(url))) throw new Error('Incomplete offline shell manifest');
 self.addEventListener('install', event => precache.install(event));
 self.addEventListener('activate', event => precache.activate(event));
@@ -35,11 +30,18 @@ const mapDependencies = new Map([
 const readerPolicy = `default-src 'none'; script-src 'self' ${mapRoot}jsvectormap.min.js ${mapRoot}maps/world.js; style-src 'self' 'unsafe-inline' ${mapRoot}jsvectormap.min.css; img-src 'self' ${cdn} data:; font-src 'self' ${cdn}; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
 const immutable = /\/(?:build\/[^/]+-[\w-]{8,}\.[\w]+|[\da-f]{64}\.(?:ttf|woff2?|webp|png|jpe?g))$/i;
 const inFlight = new Map();
-const localScripts = new Set(['/pwa/lesson.js', '/pwa/client.js', '/js/recent-history.js']);
+const localScripts = new Set(readerScripts);
+
+function readerScriptHash(url) {
+    if (url.origin !== origin) return null;
+    const versioned = versionedReaderScript.exec(url.pathname);
+    if (versioned && !url.search) return versioned[1];
+    const revision = url.searchParams.get('v');
+    return localScripts.has(url.pathname) && /^[a-f0-9]{64}$/.test(revision ?? '') ? revision : null;
+}
 
 function isImmutableAsset(url) {
-    return mapDependencies.has(url.href) || immutable.test(url.pathname) ||
-        (url.origin === origin && localScripts.has(url.pathname) && /^[a-f0-9]{64}$/.test(url.searchParams.get('v') ?? ''));
+    return mapDependencies.has(url.href) || immutable.test(url.pathname) || Boolean(readerScriptHash(url));
 }
 
 function copyURL(key) {
@@ -56,10 +58,9 @@ async function readerHTML(response) {
 async function dependency({ path, type, required = true }) {
     const url = new URL(path, origin);
     const mapDependency = mapDependencies.get(url.href) === type;
-    const versionedScript = type === 'script' && url.origin === origin && localScripts.has(url.pathname)
-        && /^[a-f0-9]{64}$/.test(url.searchParams.get('v') ?? '');
+    const scriptHash = type === 'script' && readerScriptHash(url);
     if (!assetTypes[type] || (url.origin !== origin && url.origin !== cdn && !mapDependency) ||
-        (type === 'script' && !mapDependency && !versionedScript) ||
+        (type === 'script' && !mapDependency && !scriptHash) ||
         url.username || url.password || url.hash) throw new Error('Invalid offline dependency');
     const cached = await precache.matchPrecache(url.href);
     if (cached) return null;
@@ -72,10 +73,10 @@ async function dependency({ path, type, required = true }) {
         /\bcookie\b|\bauthorization\b|\*/i.test(response.headers.get('vary') ?? '')) {
         throw new Error('Offline dependency rejected');
     }
-    if (versionedScript) {
+    if (scriptHash) {
         const digest = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
         const hash = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
-        if (hash !== url.searchParams.get('v')) throw new Error('Offline script changed during publication');
+        if (hash !== scriptHash) throw new Error('Offline script changed during publication');
     }
     return { url: url.href, response, required };
 }
@@ -219,7 +220,7 @@ self.addEventListener('fetch', event => {
         return;
     }
     if ((['image', 'font', 'style'].includes(request.destination) && [origin, cdn].includes(new URL(request.url).origin)) ||
-        (request.destination === 'script' && new URL(request.url).origin === origin && localScripts.has(new URL(request.url).pathname)) ||
+        (request.destination === 'script' && readerScriptHash(new URL(request.url))) ||
         mapDependencies.get(request.url) === request.destination) {
         const path = new URL(request.url).pathname;
         const cachedResponse = storage.asset(request.url).catch(() => null);
@@ -247,9 +248,9 @@ self.addEventListener('message', event => {
     if (!event.source?.url || new URL(event.source.url).origin !== origin) return;
     const { type, url } = event.data ?? {};
     if (type === 'pwa:list') {
-        event.waitUntil(shellAvailable().then(available => available ? storage.list() : []).then(entries => {
-            event.ports[0]?.postMessage(entries.map(({ key, title, group, checked, opened }) => ({ key, title, group, checked, opened })));
-        }).catch(() => event.ports[0]?.postMessage([])));
+        event.waitUntil(shellAvailable().then(available => available ? storage.list() : null).then(entries => {
+            event.ports[0]?.postMessage(entries?.map(({ key, title, group, checked, opened }) => ({ key, title, group, checked, opened })) ?? null);
+        }).catch(() => event.ports[0]?.postMessage(null)));
     }
     if (type === 'pwa:warm' || type === 'pwa:reconnect') {
         const actual = canonicalKey(event.source.url, origin);

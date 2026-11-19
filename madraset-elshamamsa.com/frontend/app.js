@@ -1,5 +1,6 @@
 import './styles/app.css';
 import '../js/theme-manager.js';
+import { registerOfflineWorker } from './pwa/register.js';
 import {
   Alert,
   Carousel,
@@ -119,7 +120,7 @@ async function initializeDeferredAssets() {
   void loadExternalScript('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js', {
     id: 'onesignal-sdk',
     defer: true,
-  });
+  }).catch(() => {});
 
   if (document.querySelector('.chatbot-toggler') && document.querySelector('.chatbot')) {
     await import('../chatbot/chatbot.js?v=1');
@@ -127,6 +128,7 @@ async function initializeDeferredAssets() {
 }
 
 async function bootstrapSharedAssets() {
+  void registerOfflineWorker().catch(() => {});
   await initializeSharedAssets();
 
   if (document.readyState === 'complete') {

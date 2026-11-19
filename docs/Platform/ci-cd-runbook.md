@@ -50,10 +50,10 @@ The marker advances only after the workflow downloads
 `/build/manifest.json` over SFTP, verifies that it exactly matches the release
 artifact, and confirms that every asset referenced by that manifest is
 available from R2. If the marker is missing, malformed, or no longer available
-in Git history, the workflow performs a full safe upload without remote
-deletion and establishes the marker after verification. Therefore, the first
-deployment after enabling incremental uploads is expected to be a full
-bootstrap upload.
+in Git history, the workflow performs a full upload and establishes the marker
+after verification. In this case any deletions come from known incomplete
+attempts in the deployment journal. The first deploy after enabling
+incremental uploads is expected to be a full bootstrap upload.
 
 AwardSpace does not allow an SFTP rename to replace the existing marker. The
 marker update therefore replaces `.deploy-sha` with `put -e` and reads it back
@@ -82,10 +82,26 @@ Safari and cold-launch it from the Home Screen in portrait.
 
 ### Offline PWA rollout
 
-The [approved offline PWA plan](pwa-offline-plan.md)
-describes packaging and validation steps to add before enabling offline
-support. The [worker decision](decisions/pwa-root-service-worker.md) records
-why the public worker URL is part of the rollout and rollback contract.
+The site build injects the Workbox precache into the classic
+`/OneSignalSDKWorker.js`. The site artifact records SHA-256 hashes for the
+worker, required shell files and content-addressed reader scripts. The
+workflow verifies origin bytes over SFTP and checks public dependency URLs
+before uploading the worker. It then checks the worker over SFTP and public
+HTTP, including its JavaScript MIME and revalidation policy. The successful
+marker advances after these checks and the remaining smoke checks pass.
+
+Earlier files under `/pwa/versioned/` remain available after forward and
+reverse deltas. The existing CDN upload retains earlier hashed Vite assets.
+Runner access to the worker and dependencies is required. Check whether
+Cloudflare or AwardSpace blocks the runner or returns stale bytes before
+rollout. A blocked, redirected or stale PWA response fails verification.
+
+The workflow records each SFTP attempt in `.deploy-pending/` before the site
+upload. The next run compares the target to the last good commit and every
+recorded attempt, so it can restore changed files and remove tracked paths
+introduced by a failed attempt. It clears the journal after verifying the
+new `.deploy-sha`. See the [offline PWA plan](pwa-offline-plan.md) and
+[root worker decision](decisions/pwa-root-service-worker.md).
 
 ## Rollback
 
@@ -95,3 +111,44 @@ retained artifacts to the same reusable deployment workflow. The same
 `.deploy-sha` comparison makes rollback incremental in the reverse direction,
 including explicit removal of tracked files that do not exist in the selected
 release.
+
+For a worker-only incident, choose the same successful deployment run and
+enable **Activate push-only recovery for the selected release**. The root
+registration keeps the original URL and OneSignal import. The recovery
+worker activates promptly and deletes the site's five offline caches.
+Device-local reading history and unrelated browser data remain available.
+Eligible pre-PWA archives automatically use the recovery worker after their
+push bootstrap is verified against Git. To restore offline support, select a
+verified Phase 2 run with the push-only option cleared.
+
+### Actual-website PWA acceptance
+
+Run on the approved HTTPS staging release. Repeat the public-response and
+push checks during an authorized production rollout.
+
+1. At the public hostname, check the worker for HTTP 200, JavaScript MIME,
+   artifact byte equality, and revalidation at Apache and Cloudflare. Check
+   every dependency in `build/pwa-release.json` from the retained artifact
+   and a versioned reader URL from the preceding release. Confirm runner
+   access to the same public URLs.
+2. Start on a public article with notification permission denied and the
+   OneSignal page script blocked. Verify root registration, first-visit
+   offline reading and background prefetch. Block a precache dependency and
+   the worker-side import in separate runs and check online reading and
+   survival of the previous active worker.
+3. On desktop, Android and an eligible iOS Home Screen install, launch in
+   airplane mode before and after prefetch. Check the shell, all 16 landings,
+   RTL/Coptic text, filtered mobile history, a hymn, a non-hymn article and
+   a standalone page. Reconnect and exercise reload, correction and
+   authoritative withdrawal.
+4. Visit signed in, then sign out and switch accounts. Check stored copies
+   for public content only. Verify local history, starred pages, cache
+   limits, online account actions and quiz submissions.
+5. Exercise delivery and notification clicks with subscriptions created
+   before rollout. Include an open tab, a browser tab, an installed app and
+   a client that skipped a release. Check that routine upgrades wait,
+   push-only recovery activates promptly, versioned assets survive and
+   unrelated browser data and local history remain available.
+6. On a throttled connection, compare normal reading and added background
+   requests with the previous release. Verify normal online actions during
+   background failures.

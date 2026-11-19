@@ -10,3 +10,7 @@
 /elearning/pattern-library/crossword-examples.php
 /elearning/pattern-library/crossword-quiz-examples.php
 /elearning/pattern-library/workbook-examples.php
+/test-results/
+/playwright-report/
+/php/secrets.php
+/.vite-dev

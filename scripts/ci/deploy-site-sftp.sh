@@ -9,7 +9,7 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 [[ "$SFTP_PORT" =~ ^[0-9]+$ ]]
 [[ "${SFTP_REMOTE_DIR%/}" =~ ^/[A-Za-z0-9._/-]+$ ]]
 
-deploy_commands="$(MSYS2_ENV_CONV_EXCL=SFTP_REMOTE_DIR node "$script_dir/render-lftp-deploy-script.mjs" "$source_dir" "$deletions_file")"
+deploy_commands="$(MSYS2_ENV_CONV_EXCL=SFTP_REMOTE_DIR node "$script_dir/render-lftp-deploy-script.mjs" "$source_dir" "$deletions_file" "${3:-}")"
 LFTP_PASSWORD="$SFTP_PASSWORD" lftp \
   --user "$SFTP_USERNAME" \
   --env-password \

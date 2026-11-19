@@ -7,6 +7,11 @@ on:
         description: Successful Deploy production workflow run ID to restore
         required: true
         type: string
+      push_only:
+        description: Activate push-only recovery for the selected release
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   actions: read
@@ -42,3 +47,4 @@ jobs:
     with:
       commit_sha: ${{ needs.resolve-release.outputs.commit_sha }}
       artifact_run_id: ${{ inputs.deployment_run_id }}
+      push_only: ${{ inputs.push_only }}
