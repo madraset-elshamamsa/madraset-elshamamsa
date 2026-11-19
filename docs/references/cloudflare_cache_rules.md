@@ -27,6 +27,26 @@ variant and the existing homepage response without the request header.
 
 To achieve the "Pseudo-SSG" performance level, follow these steps in your Cloudflare Dashboard for **madraset-elshamamsa.com**.
 
+## Offline PWA release assets
+
+For host `madraset-elshamamsa.com` and the exact URI path
+`/OneSignalSDKWorker.js`, exclude the URL from broader rules that override
+browser TTL, then place an exact-path edge cache bypass after broader cache
+rules. If the zone's browser TTL still changes the response, resolve the TTL
+override and verify the public headers before rollout. The worker must keep
+`Cache-Control: no-cache, max-age=0, must-revalidate` and JavaScript MIME.
+Check the effective HTTPS response before approving production. See the
+[Cloudflare cache rule settings](https://developers.cloudflare.com/cache/how-to/cache-rules/settings/).
+
+The origin sends `Cache-Control: public, no-cache, no-transform` for
+`/pwa/offline.html`, which keeps Cloudflare JavaScript Detections from
+rewriting this static, integrity-checked shell. Confirm that the public
+response matches the release artifact byte for byte. Check the corrected
+JavaScript, WebP and WOFF2 MIME headers through Cloudflare. If stale headers
+persist, purge the affected asset URLs after the origin has the corrected
+headers and repeat the checks. See the
+[Cloudflare JavaScript Detections documentation](https://developers.cloudflare.com/cloudflare-challenges/challenge-types/javascript-detections/#if-your-origin-sends-a-no-transform-header).
+
 ## 1. Article Cache Rule (The "SSG" Core)
 
 This rule tells Cloudflare to cache the pre-rendered PHP output as if it were a static HTML file.

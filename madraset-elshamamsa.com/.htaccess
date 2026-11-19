@@ -73,6 +73,17 @@
     </IfModule>
 </Files>
 
+# AwardSpace's default MIME table differs from the local Apache image.
+<If "%{REQUEST_URI} =~ m#^/(?:pwa/(?:client|lesson)\.js|js/(?:recent-history\.js|2025/mdb\.umd\.min\.js)|pwa/versioned/(?:client|lesson|recent-history)\.[a-f0-9]{64}\.js)$#">
+    ForceType application/javascript
+</If>
+<If "%{REQUEST_URI} =~ m#^/pwa/fonts/cairo-arabic-(?:400|700)\.woff2$#">
+    ForceType font/woff2
+</If>
+<If "%{REQUEST_URI} == '/apple-touch-icon.webp'">
+    ForceType image/webp
+</If>
+
 <IfModule mod_headers.c>
     # Static assets: 1 year (immutable = never revalidate)
     # Cache-busting via versioned filenames (e.g., main.abc123.css)
@@ -121,6 +132,9 @@
     # at the origin when opened outside the revisioned worker precache.
     SetEnvIf Request_URI "^/pwa/(offline\.html|client\.js|reader\.css)$" IS_PWA_SHELL=1
     Header set Cache-Control "public, no-cache" env=IS_PWA_SHELL
+    # Cloudflare respects no-transform for this integrity-checked static HTML.
+    SetEnvIf Request_URI "^/pwa/offline\.html$" IS_PWA_OFFLINE_HTML=1
+    Header merge Cache-Control "no-transform" env=IS_PWA_OFFLINE_HTML
 </IfModule>
 
 ####################################################
