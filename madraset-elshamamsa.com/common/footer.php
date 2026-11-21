@@ -1,3 +1,21 @@
+<?php
+$pwaInstallPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+if (empty($pwaRenderingPublicCopy) &&
+    (str_starts_with($pwaInstallPath, '/articles/') || str_starts_with($pwaInstallPath, '/al7an/php/'))):
+    require_once dirname(__DIR__) . '/pwa/public-routes.php';
+    $pwaInstallRoute = pwa_resolve_route($pwaInstallPath);
+    if (($pwaInstallRoute[2] ?? null) === 'reading' && (int) http_response_code() < 400): ?>
+        <div class="container mt-4 d-print-none" data-pwa-install-panel hidden>
+            <div class="note note-info mb-0 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+                <p class="mb-0 fw-semibold text-body">عاجبك الموقع و حابب تنزّل التطبيق على جهازك؟</p>
+                <button type="button" class="btn btn-primary flex-shrink-0" data-pwa-install hidden>
+                    نزّل التطبيق <i class="fas fa-download fa-lg ms-1" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    <?php endif;
+endif;
+?>
 <footer class="small pt-4 mt-3 text-white" id="commonPageFooter" style="background-color: #0a4275;">
     <!-- Footer Elements -->
     <div>

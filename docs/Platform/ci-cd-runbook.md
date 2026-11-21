@@ -116,6 +116,18 @@ correction, an authorized retry can use the same artifact. After a repository
 fix, use the new deployment run so it includes the corrected artifact. If
 the site needs immediate recovery, use the last successful run below.
 
+### PWA install media
+
+The root `/manifest.json` references four versioned PNGs under `/pwa/install/`.
+The full site artifact and the incremental SFTP release both include them.
+Before approving deployment, validate the packaged manifest and PNG dimensions,
+check the forward delta includes all four images, and check that rollback to a
+pre-install release removes the four paths. On production, fetch the root
+manifest and each PNG. Check the image MIME type and compare the bytes with the
+retained artifact. Install artwork is separate from the startup images and the
+offline worker precache. When replacing artwork, update its versioned filename
+in both the manifest and the full package copy list.
+
 ## Rollback
 
 Run **Roll back production** with the run ID of a successful **Deploy
@@ -140,6 +152,30 @@ Use an approved HTTPS staging release when one is available. Otherwise,
 confirm the production approval gate, record the last successful run with
 retained artifacts and test an existing push subscription before rollout.
 Run the live checks immediately after the authorized worker publication.
+
+For an install-experience release, record the device, OS, browser, and visual
+evidence for these checks:
+
+- On Android Chrome and desktop Chromium, open and dismiss the install prompt
+  from a site control. Confirm the controls withdraw, then use a fresh eligible
+  visit or profile to verify installation and the homepage and learning overview
+  screenshots.
+- On iPhone and iPad Safari, open and close the Arabic instructions. Install
+  through the Share menu and enable Open as Web App when offered. Confirm that
+  the installed window hides the controls and that an unsupported browser
+  without a manual path keeps them hidden.
+- Fully close the installed app and start it from its icon. Confirm the launch
+  destination and the portrait splash on a supported iPhone. Repeat in airplane
+  mode before and after prefetch, then check reconnect and an existing push
+  subscription alongside the offline checks below.
+- Check the current Vite app bundle and install controls on the home page, a
+  library landing, a cached public article such as
+  `/articles/Al7an/3aginetElBashareya.php`, and the hymn reader. Check that the
+  notifications page has the updated Apple instructions. If Cloudflare still
+  serves previous HTML, get approval for a URL-scoped HTML purge or a targeted
+  cache-rule correction and recheck the normal URLs. Use a fresh browser
+  profile to check the edge independently of an older browser copy, which may
+  be cached for up to two hours.
 
 1. At the public hostname, check the worker for HTTP 200, JavaScript MIME,
    artifact byte equality, and revalidation at Apache and Cloudflare. Check

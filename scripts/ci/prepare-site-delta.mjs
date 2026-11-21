@@ -49,6 +49,7 @@ function isDeployable(relativePath) {
   if (parts[0] === 'build') return false;
   if (/^pwa\/versioned\//.test(normalized)) return false;
   if (['apple-touch-icon.webp', 'favicon-32x32.png'].includes(normalized)) return true;
+  if (/^pwa\/install\/(home|learn)-(narrow|wide)-v[0-9]+\.png$/.test(normalized)) return true;
   if (normalized === 'elearning/assets/avatars/egyptian-children-v1.webp') return true;
   if (/^elearning\/assets\/journeys\/coptic-primary-1-2\/[^/]+\.webp$/.test(normalized)) return true;
   if (/^elearning\/assets\/priesthood-intro\/(mystery|ordination|patriarchs|tabernacle)\.webp$/.test(normalized)) return true;

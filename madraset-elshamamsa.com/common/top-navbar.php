@@ -17,6 +17,22 @@
     </div>
 </div>
 
+<?php if (empty($pwaRenderingPublicCopy)): ?>
+    <div class="modal fade" id="pwaInstallInstructions" tabindex="-1" aria-hidden="true" aria-labelledby="pwaInstallInstructionsTitle" dir="rtl">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="pwaInstallInstructionsTitle">تثبيت التطبيق</h2>
+                    <button type="button" class="btn-close" data-mdb-dismiss="modal" aria-label="إغلاق"></button>
+                </div>
+                <div class="modal-body">
+                    <?php require __DIR__ . '/pwa-install-instructions.php'; ?>
+                </div>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>
+
 <section class="container px-0 fixed-top d-print-none">
     <!-- Start Secondary navbar -->
     <!-- Navbar -->
@@ -32,8 +48,8 @@
         <?php
         if (!empty($librarySearchShortcut))
             echo '
-                    <a href="#library-search-query" class="btn btn-outline-secondary px-3 py-2" data-library-search-shortcut>
-                        <i class="fas fa-search me-1" aria-hidden="true"></i> ابحث في المكتبة
+                    <a href="#library-search-query" class="btn btn-outline-secondary px-2 px-sm-3 py-2" data-library-search-shortcut aria-label="ابحث في المكتبة">
+                        <i class="fas fa-search me-1" aria-hidden="true"></i> ابحث<span class="d-none d-sm-inline"> في المكتبة</span>
                     </a>
                 ';
         elseif (isset($searchBoxInNav) && $searchBoxInNav == 1)
@@ -51,6 +67,12 @@
         <ul class="navbar-nav d-flex flex-row float-end align-items-center">
             <?php if (empty($pwaRenderingPublicCopy)): ?>
                 <li class="px-1" data-pwa-menu hidden></li>
+                <li>
+                    <button type="button" class="btn btn-link btn-sm px-2 text-body" data-pwa-install data-pwa-install-tooltip
+                        aria-label="تثبيت التطبيق" title="تثبيت التطبيق" hidden>
+                        <i class="fas fa-download fa-lg" aria-hidden="true"></i>
+                    </button>
+                </li>
             <?php endif; ?>
             <li class="px-1">
                 <a href="https://madraset-elshamamsa.com/search.php" aria-label="الذهاب لصفحة البحث">

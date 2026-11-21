@@ -1,8 +1,51 @@
-import { existsSync, lstatSync, readdirSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isLocalPlaygroundPath } from './site-release-playground-excludes.mjs';
 import { validatePwaRelease } from './pwa-release.mjs';
+
+function validateInstallScreenshots(releaseDir) {
+  const manifestPath = path.join(releaseDir, 'manifest.json');
+  const installDir = path.join(releaseDir, 'pwa', 'install');
+  const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
+  // Retained releases from before the install experience lack these assets and metadata.
+  if (manifest.screenshots === undefined && !existsSync(installDir)) return;
+  if (typeof manifest.description !== 'string' || !manifest.description.trim() ||
+      !Array.isArray(manifest.screenshots) || manifest.screenshots.length !== 4) {
+    throw new Error('Install manifest must include a description and four screenshots');
+  }
+
+  const slots = new Set();
+  const sizesByForm = new Map();
+  for (const screenshot of manifest.screenshots) {
+    const match = /^\/pwa\/install\/(home|learn)-(narrow|wide)-v[0-9]+\.png$/.exec(screenshot?.src);
+    if (!match || screenshot.form_factor !== match[2] || screenshot.type !== 'image/png' ||
+        typeof screenshot.label !== 'string' || !screenshot.label.trim()) {
+      throw new Error('Invalid install screenshot metadata');
+    }
+    const [, subject, form] = match;
+    const slot = `${subject}-${form}`;
+    if (slots.has(slot)) throw new Error(`Duplicate install screenshot: ${slot}`);
+    slots.add(slot);
+
+    const filename = path.basename(screenshot.src);
+    const file = path.join(installDir, filename);
+    if (!existsSync(file)) throw new Error(`Missing install screenshot: ${filename}`);
+    const bytes = readFileSync(file);
+    if (bytes.length < 24 || bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' ||
+        bytes.toString('ascii', 12, 16) !== 'IHDR') {
+      throw new Error(`Invalid install screenshot PNG: ${filename}`);
+    }
+    const width = bytes.readUInt32BE(16);
+    const height = bytes.readUInt32BE(20);
+    const size = `${width}x${height}`;
+    if (screenshot.sizes !== size || (form === 'narrow' ? width >= height : width <= height) ||
+        (sizesByForm.has(form) && sizesByForm.get(form) !== size)) {
+      throw new Error(`Invalid install screenshot dimensions: ${filename}`);
+    }
+    sizesByForm.set(form, size);
+  }
+}
 
 // Hidden-file artifact uploads are enabled only after this allowlist check.
 export function validateSiteRelease(releaseDir) {
@@ -27,6 +70,7 @@ export function validateSiteRelease(releaseDir) {
     catch (error) { if (error.code !== 'ENOENT') throw error; }
     if (!regularFile) throw new Error(`Required release file is missing or not regular: ${required}`);
   }
+  validateInstallScreenshots(releaseDir);
   validatePwaRelease(releaseDir, existsSync(path.join(releaseDir, 'scripts/build-pwa.mjs')));
 }
 

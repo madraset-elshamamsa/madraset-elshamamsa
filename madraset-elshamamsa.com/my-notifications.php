@@ -301,46 +301,12 @@ include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
                             <hr>
 
                             <h2 class="text-nav fw-light">اعمل shortcut للموقع على جهازك</h2>
-                            <p>
-                                دي هاتعمل shortcut للموقع على جهازك بحيث تدخل عليه بسهولة بعد كده ... و لازم عشان تستقبل notifications
-                            </p>
-                            <ol>
-                                <li class="mt-4">
-                                    ادخل على
-                                    <a href="https://madraset-elshamamsa.com/" target="_blank">الصفحة الرئيسية</a>
-                                    من Safari
-                                    <br>
-                                    لو Safari مش ال default browser ممكن تحتاج تخليه هو ال default browser
-                                </li>
-                                <li class="mt-4">
-                                    و دوس على
-                                    <span class="fw-bold">share</span>
-                                    <br>
-                                    <img class="img-fluid mx-md-2 m-3" alt="" src="https://assets.madraset-elshamamsa.com/images/notifications/SafariShare.jpg">
-                                </li>
-                                <li class="mt-4">
-                                    اختار
-                                    <span class="fw-bold">Add to Home Screen</span>
-                                    <br>
-                                    <img class="img-fluid mx-md-2 m-3" alt="" src="https://assets.madraset-elshamamsa.com/images/notifications/Safari-AddToHome.jpg">
-                                </li>
-                                <li class="mt-4">
-                                    دوس
-                                    <span class="fw-bold">Add</span>
-                                    <br>
-                                    <img class="img-fluid mx-md-2 m-3" alt="" src="https://assets.madraset-elshamamsa.com/images/notifications/Safari-Add.jpg">
-                                </li>
-                                <li class="mt-4">
-                                    هاتلاقي shortcut تقدر تحطّها على home screen عشان تفتح منها بعد كده
-                                    <br>
-                                    <img class="img-fluid mx-md-2 m-3" alt="" src="https://assets.madraset-elshamamsa.com/images/notifications/Shortcut.JPG">
-                                </li>
-                            </ol>
-
-                            <p class="note note-success my-5">
-                                <i class="fas fa-thumbs-up amber-text me-2"></i>
-                                كده بقى الموقع عندك كأنه application
-                            </p>
+                            <p>لازم تثبّت التطبيق على الشاشة الرئيسية عشان تستقبل الإشعارات على iPhone أو iPad.</p>
+                            <?php
+                            $pwaInstallIllustrated = true;
+                            require __DIR__ . '/common/pwa-install-instructions.php';
+                            unset($pwaInstallIllustrated);
+                            ?>
 
                             <hr class="my-5">
 
