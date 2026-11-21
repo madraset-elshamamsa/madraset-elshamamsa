@@ -258,16 +258,17 @@ Use the generic implementation source name
 
 ## Phase 3 · Install experience
 
-- [ ] Update site `manifest.json` with an Arabic description and screenshots
-  of the actual catalog and reader for narrow and wide form factors. Put the
-  screenshot assets under `pwa/install/` and include them explicitly in
-  the release. Preserve the manifest ID, scope, launch URL, and existing
-  splash setup.
+- [ ] Use the homepage's Arabic meta description in the site `manifest.json`.
+  Capture the homepage introduction in light mode and its learning overview
+  in dark mode for narrow and wide form factors. Put the screenshots under
+  `pwa/install/` and include them explicitly in the release. Preserve the
+  manifest ID, scope, launch URL, and existing splash setup.
 - [ ] Add `frontend/pwa/install.js` and load it from `frontend/app.js`.
   Add a compact install icon button to `common/top-navbar.php` with the
-  accessible name and tooltip **تثبيت التطبيق**. Add a quiet text link near
-  the public article footer through `common/footer.php`. Open the native
-  prompt from a user action when the browser offers it. For iPhone and iPad,
+  accessible name and tooltip **تثبيت التطبيق**. Add an inviting info panel
+  with an install button near the public article footer through
+  `common/footer.php`. Open the native prompt from a user action when the
+  browser offers it. For iPhone and iPad,
   reuse the Arabic manual install instructions from `my-notifications.php`.
   Hide the promotion in standalone windows and after observed installation.
   Verify screenshots, prompt dismissal, and cold launch on real devices.

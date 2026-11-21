@@ -9,7 +9,7 @@ rsync -a --exclude-from "$script_dir/site-release-playground-excludes.txt" --exc
 cp "$source_dir/build/manifest.json" "$release_dir/build/manifest.json"
 if [[ -d "$source_dir/pwa/install" ]]; then
   mkdir -p "$release_dir/pwa/install"
-  cp "$source_dir"/pwa/install/{catalog,reader}-{narrow,wide}-v1.png "$release_dir/pwa/install/"
+  cp "$source_dir"/pwa/install/{home,learn}-{narrow,wide}-v1.png "$release_dir/pwa/install/"
 fi
 if [[ -f "$source_dir/scripts/build-pwa.mjs" ]]; then
   pwa_build="$source_dir/build/.pwa"

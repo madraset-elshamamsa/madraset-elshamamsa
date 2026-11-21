@@ -5,8 +5,13 @@ if (empty($pwaRenderingPublicCopy) &&
     require_once dirname(__DIR__) . '/pwa/public-routes.php';
     $pwaInstallRoute = pwa_resolve_route($pwaInstallPath);
     if (($pwaInstallRoute[2] ?? null) === 'reading' && (int) http_response_code() < 400): ?>
-        <div class="text-center d-print-none">
-            <button type="button" class="btn btn-link btn-sm text-body" data-pwa-install hidden>تثبيت التطبيق</button>
+        <div class="container mt-4 d-print-none" data-pwa-install-panel hidden>
+            <div class="note note-info mb-0 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+                <p class="mb-0 fw-semibold text-body">عاجبك الموقع و حابب تنزّل التطبيق على جهازك؟</p>
+                <button type="button" class="btn btn-primary flex-shrink-0" data-pwa-install hidden>
+                    ثبّت التطبيق <span aria-hidden="true">🚀</span>
+                </button>
+            </div>
         </div>
     <?php endif;
 endif;

@@ -18,7 +18,7 @@ function validateInstallScreenshots(releaseDir) {
   const slots = new Set();
   const sizesByForm = new Map();
   for (const screenshot of manifest.screenshots) {
-    const match = /^\/pwa\/install\/(catalog|reader)-(narrow|wide)-v[0-9]+\.png$/.exec(screenshot?.src);
+    const match = /^\/pwa\/install\/(home|learn)-(narrow|wide)-v[0-9]+\.png$/.exec(screenshot?.src);
     if (!match || screenshot.form_factor !== match[2] || screenshot.type !== 'image/png' ||
         typeof screenshot.label !== 'string' || !screenshot.label.trim()) {
       throw new Error('Invalid install screenshot metadata');

@@ -44,6 +44,7 @@ export function initializePwaInstall(Modal, Tooltip) {
   const buttons = [...document.querySelectorAll('[data-pwa-install]')];
   if (!buttons.length) return;
 
+  const panels = document.querySelectorAll('[data-pwa-install-panel]');
   const dialog = document.getElementById('pwaInstallInstructions');
   const manualAvailable = appleMobile && !!dialog;
   const toolbarButton = document.querySelector('[data-pwa-install-tooltip]');
@@ -54,6 +55,7 @@ export function initializePwaInstall(Modal, Tooltip) {
     const visible = promotionAllowed() && (prompting || !!installOffer || manualAvailable);
     if (!visible) tooltip?.hide();
     for (const button of buttons) button.hidden = !visible;
+    for (const panel of panels) panel.hidden = !visible;
     if (dialogTrigger && !promotionAllowed()) Modal.getInstance(dialog)?.hide();
   };
 

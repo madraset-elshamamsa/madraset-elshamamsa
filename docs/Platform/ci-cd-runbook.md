@@ -158,7 +158,8 @@ evidence for these checks:
 
 - On Android Chrome and desktop Chromium, open and dismiss the install prompt
   from a site control. Confirm the controls withdraw, then use a fresh eligible
-  visit or profile to verify installation and the catalog and reader images.
+  visit or profile to verify installation and the homepage and learning overview
+  screenshots.
 - On iPhone and iPad Safari, open and close the Arabic instructions. Install
   through the Share menu and enable Open as Web App when offered. Confirm that
   the installed window hides the controls and that an unsupported browser
