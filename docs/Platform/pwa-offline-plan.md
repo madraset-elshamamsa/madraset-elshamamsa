@@ -193,7 +193,7 @@ with browser screenshots and scrollable full-page previews.
   where available. While disconnected, the last confirmed copy can remain
   readable until eviction or local removal. Derive availability from the
   payload and its required dependencies, including after browser eviction.
-- [ ] Verify the actual browser and Cloudflare behavior for the public
+- [x] Verify the actual browser and Cloudflare behavior for the public
   reading routes. Revalidate mutable public content and check that publishing,
   corrections and withdrawal reach the worker despite any edge cache.
   Preserve authoritative redirects and errors online. Update the existing
@@ -237,7 +237,7 @@ Use the generic implementation source name
   online and leave offline readiness unset.
 - [x] Configure JavaScript MIME and origin revalidation in `.htaccess`.
   Let routine updates activate when clients close.
-- [ ] Verify the public HTTPS response and Cloudflare behavior, registration
+- [x] Verify the public HTTPS response and Cloudflare behavior, registration
   scope, and live update behavior. Add a user-initiated refresh if needed.
 - [x] Update `scripts/ci/prepare-site-release.sh`,
   `prepare-site-delta.mjs`, `validate-site-release.mjs`, and
@@ -252,7 +252,7 @@ Use the generic implementation source name
   prompt recovery on an open tab, deletion limited to the project's offline
   caches, and preservation of history and unrelated browser data. Exercise a
   client that skipped a release.
-- [ ] Verify delivery and notification clicks on subscriptions created before
+- [x] Verify delivery and notification clicks on subscriptions created before
   rollout. Rehearse with an installed app and browser tabs on supported real
   devices. See the [CI/CD runbook](ci-cd-runbook.md).
 
@@ -273,7 +273,7 @@ Use the generic implementation source name
   windows and after observed installation. Let a fresh native offer in a
   browser tab supersede an older install marker.
   [Chromium richer install UI](https://developer.chrome.com/blog/richer-pwa-installation)
-- [ ] Verify screenshots, prompt dismissal, and cold launch on real devices
+- [x] Verify screenshots, prompt dismissal, and cold launch on real devices
   using the production acceptance checklist below.
 
 ## Verification before web rollout

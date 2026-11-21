@@ -186,8 +186,7 @@ if (!isset($la7nData))
                     if ($audioObject->{'VideoMembers'} && sizeof($audioObject->{'VideoMembers'}) > 0) {
                         for ($loopCounter = 0; $loopCounter < sizeof($audioObject->{'VideoMembers'}); $loopCounter++) {
                             echo
-                                '<p class="my-1"><i class="fas fa-video me-2 text-secondary small"></i>' . $audioObject->{'VideoMembers'}[$loopCounter]->{'Description'} . ' - 
-                            تسجيل ' . $la7nData["Tasgil"] . '</p>
+                                '<p class="my-1"><i class="fas fa-video me-2 text-secondary small"></i>' . $audioObject->{'VideoMembers'}[$loopCounter]->{'Description'} . '</p>
                             <div class="ratio ratio-16x9 d-print-none container mb-3">
                             <iframe
                                 src="' . $audioObject->{'VideoMembers'}[$loopCounter]->{'VideoURL'} . '"
