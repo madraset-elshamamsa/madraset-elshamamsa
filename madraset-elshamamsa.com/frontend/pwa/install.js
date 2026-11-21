@@ -16,15 +16,26 @@ function readInstallation() {
   }
 }
 
+function isStandalone() {
+  return standalone.matches || navigator.standalone === true;
+}
+
 function promotionAllowed() {
-  return !installed && !standalone.matches && navigator.standalone !== true;
+  return !installed && !isStandalone();
 }
 
 // The browser can offer installation before the shared UI is initialized.
 window.addEventListener('beforeinstallprompt', event => {
-  if (!promotionAllowed() || typeof event.prompt !== 'function' ||
+  if (isStandalone() || typeof event.prompt !== 'function' ||
       !document.querySelectorAll('[data-pwa-install]').length) return;
   event.preventDefault();
+  // A fresh browser offer can follow an uninstall, even if storage kept the marker.
+  installed = false;
+  try {
+    window.localStorage.removeItem(installedKey);
+  } catch {
+    // The live offer still applies when storage is blocked.
+  }
   installOffer = event;
   updateControls();
 });
@@ -96,9 +107,9 @@ export function initializePwaInstall(Modal, Tooltip) {
 
   standalone.addEventListener?.('change', updateControls);
   window.addEventListener('storage', event => {
-    if (event.key !== installedKey || event.newValue !== '1') return;
-    installed = true;
-    installOffer = undefined;
+    if (event.key !== installedKey) return;
+    installed = event.newValue === '1';
+    if (installed) installOffer = undefined;
     updateControls();
   });
   window.addEventListener('pageshow', () => {

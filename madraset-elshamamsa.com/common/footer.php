@@ -9,7 +9,7 @@ if (empty($pwaRenderingPublicCopy) &&
             <div class="note note-info mb-0 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
                 <p class="mb-0 fw-semibold text-body">عاجبك الموقع و حابب تنزّل التطبيق على جهازك؟</p>
                 <button type="button" class="btn btn-primary flex-shrink-0" data-pwa-install hidden>
-                    ثبّت التطبيق <span aria-hidden="true">🚀</span>
+                    نزّل التطبيق <i class="fas fa-download fa-lg ms-1" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
