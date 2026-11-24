@@ -77,15 +77,6 @@ jobs:
         run: npm ci && npm run build
       - name: Validate manifest references
         run: node scripts/ci/validate-vite-manifest.mjs madraset-elshamamsa.com/build
-      - name: Upload Vite build artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: vite-build-pr-${{ github.event.pull_request.number }}
-          path: |
-            madraset-elshamamsa.com/build
-            !madraset-elshamamsa.com/build/.pwa/**
-          if-no-files-found: error
-          retention-days: 14
 
   deployment:
     name: Deployment script tests
