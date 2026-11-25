@@ -89,6 +89,7 @@ Repo-local skills live in `docs/Platform/ai/skills/`. Use the right skill for th
 | `repo-onboarding`        | Start of session, or task scope is unclear        |
 | `php-site-maintainer`    | Editing anything under `madraset-elshamamsa.com/` |
 | [`hymn-library-onboarding`](docs/Platform/ai/skills/hymn-library-onboarding/SKILL.md) | Adding hymn text, recordings, hazzat, reviewed SQL, CDN inventory, and library pages |
+| [`article-publishing`](docs/Platform/ai/skills/article-publishing/SKILL.md) | Updating the sitemap, Algolia, and Ask Zico for one published article |
 | `r2-migration-operator`  | R2 scripts, CDN paths, asset URL rewrites         |
 | `sql-change-reviewer`    | Reviewing or proposing any `.sql` file            |
 | `docs-architect`         | Creating or updating docs under `docs/`           |
