@@ -125,7 +125,7 @@ if ($pwaProjectHome) {
 <body>
     <template id="pwa-launch-template">
         <div id="pwa-launch-screen" aria-hidden="true">
-            <img src="https://assets.madraset-elshamamsa.com/images/icons/icon-512x512.png" alt="" width="512" height="512">
+            <img src="https://assets.madraset-elshamamsa.com/images/icons/icon-512x512-v2.png" alt="" width="512" height="512">
         </div>
     </template>
     <script>

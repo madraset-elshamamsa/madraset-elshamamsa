@@ -1,6 +1,6 @@
 # Offline PWA implementation plan
 
-> Last updated: 2026-11-18 | Status: Phase 1 deployed. Phase 2 verified locally and pending live acceptance.
+> Last updated: 2026-11-27 | Status: Phase 3 shipped; owner reports real-device web acceptance complete. Store packaging in progress.
 
 ## Scope
 
@@ -330,6 +330,36 @@ browser cases outside release inputs. Include these acceptance checks:
   App Store wrapper separately against Apple's minimum-functionality rule.
   [App Review Guideline 4.2](https://developer.apple.com/app-store/review/guidelines/#minimum-functionality)
 
+### Play packaging checkpoint (2026-11-27)
+
+- The owner reports Android code 2 installs and launches successfully. The
+  sharper, padded splash artwork is included in that signed build.
+- Versioned CDN icons (`icon-192x192-v2.png`, `icon-256x256-v2.png`,
+  `icon-384x384-v2.png`, and `icon-512x512-v2.png`) were uploaded and their
+  public response hashes checked. This change records the manifest and web
+  splash references already manually deployed by the owner. Keep manifest
+  identity, scope, launch URL, root worker, offline reading, and push unchanged.
+- Play domain ownership was verified after the owner's manual MIME fix.
+  PR #259 separately carries the durable association/header configuration
+  and wrapper install-control suppression. Do not treat this policy/artwork
+  change as deployment of those files.
+- Draft public pages are `/privacy.php` and `/delete-account.php`, linked
+  from the footer. The deletion page guides readers to the existing
+  `/myAccount.php?q=myInformation` flow or the monitored support mailbox;
+  it does not add another deletion endpoint. Email ownership is not verified
+  at signup, birthday is optional, and profile place is country/continent
+  selection rather than precise geolocation.
+- Before publishing these disclosures as final or completing Data safety,
+  verify data retention, backups/logs, deletion coverage in the database and
+  notification service, and practices for accounts used by children. Check the
+  legacy Google Analytics tag in `common/head-includes.php` against live
+  network behavior and disclose or remove any active analytics. These
+  remain review items, not completed acceptance checks.
+- After a reviewed merge and separately authorized deployment, check both
+  public pages while signed out and verify the existing deletion flow with
+  a disposable account. Do not perform destructive production checks here.
+  Check existing browser PWA installs still launch and refresh artwork.
+  Store submission remains a separate authorization.
 ## Follow-up · Offline learner progress
 
 The [learning journey endpoint](../../madraset-elshamamsa.com/api/endpoints/elearning/learning_journey.php)

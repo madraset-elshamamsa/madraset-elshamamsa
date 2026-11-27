@@ -19,6 +19,7 @@ endif;
     <!-- Footer Elements -->
     <div>
         <!-- Social buttons -->
+
         <ul class="list-unstyled list-inline text-center">
             <li class="list-inline-item">
                 <a class="btn btn-primary btn-lg btn-floating lift-landkit" role="button"
@@ -58,6 +59,10 @@ endif;
             </li>
         </ul>
         <!-- Social buttons -->
+        <ul class="list-inline text-center mb-3">
+            <li class="list-inline-item"><a class="text-white text-decoration-underline" href="/privacy.php">سياسة الخصوصية</a></li>
+            <li class="list-inline-item"><a class="text-white text-decoration-underline" href="/delete-account.php">حذف الحساب</a></li>
+        </ul>
 
     </div>
     <!-- Footer Elements -->
