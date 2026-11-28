@@ -74,7 +74,8 @@ name/short/full description; recheck official requirements at upload time.
 
 تصفّح مناهجنا وكتبنا ودروسنا لكل المراحل العمرية، واستكشف مكتبة الألحان والعلوم الكنسية والكتاب المقدس.
 
-- [x] Website-based Arabic copy prepared; owner review pending.
+- [x] Website-based Arabic copy prepared; owner approved the short description
+  on 2026-11-28. Full description remains proposed, not separately approved.
 - [x] Local artwork files located under ignored `analysis/pwa-store/play-listing/`:
   `play-icon.png` and `feature-graphic.png`; existence does not confirm current
   Console upload or technical acceptance.
@@ -85,17 +86,23 @@ name/short/full description; recheck official requirements at upload time.
   `cdn/images/icons/icon-512x512-v2.png` for the icon rather than the old local
   `play-icon.png`. Refresh the graphic's logo if needed under a scoped asset
   plan; no binaries are changed or uploaded by this documentation PR.
-- [ ] Capture at least two phone screenshots from installed, signed code 2.
-  Suggested set: hymn library, hymn page and saved reading. Hide private data.
-  Use supported PNG/JPEG sizes, 320–3840px per side, long side at most twice
-  the short side; check current form requirements. Browser PWA screenshots
-  can help preparation but do not prove wrapper behavior.
-- [ ] Owner approves copy. Confirm Education category and monitored support
+- [x] At owner's request, prepared mobile browser JPEG captures of the hymn
+  library, hymn reading and learning overview under ignored
+  `analysis/pwa-store/play-listing/browser-captures/`:
+  `01-hymn-library.jpg`, `02-hymn-reading.jpg`, `03-learning-overview.jpg`.
+  These are website captures, not screenshots from signed Android code 2.
+  Account menus/contact forms and personal reading-history lists are excluded.
+- [ ] Review these candidate listing images against the signed build before
+  upload. Saved-reading screenshot is still outstanding; the learning overview
+  is a substitute listing candidate, not evidence of offline behavior. Preserve
+  signed-wrapper acceptance in task 5. Check current Console image requirements.
+- [ ] Owner approves full copy. Confirm Education category and monitored support
   email/website in Console; these were previously reported configured.
-- [ ] Owner confirms countries for the closed track and eventual launch.
-  Audience is Arabic-speaking Christians worldwide; Egypt is not a confirmed
-  exclusive launch market. Internal tests ignore country targeting; closed
-  tests do not.
+- [x] Owner chose all available countries for eventual launch on 2026-11-28.
+  Audience is Arabic-speaking Christians worldwide. This records intent only;
+  Console country settings have not been changed. Closed-track countries still
+  need explicit selection. Internal tests ignore country targeting; closed tests
+  do not.
 - [ ] Finalize listing draft; submit only with separate authorization.
 
 ### 3–4. Privacy, deletion and Data safety
@@ -172,14 +179,16 @@ separate decision against Guideline 4.2.
 
 ## Next action and evidence log
 
-Next: compare saved Console artwork and gather signed code-2 phone screenshots. Review
-the proposed copy with the owner while gathering privacy audit evidence.
+Next: compare saved Console artwork and review full listing copy and browser
+capture candidates. Continue the privacy audit; signed code-2 acceptance remains
+separate from browser capture preparation.
 
 | Date | Evidence / decision |
 | --- | --- |
 | 2026-11-28 | Owner approved tracker/documentation PR and read-only audit/draft preparation using PLAN_APPROVED. Deployment and store submissions remain separate. |
 | 2026-11-28 | Website manifest used as listing-copy source; no PWA identity changes proposed. |
 | 2026-11-28 | Draft copy checked: name 14, short description 68, full description 261 characters. Local artwork dimensions checked; older listing artwork needs comparison/replacement before upload. |
+| 2026-11-28 | Owner approved short description, requested website/browser screenshots, and chose all available launch countries. Three candidate JPEGs captured in external Edge; no Console settings or submissions changed. |
 
 ## Related plan and official references
 
