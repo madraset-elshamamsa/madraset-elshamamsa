@@ -31,8 +31,37 @@ SFTP before the first production deployment.
 
 Protect `main`, require CI, and configure production approval as needed. A push
 to `main` deploys only when the site, deployment scripts, or deployment workflow
-changes. The workflow builds once and retains the site and Vite artifacts for
-90 days.
+changes. The workflow builds once with a maximum artifact lifetime of 90 days.
+Pull request CI builds and validates Vite assets without uploading an artifact.
+
+### Production artifact retention
+
+After a successful protected deployment, the production workflow keeps the
+current site and Vite artifact pair, the 11 most recent prior successful
+production runs with both artifacts available, and production artifacts
+created within the last seven days. It removes eligible older artifacts from
+completed main-branch production runs. Cleanup runs within the same
+concurrency group as deployment and rollback, after the new deployed marker
+has been verified. A cleanup error is reported separately from the
+successful deployment. Cleanup runs on the first workflow attempt so a
+cleanup-only rerun of an older deployment cannot prune the active release
+after a rollback.
+
+Use this read-only preview from the repository root with an authenticated
+GitHub CLI. It assumes the latest 12 complete successful runs are protected
+and writes its candidate list to stdout.
+
+```bash
+node scripts/ci/prune-production-artifacts.mjs madraset-elshamamsa/madraset-elshamamsa
+```
+
+When artifact uploads hit quota, review the preview and check that the
+currently deployed release and the intended rollback releases have both of
+their artifacts before deleting anything manually. A rollback may have
+restored an older release, so cross-check the deployed marker. GitHub can
+take 6–12 hours to reflect freed storage. Retry the blocked workflow after
+capacity returns.
+[GitHub Actions storage accounting](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
 
 Both normal deployment and rollback call `deploy-release.yml`. That reusable
 workflow owns the protected `production` Environment, uploads immutable Vite
