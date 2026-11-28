@@ -313,6 +313,10 @@ browser cases outside release inputs. Include these acceptance checks:
 
 ## Store packaging after web validation
 
+Track current progress, evidence, open policy questions and rollout gates in the
+[store distribution checklist](store-distribution-checklist.md). Update that
+tracker as each store task is completed; this section remains the phase scope.
+
 - [ ] Use [PWABuilder](https://www.pwabuilder.com/) for a Google Play Trusted
   Web Activity. Add site `/.well-known/assetlinks.json` once the package name
   and Play App Signing fingerprint are known, verify that the actual bundle
