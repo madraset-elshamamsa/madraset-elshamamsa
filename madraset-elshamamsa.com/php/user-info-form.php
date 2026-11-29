@@ -77,10 +77,10 @@
     <p class="text-info">لو حابب دخّل تاريخ ميلادك عشان نعيّد عليك 🎂</p>
     <label for="birthday" class="form-label"><i class="fas fa-calendar me-1"></i>تاريخ
         الميلاد</label>
-    <input type="date" id="birthday" name="birthday" class="form-control-lg" required
+    <input type="date" id="birthday" name="birthday" class="form-control-lg"
         value="<?php if ($rowUser)
             echo esc_attr($rowUser['BirthDate']); ?>">
-    <div class="invalid-feedback">من فضلك دخّل تاريخ الميلاد</div>
+    <div class="invalid-feedback">من فضلك اتأكد من تاريخ الميلاد</div>
 </article>
 <!-- Grid column -->
 <div class="alert d-none mt-3 d-flex justify-content-between" role="alert" id="account-form-toast">

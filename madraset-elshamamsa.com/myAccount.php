@@ -3213,13 +3213,13 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
                             accountFormToast.classList.remove('d-none');
                         }
                     },
-                    error: function (jqXHR, textStatus, errorThrown) {
-                        //toastr.error(data.message);
+                    error: function (jqXHR) {
                         accountFormToast.classList.add('d-none');
                         accountFormToast.classList.remove('alert-info');
                         accountFormToast.classList.remove('alert-success');
                         accountFormToast.classList.add('alert-danger');
-                        accountFormToastMessage.innerHTML = '<span class="fw-bold text-large"><i class="fas fa-exclamation-triangle me-3"></i>' + data.message + '<span>';
+                        accountFormToastMessage.textContent = jqXHR.responseJSON?.message
+                            || 'حدث خطأ أثناء تعديل البيانات. حاول مرة تانية.';
                         accountFormToast.classList.remove('d-none');
                     }
                 });
