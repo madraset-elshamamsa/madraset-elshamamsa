@@ -349,12 +349,18 @@ browser cases outside release inputs. Include these acceptance checks:
   it does not add another deletion endpoint. Email ownership is not verified
   at signup, birthday is optional, and profile place is country/continent
   selection rather than precise geolocation.
-- Before publishing these disclosures as final or completing Data safety,
-  verify data retention, backups/logs, deletion coverage in the database and
-  notification service, and practices for accounts used by children. Check the
-  legacy Google Analytics tag in `common/head-includes.php` against live
-  network behavior and disclose or remove any active analytics. These
-  remain review items, not completed acceptance checks.
+- The owner keeps one manual database backup for disaster recovery and
+  replaces it weekly. Provider log and snapshot retention are unconfirmed.
+- PR #266 retired the legacy account link for OneSignal identifiers. After
+  manual deployment, both retired PHP URLs returned 404 and the root worker
+  returned 200 with JavaScript. This verifies those public responses. Live push
+  behavior and historical identifier retention still need separate checks.
+- Before finalizing disclosures or Data safety, verify how account deletion
+  covers progress, quiz attempts and saved items. The handler explicitly
+  deletes sessions, the account and four learning tables. Check applied
+  database constraints and the treatment of any remaining associated data.
+  Verify practices for children’s accounts and check live third-party requests,
+  including the legacy Analytics tag in `common/head-includes.php`.
 - After a reviewed merge and separately authorized deployment, check both
   public pages while signed out and verify the existing deletion flow with
   a disposable account. Do not perform destructive production checks here.
