@@ -355,6 +355,10 @@ browser cases outside release inputs. Include these acceptance checks:
   manual deployment, both retired PHP URLs returned 404 and the root worker
   returned 200 with JavaScript. This verifies those public responses. Live push
   behavior and historical identifier retention still need separate checks.
+  A fresh homepage request still referenced the old bundle that calls the
+  retired endpoint. Publish the compiled CDN assets before uploading the
+  matching site `build/manifest.json`, then recheck the live bundle. The
+  production run for #266 stopped at the artifact storage quota.
 - Before finalizing disclosures or Data safety, verify how account deletion
   covers progress, quiz attempts and saved items. The handler explicitly
   deletes sessions, the account and four learning tables. Check applied
