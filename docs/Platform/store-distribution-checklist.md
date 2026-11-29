@@ -1,6 +1,6 @@
 # Store distribution checklist
 
-> Last updated: 2026-11-28 | Status: Internal testing active; listing preparation in progress.
+> Last updated: 2026-11-29 | Status: Listing assets prepared locally; privacy and deletion audit underway.
 
 ## How to use this tracker
 
@@ -19,7 +19,7 @@ discovered code/config fixes need their own scoped plan.
 
 | Item | State and evidence |
 | --- | --- |
-| Repository base | `origin/main` at `ff9a5e7`; recheck before subsequent implementation |
+| Repository base | `origin/main` at `35818e5`; recheck before subsequent implementation |
 | Browser PWA acceptance | Owner reported existing Android, desktop, iPhone and iPad checks complete |
 | Android identity | `com.madrasetelshamamsa.app`; personal developer account |
 | Android release | Code 2, version 1.0.0, sharper splash; owner reports signed Play installation works |
@@ -27,8 +27,8 @@ discovered code/config fixes need their own scoped plan.
 | Download failures | Some volunteers saw Item not found; propagation/cache is a hypothesis, not a confirmed cause |
 | Domain association | Previously verified HTTP 200, application/json, no redirect; Play ownership verification reported complete |
 | Dashboard | Owner reports 8/11 complete; privacy, Data safety and store listing remain |
-| PR #259 | [Association/config and install controls](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/259): last checked open with frontend CI failure |
-| PR #260 | [Storage/CI work](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/260): last checked open with relevant checks passing; repair deferred by owner |
+| PR #259 | [Association/config and install controls](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/259): open; latest frontend CI stopped at artifact upload because of the storage quota |
+| PR #260 | [Storage/CI work](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/260): merged; [production run](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/46159198270) failed at artifact upload, before deploy and cleanup |
 | PR #262 | [Policy pages and artwork references](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/262): last checked open, draft; local build/browser checks passed, GitHub frontend job skipped |
 
 Preserve browser installation, manifest ID `/`, scope
@@ -42,7 +42,7 @@ Home Screen installation on iPhone/iPad. There is no staging environment.
 | --- | --- | --- | --- | --- |
 | 1 | Establish baseline and tracker | Prepared | Codex | This document, linked from PWA plan, reviewed documentation PR |
 | 2 | Finish listing materials | In progress | Codex + owner | Approved Arabic copy, valid assets, signed-build screenshots, countries selected |
-| 3 | Audit privacy/deletion | Pending | Codex + owner | Data inventory, processor behavior, retention facts and deletion coverage |
+| 3 | Audit privacy/deletion | In progress | Codex + owner | Data inventory, processor behavior, retention facts and deletion coverage |
 | 4 | Finalize policy and Data safety | Blocked by 3 | Codex + owner | Reviewed PR #262 and consistent draft declarations |
 | 5 | Prepare web deployment | Pending | Codex + owner | Exact file list, dependencies, rollback, separate authorization and live checks |
 | 6 | Prepare closed test | Pending | Codex + owner | App setup complete, tester instructions, countries and review authorization |
@@ -86,16 +86,17 @@ name/short/full description; recheck official requirements at upload time.
   `cdn/images/icons/icon-512x512-v2.png` for the icon rather than the old local
   `play-icon.png`. Refresh the graphic's logo if needed under a scoped asset
   plan; no binaries are changed or uploaded by this documentation PR.
-- [x] At owner's request, prepared mobile browser JPEG captures of the hymn
-  library, hymn reading and learning overview under ignored
-  `analysis/pwa-store/play-listing/browser-captures/`:
-  `01-hymn-library.jpg`, `02-hymn-reading.jpg`, `03-learning-overview.jpg`.
-  These are website captures, not screenshots from signed Android code 2.
-  Account menus/contact forms and personal reading-history lists are excluded.
-- [ ] Review these candidate listing images against the signed build before
-  upload. Saved-reading screenshot is still outstanding; the learning overview
-  is a substitute listing candidate, not evidence of offline behavior. Preserve
-  signed-wrapper acceptance in task 5. Check current Console image requirements.
+- [x] Replaced the earlier browser candidates with the owner's captures.
+  Six 24-bit PNGs were prepared locally in ignored
+  `analysis/pwa-store/play-listing/` in this order: learning overview, hymn
+  audio and text, hymn library, Bible library, books and curricula, eLearning
+  journey. All six pass the basic size and aspect-ratio checks.
+- [ ] Verify a new user can reach the eLearning journey from within the
+  installed app before including image 6. The public journey responds at
+  `/elearning/`, but its discoverability from the app launch is still open.
+  The first five images can be used independently.
+- [ ] Keep the owner's offline article capture as evidence of a rendered
+  saved copy. The full signed-build cold-launch and offline test remains open.
 - [ ] Owner approves full copy. Confirm Education category and monitored support
   email/website in Console; these were previously reported configured.
 - [x] Owner chose all available countries for eventual launch on 2026-11-28.
@@ -109,8 +110,15 @@ name/short/full description; recheck official requirements at upload time.
 
 - [ ] Inventory actual app/site data and purposes, including profile, learning,
   logs, local reading, embedded media and service-provider processing.
-- [ ] Verify live Analytics behavior; legacy tag presence alone does not prove
-  current collection. Inspect OneSignal identifiers and account association.
+- [ ] Verify Analytics network behavior. The public eLearning HTML still
+  references the legacy Analytics script. The tag alone does not establish
+  that Google receives or processes pageviews.
+- [ ] Confirm OneSignal behavior in the signed app. Code sends a OneSignal
+  identifier to the site, can save it under a signed-in account's profile,
+  and can update notification tags at OneSignal. Account deletion removes
+  the local profile. Provider-side cleanup was not found in that handler.
+- [ ] Include eLearning preferences, progress and quiz activity in the inventory.
+  The journey endpoint writes stage and avatar preferences for signed-in users.
 - [ ] Verify actual hosting backup/log retention and mailbox retention with
   the owner/providers. Do not invent durations or promise immediate erasure.
 - [ ] Verify account deletion against all related data and actual deployed
@@ -179,9 +187,7 @@ separate decision against Guideline 4.2.
 
 ## Next action and evidence log
 
-Next: compare saved Console artwork and review full listing copy and browser
-capture candidates. Continue the privacy audit; signed code-2 acceptance remains
-separate from browser capture preparation.
+Next: confirm hosting/mail retention and verify provider-side deletion before finalizing PR #262. Keep recruiting while the listing and disclosures are prepared.
 
 | Date | Evidence / decision |
 | --- | --- |
