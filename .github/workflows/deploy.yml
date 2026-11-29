@@ -65,3 +65,28 @@ jobs:
     with:
       commit_sha: ${{ needs.build.outputs.commit_sha }}
       artifact_run_id: ${{ github.run_id }}
+
+  prune-artifacts:
+    name: Prune superseded production artifacts
+    needs: deploy
+    if: github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Delete superseded release artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! node scripts/ci/prune-production-artifacts.mjs "$GITHUB_REPOSITORY" --apply; then
+            echo "::warning::Production deployed successfully, but artifact cleanup did not finish."
+            exit 1
+          fi
