@@ -27,7 +27,7 @@ discovered code/config fixes need their own scoped plan.
 | Download failures | Some volunteers saw Item not found; propagation/cache is a hypothesis, not a confirmed cause |
 | Domain association | Previously verified HTTP 200, application/json, no redirect; Play ownership verification reported complete |
 | Dashboard | Owner reports 8/11 complete; privacy, Data safety and store listing remain |
-| PR #259 | [Association/config and install controls](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/259): open; latest frontend CI stopped at artifact upload because of the storage quota |
+| PR #259 | [Association/config and install controls](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/259): open; branch updated from main after artifact quota failure. [Fresh CI](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/46254276560) |
 | PR #260 | [Storage/CI work](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/260): merged; [production run](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/46159198270) failed at artifact upload, before deploy and cleanup |
 | PR #262 | [Policy pages and artwork references](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/262): last checked open, draft; local build/browser checks passed, GitHub frontend job skipped |
 
@@ -91,10 +91,9 @@ name/short/full description; recheck official requirements at upload time.
   `analysis/pwa-store/play-listing/` in this order: learning overview, hymn
   audio and text, hymn library, Bible library, books and curricula, eLearning
   journey. All six pass the basic size and aspect-ratio checks.
-- [ ] Verify a new user can reach the eLearning journey from within the
-  installed app before including image 6. The public journey responds at
-  `/elearning/`, but its discoverability from the app launch is still open.
-  The first five images can be used independently.
+- [x] Owner confirmed the eLearning journey has no link from Home. Use the
+  first five images for the initial listing. Keep image 6 for a future update
+  once a new user can reach the journey from within the installed app.
 - [ ] Keep the owner's offline article capture as evidence of a rendered
   saved copy. The full signed-build cold-launch and offline test remains open.
 - [ ] Owner approves full copy. Confirm Education category and monitored support
@@ -207,3 +206,17 @@ Next: confirm hosting/mail retention and verify provider-side deletion before fi
 - [Account deletion](https://support.google.com/googleplay/android-developer/answer/13327111)
 - [Audience and children](https://support.google.com/googleplay/android-developer/answer/9867159)
 - [Publishing controls](https://support.google.com/googleplay/android-developer/answer/9859654)
+
+### Owner and hosting follow-up
+
+AwardSpace documents weekly automatic backups and Backup Manager access for
+paid plans. Its traffic statistics documentation lists six months for the
+traffic statistics system. Confirm the actual hosting plan, whether database
+snapshots exist, and raw access/error log retention before publishing a policy.
+Check separately for manual database exports and support mailbox retention.
+
+For push, check whether any live feature uses the account linkage. If it is
+unused, prefer removing the account-linking path while retaining SDK
+initialization and the root service worker. If account-specific notification
+preferences are in use, plan an authenticated, tested flow and provider-side
+cleanup. Existing identifiers and provider records need separate verification.
