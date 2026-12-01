@@ -58,6 +58,10 @@ endif;
             </li>
         </ul>
         <!-- Social buttons -->
+        <ul class="list-inline text-center mb-3">
+            <li class="list-inline-item"><a class="text-white text-decoration-underline" href="/privacy.php">سياسة الخصوصية</a></li>
+            <li class="list-inline-item"><a class="text-white text-decoration-underline" href="/delete-account.php">حذف الحساب</a></li>
+        </ul>
 
     </div>
     <!-- Footer Elements -->
