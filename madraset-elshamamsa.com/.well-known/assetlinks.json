@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.madrasetelshamamsa.app",
+      "sha256_cert_fingerprints": [
+        "16:56:F4:64:01:54:00:BF:F2:9E:C7:91:7B:67:C9:FC:5E:E0:49:00:C4:D5:CF:11:C3:A3:F3:35:09:75:30:47",
+        "16:B3:62:A3:CD:BC:C8:B9:45:D5:2D:F7:81:DA:72:BF:08:00:83:C8:02:AC:84:94:12:AC:77:F0:82:72:AF:B4",
+        "62:C7:26:06:58:C1:F5:8A:7A:27:B5:82:8A:9E:BC:FD:7A:65:64:23:BE:97:1D:FD:8F:7A:CD:E4:CD:3F:65:24"
+      ]
+    }
+  }
+]

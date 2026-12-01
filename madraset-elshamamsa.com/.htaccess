@@ -74,6 +74,12 @@
 </Files>
 
 # AwardSpace's default MIME table differs from the local Apache image.
+<If "%{REQUEST_URI} == '/manifest.json'">
+    ForceType application/manifest+json
+</If>
+<If "%{REQUEST_URI} == '/.well-known/assetlinks.json'">
+    ForceType application/json
+</If>
 <If "%{REQUEST_URI} =~ m#^/(?:pwa/(?:client|lesson)\.js|js/(?:recent-history\.js|2025/mdb\.umd\.min\.js)|pwa/versioned/(?:client|lesson|recent-history)\.[a-f0-9]{64}\.js)$#">
     ForceType application/javascript
 </If>

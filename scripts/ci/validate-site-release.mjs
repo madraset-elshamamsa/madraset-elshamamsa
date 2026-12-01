@@ -47,6 +47,13 @@ function validateInstallScreenshots(releaseDir) {
   }
 }
 
+function validateAssociationDirectory(directory) {
+  const [file, ...otherEntries] = readdirSync(directory, { withFileTypes: true });
+  if (file?.name !== 'assetlinks.json' || !file.isFile() || otherEntries.length) {
+    throw new Error('Unexpected hidden release path in .well-known (expected only assetlinks.json)');
+  }
+}
+
 // Hidden-file artifact uploads are enabled only after this allowlist check.
 export function validateSiteRelease(releaseDir) {
   if (!lstatSync(releaseDir).isDirectory()) throw new Error('Release must be a directory');
@@ -55,6 +62,10 @@ export function validateSiteRelease(releaseDir) {
       const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
       if (isLocalPlaygroundPath(relativePath)) {
         throw new Error(`Local playground path in production release: ${relativePath}`);
+      }
+      if (relativePath === '.well-known' && entry.isDirectory()) {
+        validateAssociationDirectory(path.join(directory, entry.name));
+        continue;
       }
       if (entry.name.startsWith('.') && relativePath !== '.htaccess') {
         throw new Error(`Unexpected hidden release path: ${relativePath}`);
@@ -77,5 +88,5 @@ export function validateSiteRelease(releaseDir) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.length !== 3) throw new Error('Usage: validate-site-release.mjs <release-dir>');
   validateSiteRelease(process.argv[2]);
-  process.stdout.write('Site release validated (.htaccess included; other hidden paths rejected).\n');
+  process.stdout.write('Site release validated (only .htaccess and optional .well-known/assetlinks.json allowed as hidden paths).\n');
 }
