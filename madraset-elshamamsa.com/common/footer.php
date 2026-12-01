@@ -19,7 +19,6 @@ endif;
     <!-- Footer Elements -->
     <div>
         <!-- Social buttons -->
-
         <ul class="list-unstyled list-inline text-center">
             <li class="list-inline-item">
                 <a class="btn btn-primary btn-lg btn-floating lift-landkit" role="button"

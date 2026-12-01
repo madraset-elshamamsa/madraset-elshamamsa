@@ -1,6 +1,6 @@
 # Offline PWA implementation plan
 
-> Last updated: 2026-11-27 | Status: Phase 3 shipped; owner reports real-device web acceptance complete. Store packaging in progress.
+> Last updated: 2026-11-18 | Status: Phase 1 deployed. Phase 2 verified locally and pending live acceptance.
 
 ## Scope
 
@@ -334,46 +334,6 @@ tracker as each store task is completed; this section remains the phase scope.
   App Store wrapper separately against Apple's minimum-functionality rule.
   [App Review Guideline 4.2](https://developer.apple.com/app-store/review/guidelines/#minimum-functionality)
 
-### Play packaging checkpoint (2026-11-27)
-
-- The owner reports Android code 2 installs and launches successfully. The
-  sharper, padded splash artwork is included in that signed build.
-- Versioned CDN icons (`icon-192x192-v2.png`, `icon-256x256-v2.png`,
-  `icon-384x384-v2.png`, and `icon-512x512-v2.png`) were uploaded and their
-  public response hashes checked. This change records the manifest and web
-  splash references already manually deployed by the owner. Keep manifest
-  identity, scope, launch URL, root worker, offline reading, and push unchanged.
-- Play domain ownership was verified after the owner's manual MIME fix.
-  PR #259 separately carries the durable association/header configuration
-  and wrapper install-control suppression. Do not treat this policy/artwork
-  change as deployment of those files.
-- Draft public pages are `/privacy.php` and `/delete-account.php`, linked
-  from the footer. The deletion page guides readers to the existing
-  `/myAccount.php?q=myInformation` flow or the monitored support mailbox;
-  it does not add another deletion endpoint. Email ownership is not verified
-  at signup, birthday is optional, and profile place is country/continent
-  selection rather than precise geolocation.
-- The owner keeps one manual database backup for disaster recovery and
-  replaces it weekly. Provider log and snapshot retention are unconfirmed.
-- PR #266 retired the legacy account link for OneSignal identifiers. After
-  manual deployment, both retired PHP URLs returned 404 and the root worker
-  returned 200 with JavaScript. This verifies those public responses. Live push
-  behavior and historical identifier retention still need separate checks.
-  A fresh homepage request still referenced the old bundle that calls the
-  retired endpoint. Publish the compiled CDN assets before uploading the
-  matching site `build/manifest.json`, then recheck the live bundle. The
-  production run for #266 stopped at the artifact storage quota.
-- Before finalizing disclosures or Data safety, verify how account deletion
-  covers progress, quiz attempts and saved items. The handler explicitly
-  deletes sessions, the account and four learning tables. Check applied
-  database constraints and the treatment of any remaining associated data.
-  Verify practices for children’s accounts and check live third-party requests,
-  including the legacy Analytics tag in `common/head-includes.php`.
-- After a reviewed merge and separately authorized deployment, check both
-  public pages while signed out and verify the existing deletion flow with
-  a disposable account. Do not perform destructive production checks here.
-  Check existing browser PWA installs still launch and refresh artwork.
-  Store submission remains a separate authorization.
 ## Follow-up · Offline learner progress
 
 The [learning journey endpoint](../../madraset-elshamamsa.com/api/endpoints/elearning/learning_journey.php)

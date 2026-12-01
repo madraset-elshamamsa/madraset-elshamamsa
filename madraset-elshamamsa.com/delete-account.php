@@ -24,10 +24,10 @@ $requestEmail = 'mailto:contactus@madraset-elshamamsa.com?subject=' . rawurlenco
                 <p><a href="<?= htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') ?>">سجّل الدخول لفتح بياناتك</a>
                     أو <a href="<?= htmlspecialchars($accountSettings, ENT_QUOTES, 'UTF-8') ?>">افتح بياناتك لو أنت مسجّل الدخول</a>.</p>
 
-                <h2 class="h4 mt-4">لو مش قادر تدخل على حسابك</h2>
-                <p>ابعث طلب حذف الحساب إلى <a href="<?= htmlspecialchars($requestEmail, ENT_QUOTES, 'UTF-8') ?>" dir="ltr">contactus@madraset-elshamamsa.com</a>
-                    أو استخدم <a href="/contactus.php">نموذج التواصل</a> واكتب إنك عايز تحذف حسابك.</p>
-                <p>اذكر البريد الإلكتروني المرتبط بالحساب عشان نقدر نتابع معاك ونتأكد من ملكيتك للحساب. ما تبعتش كلمة المرور.</p>
+                <h2 class="h4 mt-4">اطلب الحذف من غير تسجيل دخول</h2>
+                <p>ابعث طلب حذف الحساب والبيانات المرتبطة به إلى <a href="<?= htmlspecialchars($requestEmail, ENT_QUOTES, 'UTF-8') ?>" dir="ltr">contactus@madraset-elshamamsa.com</a>
+                    أو استخدم <a href="/contactus.php">نموذج التواصل</a>. تقدر تتواصل معانا بنفس الطريقة لو كنت حذفت الحساب بالفعل وعايز تتابع حذف بياناتك.</p>
+                <p>اذكر البريد الإلكتروني المرتبط بالحساب عشان نقدر نتابع معاك. ممكن نطلب معلومات إضافية للتحقق من ملكيتك للحساب. ما تبعتش كلمة المرور.</p>
 
                 <p>بعد تأكيد الحذف، هتفقد الوصول للحساب وتنتهي جلسات تسجيل الدخول المرتبطة به. راجع <a href="/privacy.php">سياسة الخصوصية</a> لمعرفة تفاصيل البيانات.</p>
             </article>
