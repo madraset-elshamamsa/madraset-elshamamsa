@@ -1,6 +1,6 @@
 # Store distribution checklist
 
-> Last updated: 2026-12-01 | Status: Policy pages live. Play Console app setup is 9/11 complete.
+> Last updated: 2026-12-01 | Status: Play Console app setup is 10/11 complete. Data safety is saved as a draft.
 
 ## How to use this tracker
 
@@ -26,7 +26,7 @@ discovered code/config fixes need their own scoped plan.
 | Internal test | Previously inspected Active; owner reports a newly added tester succeeded on retry |
 | Download failures | Some volunteers saw Item not found; propagation/cache is a hypothesis, not a confirmed cause |
 | Domain association | Previously verified HTTP 200, application/json, no redirect; Play ownership verification reported complete |
-| Dashboard | 9/11 complete. Store listing complete. Privacy policy and Data safety remain open. Closed testing is locked, with 0 closed-track opt-ins. |
+| Dashboard | 10/11 complete. Store listing and privacy policy complete. Data safety is saved as a draft. Closed testing is locked, with 0 closed-track opt-ins. |
 | PR #259 | [Association/config and install controls](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/259): merged |
 | PR #260 | [Storage/CI work](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/260): merged; artifact upload and cleanup succeeded in the #262 production run |
 | PR #262 | [Policy pages and legacy Analytics removal](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/262): merged and live. [Production run](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/46707362789) |
@@ -43,7 +43,7 @@ Home Screen installation on iPhone/iPad. There is no staging environment.
 | 1 | Establish baseline and tracker | Prepared | Codex | This document, linked from PWA plan, reviewed documentation PR |
 | 2 | Finish listing materials | Console setup complete | Codex + owner | Dashboard marks the store listing complete. Closed-track countries are selected in task 6. |
 | 3 | Audit privacy/deletion | In progress | Codex + owner | Data inventory, processor behavior, retention facts and deletion coverage |
-| 4 | Finalize policy and Data safety | Web pages live; Console pending | Codex + owner | Save privacy URL and complete Data safety with the public deletion URL and verified declarations |
+| 4 | Finalize policy and Data safety | Privacy URL saved; Data safety drafted | Codex + owner | Resolve embedded media and push declarations, then finalize Data safety |
 | 5 | Verify deployment and signed build | Web deploy verified; device checks remain | Codex + owner | Successful production run, public link checks, signed-build acceptance evidence |
 | 6 | Prepare closed test | Locked until app setup is complete | Codex + owner | Tester instructions, selected countries, draft release and review authorization |
 | 7 | Run qualifying closed test | Not started | Owner + volunteers | 12+ continuous opt-ins for 14 days, real use/feedback, console eligibility |
@@ -131,8 +131,20 @@ name/short/full description; recheck official requirements at upload time.
   and [account deletion instructions](https://madraset-elshamamsa.com/delete-account.php).
   The public deletion page explains the in-account flow and the monitored
   mailbox alternative. The policy records the owner-managed weekly backup.
-- [ ] Save the live privacy policy URL under Set privacy policy in Play Console.
-  The Console field was blank on 2026-12-01.
+- [x] Save the live privacy policy URL under Set privacy policy in Play Console.
+  The dashboard marked it complete on 2026-12-01.
+- [x] Save Advertising ID as No. The signed code-2 bundle targets API 36
+  and does not declare the Android Advertising ID permission.
+- [x] Save a Data safety draft with the public deletion URL. Play Console
+  lists Data safety as the remaining dashboard setup item.
+- [ ] Verify embedded YouTube and SoundCloud handling and OneSignal's
+  child-directed configuration before finalizing Data safety. Console declares
+  every age group, including children under five. Standard YouTube and
+  SoundCloud iframes exist on live-content routes. OneSignal's terms set
+  parental-consent conditions for sending identifiers in child-directed apps.
+  See [YouTube embedding guidance](https://support.google.com/youtube/answer/171780),
+  [SoundCloud embed guidance](https://help.soundcloud.com/hc/en-us/articles/360004066174-General-Data-Protection-Regulation-GDPR),
+  and [OneSignal terms](https://onesignal.com/tos).
 - [ ] Prepare Data safety answers from the verified inventory, including SDKs.
   Unverified email is still user-supplied data; optional birthday is optional
   collection. Country/continent selection is not precise GPS collection.
@@ -187,11 +199,10 @@ separate decision against Guideline 4.2.
 
 ## Next action and evidence log
 
-Next: save `https://madraset-elshamamsa.com/privacy.php` in Set privacy policy.
-Complete Data safety, using `https://madraset-elshamamsa.com/delete-account.php`
-for the deletion request link. Once the dashboard shows app setup complete,
-prepare the closed track with the eligible internal bundle and existing
-volunteers for separate submission approval.
+Next: resolve the embedded media and push disclosures in the saved Data
+safety draft. Once the dashboard shows app setup complete, prepare the closed
+track with the eligible internal bundle and existing volunteers for separate
+submission approval.
 
 | Date | Evidence / decision |
 | --- | --- |
@@ -200,6 +211,7 @@ volunteers for separate submission approval.
 | 2026-11-28 | Draft copy checked: name 14, short description 68, full description 261 characters. Local artwork dimensions checked; older listing artwork needs comparison/replacement before upload. |
 | 2026-11-28 | Owner approved short description, requested website/browser screenshots, and chose all available launch countries. Three candidate JPEGs captured in external Edge; no Console settings or submissions changed. |
 | 2026-12-01 | PR #262 merged as `ba8a970`. Production CD and public policy checks passed. Play Console showed 9/11 complete, with privacy URL and Data safety pending. |
+| 2026-12-01 | Privacy URL and Advertising ID answers saved in Play Console. Dashboard showed 10/11. Data safety preview saved as a draft with the public deletion URL. |
 
 ## Related plan and official references
 
