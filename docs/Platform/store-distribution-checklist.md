@@ -1,6 +1,6 @@
 # Store distribution checklist
 
-> Last updated: 2026-11-29 | Status: Listing assets prepared locally; privacy and deletion audit underway.
+> Last updated: 2026-12-01 | Status: Policy pages live. Play Console app setup is 9/11 complete.
 
 ## How to use this tracker
 
@@ -19,17 +19,17 @@ discovered code/config fixes need their own scoped plan.
 
 | Item | State and evidence |
 | --- | --- |
-| Repository base | `origin/main` at `35818e5`; recheck before subsequent implementation |
+| Verified production baseline | `ba8a970` from PR #262; recheck `origin/main` before subsequent implementation |
 | Browser PWA acceptance | Owner reported existing Android, desktop, iPhone and iPad checks complete |
 | Android identity | `com.madrasetelshamamsa.app`; personal developer account |
 | Android release | Code 2, version 1.0.0, sharper splash; owner reports signed Play installation works |
 | Internal test | Previously inspected Active; owner reports a newly added tester succeeded on retry |
 | Download failures | Some volunteers saw Item not found; propagation/cache is a hypothesis, not a confirmed cause |
 | Domain association | Previously verified HTTP 200, application/json, no redirect; Play ownership verification reported complete |
-| Dashboard | Owner reports 8/11 complete; privacy, Data safety and store listing remain |
-| PR #259 | [Association/config and install controls](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/259): open; branch updated from main after artifact quota failure. [Fresh CI](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/46254276560) |
-| PR #260 | [Storage/CI work](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/260): merged; [production run](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/46159198270) failed at artifact upload, before deploy and cleanup |
-| PR #262 | [Policy pages and artwork references](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/262): last checked open, draft; local build/browser checks passed, GitHub frontend job skipped |
+| Dashboard | 9/11 complete. Store listing complete. Privacy policy and Data safety remain open. Closed testing is locked, with 0 closed-track opt-ins. |
+| PR #259 | [Association/config and install controls](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/259): merged |
+| PR #260 | [Storage/CI work](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/260): merged; artifact upload and cleanup succeeded in the #262 production run |
+| PR #262 | [Policy pages and legacy Analytics removal](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/262): merged and live. [Production run](https://github.com/madraset-elshamamsa/madraset-elshamamsa/actions/runs/46707362789) |
 
 Preserve browser installation, manifest ID `/`, scope
 `https://madraset-elshamamsa.com/`, start URL `/?pwa_launch=1`, root
@@ -41,11 +41,11 @@ Home Screen installation on iPhone/iPad. There is no staging environment.
 | Order | Task | Status | Owner | Exit evidence |
 | --- | --- | --- | --- | --- |
 | 1 | Establish baseline and tracker | Prepared | Codex | This document, linked from PWA plan, reviewed documentation PR |
-| 2 | Finish listing materials | In progress | Codex + owner | Approved Arabic copy, valid assets, signed-build screenshots, countries selected |
+| 2 | Finish listing materials | Console setup complete | Codex + owner | Dashboard marks the store listing complete. Closed-track countries are selected in task 6. |
 | 3 | Audit privacy/deletion | In progress | Codex + owner | Data inventory, processor behavior, retention facts and deletion coverage |
-| 4 | Finalize policy and Data safety | Blocked by 3 | Codex + owner | Reviewed PR #262 and consistent draft declarations |
-| 5 | Prepare web deployment | Pending | Codex + owner | Exact file list, dependencies, rollback, separate authorization and live checks |
-| 6 | Prepare closed test | Pending | Codex + owner | App setup complete, tester instructions, countries and review authorization |
+| 4 | Finalize policy and Data safety | Web pages live; Console pending | Codex + owner | Save privacy URL and complete Data safety with the public deletion URL and verified declarations |
+| 5 | Verify deployment and signed build | Web deploy verified; device checks remain | Codex + owner | Successful production run, public link checks, signed-build acceptance evidence |
+| 6 | Prepare closed test | Locked until app setup is complete | Codex + owner | Tester instructions, selected countries, draft release and review authorization |
 | 7 | Run qualifying closed test | Not started | Owner + volunteers | 12+ continuous opt-ins for 14 days, real use/feedback, console eligibility |
 | 8 | Apply for production access | Blocked by 7 | Owner | Accurate testing/readiness answers, separate authorized application, Google decision |
 | 9 | Production release | Not started | Owner | Separate submission/rollout approval, monitoring and rollback readiness |
@@ -103,19 +103,20 @@ name/short/full description; recheck official requirements at upload time.
   Console country settings have not been changed. Closed-track countries still
   need explicit selection. Internal tests ignore country targeting; closed tests
   do not.
-- [ ] Finalize listing draft; submit only with separate authorization.
+- [x] Play Console marks store listing setup complete as of 2026-12-01.
 
 ### 3–4. Privacy, deletion and Data safety
 
 - [ ] Inventory actual app/site data and purposes, including profile, learning,
   logs, local reading, embedded media and service-provider processing.
-- [ ] Verify Analytics network behavior. The public eLearning HTML still
-  references the legacy Analytics script. The tag alone does not establish
-  that Google receives or processes pageviews.
-- [ ] Confirm OneSignal behavior in the signed app. Code sends a OneSignal
-  identifier to the site, can save it under a signed-in account's profile,
-  and can update notification tags at OneSignal. Account deletion removes
-  the local profile. Provider-side cleanup was not found in that handler.
+- [x] Remove retired Universal Analytics and its policy paragraph. Fresh
+  production HTML sampled on 2026-12-01 no longer references the retired
+  script. The canonical home URL still served an older Cloudflare cache entry
+  at verification. GA4 reporting remains unverified.
+- [x] Remove legacy OneSignal account linkage in
+  [PR #266](https://github.com/madraset-elshamamsa/madraset-elshamamsa/pull/266).
+  Continue to include OneSignal web push in the data inventory, and verify
+  subscription behavior in the signed app.
 - [ ] Include eLearning preferences, progress and quiz activity in the inventory.
   The journey endpoint writes stage and avatar preferences for signed-in users.
 - [ ] Verify actual hosting backup/log retention and mailbox retention with
@@ -126,9 +127,12 @@ name/short/full description; recheck official requirements at upload time.
   Do not execute SQL or delete live accounts as part of this audit.
 - [ ] Assess children’s account/data practices against declared age groups;
   parent-operated accounts alone do not settle the requirements.
-- [ ] Finalize PR #262 disclosures and public deletion instructions. Existing
-  deletion remains `/myAccount.php?q=myInformation`; the new public page
-  explains that flow and the monitored mailbox alternative.
+- [x] Publish and verify the [privacy policy](https://madraset-elshamamsa.com/privacy.php)
+  and [account deletion instructions](https://madraset-elshamamsa.com/delete-account.php).
+  The public deletion page explains the in-account flow and the monitored
+  mailbox alternative. The policy records the owner-managed weekly backup.
+- [ ] Save the live privacy policy URL under Set privacy policy in Play Console.
+  The Console field was blank on 2026-12-01.
 - [ ] Prepare Data safety answers from the verified inventory, including SDKs.
   Unverified email is still user-supplied data; optional birthday is optional
   collection. Country/continent selection is not precise GPS collection.
@@ -136,13 +140,10 @@ name/short/full description; recheck official requirements at upload time.
 
 ### 5. Deployment and signed-build acceptance
 
-- [ ] Reconcile deployed manual changes with #259/#262 and record exact release
-  revision/files. Do not assume an open PR is merged or deployed in full.
-- [ ] Before merging, inspect whether workflows trigger automatic production
-  deployment. Do not merge into a deployment trigger without authorization.
-- [ ] Prepare backups of affected server files and a same-path restoration
-  procedure; obtain deployment authorization. CI repair remains deferred,
-  so any manual deployment must have an explicit file list and verification.
+- [x] Verify the authorized production deployment of PR #262. GitHub Actions
+  uploaded both artifacts, deployed to AwardSpace, passed smoke checks and
+  completed artifact cleanup. Both public pages returned HTTP 200, and the
+  fresh homepage response contained both footer links.
 - [ ] Check privacy/deletion links signed out and verify a disposable-account
   deletion only with explicit authorization for that destructive test.
 - [ ] Verify signed Play build: cold launch without toolbar, deep links,
@@ -186,7 +187,11 @@ separate decision against Guideline 4.2.
 
 ## Next action and evidence log
 
-Next: confirm hosting/mail retention and verify provider-side deletion before finalizing PR #262. Keep recruiting while the listing and disclosures are prepared.
+Next: save `https://madraset-elshamamsa.com/privacy.php` in Set privacy policy.
+Complete Data safety, using `https://madraset-elshamamsa.com/delete-account.php`
+for the deletion request link. Once the dashboard shows app setup complete,
+prepare the closed track with the eligible internal bundle and existing
+volunteers for separate submission approval.
 
 | Date | Evidence / decision |
 | --- | --- |
@@ -194,6 +199,7 @@ Next: confirm hosting/mail retention and verify provider-side deletion before fi
 | 2026-11-28 | Website manifest used as listing-copy source; no PWA identity changes proposed. |
 | 2026-11-28 | Draft copy checked: name 14, short description 68, full description 261 characters. Local artwork dimensions checked; older listing artwork needs comparison/replacement before upload. |
 | 2026-11-28 | Owner approved short description, requested website/browser screenshots, and chose all available launch countries. Three candidate JPEGs captured in external Edge; no Console settings or submissions changed. |
+| 2026-12-01 | PR #262 merged as `ba8a970`. Production CD and public policy checks passed. Play Console showed 9/11 complete, with privacy URL and Data safety pending. |
 
 ## Related plan and official references
 
@@ -213,10 +219,7 @@ AwardSpace documents weekly automatic backups and Backup Manager access for
 paid plans. Its traffic statistics documentation lists six months for the
 traffic statistics system. Confirm the actual hosting plan, whether database
 snapshots exist, and raw access/error log retention before publishing a policy.
-Check separately for manual database exports and support mailbox retention.
-
-For push, check whether any live feature uses the account linkage. If it is
-unused, prefer removing the account-linking path while retaining SDK
-initialization and the root service worker. If account-specific notification
-preferences are in use, plan an authenticated, tested flow and provider-side
-cleanup. Existing identifiers and provider records need separate verification.
+The owner reported keeping one manual disaster-recovery database export and
+replacing it weekly. Hosting-managed copies, raw logs and mailbox retention
+remain unverified. Existing push identifiers and provider records need
+separate verification.
