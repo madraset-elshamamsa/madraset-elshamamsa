@@ -1,7 +1,6 @@
 <?php
 /* Use new MDB package */
 $useMdbNew = 1;
-$skipPageAnalytics = true;
 include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 header('Referrer-Policy: no-referrer');
 // Close connection to DB
