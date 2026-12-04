@@ -1,9 +1,7 @@
-import { currentSubscription, enableNotifications } from '../js/onesignal.js';
-
-const key = 'bell-retry-after';
+const key = 'bell-preview-subscription-v2';
 const retryDelay = 24 * 60 * 60 * 1000;
 
-export function mountNotificationBell() {
+export function mountNotificationPreview() {
   const root = document.createElement('aside');
   root.lang = 'ar';
   root.dir = 'rtl';
@@ -52,8 +50,7 @@ export function mountNotificationBell() {
     subscribe.hidden = !['eligible', 'subscribed'].includes(decision);
     subscribe.textContent = decision === 'subscribed' ? 'إلغاء الاشتراك' : 'عايز أشترك';
     status.textContent = decision === 'later' ? 'تقدر تحاول تاني ' + new Date(Number(saved)).toLocaleString('ar-EG', {dateStyle:'short', timeStyle:'short'}) :
-      decision === 'error' ? 'تعذّر التأكد من الاشتراك. جرّب تاني.' :
-      decision === 'subscribed' ? 'أنت مشترك في الإشعارات.' :
+      decision === 'subscribed' ? 'أنت مشترك في المعاينة.' :
       decision === 'eligible' ? 'هنبعت لك مرة في الأسبوع لحن أو آية أو كارتون.' : '';
     dismiss.textContent = decision === 'later' ? 'تمام' : 'مش دلوقتي';
     (decision ? status : month).focus();
@@ -64,24 +61,16 @@ export function mountNotificationBell() {
     form.reset();
     bell.focus();
   }
-  bell.onclick = async () => {
+  bell.onclick = () => {
     if (!panel.hidden) return close();
     try { saved = localStorage.getItem(key) ?? ''; } catch { /* Use session state. */ }
-    bell.disabled = true;
-    try {
-      const subscription = await currentSubscription();
-      decision = subscription ? 'subscribed' : Number(saved) > Date.now() ? 'later' : '';
-    } catch {
-      decision = 'error';
-    } finally {
-      bell.disabled = false;
-    }
+    decision = saved === 'subscribed' ? 'subscribed' : Number(saved) > Date.now() ? 'later' : '';
     panel.hidden = false;
     bell.setAttribute('aria-expanded', 'true');
     render();
   };
   dismiss.onclick = close;
-  root.onkeydown = event => { if (event.key === 'Escape' && !subscribe.disabled) close(); };
+  root.onkeydown = event => { if (event.key === 'Escape') close(); };
   form.onsubmit = event => {
     event.preventDefault();
     const now = new Date();
@@ -96,27 +85,14 @@ export function mountNotificationBell() {
     form.reset();
     render();
   };
-  subscribe.onclick = async () => {
-    subscribe.disabled = bell.disabled = dismiss.disabled = true;
-    try {
-      if (decision === 'subscribed') {
-        const subscription = await currentSubscription();
-        if (subscription && !await subscription.unsubscribe()) throw new Error('Unsubscribe failed');
-        close();
-      } else if (decision === 'eligible') {
-        if (await Notification.requestPermission() === 'granted') {
-          await enableNotifications();
-          decision = 'subscribed';
-          render();
-        } else {
-          status.textContent = 'الإشعارات مش مفعّلة. تقدر تغيّر الإذن من إعدادات المتصفح.';
-        }
-      }
-    } catch {
-      status.textContent = 'تعذّر تحديث الاشتراك. حدّث الصفحة وجرّب تاني.';
-    } finally {
-      subscribe.disabled = bell.disabled = dismiss.disabled = false;
-      if (panel.hidden) bell.focus();
+  subscribe.onclick = () => {
+    if (decision === 'subscribed') {
+      save('');
+      close();
+    } else if (decision === 'eligible') {
+      save('subscribed');
+      decision = 'subscribed';
+      render();
     }
   };
 }

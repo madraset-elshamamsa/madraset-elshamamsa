@@ -66,6 +66,28 @@ function setupCsrfAjaxHeaders() {
   });
 }
 
+function loadExternalScript(src, options = {}) {
+  const existingScript = document.querySelector(`script[src="${src}"]`);
+  if (existingScript) {
+    return Promise.resolve(existingScript);
+  }
+
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.async = options.async ?? false;
+    script.defer = options.defer ?? true;
+
+    if (options.id) {
+      script.id = options.id;
+    }
+
+    script.onload = () => resolve(script);
+    script.onerror = () => reject(new Error(`Failed to load script: ${src}`));
+    document.head.appendChild(script);
+  });
+}
+
 async function initializeSharedAssets() {
   const mdbApi = {
     ...mdbComponents,
@@ -96,10 +118,12 @@ async function initializeSharedAssets() {
 }
 
 async function initializeDeferredAssets() {
-  if ('Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator) {
-    const { mountNotificationBell } = await import('./notification-bell.js');
-    mountNotificationBell();
-  }
+  void import('../js/onesignal.js').catch(() => {});
+
+  void loadExternalScript('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js', {
+    id: 'onesignal-sdk',
+    defer: true,
+  }).catch(() => {});
 
   if (document.querySelector('.chatbot-toggler') && document.querySelector('.chatbot')) {
     await import('../chatbot/chatbot.js?v=1');
@@ -107,6 +131,13 @@ async function initializeDeferredAssets() {
 }
 
 async function bootstrapSharedAssets() {
+  if (['localhost', '127.0.0.1'].includes(location.hostname) &&
+      new URLSearchParams(location.search).has('notification-preview')) {
+    await initializeSharedAssets();
+    const { mountNotificationPreview } = await import('./notification-bell.js');
+    mountNotificationPreview();
+    return;
+  }
   void registerOfflineWorker().catch(() => {});
   await initializeSharedAssets();
 
