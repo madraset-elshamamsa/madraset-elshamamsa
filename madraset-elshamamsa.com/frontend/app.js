@@ -131,6 +131,13 @@ async function initializeDeferredAssets() {
 }
 
 async function bootstrapSharedAssets() {
+  if (['localhost', '127.0.0.1'].includes(location.hostname) &&
+      new URLSearchParams(location.search).has('notification-preview')) {
+    await initializeSharedAssets();
+    const { mountNotificationPreview } = await import('./notification-bell.js');
+    mountNotificationPreview();
+    return;
+  }
   void registerOfflineWorker().catch(() => {});
   await initializeSharedAssets();
 
