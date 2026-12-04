@@ -55,8 +55,6 @@ include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
                     <p class="lead fw-normal text-center">
                         <?php echo $pageDescription; ?>
                     </p>
-                    <p>إشعارات المدرسة اختيارية ومتاحة من سنّ ١٣ سنة. لما تطلب الاشتراك، بنسألك عن شهر وسنة ميلادك من غير ما نحفظهم. لو بتتمّ ١٣ السنة دي، تقدر تشترك من أول الشهر اللي بعد شهر ميلادك.</p>
-                    <p>لو الاشتراك مش متاح، الجرس هيعرض ميعاد المحاولة الجاية بعد ٢٤ ساعة. وتقدر في أي وقت تفتح الألحان والآيات وباقي الموقع.</p>
                 </div>
             </div>
         </section>
@@ -98,7 +96,9 @@ include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
                                     <span class="font-weight-bold">
                                         الجرس
                                     </span>
-                                    اللي تحت على الشمال، واختار شهر وسنة ميلادك ودوس «متابعة». لو الاشتراك متاح، دوس «عايز أشترك».
+                                    اللي على الشمال تحت في صفحة الموقع و بعدين (عايز أشترك)
+                                    <br>
+                                    <img class="img-fluid mx-md-2 m-3" alt="" src="https://assets.madraset-elshamamsa.com/images/notifications/BellSubscribe.jpg">
                                 </li>
                                 <li class="mt-4">
                                     دوس على
@@ -155,7 +155,9 @@ include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
                             <h2 class="text-nav fw-light">لو عايز تلغي اشتراكك في ال notifications</h2>
                             <ol>
                                 <li class="mt-4">
-                                    دوس على الجرس واختار «إلغاء الاشتراك». تقدر تلغي في أي وقت من غير ما تدخل سنّك.
+                                    دوس على الجرس و اختار (مش دلوقتي)
+                                    <br>
+                                    <img class="img-fluid mx-md-2 m-3" alt="" src="https://assets.madraset-elshamamsa.com/images/notifications/Unsubscribe.jpg">
                                 </li>
                             </ol>
                             <p class="note note-success my-5">
@@ -197,7 +199,9 @@ include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
                                     <span class="font-weight-bold">
                                         الجرس
                                     </span>
-                                    اللي تحت على الشمال، واختار شهر وسنة ميلادك ودوس «متابعة». لو الاشتراك متاح، دوس «عايز أشترك».
+                                    اللي على الشمال تحت في صفحة الموقع و بعدين (عايز أشترك)
+                                    <br>
+                                    <img class="img-fluid mx-md-2 m-3" alt="" src="https://assets.madraset-elshamamsa.com/images/notifications/BellSubscribe.jpg">
                                 </li>
                                 <li class="mt-4">
                                     دوس على
@@ -258,7 +262,9 @@ include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
                             <h2 class="text-nav fw-light">لو عايز تلغي اشتراكك في ال notifications</h2>
                             <ol>
                                 <li class="mt-4">
-                                    دوس على الجرس واختار «إلغاء الاشتراك». تقدر تلغي في أي وقت من غير ما تدخل سنّك.
+                                    دوس على الجرس و اختار (مش دلوقتي)
+                                    <br>
+                                    <img class="img-fluid mx-md-2 m-3" alt="" src="https://assets.madraset-elshamamsa.com/images/notifications/Unsubscribe.jpg">
                                 </li>
                             </ol>
                             <p class="note note-success my-5">
@@ -314,7 +320,9 @@ include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
                                     <span class="font-weight-bold">
                                         الجرس
                                     </span>
-                                    اللي تحت على الشمال، واختار شهر وسنة ميلادك ودوس «متابعة». لو الاشتراك متاح، دوس «عايز أشترك».
+                                    اللي على الشمال تحت في صفحة الموقع و بعدين (عايز أشترك)
+                                    <br>
+                                    <img class="img-fluid mx-md-2 m-3" alt="" src="https://assets.madraset-elshamamsa.com/images/notifications/BellSubscribe.jpg">
                                 </li>
                                 <li class="mt-4">
                                     دوس على
@@ -341,7 +349,9 @@ include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
                             <h2 class="text-nav fw-light">لو عايز تلغي اشتراكك في ال notifications</h2>
                             <ol>
                                 <li class="mt-4">
-                                    دوس على الجرس واختار «إلغاء الاشتراك». تقدر تلغي في أي وقت من غير ما تدخل سنّك.
+                                    دوس على الجرس و اختار (مش دلوقتي)
+                                    <br>
+                                    <img class="img-fluid mx-md-2 m-3" alt="" src="https://assets.madraset-elshamamsa.com/images/notifications/Unsubscribe.jpg">
                                 </li>
                             </ol>
                             <p class="note note-success my-5">
