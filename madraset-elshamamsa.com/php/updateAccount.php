@@ -2,6 +2,7 @@
 // Load security helpers
 require_once __DIR__ . '/security_helpers/db.php';
 require_once __DIR__ . '/security_helpers/security.php';
+require_once __DIR__ . '/security_helpers/age_check.php';
 
 // Set JSON response header
 header('Content-Type: application/json');
@@ -57,6 +58,9 @@ if (!$mail || !Security::isValidEmail($mail)) {
     echo json_encode(['message' => 'من فضلك اتأكد من صحة ال email', 'code' => 0]);
     exit();
 }
+
+// Under-13: the parent must tick the box on the form
+require_parent_consent($birthday, $data);
 
 // Check if date is empty and set to '0000-00-00' if it is
 if (empty($birthday) || !preg_match('/\d{4}-\d{2}-\d{2}/', $birthday)) {

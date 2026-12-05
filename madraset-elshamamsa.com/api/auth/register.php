@@ -7,6 +7,7 @@ require_once __DIR__ . '/../../php/security_helpers/db.php';
 require_once __DIR__ . '/../../php/security_helpers/security.php';
 require_once __DIR__ . '/../../php/security_helpers/SessionManager.php';
 require_once __DIR__ . '/../../php/security_helpers/csrf.php';
+require_once __DIR__ . '/../../php/security_helpers/age_check.php';
 
 header('Content-Type: application/json');
 
@@ -47,6 +48,9 @@ if (strlen($password) < 2) {
     echo json_encode(['message' => 'ال password لازم تكون على الأقل حرفين', 'code' => 0]);
     exit();
 }
+
+// Under-13: the parent must tick the box on the form
+require_parent_consent($birthday, $data);
 
 // Default date handling
 if (empty($birthday) || !preg_match('/\d{4}-\d{2}-\d{2}/', $birthday)) {
