@@ -81,6 +81,11 @@
         value="<?php if ($rowUser)
             echo esc_attr($rowUser['BirthDate']); ?>">
     <div class="invalid-feedback">من فضلك اتأكد من تاريخ الميلاد</div>
+    <div id="parentConsentWrap" class="form-check mt-3 d-none">
+        <input class="form-check-input" type="checkbox" value="1" id="parentConsent" name="parent_consent" disabled />
+        <label class="form-check-label" for="parentConsent">أنا ولي الأمر وبعمل الحساب ده لابني/بنتي</label>
+        <div class="invalid-feedback">ولي الأمر لازم يعلّم على المربع ده</div>
+    </div>
 </article>
 <!-- Grid column -->
 <div class="alert d-none mt-3 d-flex justify-content-between" role="alert" id="account-form-toast">

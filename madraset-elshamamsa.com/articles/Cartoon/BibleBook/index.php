@@ -21,6 +21,18 @@
 	<!-- Custom styles -->
 	<link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/shamamsa-mef-common.css" />
 
+	<!-- Google Analytics (GA4) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-3SSQY9N684"></script>
+	<script>
+	  window.dataLayer = window.dataLayer || [];
+	  function gtag(){dataLayer.push(arguments);}
+	  gtag('js', new Date());
+	  gtag('config', 'G-3SSQY9N684', {
+	    allow_google_signals: false,
+	    allow_ad_personalization_signals: false
+	  });
+	</script>
+
 
 	<title>كتاب كارتون الكتاب المقدس | مدرسة الشمامسة | كنيسة السيدة العذراء بالدقي </title>
 	<meta name="keywords" content="كتاب كارتون الكتاب المقدس، كارتون الكتاب المقدس pdf, كارتون الكتاب المقدس interactive">

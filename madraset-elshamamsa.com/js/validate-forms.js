@@ -267,3 +267,59 @@ function validateContactForm(event) {
     }
 
 }
+// Parent tick box for under-13 accounts (signup + account edit).
+// The box only shows when a birth date makes the user younger than 13 today.
+var PARENT_CONSENT_MIN_AGE = 13;
+var PARENT_CONSENT_MESSAGE = 'لو صاحب الحساب أصغر من 13 سنة، ولي الأمر لازم يعلّم على مربع الموافقة';
+
+function isUnderParentConsentAge(dateStr) {
+    if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr))
+        return false;
+    var parts = dateStr.split('-').map(Number);
+    if (parts[0] < 1900)
+        return false;
+    var today = new Date();
+    var limit = new Date(today.getFullYear() - PARENT_CONSENT_MIN_AGE, today.getMonth(), today.getDate());
+    var birth = new Date(parts[0], parts[1] - 1, parts[2]);
+    return birth > limit;
+}
+
+function setParentConsentVisible(show) {
+    var wrap = document.getElementById('parentConsentWrap');
+    var box = document.getElementById('parentConsent');
+    if (!wrap || !box)
+        return;
+    wrap.classList.toggle('d-none', !show);
+    box.disabled = !show;
+    box.required = show;
+    if (!show)
+        box.checked = false;
+}
+
+function syncParentConsent() {
+    var birthday = document.getElementById('birthday');
+    setParentConsentVisible(!!birthday && isUnderParentConsentAge(birthday.value));
+}
+
+function parentConsentMissing() {
+    var birthday = document.getElementById('birthday');
+    if (!birthday || !isUnderParentConsentAge(birthday.value))
+        return false;
+    var box = document.getElementById('parentConsent');
+    return !box || !box.checked;
+}
+
+(function () {
+    function initParentConsent() {
+        var birthday = document.getElementById('birthday');
+        if (!birthday || !document.getElementById('parentConsentWrap'))
+            return;
+        birthday.addEventListener('input', syncParentConsent);
+        birthday.addEventListener('change', syncParentConsent);
+        syncParentConsent();
+    }
+    if (document.readyState === 'loading')
+        document.addEventListener('DOMContentLoaded', initParentConsent);
+    else
+        initParentConsent();
+})();

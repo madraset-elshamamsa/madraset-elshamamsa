@@ -75,6 +75,22 @@ echo '
 </script>
 ';
 
+if (empty($skipPageAnalytics)) {
+    echo '
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3SSQY9N684"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag(\'js\', new Date());
+  gtag(\'config\', \'G-3SSQY9N684\', {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false
+  });
+</script>
+';
+}
+
 echo '
 <!--FB share-->
 <script type="application/ld+json">

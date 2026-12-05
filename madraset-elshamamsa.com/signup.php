@@ -218,6 +218,18 @@ mysqli_close($db);
                     }
                 }
 
+                // Under 13: the parent ticks the box
+                if (parentConsentMissing()) {
+                    syncParentConsent();
+                    accountFormToast.classList.add('d-none');
+                    accountFormToast.classList.remove('alert-info');
+                    accountFormToast.classList.remove('alert-success');
+                    accountFormToast.classList.add('alert-danger');
+                    accountFormToastMessage.innerHTML = '<span class="fw-bold text-large"><i class="fas fa-exclamation-triangle me-3"></i>' + PARENT_CONSENT_MESSAGE + '<span>';
+                    accountFormToast.classList.remove('d-none');
+                    return false;
+                }
+
                 var place = document.getElementById('place').value;
                 if (!place) {
                     //toastr.error("من فضلك اتأكد من تاريخ الميلاد");
@@ -265,6 +277,7 @@ mysqli_close($db);
                     'password': password,
                     'place': place,
                     'birthday': date,
+                    'parent_consent': document.getElementById('parentConsent') && document.getElementById('parentConsent').checked ? '1' : '',
                     'csrf_token': document.getElementsByName('csrf_token')[0].value
                 };
                 $.ajax({
@@ -291,6 +304,7 @@ mysqli_close($db);
                                             window.location.href = 'https://madraset-elshamamsa.com';
                                     }
                                     else {
+                                        if (data.parent_consent_required) setParentConsentVisible(true);
                                         //toastr.error(data.message);
                                         accountFormToast.classList.add('d-none');
                                         accountFormToast.classList.remove('alert-info');
