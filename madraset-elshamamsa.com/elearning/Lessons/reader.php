@@ -55,6 +55,18 @@ if ($externalContentUrl) {
 
 $courseId = (int) $lesson['course_id'];
 
+// Kids lesson journey for Taqs KG (course 113): teacher preview only until the
+// lesson material is approved. Allowlist: lesson id + course + canonical content path.
+$kidsLessonMaterials = [
+    1127 => ['course' => 113, 'path' => 'elearning/taqs-kg/taqs-kg-altar.html', 'file' => 'taqs-kg-altar.json'],
+];
+$kidsLessonMaterialFile = null;
+if (isset($kidsLessonMaterials[$lessonId]) && ($_GET['preview'] ?? '') === 'kids'
+    && $kidsLessonMaterials[$lessonId]['course'] === $courseId
+    && ($lesson['content_path'] ?? '') === $kidsLessonMaterials[$lessonId]['path']) {
+    $kidsLessonMaterialFile = __DIR__ . '/../kids-lessons/' . $kidsLessonMaterials[$lessonId]['file'];
+}
+
 // --- Fetch ALL lessons in this course (for sidebar) ---
 $siblingsStmt = $db_pdo->prepare(
     'SELECT id, name, url, section_id, sort_order, content_path, estimated_minutes
@@ -431,7 +443,10 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                     </nav>
                 <?php endif; ?>
 
-                <?php if ($lessonContent): ?>
+                <?php if ($kidsLessonMaterialFile): ?>
+                    <?php require __DIR__ . '/../kids-lessons/activity.php'; ?>
+                    <details class="my-3"><summary>نص الدرس كاملًا</summary><?= $lessonContent ?></details>
+                <?php elseif ($lessonContent): ?>
                     <?php echo $lessonContent; /* trusted CDN content */ ?>
                     <?php if ($hasCompareRepairActivity): ?>
                         <?php echo $compareRepairContent; /* fixed repository activity fragment */ ?>
