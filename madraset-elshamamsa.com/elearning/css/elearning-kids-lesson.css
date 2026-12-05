@@ -168,3 +168,18 @@
 [data-mdb-theme=dark] .el-kids__progress { background: rgba(255, 255, 255, .14); }
 [data-mdb-theme=dark] .el-kids__chip.is-selected, [data-mdb-theme=dark] .el-kids__journey span.is-done { color: #2b1d00; }
 [data-mdb-theme=dark] .el-kids__sparkles i { color: #ffe082; }
+
+/* Photos from our articles: inside the doors, the "inside the haikal" gallery, and the lesson sticker */
+.el-kids__door-photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; margin-bottom: .4rem; }
+.el-kids__gallery { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+@media (max-width: 520px) { .el-kids__gallery { grid-template-columns: 1fr; } }
+.el-kids__figure { margin: 0; background: var(--k-soft); border-radius: 20px; padding: .5rem; box-shadow: 0 6px 0 rgba(0, 0, 0, .1); }
+.el-kids__figure .el-kids__photo { height: 230px; max-height: none; }
+.el-kids__figure figcaption { text-align: center; font: 800 1.2rem var(--k-display); color: var(--k-ink); padding: .5rem .3rem .2rem; }
+.el-kids__best { margin-top: .4rem; font-weight: 800; color: var(--k-ink); }
+#el-kids-lesson .el-kids__best p { margin: 0; }
+.el-kids__stars.is-still span { animation: none; }
+.el-kids__sticker { width: 9rem; height: 9rem; margin: .8rem auto; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; background: radial-gradient(circle at 30% 30%, #fffdf5, #ffe082); border: 5px dashed var(--k-gold); box-shadow: 0 8px 0 rgba(0, 0, 0, .15); transform: rotate(-8deg); animation: el-kids-sticker .9s cubic-bezier(.2, 1.6, .4, 1) both; }
+.el-kids__sticker svg { width: 4.4rem; height: 4.4rem; }
+.el-kids__sticker-text { font: 800 .95rem/1.2 var(--k-display); color: #3b2a00; text-align: center; padding: 0 .6rem; }
+@keyframes el-kids-sticker { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1) rotate(-8deg); } }
