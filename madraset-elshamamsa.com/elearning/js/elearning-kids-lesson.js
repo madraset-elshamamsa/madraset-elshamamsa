@@ -3,7 +3,8 @@
  * Content comes from the reviewed JSON in #el-kids-lesson-data; all text is set
  * with textContent. Sounds and confetti use the shared reader services so the
  * learner's sound setting and reduced-motion preference are respected.
- * Practice state stays in memory and never marks LMS completion.
+ * Practice state never marks LMS completion. The best star count and the
+ * lesson sticker are kept on this device only (localStorage).
  */
 (function () {
     'use strict';
@@ -34,10 +35,72 @@
         if (label) box.append(el('span', 'el-kids__label', label));
         return box;
     }
-    function photo() {
-        const img = el('img', 'el-kids__photo');
-        img.src = data.photo.src; img.alt = data.photo.alt; img.loading = 'lazy';
+    function photo(pic = data.photo, className = 'el-kids__photo') {
+        const img = el('img', className);
+        img.src = pic.src; img.alt = pic.alt; img.loading = 'lazy';
+        if (pic.position) img.style.objectPosition = pic.position;
         return img;
+    }
+
+    // ---------- extra sound effects (respect the learner's sound setting) ----------
+    let fxContext;
+    function fx(kind) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass || !window.ElearningDevicePreferences?.soundEnabled?.() || document.hidden) return;
+        try {
+            if (!fxContext || fxContext.state === 'closed') fxContext = new AudioContextClass();
+            const audio = fxContext;
+            if (audio.state === 'suspended') audio.resume();
+            const now = audio.currentTime;
+            const burst = (start, length, from, to, volume, q) => {
+                const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * length), audio.sampleRate);
+                const samples = buffer.getChannelData(0);
+                for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+                const source = audio.createBufferSource(); source.buffer = buffer;
+                const filter = audio.createBiquadFilter(); filter.type = 'bandpass'; filter.Q.value = q;
+                filter.frequency.setValueAtTime(from, start);
+                filter.frequency.exponentialRampToValueAtTime(to, start + length * .8);
+                const gain = audio.createGain();
+                gain.gain.setValueAtTime(.0001, start);
+                gain.gain.linearRampToValueAtTime(volume, start + Math.min(.12, length / 4));
+                gain.gain.exponentialRampToValueAtTime(.001, start + length);
+                source.connect(filter).connect(gain).connect(audio.destination);
+                source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
+                source.start(start); source.stop(start + length);
+            };
+            if (kind === 'whoosh') burst(now, .45, 300, 2400, .12, 1.2);
+            if (kind === 'applause') {
+                for (let i = 0; i < 28; i++) {
+                    const f = 900 + Math.random() * 1500;
+                    burst(now + Math.random() * 1.6, .06, f, f, .05 + Math.random() * .05, .8);
+                }
+            }
+        } catch { /* Sound effects are optional. */ }
+    }
+
+    // ---------- saved stars and sticker (this device only) ----------
+    const storeKey = `el-kids-lesson:${data.lessonId}`;
+    function loadSaved() {
+        try { return JSON.parse(localStorage.getItem(storeKey)) || {}; } catch { return {}; }
+    }
+    function saveStars(lit) {
+        const saved = loadSaved();
+        const next = { best: Math.max(saved.best || 0, lit), sticker: Boolean(saved.sticker || lit >= 2) };
+        try { localStorage.setItem(storeKey, JSON.stringify(next)); } catch { /* Private mode: keep going. */ }
+        return next;
+    }
+    function starRow(lit, animate) {
+        const stars = el('div', 'el-kids__stars');
+        for (let i = 0; i < 3; i++) stars.append(el('span', i < lit ? 'is-lit' : '', '⭐'));
+        if (!animate) stars.classList.add('is-still');
+        return stars;
+    }
+    function sticker() {
+        const s = data.review.sticker || {};
+        const box = el('div', 'el-kids__sticker');
+        box.insertAdjacentHTML('beforeend', ICONS[s.icon] || ICONS.haikal);
+        box.append(el('span', 'el-kids__sticker-text', s.text || data.title));
+        return box;
     }
 
     const ICONS = {
@@ -69,13 +132,15 @@
                 b.type = 'button';
                 b.insertAdjacentHTML('beforeend', ICONS[door.icon] || '');
                 b.append(document.createTextNode(door.name));
-                const reveal = el('span', 'el-kids__reveal', door.reveal);
+                const reveal = el('span', 'el-kids__reveal');
+                if (door.photo) reveal.append(photo(door.photo, 'el-kids__door-photo'));
+                reveal.append(document.createTextNode(door.reveal));
                 b.append(reveal);
                 b.setAttribute('aria-expanded', 'false');
                 b.addEventListener('click', () => {
                     if (b.classList.contains('is-open')) return;
                     b.classList.add('is-open'); b.setAttribute('aria-expanded', 'true');
-                    sound('correct');
+                    fx('whoosh'); sound('correct');
                 });
                 grid.append(b);
             });
@@ -86,6 +151,19 @@
             const box = card(step.label);
             if (step.photo) box.append(photo());
             step.notes.forEach(note => box.append(rich(el('div', 'el-kids__note'), note)));
+            return box;
+        },
+        gallery(step) {
+            const box = card(step.label);
+            if (step.text) box.append(el('p', 'el-kids__q', step.text));
+            const grid = el('div', 'el-kids__gallery');
+            step.items.forEach(item => {
+                const fig = el('figure', 'el-kids__figure');
+                fig.append(photo(item), el('figcaption', '', item.caption));
+                grid.append(fig);
+            });
+            box.append(grid);
+            if (step.credit) box.append(el('p', 'el-kids__credit', step.credit));
             return box;
         },
         flips(step) {
@@ -240,7 +318,7 @@
         [...journey.children].forEach((d, k) => d.classList.toggle('is-done', k <= current));
         prev.disabled = current === 0;
         next.hidden = current === data.steps.length - 1;
-        if (step.type === 'finish') { sound('complete'); celebrate(); }
+        if (step.type === 'finish') { sound('complete'); fx('applause'); celebrate(); }
         if (focus) stepHost.querySelector('button, .el-kids__q')?.focus?.({ preventScroll: false });
     }
     prev.addEventListener('click', () => goStep(current - 1, true));
@@ -257,7 +335,15 @@
         const badge = el('div', 'el-kids__badge', '?!'); badge.setAttribute('aria-hidden', 'true');
         const start = el('button', 'el-kids__btn is-gold', 'ابدأ 🚀'); start.type = 'button';
         start.addEventListener('click', () => reviewScreen(rules));
-        box.append(badge, start);
+        box.append(badge);
+        const saved = loadSaved();
+        if (saved.best) {
+            const best = el('div', 'el-kids__best');
+            best.append(el('p', '', 'أحسن نتيجة ليك:'), starRow(saved.best, false));
+            if (saved.sticker) best.append(sticker());
+            box.append(best);
+        }
+        box.append(start);
         return box;
     }
     function rules() {
@@ -324,14 +410,20 @@
         const box = card(lit >= 2 ? 'برافو!' : 'كمّل!');
         box.classList.add('el-kids__center');
         box.append(el('p', 'el-kids__q', lit === 3 ? 'شماس شاطر جداً! 🌟' : lit === 2 ? 'برافو! قرّبت توصل للقمة 💪' : 'ولا يهمك! ارجع للدرس وجرّب تاني 📖'));
-        const stars = el('div', 'el-kids__stars');
-        for (let i = 0; i < 3; i++) stars.append(el('span', i < lit ? 'is-lit' : '', '⭐'));
+        const stars = starRow(lit, true);
+        const saved = saveStars(lit);
         const again = el('button', 'el-kids__btn is-gold', 'العب تاني 🔁'); again.type = 'button';
         again.addEventListener('click', () => reviewScreen(welcome));
         const summary = el('p', '', `جاوبت ${arabicNumber(score)} من ${arabicNumber(total)} صح`);
         summary.style.fontSize = '1.25rem'; summary.style.fontWeight = '700';
-        box.append(stars, summary, again);
-        if (lit >= 2) celebrate();
+        box.append(stars, summary);
+        if (lit >= 2) {
+            box.append(el('p', 'el-kids__hint', '🎁 كسبت ستيكر الدرس!'), sticker());
+        } else if (saved.best) {
+            box.append(el('p', 'el-kids__hint', `أحسن نتيجة ليك لحد دلوقتي: ${'⭐'.repeat(saved.best)}`));
+        }
+        box.append(again);
+        if (lit >= 2) { fx('applause'); celebrate(); }
         return box;
     }
 
