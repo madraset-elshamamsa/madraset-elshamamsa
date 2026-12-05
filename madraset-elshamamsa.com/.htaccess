@@ -210,3 +210,18 @@
 # Disable directory listing
 ####################################################
 Options -Indexes
+
+# AwardSpace ignores the Options override above (production still served
+# "Index of /articles"), so send a request for a folder that has no index page
+# to the home page instead of listing its files. Files are untouched, so
+# /.well-known/assetlinks.json, /api/*, /pwa/* and every page keep working;
+# folders with their own index.php/index.html (/, /api/, /elearning/ ...) too.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} !^/$
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteCond %{REQUEST_FILENAME}/index.php !-f
+    RewriteCond %{REQUEST_FILENAME}/index.html !-f
+    RewriteCond %{REQUEST_FILENAME}/index.htm !-f
+    RewriteRule ^ / [R=302,L]
+</IfModule>
