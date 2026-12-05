@@ -8,6 +8,8 @@ Use Docker Compose as the default local development environment. It runs PHP,
 Apache, MySQL, phpMyAdmin, and the Vite dev server. The pinned Ask Zico Worker is an
 optional Compose profile; a normal PHP or frontend contribution does not require its credentials.
 
+If Docker is too heavy for your machine, [Local Preview Without Docker](local-preview.md) is a lighter option that uses PHP's built-in server and a local MySQL.
+
 For the current Ask Zico runtime boundary, caller roles, and maintenance workflow, see [Ask Zico Technical Overview](ask-zico-overview.md) and [Ask Zico Operations](ask-zico-operations.md). The assistant is launched; older private-beta terminology in historical records is not current operating guidance.
 
 This keeps setup small:
@@ -339,6 +341,7 @@ Ask Zico sessions:
 
 Laragon is still a valid alternative if you prefer native Windows services.
 Use it only if Docker is unavailable or too heavy for your machine.
+For the quickest no-Docker path (no Apache or virtual host setup), use the scripts in [Local Preview Without Docker](local-preview.md).
 
 Recommended Laragon shape:
 

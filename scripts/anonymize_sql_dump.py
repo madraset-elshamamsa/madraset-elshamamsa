@@ -28,10 +28,35 @@ SENSITIVE_TABLES = {
     "QuestionsAnswers",
     "QuestionsAnswersFeb20192",
     "ZayElKetab",
+    # Login sessions (tokens, IP addresses, user agents).
+    "sessions",
+    # eLearning learner, teacher and staff records.
+    "el_class_admission_state",
+    "el_class_roster",
+    "el_course_enrollments",
+    "el_gamification_preferences",
+    "el_journey_preferences",
+    "el_learner_profiles",
+    "el_learning_days",
+    "el_lesson_likes",
+    "el_lesson_shares",
+    "el_quiz_answers",
+    "el_quiz_attempts",
+    "el_staff_accounts",
+    "el_staff_audit",
+    "el_stage_achievements",
+    "el_teacher_class_access",
+    "el_teacher_course_access",
+    "el_user_badges",
+    "el_user_progress",
+    "el_weekly_progress",
+    # CMS editor accounts and their audit trail.
+    "cm_audit",
+    "cm_editorial_accounts",
 }
 
 INSERT_TABLE_PATTERN = re.compile(
-    r"(?is)^\s*(?:(?:--[^\n]*\n|\#[^\n]*\n|/\*.*?\*/\s*))*(?:INSERT|REPLACE)\s+(?:(?:LOW_PRIORITY|DELAYED|HIGH_PRIORITY)\s+)*(?:IGNORE\s+)?INTO\s+(?:`([^`]+)`|([A-Za-z0-9_]+))"
+    r"(?is)^\s*(?:(?:--[^\n]*\n|\#[^\n]*\n|/\*.*?\*/)\s*)*(?:INSERT|REPLACE)\s+(?:(?:LOW_PRIORITY|DELAYED|HIGH_PRIORITY)\s+)*(?:IGNORE\s+)?INTO\s+(?:`([^`]+)`|([A-Za-z0-9_]+))"
 )
 
 
