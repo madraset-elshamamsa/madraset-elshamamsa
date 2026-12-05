@@ -343,7 +343,7 @@ $zicoAvatarFullUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/Zico
     <script>
         window.MadrasetAssistantBeta = <?php echo json_encode($assistantConfig, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
     </script>
-    <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
+    <script src="https://madraset-elshamamsa.com/js/validate-forms.js?v=<?php echo @filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/validate-forms.js'); ?>"></script>
     <script src="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.js?v=<?php echo ASSISTANT_ASSET_REVISION; ?>" defer></script>
 </body>
 

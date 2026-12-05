@@ -2798,7 +2798,7 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
     <?php include 'common/script-includes.php'; ?>
 
     <!-- See https://developers.cloudflare.com/speed/optimization/content/rocket-loader/ignore-javascripts/ -->
-    <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
+    <script src="https://madraset-elshamamsa.com/js/validate-forms.js?v=<?php echo @filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/validate-forms.js'); ?>"></script>
 
     <!-- MDBootstrap Datatables  -->
     <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
@@ -3155,7 +3155,8 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
                 }
 
                 // Under 13: the parent ticks the box
-                if (parentConsentMissing()) {
+                // Guard: a stale cached validate-forms.js may lack this; the server (age_check.php) still enforces consent
+                if (typeof parentConsentMissing === 'function' && parentConsentMissing()) {
                     syncParentConsent();
                     accountFormToast.classList.add('d-none');
                     accountFormToast.classList.remove('alert-info');
@@ -3216,7 +3217,7 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
                             accountFormToastMessage.innerHTML = '<span class="fw-bold text-large"><i class="fas fa-check me-3"></i>' + "تم تحديث البيانات بنجاح" + '<span>';
                             accountFormToast.classList.remove('d-none');
                         } else {
-                            if (data.parent_consent_required) setParentConsentVisible(true);
+                            if (data.parent_consent_required && typeof setParentConsentVisible === 'function') setParentConsentVisible(true);
                             //toastr.error(data.message);
                             accountFormToast.classList.add('d-none');
                             accountFormToast.classList.remove('alert-info');
