@@ -126,7 +126,7 @@ mysqli_close($db);
     <?php include 'common/script-includes.php'; ?>
 
     <!-- See https://developers.cloudflare.com/speed/optimization/content/rocket-loader/ignore-javascripts/ -->
-    <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
+    <script src="https://madraset-elshamamsa.com/js/validate-forms.js?v=<?php echo @filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/validate-forms.js'); ?>"></script>
 
     <script>
         // Example starter JavaScript for disabling form submissions if there are invalid fields
@@ -219,7 +219,8 @@ mysqli_close($db);
                 }
 
                 // Under 13: the parent ticks the box
-                if (parentConsentMissing()) {
+                // Guard: a stale cached validate-forms.js may lack this; the server (age_check.php) still enforces consent
+                if (typeof parentConsentMissing === 'function' && parentConsentMissing()) {
                     syncParentConsent();
                     accountFormToast.classList.add('d-none');
                     accountFormToast.classList.remove('alert-info');
@@ -304,7 +305,7 @@ mysqli_close($db);
                                             window.location.href = 'https://madraset-elshamamsa.com';
                                     }
                                     else {
-                                        if (data.parent_consent_required) setParentConsentVisible(true);
+                                        if (data.parent_consent_required && typeof setParentConsentVisible === 'function') setParentConsentVisible(true);
                                         //toastr.error(data.message);
                                         accountFormToast.classList.add('d-none');
                                         accountFormToast.classList.remove('alert-info');

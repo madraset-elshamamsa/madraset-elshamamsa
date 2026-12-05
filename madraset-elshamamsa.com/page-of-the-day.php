@@ -299,7 +299,7 @@
 
     <!-- SCRIPTS -->
     <?php include 'common/script-includes.php'; ?>
-    <script src="https://madraset-elshamamsa.com/js/validate-forms.js"></script>
+    <script src="https://madraset-elshamamsa.com/js/validate-forms.js?v=<?php echo @filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/validate-forms.js'); ?>"></script>
 
     <script>
         var neededDay = <?php echo $neededDay; ?>;
