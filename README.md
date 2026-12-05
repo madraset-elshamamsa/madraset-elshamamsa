@@ -27,6 +27,8 @@ For the Docker-based local environment:
 docker compose up
 ```
 
+Without Docker, see [Local Preview Without Docker](docs/Platform/local-preview.md).
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for pull-request expectations and
 [Contributor Workflows](docs/Platform/contributor-workflows.md) for safe
 area-specific development guidance. See [Secrets and Local Files](docs/Platform/secrets-and-local-files.md) for Bitwarden and private-file handling.
