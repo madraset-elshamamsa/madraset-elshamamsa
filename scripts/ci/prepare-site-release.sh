@@ -11,6 +11,10 @@ if [[ -d "$source_dir/pwa/install" ]]; then
   mkdir -p "$release_dir/pwa/install"
   cp "$source_dir"/pwa/install/{home,learn}-{narrow,wide}-v1.png "$release_dir/pwa/install/"
 fi
+if [[ -d "$source_dir/pwa/icons" ]]; then
+  mkdir -p "$release_dir/pwa/icons"
+  cp "$source_dir"/pwa/icons/icon-maskable-{192,512}.png "$release_dir/pwa/icons/"
+fi
 if [[ -f "$source_dir/scripts/build-pwa.mjs" ]]; then
   pwa_build="$source_dir/build/.pwa"
   cp "$pwa_build/OneSignalSDKWorker.js" "$release_dir/OneSignalSDKWorker.js"

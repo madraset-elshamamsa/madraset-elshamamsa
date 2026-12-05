@@ -47,6 +47,26 @@ function validateInstallScreenshots(releaseDir) {
   }
 }
 
+function validateMaskableIcons(releaseDir) {
+  const manifestPath = path.join(releaseDir, 'manifest.json');
+  if (!existsSync(manifestPath)) return;
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  const icons = Array.isArray(manifest.icons) ? manifest.icons : [];
+  for (const icon of icons.filter((entry) => entry?.purpose === 'maskable')) {
+    const match = /^\/pwa\/icons\/icon-maskable-(192|512)\.png$/.exec(icon.src);
+    if (!match || icon.type !== 'image/png' || icon.sizes !== `${match[1]}x${match[1]}`) {
+      throw new Error(`Invalid maskable icon metadata: ${icon.src}`);
+    }
+    const file = path.join(releaseDir, icon.src.slice(1));
+    if (!existsSync(file)) throw new Error(`Missing maskable icon: ${icon.src}`);
+    const bytes = readFileSync(file);
+    if (bytes.length < 24 || bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' ||
+        bytes.readUInt32BE(16) !== Number(match[1]) || bytes.readUInt32BE(20) !== Number(match[1])) {
+      throw new Error(`Invalid maskable icon PNG: ${icon.src}`);
+    }
+  }
+}
+
 function validateAssociationDirectory(directory) {
   const [file, ...otherEntries] = readdirSync(directory, { withFileTypes: true });
   if (file?.name !== 'assetlinks.json' || !file.isFile() || otherEntries.length) {
@@ -82,6 +102,7 @@ export function validateSiteRelease(releaseDir) {
     if (!regularFile) throw new Error(`Required release file is missing or not regular: ${required}`);
   }
   validateInstallScreenshots(releaseDir);
+  validateMaskableIcons(releaseDir);
   validatePwaRelease(releaseDir, existsSync(path.join(releaseDir, 'scripts/build-pwa.mjs')));
 }
 
