@@ -10,6 +10,8 @@ Last updated: 2026-12-06. Status: on branch `claude/resurrection-events-article`
 - DB row: `db_migrations/021_ma3lomat_resurrection_events.sql` (review only; inserts one unpublished row).
 - Cover: `cover.svg` (source, original artwork) and `cover.png` (1200×630, rendered from the SVG with Cairo).
 
+Pictures per event: add `[URL, alt]` to `$eventImages` (keyed by event index) in the body file; until then each page shows a phase-coloured placeholder. Upload them to `images/articles/Ma3lomat/ResurrectionEvents/`.
+
 The body is rendered from PHP, so no `.txt` content files need uploading. Scripture text is Van Dyck (public domain).
 
 ## Release steps (manual, need approval)
