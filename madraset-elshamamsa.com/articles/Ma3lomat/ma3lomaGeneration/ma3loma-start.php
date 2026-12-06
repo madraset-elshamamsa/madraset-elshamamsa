@@ -4,16 +4,32 @@ $skipCookie = 1;
 $useMdbNew = 1;
 include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 
-if (!isset($articleId))
-    echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/General.php"); </script>';
+if (isset($ma3lomaCanonicalUrl)) {
+    $statement = $db->prepare('SELECT * FROM Ma3lomat3amma WHERE URL = ? LIMIT 2');
+    $statement->bind_param('s', $ma3lomaCanonicalUrl);
+    $statement->execute();
+    $result = $statement->get_result();
+    $articleData = $result->num_rows === 1 ? $result->fetch_assoc() : null;
+    $statement->close();
 
-// Read article data
-$sql = "SELECT * FROM Ma3lomat3amma WHERE Ma3lomaID = " . $articleId;
-$result = mysqli_query($db, $sql);
-$count = mysqli_num_rows($result);
-if ($count != 1)
-    echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/General.php"); </script>';
-$articleData = mysqli_fetch_array($result, MYSQLI_ASSOC);
+    if ($articleData === null) {
+        mysqli_close($db);
+        http_response_code(404);
+        exit('<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>المقال غير متاح</title><p>المقال غير متاح حاليًا.</p><a href="/articles/html/General.php">المعلومات العامة</a></html>');
+    }
+
+    $articleId = (int) $articleData['Ma3lomaID'];
+} else {
+    if (!isset($articleId))
+        echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/General.php"); </script>';
+
+    $sql = "SELECT * FROM Ma3lomat3amma WHERE Ma3lomaID = " . $articleId;
+    $result = mysqli_query($db, $sql);
+    $count = mysqli_num_rows($result);
+    if ($count != 1)
+        echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/General.php"); </script>';
+    $articleData = mysqli_fetch_array($result, MYSQLI_ASSOC);
+}
 
 /*** Navigations suggestions ***/
 $cat = $articleData['Category'];
