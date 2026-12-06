@@ -309,6 +309,20 @@ $phases = [
 
 $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 
+// References read right to left: chapter, then ":", then verses ("مرقس 16 : 1").
+// Each verse range stays left-to-right inside its own isolate so "2–4" never flips.
+$renderReference = static function (string $reference) use ($escape): string {
+    $parts = array_map('trim', explode(':', $reference, 2));
+    if (count($parts) !== 2) {
+        return '<bdi>' . $escape($reference) . '</bdi>';
+    }
+    $verses = array_map(
+        static fn (string $range): string => '<bdi dir="ltr">' . $escape(trim($range)) . '</bdi>',
+        explode(',', $parts[1])
+    );
+    return '<span class="re-ref" dir="rtl"><bdi dir="ltr">' . $escape($parts[0]) . '</bdi> : ' . implode('، ', $verses) . '</span>';
+};
+
 // Each scripture line is "<verse number> <text>". Render the number as a distinct
 // marker so verses stay readable when they flow together as one paragraph.
 $renderVerses = static function (string $scripture) use ($escape): string {
@@ -363,7 +377,7 @@ $notes = [
         background: color-mix(in srgb, var(--re-accent) 13%, transparent);
         border: 1px solid color-mix(in srgb, var(--re-accent) 35%, transparent);
     }
-    .re-gospel bdo { font-weight: 600; opacity: .9; }
+    .re-gospel .re-ref { font-weight: 600; opacity: .9; }
     .re-gospel::before {
         content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: var(--re-accent);
     }
@@ -538,7 +552,7 @@ $notes = [
                                         <p class="re-passage-title"><?= $escape($passage[3]) ?></p>
                                     <?php endif; ?>
                                     <span class="re-gospel">
-                                        <?= $gospelName ?> <bdo dir="ltr"><?= $escape($reference) ?></bdo>
+                                        <?= $gospelName ?> <?= $renderReference($reference) ?>
                                     </span>
                                 </figcaption>
                                 <blockquote><?= $renderVerses($scripture) ?></blockquote>
@@ -561,7 +575,7 @@ $notes = [
                 <figcaption>
                     <p class="re-passage-title h5 mb-2"><?= $escape($witnessTitle) ?></p>
                     <p class="mb-2"><?= $escape($summary) ?></p>
-                    <span class="re-gospel"><?= $escape($book) ?> <bdo dir="ltr"><?= $escape($reference) ?></bdo></span>
+                    <span class="re-gospel"><?= $escape($book) ?> <?= $renderReference($reference) ?></span>
                 </figcaption>
                 <blockquote><?= $renderVerses($scripture) ?></blockquote>
             </figure>
