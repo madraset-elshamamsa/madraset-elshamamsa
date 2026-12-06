@@ -189,3 +189,8 @@
 [data-mdb-theme=dark] #el-kids-lesson .el-kids__back, [data-mdb-theme=dark] #el-kids-lesson .el-kids__back strong { color: #243a51 !important; -webkit-text-fill-color: #243a51 !important; }
 #el-kids-lesson .el-kids__badge, #el-kids-lesson .el-kids__play, #el-kids-lesson .el-kids__choice:first-child .el-kids__dot { background: #c2185b; }
 #el-kids-lesson .el-kids__badge { color: #fff3c4; -webkit-text-fill-color: #fff3c4; }
+
+/* Recorded results: the kids review stands in for the reader's quiz panel */
+.el-kids-mode #el-quiz-panel { display: none !important; }
+#el-kids-lesson .el-kids__record { margin: .75rem auto 0; max-width: 32rem; font-weight: 700; color: var(--k-ink); -webkit-text-fill-color: var(--k-ink); }
+#el-kids-lesson .el-kids__record .el-kids__btn { margin-inline-start: .5rem; padding: .35rem 1rem; font-size: 1rem; }
