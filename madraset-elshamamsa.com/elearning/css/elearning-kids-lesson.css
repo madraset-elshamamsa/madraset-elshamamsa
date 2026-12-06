@@ -183,3 +183,9 @@
 .el-kids__sticker svg { width: 4.4rem; height: 4.4rem; }
 .el-kids__sticker-text { font: 800 .95rem/1.2 var(--k-display); color: #3b2a00; text-align: center; padding: 0 .6rem; }
 @keyframes el-kids-sticker { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1) rotate(-8deg); } }
+
+/* The site's dark theme forces light text on spans and strong tags; keep dark ink on the yellow labels and white flip-card backs */
+[data-mdb-theme=dark] #el-kids-lesson .el-kids__label { color: var(--k-label-ink) !important; -webkit-text-fill-color: var(--k-label-ink) !important; }
+[data-mdb-theme=dark] #el-kids-lesson .el-kids__back, [data-mdb-theme=dark] #el-kids-lesson .el-kids__back strong { color: #243a51 !important; -webkit-text-fill-color: #243a51 !important; }
+#el-kids-lesson .el-kids__badge, #el-kids-lesson .el-kids__play, #el-kids-lesson .el-kids__dot { background: #c2185b; }
+#el-kids-lesson .el-kids__badge { color: #fff3c4; -webkit-text-fill-color: #fff3c4; }
