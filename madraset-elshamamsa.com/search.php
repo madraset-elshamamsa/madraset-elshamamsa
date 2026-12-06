@@ -69,8 +69,49 @@
             font-size: inherit;
         }
 
+        /* Prominent search box: larger tap target, 16px+ text so iOS does not zoom */
         #searchbox {
-            margin-bottom: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        #searchbox .ais-SearchBox {
+            margin: 0;
+        }
+
+        #searchbox .ais-SearchBox-form {
+            height: 3.25rem;
+        }
+
+        #searchbox .ais-SearchBox-input {
+            font-size: 1.15rem;
+            border-radius: 0.5rem;
+        }
+
+        /* Land paged results below the fixed navbar */
+        #results-anchor {
+            scroll-margin-top: 110px;
+        }
+
+        .search-hint {
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 767.98px) {
+            .search-panel__filters {
+                min-height: 0;
+            }
+
+            .ais-Hits-item {
+                padding: 1rem 0.5rem !important;
+            }
+
+            .compact-hit h4 {
+                font-size: 1.15rem;
+            }
+
+            .compact-hit .summary-text {
+                font-size: 1rem;
+            }
         }
 
         #pagination {
@@ -166,7 +207,7 @@
         /* Relaxed hit styles */
         .ais-Hits-item {
             padding: 1.5rem !important;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid var(--mdb-border-color, #eee);
         }
 
         .compact-hit h4 {
@@ -184,7 +225,7 @@
             display: block;
             margin-bottom: 5px;
             padding-bottom: 5px;
-            border-bottom: 1px dashed #eee;
+            border-bottom: 1px dashed var(--mdb-border-color, #eee);
         }
 
         .seneksar-entry:last-child {
@@ -367,7 +408,8 @@
         }
 
         /* Stats */
-        [data-mdb-theme="dark"] .ais-Stats-text {
+        [data-mdb-theme="dark"] .ais-Stats-text,
+        [data-mdb-theme="dark"] .search-hint {
             color: #9e9e9e !important;
         }
     </style>
@@ -387,44 +429,55 @@
         <?php include("common/announcement.php"); ?>
 
         <!-- Start title and description -->
-        <section class="container card mt-1 mb-2">
-            <div class="divider-new">
-                <h1 class="text-center mx-3 fw-light"><?php echo $pageShortTitle; ?></h1>
-            </div>
-            <div class="row">
-                <div class="col-12 col-lg-10 offset-lg-1">
-                    <p class="lead fw-normal text-center">
-                        <?php echo $pageDescription; ?>
-                    </p>
-                </div>
-            </div>
+        <section class="container mt-1 mb-2">
+            <h1 class="h3 text-center fw-light mb-1"><?php echo $pageShortTitle; ?></h1>
+            <p class="text-center text-muted mb-0 d-none d-md-block"><?php echo $pageDescription; ?></p>
         </section>
         <!-- End title and description -->
 
-        <!-- Ask Zico banner -->
-        <div class="container alert alert-primary text-center my-3">
-            <strong>معلومة سريعة:</strong> لو عندك سؤال عن أي موضوع إجابنه على الموقع، ممكن
-            <a href="/ask-zico.php" class="alert-link">تسأل زيكو</a>.
-        </div>
-
         <div class="container ais-InstantSearch">
+            <div id="searchbox"></div>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="exact-toggle">
+                    <label class="form-check-label" for="exact-toggle">بحث مطابق (بدون تصحيح الأخطاء)</label>
+                </div>
+                <div id="stats"></div>
+            </div>
+
+            <button class="btn btn-outline-primary w-100 mb-2 d-md-none" type="button" data-mdb-collapse-init
+                data-mdb-toggle="collapse" data-mdb-target="#filters-collapse" aria-expanded="false"
+                aria-controls="filters-collapse">
+                <i class="fas fa-filter ms-1"></i> تصفية حسب المكتبة <span id="filter-count" class="badge badge-primary ms-1 d-none"></span>
+            </button>
+
             <div class="search-panel d-flex flex-column flex-md-row">
                 <div class="search-panel__filters">
-                    <div id="brand-list" class="card p-2 m-2 mt-3"></div>
+                    <div class="collapse d-md-block" id="filters-collapse">
+                        <div id="brand-list" class="card p-2 m-md-2 mb-2"></div>
+                    </div>
                 </div>
 
                 <div class="search-panel__results">
-                    <div id="searchbox"></div>
+                    <div id="results-anchor"></div>
                     <div id="hits"></div>
                     <div id="pagination"></div>
+                    <p class="search-hint text-muted text-center mb-0">
+                        عايز كلمة بالظبط؟ حطها بين علامتين "زي كده"، ولو عايز تستبعد كلمة اكتب قبلها علامة -.
+                    </p>
                 </div>
+            </div>
+
+            <!-- Ask Zico banner -->
+            <div class="alert alert-primary text-center my-3">
+                <strong>معلومة سريعة:</strong> لو عندك سؤال عن أي موضوع إجابنه على الموقع، ممكن
+                <a href="/ask-zico.php" class="alert-link">تسأل زيكو</a>.
             </div>
         </div>
         <!-- Start Contact Us Section -->
         <?php
         $stringForContactUs = "إيه رأيك في الصفحة دي و فكرتها؟ هل هي مفيدة ليك و عرفت بسهولة توصل للحاجة اللي بتدوّر عليها؟ ...";
         include 'common/contact-us-form.php'; ?>
-        </div>
         <!-- End Contact Us Section-->
 
 
@@ -463,7 +516,13 @@
         const searchClient = algoliasearch('IBYN6J0RV7', '709cd017180197ce64d668bbd2d841ff');
 
         // Render the InstantSearch.js wrapper
-        const initQuery = <?php echo "'" . $queryParameter . "'"; ?> ?? "";
+        // json_encode keeps the ?q= value a JS string (the old raw echo allowed script injection).
+        const initQuery = <?php echo json_encode((string) $queryParameter, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+        const pageUrl = new URL(window.location.href);
+        const exactToggle = document.getElementById('exact-toggle');
+        exactToggle.checked = pageUrl.searchParams.get('exact') === '1';
+        const isSmallScreen = window.matchMedia('(max-width: 767.98px)').matches;
+
         const search = instantsearch({
             indexName: 'shamamsaMEF',
             searchClient,
@@ -475,17 +534,58 @@
             insights: true, // To check if this is needed
         });
 
+        // Exact mode: no typo tolerance, and never drop query words to force a match.
+        // Fuzzy mode sends nothing extra, so the index settings in the Algolia dashboard apply.
+        function searchParams(exact) {
+            const params = {
+                hitsPerPage: 10,
+                advancedSyntax: true, // "exact phrase" and -exclude
+            };
+            if (exact) {
+                params.typoTolerance = false;
+                params.removeWordsIfNoResults = 'none';
+            }
+            return params;
+        }
+
+        // Debounce typing: Algolia bills per request, and every keystroke would otherwise be one.
+        let queryTimer;
+
         search.addWidgets([
             instantsearch.widgets.searchBox({
                 container: '#searchbox',
-                queryHook(query, search) {
-                    search(query);
+                placeholder: <?php echo json_encode($searchBoxText, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>,
+                autofocus: initQuery === '',
+                showLoadingIndicator: true,
+                queryHook(query, refine) {
+                    clearTimeout(queryTimer);
+                    queryTimer = setTimeout(() => refine(query), query === '' ? 0 : 300);
+                },
+            }),
+
+            instantsearch.widgets.stats({
+                container: '#stats',
+                templates: {
+                    text(data, { html }) {
+                        if (!data.query) return '';
+                        if (data.nbHits === 0) return '';
+                        return html`<span class="text-muted small">${data.nbHits.toLocaleString('ar-EG')} نتيجة</span>`;
+                    },
                 },
             }),
 
             instantsearch.widgets.hits({
                 container: '#hits',
                 templates: {
+                    empty: (results, { html }) => html`
+                        <div class="text-center py-4">
+                            <p class="mb-2">مالقيناش نتايج لـ "<strong>${results.query}</strong>".</p>
+                            <p class="text-muted small mb-0">
+                                ${exactToggle.checked ? 'جرّب تقفل "بحث مطابق" عشان نسمح بالأخطاء الإملائية، أو ' : 'جرّب كلمة تانية، أو '}
+                                <a href="/ask-zico.php">اسأل زيكو</a>.
+                            </p>
+                        </div>
+                    `,
                     item: (hit, {
                         html,
                         components
@@ -520,11 +620,11 @@
 
                         return html`
                             <article class="compact-hit w-100">
-                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-1 mb-1">
                                     <h4 class="mb-0">
                                         <a href="${hit.URL}">${components.Highlight({ hit, attribute: 'Title' })}</a>
                                     </h4>
-                                    <span class="badge badge-pill h6 ${mapper[hit.Library] || 'bg-secondary'} "># ${hit.Library}</span>
+                                    <span class="badge badge-pill h6 mb-0 flex-shrink-0 ${mapper[hit.Library] || 'bg-secondary'}"># ${hit.Library}</span>
                                 </div>
                                 <div class="summary-text text-muted">
                                     ${summaryHtml}
@@ -546,14 +646,52 @@
                 attribute: 'Library',
             }),
 
-            instantsearch.widgets.configure({
-                hitsPerPage: 10
-            }),
+            instantsearch.widgets.configure(searchParams(exactToggle.checked)),
 
             instantsearch.widgets.pagination({
                 container: '#pagination',
+                padding: isSmallScreen ? 1 : 3,
+                showFirst: !isSmallScreen,
+                showLast: !isSmallScreen,
+                scrollTo: false, // handled below so results land under the fixed navbar
             })
         ]);
+
+        // After a page change, scroll to the first result once the new page has rendered.
+        let scrollAfterRender = false;
+        document.getElementById('pagination').addEventListener('click', (event) => {
+            if (event.target.closest('a')) scrollAfterRender = true;
+        });
+
+        search.on('render', () => {
+            if (scrollAfterRender && search.status === 'idle') {
+                scrollAfterRender = false;
+                document.getElementById('results-anchor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            // Show how many libraries are selected on the mobile filter button.
+            const selected = search.getUiState().shamamsaMEF?.refinementList?.Library?.length || 0;
+            const badge = document.getElementById('filter-count');
+            badge.textContent = selected;
+            badge.classList.toggle('d-none', selected === 0);
+        });
+
+        // Exact search: turn Algolia typo tolerance off for this query, and keep it in the URL.
+        exactToggle.addEventListener('change', () => {
+            const exact = exactToggle.checked;
+            search.setUiState((uiState) => ({
+                ...uiState,
+                shamamsaMEF: {
+                    ...uiState.shamamsaMEF,
+                    page: 1,
+                    configure: searchParams(exact),
+                },
+            }));
+            const url = new URL(window.location.href);
+            if (exact) url.searchParams.set('exact', '1');
+            else url.searchParams.delete('exact');
+            history.replaceState(null, '', url);
+        });
 
         search.start();
     </script>
