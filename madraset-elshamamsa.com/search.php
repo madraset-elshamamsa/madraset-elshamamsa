@@ -236,11 +236,16 @@
          * DARK MODE — Algolia InstantSearch overrides
          * ============================================ */
 
-        /* Search box input */
+        /* Search box: the satellite theme paints the form white, which shows around the rounded input */
+        [data-mdb-theme="dark"] .ais-SearchBox-form {
+            background-color: transparent !important;
+        }
+
         [data-mdb-theme="dark"] .ais-SearchBox-input {
             background-color: #2d2d2d !important;
             border-color: #404040 !important;
             color: #e0e0e0 !important;
+            box-shadow: inset 0 1px 4px 0 rgba(0, 0, 0, 0.4) !important;
         }
 
         [data-mdb-theme="dark"] .ais-SearchBox-input:focus {
