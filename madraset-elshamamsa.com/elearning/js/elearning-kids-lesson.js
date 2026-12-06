@@ -1,10 +1,18 @@
 /*
- * Kids lesson journey (Taqs KG): ungraded lesson steps + "مراجعة الدرس" practice.
+ * Kids lesson journey (Taqs KG): ungraded lesson steps + "مراجعة الدرس" review.
  * Content comes from the reviewed JSON in #el-kids-lesson-data; all text is set
  * with textContent. Sounds and confetti use the shared reader services so the
  * learner's sound setting and reduced-motion preference are respected.
- * Practice state never marks LMS completion. The best star count and the
+ * Lesson steps never mark LMS completion. The best star count and the
  * lesson sticker are kept on this device only (localStorage).
+ *
+ * Recorded results: for a signed-in learner enrolled in the course, when the
+ * lesson's published quiz has exactly the same questions and answers (same
+ * text, same order) as the review, the child's first answer to each question
+ * is submitted to the existing quiz API at the end. The server grades it and
+ * keeps up to its attempt limit; later rounds are practice only. Instant
+ * feedback stays (KG exception approved by Emad on 2026-12-06). If the quiz
+ * rows differ, nothing is recorded and the reader's own quiz panel returns.
  */
 (function () {
     'use strict';
@@ -19,6 +27,10 @@
     const sound = kind => window.ElearningExerciseFeedback?.play(host, kind);
     const celebrate = () => window.ElearningQuizCelebration?.play(host);
     const arabicNumber = n => Number(n).toLocaleString('ar-EG');
+    const attemptsText = n => n === 1 ? 'محاولة واحدة' : n === 2 ? 'محاولتين' : `${arabicNumber(n)} محاولات`;
+
+    // The kids review replaces the reader's standard quiz panel while it is linked.
+    document.documentElement.classList.add('el-kids-mode');
 
     function el(tag, className, text) {
         const node = document.createElement(tag);
@@ -324,10 +336,93 @@
     prev.addEventListener('click', () => goStep(current - 1, true));
     next.addEventListener('click', () => goStep(current + 1, true));
 
-    // ---------- review view (ungraded practice) ----------
+    // ---------- review view ----------
     const review = data.review;
     const reviewView = el('div');
-    let qi = 0, score = 0;
+    let qi = 0, score = 0, picks = [];
+
+    // ---------- recorded results (enrolled learners only) ----------
+    const QUIZ_URL = '/api/index.php/elearning/quiz?lesson_id=';
+    const SUBMIT_URL = '/api/index.php/elearning/submit_quiz';
+    const link = { state: 'off', quiz: null, map: null };
+    let linkRequest = null;
+    const sameText = (a, b) => String(a ?? '').replace(/\s+/g, ' ').trim() === String(b ?? '').replace(/\s+/g, ' ').trim();
+    function matchQuiz(quiz) {
+        const rows = quiz && quiz.questions;
+        if (!Array.isArray(rows) || rows.length !== review.questions.length) return null;
+        const map = [];
+        for (let i = 0; i < rows.length; i++) {
+            const mine = review.questions[i], row = rows[i];
+            if (!sameText(mine.prompt, row.prompt) || !Array.isArray(row.answers) || row.answers.length !== mine.answers.length) return null;
+            if (!mine.answers.every((text, k) => sameText(text, row.answers[k].answer_text))) return null;
+            map.push({ id: row.id, answers: row.answers.map(a => a.id) });
+        }
+        return map;
+    }
+    function loadLink() {
+        const api = window.ElearningApi;
+        if (!api || !data.lessonId) { document.documentElement.classList.remove('el-kids-mode'); return Promise.resolve(link); }
+        linkRequest = linkRequest || api.loadSession().then(session => {
+            if (!session.authenticated) return link;
+            return api.getJson(QUIZ_URL + encodeURIComponent(data.lessonId)).then(res => {
+                if (res.enrollment_required) { link.state = 'enroll'; return link; }
+                if (!res.quiz) return link;
+                const map = matchQuiz(res.quiz);
+                if (!map) {
+                    // Keep the graded quiz reachable through the reader's own panel.
+                    document.documentElement.classList.remove('el-kids-mode');
+                    return link;
+                }
+                Object.assign(link, { state: 'linked', quiz: res.quiz, map });
+                return link;
+            });
+        }).catch(() => link);
+        return linkRequest;
+    }
+    function recordNote(node) {
+        loadLink().then(() => {
+            if (!node.isConnected) return;
+            if (link.state === 'enroll') node.textContent = '📝 اشترك في الكورس عشان نتيجتك تتسجل للمدرّس';
+            else if (link.state === 'linked' && link.quiz.attempts_remaining > 0) node.textContent = `📝 أول جولة ليك هتتسجل للمدرّس (فاضل ${attemptsText(link.quiz.attempts_remaining)})`;
+            else if (link.state === 'linked') node.textContent = '📝 المحاولات المتسجلة خلصت، العب للتدريب براحتك';
+            node.hidden = !node.textContent;
+        });
+    }
+    function newSubmissionId() {
+        if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+        const b = window.crypto.getRandomValues(new Uint8Array(16));
+        b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+        const h = [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+        return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+    }
+    function sendResult(payload, status) {
+        status.hidden = false;
+        status.replaceChildren(document.createTextNode('⏳ بنحفظ نتيجتك...'));
+        window.ElearningApi.postJson(SUBMIT_URL, payload).then(res => {
+            link.quiz.attempts_remaining = res.attempts_remaining;
+            link.quiz.attempts_used = res.attempts_used;
+            status.textContent = res.attempts_remaining > 0
+                ? `✅ نتيجتك اتسجلت للمدرّس. لسه تقدر تسجّل ${attemptsText(res.attempts_remaining)}`
+                : '✅ نتيجتك اتسجلت للمدرّس. دي كانت آخر محاولة متسجلة، و تقدر تلعب تاني للتدريب';
+        }).catch(error => {
+            if (error && error.status === 409) {
+                link.quiz.attempts_remaining = 0;
+                status.textContent = 'المحاولات المتسجلة خلصت، الجولة دي تدريب بس';
+                return;
+            }
+            // Retrying with the same submission id is safe: the server replays it.
+            const retry = el('button', 'el-kids__btn is-light', 'حاول تاني 🔄'); retry.type = 'button';
+            retry.addEventListener('click', () => sendResult(payload, status));
+            status.replaceChildren(document.createTextNode('مقدرناش نحفظ النتيجة دلوقتي. '), retry);
+        });
+    }
+    function recordResult(status) {
+        if (link.state !== 'linked' || !(link.quiz.attempts_remaining > 0) || picks.length !== link.map.length) return;
+        const answers = {};
+        link.map.forEach((q, i) => { answers[q.id] = q.answers[picks[i]]; });
+        if (Object.values(answers).some(id => id === undefined)) return;
+        sendResult({ quiz_id: link.quiz.id, user_id: link.quiz.user_id, submission_id: newSubmissionId(), answers, quiz_version: link.quiz.version }, status);
+    }
     function reviewScreen(build) { reviewView.replaceChildren(build()); }
     function welcome() {
         const box = el('div', 'el-kids__hero');
@@ -343,7 +438,10 @@
             if (saved.sticker) best.append(sticker());
             box.append(best);
         }
-        box.append(start);
+        const note = el('p', 'el-kids__record'); note.hidden = true;
+        note.setAttribute('role', 'status');
+        recordNote(note);
+        box.append(note, start);
         return box;
     }
     function rules() {
@@ -361,7 +459,7 @@
         box.classList.add('el-kids__center');
         const title = el('p', 'el-kids__q', data.title); title.style.fontSize = '2rem';
         const go = el('button', 'el-kids__btn is-gold', 'يلا بينا!'); go.type = 'button';
-        go.addEventListener('click', () => { qi = 0; score = 0; reviewScreen(question); });
+        go.addEventListener('click', () => { qi = 0; score = 0; picks = []; reviewScreen(question); });
         const wrap = el('div'); wrap.style.marginTop = '1rem'; wrap.append(go);
         box.append(title, photo(), wrap);
         return box;
@@ -386,6 +484,7 @@
             b.addEventListener('click', () => {
                 const all = [...choices.children];
                 all.forEach(x => { x.disabled = true; });
+                picks[qi] = k;
                 const ok = k === q.correct;
                 if (ok) { score++; b.classList.add('is-right'); } else { b.classList.add('is-wrong'); all[q.correct].classList.add('is-right'); }
                 sound(ok ? (last && score === review.questions.length ? 'complete' : 'correct') : 'wrong');
@@ -422,7 +521,10 @@
         } else if (saved.best) {
             box.append(el('p', 'el-kids__hint', `أحسن نتيجة ليك لحد دلوقتي: ${'⭐'.repeat(saved.best)}`));
         }
-        box.append(again);
+        const status = el('p', 'el-kids__record'); status.hidden = true;
+        status.setAttribute('role', 'status');
+        box.append(status, again);
+        recordResult(status);
         if (lit >= 2) { fx('applause'); celebrate(); }
         return box;
     }
@@ -438,4 +540,7 @@
     tabs.forEach(t => t.addEventListener('click', () => showView(t.dataset.kidsView)));
     stage.replaceChildren(learn);
     goStep(0, false);
+    // Shared API helpers may load after this deferred script.
+    if (document.readyState === 'complete') loadLink();
+    else window.addEventListener('load', () => loadLink(), { once: true });
 })();
