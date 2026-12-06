@@ -16,7 +16,7 @@ VERSES
 VERSES
         ],
     ]],
-    ['المجدلية تلاقي الحجر مرفوع', 'mary', [
+    ['المجدلية تجد الحجر مرفوعًا', 'mary', [
         ['JHN', '20 : 1–2', <<<'VERSES'
 1 وَفِي أَوَّلِ ٱلْأُسْبُوعِ جَاءَتْ مَرْيَمُ ٱلْمَجْدَلِيَّةُ إِلَى ٱلْقَبْرِ بَاكِرًا، وَٱلظَّلَامُ بَاقٍ. فَنَظَرَتِ ٱلْحَجَرَ مَرْفُوعًا عَنِ ٱلْقَبْرِ.
 2 فَرَكَضَتْ وَجَاءَتْ إِلَى سِمْعَانَ بُطْرُسَ وَإِلَى ٱلتِّلْمِيذِ ٱلْآخَرِ ٱلَّذِي كَانَ يَسُوعُ يُحِبُّهُ، وَقَالَتْ لَهُمَا: «أَخَذُوا ٱلسَّيِّدَ مِنَ ٱلْقَبْرِ، وَلَسْنَا نَعْلَمُ أَيْنَ وَضَعُوهُ!».
@@ -56,7 +56,7 @@ VERSES
 VERSES
         ],
     ], true],
-    ['والمريمات في الطريق', 'guards', [
+    ['المريمات في الطريق والحراس في المدينة', 'guards', [
         ['MAT', '28 : 8–10', <<<'VERSES'
 8 فَخَرَجَتَا سَرِيعًا مِنَ ٱلْقَبْرِ بِخَوْفٍ وَفَرَحٍ عَظِيمٍ، رَاكِضَتَيْنِ لِتُخْبِرَا تَلَامِيذَهُ.
 9 وَفِيمَا هُمَا مُنْطَلِقَتَانِ لِتُخْبِرَا تَلَامِيذَهُ إِذَا يَسُوعُ لَاقَاهُمَا وَقَالَ: «سَلَامٌ لَكُمَا». فَتَقَدَّمَتَا وَأَمْسَكَتَا بِقَدَمَيْهِ وَسَجَدَتَا لَهُ.
@@ -289,13 +289,39 @@ VERSES
     ],
 ];
 
+// Gospel key => [name, modifier class]. Colors live in the scoped stylesheet below
+// so each gospel keeps one recognizable accent in both light and dark themes.
 $gospels = [
-    'MAT' => ['متى', 'badge-primary'],
-    'MRK' => ['مرقس', 'badge-warning'],
-    'LUK' => ['لوقا', 'badge-success'],
-    'JHN' => ['يوحنا', 'badge-info'],
+    'MAT' => ['متى', 'mat'],
+    'MRK' => ['مرقس', 'mrk'],
+    'LUK' => ['لوقا', 'luk'],
+    'JHN' => ['يوحنا', 'jhn'],
 ];
+
+// Phase headings, keyed by the index of the first event in each phase.
+$phases = [
+    0 => ['فجر أحد القيامة', 'fa-sun'],
+    7 => ['نهار ومساء الأحد', 'fa-road'],
+    10 => ['الأحد التالي', 'fa-door-closed'],
+    11 => ['خلال الأربعين يومًا', 'fa-water'],
+    14 => ['اليوم الأربعون', 'fa-cloud'],
+];
+
 $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+
+// Each scripture line is "<verse number> <text>". Render the number as a distinct
+// marker so verses stay readable when they flow together as one paragraph.
+$renderVerses = static function (string $scripture) use ($escape): string {
+    $html = [];
+    foreach (preg_split('/\R/u', trim($scripture)) as $line) {
+        if (preg_match('/^(\d+)\s+(.*)$/u', $line, $match)) {
+            $html[] = '<span class="re-verse"><sup class="re-vnum">' . $match[1] . '</sup>' . $escape($match[2]) . '</span>';
+        } elseif (trim($line) !== '') {
+            $html[] = '<span class="re-verse">' . $escape($line) . '</span>';
+        }
+    }
+    return implode(' ', $html);
+};
 
 $notes = [
     'dawn' => 'متى يذكر ملاكًا على الحجر، ومرقس يصف شابًا داخل القبر، ولوقا يذكر رجلين بثياب براقة. الأنبا بيشوي بيفسّر التفاصيل دي على إنها زيارات مختلفة، ومقال دير أبو مقار بيعرض إزاي ممكن تتقري كمشاهد متتابعة في زيارة النسوة. البشائر بتوصف اللي شافوه من زوايا مختلفة، وعدد الزيارات نفسه محل تفسير. <a href="https://st-takla.org/books/anba-bishoy/resurrection-doubts/second.html">قراءة الأنبا بيشوي</a> · <a href="https://www.stmacariusmonastery.org/old/st_mark/sm050504.htm">قراءة دير أبو مقار</a>',
@@ -308,76 +334,237 @@ $notes = [
 ];
 ?>
 
-<!-- MDB has overflow and flex utilities, but no responsive minimum width for these lanes. -->
+<!-- Scoped to this article: MDB has no timeline, verse-number or per-gospel accent utilities.
+     Colors use MDB theme variables or explicit light/dark pairs so both themes stay readable. -->
 <style>
-    .resurrection-parallel > figure { flex: 1 0 min(15rem, 80%); }
-    .resurrection-parallel:focus-visible { outline-offset: -2px; }
+    .re-article {
+        --re-mat: #2f5aa2; --re-mrk: #8a5a00; --re-luk: #0c7a3a; --re-jhn: #7b1fa2; --re-other: #616161;
+        --re-rail: var(--mdb-border-color, #e0e0e0);
+        --re-marker-bg: var(--mdb-primary, #3b71ca);
+        --re-marker-fg: #fff;
+    }
+    [data-mdb-theme=dark] .re-article {
+        --re-mat: #8fb0ea; --re-mrk: #f0c674; --re-luk: #7fd3a0; --re-jhn: #d7a1e3; --re-other: #c7c7c7;
+        --re-rail: rgba(255, 255, 255, .18);
+        --re-marker-bg: #628dd5;
+        --re-marker-fg: #10131a;
+    }
+    .re-article .re-mat { --re-accent: var(--re-mat); }
+    .re-article .re-mrk { --re-accent: var(--re-mrk); }
+    .re-article .re-luk { --re-accent: var(--re-luk); }
+    .re-article .re-jhn { --re-accent: var(--re-jhn); }
+    .re-article .re-other { --re-accent: var(--re-other); }
+
+    /* Gospel label: tinted pill in the gospel's accent. */
+    .re-gospel {
+        display: inline-flex; align-items: center; gap: .35rem; flex-wrap: wrap;
+        padding: .2rem .7rem; border-radius: 999px; font-size: .85rem; font-weight: 700; line-height: 1.6;
+        color: var(--re-accent);
+        background: color-mix(in srgb, var(--re-accent) 13%, transparent);
+        border: 1px solid color-mix(in srgb, var(--re-accent) 35%, transparent);
+    }
+    .re-gospel bdo { font-weight: 600; opacity: .9; }
+    .re-gospel::before {
+        content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: var(--re-accent);
+    }
+
+    /* Legend and contents. */
+    .re-legend { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 0 0 1rem; list-style: none; }
+    .re-toc { border: 1px solid var(--re-rail); border-radius: .75rem; background: var(--mdb-tertiary-bg, #f5f5f5); }
+    .re-toc > summary { cursor: pointer; padding: .75rem 1rem; font-weight: 700; list-style-position: inside; }
+    .re-toc > summary:focus-visible { outline: 2px solid var(--re-marker-bg); outline-offset: 2px; border-radius: .75rem; }
+    .re-toc-body { padding: 0 1rem 1rem; }
+    .re-toc-phase { font-size: .9rem; font-weight: 700; color: var(--mdb-secondary-color); margin: .75rem 0 .35rem; }
+    .re-toc ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .re-toc a {
+        display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .65rem; border-radius: 999px;
+        font-size: .95rem; text-decoration: none; color: var(--mdb-body-color);
+        background: var(--mdb-surface-bg, #fff); border: 1px solid var(--re-rail);
+    }
+    .re-toc a:hover, .re-toc a:focus-visible { border-color: var(--re-marker-bg); color: var(--mdb-link-color); }
+    .re-toc a .re-num-sm {
+        min-width: 1.5rem; height: 1.5rem; border-radius: 50%; display: inline-grid; place-items: center;
+        font-size: .8rem; font-weight: 700; background: var(--re-marker-bg); color: var(--re-marker-fg);
+    }
+
+    /* Timeline: a rail on the inline-start (right in RTL) with numbered markers. */
+    .re-timeline { position: relative; padding-inline-start: 3.25rem; }
+    .re-timeline::before {
+        content: ""; position: absolute; inset-block: .5rem 0; inset-inline-start: 1.15rem;
+        width: 2px; background: var(--re-rail);
+    }
+    .re-phase {
+        position: relative; display: flex; align-items: center; gap: .6rem;
+        margin: 2rem 0 .75rem; font-size: 1.15rem; font-weight: 700; color: var(--mdb-secondary-color);
+    }
+    .re-phase:first-child { margin-top: .5rem; }
+    .re-phase .re-phase-icon {
+        position: absolute; inset-inline-start: -3.25rem; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+        display: grid; place-items: center; font-size: 1rem;
+        background: var(--mdb-surface-bg, #fff); border: 2px solid var(--re-rail); color: var(--mdb-secondary-color);
+    }
+    .re-step { position: relative; padding-block: .75rem 1.25rem; scroll-margin-top: 5rem; }
+    .re-step-title { display: flex; align-items: center; min-height: 2.5rem; margin-bottom: .75rem; }
+    .re-step-num {
+        position: absolute; inset-inline-start: -3.25rem; top: .75rem;
+        width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center;
+        font-weight: 700; background: var(--re-marker-bg); color: var(--re-marker-fg);
+        box-shadow: 0 0 0 4px var(--mdb-surface-bg, #fff);
+    }
+
+    /* Passage cards: gospel accent on the inline-start edge. */
+    .re-passage {
+        margin: 0; padding: 1rem 1.1rem; border-radius: .75rem;
+        background: var(--mdb-surface-bg, #fff);
+        border: 1px solid var(--re-rail);
+        border-inline-start: 4px solid var(--re-accent);
+    }
+    .re-passage-title { font-size: 1rem; font-weight: 700; margin-bottom: .5rem; }
+    .re-passage blockquote { margin: .65rem 0 0; line-height: 2.1; }
+    .re-vnum {
+        font-size: .7em; font-weight: 700; color: var(--re-accent);
+        margin-inline-end: .2rem; top: -.6em; font-family: inherit;
+    }
+
+    /* Side-by-side lanes scroll horizontally on narrow screens. */
+    .re-parallel {
+        display: flex; align-items: flex-start; gap: .75rem; overflow-x: auto;
+        padding-bottom: .5rem; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    }
+    .re-parallel > .re-passage { flex: 1 0 min(17rem, 85%); scroll-snap-align: start; }
+    @media (min-width: 992px) {
+        .re-parallel { overflow-x: visible; scroll-snap-type: none; }
+        .re-parallel > .re-passage { flex: 1 1 0; min-width: 0; }
+    }
+    .re-parallel:focus-visible { outline: 2px solid var(--re-marker-bg); outline-offset: 2px; border-radius: .75rem; }
+    .re-swipe-hint { display: none; font-size: .85rem; color: var(--mdb-secondary-color); }
+    @media (max-width: 991.98px) { .re-swipe-hint { display: block; } }
+
+    /* Commentary notes: readable links in both themes. */
+    .re-note {
+        margin-top: .75rem; padding: .75rem 1rem; border-radius: .75rem; font-size: .95rem; line-height: 1.9;
+        background: var(--mdb-info-bg-subtle, #e5f4f8); color: var(--mdb-body-color);
+        border: 1px solid var(--mdb-info-border-subtle, #b8e1ed);
+    }
+    .re-note-label { font-weight: 700; color: var(--mdb-info-text-emphasis); margin-inline-end: .35rem; }
+    .re-note a { color: var(--mdb-link-color); text-decoration: underline; text-underline-offset: 3px; }
+
+    .re-witness + .re-witness { margin-top: 1rem; }
+    .re-witness .re-passage-title { font-size: 1.15rem; }
+
+    @media (max-width: 575.98px) {
+        .re-timeline { padding-inline-start: 2.6rem; }
+        .re-timeline::before { inset-inline-start: .95rem; }
+        .re-step-num, .re-phase .re-phase-icon { inset-inline-start: -2.6rem; width: 2rem; height: 2rem; font-size: .9rem; }
+        .re-passage { padding: .85rem; }
+    }
+    @media print {
+        .re-toc, .re-swipe-hint { display: none !important; }
+        .re-parallel { display: block; overflow: visible; }
+        .re-parallel > .re-passage { margin-bottom: .75rem; break-inside: avoid; }
+    }
 </style>
-<div dir="rtl" class="text-readable mx-auto">
-    <p class="lead text-readable mb-3">
+
+<div dir="rtl" class="re-article text-readable mx-auto">
+    <p class="lead mb-3">
         كل بشارة بتحكي لنا جزء من أحداث القيامة. لما نحط الآيات جنب بعض، نقدر نتابع الحكاية من زيارة القبر
         لحد لقاءات التلاميذ بالرب القائم وصعوده. اسم الإنجيل ولونه هيساعدوك تتبّع كل شهادة.
     </p>
-    <p class="small mb-4">لو المقاطع اللي جنب بعض مش ظاهرة كلها، مرّر المجموعة أفقيًا.</p>
+
+    <ul class="re-legend" aria-label="ألوان البشائر">
+        <?php foreach ($gospels as [$gospelName, $gospelClass]): ?>
+            <li><span class="re-gospel re-<?= $gospelClass ?>"><?= $gospelName ?></span></li>
+        <?php endforeach; ?>
+    </ul>
+
+    <details class="re-toc mb-4">
+        <summary>فهرس الأحداث (<?= count($resurrectionEvents) ?> حدثًا)</summary>
+        <div class="re-toc-body">
+            <?php foreach ($phases as $phaseStart => [$phaseTitle]): ?>
+                <?php
+                $phaseKeys = array_keys($phases);
+                $nextIndex = array_search($phaseStart, $phaseKeys, true) + 1;
+                $phaseEnd = $phaseKeys[$nextIndex] ?? count($resurrectionEvents);
+                ?>
+                <p class="re-toc-phase mb-1"><?= $escape($phaseTitle) ?></p>
+                <ol>
+                    <?php for ($i = $phaseStart; $i < $phaseEnd; $i++): ?>
+                        <li>
+                            <a href="#resurrection-event-<?= $i ?>">
+                                <span class="re-num-sm"><?= $i + 1 ?></span><?= $escape($resurrectionEvents[$i][0]) ?>
+                            </a>
+                        </li>
+                    <?php endfor; ?>
+                </ol>
+            <?php endforeach; ?>
+        </div>
+    </details>
 
     <section aria-labelledby="resurrection-gospels">
         <h3 id="resurrection-gospels" class="mb-3">الأحداث في البشائر الأربعة</h3>
-        <?php foreach ($resurrectionEvents as $eventIndex => $event): ?>
-            <?php
-            [$eventTitle, $note, $passages] = $event;
-            $parallel = $event[3] ?? false;
-            ?>
-            <section aria-labelledby="resurrection-event-<?= $eventIndex ?>" class="py-3 border-bottom">
-                <h4 id="resurrection-event-<?= $eventIndex ?>" class="h5 mb-3"><?= $escape($eventTitle) ?></h4>
-                <?php if ($parallel): ?>
-                    <div class="resurrection-parallel d-flex align-items-start gap-2 overflow-auto pb-2 mb-2"
-                         role="region" aria-labelledby="resurrection-event-<?= $eventIndex ?>" tabindex="0">
-                <?php else: ?>
-                    <div class="d-flex flex-column gap-2 mb-2">
+        <div class="re-timeline">
+            <?php foreach ($resurrectionEvents as $eventIndex => $event): ?>
+                <?php
+                [$eventTitle, $note, $passages] = $event;
+                $parallel = $event[3] ?? false;
+                ?>
+                <?php if (isset($phases[$eventIndex])): ?>
+                    <h4 class="re-phase">
+                        <span class="re-phase-icon" aria-hidden="true"><i class="fas <?= $phases[$eventIndex][1] ?>"></i></span>
+                        <?= $escape($phases[$eventIndex][0]) ?>
+                    </h4>
                 <?php endif; ?>
-                    <?php foreach ($passages as $passage): ?>
-                        <?php
-                        [$gospel, $reference, $scripture] = $passage;
-                        [$gospelName, $gospelBadge] = $gospels[$gospel];
-                        ?>
-                        <figure class="border rounded-3 p-3 mb-0">
-                            <figcaption class="mb-2">
-                                <?php if (isset($passage[3])): ?>
-                                    <h5 class="h6 mb-2"><?= $escape($passage[3]) ?></h5>
-                                <?php endif; ?>
-                                <span class="badge rounded-pill text-wrap <?= $gospelBadge ?>">
-                                    <?= $gospelName ?> <bdo dir="ltr"><?= $escape($reference) ?></bdo>
-                                </span>
-                            </figcaption>
-                            <blockquote class="mb-0"><?= $escape($scripture) ?></blockquote>
-                        </figure>
-                    <?php endforeach; ?>
-                </div>
+                <section id="resurrection-event-<?= $eventIndex ?>" class="re-step"
+                         aria-labelledby="resurrection-event-<?= $eventIndex ?>-title">
+                    <span class="re-step-num" aria-hidden="true"><?= $eventIndex + 1 ?></span>
+                    <h5 id="resurrection-event-<?= $eventIndex ?>-title" class="re-step-title h5">
+                        <span class="visually-hidden"><?= $eventIndex + 1 ?>. </span><?= $escape($eventTitle) ?>
+                    </h5>
+                    <?php if ($parallel): ?>
+                        <p class="re-swipe-hint mb-2"><i class="fas fa-arrows-left-right me-1" aria-hidden="true"></i>اسحب يمين وشمال لباقي البشائر</p>
+                        <div class="re-parallel mb-1" role="region" tabindex="0"
+                             aria-label="<?= $escape($eventTitle) ?>: الشواهد جنب بعض">
+                    <?php else: ?>
+                        <div class="d-flex flex-column gap-2">
+                    <?php endif; ?>
+                        <?php foreach ($passages as $passage): ?>
+                            <?php
+                            [$gospel, $reference, $scripture] = $passage;
+                            [$gospelName, $gospelClass] = $gospels[$gospel];
+                            ?>
+                            <figure class="re-passage re-<?= $gospelClass ?>">
+                                <figcaption>
+                                    <?php if (isset($passage[3])): ?>
+                                        <p class="re-passage-title"><?= $escape($passage[3]) ?></p>
+                                    <?php endif; ?>
+                                    <span class="re-gospel">
+                                        <?= $gospelName ?> <bdo dir="ltr"><?= $escape($reference) ?></bdo>
+                                    </span>
+                                </figcaption>
+                                <blockquote><?= $renderVerses($scripture) ?></blockquote>
+                            </figure>
+                        <?php endforeach; ?>
+                    </div>
 
-                <?php if ($note !== null): ?>
-                    <aside class="note note-info small mb-0"><?= $notes[$note] ?></aside>
-                <?php endif; ?>
-            </section>
-        <?php endforeach; ?>
+                    <?php if ($note !== null): ?>
+                        <aside class="re-note"><span class="re-note-label"><i class="fas fa-lightbulb me-1" aria-hidden="true"></i>ملاحظة عن الترتيب:</span><?= $notes[$note] ?></aside>
+                    <?php endif; ?>
+                </section>
+            <?php endforeach; ?>
+        </div>
     </section>
 
-    <section class="mt-4" aria-labelledby="resurrection-witnesses">
+    <section class="mt-5" aria-labelledby="resurrection-witnesses">
         <h3 id="resurrection-witnesses" class="mb-3">شواهد تكمّل الصورة</h3>
-        <ol class="list-group list-group-numbered">
-            <?php foreach ($additionalWitnesses as [$witnessTitle, $summary, [$book, $reference, $scripture]]): ?>
-                <li class="list-group-item">
-                    <h4 class="h5 d-inline"><?= $escape($witnessTitle) ?></h4>
-                    <p class="my-2"><?= $escape($summary) ?></p>
-                    <figure class="mb-0">
-                        <figcaption class="mb-2">
-                            <span class="badge rounded-pill badge-secondary text-wrap">
-                                <?= $escape($book) ?> <bdo dir="ltr"><?= $escape($reference) ?></bdo>
-                            </span>
-                        </figcaption>
-                        <blockquote class="mb-0"><?= $escape($scripture) ?></blockquote>
-                    </figure>
-                </li>
-            <?php endforeach; ?>
-        </ol>
+        <?php foreach ($additionalWitnesses as [$witnessTitle, $summary, [$book, $reference, $scripture]]): ?>
+            <figure class="re-passage re-other re-witness">
+                <figcaption>
+                    <p class="re-passage-title h5 mb-2"><?= $escape($witnessTitle) ?></p>
+                    <p class="mb-2"><?= $escape($summary) ?></p>
+                    <span class="re-gospel"><?= $escape($book) ?> <bdo dir="ltr"><?= $escape($reference) ?></bdo></span>
+                </figcaption>
+                <blockquote><?= $renderVerses($scripture) ?></blockquote>
+            </figure>
+        <?php endforeach; ?>
     </section>
 </div>
