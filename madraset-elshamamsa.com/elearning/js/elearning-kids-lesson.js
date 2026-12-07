@@ -117,7 +117,8 @@
 
     const ICONS = {
         tower: '<svg viewBox="0 0 64 80" aria-hidden="true"><path d="M32 2v10M27 7h10" stroke="#243a51" stroke-width="3" stroke-linecap="round"/><path d="M20 26 32 12l12 14z" fill="#6d4c41"/><rect x="20" y="26" width="24" height="50" rx="2" fill="#fbf1dd" stroke="#6d4c41" stroke-width="3"/><path d="M26 46v-6a6 6 0 0 1 12 0v6z" fill="#243a51"/><path d="M28 44c0-4 1-7 4-7s4 3 4 7z" fill="#e4a11b"/><rect x="28" y="56" width="8" height="20" rx="4" fill="#6d4c41"/></svg>',
-        haikal: '<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 4v12M34 10h12" stroke="#243a51" stroke-width="3" stroke-linecap="round"/><path d="M8 76V44a32 28 0 0 1 64 0v32z" fill="#fbf1dd" stroke="#6d4c41" stroke-width="3"/><path d="M26 76V52a14 14 0 0 1 28 0v24z" fill="#c62828" opacity=".85"/><rect x="33" y="58" width="14" height="10" rx="2" fill="#e4a11b"/></svg>'
+        haikal: '<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 4v12M34 10h12" stroke="#243a51" stroke-width="3" stroke-linecap="round"/><path d="M8 76V44a32 28 0 0 1 64 0v32z" fill="#fbf1dd" stroke="#6d4c41" stroke-width="3"/><path d="M26 76V52a14 14 0 0 1 28 0v24z" fill="#c62828" opacity=".85"/><rect x="33" y="58" width="14" height="10" rx="2" fill="#e4a11b"/></svg>',
+        cross: '<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M32 6h16v20h20v16H48v32H32V42H12V26h20z" fill="#e4a11b" stroke="#6d4c41" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="34" r="4" fill="#fbf1dd"/></svg>'
     };
 
     // ---------- sparkles ----------
