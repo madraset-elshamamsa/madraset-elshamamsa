@@ -4,34 +4,39 @@
  * picture, so no new image file is needed.
  */
 .el-kids__crop { background-repeat: no-repeat; border-radius: 14px; background-color: #f6efe2; width: 100%; }
-.el-kids__seq { display: grid; grid-template-columns: minmax(9rem, 13rem) 1fr; gap: 1rem; align-items: start; margin-bottom: 1rem; }
-.el-kids__seq-strip { display: flex; flex-direction: column; gap: .6rem; }
-.el-kids__seq-thumb { position: relative; display: grid; grid-template-columns: 2.2rem 4rem 1fr; align-items: center; gap: .5rem; padding: .45rem .6rem; border: 3px solid transparent; border-radius: 18px; background: var(--k-soft); color: var(--k-ink); font: 800 1.05rem/1.3 var(--k-display); text-align: start; cursor: pointer; box-shadow: 0 5px 0 rgba(0, 0, 0, .1); transition: transform .2s, border-color .2s; }
+/* The layout follows the lesson box width (container query), not the screen width,
+   so it stays right when the reader's side menu narrows the page. */
+.el-kids__seq { container-type: inline-size; display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; margin-bottom: 1rem; }
+.el-kids__seq-strip { flex: 1 1 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; padding-top: .4rem; }
+.el-kids__seq-thumb { position: relative; display: grid; grid-template-columns: 1fr; justify-items: center; align-items: center; gap: .3rem; min-width: 0; padding: .35rem .25rem; border: 3px solid transparent; border-radius: 18px; background: var(--k-soft); color: var(--k-ink); font: 800 .85rem/1.3 var(--k-display); text-align: center; cursor: pointer; box-shadow: 0 5px 0 rgba(0, 0, 0, .1); transition: transform .2s, border-color .2s; }
 .el-kids__seq-thumb.is-seen { background: var(--k-okbg); }
-.el-kids__seq-thumb.is-on { border-color: var(--k-gold); transform: translateX(-6px); }
+.el-kids__seq-thumb.is-on { border-color: var(--k-gold); transform: translateY(-4px); }
 .el-kids__seq-num { display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--k-navy); color: #fff; -webkit-text-fill-color: #fff; font: 800 1.1rem var(--k-display); flex: none; }
+.el-kids__seq-thumb .el-kids__seq-num { position: absolute; top: -.4rem; inset-inline-start: -.3rem; width: 1.8rem; height: 1.8rem; font-size: .95rem; }
 .el-kids__seq-thumb.is-on .el-kids__seq-num { background: var(--k-gold); color: #2b1d00; -webkit-text-fill-color: #2b1d00; }
 .el-kids__seq-word { color: var(--k-ink); }
 .el-kids__crop.is-thumb { width: 4rem; }
-.el-kids__seq-detail { display: grid; grid-template-columns: minmax(9rem, 15rem) 1fr; gap: 1rem; align-items: center; background: var(--k-soft); border-radius: 20px; padding: 1rem; animation: el-kids-pop .35s ease-out; }
+.el-kids__seq-thumb .el-kids__crop.is-thumb { width: 100%; max-width: 4rem; }
+.el-kids__seq-detail { flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: 1fr; justify-items: center; gap: 1rem; text-align: center; background: var(--k-soft); border-radius: 20px; padding: 1rem; animation: el-kids-pop .35s ease-out; }
+.el-kids__crop.is-big { width: 100%; max-width: 14rem; }
+.el-kids__seq-text { width: 100%; }
 .el-kids__seq-big { display: block; font: 800 1.7rem/1.3 var(--k-display); color: var(--k-ink); margin-bottom: .4rem; }
 #el-kids-lesson .el-kids__seq-text p { font-size: 1.1rem; line-height: 1.8; margin: 0 0 .5rem; }
 .el-kids__seq-where strong { color: var(--k-taqs); }
 [data-mdb-theme=dark] .el-kids__seq-where strong { color: #f4c98d; }
 .el-kids__seq-nav { margin-top: .4rem; }
 @keyframes el-kids-pop { from { opacity: .4; transform: scale(.97); } to { opacity: 1; transform: none; } }
-@media (max-width: 760px) {
-  .el-kids__seq { grid-template-columns: 1fr; }
-  .el-kids__seq-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: .45rem; padding-top: .4rem; }
-  .el-kids__seq-thumb { grid-template-columns: 1fr; justify-items: center; min-width: 0; padding: .35rem .25rem; text-align: center; font-size: .85rem; }
-  .el-kids__seq-thumb .el-kids__crop.is-thumb { width: 100%; max-width: 4rem; }
-  .el-kids__seq-thumb .el-kids__seq-num { position: absolute; top: -.4rem; inset-inline-start: -.3rem; width: 1.8rem; height: 1.8rem; font-size: .95rem; }
-  .el-kids__seq-thumb.is-on { transform: translateY(-4px); }
-  .el-kids__seq-detail { grid-template-columns: 1fr; text-align: center; }
-  .el-kids__crop.is-big { max-width: 14rem; margin: 0 auto; }
+@container (min-width: 46rem) {
+  .el-kids__seq-strip { flex: 0 0 13rem; display: flex; flex-direction: column; gap: .6rem; padding-top: 0; }
+  .el-kids__seq-thumb { grid-template-columns: 2.2rem 4rem 1fr; justify-items: start; gap: .5rem; padding: .45rem .6rem; font-size: 1.05rem; text-align: start; }
+  .el-kids__seq-thumb .el-kids__seq-num { position: static; width: 2.2rem; height: 2.2rem; font-size: 1.1rem; }
+  .el-kids__seq-thumb .el-kids__crop.is-thumb { width: 4rem; max-width: none; }
+  .el-kids__seq-thumb.is-on { transform: translateX(-6px); }
+  .el-kids__seq-detail { flex: 1 1 0; grid-template-columns: minmax(8rem, 15rem) minmax(12rem, 1fr); justify-items: stretch; align-items: center; text-align: start; }
+  .el-kids__crop.is-big { max-width: none; }
 }
 
-.el-kids__order-slots { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; padding: 0; margin: 0 0 1rem; }
+.el-kids__order-slots { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .6rem; padding: 0; margin: 0 0 1rem; }
 .el-kids__order-slot { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .6rem .4rem; min-height: 9rem; border: 3px dashed rgba(36, 58, 81, .3); border-radius: 18px; background: var(--k-soft); text-align: center; font: 800 1rem/1.3 var(--k-display); color: var(--k-ink); }
 [data-mdb-theme=dark] .el-kids__order-slot { border-color: rgba(255, 255, 255, .3); }
 .el-kids__order-slot.is-next { border-color: var(--k-gold); border-style: solid; background: var(--k-t5); }
@@ -45,6 +50,5 @@
 .el-kids__order-tile:hover:not(:disabled) { transform: translateY(-4px); }
 .el-kids__order-tile.is-done { opacity: .25; box-shadow: none; cursor: default; }
 @media (max-width: 480px) {
-  .el-kids__order-slots { grid-template-columns: repeat(2, 1fr); }
   .el-kids__order-tile .el-kids__crop.is-thumb { width: 5.4rem; }
 }
