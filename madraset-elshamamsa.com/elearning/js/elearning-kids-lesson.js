@@ -47,6 +47,18 @@
         if (label) box.append(el('span', 'el-kids__label', label));
         return box;
     }
+    // One panel of a grid picture (e.g. a page of numbered drawings), cut with CSS
+    // from the same reviewed image: no new image file is needed.
+    function crop(panel, alt, className = 'el-kids__crop') {
+        const grid = data.photo.grid || { cols: 1, rows: 1 };
+        const box = el('div', className);
+        box.setAttribute('role', 'img'); box.setAttribute('aria-label', alt);
+        box.style.backgroundImage = `url("${encodeURI(data.photo.src)}")`;
+        box.style.backgroundSize = `${grid.cols * 100}% ${grid.rows * 100}%`;
+        box.style.backgroundPosition = `${grid.cols > 1 ? panel[0] / (grid.cols - 1) * 100 : 0}% ${grid.rows > 1 ? panel[1] / (grid.rows - 1) * 100 : 0}%`;
+        box.style.aspectRatio = `${grid.panelRatio || 1}`;
+        return box;
+    }
     function photo(pic = data.photo, className = 'el-kids__photo') {
         const img = el('img', className);
         img.src = pic.src; img.alt = pic.alt; img.loading = 'lazy';
@@ -201,6 +213,103 @@
                 grid.append(b);
             });
             box.append(grid);
+            return box;
+        },
+        sequence(step) {
+            // Master-detail: the numbered strip shows the order, the big panel explains one move.
+            const box = card(step.label);
+            box.append(el('p', 'el-kids__hint', step.hint));
+            const layout = el('div', 'el-kids__seq');
+            const strip = el('div', 'el-kids__seq-strip');
+            strip.setAttribute('role', 'tablist'); strip.setAttribute('aria-label', step.label);
+            const detail = el('div', 'el-kids__seq-detail');
+            detail.setAttribute('role', 'tabpanel'); detail.setAttribute('aria-live', 'polite');
+            const seen = new Set();
+            let at = 0, timer = null;
+            const thumbs = step.items.map((item, i) => {
+                const b = el('button', 'el-kids__seq-thumb');
+                b.type = 'button'; b.setAttribute('role', 'tab');
+                b.append(el('span', 'el-kids__seq-num', arabicNumber(i + 1)), crop(item.panel, item.alt, 'el-kids__crop is-thumb'), el('span', 'el-kids__seq-word', item.word));
+                b.addEventListener('click', () => { stop(); show(i, true); });
+                strip.append(b);
+                return b;
+            });
+            const play = el('button', 'el-kids__btn is-light el-kids__seq-play', '▶ شغّل الترتيب'); play.type = 'button';
+            function show(i, byChild) {
+                at = i;
+                const item = step.items[i];
+                thumbs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.classList.toggle('is-on', k === i); t.classList.toggle('is-seen', seen.has(k) || k === i); });
+                const text = el('div', 'el-kids__seq-text');
+                text.append(el('span', 'el-kids__seq-big', `${arabicNumber(i + 1)}. ${item.word}`), rich(el('p', 'el-kids__seq-where'), [{ b: item.where }]), rich(el('p', ''), item.why));
+                const nav = el('div', 'el-kids__seq-nav');
+                if (i < step.items.length - 1) {
+                    const nextMove = el('button', 'el-kids__btn', 'الحركة اللي بعدها ←'); nextMove.type = 'button';
+                    nextMove.addEventListener('click', () => { stop(); show(i + 1, true); });
+                    nav.append(nextMove);
+                }
+                text.append(nav);
+                detail.replaceChildren(crop(item.panel, item.alt, 'el-kids__crop is-big'), text);
+                const first = !seen.has(i);
+                seen.add(i);
+                if (byChild && first) sound(seen.size === step.items.length ? 'complete' : 'correct');
+                if (byChild && seen.size === step.items.length && first) celebrate();
+            }
+            function stop() { if (timer) { clearInterval(timer); timer = null; play.textContent = '▶ شغّل الترتيب'; } }
+            play.addEventListener('click', () => {
+                if (timer) { stop(); return; }
+                play.textContent = '⏸ وقّف';
+                show(0, true);
+                timer = setInterval(() => {
+                    if (!play.isConnected || at >= step.items.length - 1) { stop(); return; }
+                    show(at + 1, true);
+                }, 3500);
+            });
+            layout.append(strip, detail);
+            const center = el('div', 'el-kids__center'); center.append(play);
+            box.append(layout, center);
+            show(0, false);
+            return box;
+        },
+        order(step) {
+            // Tap the pictures in the order of the prayer; each slot names the next word.
+            const box = card(step.label);
+            const hint = el('p', 'el-kids__hint', step.hint); hint.setAttribute('role', 'status');
+            const slots = el('ol', 'el-kids__order-slots');
+            const pool = el('div', 'el-kids__order-pool');
+            let next = 0;
+            const slotNodes = step.items.map((item, i) => {
+                const li = el('li', 'el-kids__order-slot');
+                li.append(el('span', 'el-kids__seq-num', arabicNumber(i + 1)), el('span', 'el-kids__order-word', item.word));
+                slots.append(li);
+                return li;
+            });
+            const mark = () => slotNodes.forEach((s, k) => s.classList.toggle('is-next', k === next));
+            const shuffled = step.items.map((item, i) => ({ item, i }));
+            for (let k = shuffled.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [shuffled[k], shuffled[j]] = [shuffled[j], shuffled[k]]; }
+            if (shuffled.every((x, k) => x.i === k)) shuffled.push(shuffled.shift());
+            shuffled.forEach(({ item, i }) => {
+                const b = el('button', 'el-kids__order-tile');
+                b.type = 'button'; b.setAttribute('aria-label', item.alt);
+                b.append(crop(item.panel, item.alt, 'el-kids__crop is-thumb'));
+                b.addEventListener('click', () => {
+                    if (i === next) {
+                        b.disabled = true; b.classList.add('is-done');
+                        slotNodes[i].classList.add('is-done');
+                        slotNodes[i].append(crop(item.panel, item.alt, 'el-kids__crop is-mini'));
+                        next++; mark();
+                        const finished = next === step.items.length;
+                        hint.textContent = finished ? '🎉 برافو! رشمت الصليب بالترتيب الصح' : `صح! 👏 دلوقتي: ${step.items[next].word}`;
+                        sound(finished ? 'complete' : 'correct');
+                        if (finished) { celebrate(); pool.hidden = true; }
+                    } else {
+                        b.classList.add('el-kids__shake'); setTimeout(() => b.classList.remove('el-kids__shake'), 400);
+                        sound('wrong'); hint.textContent = `قرّبت! دوّر على صورة: ${step.items[next].word} 💪`;
+                    }
+                });
+                pool.append(b);
+            });
+            mark();
+            box.append(hint, slots, pool);
             return box;
         },
         video(step) {
