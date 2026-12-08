@@ -55,16 +55,16 @@ if ($externalContentUrl) {
 
 $courseId = (int) $lesson['course_id'];
 
-// Kids lesson journey for Taqs KG (course 113): teacher preview only until the
-// lesson material is approved. Allowlist: lesson id + course + canonical content path.
-$kidsLessonMaterials = [
-    1127 => ['course' => 113, 'path' => 'elearning/taqs-kg/taqs-kg-altar.html', 'file' => 'taqs-kg-altar.json'],
-];
+// Kids lesson journey for Taqs KG (course 113). The registry lists each lesson's
+// course, canonical content path and material file. A lesson that is not yet live
+// shows only with ?preview=kids (teacher review).
+$kidsLessonMaterials = require __DIR__ . '/../kids-lessons/registry.php';
+$kidsLesson = $kidsLessonMaterials[$lessonId] ?? null;
 $kidsLessonMaterialFile = null;
-if (isset($kidsLessonMaterials[$lessonId]) && ($_GET['preview'] ?? '') === 'kids'
-    && $kidsLessonMaterials[$lessonId]['course'] === $courseId
-    && ($lesson['content_path'] ?? '') === $kidsLessonMaterials[$lessonId]['path']) {
-    $kidsLessonMaterialFile = __DIR__ . '/../kids-lessons/' . $kidsLessonMaterials[$lessonId]['file'];
+if ($kidsLesson && $kidsLesson['course'] === $courseId
+    && ($lesson['content_path'] ?? '') === $kidsLesson['path']
+    && (!empty($kidsLesson['live']) || ($_GET['preview'] ?? '') === 'kids')) {
+    $kidsLessonMaterialFile = __DIR__ . '/../kids-lessons/' . $kidsLesson['file'];
 }
 
 // --- Fetch ALL lessons in this course (for sidebar) ---
@@ -517,7 +517,6 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
                     <a class="btn btn-primary" href="#quiz"><?php echo $hasIconostasisQuizTab ? 'أمتحن' : 'اختبار الدرس'; ?> <span aria-hidden="true">←</span></a>
                 </div>
             <?php endif; ?>
-
             <?php if ($copticWritingActivity !== null): ?>
                     <a class="btn btn-primary mb-4" href="#writing" data-writing-stage="writing" hidden>أجرّب الكتابة ←</a>
                 </div>
