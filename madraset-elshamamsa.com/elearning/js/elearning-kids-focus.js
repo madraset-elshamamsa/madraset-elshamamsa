@@ -15,20 +15,23 @@
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* Older browsers. */ }
 
     const root = document.documentElement;
-    const bar = document.createElement('div');
-    bar.className = 'el-kids__focus-bar';
+    const tabs = host.querySelector('.el-kids__tabs');
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'el-kids__focus-btn';
-    bar.append(button);
-    host.prepend(bar);
+    const svg = paths => '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
+    const ICON_EXIT = svg('<path d="M6 6l12 12M18 6L6 18"/>');
+    const ICON_ENTER = svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>');
+    if (tabs) { tabs.classList.add('has-focus-btn'); tabs.append(button); } else { host.prepend(button); }
 
     let pushed = false;
     const isOn = () => root.classList.contains('el-kids-focus');
     function set(on, fromHistory) {
         root.classList.toggle('el-kids-focus', on);
-        button.textContent = on ? '✕ خروج من ملء الشاشة' : '⛶ ملء الشاشة';
-        button.setAttribute('aria-pressed', String(on));
+        const label = on ? 'خروج من ملء الشاشة' : 'ملء الشاشة';
+        button.innerHTML = on ? ICON_EXIT : ICON_ENTER;
+        button.setAttribute('aria-label', label);
+        button.title = label;
         if (on) {
             host.scrollTop = 0;
             if (!fromHistory && !pushed) { history.pushState({ elKidsFocus: true }, ''); pushed = true; }
