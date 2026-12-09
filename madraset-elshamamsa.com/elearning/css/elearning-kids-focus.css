@@ -1,0 +1,16 @@
+/*
+ * Kids lesson journey (Taqs KG): full-screen "focus" view. The lesson box covers
+ * the page (site menus, footer and reader buttons stay underneath) and scrolls on its own.
+ */
+.el-kids__tabs.has-focus-btn { position: relative; padding-inline: 3.25rem; }
+.el-kids__focus-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--k-tab); color: var(--k-ink); box-shadow: 0 4px 0 rgba(0, 0, 0, .1); cursor: pointer; }
+.el-kids__tabs .el-kids__focus-btn { position: absolute; top: 0; left: 0; }
+html.el-kids-focus, html.el-kids-focus body { overflow: hidden; }
+html.el-kids-focus #el-kids-lesson {
+  position: fixed; inset: 0; z-index: 10050; margin: 0; border-radius: 0;
+  box-sizing: border-box; height: 100vh; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: calc(.6rem + env(safe-area-inset-top)) calc(.6rem + env(safe-area-inset-right)) calc(1.5rem + env(safe-area-inset-bottom)) calc(.6rem + env(safe-area-inset-left));
+  background: var(--k-cream);
+}
+html.el-kids-focus #el-kids-lesson .el-kids__tiles, html.el-kids-focus #el-kids-lesson .el-kids__sparkles { position: fixed; }
+html.el-kids-focus #el-kids-lesson .el-kids__stage { max-width: 60rem; margin-inline: auto; }

@@ -70,6 +70,7 @@ Treat these as review-first areas:
 ## Working Rules
 
 - **Follow the Human-in-the-Loop protocol** (see above) before any non-trivial edit.
+- **UI changes: preview first.** Do not open (or update) a PR that changes anything a user sees until you have shown the owner a local preview (screenshots or a local page, on phone and desktop sizes) and received their feedback.
 - Identify the owning subsystem before editing.
 - Keep changes scoped; avoid broad cleanup passes unless explicitly requested.
 - Do not mass-edit binary or media-heavy folders blindly.
