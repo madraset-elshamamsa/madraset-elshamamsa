@@ -116,6 +116,7 @@ Repo-local skills live in `docs/Platform/ai/skills/`. Use the right skill for th
 
 - `AGENTS.md` and the committed repo-local skills are the shared AI policy for this repo
 - `obra/superpowers`, Impeccable, and other personal AI tools are optional local enhancements; do not require them from contributors or CI
+- Strict test-driven-development skills (for example from `obra/superpowers`) apply only to PHP/JS logic and SQL changes. Docs, content, curriculum, and visual/UI work use the verification recipes above instead; the rule against committing agent-created tests still applies.
 - Repo-local skills: `docs/Platform/ai/skills/`
 - Root guidance: this file + `docs/Platform/devex-ai-environment.md`
 - Use multi-agent workflows only with clear file ownership
