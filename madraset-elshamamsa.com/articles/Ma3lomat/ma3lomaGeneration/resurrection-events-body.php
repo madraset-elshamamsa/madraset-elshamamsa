@@ -309,9 +309,35 @@ $phases = [
 // Scene palette per phase, used by the picture placeholders (dawn, daylight, evening...).
 $phaseArt = [0 => 'dawn', 7 => 'day', 10 => 'evening', 11 => 'sea', 14 => 'sky'];
 
-// One picture per event, keyed by event index: [URL, Arabic alt text].
-// Events without an entry show a themed placeholder until the artwork is ready.
-$eventImages = [];
+// One public-domain painting per event, keyed by event index:
+// [file, Arabic alt text, Arabic credit, Wikimedia Commons source page].
+// Files live in content/ma3lomat/resurrection-events/media/ and are uploaded to the CDN folder below.
+// Events without an entry show a themed placeholder.
+$eventImageBase = 'https://assets.madraset-elshamamsa.com/images/articles/Ma3lomat/ResurrectionEvents/';
+// Local preview only: madraset-elshamamsa.com/.local-media/resurrection-events can be a
+// git-ignored link to content/ma3lomat/resurrection-events/media until the files are on the CDN.
+if (in_array($_SERVER['SERVER_NAME'] ?? '', ['localhost', '127.0.0.1'], true)
+    && is_dir($_SERVER['DOCUMENT_ROOT'] . '/.local-media/resurrection-events')) {
+    $eventImageBase = '/.local-media/resurrection-events/';
+}
+$commons = 'https://commons.wikimedia.org/wiki/File:';
+$eventImages = [
+    0 => ['event-00.webp', 'مريم المجدلية ومريم أم يعقوب وسالومة يحملن الحنوط', 'دوتشيو، المريمات عند القبر (تفصيل)، 1308–1311', $commons . 'Duccio_di_Buoninsegna_-_The_Three_Marys_at_the_Tomb_(detail)_-_WGA06818.jpg'],
+    1 => ['event-01.webp', 'ملاكان جالسان على القبر والحراس نائمون حوله', 'جوتو، القيامة، كنيسة سكروفيني، نحو 1305', $commons . 'Giotto_di_Bondone_-_No._37_Scenes_from_the_Life_of_Christ_-_21._Resurrection_(Noli_me_tangere)_-_WGA09224.jpg'],
+    2 => ['event-02.webp', 'مريم المجدلية تنظر إلى القبر الفارغ والملاك جالس عليه', 'فرا أنجليكو، القيامة والنسوة عند القبر، دير سان ماركو، نحو 1440', $commons . 'Fra_Angelico_-_Resurrection_of_Christ_and_Women_at_the_Tomb_(Cell_8)_-_WGA00542.jpg'],
+    3 => ['event-03.webp', 'الملاك جالس على حجر القبر يكلم المريمات الثلاث', 'دوتشيو، المريمات الثلاث عند القبر، 1308–1311', $commons . 'Duccio_di_Buoninsegna_-_The_Three_Marys_at_the_Tomb_-_WGA06817.jpg'],
+    4 => ['event-04.webp', 'الرب يسوع يظهر للنسوة في الطريق بين أشجار الزيتون', 'جيمس تيسو، يسوع يظهر للنسوة القديسات، 1886–1894', $commons . 'Brooklyn_Museum_-_Jesus_Appears_to_the_Holy_Women_(Apparition_de_J%C3%A9sus_aux_saintes_femmes)_-_James_Tissot.jpg'],
+    5 => ['event-05.webp', 'بطرس ويوحنا يركضان إلى القبر في الفجر', 'أوجين بورنان، التلميذان بطرس ويوحنا يركضان إلى القبر، 1898', $commons . 'Burnand_Les_Disciples_Jean_et_Pierre_Courant_au_S%C3%A9pulcre.jpg'],
+    6 => ['event-06.webp', 'مريم المجدلية راكعة أمام الرب يسوع في البستان', 'دوتشيو، لا تلمسيني، 1308–1311', $commons . 'Duccio_di_Buoninsegna_001.jpg'],
+    7 => ['event-07.webp', 'الرب يسوع يمشي مع تلميذين في الطريق إلى عمواس', 'دوتشيو، الطريق إلى عمواس، 1308–1311', $commons . 'Duccio_di_Buoninsegna_-_Road_to_Emmaus_-_WGA06821.jpg'],
+    8 => ['event-08.webp', 'الرب يسوع يبارك الخبز على المائدة والتلميذان يعرفانه', 'كارافاجيو، العشاء في عمواس، 1601', $commons . 'Caravaggio_-_Cena_in_Emmaus.jpg'],
+    9 => ['event-09.webp', 'الرب يسوع واقف في وسط التلاميذ والأبواب مغلقة', 'دوتشيو، الظهور والأبواب مغلقة، 1308–1311', $commons . 'Duccio_di_Buoninsegna_-_Appearance_Behind_Locked_Doors_-_WGA06734.jpg'],
+    10 => ['event-10.webp', 'توما يضع يده في جنب الرب يسوع أمام التلاميذ', 'دوتشيو، شك توما، 1308–1311', $commons . 'The-Maesta-Altarpiece-The-Incredulity-of-Saint-Thomas-1461_Duccio.jpg'],
+    11 => ['event-11.webp', 'الرب يسوع على الشاطئ والتلاميذ في السفينة يجذبون الشبكة', 'دوتشيو، الظهور عند بحر طبرية، 1308–1311', $commons . 'Duccio_di_Buoninsegna_-_Appearance_on_Lake_Tiberias_-_WGA06736.jpg'],
+    12 => ['event-12.webp', 'الرب يسوع يكلم الأحد عشر تلميذًا على الجبل', 'دوتشيو، الظهور على جبل في الجليل، 1308–1311', $commons . 'Duccio_di_Buoninsegna_-_Appearance_on_the_Mountain_in_Galilee_-_WGA06737.jpg'],
+    13 => ['event-13.webp', 'الرب يسوع يظهر للتلاميذ وهم متكئون حول المائدة', 'دوتشيو، الظهور والتلاميذ متكئون، 1308–1311', $commons . 'Duccio_di_Buoninsegna_-_Appearance_While_the_Apostles_are_at_Table_-_WGA06738.jpg'],
+    14 => ['event-14.webp', 'الرب يسوع صاعد إلى السماء والتلاميذ والملائكة ينظرون', 'جوتو، الصعود، كنيسة سكروفيني، نحو 1305', $commons . 'Giotto_di_Bondone_-_No._38_Scenes_from_the_Life_of_Christ_-_22._Ascension_-_WGA09226.jpg'],
+];
 
 $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 
@@ -486,6 +512,14 @@ $notes = [
         display: grid; place-items: center; color: rgba(255, 255, 255, .85); font-size: 3rem;
     }
     .re-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    /* Paintings are never cropped: shown whole on a neutral mat, with a credit line. */
+    .re-art--painting {
+        aspect-ratio: auto; max-height: none; display: block; padding: .6rem .6rem .4rem;
+        background: var(--mdb-tertiary-bg, #f5f5f5); border: 1px solid var(--re-rail);
+    }
+    .re-art--painting img { height: auto; max-height: 26rem; object-fit: contain; margin-inline: auto; border-radius: .4rem; }
+    .re-art-credit { margin-top: .4rem; font-size: .8rem; text-align: center; color: var(--mdb-secondary-color); }
+    .re-art-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
     .re-art--dawn { background: linear-gradient(180deg, #1d2b53 0%, #7a5c9e 55%, #f2a65a 88%, #ffd58a 100%); }
     .re-art--day { background: linear-gradient(180deg, #4f8fd6 0%, #9cc8ef 60%, #e9d9a8 100%); }
     .re-art--evening { background: linear-gradient(180deg, #2b2346 0%, #6b3f6b 60%, #c9705a 100%); }
@@ -501,6 +535,8 @@ $notes = [
 
     /* List mode keeps pictures modest so the scripture stays the focus. */
     .re-article:not(.re-story) .re-art { max-height: 9rem; font-size: 2rem; }
+    .re-article:not(.re-story) .re-art--painting { max-height: none; max-width: 22rem; }
+    .re-article:not(.re-story) .re-art--painting img { max-height: 14rem; }
 
     /* Story mode: one event per page, like a book. Enabled by script, so without
        JavaScript (and in print) the full list still shows. */
@@ -619,10 +655,15 @@ $notes = [
                         <i class="fas <?= $phases[$currentPhase][1] ?> me-1" aria-hidden="true"></i><?= $escape($phases[$currentPhase][0]) ?>
                     </p>
                     <?php if (isset($eventImages[$eventIndex])): ?>
-                        <div class="re-art">
-                            <img src="<?= $escape($eventImages[$eventIndex][0]) ?>" alt="<?= $escape($eventImages[$eventIndex][1]) ?>"
-                                 loading="lazy" decoding="async" width="960" height="540">
-                        </div>
+                        <?php [$imageFile, $imageAlt, $imageCredit, $imageSource] = $eventImages[$eventIndex]; ?>
+                        <figure class="re-art re-art--painting">
+                            <img src="<?= $escape($eventImageBase . $imageFile) ?>" alt="<?= $escape($imageAlt) ?>"
+                                 loading="lazy" decoding="async">
+                            <figcaption class="re-art-credit">
+                                <?= preg_replace('/(\d+–\d+)/u', '<bdi dir="ltr">$1</bdi>', $escape($imageCredit)) ?> ·
+                                <a href="<?= $escape($imageSource) ?>" target="_blank" rel="noopener">ويكيميديا كومنز</a>
+                            </figcaption>
+                        </figure>
                     <?php else: ?>
                         <div class="re-art re-art--<?= $phaseArt[$currentPhase] ?>" aria-hidden="true">
                             <i class="fas <?= $phases[$currentPhase][1] ?>"></i>
