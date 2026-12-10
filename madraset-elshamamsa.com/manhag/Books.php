@@ -170,9 +170,9 @@
                                     </div>
                                     <div class="col-xs-12 col-md-4 text-center text-large my-3">
                                         <a
-                                            href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L2-Primary-1&2_v5.pdf">المستوى
+                                            href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L2-Primary-1&2_v4.pdf">المستوى
                                             2 - أولى و تانية ابتدائي <br> <img
-                                                src="https://assets.madraset-elshamamsa.com/images/manhag/L2-Primary-1&2_2026-2027.jpg"
+                                                src="https://assets.madraset-elshamamsa.com/images/manhag/L2-Primary-1&2.jpg"
                                                 class="img-fluid book"></a>
                                     </div>
                                     <div class="col-xs-12 col-md-4 text-center text-large my-3">
@@ -320,21 +320,20 @@
                                 <td>
                                     <ol>
                                         <li>هيتنية العدرا</li>
-                                        <li>تي شوري السنوي</li>
+                                        <li>الليلويا فاي بي</li>
                                         <li>أجيوس السنوي</li>
                                         <li>آمين آمين آمين طون ثاناطون</li>
-                                        <li>أو كيريوس ميطاسو</li>
+                                        <li>مرد إنجيل كيهك (أول و تاني أحد)</li>
                                         <li>مرد إنجيل كيهك (تالت و رابع أحد)</li>
-                                        <li>مرد الإبركسيس السنوي (شيري ني ماريا)</li>
-                                        <li>كرحمتك يا رب</li>
-                                        <li>مرد المزمور 150 الكيهكي في الهوس الرابع</li>
+                                        <li>يا م ر ي م</li>
+                                        <li>مرد إنجيل عيد الميلاد</li>
+                                        <li>تي هيريني</li>
                                         <li>سوماطوس</li>
-                                        <li>راشي ني</li>
+                                        <li>افلوجيمينوس</li>
                                         <li>ثوك تي تي جوم</li>
                                         <li>محير القيامة (باشويس إيسوس)</li>
                                         <li>فلنسبح الرب</li>
-                                        <li>ذكصولوجية العدرا (عشية)</li>
-                                        <li>بي ابنيفما (أول ربع)</li>
+                                        <li>راشي ني (أول ربع)</li>
                                     </ol>
 
                                 </td>
