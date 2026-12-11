@@ -181,7 +181,10 @@ if ($compareRepairLesson !== null && trim(strip_tags($lessonContent)) !== '') {
 $hasCompareRepairActivity = is_string($compareRepairContent) && $compareRepairContent !== '';
 $hasLessonQuizTab = $hasCrosswordQuizTab || $hasIconostasisQuizTab
     || ($lessonId === 1008 && $hasCopticArticlesActivity)
-    || $hasCompareRepairActivity;
+    || $hasCompareRepairActivity
+    // Kids lesson not live yet: normal lesson, quiz on its own tab.
+    || ($kidsLesson && !$kidsLessonMaterialFile && $kidsLesson['course'] === $courseId
+        && ($lesson['content_path'] ?? '') === $kidsLesson['path']);
 $hasIncenseActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])incense\1/', $lessonContent) === 1;
 $hasLiturgicalBooksActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])liturgical-books\1/', $lessonContent) === 1;
 $hasMarriageActivity = preg_match('/\bdata-elearning-activity\s*=\s*([\'"])marriage\1/', $lessonContent) === 1;
