@@ -855,7 +855,8 @@ $notes = [
     var fromHash = indexFromHash();
     current = fromHash >= 0 ? fromHash : 0;
     toggle.hidden = false;
-    setMode(saved !== 'list', false);
-    if (fromHash >= 0) heading.scrollIntoView({ block: 'start' });
+    // The full list is the default; story mode is opt-in and remembered.
+    setMode(saved === 'story', false);
+    if (fromHash >= 0) (root.classList.contains('re-story') ? heading : steps[fromHash]).scrollIntoView({ block: 'start' });
 })();
 </script>
