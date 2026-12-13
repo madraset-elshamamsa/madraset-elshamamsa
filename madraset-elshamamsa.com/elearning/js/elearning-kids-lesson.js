@@ -65,6 +65,41 @@
         if (pic.position) img.style.objectPosition = pic.position;
         return img;
     }
+    // A picture shown in a fixed frame; size/position pick one part of it
+    // (e.g. two tools drawn side by side in one reviewed image).
+    function framed(pic, className) {
+        const box = el('div', className);
+        box.setAttribute('role', 'img'); box.setAttribute('aria-label', pic.alt);
+        box.style.backgroundImage = `url("${encodeURI(pic.src)}")`;
+        box.style.backgroundSize = pic.size || 'cover';
+        box.style.backgroundPosition = pic.position || 'center';
+        if (pic.ratio) box.style.aspectRatio = pic.ratio;
+        return box;
+    }
+    function videoButton(youtubeId, credit) {
+        const wrap = el('div', 'el-kids__video-wrap');
+        const b = el('button', 'el-kids__video');
+        b.type = 'button'; b.setAttribute('aria-label', `شغّل الفيديو: ${credit}`);
+        const thumb = el('img'); thumb.alt = ''; thumb.loading = 'lazy';
+        thumb.src = `https://img.youtube.com/vi/${encodeURIComponent(youtubeId)}/hqdefault.jpg`;
+        b.append(thumb, el('span', 'el-kids__play', '▶'));
+        b.addEventListener('click', () => {
+            const frame = el('iframe');
+            frame.title = credit;
+            frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}?autoplay=1&rel=0`;
+            frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+            frame.allowFullscreen = true;
+            b.replaceChildren(frame);
+            b.removeAttribute('aria-label');
+        }, { once: true });
+        const line = el('p', 'el-kids__credit', 'المصدر: ');
+        const link = el('a', '', credit);
+        link.href = `https://www.youtube.com/watch?v=${encodeURIComponent(youtubeId)}`;
+        link.target = '_blank'; link.rel = 'noopener noreferrer';
+        line.append(link);
+        wrap.append(b, line);
+        return wrap;
+    }
 
     // ---------- extra sound effects (respect the learner's sound setting) ----------
     let fxContext;
@@ -130,7 +165,8 @@
     const ICONS = {
         tower: '<svg viewBox="0 0 64 80" aria-hidden="true"><path d="M32 2v10M27 7h10" stroke="#243a51" stroke-width="3" stroke-linecap="round"/><path d="M20 26 32 12l12 14z" fill="#6d4c41"/><rect x="20" y="26" width="24" height="50" rx="2" fill="#fbf1dd" stroke="#6d4c41" stroke-width="3"/><path d="M26 46v-6a6 6 0 0 1 12 0v6z" fill="#243a51"/><path d="M28 44c0-4 1-7 4-7s4 3 4 7z" fill="#e4a11b"/><rect x="28" y="56" width="8" height="20" rx="4" fill="#6d4c41"/></svg>',
         haikal: '<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 4v12M34 10h12" stroke="#243a51" stroke-width="3" stroke-linecap="round"/><path d="M8 76V44a32 28 0 0 1 64 0v32z" fill="#fbf1dd" stroke="#6d4c41" stroke-width="3"/><path d="M26 76V52a14 14 0 0 1 28 0v24z" fill="#c62828" opacity=".85"/><rect x="33" y="58" width="14" height="10" rx="2" fill="#e4a11b"/></svg>',
-        cross: '<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M32 6h16v20h20v16H48v32H32V42H12V26h20z" fill="#e4a11b" stroke="#6d4c41" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="34" r="4" fill="#fbf1dd"/></svg>'
+        cross: '<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M32 6h16v20h20v16H48v32H32V42H12V26h20z" fill="#e4a11b" stroke="#6d4c41" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="34" r="4" fill="#fbf1dd"/></svg>',
+        chalice: '<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M20 8h40c0 18-8 30-20 30S20 26 20 8z" fill="#e4a11b" stroke="#6d4c41" stroke-width="3" stroke-linejoin="round"/><path d="M26 16h28" stroke="#c62828" stroke-width="3"/><path d="M40 20v8M36 24h8" stroke="#fbf1dd" stroke-width="3" stroke-linecap="round"/><path d="M40 38v22" stroke="#6d4c41" stroke-width="5"/><path d="M26 74c2-8 8-12 14-12s12 4 14 12z" fill="#e4a11b" stroke="#6d4c41" stroke-width="3" stroke-linejoin="round"/></svg>'
     };
 
     // ---------- sparkles ----------
@@ -270,6 +306,48 @@
             show(0, false);
             return box;
         },
+        tools(step) {
+            // Master-detail: tap a tool to see its picture, what it is, and its video.
+            const box = card(step.label);
+            box.append(el('p', 'el-kids__hint', step.hint));
+            const layout = el('div', 'el-kids__seq el-kids__tools');
+            const strip = el('div', 'el-kids__seq-strip');
+            strip.setAttribute('role', 'tablist'); strip.setAttribute('aria-label', step.label);
+            const detail = el('div', 'el-kids__seq-detail');
+            detail.setAttribute('role', 'tabpanel'); detail.setAttribute('aria-live', 'polite');
+            const seen = new Set();
+            const thumbs = step.items.map((item, i) => {
+                const b = el('button', 'el-kids__seq-thumb');
+                b.type = 'button'; b.setAttribute('role', 'tab');
+                b.append(framed(item.photo, 'el-kids__tool-pic is-thumb'), el('span', 'el-kids__seq-word', item.name));
+                b.addEventListener('click', () => show(i, true));
+                strip.append(b);
+                return b;
+            });
+            function show(i, byChild) {
+                const item = step.items[i];
+                thumbs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.classList.toggle('is-on', k === i); t.classList.toggle('is-seen', seen.has(k) || k === i); });
+                const text = el('div', 'el-kids__seq-text');
+                text.append(el('span', 'el-kids__seq-big', item.name));
+                item.notes.forEach(note => text.append(rich(el('p', ''), note)));
+                if (item.video) text.append(videoButton(item.video.youtubeId, item.video.credit));
+                if (i < step.items.length - 1) {
+                    const nav = el('div', 'el-kids__seq-nav');
+                    const nextTool = el('button', 'el-kids__btn', `${step.next || 'اللي بعده'} ←`); nextTool.type = 'button';
+                    nextTool.addEventListener('click', () => show(i + 1, true));
+                    nav.append(nextTool); text.append(nav);
+                }
+                detail.replaceChildren(framed(item.photo, 'el-kids__tool-pic is-big'), text);
+                const first = !seen.has(i);
+                seen.add(i);
+                if (byChild && first) sound(seen.size === step.items.length ? 'complete' : 'correct');
+                if (byChild && first && seen.size === step.items.length) celebrate();
+            }
+            layout.append(strip, detail);
+            box.append(layout);
+            show(0, false);
+            return box;
+        },
         order(step) {
             // Tap the pictures in the order of the prayer; each slot names the next word.
             const box = card(step.label);
@@ -314,27 +392,7 @@
         },
         video(step) {
             const box = card(step.label);
-            box.append(el('p', 'el-kids__q', step.text));
-            const b = el('button', 'el-kids__video');
-            b.type = 'button'; b.setAttribute('aria-label', `شغّل الفيديو: ${step.credit}`);
-            const thumb = el('img'); thumb.alt = ''; thumb.loading = 'lazy';
-            thumb.src = `https://img.youtube.com/vi/${encodeURIComponent(step.youtubeId)}/hqdefault.jpg`;
-            b.append(thumb, el('span', 'el-kids__play', '▶'));
-            b.addEventListener('click', () => {
-                const frame = el('iframe');
-                frame.title = step.credit;
-                frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(step.youtubeId)}?autoplay=1&rel=0`;
-                frame.allow = 'autoplay; encrypted-media; picture-in-picture';
-                frame.allowFullscreen = true;
-                b.replaceChildren(frame);
-                b.removeAttribute('aria-label');
-            }, { once: true });
-            const credit = el('p', 'el-kids__credit', 'المصدر: ');
-            const link = el('a', '', step.credit);
-            link.href = `https://www.youtube.com/watch?v=${encodeURIComponent(step.youtubeId)}`;
-            link.target = '_blank'; link.rel = 'noopener noreferrer';
-            credit.append(link);
-            box.append(b, credit);
+            box.append(el('p', 'el-kids__q', step.text), videoButton(step.youtubeId, step.credit));
             return box;
         },
         match(step) {
