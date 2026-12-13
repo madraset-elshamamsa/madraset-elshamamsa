@@ -52,3 +52,16 @@
 @media (max-width: 480px) {
   .el-kids__order-tile .el-kids__crop.is-thumb { width: 5.4rem; }
 }
+
+/* Tools explorer (master-detail with one reviewed picture per tool). */
+.el-kids__tool-pic { width: 100%; aspect-ratio: 1; border-radius: 14px; background-color: #f9f0df; background-repeat: no-repeat; }
+.el-kids__seq-thumb .el-kids__tool-pic.is-thumb { max-width: 4rem; }
+.el-kids__tool-pic.is-big { max-width: 14rem; aspect-ratio: 4 / 3; }
+.el-kids__tools .el-kids__seq-text p { margin: 0 0 .5rem; }
+.el-kids__tools .el-kids__video-wrap { width: 100%; max-width: 24rem; margin: .5rem auto 0; }
+.el-kids__tools .el-kids__video-wrap .el-kids__credit { margin: .3rem 0 0; }
+@container (min-width: 46rem) {
+  .el-kids__tools .el-kids__seq-thumb { grid-template-columns: 4rem 1fr; }
+  .el-kids__tools .el-kids__seq-detail { align-items: start; }
+  .el-kids__tool-pic.is-big { max-width: none; }
+}
