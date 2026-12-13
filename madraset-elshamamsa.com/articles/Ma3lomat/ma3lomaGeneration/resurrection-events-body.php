@@ -309,10 +309,9 @@ $phases = [
 // Scene palette per phase, used by the picture placeholders (dawn, daylight, evening...).
 $phaseArt = [0 => 'dawn', 7 => 'day', 10 => 'evening', 11 => 'sea', 14 => 'sky'];
 
-// One public-domain painting per event, keyed by event index:
-// [file, Arabic alt text, Arabic credit, source page or null].
-// 0–12: AI illustrations in one Coptic icon style (prompts: content/.../image-prompts.md).
-// 13–14: public-domain paintings until their illustrations are ready (copies kept in media/paintings/).
+// One picture per event, keyed by event index: [file, Arabic alt text].
+// AI illustrations in one Coptic icon style (prompts: content/ma3lomat/resurrection-events/image-prompts.md).
+// Public-domain paintings kept as a fallback in media/paintings/.
 // Files live in content/ma3lomat/resurrection-events/media/ and are uploaded to the CDN folder below.
 // Events without an entry show a themed placeholder.
 $eventImageBase = 'https://assets.madraset-elshamamsa.com/images/articles/Ma3lomat/ResurrectionEvents/';
@@ -322,23 +321,22 @@ if (in_array($_SERVER['SERVER_NAME'] ?? '', ['localhost', '127.0.0.1'], true)
     && is_dir($_SERVER['DOCUMENT_ROOT'] . '/.local-media/resurrection-events')) {
     $eventImageBase = '/.local-media/resurrection-events/';
 }
-$commons = 'https://commons.wikimedia.org/wiki/File:';
 $eventImages = [
-    0 => ['event-00.webp', 'مريم المجدلية ومريم أم يعقوب وسالومة يحملن الحنوط', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
-    1 => ['event-01.webp', 'ملاك الرب جالس على الحجر المدحرج والحراس مرتعبون كأموات', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
-    2 => ['event-02.webp', 'مريم المجدلية وحدها عند القبر والحجر مرفوع والظلام باقٍ', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
-    3 => ['event-03.webp', 'الملاك جالس على حجر القبر يكلم المريمات الثلاث', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
-    4 => ['event-04.webp', 'الرب يسوع يلاقي المريمتين في الطريق وهما ساجدتان أمامه', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
-    5 => ['event-05.webp', 'بطرس ويوحنا عند القبر والأكفان موضوعة والمنديل ملفوف وحده', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
-    6 => ['event-06.webp', 'مريم المجدلية راكعة أمام الرب يسوع في البستان', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
-    7 => ['event-07.webp', 'الرب يسوع يمشي مع تلميذين في الطريق إلى عمواس', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
-    8 => ['event-08.webp', 'الرب يسوع يبارك الخبز على المائدة والتلميذان يعرفانه', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
-    9 => ['event-09.webp', 'الرب يسوع واقف في وسط التلاميذ والأبواب مغلقة', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
-    10 => ['event-10.webp', 'توما يضع يده في جنب الرب يسوع أمام التلاميذ', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
-    11 => ['event-11.webp', 'الرب يسوع على الشاطئ والتلاميذ في السفينة يجذبون الشبكة', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
-    12 => ['event-12.webp', 'الرب يسوع يكلم الأحد عشر تلميذًا على الجبل', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
-    13 => ['event-13.webp', 'الرب يسوع يظهر للتلاميذ وهم متكئون حول المائدة', 'دوتشيو، الظهور والتلاميذ متكئون، 1308–1311', $commons . 'Duccio_di_Buoninsegna_-_Appearance_While_the_Apostles_are_at_Table_-_WGA06738.jpg'],
-    14 => ['event-14.webp', 'الرب يسوع صاعد إلى السماء والتلاميذ والملائكة ينظرون', 'جوتو، الصعود، كنيسة سكروفيني، نحو 1305', $commons . 'Giotto_di_Bondone_-_No._38_Scenes_from_the_Life_of_Christ_-_22._Ascension_-_WGA09226.jpg'],
+    0 => ['event-00.webp', 'مريم المجدلية ومريم أم يعقوب وسالومة يحملن الحنوط'],
+    1 => ['event-01.webp', 'ملاك الرب جالس على الحجر المدحرج والحراس مرتعبون كأموات'],
+    2 => ['event-02.webp', 'مريم المجدلية وحدها عند القبر والحجر مرفوع والظلام باقٍ'],
+    3 => ['event-03.webp', 'الملاك جالس على حجر القبر يكلم المريمات الثلاث'],
+    4 => ['event-04.webp', 'الرب يسوع يلاقي المريمتين في الطريق وهما ساجدتان أمامه'],
+    5 => ['event-05.webp', 'بطرس ويوحنا عند القبر والأكفان موضوعة والمنديل ملفوف وحده'],
+    6 => ['event-06.webp', 'مريم المجدلية راكعة أمام الرب يسوع في البستان'],
+    7 => ['event-07.webp', 'الرب يسوع يمشي مع تلميذين في الطريق إلى عمواس'],
+    8 => ['event-08.webp', 'الرب يسوع يبارك الخبز على المائدة والتلميذان يعرفانه'],
+    9 => ['event-09.webp', 'الرب يسوع واقف في وسط التلاميذ والأبواب مغلقة'],
+    10 => ['event-10.webp', 'توما يضع يده في جنب الرب يسوع أمام التلاميذ'],
+    11 => ['event-11.webp', 'الرب يسوع على الشاطئ والتلاميذ في السفينة يجذبون الشبكة'],
+    12 => ['event-12.webp', 'الرب يسوع يكلم الأحد عشر تلميذًا على الجبل'],
+    13 => ['event-13.webp', 'الرب يسوع جالس يفتح الكتب ويعلّم التلاميذ في أورشليم'],
+    14 => ['event-14.webp', 'الرب يسوع صاعد في السحاب والتلاميذ ينظرون والملاكان بينهم'],
 ];
 
 $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
@@ -520,8 +518,6 @@ $notes = [
         background: var(--mdb-tertiary-bg, #f5f5f5); border: 1px solid var(--re-rail);
     }
     .re-art--painting img { height: auto; max-height: 26rem; object-fit: contain; margin-inline: auto; border-radius: .4rem; }
-    .re-art-credit { margin-top: .4rem; font-size: .8rem; text-align: center; color: var(--mdb-secondary-color); }
-    .re-art-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
     .re-art--dawn { background: linear-gradient(180deg, #1d2b53 0%, #7a5c9e 55%, #f2a65a 88%, #ffd58a 100%); }
     .re-art--day { background: linear-gradient(180deg, #4f8fd6 0%, #9cc8ef 60%, #e9d9a8 100%); }
     .re-art--evening { background: linear-gradient(180deg, #2b2346 0%, #6b3f6b 60%, #c9705a 100%); }
@@ -657,16 +653,10 @@ $notes = [
                         <i class="fas <?= $phases[$currentPhase][1] ?> me-1" aria-hidden="true"></i><?= $escape($phases[$currentPhase][0]) ?>
                     </p>
                     <?php if (isset($eventImages[$eventIndex])): ?>
-                        <?php [$imageFile, $imageAlt, $imageCredit, $imageSource] = $eventImages[$eventIndex]; ?>
+                        <?php [$imageFile, $imageAlt] = $eventImages[$eventIndex]; ?>
                         <figure class="re-art re-art--painting">
                             <img src="<?= $escape($eventImageBase . $imageFile) ?>" alt="<?= $escape($imageAlt) ?>"
                                  loading="lazy" decoding="async">
-                            <figcaption class="re-art-credit">
-                                <?= preg_replace('/(\d+–\d+)/u', '<bdi dir="ltr">$1</bdi>', $escape($imageCredit)) ?>
-                                <?php if ($imageSource !== null): ?>
-                                    · <a href="<?= $escape($imageSource) ?>" target="_blank" rel="noopener">ويكيميديا كومنز</a>
-                                <?php endif; ?>
-                            </figcaption>
                         </figure>
                     <?php else: ?>
                         <div class="re-art re-art--<?= $phaseArt[$currentPhase] ?>" aria-hidden="true">

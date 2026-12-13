@@ -10,7 +10,7 @@ Last updated: 2026-12-06. Status: on branch `claude/resurrection-events-article`
 - DB row: `db_migrations/021_ma3lomat_resurrection_events.sql` (review only; inserts one unpublished row).
 - Cover: `cover.svg` (source, original artwork) and `cover.png` (1200×630, rendered from the SVG with Cairo).
 
-Pictures per event: `media/event-00.webp` … `event-14.webp` are public-domain paintings from Wikimedia Commons (Duccio's Maestà, Giotto's Scrovegni frescoes, Fra Angelico, Caravaggio, Burnand, Tissot), resized to at most 960 px wide. `$eventImages` in the body file holds each file's alt text, Arabic credit and Commons source page; the credit shows under each picture. Upload the 15 files to `images/articles/Ma3lomat/ResurrectionEvents/` with the cover. For local preview, `madraset-elshamamsa.com/.local-media/resurrection-events` is a git-ignored junction to `media/`.
+Pictures per event: `media/event-00.webp` … `event-14.webp` are AI illustrations in one Coptic icon style (prompts in `image-prompts.md`), shown without a caption. `$eventImages` in the body file holds each file's alt text. The earlier public-domain paintings from Wikimedia Commons are kept in `media/paintings/` as a fallback. Upload the 15 files from `media/` (not `paintings/`) to `images/articles/Ma3lomat/ResurrectionEvents/` with the cover. For local preview, `madraset-elshamamsa.com/.local-media/resurrection-events` is a git-ignored junction to `media/`.
 
 The body is rendered from PHP, so no `.txt` content files need uploading. Scripture text is Van Dyck (public domain).
 
