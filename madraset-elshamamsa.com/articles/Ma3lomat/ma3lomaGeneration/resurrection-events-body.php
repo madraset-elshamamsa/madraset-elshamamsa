@@ -310,7 +310,9 @@ $phases = [
 $phaseArt = [0 => 'dawn', 7 => 'day', 10 => 'evening', 11 => 'sea', 14 => 'sky'];
 
 // One public-domain painting per event, keyed by event index:
-// [file, Arabic alt text, Arabic credit, Wikimedia Commons source page].
+// [file, Arabic alt text, Arabic credit, source page or null].
+// 0–12: AI illustrations in one Coptic icon style (prompts: content/.../image-prompts.md).
+// 13–14: public-domain paintings until their illustrations are ready (copies kept in media/paintings/).
 // Files live in content/ma3lomat/resurrection-events/media/ and are uploaded to the CDN folder below.
 // Events without an entry show a themed placeholder.
 $eventImageBase = 'https://assets.madraset-elshamamsa.com/images/articles/Ma3lomat/ResurrectionEvents/';
@@ -322,19 +324,19 @@ if (in_array($_SERVER['SERVER_NAME'] ?? '', ['localhost', '127.0.0.1'], true)
 }
 $commons = 'https://commons.wikimedia.org/wiki/File:';
 $eventImages = [
-    0 => ['event-00.webp', 'مريم المجدلية ومريم أم يعقوب وسالومة يحملن الحنوط', 'دوتشيو، المريمات عند القبر (تفصيل)، 1308–1311', $commons . 'Duccio_di_Buoninsegna_-_The_Three_Marys_at_the_Tomb_(detail)_-_WGA06818.jpg'],
-    1 => ['event-01.webp', 'ملاكان جالسان على القبر والحراس نائمون حوله', 'جوتو، القيامة، كنيسة سكروفيني، نحو 1305', $commons . 'Giotto_di_Bondone_-_No._37_Scenes_from_the_Life_of_Christ_-_21._Resurrection_(Noli_me_tangere)_-_WGA09224.jpg'],
-    2 => ['event-02.webp', 'مريم المجدلية تنظر إلى القبر الفارغ والملاك جالس عليه', 'فرا أنجليكو، القيامة والنسوة عند القبر، دير سان ماركو، نحو 1440', $commons . 'Fra_Angelico_-_Resurrection_of_Christ_and_Women_at_the_Tomb_(Cell_8)_-_WGA00542.jpg'],
-    3 => ['event-03.webp', 'الملاك جالس على حجر القبر يكلم المريمات الثلاث', 'دوتشيو، المريمات الثلاث عند القبر، 1308–1311', $commons . 'Duccio_di_Buoninsegna_-_The_Three_Marys_at_the_Tomb_-_WGA06817.jpg'],
-    4 => ['event-04.webp', 'الرب يسوع يظهر للنسوة في الطريق بين أشجار الزيتون', 'جيمس تيسو، يسوع يظهر للنسوة القديسات، 1886–1894', $commons . 'Brooklyn_Museum_-_Jesus_Appears_to_the_Holy_Women_(Apparition_de_J%C3%A9sus_aux_saintes_femmes)_-_James_Tissot.jpg'],
-    5 => ['event-05.webp', 'بطرس ويوحنا يركضان إلى القبر في الفجر', 'أوجين بورنان، التلميذان بطرس ويوحنا يركضان إلى القبر، 1898', $commons . 'Burnand_Les_Disciples_Jean_et_Pierre_Courant_au_S%C3%A9pulcre.jpg'],
-    6 => ['event-06.webp', 'مريم المجدلية راكعة أمام الرب يسوع في البستان', 'دوتشيو، لا تلمسيني، 1308–1311', $commons . 'Duccio_di_Buoninsegna_001.jpg'],
-    7 => ['event-07.webp', 'الرب يسوع يمشي مع تلميذين في الطريق إلى عمواس', 'دوتشيو، الطريق إلى عمواس، 1308–1311', $commons . 'Duccio_di_Buoninsegna_-_Road_to_Emmaus_-_WGA06821.jpg'],
-    8 => ['event-08.webp', 'الرب يسوع يبارك الخبز على المائدة والتلميذان يعرفانه', 'كارافاجيو، العشاء في عمواس، 1601', $commons . 'Caravaggio_-_Cena_in_Emmaus.jpg'],
-    9 => ['event-09.webp', 'الرب يسوع واقف في وسط التلاميذ والأبواب مغلقة', 'دوتشيو، الظهور والأبواب مغلقة، 1308–1311', $commons . 'Duccio_di_Buoninsegna_-_Appearance_Behind_Locked_Doors_-_WGA06734.jpg'],
-    10 => ['event-10.webp', 'توما يضع يده في جنب الرب يسوع أمام التلاميذ', 'دوتشيو، شك توما، 1308–1311', $commons . 'The-Maesta-Altarpiece-The-Incredulity-of-Saint-Thomas-1461_Duccio.jpg'],
-    11 => ['event-11.webp', 'الرب يسوع على الشاطئ والتلاميذ في السفينة يجذبون الشبكة', 'دوتشيو، الظهور عند بحر طبرية، 1308–1311', $commons . 'Duccio_di_Buoninsegna_-_Appearance_on_Lake_Tiberias_-_WGA06736.jpg'],
-    12 => ['event-12.webp', 'الرب يسوع يكلم الأحد عشر تلميذًا على الجبل', 'دوتشيو، الظهور على جبل في الجليل، 1308–1311', $commons . 'Duccio_di_Buoninsegna_-_Appearance_on_the_Mountain_in_Galilee_-_WGA06737.jpg'],
+    0 => ['event-00.webp', 'مريم المجدلية ومريم أم يعقوب وسالومة يحملن الحنوط', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
+    1 => ['event-01.webp', 'ملاك الرب جالس على الحجر المدحرج والحراس مرتعبون كأموات', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
+    2 => ['event-02.webp', 'مريم المجدلية وحدها عند القبر والحجر مرفوع والظلام باقٍ', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
+    3 => ['event-03.webp', 'الملاك جالس على حجر القبر يكلم المريمات الثلاث', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
+    4 => ['event-04.webp', 'الرب يسوع يلاقي المريمتين في الطريق وهما ساجدتان أمامه', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
+    5 => ['event-05.webp', 'بطرس ويوحنا عند القبر والأكفان موضوعة والمنديل ملفوف وحده', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
+    6 => ['event-06.webp', 'مريم المجدلية راكعة أمام الرب يسوع في البستان', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
+    7 => ['event-07.webp', 'الرب يسوع يمشي مع تلميذين في الطريق إلى عمواس', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
+    8 => ['event-08.webp', 'الرب يسوع يبارك الخبز على المائدة والتلميذان يعرفانه', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
+    9 => ['event-09.webp', 'الرب يسوع واقف في وسط التلاميذ والأبواب مغلقة', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
+    10 => ['event-10.webp', 'توما يضع يده في جنب الرب يسوع أمام التلاميذ', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
+    11 => ['event-11.webp', 'الرب يسوع على الشاطئ والتلاميذ في السفينة يجذبون الشبكة', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
+    12 => ['event-12.webp', 'الرب يسوع يكلم الأحد عشر تلميذًا على الجبل', 'رسم بأسلوب الأيقونة القبطية، مولَّد بالذكاء الاصطناعي', null],
     13 => ['event-13.webp', 'الرب يسوع يظهر للتلاميذ وهم متكئون حول المائدة', 'دوتشيو، الظهور والتلاميذ متكئون، 1308–1311', $commons . 'Duccio_di_Buoninsegna_-_Appearance_While_the_Apostles_are_at_Table_-_WGA06738.jpg'],
     14 => ['event-14.webp', 'الرب يسوع صاعد إلى السماء والتلاميذ والملائكة ينظرون', 'جوتو، الصعود، كنيسة سكروفيني، نحو 1305', $commons . 'Giotto_di_Bondone_-_No._38_Scenes_from_the_Life_of_Christ_-_22._Ascension_-_WGA09226.jpg'],
 ];
@@ -660,8 +662,10 @@ $notes = [
                             <img src="<?= $escape($eventImageBase . $imageFile) ?>" alt="<?= $escape($imageAlt) ?>"
                                  loading="lazy" decoding="async">
                             <figcaption class="re-art-credit">
-                                <?= preg_replace('/(\d+–\d+)/u', '<bdi dir="ltr">$1</bdi>', $escape($imageCredit)) ?> ·
-                                <a href="<?= $escape($imageSource) ?>" target="_blank" rel="noopener">ويكيميديا كومنز</a>
+                                <?= preg_replace('/(\d+–\d+)/u', '<bdi dir="ltr">$1</bdi>', $escape($imageCredit)) ?>
+                                <?php if ($imageSource !== null): ?>
+                                    · <a href="<?= $escape($imageSource) ?>" target="_blank" rel="noopener">ويكيميديا كومنز</a>
+                                <?php endif; ?>
                             </figcaption>
                         </figure>
                     <?php else: ?>
