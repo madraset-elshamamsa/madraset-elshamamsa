@@ -9,8 +9,8 @@
     "book": "manhag/L1-KG_v2.pdf"
   },
   "photo": {
-    "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/5ea7b8788e5641b56964897e146de81def653d9f456bf02c0da6d254e8eecab0.jpeg",
-    "alt": "رسم للكأس والمستير مع اسميهما"
+    "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/ed704f7dae03cc2a989a9da77e31fc8c2f047946924dd140e38987597b3660d6.jpeg",
+    "alt": "رسم الكأس والقارورة"
   },
   "steps": [
     {
@@ -140,7 +140,7 @@
         {
           "name": "الكرسي",
           "photo": {
-            "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/d34aa0f2344c236624b16054a32a8d27854cf6dd92319ca64657734f9de07761.jpeg",
+            "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/62a9b4ee52f5b546425de30c2a4b7acf79e43ed58e11c5876b272d09cdd1fd7e.jpeg",
             "alt": "رسم كرسي الكأس على المذبح والكأس جواه",
             "size": "140% auto",
             "position": "50% 62%",
@@ -250,7 +250,10 @@
         ],
         "correct": 1,
         "explanation": "الكأس من الفضة أو الدهب ✨",
-        "photo": true
+        "photo": {
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/a2cf60456fcbee9468ae844a3dc15d4faee768680336dc05a419e7fab49fbc5c.jpeg",
+          "alt": "رسم الكأس"
+        }
       },
       {
         "prompt": "المية في الكأس إشارة لإيه؟",
@@ -270,7 +273,10 @@
         ],
         "correct": 1,
         "explanation": "المستير ملعقة من الفضة أو الذهب في نهايتها صليب ✝️",
-        "photo": true
+        "photo": {
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/687536ac2361e38b83be6cd05aa09a2e63d49c21df590477dbefe7c6cd4882a2.jpeg",
+          "alt": "رسم المستير"
+        }
       },
       {
         "prompt": "القارورة ممكن يتحط فيها إيه؟",
