@@ -888,7 +888,7 @@
         const lit = ratio === 1 ? 3 : ratio >= .6 ? 2 : ratio > 0 ? 1 : 0;
         const box = card(lit >= 2 ? 'برافو!' : 'كمّل!');
         box.classList.add('el-kids__center');
-        box.append(el('p', 'el-kids__q', lit === 3 ? 'شماس شاطر جداً! 🌟' : lit === 2 ? 'برافو! قرّبت توصل للقمة 💪' : 'ولا يهمك! ارجع للدرسوجرّب تاني 📖'));
+        box.append(el('p', 'el-kids__q', lit === 3 ? 'شماس شاطر جداً! 🌟' : lit === 2 ? 'برافو! قرّبت توصل للقمة 💪' : 'ولا يهمك! ارجع للدرس وجرّب تاني 📖'));
         const stars = starRow(lit, true);
         const saved = saveStars(lit);
         const again = el('button', 'el-kids__btn is-gold', 'العب تاني 🔁'); again.type = 'button';
