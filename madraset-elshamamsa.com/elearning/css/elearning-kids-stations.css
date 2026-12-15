@@ -1,0 +1,111 @@
+/* Kids lesson journey: station map with hymn clips, and text tiles for the order game. */
+.el-kids__road { display: flex; gap: .55rem; overflow-x: auto; padding: .4rem .2rem 1rem; margin: 0 -.2rem .4rem; scroll-snap-type: x proximity; position: relative; }
+.el-kids__road::before { content: ""; position: absolute; inset-inline: 1.5rem; top: 2.15rem; border-top: 4px dotted rgba(36, 58, 81, .25); z-index: -1; }
+[data-mdb-theme=dark] .el-kids__road::before { border-color: rgba(255, 255, 255, .25); }
+.el-kids__stop { flex: 0 0 5.6rem; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: 0; border: 0; background: none; color: var(--k-ink); cursor: pointer; font: 800 .9rem/1.25 var(--k-display); text-align: center; }
+.el-kids__stop-icon { position: relative; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--k-card); border: 3px solid var(--k-t4); box-shadow: 0 5px 0 rgba(0, 0, 0, .12); font-size: 1.6rem; transition: transform .2s; }
+.el-kids__stop-num { margin-top: -.9rem; z-index: 1; min-width: 1.4rem; padding: 0 .3rem; border-radius: 99px; background: var(--k-navy); color: #fff; font-size: .8rem; line-height: 1.4rem; }
+.el-kids__stop.is-seen .el-kids__stop-icon { border-color: var(--k-ok); }
+.el-kids__stop.is-seen .el-kids__stop-num { background: var(--k-ok); }
+.el-kids__stop.is-on .el-kids__stop-icon { border-color: var(--k-gold); background: var(--k-t5); transform: translateY(-4px) scale(1.08); }
+.el-kids__stop:hover .el-kids__stop-icon { transform: translateY(-4px); }
+.el-kids__stop:focus-visible { outline: none; }
+.el-kids__stop:focus-visible .el-kids__stop-icon { outline: 3px solid var(--k-gold); outline-offset: 3px; }
+.el-kids__station { background: var(--k-soft); border-radius: 22px; padding: 1rem 1.1rem 1.1rem; animation: el-kids-in .3s ease both; }
+.el-kids__station-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .4rem; }
+.el-kids__station-icon { font-size: 2.2rem; line-height: 1; }
+.el-kids__station-title { margin: 0; font: 800 1.4rem/1.35 var(--k-display); color: var(--k-ink); }
+.el-kids__station-text { font-size: 1.15rem; line-height: 1.8; margin: 0 0 .6rem; }
+.el-kids__station .el-kids__note { margin: .5rem 0 0; }
+.el-kids__note.is-kiahk { background: var(--k-t6); }
+[data-mdb-theme=dark] .el-kids__note.is-kiahk { color: #fff; }
+.el-kids__clips { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .9rem; }
+.el-kids__clip { --p: 0; display: inline-flex; align-items: center; gap: .5rem; padding: .3rem .4rem .3rem .9rem; border-radius: 99px; background: var(--k-card); box-shadow: 0 4px 0 rgba(0, 0, 0, .1); font: 800 1rem var(--k-display); color: var(--k-ink); }
+.el-kids__clip-btn { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; color: #fff; cursor: pointer;
+  background: conic-gradient(var(--k-gold) calc(var(--p) * 360deg), var(--k-navy) 0); }
+.el-kids__clip.is-playing .el-kids__clip-btn { animation: el-kids-pulse 1.2s ease-in-out infinite; }
+@keyframes el-kids-pulse { 50% { box-shadow: 0 0 0 6px rgba(228, 161, 27, .3); } }
+.el-kids__clip-link { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; color: var(--k-muted); }
+.el-kids__clip-link:hover { color: var(--k-ink); background: var(--k-soft); }
+.el-kids__order-tile.is-text { padding: .7rem 1rem; font: 800 1.05rem/1.3 var(--k-display); color: var(--k-ink); }
+.el-kids__order-slots.is-text { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.el-kids__order-slots.is-text .el-kids__order-slot { min-height: 4.6rem; flex-direction: column; justify-content: center; gap: .2rem; padding: .45rem .5rem; text-align: center; min-width: 0; }
+.el-kids__order-slots.is-text .el-kids__order-slot > * { max-width: 100%; overflow-wrap: anywhere; line-height: 1.3; }
+@media (max-width: 600px) { .el-kids__order-slots.is-text { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) {
+  .el-kids__clip.is-playing .el-kids__clip-btn { animation: none; }
+  .el-kids__stop-icon { transition: none; }
+}
+
+/* ---------- night "سهرة" theme (data.theme = "night") ---------- */
+#el-kids-lesson.el-kids--night, [data-mdb-theme=dark] #el-kids-lesson.el-kids--night {
+    --k-t1: #a8325a; --k-t2: #2a3a8c; --k-t3: #1f7a5c; --k-t4: #1f5fa0; --k-t5: #8a6410; --k-t6: #5b3fb0;
+    --k-card: #172150; --k-ink: #ffffff; --k-muted: #d6ddf5; --k-soft: #25336b; --k-tab: #25336b;
+    --k-ok: #8fe39a; --k-okbg: #173a2e; --k-no: #ff9e9e; --k-nobg: #46202a;
+    --k-label: #ffd54f; --k-label-ink: #2a1f00; --k-gold: #ffc93c;
+    --k-hero: #ffe08a; --k-hero-shadow: #0a1030; --k-cream: #26336e; --k-cream-ink: #ffffff; --k-navy: #ffc93c; --k-taqs: #ffd76a;
+    --k-shadow: 0 8px 0 rgba(0, 0, 0, .35), 0 0 0 2px rgba(255, 201, 60, .22), 0 16px 32px rgba(0, 0, 0, .45);
+    background: radial-gradient(120% 70% at 85% 0%, #2b3a7a 0%, rgba(43, 58, 122, 0) 60%), linear-gradient(180deg, #0b1233 0%, #101a45 55%, #0b1233 100%);
+    color: var(--k-ink);
+}
+#el-kids-lesson.el-kids--night .el-kids__tiles { display: none; }
+#el-kids-lesson.el-kids--night::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+    background-image:
+        radial-gradient(1.6px 1.6px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 28% 64%, #fff 50%, transparent 51%),
+        radial-gradient(1.8px 1.8px at 44% 9%, #ffe9a8 50%, transparent 51%), radial-gradient(1.2px 1.2px at 63% 38%, #fff 50%, transparent 51%),
+        radial-gradient(1.6px 1.6px at 78% 76%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 91% 27%, #ffe9a8 50%, transparent 51%),
+        radial-gradient(1.4px 1.4px at 6% 88%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 52% 92%, #fff 50%, transparent 51%),
+        radial-gradient(1.6px 1.6px at 35% 40%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 84% 52%, #fff 50%, transparent 51%);
+    animation: el-kids-twinkle 4s ease-in-out infinite alternate;
+}
+#el-kids-lesson.el-kids--night::after {
+    content: ""; position: absolute; top: .6rem; left: .7rem; width: 2.4rem; height: 2.4rem; border-radius: 50%; z-index: -1; pointer-events: none;
+    box-shadow: inset -.9rem .25rem 0 0 #ffe08a; filter: drop-shadow(0 0 14px rgba(255, 224, 138, .55));
+}
+@keyframes el-kids-twinkle { from { opacity: .55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #el-kids-lesson.el-kids--night::before { animation: none; } }
+#el-kids-lesson.el-kids--night .el-kids__title { color: var(--k-hero); }
+#el-kids-lesson.el-kids--night .el-kids__kicker { color: #ffd76a; background: rgba(255, 255, 255, .08); }
+#el-kids-lesson.el-kids--night .el-kids__back { background: #fdf6e3; color: #1b2550; }
+#el-kids-lesson.el-kids--night .el-kids__card, #el-kids-lesson.el-kids--night .el-kids__station { border: 1px solid rgba(255, 201, 60, .18); }
+#el-kids-lesson.el-kids--night .el-kids__note.is-kiahk { background: #2a2466; }
+#el-kids-lesson.el-kids--night a { color: #ffd76a; }
+/* readable text on every coloured surface */
+#el-kids-lesson.el-kids--night .el-kids__front, #el-kids-lesson.el-kids--night .el-kids__door,
+#el-kids-lesson.el-kids--night .el-kids__chip.is-place { color: #fff; -webkit-text-fill-color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+#el-kids-lesson.el-kids--night .el-kids__chip.is-place { border-color: rgba(255, 255, 255, .55); }
+#el-kids-lesson.el-kids--night .el-kids__front small, #el-kids-lesson.el-kids--night .el-kids__front span { color: #fff; opacity: .9; }
+#el-kids-lesson.el-kids--night .el-kids__btn, #el-kids-lesson.el-kids--night .el-kids__tab[aria-selected=true],
+#el-kids-lesson.el-kids--night .el-kids__chip.is-selected, #el-kids-lesson.el-kids--night .el-kids__journey span.is-done,
+#el-kids-lesson.el-kids--night .el-kids__seq-num { color: #1d1500; -webkit-text-fill-color: #1d1500; }
+#el-kids-lesson.el-kids--night .el-kids__btn { box-shadow: 0 6px 0 #a87412; }
+#el-kids-lesson.el-kids--night .el-kids__btn.is-light { background: #25336b; color: #fff; -webkit-text-fill-color: #fff; box-shadow: 0 6px 0 #0a1030; }
+#el-kids-lesson.el-kids--night .el-kids__journey span { background: #e8ecfb; color: #172150; box-shadow: none; }
+#el-kids-lesson.el-kids--night .el-kids__tab { background: #25336b; color: #fff; -webkit-text-fill-color: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, .35); }
+#el-kids-lesson.el-kids--night .el-kids__tab[aria-selected=true] { background: #ffc93c; color: #1d1500; -webkit-text-fill-color: #1d1500; box-shadow: 0 4px 0 #a87412; }
+#el-kids-lesson.el-kids--night .el-kids__note strong, #el-kids-lesson.el-kids--night .el-kids__station-text strong, #el-kids-lesson.el-kids--night .el-kids__more strong { color: #ffd76a; }
+#el-kids-lesson.el-kids--night .el-kids__order-slot { color: #fff; border-color: rgba(255, 255, 255, .5); }
+#el-kids-lesson.el-kids--night .el-kids__stop-name { color: #fff; }
+#el-kids-lesson.el-kids--night .el-kids__clip { background: #25336b; }
+#el-kids-lesson.el-kids--night .el-kids__qz-opt { border-color: #d6ddf5; font-size: 1.1rem; min-width: 3rem; }
+
+/* stars counter + quick question per station */
+.el-kids__road-bar { display: flex; justify-content: flex-end; margin: -.2rem 0 .4rem; }
+.el-kids__stars { font: 800 1rem/1 var(--k-display); background: var(--k-soft); color: var(--k-ink); border: 2px solid var(--k-gold); border-radius: 999px; padding: .4rem .9rem; }
+.el-kids__more { margin: .6rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: .35rem; }
+.el-kids__more li::marker { content: "✦  "; color: var(--k-gold); }
+.el-kids__qz { margin-top: .9rem; padding: .8rem; border-radius: 14px; background: var(--k-soft); border: 2px dashed var(--k-gold); }
+.el-kids__qz-q { font-weight: 800; margin: 0 0 .6rem; }
+.el-kids__qz-opts { display: flex; flex-wrap: wrap; gap: .5rem; }
+.el-kids__qz-opt { font: 700 1rem/1.3 inherit; font-family: inherit; padding: .5rem 1rem; border-radius: 999px; border: 2px solid var(--k-muted); background: var(--k-card); color: var(--k-ink); cursor: pointer; }
+.el-kids__qz-opt:focus-visible { outline: 3px solid var(--k-gold); outline-offset: 2px; }
+.el-kids__qz-opt.is-right { border-color: var(--k-ok); background: var(--k-okbg); color: var(--k-ok); }
+.el-kids__qz-opt.is-wrong { border-color: var(--k-no); background: var(--k-nobg); color: var(--k-no); }
+.el-kids__qz-why { margin: .5rem 0 0; min-height: 1.2em; font-weight: 700; }
+.el-kids__sc { position: fixed; bottom: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; }
+
+/* references */
+.el-kids__refs { display: grid; gap: .5rem; margin: .4rem 0 0; padding: 0; list-style: none; }
+.el-kids__refs a { display: flex; gap: .6rem; align-items: center; padding: .6rem .8rem; border-radius: 12px; background: var(--k-soft); color: var(--k-ink); text-decoration: none; font-weight: 700; }
+.el-kids__refs a:hover, .el-kids__refs a:focus-visible { outline: 2px solid var(--k-gold); }

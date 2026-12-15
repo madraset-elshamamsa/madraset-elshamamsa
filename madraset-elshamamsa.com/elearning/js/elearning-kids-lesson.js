@@ -22,6 +22,7 @@
     if (!host || !dataNode) return;
     const data = JSON.parse(dataNode.textContent);
     const stage = host.querySelector('[data-kids-root]');
+    if (data.theme && /^[a-z]+$/.test(data.theme)) host.classList.add(`el-kids--${data.theme}`);
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const sound = kind => window.ElearningExerciseFeedback?.play(host, kind);
@@ -182,6 +183,112 @@
         }
     }
 
+
+    // ---------- hymn clips: the opening verse(s) of a library recording ----------
+    // One shared <audio>; a clip plays from the start to its `end` second, then fades.
+    // Auto-play happens only after the child taps a station and when lesson sounds are on.
+    let enteredByChild = false;
+    let stepNext = null;
+    const hymn = (() => {
+        const audio = new Audio();
+        audio.preload = 'none';
+        let current = null, fade = null;
+        const ICON_PLAY = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+        const ICON_PAUSE = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
+        const soundOn = () => window.ElearningDevicePreferences?.soundEnabled?.() !== false;
+        function paint(b, on) {
+            b.classList.toggle('is-playing', on);
+            b.querySelector('.el-kids__clip-btn').innerHTML = on ? ICON_PAUSE : ICON_PLAY;
+            b.querySelector('.el-kids__clip-btn').setAttribute('aria-label', `${on ? 'وقّف' : 'اسمع'}: ${b.dataset.name}`);
+        }
+        function stop() {
+            clearInterval(fade); fade = null;
+            audio.pause();
+            if (sc.widget) sc.widget.pause();
+            if (current) { paint(current.node, false); current.node.style.setProperty('--p', '0'); }
+            current = null;
+        }
+        // SoundCloud tracks (playlist clips the library has no file for) play through one
+        // hidden widget iframe; the same start/end/fade rules apply.
+        const sc = { frame: null, widget: null, ready: null, url: '' };
+        function scLoad(url) {
+            if (sc.ready) return sc.ready;
+            sc.ready = new Promise((resolve, reject) => {
+                const go = () => {
+                    sc.frame = el('iframe', 'el-kids__sc');
+                    sc.frame.title = 'SoundCloud'; sc.frame.allow = 'autoplay'; sc.frame.setAttribute('aria-hidden', 'true'); sc.frame.tabIndex = -1;
+                    sc.url = url;
+                    sc.frame.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(url) + '&auto_play=false&visual=false&show_artwork=false&sharing=false&buying=false&download=false';
+                    document.body.append(sc.frame);
+                    sc.widget = window.SC.Widget(sc.frame);
+                    sc.widget.bind(window.SC.Widget.Events.PLAY_PROGRESS, e => tick(e.currentPosition / 1000));
+                    sc.widget.bind(window.SC.Widget.Events.FINISH, stop);
+                    sc.widget.bind(window.SC.Widget.Events.READY, () => resolve(sc.widget));
+                    setTimeout(() => reject(new Error('soundcloud timeout')), 15000);
+                };
+                if (window.SC?.Widget) return go();
+                const tag = document.createElement('script');
+                tag.src = 'https://w.soundcloud.com/player/api.js';
+                tag.onload = go; tag.onerror = reject;
+                document.head.append(tag);
+            });
+            return sc.ready;
+        }
+        let vol = 1;
+        function setVol(v) { vol = v; if (current?.clip.sc) sc.widget?.setVolume(Math.round(v * 100)); else audio.volume = v; }
+        function play(node, clip) {
+            stop();
+            current = { node, clip };
+            paint(node, true);
+            vol = 1;
+            if (clip.sc) {
+                scLoad(clip.sc).then(w => {
+                    if (current?.node !== node) return;
+                    const start = () => { w.setVolume(100); w.seekTo((clip.start || 0) * 1000); w.play(); };
+                    if (sc.url === clip.sc) start();
+                    else { sc.url = clip.sc; w.load(clip.sc, { auto_play: false, visual: false, callback: () => { if (current?.node === node) start(); } }); }
+                }).catch(() => { if (current?.node === node) stop(); });
+                return;
+            }
+            if (audio.dataset.src !== clip.src) { audio.src = clip.src; audio.dataset.src = clip.src; }
+            audio.currentTime = clip.start || 0; audio.volume = 1;
+            audio.play().catch(() => { if (current?.node === node) stop(); });
+        }
+        function tick(t) {
+            if (!current) return;
+            const { node, clip } = current;
+            const start = clip.start || 0, end = clip.end || (clip.sc ? 30 : audio.duration);
+            node.style.setProperty('--p', String(Math.max(0, Math.min(1, (t - start) / (end - start)))));
+            if (!fade && t >= end - 1.5) {
+                fade = setInterval(() => {
+                    setVol(Math.max(0, vol - .1));
+                    if (vol <= .05) stop();
+                }, 120);
+            }
+        }
+        audio.addEventListener('timeupdate', () => { if (current && !current.clip.sc) tick(audio.currentTime); });
+        audio.addEventListener('ended', stop);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+        function button(clip, autoplay) {
+            const node = el('div', 'el-kids__clip');
+            node.dataset.name = clip.name;
+            const b = el('button', 'el-kids__clip-btn'); b.type = 'button';
+            node.append(b, el('span', 'el-kids__clip-name', clip.name));
+            if (clip.page || clip.sc) {
+                const link = el('a', 'el-kids__clip-link');
+                link.href = clip.page || clip.sc; link.target = '_blank'; link.rel = 'noopener';
+                link.setAttribute('aria-label', `اللحن كامل: ${clip.name}`); link.title = 'اللحن كامل';
+                link.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+                node.append(link);
+            }
+            paint(node, false);
+            b.addEventListener('click', () => { if (current?.node === node) stop(); else play(node, clip); });
+            if (autoplay && soundOn()) setTimeout(() => { if (node.isConnected) play(node, clip); }, 350);
+            return node;
+        }
+        return { button, stop };
+    })();
+
     // ---------- step builders ----------
     const builders = {
         doors(step) {
@@ -212,6 +319,20 @@
             const box = card(step.label);
             if (step.photo) box.append(photo());
             step.notes.forEach(note => box.append(rich(el('div', 'el-kids__note'), note)));
+            return box;
+        },
+        refs(step) {
+            // Where the lesson comes from, so older learners (and parents) can go deeper.
+            const box = card(step.label);
+            if (step.text) box.append(el('p', 'el-kids__hint', step.text));
+            const list = el('ul', 'el-kids__refs');
+            step.items.forEach(item => {
+                if (!/^(https:\/\/|\/(?!\/))/.test(item.url)) return;
+                const a = el('a'); a.href = item.url; a.target = '_blank'; a.rel = 'noopener';
+                a.append(el('span', '', item.icon || '🔗'), el('span', '', item.title));
+                const li = el('li'); li.append(a); list.append(li);
+            });
+            box.append(list);
             return box;
         },
         gallery(step) {
@@ -352,12 +473,13 @@
             // Tap the pictures in the order of the prayer; each slot names the next word.
             const box = card(step.label);
             const hint = el('p', 'el-kids__hint', step.hint); hint.setAttribute('role', 'status');
-            const slots = el('ol', 'el-kids__order-slots');
+            const slots = el('ol', step.text ? 'el-kids__order-slots is-text' : 'el-kids__order-slots');
             const pool = el('div', 'el-kids__order-pool');
             let next = 0;
             const slotNodes = step.items.map((item, i) => {
                 const li = el('li', 'el-kids__order-slot');
-                li.append(el('span', 'el-kids__seq-num', arabicNumber(i + 1)), el('span', 'el-kids__order-word', item.word));
+                li.append(el('span', 'el-kids__seq-num', arabicNumber(i + 1)));
+                if (!step.text) li.append(el('span', 'el-kids__order-word', item.word));
                 slots.append(li);
                 return li;
             });
@@ -366,28 +488,112 @@
             for (let k = shuffled.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [shuffled[k], shuffled[j]] = [shuffled[j], shuffled[k]]; }
             if (shuffled.every((x, k) => x.i === k)) shuffled.push(shuffled.shift());
             shuffled.forEach(({ item, i }) => {
-                const b = el('button', 'el-kids__order-tile');
-                b.type = 'button'; b.setAttribute('aria-label', item.alt);
-                b.append(crop(item.panel, item.alt, 'el-kids__crop is-thumb'));
+                const b = el('button', step.text ? 'el-kids__order-tile is-text' : 'el-kids__order-tile');
+                b.type = 'button';
+                if (step.text) b.textContent = item.word;
+                else { b.setAttribute('aria-label', item.alt); b.append(crop(item.panel, item.alt, 'el-kids__crop is-thumb')); }
                 b.addEventListener('click', () => {
                     if (i === next) {
                         b.disabled = true; b.classList.add('is-done');
                         slotNodes[i].classList.add('is-done');
-                        slotNodes[i].append(crop(item.panel, item.alt, 'el-kids__crop is-mini'));
+                        slotNodes[i].append(step.text ? el('span', 'el-kids__order-word', item.word) : crop(item.panel, item.alt, 'el-kids__crop is-mini'));
                         next++; mark();
                         const finished = next === step.items.length;
-                        hint.textContent = finished ? '🎉 برافو! رشمت الصليب بالترتيب الصح' : `صح! 👏 دلوقتي: ${step.items[next].word}`;
+                        hint.textContent = finished ? (step.done || '🎉 برافو! رشمت الصليب بالترتيب الصح') : step.text ? 'صح! 👏 و بعدها؟' : `صح! 👏 دلوقتي: ${step.items[next].word}`;
                         sound(finished ? 'complete' : 'correct');
                         if (finished) { celebrate(); pool.hidden = true; }
                     } else {
                         b.classList.add('el-kids__shake'); setTimeout(() => b.classList.remove('el-kids__shake'), 400);
-                        sound('wrong'); hint.textContent = `قرّبت! دوّر على صورة: ${step.items[next].word} 💪`;
+                        sound('wrong'); hint.textContent = step.text ? 'قرّبت! فكّر تاني 💪' : `قرّبت! دوّر على صورة: ${step.items[next].word} 💪`;
                     }
                 });
                 pool.append(b);
             });
             mark();
             box.append(hint, slots, pool);
+            return box;
+        },
+        stations(step) {
+            // Journey map: tap a station to read it and hear the opening of its hymn.
+            const box = card(step.label);
+            box.append(el('p', 'el-kids__hint', step.hint));
+            const road = el('div', 'el-kids__road');
+            road.setAttribute('role', 'tablist'); road.setAttribute('aria-label', step.label);
+            const detail = el('div', 'el-kids__station');
+            detail.setAttribute('role', 'tabpanel'); detail.setAttribute('aria-live', 'polite');
+            const seen = new Set();
+            const stars = new Set();
+            const quizzes = step.stations.filter(st => st.quiz).length;
+            const starBox = el('span', 'el-kids__stars');
+            starBox.setAttribute('aria-live', 'polite');
+            const paintStars = () => { starBox.textContent = `⭐ ${arabicNumber(stars.size)} / ${arabicNumber(quizzes)}`; starBox.setAttribute('aria-label', `نجوم التسبحة: ${stars.size} من ${quizzes}`); };
+            paintStars();
+            const stops = step.stations.map((st, i) => {
+                const b = el('button', 'el-kids__stop');
+                b.type = 'button'; b.setAttribute('role', 'tab');
+                b.append(el('span', 'el-kids__stop-icon', st.icon), el('span', 'el-kids__stop-num', arabicNumber(i + 1)), el('span', 'el-kids__stop-name', st.name));
+                b.addEventListener('click', () => show(i, true));
+                road.append(b);
+                return b;
+            });
+            function show(i, byChild, auto) {
+                const st = step.stations[i];
+                hymn.stop();
+                stops.forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.classList.toggle('is-on', k === i); });
+                stops[i].classList.add('is-seen');
+                const head = el('div', 'el-kids__station-head');
+                head.append(el('span', 'el-kids__station-icon', st.icon), el('h3', 'el-kids__station-title', st.title));
+                const body = [head, rich(el('p', 'el-kids__station-text'), st.text)];
+                if (st.symbol) body.push(rich(el('div', 'el-kids__note is-symbol'), [{ t: '💡 ' }, ...st.symbol]));
+                if (st.word) body.push(rich(el('div', 'el-kids__note is-word'), [{ t: '🔑 ' }, ...st.word]));
+                if (st.kiahk) body.push(rich(el('div', 'el-kids__note is-kiahk'), [{ t: '🌙 ' }, ...st.kiahk]));
+                if (st.more?.length) {
+                    const list = el('ul', 'el-kids__more');
+                    st.more.forEach(line => list.append(rich(el('li'), line)));
+                    body.push(list);
+                }
+                if (st.clips?.length) {
+                    const row = el('div', 'el-kids__clips');
+                    st.clips.forEach((clip, k) => row.append(hymn.button(clip, k === 0 && (byChild || auto))));
+                    body.push(row);
+                }
+                if (st.quiz) {
+                    const qz = el('div', 'el-kids__qz');
+                    qz.append(el('p', 'el-kids__qz-q', `⭐ ${st.quiz.q}`));
+                    const opts = el('div', 'el-kids__qz-opts');
+                    const why = el('p', 'el-kids__qz-why'); why.setAttribute('role', 'status');
+                    st.quiz.choices.forEach((c, k) => {
+                        const b = el('button', 'el-kids__qz-opt', c); b.type = 'button';
+                        if (stars.has(i) && k === st.quiz.answer) b.classList.add('is-right');
+                        b.addEventListener('click', () => {
+                            if (k === st.quiz.answer) {
+                                b.classList.add('is-right');
+                                opts.querySelectorAll('button').forEach(x => { x.disabled = true; });
+                                why.textContent = st.quiz.why ? `👏 ${st.quiz.why}` : '👏 برافو!';
+                                if (!stars.has(i)) { stars.add(i); paintStars(); sound(stars.size === quizzes ? 'complete' : 'correct'); fx('whoosh'); if (stars.size === quizzes) celebrate(); }
+                            } else {
+                                b.classList.add('is-wrong'); b.disabled = true;
+                                why.textContent = 'قرّبت! فكّر تاني 💪'; sound('wrong');
+                            }
+                        });
+                        opts.append(b);
+                    });
+                    if (stars.has(i)) { opts.querySelectorAll('button').forEach(x => { x.disabled = true; }); why.textContent = st.quiz.why ? `👏 ${st.quiz.why}` : ''; }
+                    qz.append(opts, why);
+                    body.push(qz);
+                }
+                detail.replaceChildren(...body);
+                if (byChild) {
+                    sound('correct');
+                    const first = !seen.has(i); seen.add(i);
+                    if (first && seen.size === step.stations.length) { fx('applause'); celebrate(); }
+                }
+            }
+            if (quizzes) { const bar = el('div', 'el-kids__road-bar'); bar.append(starBox); box.append(bar); }
+            box.append(road, detail);
+            show(0, false, enteredByChild);
+            let at = 0;
+            stepNext = () => { at = stops.findIndex(b => b.classList.contains('is-on')); if (at < 0 || at >= stops.length - 1) return false; show(at + 1, true); stops[at + 1].scrollIntoView?.({ block: 'nearest', inline: 'center', behavior: 'smooth' }); return true; };
             return box;
         },
         video(step) {
@@ -492,9 +698,13 @@
     data.steps.forEach((_, i) => journey.append(el('span', '', arabicNumber(i + 1))));
     let current = 0;
     function goStep(i, focus) {
+        hymn.stop();
         current = Math.max(0, Math.min(data.steps.length - 1, i));
         const step = data.steps[current];
+        enteredByChild = !!focus;
+        stepNext = null;
         stepHost.replaceChildren(builders[step.type](step));
+        enteredByChild = false;
         [...journey.children].forEach((d, k) => d.classList.toggle('is-done', k <= current));
         prev.disabled = current === 0;
         next.hidden = current === data.steps.length - 1;
@@ -502,7 +712,7 @@
         if (focus) stepHost.querySelector('button, .el-kids__q')?.focus?.({ preventScroll: false });
     }
     prev.addEventListener('click', () => goStep(current - 1, true));
-    next.addEventListener('click', () => goStep(current + 1, true));
+    next.addEventListener('click', () => { if (stepNext?.()) return; goStep(current + 1, true); });
 
     // ---------- review view ----------
     const review = data.review;
@@ -629,7 +839,9 @@
         const go = el('button', 'el-kids__btn is-gold', 'يلا بينا!'); go.type = 'button';
         go.addEventListener('click', () => { qi = 0; score = 0; picks = []; reviewScreen(question); });
         const wrap = el('div'); wrap.style.marginTop = '1rem'; wrap.append(go);
-        box.append(title, photo(), wrap);
+        box.append(title);
+        if (data.photo?.src) box.append(photo());
+        box.append(wrap);
         return box;
     }
     function question() {
@@ -700,6 +912,7 @@
     // ---------- tabs ----------
     const tabs = [...host.querySelectorAll('[data-kids-view]')];
     function showView(view) {
+        hymn.stop();
         tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.kidsView === view)));
         stage.replaceChildren(view === 'review' ? reviewView : learn);
         if (view === 'review' && !reviewView.childElementCount) reviewScreen(welcome);
