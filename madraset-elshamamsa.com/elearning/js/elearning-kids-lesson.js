@@ -850,7 +850,8 @@
         const bar = el('div', 'el-kids__progress'); const fill = el('b'); bar.append(fill);
         fill.style.width = `${qi / review.questions.length * 100}%`;
         const box = card(`سؤال ${arabicNumber(qi + 1)}`);
-        if (q.photo) box.append(photo());
+        // photo: true = the lesson picture; an object = this question's own picture.
+        if (q.photo) box.append(q.photo === true ? photo() : photo(q.photo));
         const prompt = el('p', 'el-kids__q', q.prompt); prompt.id = `el-kids-q-${qi}`;
         const choices = el('div', 'el-kids__choices');
         choices.setAttribute('role', 'group'); choices.setAttribute('aria-labelledby', prompt.id);

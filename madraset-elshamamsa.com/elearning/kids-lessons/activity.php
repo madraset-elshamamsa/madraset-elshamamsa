@@ -18,7 +18,7 @@ $kidsLessonJson = json_encode(
 );
 $kidsEscape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 ?>
-<link rel="stylesheet" href="/elearning/css/elearning-kids-lesson.css?v=5">
+<link rel="stylesheet" href="/elearning/css/elearning-kids-lesson.css?v=6">
 <link rel="stylesheet" href="/elearning/css/elearning-kids-sequence.css?v=3">
 <link rel="stylesheet" href="/elearning/css/elearning-kids-focus.css?v=1">
 <link rel="stylesheet" href="/elearning/css/elearning-kids-stations.css?v=1">
