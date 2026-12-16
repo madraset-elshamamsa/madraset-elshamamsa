@@ -42,17 +42,17 @@ Reference: `event-02.webp`
 Reference: `event-03.webp`
 > Sunrise at the garden tomb. An angel in white sits on the rolled-away stone and points to the empty tomb, speaking to the holy women: Mary Magdalene, the other Mary and Salome, with spice jars in their hands, frightened and amazed. Inside the open tomb only the folded white burial linen can be seen. The sky is turning gold at dawn.
 
-### 5. المريمات في الطريق والحراس في المدينة (Matthew 28:8–15)
+### 5. بطرس والتلميذ الآخر عند القبر (Luke 24:12; John 20:3–10)
 Reference: `event-04.webp`
-> On a road outside Jerusalem in the morning. The risen Lord Jesus meets Mary Magdalene and the other Mary. The two women kneel, take hold of His feet and worship Him. He blesses them with His right hand. In the far background, small and secondary, the walls of the city with two soldiers walking towards the gate.
-
-### 6. بطرس والتلميذ الآخر عند القبر (Luke 24:12; John 20:3–10)
-Reference: `event-05.webp`
 > Morning at the open garden tomb. Saint Peter, older with grey hair, has gone inside and bends to look. Young Saint John stands in the doorway looking in, about to enter. Inside, the white linen burial cloths lie flat by themselves, and the face cloth is folded up separately in its own place. Only these two disciples. No angels, no Christ.
 
-### 7. المسيح يظهر للمجدلية (Mark 16:9–11; John 20:11–18)
-Reference: `event-06.webp`
+### 6. المسيح يظهر للمجدلية (Mark 16:9–11; John 20:11–18)
+Reference: `event-05.webp`
 > A garden in the morning beside the open tomb. Mary Magdalene has just turned and recognised the risen Lord, and kneels with her arms reaching out. The Lord Jesus stands before her, raising one hand in blessing and gently holding her back ("Do not touch me"). They do not touch. Through the tomb's doorway, two small angels in white sit, one where the head lay and one where the feet lay. Trees and flowers in the garden.
+
+### 7. المريمات في الطريق والحراس في المدينة (Matthew 28:8–15)
+Reference: `event-06.webp`
+> On a road outside Jerusalem in the morning. The risen Lord Jesus meets Mary Magdalene and the other Mary. The two women kneel, take hold of His feet and worship Him. He blesses them with His right hand. In the far background, small and secondary, the walls of the city with two soldiers walking towards the gate.
 
 ### 8. في الطريق إلى عمواس (Luke 24:13–27; Mark 16:12)
 Reference: `event-07.webp`
