@@ -177,9 +177,9 @@
                                     </div>
                                     <div class="col-xs-12 col-md-4 text-center text-large my-3">
                                         <a
-                                            href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L3-Primary-3&4_v2.pdf">المستوى
+                                            href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L3-Primary-3&4_v3.pdf">المستوى
                                             3 - تالتة و رابعة ابتدائي <br> <img
-                                                src="https://assets.madraset-elshamamsa.com/images/manhag/L3-Primary-3&4.jpg"
+                                                src="https://assets.madraset-elshamamsa.com/images/manhag/L3-Primary-3&4_2026-2027.jpg"
                                                 class="img-fluid book"></a>
                                     </div>
                                     <div class="col-xs-12 shelf"></div>
@@ -381,23 +381,22 @@
                                     <ol>
                                         <li>مرد إنجيل عيد النيروز</li>
                                         <li>ذكصولوجية العدرا (باكر)</li>
-                                        <li>هيتنية عيد الغطاس</li>
+                                        <li>مرد إنجيل عيد الميلاد</li>
                                         <li>أجيوس الفرايحي (القيامة)</li>
                                         <li>افرحي يا مريم</li>
-                                        <li>إبؤورو (أسبوع الآلام)</li>
+                                        <li>تين أوأوشت (لحن البركة)</li>
                                         <li>طون سينا</li>
-                                        <li>هيتنية استقبال الآباء الأساقفة</li>
-                                        <li>كيرييليسون ختام التسبحة</li>
+                                        <li>تين جوشت الكبيرة</li>
+                                        <li>محير عيد الميلاد</li>
                                         <li>هيتنيات عيد الميلاد</li>
-                                        <li>العليقة</li>
-                                        <li>مرد أناجيل دورة أحد الشعانين</li>
+                                        <li>الليلويا إي إي إيخون</li>
+                                        <li>فول إيفول</li>
                                         <li>أرباع الناقوس (سنوي)</li>
-                                        <li>مقدمة الكاثوليكون (قبطي)</li>
+                                        <li>مرد الكاثوليكون (قبطي)</li>
                                         <li>الكاثوليكون (قبطي)</li>
-                                        <li>مرد مزمور عيد الميلاد</li>
+                                        <li>الأسبسمس الواطس السنوي</li>
                                         <li>مرد قطع الساعة السادسة من الجمعة العظيمة</li>
                                         <li>مرد قطع الساعة التاسعة من الجمعة العظيمة</li>
-                                        <li>سوماطوس</li>
                                     </ol>
                                 </td>
                             </tr>
