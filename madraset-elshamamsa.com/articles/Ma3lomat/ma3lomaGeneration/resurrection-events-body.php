@@ -443,7 +443,7 @@ $notes = [
         position: relative; display: flex; align-items: center; gap: .6rem;
         margin: 2rem 0 .75rem; font-size: 1.15rem; font-weight: 700; color: var(--mdb-secondary-color);
     }
-    .re-phase:first-child { margin-top: .5rem; }
+    .re-phase-group:first-child > .re-phase { margin-top: .5rem; }
     .re-phase .re-phase-icon {
         position: absolute; inset-inline-start: -3.25rem; width: 2.5rem; height: 2.5rem; border-radius: 50%;
         display: grid; place-items: center; font-size: 1rem;
@@ -514,10 +514,11 @@ $notes = [
     .re-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
     /* Paintings are never cropped: shown whole on a neutral mat, with a credit line. */
     .re-art--painting {
-        aspect-ratio: auto; max-height: none; display: block; padding: .6rem .6rem .4rem;
+        aspect-ratio: auto; max-height: none; display: block; padding: .6rem;
+        max-width: 46rem; margin-inline: auto;
         background: var(--mdb-tertiary-bg, #f5f5f5); border: 1px solid var(--re-rail);
     }
-    .re-art--painting img { height: auto; max-height: 26rem; object-fit: contain; margin-inline: auto; border-radius: .4rem; }
+    .re-art--painting img { height: auto; max-height: 32rem; object-fit: contain; margin-inline: auto; border-radius: .4rem; }
     .re-art--dawn { background: linear-gradient(180deg, #1d2b53 0%, #7a5c9e 55%, #f2a65a 88%, #ffd58a 100%); }
     .re-art--day { background: linear-gradient(180deg, #4f8fd6 0%, #9cc8ef 60%, #e9d9a8 100%); }
     .re-art--evening { background: linear-gradient(180deg, #2b2346 0%, #6b3f6b 60%, #c9705a 100%); }
@@ -531,10 +532,28 @@ $notes = [
     .re-step-phase { display: none; }
     #resurrection-gospels { scroll-margin-top: 7rem; }
 
-    /* List mode keeps pictures modest so the scripture stays the focus. */
-    .re-article:not(.re-story) .re-art { max-height: 9rem; font-size: 2rem; }
-    .re-article:not(.re-story) .re-art--painting { max-height: none; max-width: 22rem; }
-    .re-article:not(.re-story) .re-art--painting img { max-height: 14rem; }
+    /* List mode is an accordion (added by script): each time of day and each event
+       opens and closes from its heading, so the whole story fits on a phone screen. */
+    .re-toggle {
+        all: unset; box-sizing: border-box; display: flex; align-items: center; gap: .5rem;
+        width: 100%; cursor: pointer; border-radius: .5rem;
+    }
+    .re-toggle:focus-visible { outline: 2px solid var(--re-marker-bg); outline-offset: 3px; }
+    .re-toggle-label { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+    .re-toggle-icon { margin-inline-start: auto; font-size: .85rem; color: var(--mdb-secondary-color); transition: transform .2s ease; }
+    .re-accordion :not(.re-collapsed) > .re-toggle-host > .re-toggle .re-toggle-icon { transform: rotate(180deg); }
+    .re-article:not(.re-accordion) .re-toggle-icon { display: none; }
+    .re-article:not(.re-accordion) .re-toggle { cursor: default; }
+    .re-accordion .re-step.re-collapsed { padding-block: .35rem; }
+    .re-accordion .re-step.re-collapsed .re-step-title { margin-bottom: 0; }
+    .re-accordion .re-step.re-collapsed .re-step-num { top: .35rem; }
+    .re-accordion .re-step.re-collapsed > .re-step-body,
+    .re-accordion .re-phase-group.re-collapsed > .re-phase-body { display: none; }
+    .re-accordion .re-step-title .re-toggle:hover { color: var(--mdb-link-color); }
+    .re-step-count { font-size: .85rem; font-weight: 400; color: var(--mdb-secondary-color); }
+    .re-article:not(.re-accordion) .re-step-count, .re-phase-group:not(.re-collapsed) .re-step-count { display: none; }
+    .re-expand-all[hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) { .re-toggle-icon { transition: none; } }
 
     /* Story mode: one event per page, like a book. Enabled by script, so without
        JavaScript (and in print) the full list still shows. */
@@ -581,7 +600,8 @@ $notes = [
     }
     @media print {
         .re-story .re-step, .re-story .re-phase { display: block !important; }
-        .re-story-nav, .re-mode-toggle, .re-art { display: none !important; }
+        .re-story-nav, .re-mode-toggle, .re-expand-all, .re-art, .re-toggle-icon { display: none !important; }
+        .re-step-body, .re-phase-body { display: block !important; }
         .re-toc, .re-swipe-hint { display: none !important; }
         .re-parallel { display: block; overflow: visible; }
         .re-parallel > .re-passage { margin-bottom: .75rem; break-inside: avoid; }
@@ -626,9 +646,14 @@ $notes = [
     <section aria-labelledby="resurrection-gospels">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <h3 id="resurrection-gospels" class="mb-0">الأحداث في البشائر الأربعة</h3>
-            <button type="button" class="btn btn-outline-primary btn-sm re-mode-toggle" hidden aria-pressed="false">
-                <i class="fas fa-list me-1" aria-hidden="true"></i><span>عرض كل الأحداث</span>
-            </button>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm re-expand-all" hidden>
+                    <i class="fas fa-angles-down me-1" aria-hidden="true"></i><span>فتح كل الأحداث</span>
+                </button>
+                <button type="button" class="btn btn-outline-primary btn-sm re-mode-toggle" hidden aria-pressed="false">
+                    <i class="fas fa-book-open me-1" aria-hidden="true"></i><span>عرض كقصة صفحة صفحة</span>
+                </button>
+            </div>
         </div>
         <div class="re-timeline">
             <?php foreach ($resurrectionEvents as $eventIndex => $event): ?>
@@ -637,18 +662,30 @@ $notes = [
                 $parallel = $event[3] ?? false;
                 ?>
                 <?php if (isset($phases[$eventIndex])): ?>
-                    <?php $currentPhase = $eventIndex; ?>
-                    <h4 class="re-phase">
+                    <?php
+                    if ($eventIndex > 0) {
+                        echo "</div></div>\n";
+                    }
+                    $currentPhase = $eventIndex;
+                    $phaseKeys = array_keys($phases);
+                    $nextPhase = $phaseKeys[array_search($eventIndex, $phaseKeys, true) + 1] ?? count($resurrectionEvents);
+                    $phaseCount = $nextPhase - $eventIndex;
+                    ?>
+                    <div class="re-phase-group">
+                    <h4 class="re-phase re-toggle-host">
                         <span class="re-phase-icon" aria-hidden="true"><i class="fas <?= $phases[$eventIndex][1] ?>"></i></span>
-                        <?= $escape($phases[$eventIndex][0]) ?>
+                        <span class="re-toggle-label"><?= $escape($phases[$eventIndex][0]) ?>
+                            <span class="re-step-count">(<?= $phaseCount === 1 ? 'حدث واحد' : ($phaseCount === 2 ? 'حدثان' : $phaseCount . ' أحداث') ?>)</span></span>
                     </h4>
+                    <div class="re-phase-body" id="resurrection-phase-<?= $eventIndex ?>">
                 <?php endif; ?>
                 <section id="resurrection-event-<?= $eventIndex ?>" class="re-step"
                          aria-labelledby="resurrection-event-<?= $eventIndex ?>-title">
                     <span class="re-step-num" aria-hidden="true"><?= $eventIndex + 1 ?></span>
-                    <h5 id="resurrection-event-<?= $eventIndex ?>-title" class="re-step-title h5">
-                        <span class="visually-hidden"><?= $eventIndex + 1 ?>. </span><?= $escape($eventTitle) ?>
+                    <h5 id="resurrection-event-<?= $eventIndex ?>-title" class="re-step-title h5 re-toggle-host">
+                        <span class="re-toggle-label"><span class="visually-hidden"><?= $eventIndex + 1 ?>. </span><?= $escape($eventTitle) ?></span>
                     </h5>
+                    <div class="re-step-body" id="resurrection-event-<?= $eventIndex ?>-body">
                     <p class="re-step-phase">
                         <i class="fas <?= $phases[$currentPhase][1] ?> me-1" aria-hidden="true"></i><?= $escape($phases[$currentPhase][0]) ?>
                     </p>
@@ -693,8 +730,10 @@ $notes = [
                     <?php if ($note !== null): ?>
                         <aside class="re-note"><span class="re-note-label"><i class="fas fa-lightbulb me-1" aria-hidden="true"></i>ملاحظة عن الترتيب:</span><?= $notes[$note] ?></aside>
                     <?php endif; ?>
+                    </div>
                 </section>
             <?php endforeach; ?>
+            </div></div>
         </div>
         <nav class="re-story-nav" hidden aria-label="التنقل بين الأحداث">
             <button type="button" class="btn btn-primary re-prev" aria-label="الحدث السابق">
@@ -745,6 +784,76 @@ $notes = [
         step.querySelector('.re-step-title').setAttribute('data-num', i + 1);
     });
 
+    // Accordion for list mode: turn each time-of-day and event heading into a toggle button.
+    var groups = Array.prototype.slice.call(root.querySelectorAll('.re-phase-group'));
+    var expandAll = root.querySelector('.re-expand-all');
+    var sections = groups.concat(steps);
+    sections.forEach(function (section) {
+        var host = section.querySelector(':scope > .re-toggle-host');
+        var body = section.querySelector(':scope > .re-step-body, :scope > .re-phase-body');
+        var label = host.querySelector('.re-toggle-label');
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 're-toggle';
+        button.setAttribute('aria-controls', body.id);
+        host.insertBefore(button, label);
+        button.appendChild(label);
+        var icon = document.createElement('i');
+        icon.className = 'fas fa-chevron-down re-toggle-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        button.appendChild(icon);
+        button.addEventListener('click', function () {
+            if (!root.classList.contains('re-accordion')) return;
+            setOpen(section, section.classList.contains('re-collapsed'));
+            updateExpandAll();
+        });
+    });
+
+    function setOpen(section, open) {
+        section.classList.toggle('re-collapsed', !open);
+        var button = section.querySelector(':scope > .re-toggle-host > .re-toggle');
+        if (root.classList.contains('re-accordion')) button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function openEvent(i) {
+        setOpen(steps[i], true);
+        setOpen(steps[i].closest('.re-phase-group'), true);
+        updateExpandAll();
+    }
+
+    function allEventsOpen() {
+        return steps.every(function (s) { return !s.classList.contains('re-collapsed'); });
+    }
+
+    function updateExpandAll() {
+        var open = allEventsOpen();
+        expandAll.querySelector('span').textContent = open ? 'طي كل الأحداث' : 'فتح كل الأحداث';
+        expandAll.querySelector('i').className = (open ? 'fas fa-angles-up' : 'fas fa-angles-down') + ' me-1';
+    }
+
+    expandAll.addEventListener('click', function () {
+        var open = !allEventsOpen();
+        steps.forEach(function (s) { setOpen(s, open); });
+        groups.forEach(function (g) { setOpen(g, true); });
+        updateExpandAll();
+    });
+
+    function setAccordion(on) {
+        root.classList.toggle('re-accordion', on);
+        expandAll.hidden = !on;
+        sections.forEach(function (section) {
+            var button = section.querySelector(':scope > .re-toggle-host > .re-toggle');
+            if (on) {
+                button.removeAttribute('tabindex');
+                button.setAttribute('aria-expanded', section.classList.contains('re-collapsed') ? 'false' : 'true');
+            } else {
+                // In story mode the headings are plain titles.
+                button.setAttribute('tabindex', '-1');
+                button.removeAttribute('aria-expanded');
+            }
+        });
+    }
+
     function indexFromHash() {
         var match = /^#resurrection-event-(\d+)$/.exec(window.location.hash);
         var i = match ? parseInt(match[1], 10) : -1;
@@ -783,6 +892,7 @@ $notes = [
         toggle.setAttribute('aria-pressed', story ? 'false' : 'true');
         toggle.querySelector('span').textContent = story ? 'عرض كل الأحداث' : 'عرض كقصة صفحة صفحة';
         toggle.querySelector('i').className = (story ? 'fas fa-list' : 'fas fa-book-open') + ' me-1';
+        setAccordion(!story);
         if (story) {
             show(current, 0, false);
         } else {
@@ -798,15 +908,15 @@ $notes = [
     toggle.addEventListener('click', function () {
         var story = !root.classList.contains('re-story');
         setMode(story, true);
-        if (!story) steps[current].scrollIntoView({ block: 'start' });
+        if (!story) { openEvent(current); steps[current].scrollIntoView({ block: 'start' }); }
     });
 
     // Contents links open the page in story mode instead of jumping down a long list.
     root.querySelectorAll('.re-toc a[href^="#resurrection-event-"]').forEach(function (link) {
         link.addEventListener('click', function (event) {
-            if (!root.classList.contains('re-story')) return;
-            event.preventDefault();
             var i = parseInt(link.getAttribute('href').split('-').pop(), 10);
+            if (!root.classList.contains('re-story')) { openEvent(i); return; }
+            event.preventDefault();
             root.querySelector('.re-toc').open = false;
             show(i, i >= current ? 1 : -1, true);
         });
@@ -841,7 +951,9 @@ $notes = [
 
     window.addEventListener('hashchange', function () {
         var i = indexFromHash();
-        if (i >= 0 && root.classList.contains('re-story') && i !== current) show(i, i > current ? 1 : -1, true);
+        if (i < 0) return;
+        if (!root.classList.contains('re-story')) { openEvent(i); steps[i].scrollIntoView({ block: 'start' }); return; }
+        if (i !== current) show(i, i > current ? 1 : -1, true);
     });
 
     var saved = null;
@@ -849,8 +961,12 @@ $notes = [
     var fromHash = indexFromHash();
     current = fromHash >= 0 ? fromHash : 0;
     toggle.hidden = false;
+    // The list opens with every event folded to its title, so it reads like a contents page.
+    steps.forEach(function (s) { s.classList.add('re-collapsed'); });
+    if (fromHash >= 0) steps[fromHash].classList.remove('re-collapsed');
     // The full list is the default; story mode is opt-in and remembered.
     setMode(saved === 'story', false);
+    updateExpandAll();
     if (fromHash >= 0) (root.classList.contains('re-story') ? heading : steps[fromHash]).scrollIntoView({ block: 'start' });
 })();
 </script>
