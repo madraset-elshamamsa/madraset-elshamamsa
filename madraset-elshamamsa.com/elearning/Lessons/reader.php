@@ -148,6 +148,7 @@ $crosswordQuizLessons = [
     1091 => ['taqs', 'taqs-primary-3-4', 'church-feasts'],
     1004 => ['taqs', 'taqs-e3dady', 'midnight-praise-rite'],
     1101 => ['taqs', 'taqs-primary-5-6', 'liturgies-comparison'],
+    1193 => ['taqs', 'taqs-primary-5-6', 'kiahk-tasbeha'],
 ];
 $crosswordQuizLesson = $crosswordQuizLessons[$lessonId] ?? null;
 $hasCrosswordQuizTab = $crosswordQuizLesson !== null
