@@ -194,3 +194,9 @@
 .el-kids-mode #el-quiz-panel { display: none !important; }
 #el-kids-lesson .el-kids__record { margin: .75rem auto 0; max-width: 32rem; font-weight: 700; color: var(--k-ink); -webkit-text-fill-color: var(--k-ink); }
 #el-kids-lesson .el-kids__record .el-kids__btn { margin-inline-start: .5rem; padding: .35rem 1rem; font-size: 1rem; }
+
+/* Teacher's voice: an icon-only play/stop button; the background-music toggle sits with the tabs */
+#el-kids-lesson .el-kids__voice { justify-content: center; }
+#el-kids-lesson .el-kids__clip.is-icon { padding: .3rem; }
+#el-kids-lesson .el-kids__music { min-width: 44px; padding-inline: .8rem; }
+#el-kids-lesson .el-kids__music[aria-pressed=false] { opacity: .6; }

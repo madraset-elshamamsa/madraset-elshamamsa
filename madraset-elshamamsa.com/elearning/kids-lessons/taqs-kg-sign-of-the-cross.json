@@ -56,7 +56,8 @@
             {
               "t": "فوق عيني ... ف أنا مش شايف صباعي و برضه مش شايف ربنا و هو ساكن في السما."
             }
-          ]
+          ],
+          "voice": "https://assets.madraset-elshamamsa.com/content/elearning/assets/82fb8ea3424a6827687f443ed2d76dd5e250e62155ba84198767c3ef95ae03dc.mp3"
         },
         {
           "word": "و الابن",
@@ -70,7 +71,8 @@
             {
               "t": "و أنا شايف صباعي: يعني الابن تجسد من بطن ماما العدرا .. بقى له جسم و نزل عاش وسطنا و بقينا شايفينه."
             }
-          ]
+          ],
+          "voice": "https://assets.madraset-elshamamsa.com/content/elearning/assets/0fe77f7c56635557a262de12cc717ea0872a80f207e6e71565a9f4e1478a4ad8.mp3"
         },
         {
           "word": "و الروح القدس",
@@ -84,7 +86,8 @@
             {
               "t": "علشان الروح القدس ساكن جوة قلبي بيعلمني و ينضف قلبي و يقويني و ينقلني لربنا."
             }
-          ]
+          ],
+          "voice": "https://assets.madraset-elshamamsa.com/content/elearning/assets/46ab78d497ac978d099882049fcdca96eac2664ad3117b2aa30812c18593228c.mp3"
         },
         {
           "word": "الإله الواحد آمين",
@@ -98,7 +101,8 @@
             {
               "t": "علشان الروح القدس نقلنا من الشمال إلى يمين الله .. ربنا مجهز لنا السما عشان نفرح فيها و نعيش فيها معاه."
             }
-          ]
+          ],
+          "voice": "https://assets.madraset-elshamamsa.com/content/elearning/assets/daf011ba82b0eca1e39e789d8dd50253670dd9abc2f699600f9960e2b49e4328.mp3"
         }
       ]
     },
@@ -250,5 +254,11 @@
       "icon": "cross",
       "text": "ستيكر درس رشم الصليب"
     }
+  },
+  "voice": {
+    "intro": "https://assets.madraset-elshamamsa.com/content/elearning/assets/ccbe64f80c65e4ce447a27ede469bf4e6e54267aded15525249c9882c9230065.mp3"
+  },
+  "music": {
+    "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/b964a9aa587976d959d72d3d10f8e5006dce184afb07ac0f506699c166bb0406.mp3"
   }
 }
