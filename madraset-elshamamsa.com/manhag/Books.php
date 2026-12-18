@@ -177,7 +177,7 @@
                                     </div>
                                     <div class="col-xs-12 col-md-4 text-center text-large my-3">
                                         <a
-                                            href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L3-Primary-3&4_v3.pdf">المستوى
+                                            href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L3-Primary-3&4_v4.pdf">المستوى
                                             3 - تالتة و رابعة ابتدائي <br> <img
                                                 src="https://assets.madraset-elshamamsa.com/images/manhag/L3-Primary-3&4_2026-2027.jpg"
                                                 class="img-fluid book"></a>
@@ -187,9 +187,9 @@
                                 <div class="row">
                                     <div class="col-xs-12 col-md-4 text-center text-large my-3">
                                         <a
-                                            href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L4-Primary-5&6_v4.pdf">المستوى
+                                            href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L4-Primary-5&6_v5.pdf">المستوى
                                             4 - خامسة و سادسة ابتدائي <br> <img
-                                                src="https://assets.madraset-elshamamsa.com/images/manhag/L4-Primary-5&6.jpg"
+                                                src="https://assets.madraset-elshamamsa.com/images/manhag/L4-Primary-5&6_2026-2027.jpg"
                                                 class="img-fluid book"></a>
                                     </div>
                                     <div class="col-xs-12 col-md-4 text-center text-large my-3">
@@ -392,7 +392,6 @@
                                         <li>الليلويا إي إي إيخون</li>
                                         <li>فول إيفول</li>
                                         <li>أرباع الناقوس (سنوي)</li>
-                                        <li>مرد الكاثوليكون (قبطي)</li>
                                         <li>الكاثوليكون (قبطي)</li>
                                         <li>الأسبسمس الواطس السنوي</li>
                                         <li>مرد قطع الساعة السادسة من الجمعة العظيمة</li>
@@ -437,23 +436,24 @@
                                 </td>
                                 <td>
                                     <ol>
-                                        <li>بي جين ميسي</li>
-                                        <li>الليلويا إي إي إيخون</li>
+                                        <li>مرد إبركسيس القيامة</li>
+                                        <li>خين أوشوت</li>
                                         <li>تين أويه إنسوك</li>
-                                        <li>مرد المزمور الكيهكى في الهوس الرابع</li>
+                                        <li>الليلويا طواف المزمور الكيهكي</li>
                                         <li>مرد ابركسيس عيد الغطاس</li>
                                         <li>طاي شوري (السنوي)</li>
                                         <li>أيها الابن الوحيد الجنس</li>
-                                        <li>فول إيفول</li>
-                                        <li>مرد التوزيع في صوم يونان (قبطي)</li>
+                                        <li>شيري ماريا تي أورو</li>
+                                        <li>شاري افنوتي</li>
                                         <li>ذكصولوجية الرسل (قبطي)</li>
                                         <li>افلوجيمينوس</li>
                                         <li>الإبركسيس (قبطي)</li>
                                         <li>أنا أعرف</li>
-                                        <li>بي ابنيفما (أول ربع)</li>
+                                        <li>بي أويك</li>
                                         <li>أفريك إتفي (أول ربع)</li>
                                         <li>ذكصولوجية عيد الميلاد</li>
-                                        <li>أمدح في البتول</li>
+                                        <li>مرد الكاثوليكون (أبتجيك إيفول)</li>
+                                        <li>أرباع الناقوس الفرايحي (الخماسين)</li>
                                     </ol>
                                 </td>
                             </tr>
