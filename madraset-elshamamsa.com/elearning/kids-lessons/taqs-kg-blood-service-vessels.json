@@ -303,5 +303,8 @@
       "icon": "chalice",
       "text": "ستيكر درس أدوات الخدمة"
     }
+  },
+  "music": {
+    "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/b964a9aa587976d959d72d3d10f8e5006dce184afb07ac0f506699c166bb0406.mp3"
   }
 }
