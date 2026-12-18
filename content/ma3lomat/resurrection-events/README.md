@@ -1,6 +1,6 @@
 # Resurrection events article (ترتيب أحداث القيامة)
 
-Last updated: 2026-12-06. Status: on branch `claude/resurrection-events-article`, not deployed, SQL not run on production.
+Last updated: 2026-12-18. Status: pictures and cover uploaded to the CDN (HTTP 200); PR open; SQL not run on production.
 
 ## Files
 
@@ -16,7 +16,7 @@ The body is rendered from PHP, so no `.txt` content files need uploading. Script
 
 ## Release steps (manual, need approval)
 
-1. Upload `cover.png` and the 15 `media/event-NN.webp` files to `images/articles/Ma3lomat/ResurrectionEvents/` on the assets CDN and confirm HTTP 200.
+1. Done 2026-12-18: `cover.png` and the 15 `media/event-NN.webp` files are on the assets CDN under `images/articles/Ma3lomat/ResurrectionEvents/` (HTTP 200, `public, max-age=300`).
 2. Merge the PR so the PHP files deploy.
 3. Run migration 021 by hand on production and check its output (one row each, `toPublish=0`).
 4. Open the live URL to check it, then run the activation `UPDATE` in the migration.
