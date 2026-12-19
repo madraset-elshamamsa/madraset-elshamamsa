@@ -1,0 +1,303 @@
+{
+  "schemaVersion": 1,
+  "lessonId": 1129,
+  "courseId": 113,
+  "contentPath": "elearning/taqs-kg/taqs-kg-body-service-vessels.html",
+  "title": "أدوات الخدمة المتعلقة بالجسد",
+  "kicker": "طقس حضانة",
+  "source": {
+    "book": "manhag/L1-KG_v2.pdf"
+  },
+  "photo": {
+    "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/482f5f3407fc5c9c5f01509266b169a9eb55803dcb22469670d862b14fb5f02a.jpeg",
+    "alt": "كاهن يناول طفلًا"
+  },
+  "steps": [
+    {
+      "type": "flips",
+      "label": "يلا نكتشف!",
+      "hint": "دوس على الكارت عشان تعرف الإجابة 🔍",
+      "cards": [
+        {
+          "front": "🤔 هي الناس اللي عيانة و مش قادرة تتحرك و تيجي تتناول، إيه الحل؟",
+          "back": [
+            {
+              "t": "أبونا بياخد الجسد و الدم في "
+            },
+            {
+              "b": "إناء الذخيرة"
+            },
+            {
+              "t": " و يروح يناولها"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "tools",
+      "label": "أدوات الخدمة",
+      "hint": "دوس على كل أداة عشان تعرفها 👇",
+      "next": "الأداة اللي بعدها",
+      "items": [
+        {
+          "name": "إناء الذخيرة",
+          "photo": {
+            "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/393c0fd49f331e886f027eeecd72c1335b064e18a0a9cb79fc83e2358fe2c99f.jpeg",
+            "alt": "رسم إناء الذخيرة",
+            "size": "contain",
+            "position": "center",
+            "ratio": "1 / 1"
+          },
+          "notes": [
+            [
+              {
+                "t": "إناء صغير مدوّر و متغطي بيبقى "
+              },
+              {
+                "b": "جواه مناولة (جسد مغموس بالدم)"
+              },
+              {
+                "t": " عشان مناولة الناس اللي مش قادرة تحضر القداس"
+              }
+            ],
+            [
+              {
+                "t": "الكنيسة تهتم بكل ولادها و عايزة توصل الله لكل أحد"
+              }
+            ]
+          ],
+          "video": {
+            "youtubeId": "3_RJylRC1sA",
+            "credit": "Koogi TV - جوه كنيستى - إناء الذخيرة - قناة كوجى للاطفال"
+          }
+        },
+        {
+          "name": "الصينية",
+          "photo": {
+            "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/54d86cc7a732bf5666e26b8b70bc1615a6e54ddd56af7936ebc6dc7aed48558d.jpeg",
+            "alt": "رسم الصينية",
+            "size": "contain",
+            "position": "center",
+            "ratio": "1 / 1"
+          },
+          "notes": [
+            [
+              {
+                "b": "طبق مدوّر"
+              },
+              {
+                "t": " بنحط الجسد فيه ... إشارة للمزود اللي اتولد فيه ربنا"
+              }
+            ]
+          ],
+          "video": {
+            "youtubeId": "4wCpCdlP5fM",
+            "credit": "Koogi TV - جوه كنيستى - الصينية - قناة كوجى للاطفال"
+          }
+        },
+        {
+          "name": "قبة الصينية",
+          "photo": {
+            "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/dd61f3dea93ee97c00a7278b91250ac3bed8bd94ac2c1fec683e70017ccf258f.jpeg",
+            "alt": "رسم قبة الصينية",
+            "size": "contain",
+            "position": "center",
+            "ratio": "1 / 1"
+          },
+          "notes": [
+            [
+              {
+                "t": "تشير إلى "
+              },
+              {
+                "b": "النجم الذى ظهر للمجوس"
+              }
+            ]
+          ]
+        },
+        {
+          "name": "اللفافة",
+          "photo": {
+            "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/e8f29af45f7672b50f8bf22391f3afc3e09f77da45a99cba84ac984c8f5a7491.jpeg",
+            "alt": "رسم اللفافة",
+            "size": "contain",
+            "position": "center",
+            "ratio": "1 / 1"
+          },
+          "notes": [
+            [
+              {
+                "t": "اللفافة حتة قماش "
+              },
+              {
+                "b": "في وسطها صليب"
+              }
+            ],
+            [
+              {
+                "t": "تستخدم فى لَفّ الحمل و فرش المذبح و تشير إلى أكفان السيد المسيح"
+              }
+            ],
+            [
+              {
+                "t": "بنغطي بيها وشّنا و احنا بنتناول الجسد أثناء التناول زي "
+              },
+              {
+                "b": "الشاروبيم و السيرافيم"
+              },
+              {
+                "t": " ذوي الستة أجنحة لما يغطّون وجوههم أمام مجد ربنا"
+              }
+            ]
+          ],
+          "video": {
+            "youtubeId": "dEg4LjcKmvI",
+            "credit": "Koogi TV - جوه كنيستى - اللفافة - قناة كوجى للاطفال"
+          }
+        }
+      ]
+    },
+    {
+      "type": "match",
+      "label": "🎮 لعبة: وصّل كل أداة بشغلها",
+      "hint": "اسحب كل أداة وحطها على شغلها 👇 (أو دوس عليها وبعدين دوس على شغلها)",
+      "items": [
+        {
+          "id": "pyx",
+          "text": "إناء الذخيرة",
+          "name": "إناء الذخيرة"
+        },
+        {
+          "id": "paten",
+          "text": "الصينية",
+          "name": "الصينية"
+        },
+        {
+          "id": "dome",
+          "text": "قبة الصينية",
+          "name": "قبة الصينية"
+        },
+        {
+          "id": "cloth",
+          "text": "اللفافة",
+          "name": "اللفافة"
+        }
+      ],
+      "places": [
+        {
+          "id": "dome",
+          "text": "تشير للنجم اللي ظهر للمجوس"
+        },
+        {
+          "id": "cloth",
+          "text": "حتة قماش في وسطها صليب"
+        },
+        {
+          "id": "pyx",
+          "text": "جواه مناولة للناس العيانة"
+        },
+        {
+          "id": "paten",
+          "text": "طبق مدوّر بنحط فيه الجسد"
+        }
+      ]
+    },
+    {
+      "type": "finish",
+      "label": "برافو عليك! 🎉",
+      "title": "خلصت درس أدوات الخدمة!",
+      "text": "دلوقتي جاهز تراجع الدرس؟",
+      "button": "يلا نراجع الدرس 🎉"
+    }
+  ],
+  "review": {
+    "kicker": "درس أدوات الخدمة المتعلقة بالجسد",
+    "title": "مراجعة الدرس",
+    "rules": [
+      "اقرا السؤال كويس",
+      "اختار إجابة واحدة بس",
+      "كل إجابة صح = نجمة ⭐",
+      "لو غلطت، هنعرف الإجابة الصح مع بعض"
+    ],
+    "round": "الجولة ١",
+    "questions": [
+      {
+        "prompt": "الناس العيانة اللي مش قادرة تيجي الكنيسة، بتتناول إزاي؟",
+        "answers": [
+          "أبونا بيروح يناولها بإناء الذخيرة",
+          "مش بتتناول خالص"
+        ],
+        "correct": 0,
+        "explanation": "أبونا بياخد الجسد و الدم في إناء الذخيرة و يروح يناولها، عشان الكنيسة تهتم بكل ولادها 💛",
+        "photo": false
+      },
+      {
+        "prompt": "إناء الذخيرة بيبقى جواه إيه؟",
+        "answers": [
+          "مية",
+          "مناولة (جسد مغموس بالدم)"
+        ],
+        "correct": 1,
+        "explanation": "إناء الذخيرة جواه مناولة (جسد مغموس بالدم) للناس اللي مش قادرة تحضر القداس",
+        "photo": {
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/393c0fd49f331e886f027eeecd72c1335b064e18a0a9cb79fc83e2358fe2c99f.jpeg",
+          "alt": "رسم إناء الذخيرة"
+        }
+      },
+      {
+        "prompt": "الصينية بتشير لإيه؟",
+        "answers": [
+          "للمزود اللي اتولد فيه ربنا",
+          "للبحر"
+        ],
+        "correct": 0,
+        "explanation": "الصينية طبق مدوّر بنحط الجسد فيه، إشارة للمزود اللي اتولد فيه ربنا",
+        "photo": {
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/54d86cc7a732bf5666e26b8b70bc1615a6e54ddd56af7936ebc6dc7aed48558d.jpeg",
+          "alt": "رسم الصينية"
+        }
+      },
+      {
+        "prompt": "قبة الصينية بتشير لإيه؟",
+        "answers": [
+          "للشمس",
+          "للنجم اللي ظهر للمجوس"
+        ],
+        "correct": 1,
+        "explanation": "قبة الصينية تشير إلى النجم الذى ظهر للمجوس ⭐",
+        "photo": false
+      },
+      {
+        "prompt": "اللفافة دي إيه؟",
+        "answers": [
+          "طبق مدوّر",
+          "حتة قماش في وسطها صليب"
+        ],
+        "correct": 1,
+        "explanation": "اللفافة حتة قماش في وسطها صليب ✝️",
+        "photo": {
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/e8f29af45f7672b50f8bf22391f3afc3e09f77da45a99cba84ac984c8f5a7491.jpeg",
+          "alt": "رسم اللفافة"
+        }
+      },
+      {
+        "prompt": "لما بنغطي وشّنا باللفافة واحنا بنتناول، بنبقى زي مين؟",
+        "answers": [
+          "الشاروبيم و السيرافيم",
+          "المجوس"
+        ],
+        "correct": 0,
+        "explanation": "زي الشاروبيم و السيرافيم ذوي الستة أجنحة لما يغطّون وجوههم أمام مجد ربنا",
+        "photo": false
+      }
+    ],
+    "sticker": {
+      "icon": "cross",
+      "text": "ستيكر درس أدوات الخدمة"
+    }
+  },
+  "music": {
+    "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/b964a9aa587976d959d72d3d10f8e5006dce184afb07ac0f506699c166bb0406.mp3"
+  }
+}

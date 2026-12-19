@@ -18,7 +18,7 @@ $kidsLessonJson = json_encode(
 );
 $kidsEscape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 ?>
-<link rel="stylesheet" href="/elearning/css/elearning-kids-lesson.css?v=6">
+<link rel="stylesheet" href="/elearning/css/elearning-kids-lesson.css?v=7">
 <link rel="stylesheet" href="/elearning/css/elearning-kids-sequence.css?v=3">
 <link rel="stylesheet" href="/elearning/css/elearning-kids-focus.css?v=1">
 <link rel="stylesheet" href="/elearning/css/elearning-kids-stations.css?v=1">
@@ -34,5 +34,5 @@ $kidsEscape = static fn(string $value): string => htmlspecialchars($value, ENT_Q
     </div>
     <script type="application/json" id="el-kids-lesson-data"><?= $kidsLessonJson ?></script>
 </section>
-<script src="/elearning/js/elearning-kids-lesson.js?v=8" defer></script>
+<script src="/elearning/js/elearning-kids-lesson.js?v=9" defer></script>
 <script src="/elearning/js/elearning-kids-focus.js?v=1" defer></script>

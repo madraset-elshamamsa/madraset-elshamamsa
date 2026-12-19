@@ -199,10 +199,11 @@
         function paint(b, on) {
             b.classList.toggle('is-playing', on);
             b.querySelector('.el-kids__clip-btn').innerHTML = on ? ICON_PAUSE : ICON_PLAY;
-            b.querySelector('.el-kids__clip-btn').setAttribute('aria-label', `${on ? 'وقّف' : 'اسمع'}: ${b.dataset.name}`);
+            b.querySelector('.el-kids__clip-btn').setAttribute('aria-label', b.dataset.name ? `${on ? 'وقّف' : 'اسمع'}: ${b.dataset.name}` : (on ? 'وقّف' : 'اسمع'));
         }
         function stop() {
             clearInterval(fade); fade = null;
+            duck(false);
             audio.pause();
             if (sc.widget) sc.widget.pause();
             if (current) { paint(current.node, false); current.node.style.setProperty('--p', '0'); }
@@ -236,9 +237,12 @@
         }
         let vol = 1;
         function setVol(v) { vol = v; if (current?.clip.sc) sc.widget?.setVolume(Math.round(v * 100)); else audio.volume = v; }
-        function play(node, clip) {
+        // A clip that ends by itself (not stopped by the child) calls its onEnd.
+        function finish() { const done = current?.onEnd; stop(); done?.(); }
+        function play(node, clip, onEnd) {
             stop();
-            current = { node, clip };
+            current = { node, clip, onEnd };
+            duck(true);
             paint(node, true);
             vol = 1;
             if (clip.sc) {
@@ -262,18 +266,21 @@
             if (!fade && t >= end - 1.5) {
                 fade = setInterval(() => {
                     setVol(Math.max(0, vol - .1));
-                    if (vol <= .05) stop();
+                    if (vol <= .05) finish();
                 }, 120);
             }
         }
         audio.addEventListener('timeupdate', () => { if (current && !current.clip.sc) tick(audio.currentTime); });
-        audio.addEventListener('ended', stop);
+        audio.addEventListener('ended', finish);
         document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
-        function button(clip, autoplay) {
+        function button(clip, autoplay, onEnd) {
             const node = el('div', 'el-kids__clip');
-            node.dataset.name = clip.name;
+            node.dataset.name = clip.name || '';
             const b = el('button', 'el-kids__clip-btn'); b.type = 'button';
-            node.append(b, el('span', 'el-kids__clip-name', clip.name));
+            node.append(b);
+            // A voice clip has no name: the play/stop icon alone.
+            if (clip.name) node.append(el('span', 'el-kids__clip-name', clip.name));
+            else node.classList.add('is-icon');
             if (clip.page || clip.sc) {
                 const link = el('a', 'el-kids__clip-link');
                 link.href = clip.page || clip.sc; link.target = '_blank'; link.rel = 'noopener';
@@ -282,12 +289,55 @@
                 node.append(link);
             }
             paint(node, false);
-            b.addEventListener('click', () => { if (current?.node === node) stop(); else play(node, clip); });
-            if (autoplay && soundOn()) setTimeout(() => { if (node.isConnected) play(node, clip); }, 350);
+            b.addEventListener('click', () => { if (current?.node === node) stop(); else play(node, clip, onEnd); });
+            // Browsers (iPhone included) may refuse sound before the first tap: the button stays.
+            if (autoplay && soundOn()) setTimeout(() => { if (node.isConnected) play(node, clip, onEnd); }, 350);
             return node;
         }
         return { button, stop };
     })();
+    // Background music is quieter (ducked) while a clip plays; see music below.
+    function duck(on) { music?.duck(on); }
+    // data.music = { src }: a soft loop under the lesson, started by the child's first tap
+    // (browsers refuse sound before it), off with the 🎵 button, remembered on this device.
+    const music = data.music?.src ? (() => {
+        const KEY = 'el-kids-music-off';
+        const LOUD = data.music.volume || .12, QUIET = LOUD / 4;
+        const audio = new Audio(); audio.loop = true; audio.preload = 'none'; audio.volume = 0;
+        let target = LOUD, fader = null, off = false;
+        try { off = localStorage.getItem(KEY) === '1'; } catch { /* keep default */ }
+        const soundOn = () => window.ElearningDevicePreferences?.soundEnabled?.() !== false;
+        function fadeTo(v) {
+            target = v; clearInterval(fader);
+            fader = setInterval(() => {
+                const d = target - audio.volume;
+                if (Math.abs(d) < .01) { audio.volume = target; clearInterval(fader); if (!target) audio.pause(); return; }
+                audio.volume = Math.max(0, Math.min(1, audio.volume + Math.sign(d) * .01));
+            }, 40);
+        }
+        function start() {
+            if (off || !soundOn() || document.hidden) return;
+            if (!audio.src) audio.src = data.music.src;
+            audio.play().then(() => fadeTo(ducked ? QUIET : LOUD)).catch(() => { /* waits for the next tap */ });
+        }
+        let ducked = false;
+        const toggle = el('button', 'el-kids__tab el-kids__music');
+        toggle.type = 'button';
+        function paint() { toggle.textContent = off ? '🎵✕' : '🎵'; toggle.setAttribute('aria-pressed', String(!off)); toggle.setAttribute('aria-label', off ? 'شغّل المزيكا' : 'وقّف المزيكا'); }
+        toggle.addEventListener('click', e => {
+            e.stopPropagation();
+            off = !off; paint();
+            try { localStorage.setItem(KEY, off ? '1' : '0'); } catch { /* keep going */ }
+            if (off) fadeTo(0); else start();
+        });
+        paint();
+        host.querySelector('.el-kids__tabs')?.append(toggle);
+        host.addEventListener('pointerdown', () => { if (audio.paused) start(); });
+        document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInterval(fader); audio.pause(); } });
+        return { duck(on) { ducked = on; if (!audio.paused) fadeTo(on ? QUIET : LOUD); } };
+    })() : null;
+    // The teacher's voice: data.voice = { intro }, and step items may carry voice: src.
+    const voiceClip = src => ({ name: '', src });
 
     // ---------- step builders ----------
     const builders = {
@@ -392,7 +442,8 @@
                 return b;
             });
             const play = el('button', 'el-kids__btn is-light el-kids__seq-play', '▶ شغّل الترتيب'); play.type = 'button';
-            function show(i, byChild) {
+            const voiced = step.items.some(item => item.voice);
+            function show(i, byChild, auto) {
                 at = i;
                 const item = step.items[i];
                 thumbs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.classList.toggle('is-on', k === i); t.classList.toggle('is-seen', seen.has(k) || k === i); });
@@ -404,6 +455,12 @@
                     nextMove.addEventListener('click', () => { stop(); show(i + 1, true); });
                     nav.append(nextMove);
                 }
+                if (item.voice) {
+                    const row = el('div', 'el-kids__clips');
+                    const onEnd = auto && i < step.items.length - 1 ? () => { if (auto() && play.isConnected) show(i + 1, true, auto); } : (auto ? stop : undefined);
+                    row.append(hymn.button(voiceClip(item.voice), byChild, onEnd));
+                    text.append(row);
+                }
                 text.append(nav);
                 detail.replaceChildren(crop(item.panel, item.alt, 'el-kids__crop is-big'), text);
                 const first = !seen.has(i);
@@ -413,8 +470,14 @@
             }
             function stop() { if (timer) { clearInterval(timer); timer = null; play.textContent = '▶ شغّل الترتيب'; } }
             play.addEventListener('click', () => {
-                if (timer) { stop(); return; }
+                if (timer) { stop(); hymn.stop(); return; }
                 play.textContent = '⏸ وقّف';
+                if (voiced) {
+                    // Each move waits for its clip to end; the timer only marks "playing".
+                    timer = setInterval(() => { if (!play.isConnected) stop(); }, 1000);
+                    show(0, true, () => Boolean(timer));
+                    return;
+                }
                 show(0, true);
                 timer = setInterval(() => {
                     if (!play.isConnected || at >= step.items.length - 1) { stop(); return; }
@@ -688,6 +751,11 @@
     const journey = el('div', 'el-kids__journey');
     journey.setAttribute('aria-label', 'خطوات الدرس');
     hero.append(journey);
+    if (data.voice?.intro) {
+        const row = el('div', 'el-kids__clips el-kids__voice');
+        row.append(hymn.button(voiceClip(data.voice.intro), true));
+        hero.append(row);
+    }
     const stepHost = el('div');
     stepHost.setAttribute('aria-live', 'polite');
     const nav = el('div', 'el-kids__nav');
