@@ -57,7 +57,9 @@ if ($hasArticleOutline) {
                 data-mdb-parent="#bodySection">
                 <div class="accordion-body text-large">
 
-                    <?php
+                    <?php if (isset($ma3lomaRenderBody)): ?>
+                        <?php $ma3lomaRenderBody(); ?>
+                    <?php else:
                     for ($i = 0; $i < sizeof($picturesData); $i++) {
                         $currentOutline = $outlineArticle[$i] ?? null;
                         $currentTitle = $currentOutline ? ($currentOutline->{'Title'} ?? '') : '';
@@ -92,7 +94,7 @@ if ($hasArticleOutline) {
                             <div class = "py-3 my-5 px-0 mx-0 bg-ma3loma-light"></div>
                             ';
                     }
-                    ?>
+                    endif; ?>
                 </div>
             </div>
         </div>
