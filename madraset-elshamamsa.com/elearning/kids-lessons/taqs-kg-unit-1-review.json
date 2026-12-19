@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "lessonId": 1194,
+  "courseId": 113,
+  "contentPath": "elearning/taqs-kg/taqs-kg-unit-1-review.html",
+  "title": "مراجعة الوحدة ١",
+  "kicker": "طقس حضانة",
+  "source": {
+    "lessons": [
+      1143,
+      1127,
+      1128,
+      1129
+    ]
+  },
+  "photo": {
+    "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/981f0082a0c298191a88042ade8dda617a7724d4ed7e5b1ea8bec72d551ad34c.jpeg",
+    "alt": "مذبح الكنيسة وعليه كرسي الكأس"
+  },
+  "music": {
+    "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/b964a9aa587976d959d72d3d10f8e5006dce184afb07ac0f506699c166bb0406.mp3"
+  },
+  "steps": [
+    {
+      "type": "gallery",
+      "label": "هنراجع الدروس دي",
+      "items": [
+        {
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/ed70e1ecc4cd3ba3c2523b9a0712904dee9f1b9546229e07b7d76576ac9c08d6.jpeg",
+          "alt": "رسوم توضح خطوات رشم الصليب",
+          "caption": "رشم الصليب"
+        },
+        {
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/981f0082a0c298191a88042ade8dda617a7724d4ed7e5b1ea8bec72d551ad34c.jpeg",
+          "alt": "مذبح الكنيسة وعليه كرسي الكأس",
+          "caption": "المذبح"
+        },
+        {
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/a2cf60456fcbee9468ae844a3dc15d4faee768680336dc05a419e7fab49fbc5c.jpeg",
+          "alt": "رسم الكأس",
+          "caption": "أدوات الخدمة المتعلقة بالدم"
+        },
+        {
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/54d86cc7a732bf5666e26b8b70bc1615a6e54ddd56af7936ebc6dc7aed48558d.jpeg",
+          "alt": "رسم الصينية",
+          "caption": "أدوات الخدمة المتعلقة بالجسد"
+        }
+      ]
+    },
+    {
+      "type": "finish",
+      "label": "جاهز؟ 🎉",
+      "title": "يلا نراجع الوحدة!",
+      "text": "٨ أسئلة من الدروس الأربعة",
+      "button": "يلا نراجع 🎉"
+    }
+  ],
+  "review": {
+    "kicker": "الوحدة ١",
+    "title": "مراجعة الوحدة",
+    "rules": [
+      "اقرا السؤال كويس",
+      "اختار إجابة واحدة بس",
+      "كل إجابة صح = نجمة ⭐",
+      "لو غلطت، هنعرف الإجابة الصح مع بعض"
+    ],
+    "round": "الجولة ١",
+    "questions": [
+      {
+        "prompt": "لما نقول \"و الابن\" بنحط صباعنا فين؟",
+        "answers": [
+          "على جبهتي",
+          "على بطني"
+        ],
+        "correct": 1,
+        "explanation": "في \"و الابن\" صباعي بيروح على بطني",
+        "photo": false
+      },
+      {
+        "prompt": "الروح القدس ساكن فين؟",
+        "answers": [
+          "جوة قلبي",
+          "في الجرس"
+        ],
+        "correct": 0,
+        "explanation": "الروح القدس ساكن جوة قلبي 💛",
+        "photo": false
+      },
+      {
+        "prompt": "المذبح موجود فين؟",
+        "answers": [
+          "في المنارة",
+          "في الهيكل"
+        ],
+        "correct": 1,
+        "explanation": "المذبح موجود في الهيكل",
+        "photo": false
+      },
+      {
+        "prompt": "الكأس بيتحط فين على المذبح؟",
+        "answers": [
+          "في الكرسي",
+          "في الصينية"
+        ],
+        "correct": 0,
+        "explanation": "الكرسي بيبقى على المذبح في النص و بيتحط جواه الكأس بس",
+        "photo": {
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/62a9b4ee52f5b546425de30c2a4b7acf79e43ed58e11c5876b272d09cdd1fd7e.jpeg",
+          "alt": "رسم كرسي الكأس على المذبح والكأس جواه"
+        }
+      },
+      {
+        "prompt": "المستير ده إيه؟",
+        "answers": [
+          "طبق مدوّر",
+          "ملعقة في نهايتها صليب"
+        ],
+        "correct": 1,
+        "explanation": "المستير ملعقة من الفضة أو الذهب في نهايتها صليب ✝️",
+        "photo": {
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/687536ac2361e38b83be6cd05aa09a2e63d49c21df590477dbefe7c6cd4882a2.jpeg",
+          "alt": "رسم المستير"
+        }
+      },
+      {
+        "prompt": "أبونا بيحط إيه في الكأس؟",
+        "answers": [
+          "عصير العنب و المية",
+          "الجسد"
+        ],
+        "correct": 0,
+        "explanation": "أبونا بيحط في الكأس عصير العنب ( عصير الكرمة ) و المية 🍇",
+        "photo": {
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/a2cf60456fcbee9468ae844a3dc15d4faee768680336dc05a419e7fab49fbc5c.jpeg",
+          "alt": "رسم الكأس"
+        }
+      },
+      {
+        "prompt": "الجسد بيتحط في إيه؟",
+        "answers": [
+          "في الكأس",
+          "في الصينية"
+        ],
+        "correct": 1,
+        "explanation": "الصينية طبق مدوّر بنحط الجسد فيه",
+        "photo": {
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/54d86cc7a732bf5666e26b8b70bc1615a6e54ddd56af7936ebc6dc7aed48558d.jpeg",
+          "alt": "رسم الصينية"
+        }
+      },
+      {
+        "prompt": "اللفافة في وسطها إيه؟",
+        "answers": [
+          "صليب",
+          "نجمة"
+        ],
+        "correct": 0,
+        "explanation": "اللفافة حتة قماش في وسطها صليب ✝️",
+        "photo": {
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/e8f29af45f7672b50f8bf22391f3afc3e09f77da45a99cba84ac984c8f5a7491.jpeg",
+          "alt": "رسم اللفافة"
+        }
+      }
+    ],
+    "sticker": {
+      "icon": "cross",
+      "text": "ستيكر الوحدة ١"
+    }
+  }
+}
