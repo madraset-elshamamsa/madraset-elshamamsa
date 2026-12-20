@@ -83,3 +83,96 @@ write bounded by the reviewed historical candidate set. Confirm target, backup,
 actual key types, engines, utf8mb4 and Cairo date conventions. Roll back application
 support first and retain the additive state/history. No SQL has been executed by
 the agent. See [the approved implementation plan](../docs/Platform/elearning-enrollment-release-plan.md).
+
+## Account deletion cascades — migration 021 (review only, 2026-11-29)
+
+When the account deletion handler removes a `BasicInfo` row, the proposed
+foreign keys remove the corresponding favorites, legacy learning records,
+lesson progress, quiz attempts, enrollments, and personal gamification data.
+The proposal covers account-owned rows. Staff, roster, audit, and actor fields
+require their own ownership and retention review. Sessions and the four
+journey tables already handled in PHP are outside this migration.
+
+### Preflight
+
+- Run the [read-only preflight](021_account_data_cascade_preflight.sql)
+  on the isolated restore and repeat the checks on the live database before
+  any change. Confirm the intended database and inspect each live
+  table definition, index, and relevant trigger. Confirm that `BasicInfo` uses
+  InnoDB with a single-column signed `INT` primary key on `UserID`, as
+  [previously observed on AwardSpace](../docs/Platform/content-management-design.md#current-environment-decision-and-next-manual-steps).
+  Verify matching account column types, the child's ownership semantics, and
+  the absence of conflicting inbound constraints or constraint-name collisions.
+- Record exact row counts and require zero orphan rows for each selected
+  table before adding foreign keys. If a table is absent,
+  verify the feature's migration status and include the cascade in its future
+  installation. Review any orphan rows against the cleanup baseline below.
+  Keep foreign key checks enabled.
+- Confirm the host can pause writes and has space for the old and rebuilt
+  tables and indexes. Take a structure-and-data backup before production work
+  and confirm it can be restored. Rehearse with the host's SQL mode and
+  schema. Inspect any legacy columns or defaults that the rebuild could
+  reject. MySQL cascades do not invoke child delete triggers.
+
+### Existing orphan cleanup
+
+The 2026-11-29 production preflight on AwardSpace database
+`2169291_shamamsa` returned MySQL 8.0.32, enabled foreign-key checks, and
+4,863 accounts. It found 27 rows without a matching account in 12 tables.
+The other seven target tables had zero orphans. These are review baselines.
+
+| Table | Engine | Observed rows | Orphans |
+| --- | --- | ---: | ---: |
+| `LikedAl7an` | MyISAM | 877 | 5 |
+| `LikedArticles` | MyISAM | 871 | 1 |
+| `LearntAl7an` | MyISAM | 6280 | 10 |
+| `LearntCopticLessons` | MyISAM | 432 | 1 |
+| `QuestionsAnswers` | MyISAM | 391 | 2 |
+| `QuestionsAnswersFeb20192` | MyISAM | 354 | 2 |
+| `el_user_progress` | InnoDB | 167 | 1 |
+| `el_course_enrollments` | InnoDB | 9 | 1 |
+| `el_gamification_preferences` | InnoDB | 4 | 1 |
+| `el_learning_days` | InnoDB | 15 | 1 |
+| `el_weekly_progress` | InnoDB | 19 | 1 |
+| `el_user_badges` | InnoDB | 11 | 1 |
+
+[The cleanup proposal](021_account_data_orphan_cleanup.sql) has 12 narrowly
+scoped, high-risk `DELETE` statements. Each removes only rows in the named
+child table whose account ID has no match in `BasicInfo`. Each `ROW_COUNT()`
+statement is a low-risk read of the immediately preceding deletion count.
+Inspect child delete triggers, inbound references, and related writes before
+authorizing execution. Rehearse against a restored structure-and-data backup
+and verify zero orphans and the expected per-table reduction. Review any
+changes to the 19 orphan counts before production execution.
+
+With writes paused, record fresh per-table totals, execute the MyISAM pairs
+individually, and verify their counts. MyISAM changes take effect immediately
+and can only be recovered from the tested backup. Run the InnoDB pairs in one
+persistent session and transaction, and verify the counts before committing.
+Use a persistent MySQL client for that transaction. Separate phpMyAdmin Go
+requests do not guarantee the same connection. Record each deletion's warnings
+and its immediate `ROW_COUNT()` result.
+Roll back that transaction on an InnoDB mismatch. Treat any MyISAM mismatch as
+a partial run and stop for recovery review. Confirm that the parent account
+count is unchanged before proceeding to the cascade migration.
+
+### Application, verification, and rollback
+
+- The preflight statements are low-risk reads. Every `ALTER TABLE` in
+  [021](021_account_data_cascade.sql) is high risk and can commit
+  independently. A human reviews the concrete statements against the observed
+  schema and runs them individually. Stop after any failure or unexpected
+  warning and record which statements took effect.
+- Before resuming writes, repeat preflight and verify InnoDB, matching row
+  totals from the post-cleanup baseline, zero orphans, and the expected
+  `ON DELETE CASCADE` constraint for
+  each selected table. On the isolated restore, use two disposable accounts
+  with representative data and confirm that deletion removes only the
+  selected account and its rows. After an authorized production deployment,
+  repeat the check through the website on a disposable account.
+- For schema rollback, drop only constraints actually introduced by 021
+  using separately reviewed statements. Keep successful InnoDB conversions
+  unless a separate engine rollback is required. Dropping a constraint does
+  not recover rows already deleted by a cascade. Use the tested backup for
+  recovery of unintended losses and reconcile later writes and deletion
+  requests before returning a restored database to service.
