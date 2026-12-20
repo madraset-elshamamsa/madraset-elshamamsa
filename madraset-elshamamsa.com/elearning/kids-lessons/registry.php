@@ -11,5 +11,6 @@ return [
     1128 => ['course' => 113, 'path' => 'elearning/taqs-kg/taqs-kg-blood-service-vessels.html', 'file' => 'taqs-kg-blood-service-vessels.json', 'live' => true],
     1129 => ['course' => 113, 'path' => 'elearning/taqs-kg/taqs-kg-body-service-vessels.html', 'file' => 'taqs-kg-body-service-vessels.json', 'live' => true],
     1143 => ['course' => 113, 'path' => 'elearning/taqs-kg/taqs-kg-sign-of-the-cross.html', 'file' => 'taqs-kg-sign-of-the-cross.json', 'live' => true],
+    1194 => ['course' => 113, 'path' => 'elearning/taqs-kg/taqs-kg-unit-1-review.html', 'file' => 'taqs-kg-unit-1-review.json', 'live' => true],
     1193 => ['course' => 110, 'path' => 'elearning/taqs-primary-5-6/taqs-primary-5-6-kiahk-tasbeha.html', 'file' => 'taqs-primary-5-6-kiahk-tasbeha.json', 'live' => true],
 ];
