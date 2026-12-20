@@ -33,7 +33,14 @@ if (!$session || !isset($session['user_id'])) {
     exit;
 }
 
-$token = CSRF::generateToken('elearning-progress');
+// One token per login session, shared by every open tab. A new token on every call replaced the
+// token that lessons already open in other tabs were using, so their next save failed with 403.
+CSRF::init();
+$token = CSRF::getToken('elearning-progress') ?: CSRF::generateToken('elearning-progress');
+// Count the one-hour lifetime from the latest page load, so an older tab's token stays valid too.
+if (isset($_SESSION['csrf_token']['elearning-progress'])) {
+    $_SESSION['csrf_token']['elearning-progress']['time'] = time();
+}
 // Session initialization can replace cache headers; keep identity responses private.
 header('Cache-Control: private, no-store');
 header('Vary: Cookie');
