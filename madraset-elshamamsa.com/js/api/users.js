@@ -114,6 +114,8 @@ function renderUser(user) {
                 fullNameElem.value = fullName;
                 fullNameElem.placeholder = '';
                 fullNameElem.disabled = true;
+                // Float the MDB label above the prefilled value.
+                fullNameElem.classList.add('active');
             }
         }
         if (user.Mail) {
@@ -122,6 +124,8 @@ function renderUser(user) {
                 mailElem.value = user.Mail;
                 mailElem.placeholder = '';
                 mailElem.disabled = true;
+                // Float the MDB label above the prefilled value.
+                mailElem.classList.add('active');
             }
         }
 
