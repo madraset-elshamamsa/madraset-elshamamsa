@@ -66,6 +66,24 @@
         if (pic.position) img.style.objectPosition = pic.position;
         return img;
     }
+    // A small captioned picture; tapping it opens the whole picture in a native dialog.
+    function zoomPhoto(pic) {
+        const fig = el('figure', 'el-kids__dg-photo');
+        const open = el('button', 'el-kids__dg-zoom'); open.type = 'button';
+        open.setAttribute('aria-label', `كبّر الصورة: ${pic.alt}`);
+        open.append(photo(pic, ''));
+        const big = el('dialog', 'el-kids__dg-big');
+        big.setAttribute('aria-label', pic.alt);
+        const close = el('button', 'el-kids__dg-close', '✕'); close.type = 'button';
+        close.setAttribute('aria-label', 'اقفل الصورة');
+        big.append(photo(pic, ''), close);
+        open.addEventListener('click', () => big.showModal());
+        big.addEventListener('click', () => big.close());
+        // Esc closes only the picture, not the full-screen lesson behind it.
+        big.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); big.close(); } });
+        fig.append(open, el('figcaption', '', pic.caption), big);
+        return fig;
+    }
     // A picture shown in a fixed frame; size/position pick one part of it
     // (e.g. two tools drawn side by side in one reviewed image).
     function framed(pic, className) {
@@ -338,6 +356,12 @@
     })() : null;
     // The teacher's voice: data.voice = { intro }, and step items may carry voice: src.
     const voiceClip = src => ({ name: '', src });
+
+    // ---------- drawings for the diagram step ----------
+    // Scenes are plain SVG groups (kd-*), coloured in elearning-kids-diagram.css.
+    const DIAGRAMS = {
+        church: '<svg class="el-kids__dg-svg" viewBox="0 58 360 516" focusable="false"><g class="kd-scene" data-scene="ask"><ellipse class="kd-shadow" cx="180" cy="486" rx="140" ry="14"/><path class="kd-dark" d="M44 480V330a62 62 0 0 1 124 0v-20h16V190l34-52 34 52v120h64v170z"/><path class="kd-dark" d="M214 100h8v14h14v8h-14v22h-8v-22h-14v-8h14z"/><text class="kd-q" x="180" y="400">؟</text></g><g class="kd-scene" data-scene="cross"><path class="kd-shadow" d="M142 152a48 48 0 0 1 96 0v78h84v96h-84v150h-96V326H58v-96h84z"/><path class="kd-stone" d="M132 142a48 48 0 0 1 96 0v78h84v96h-84v150h-96V316H48v-96h84z"/><path class="kd-line" d="M180 98v122M180 316v146M52 268h80M228 268h80"/><circle class="kd-stone2" cx="180" cy="268" r="42"/><circle class="kd-line" cx="180" cy="268" r="28"/><path class="kd-gold" d="M175 246h10v15h15v10h-15v20h-10v-20h-15v-10h15z"/><g class="kd-people"><g style="--x:26px;--y:26px"><path class="kd-gold" d="M49 174v-10a13 13 0 0 1 26 0v10z"/><circle cx="62" cy="141" r="9" fill="#e9b98a"/></g><g style="--x:-26px;--y:26px"><path class="kd-light" d="M285 174v-10a13 13 0 0 1 26 0v10z"/><circle cx="298" cy="141" r="9" fill="#e9b98a"/></g><g style="--x:28px;--y:-26px"><path class="kd-light" d="M53 424v-10a13 13 0 0 1 26 0v10z"/><circle cx="66" cy="391" r="9" fill="#e9b98a"/></g><g style="--x:-28px;--y:-26px"><path class="kd-gold" d="M283 424v-10a13 13 0 0 1 26 0v10z"/><circle cx="296" cy="391" r="9" fill="#e9b98a"/></g><g style="--x:24px;--y:-24px"><path class="kd-gold" d="M79 524v-10a13 13 0 0 1 26 0v10z"/><circle cx="92" cy="491" r="9" fill="#e9b98a"/></g><g style="--x:-24px;--y:-24px"><path class="kd-light" d="M257 524v-10a13 13 0 0 1 26 0v10z"/><circle cx="270" cy="491" r="9" fill="#e9b98a"/></g></g></g><g class="kd-scene" data-scene="circle"><circle class="kd-shadow" cx="188" cy="300" r="112"/><circle class="kd-stone" cx="180" cy="290" r="112"/><circle class="kd-stone2" cx="180" cy="290" r="78"/><circle class="kd-line" cx="180" cy="290" r="50"/><path class="kd-line" d="M180 178v34M180 368v34M68 290h34M258 290h34M101 211l24 24M235 345l24 24M259 211l-24 24M125 345l-24 24"/><path class="kd-gold" d="M173 259h14v21h21v14h-21v28h-14v-28h-21v-14h21z"/><g class="kd-ring"><circle class="kd-goldline" cx="180" cy="290" r="146" stroke-dasharray="26 19.9"/></g></g><g class="kd-scene" data-scene="ship"><path class="kd-wave kd-sea2 is-back" d="M-20 430q30 -26 60 0t60 0q30 -26 60 0t60 0q30 -26 60 0t60 0q30 -26 60 0t60 0q30 -26 60 0t60 0V600H-20z"/><g class="kd-boat"><path class="kd-stone" d="M112 356v-74h96v74z"/><path class="kd-stone2" d="M112 284a48 44 0 0 1 96 0z"/><path class="kd-gold" d="M156 208h8v12h12v8h-12v16h-8v-16h-12v-8h12z"/><path class="kd-stone" d="M214 356V214l22-32 22 32v142z"/><path class="kd-gold" d="M232 148h8v12h12v8h-12v16h-8v-16h-12v-8h12z"/><path class="kd-wine" d="M146 356v-32a14 14 0 0 1 28 0v32z"/><path class="kd-dark" d="M227 262v-20a9 9 0 0 1 18 0v20z"/><path class="kd-wood" d="M40 356h280c-8 56-40 92-84 92H124c-44 0-76-36-84-92z"/><path d="M52 384h256M66 412h228" fill="none" stroke="#6d4524" stroke-width="3"/></g><path class="kd-wave kd-sea" d="M-20 462q30 -26 60 0t60 0q30 -26 60 0t60 0q30 -26 60 0t60 0q30 -26 60 0t60 0q30 -26 60 0t60 0V600H-20z"/></g><g class="kd-scene kd-plan" data-scene="plan"><g class="kd-zone" data-zone="nave" data-tap="nave" data-name="مكان الشعب"><path class="kd-stone" d="M36 540V140A38 38 0 0 1 112 140H116A64 64 0 0 1 244 140H248A38 38 0 0 1 324 140V540Z"/><rect class="kd-dark" x="152" y="534" width="56" height="12"/><g fill="#a9713f"><rect x="62" y="292" width="98" height="13" rx="4"/><rect x="200" y="292" width="98" height="13" rx="4"/><rect x="62" y="320" width="98" height="13" rx="4"/><rect x="200" y="320" width="98" height="13" rx="4"/><rect x="62" y="348" width="98" height="13" rx="4"/><rect x="200" y="348" width="98" height="13" rx="4"/><rect x="62" y="376" width="98" height="13" rx="4"/><rect x="200" y="376" width="98" height="13" rx="4"/><rect x="62" y="404" width="98" height="13" rx="4"/><rect x="200" y="404" width="98" height="13" rx="4"/><rect x="62" y="432" width="98" height="13" rx="4"/><rect x="200" y="432" width="98" height="13" rx="4"/></g></g><g class="kd-zone" data-zone="haikal"><path class="kd-stone2" d="M36 248V140A38 38 0 0 1 112 140H116A64 64 0 0 1 244 140H248A38 38 0 0 1 324 140V248Z"/><g data-tap="apse" data-name="حضن الآب"><path class="kd-light" d="M124 146A56 56 0 0 1 236 146Z"/><path class="kd-glow" d="M124 146A56 56 0 0 1 236 146Z"/><text class="kd-label kd-name" x="180" y="134">حضن الآب</text></g><g data-tap="altar" data-name="المذبح"><rect class="kd-hit" x="44" y="152" width="272" height="80"/><rect class="kd-wine" x="53" y="168" width="42" height="32" rx="5" stroke="#f0b429" stroke-width="3"/><path class="kd-gold" d="M71 172h6v9h9v6h-9v12h-6v-12h-9v-6h9z"/><rect class="kd-wine" x="147" y="162" width="66" height="44" rx="5" stroke="#f0b429" stroke-width="3"/><path class="kd-gold" d="M176 168h8v12h12v8h-12v16h-8v-16h-12v-8h12z"/><rect class="kd-wine" x="265" y="168" width="42" height="32" rx="5" stroke="#f0b429" stroke-width="3"/><path class="kd-gold" d="M283 172h6v9h9v6h-9v12h-6v-12h-9v-6h9z"/><rect class="kd-glow" x="143" y="158" width="74" height="52" rx="8"/><text class="kd-label kd-name" x="180" y="231">المذبح</text></g><path d="M38 248h112M210 248h112" stroke="#8e1b2c" stroke-width="9" fill="none"/><path class="kd-glow is-zone" d="M36 248V140A38 38 0 0 1 112 140H116A64 64 0 0 1 244 140H248A38 38 0 0 1 324 140V248Z"/><g class="kd-name"><rect class="kd-pill" x="126" y="246" width="108" height="34" rx="17"/><text class="kd-label" x="180" y="271">الهيكل</text></g></g><g class="kd-zone" data-zone="manara" data-tap="manara" data-name="المنارة"><rect class="kd-stone" x="18" y="452" width="100" height="108" rx="8"/><g class="kd-bell"><path class="kd-gold" d="M68 464a6 6 0 0 1 6 6c13 3 17 14 18 34l7 9H37l7-9c1-20 5-31 18-34a6 6 0 0 1 6-6z" stroke="#7a5608" stroke-width="3" stroke-linejoin="round"/><circle cx="68" cy="518" r="6" fill="#7a5608"/></g><rect class="kd-glow" x="18" y="452" width="100" height="108" rx="8"/><text class="kd-label kd-name" x="68" y="549">المنارة</text></g></g></svg>'
+    };
 
     // ---------- step builders ----------
     const builders = {
@@ -728,6 +752,91 @@
                 places.append(place);
             });
             box.append(hint, items, places);
+            return box;
+        },
+        diagram(step) {
+            // One inline drawing (DIAGRAMS[step.scene]) whose state changes per sub-step:
+            // step.items = [{ icon, show, focus, title, text, alt, photo }] walks through it
+            // (photo = { src, alt, caption, position }: a small real picture, tap to enlarge);
+            // step.taps = [{ target, q, done }] asks the child to find places on it.
+            const box = card(step.label);
+            const layout = el('div', 'el-kids__dg');
+            const art = el('div', 'el-kids__dg-art');
+            art.innerHTML = DIAGRAMS[step.scene]; // our own markup, never lesson text
+            const svg = art.querySelector('svg');
+            const text = el('div', 'el-kids__dg-text');
+            const draw = (show, focus) => {
+                svg.querySelectorAll('.kd-scene').forEach(g => {
+                    g.classList.toggle('is-on', g.dataset.scene === show);
+                    if (g.dataset.scene !== show) return;
+                    if (focus) g.dataset.focus = focus; else delete g.dataset.focus;
+                });
+            };
+            if (step.taps) {
+                box.append(el('p', 'el-kids__hint', step.hint));
+                art.classList.add('is-tap');
+                svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', step.alt);
+                draw(step.show);
+                const ask = el('p', 'el-kids__q'), say = el('p', 'el-kids__hint');
+                say.setAttribute('role', 'status');
+                text.append(ask, say);
+                const spots = [...svg.querySelectorAll('.kd-scene.is-on [data-tap]')];
+                let at = 0;
+                const tap = spot => {
+                    const goal = step.taps[at];
+                    if (!goal || spot.classList.contains('is-right')) return;
+                    if (spot.dataset.tap !== goal.target) {
+                        spot.classList.add('is-miss'); setTimeout(() => spot.classList.remove('is-miss'), 400);
+                        sound('wrong'); say.textContent = 'قرّبت! جرّب مكان تاني 💪';
+                        return;
+                    }
+                    spot.classList.add('is-right');
+                    at++;
+                    const finished = at === step.taps.length;
+                    say.textContent = `👏 ${goal.done}`;
+                    ask.textContent = finished ? '🎉 برافو! لقيت كل الأماكن' : step.taps[at].q;
+                    sound(finished ? 'complete' : 'correct');
+                    if (finished) celebrate();
+                };
+                spots.forEach(spot => {
+                    spot.setAttribute('role', 'button'); spot.setAttribute('tabindex', '0');
+                    spot.setAttribute('aria-label', spot.dataset.name);
+                    spot.addEventListener('click', () => tap(spot));
+                    spot.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(spot); } });
+                });
+                ask.textContent = step.taps[0].q;
+            } else {
+                svg.setAttribute('role', 'img');
+                const dots = el('div', 'el-kids__dg-dots');
+                dots.setAttribute('role', 'group'); dots.setAttribute('aria-label', step.label);
+                const seen = new Set();
+                let at = 0;
+                const marks = step.items.map((item, i) => {
+                    const b = el('button', 'el-kids__dg-dot', item.icon); b.type = 'button';
+                    b.setAttribute('aria-label', `${arabicNumber(i + 1)}. ${item.title}`);
+                    b.addEventListener('click', () => show(i, true));
+                    dots.append(b);
+                    return b;
+                });
+                const show = (i, byChild) => {
+                    at = i;
+                    const item = step.items[i], first = !seen.has(i);
+                    seen.add(i);
+                    marks.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.classList.toggle('is-seen', seen.has(k)); if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+                    draw(item.show, item.focus);
+                    svg.setAttribute('aria-label', item.alt);
+                    text.replaceChildren(el('p', 'el-kids__dg-title', item.title), rich(el('p', 'el-kids__dg-line'), item.text));
+                    layout.querySelector('.el-kids__dg-photo')?.remove();
+                    layout.classList.toggle('has-photo', !!item.photo);
+                    if (item.photo) layout.append(zoomPhoto(item.photo));
+                    if (byChild && first) { fx('whoosh'); sound(seen.size === step.items.length ? 'complete' : 'correct'); }
+                };
+                show(0, false);
+                stepNext = () => { if (at >= step.items.length - 1) return false; show(at + 1, true); return true; };
+                box.append(dots);
+            }
+            layout.append(art, text);
+            box.append(layout);
             return box;
         },
         finish(step) {

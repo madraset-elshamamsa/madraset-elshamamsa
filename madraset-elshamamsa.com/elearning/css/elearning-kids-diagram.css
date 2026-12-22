@@ -1,0 +1,109 @@
+/*
+ * Kids lesson journey: step-through diagram (one inline SVG whose scene changes) and
+ * the tap-the-drawing quiz. Custom styles: MDB has no SVG scene or hotspot component.
+ */
+#el-kids-lesson .el-kids__dg {
+  --d-field: #173a72; --d-field-2: #214a8c; --d-stone: #e6e1d6; --d-stone-2: #cbc3b2; --d-line: #6b6250;
+  --d-gold: #f0b429; --d-wine: #8e1b2c; --d-light: #ffffff; --d-ink: #14264a;
+  display: grid; gap: .8rem 1.4rem; align-items: center; justify-items: center;
+}
+[data-mdb-theme=dark] #el-kids-lesson .el-kids__dg { --d-field: #0c1a36; --d-field-2: #17305c; }
+.el-kids__dg-art { width: 100%; max-width: 340px; }
+.el-kids__dg-svg { display: block; width: auto; max-width: 100%; height: min(39vh, 420px); height: min(39dvh, 420px); min-height: 280px; margin: 0 auto; border-radius: 24px; background: var(--d-field); box-shadow: 0 6px 0 rgba(0, 0, 0, .18); }
+[data-mdb-theme=dark] .el-kids__dg-svg { box-shadow: 0 0 0 2px rgba(240, 180, 41, .45); }
+.el-kids__dg-text { order: -1; text-align: center; width: 100%; }
+#el-kids-lesson .el-kids__dg-title { font: 800 1.6rem/1.4 var(--k-display); margin: 0 0 .2rem; color: var(--k-ink); }
+#el-kids-lesson .el-kids__dg-line { font-size: 1.2rem; line-height: 1.75; margin: 0; }
+.el-kids__dg-dots { display: flex; justify-content: center; flex-wrap: wrap; gap: .35rem; margin: .2rem 0 .8rem; }
+.el-kids__dg-dot { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 3px solid var(--k-t4); border-radius: 50%; background: var(--k-soft); color: var(--k-ink); font-size: 1.2rem; line-height: 1; cursor: pointer; transition: transform .2s; }
+.el-kids__dg-dot.is-seen { border-color: var(--k-ok); }
+.el-kids__dg-dot.is-on { border-color: var(--k-gold); background: var(--k-t5); transform: scale(1.1); }
+.el-kids__dg-dot:focus-visible { outline: 3px solid var(--k-gold); outline-offset: 2px; }
+@media (min-width: 768px) {
+  #el-kids-lesson .el-kids__dg { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .el-kids__dg-text { order: 0; }
+  .el-kids__dg-svg { height: min(46vh, 440px); }
+  #el-kids-lesson .el-kids__dg-title { font-size: 2rem; }
+  #el-kids-lesson .el-kids__dg-line { font-size: 1.35rem; }
+}
+
+/* phones: a shorter header leaves room for the drawing and its sentence together */
+@media (max-width: 480px) {
+  #el-kids-lesson:has(.el-kids__dg) .el-kids__kicker { display: none; }
+  #el-kids-lesson:has(.el-kids__dg) .el-kids__hero { padding-top: .3rem; }
+  #el-kids-lesson .el-kids__dg { gap: .6rem; }
+  /* 555px = everything else on the screen (tabs, title, dots, two text lines, next button) */
+  .el-kids__dg-svg { min-height: 0; height: clamp(220px, calc(100vh - 555px), 420px); height: clamp(220px, calc(100dvh - 555px), 420px); }
+  #el-kids-lesson .el-kids__dg-title { font-size: 1.4rem; }
+  #el-kids-lesson .el-kids__dg-line { font-size: 1.12rem; line-height: 1.65; }
+}
+/* the site's dark theme turns bold text blue */
+[data-mdb-theme=dark] #el-kids-lesson .el-kids__dg-line strong { color: #ffd54f !important; -webkit-text-fill-color: #ffd54f !important; }
+
+/* a real photo next to the drawing: beside it on phones, under the text on wider screens */
+#el-kids-lesson .el-kids__dg.has-photo { grid-template: "text text" auto "art photo" auto / auto minmax(0, 9rem); justify-content: center; }
+.has-photo .el-kids__dg-text { grid-area: text; }
+.has-photo .el-kids__dg-art { grid-area: art; }
+.el-kids__dg-photo { grid-area: photo; width: 100%; max-width: 20rem; margin: 0; padding: .35rem; border-radius: 18px; background: var(--k-soft); box-shadow: 0 4px 0 rgba(0, 0, 0, .15); }
+.el-kids__dg-zoom { display: block; width: 100%; padding: 0; border: 0; border-radius: 13px; overflow: hidden; background: none; cursor: zoom-in; }
+.el-kids__dg-zoom img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.el-kids__dg-photo figcaption { padding: .35rem .2rem .1rem; text-align: center; font: 800 1.05rem/1.4 var(--k-display); color: var(--k-ink); }
+.el-kids__dg-big { max-width: 96vw; max-height: 92vh; padding: 0; border: 5px solid #fff; border-radius: 18px; overflow: hidden; background: #000; cursor: zoom-out; }
+.el-kids__dg-big::backdrop { background: rgba(0, 0, 0, .8); }
+.el-kids__dg-big img { display: block; max-width: 100%; max-height: calc(92vh - 10px); }
+.el-kids__dg-close { position: absolute; top: .5rem; inset-inline-end: .5rem; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: #14264a; font-size: 1.2rem; font-weight: 800; }
+@media (min-width: 768px) {
+  #el-kids-lesson .el-kids__dg.has-photo { grid-template: "art text" auto "art photo" auto / minmax(0, 1fr) minmax(0, 1fr); }
+  .has-photo .el-kids__dg-text { align-self: end; }
+  .has-photo .el-kids__dg-photo { align-self: start; max-width: 14rem; }
+  .el-kids__dg-zoom img { aspect-ratio: 4 / 3; }
+}
+
+/* scenes: only the active one is visible */
+.kd-scene { opacity: 0; visibility: hidden; transform: scale(.82); transform-origin: 180px 290px; transition: opacity .45s ease, transform .55s cubic-bezier(.2, 1.3, .4, 1), visibility 0s .45s; }
+.kd-scene.is-on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.kd-stone { fill: var(--d-stone); stroke: var(--d-line); stroke-width: 4; stroke-linejoin: round; }
+.kd-stone2 { fill: var(--d-stone-2); stroke: var(--d-line); stroke-width: 3; stroke-linejoin: round; }
+.kd-dark { fill: var(--d-field-2); }
+.kd-line { fill: none; stroke: var(--d-line); stroke-width: 3; stroke-linecap: round; }
+.kd-gold { fill: var(--d-gold); }
+.kd-goldline { fill: none; stroke: var(--d-gold); stroke-width: 6; stroke-linecap: round; }
+.kd-wine { fill: var(--d-wine); }
+.kd-light { fill: var(--d-light); }
+.kd-wood { fill: #a9713f; stroke: #6d4524; stroke-width: 4; stroke-linejoin: round; }
+.kd-sea { fill: #3f86c9; } .kd-sea2 { fill: #2b68a8; }
+.kd-shadow { fill: #000; opacity: .22; }
+.kd-hit { fill: transparent; }
+.kd-q { font: 800 230px Cairo, Arial, sans-serif; fill: var(--d-gold); text-anchor: middle; }
+.kd-label { font: 800 23px "Baloo Bhaijaan 2", Cairo, Arial, sans-serif; fill: var(--d-ink); text-anchor: middle; }
+.kd-pill { fill: var(--d-gold); }
+
+/* inside the church: light up one place, dim the rest */
+.kd-zone { transition: opacity .4s; }
+.kd-glow { fill: none; stroke: var(--d-gold); stroke-width: 8; stroke-linejoin: round; opacity: 0; transition: opacity .4s; }
+.kd-plan[data-focus] .kd-zone { opacity: .3; }
+.kd-plan[data-focus=manara] .kd-zone[data-zone=manara], .kd-plan[data-focus=haikal] .kd-zone[data-zone=haikal] { opacity: 1; }
+.kd-plan[data-focus=manara] .kd-zone[data-zone=manara] .kd-glow, .kd-plan[data-focus=haikal] .kd-zone[data-zone=haikal] .kd-glow.is-zone { opacity: 1; }
+
+/* small movements that carry the meaning */
+.kd-people > g { animation: kd-come 2.6s ease-in-out infinite alternate; }
+@keyframes kd-come { from { transform: translate(0, 0); } to { transform: translate(var(--x), var(--y)); } }
+.kd-ring { transform-origin: 180px 290px; animation: kd-turn 14s linear infinite; }
+@keyframes kd-turn { to { transform: rotate(360deg); } }
+.kd-boat { transform-origin: 180px 420px; animation: kd-bob 3.2s ease-in-out infinite alternate; }
+@keyframes kd-bob { from { transform: rotate(-2deg) translateY(3px); } to { transform: rotate(2deg) translateY(-4px); } }
+.kd-wave { animation: kd-wave 5s linear infinite; }
+.kd-wave.is-back { animation-duration: 8s; animation-direction: reverse; }
+@keyframes kd-wave { to { transform: translateX(-120px); } }
+.kd-bell { transform-origin: 68px 468px; }
+.kd-plan[data-focus=manara] .kd-bell, .kd-plan .is-right .kd-bell { animation: kd-swing 1s ease-in-out infinite alternate; }
+@keyframes kd-swing { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+
+/* tap-the-drawing quiz: the names stay hidden until the child finds the place */
+.is-tap .kd-name { opacity: 0; transition: opacity .3s; }
+.is-tap .is-right .kd-name { opacity: 1; }
+.is-tap [data-tap] { cursor: pointer; outline: none; }
+.is-tap [data-tap]:focus-visible .kd-glow, .is-tap .is-right .kd-glow { opacity: 1; }
+.is-tap .is-miss { animation: el-kids-shake .4s; }
+
+@media (prefers-reduced-motion: reduce) { .kd-scene { transform: none; } }
