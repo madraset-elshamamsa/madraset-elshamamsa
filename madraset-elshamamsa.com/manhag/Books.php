@@ -230,6 +230,11 @@
                                         href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L2%20-%20Coptic%20Workbook.pdf">المستوى
                                         التاني - قبطي</a>
                                 </li>
+                                <li>
+                                    <a
+                                        href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L3%20-%20Coptic%20Workbook_v1.pdf">المستوى
+                                        التالت - قبطي</a>
+                                </li>
                             </div>
                         </div>
                     </div>
