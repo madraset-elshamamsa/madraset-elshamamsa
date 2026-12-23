@@ -1,6 +1,6 @@
 # Resurrection events article (ترتيب أحداث القيامة)
 
-Last updated: 2026-12-18. Status: pictures and cover uploaded to the CDN (HTTP 200); PR open; SQL not run on production.
+Last updated: 2026-12-23. Status: page live but unlisted (`toPublish=0`) since PR 300; video, poster and PDF are on the CDN.
 
 ## Files
 
@@ -13,6 +13,13 @@ Last updated: 2026-12-18. Status: pictures and cover uploaded to the CDN (HTTP 2
 Pictures per event: `media/event-00.webp` … `event-14.webp` are AI illustrations in one Coptic icon style (prompts in `image-prompts.md`), shown without a caption. `$eventImages` in the body file holds each file's alt text. The earlier public-domain paintings from Wikimedia Commons are kept in `media/paintings/` as a fallback. Upload the 15 files from `media/` (not `paintings/`) to `images/articles/Ma3lomat/ResurrectionEvents/` with the cover. For local preview, `madraset-elshamamsa.com/.local-media/resurrection-events` is a git-ignored junction to `media/`.
 
 The body is rendered from PHP, so no `.txt` content files need uploading. Scripture text is Van Dyck (public domain).
+
+## Video and PDF
+
+- Video: `videos/articles/Ma3lomat/ResurrectionEvents/story.mp4` on the CDN (76 s, 720x1280, Egyptian Arabic). Made with NotebookLM from the article text; its closing logo was trimmed. The MP4 is not in git.
+- Poster: `media/story-poster.webp`, cropped from `event-14.webp`, uploaded beside the event pictures.
+- PDF: printed from the live page, uploaded to `downloads/articles/Ma3lomat/`. `db_migrations/021c_ma3lomat_resurrection_events_publish.sql` links it and publishes the article.
+- `db_migrations/021b_ma3lomat_resurrection_events_fix.sql` records the statement that added the missing Ma3lomat3amma row on production (2026-12-20).
 
 ## Release steps (manual, need approval)
 

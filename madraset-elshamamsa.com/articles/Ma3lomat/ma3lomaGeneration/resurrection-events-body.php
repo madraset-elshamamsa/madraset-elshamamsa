@@ -520,6 +520,10 @@ $notes = [
         background: var(--mdb-tertiary-bg, #f5f5f5); border: 1px solid var(--re-rail);
     }
     .re-art--painting img { height: auto; max-height: 32rem; object-fit: contain; margin-inline: auto; border-radius: .4rem; }
+    /* Vertical story video: kept narrow so it never fills a phone screen. */
+    .re-video { max-width: 17rem; margin: 0 auto 1.5rem; text-align: center; }
+    .re-video video { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: .9rem; background: #000; }
+    .re-video figcaption { margin-top: .5rem; font-size: .9rem; color: var(--mdb-secondary-color); }
     .re-art--dawn { background: linear-gradient(180deg, #1d2b53 0%, #7a5c9e 55%, #f2a65a 88%, #ffd58a 100%); }
     .re-art--day { background: linear-gradient(180deg, #4f8fd6 0%, #9cc8ef 60%, #e9d9a8 100%); }
     .re-art--evening { background: linear-gradient(180deg, #2b2346 0%, #6b3f6b 60%, #c9705a 100%); }
@@ -601,7 +605,7 @@ $notes = [
     }
     @media print {
         .re-story .re-step, .re-story .re-phase { display: block !important; }
-        .re-story-nav, .re-mode-toggle, .re-expand-all, .re-art, .re-toggle-icon { display: none !important; }
+        .re-story-nav, .re-mode-toggle, .re-expand-all, .re-art, .re-video, .re-toggle-icon { display: none !important; }
         .re-step-body, .re-phase-body { display: block !important; }
         .re-toc, .re-swipe-hint { display: none !important; }
         .re-parallel { display: block; overflow: visible; }
@@ -614,6 +618,14 @@ $notes = [
         كل بشارة بتحكي لنا جزء من أحداث القيامة. لما نحط الآيات جنب بعض، نقدر نتابع الحكاية من زيارة القبر
         لحد لقاءات التلاميذ بالرب القائم وصعوده. اسم الإنجيل ولونه هيساعدوك تتبّع كل شهادة.
     </p>
+
+    <figure class="re-video">
+        <video controls playsinline preload="none" aria-label="فيديو: قصة القيامة بالترتيب"
+            poster="<?= $escape($eventImageBase . 'story-poster.webp') ?>">
+            <source src="https://assets.madraset-elshamamsa.com/videos/articles/Ma3lomat/ResurrectionEvents/story.mp4" type="video/mp4">
+        </video>
+        <figcaption>القصة كلها في دقيقة وربع <span class="d-block small">فيديو معمول بالذكاء الاصطناعي من محتوى المقال</span></figcaption>
+    </figure>
 
     <ul class="re-legend" aria-label="ألوان البشائر">
         <?php foreach ($gospels as [$gospelName, $gospelClass]): ?>
