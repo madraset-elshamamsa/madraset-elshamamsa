@@ -23,11 +23,20 @@ $homeStages = require __DIR__ . '/../journeys/learning-stages.php';
                 <div id="el-hero-logged-in" style="display:none"><p class="home-greeting mb-0">أهلاً يا <span id="el-user-name"></span></p></div>
             </div>
             <h1 id="home-title">رحلة في أساسيات عالم الشمامسة</h1><p class="mb-0">كل درس خطوة، وكل مستوى حكاية جديدة.</p>
-            <div id="home-quick-resume" class="d-sm-none mt-3" hidden><p id="home-quick-title" class="small mb-2"></p><a id="home-quick-link" class="btn btn-primary" href="#learning-road">كمّل رحلتك ←</a></div>
+            <div id="home-quick-resume" class="mt-3" hidden><p id="home-quick-title" class="small mb-2"></p><a id="home-quick-link" class="btn btn-primary" href="#learning-road">كمّل رحلتك ←</a></div>
             <div id="el-hero-logged-out" style="display:none" class="mt-2"><a href="/login.php?redirect=%2Felearning%2F">سجّل دخولك عشان تحفظ رحلتك ←</a></div>
             <p id="el-hero-summary" class="visually-hidden"></p><span id="el-hero-skeleton" class="visually-hidden">بنحمّل رحلتك…</span>
         </div>
-        <img class="home-banner__art" src="/elearning/assets/journeys/coptic-primary-1-2/world-day-stations-v1.webp" alt="" width="1672" height="941" fetchpriority="high">
+        <div class="h2-sky" aria-hidden="true">
+            <div class="h2-stars"></div><div class="h2-sun"></div>
+            <svg class="h2-cloud home-cloud-a" viewBox="0 0 120 60"><path d="M22 52 Q4 52 6 38 Q8 26 22 28 Q24 10 44 12 Q56 0 72 10 Q92 6 96 26 Q116 26 114 40 Q112 52 98 52Z"/></svg>
+            <svg class="h2-cloud home-cloud-b" viewBox="0 0 120 60"><path d="M22 52 Q4 52 6 38 Q8 26 22 28 Q24 10 44 12 Q56 0 72 10 Q92 6 96 26 Q116 26 114 40 Q112 52 98 52Z"/></svg>
+        </div>
+        <svg class="h2-hills" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
+            <path class="h2-hill-back" d="M0 120 C 240 40, 480 60, 720 110 S 1200 160, 1440 80 V190 H0Z"/>
+            <path class="h2-hill-front" d="M0 150 C 300 90, 600 120, 900 150 S 1300 140, 1440 120 V190 H0Z"/>
+        </svg>
+        <img class="home-banner__cast" src="https://assets.madraset-elshamamsa.com/images/home/v2/cast-group.webp?v=1" alt="" width="700" height="535" fetchpriority="high">
     </section>
     <?php require __DIR__ . "/learner-profile.php"; ?>
     <section class="home-years" aria-labelledby="home-years-title">
