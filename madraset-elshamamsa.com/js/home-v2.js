@@ -45,14 +45,27 @@ function initLearn() {
         const track = step.querySelector('.h2-track');
         const tabs = [...step.querySelectorAll('.h2-tab')];
         const slides = [...step.querySelectorAll('.h2-slide')];
+        const prev = step.querySelector('.h2-more-prev');
+        const next = step.querySelector('.h2-more-next');
+        const moreDots = [...step.querySelectorAll('.h2-more-dots i')];
+        const maxScroll = () => track.scrollWidth - track.clientWidth;
+        const slideStep = () => Math.abs(slides[1].offsetLeft - slides[0].offsetLeft);
         const pick = (i, scroll) => {
             picked[si] = i;
+            prev.classList.toggle('is-off', i === 0);
+            next.classList.toggle('is-off', i === tabs.length - 1);
+            if (i < tabs.length - 1) {
+                next.querySelector('span').textContent = tabs[i + 1].textContent.trim();
+                next.style.setProperty('--c', getComputedStyle(tabs[i + 1]).getPropertyValue('--c'));
+                next.style.setProperty('--o', getComputedStyle(tabs[i + 1]).getPropertyValue('--o'));
+            }
+            moreDots.forEach((dot, k) => dot.classList.toggle('is-on', k === i));
             tabs.forEach((tab, k) => {
                 tab.setAttribute('aria-selected', String(k === i));
                 tab.tabIndex = k === i ? 0 : -1;
             });
-            slides.forEach((slide, k) => { slide.inert = k !== i; });
-            if (scroll) track.scrollTo({ left: -i * track.clientWidth, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+            slides.forEach((slide, k) => slide.classList.toggle('is-current', k === i));
+            if (scroll) track.scrollTo({ left: -Math.min(i * slideStep(), maxScroll()), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
             if (si === current) paint();
         };
         tabs.forEach((tab, i) => {
@@ -66,11 +79,25 @@ function initLearn() {
                 pick(next, true);
             });
         });
+        prev.addEventListener('click', () => pick(Math.max(picked[si] - 1, 0), true));
+        next.addEventListener('click', () => pick(Math.min(picked[si] + 1, tabs.length - 1), true));
+        slides.forEach((slide, i) => {
+            // The edge of the next library peeks in: a tap there opens it instead of following its link.
+            slide.addEventListener('click', event => {
+                if (i === picked[si]) return;
+                event.preventDefault();
+                pick(i, true);
+            });
+            slide.addEventListener('focusin', event => {
+                if (i !== picked[si] && event.target.matches(':focus-visible')) pick(i, true);
+            });
+        });
         let timer;
         track.addEventListener('scroll', () => {
             clearTimeout(timer);
             timer = setTimeout(() => {
-                const i = Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
+                const left = Math.abs(track.scrollLeft);
+                const i = left > maxScroll() - 4 ? slides.length - 1 : Math.round(left / slideStep());
                 if (i !== picked[si]) pick(i, false);
             }, 80);
         }, { passive: true });
@@ -80,10 +107,19 @@ function initLearn() {
     dots.forEach((dot, i) => dot.addEventListener('click', () =>
         steps[i].scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' })));
 
-    const mobile = matchMedia('(max-width: 860px)').matches;
+    // Phones have no room for a sticky scene beside the text, so each card carries its own.
+    const phone = matchMedia('(max-width: 860px)');
+    const sceneBox = section.querySelector('.h2-scene-box');
+    const placeScenes = () => scenes.forEach((scene, i) =>
+        phone.matches ? steps[i].prepend(scene) : sceneBox.append(scene));
+    phone.addEventListener('change', placeScenes);
+    placeScenes();
+
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-        if (entry.isIntersecting) activate(steps.indexOf(entry.target));
-    }), { rootMargin: mobile ? '-55% 0px -35% 0px' : '-45% 0px -45% 0px' });
+        if (!entry.isIntersecting) return;
+        activate(steps.indexOf(entry.target));
+        entry.target.classList.add('is-hinted');
+    }), { rootMargin: '-45% 0px -45% 0px' });
     steps.forEach(step => observer.observe(step));
     activate(0);
 }
@@ -168,10 +204,19 @@ function initReveal() {
         if (!entry.isIntersecting) return;
         entry.target.classList.add(entry.target.classList.contains('h2-path') ? 'is-seen' : 'is-in');
         observer.unobserve(entry.target);
-    }), { threshold: 0.2 });
+    }), { threshold: 0.08 });
     targets.forEach(target => observer.observe(target));
+}
+
+// On phones the chat button would cover the hero buttons, so it waits for the first scroll.
+function initTopView() {
+    const hero = document.querySelector('.h2-ctas');
+    if (!hero) return;
+    new IntersectionObserver(([entry]) =>
+        document.body.classList.toggle('h2-top-view', entry.isIntersecting || entry.boundingClientRect.top > 0)).observe(hero);
 }
 
 initLearn();
 initLatestPages();
 initReveal();
+initTopView();
