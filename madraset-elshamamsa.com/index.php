@@ -18,7 +18,7 @@ if ($pwaProjectHome) {
     <!-- End Generic parts -->
 
     <!-- Specific parts -->
-    <link rel="stylesheet" href="https://madraset-elshamamsa.com/css/home-v2.css?v=1">
+    <link rel="stylesheet" href="https://madraset-elshamamsa.com/css/home-v2.css?v=2">
     <?php
     $pageTitle = "الصفحة الرئيسية | مدرسة الشمامسة | كنيسة السيدة العذراء بالدقي";
     echo '<title>' . $pageTitle . '</title>';
@@ -229,7 +229,7 @@ if ($pwaProjectHome) {
             <div class="h2-about-grid">
                 <figure class="h2-polaroid">
                     <div class="h2-tape"></div>
-                    <img src="https://assets.madraset-elshamamsa.com/images/MadrasaTeam.jpg" alt="صورة لمجموعة من خدّام المدرسة في حفلة البداية سنة 2016" loading="lazy">
+                    <img src="https://assets.madraset-elshamamsa.com/images/MadrasaTeam.jpg" alt="صورة لمجموعة من خدّام المدرسة في حفلة البداية سنة 2016" width="960" height="640" loading="lazy">
                     <figcaption>حفلة البداية 2016</figcaption>
                     <img class="h2-peek" src="<?php echo $homeArt; ?>cast-mariam.webp?v=1" alt="" loading="lazy">
                 </figure>
@@ -271,7 +271,7 @@ if ($pwaProjectHome) {
 
     <!-- SCRIPTS -->
     <script type="module" src="https://madraset-elshamamsa.com/js/api/post-of-the-day.js"></script>
-    <script type="module" src="https://madraset-elshamamsa.com/js/home-v2.js?v=1"></script>
+    <script type="module" src="https://madraset-elshamamsa.com/js/home-v2.js?v=2"></script>
     <?php include 'common/script-includes.php'; ?>
     <!--<script type="module">
         import { userLoggedIn } from 'https://madraset-elshamamsa.com/js/api/users.js';

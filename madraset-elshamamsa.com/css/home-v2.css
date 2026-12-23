@@ -251,9 +251,33 @@ body.home-v2 {
 .home-v2 .h2-tab i { color: var(--c); }
 .home-v2 .h2-tab[aria-selected="true"] { background: var(--c); color: var(--o); transform: translateY(-2px); box-shadow: 3px 3px 0 var(--h2-edge); }
 .home-v2 .h2-tab[aria-selected="true"] i { color: var(--o); }
-.home-v2 .h2-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; margin-top: 6px; gap: 16px; }
+.home-v2 .h2-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; margin-top: 6px; gap: 12px; }
 .home-v2 .h2-track::-webkit-scrollbar { display: none; }
-.home-v2 .h2-slide { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; }
+.home-v2 .h2-slide {
+    flex: 0 0 90%; scroll-snap-align: start; min-width: 0; display: flex; flex-direction: column; align-items: flex-start;
+    padding: 12px 16px 16px; border-radius: 20px; border: 2.5px solid color-mix(in srgb, var(--c) 45%, var(--h2-card));
+    background: color-mix(in srgb, var(--c) 7%, var(--h2-card)); transition: border-color .3s;
+}
+.home-v2 .h2-slide:not(.is-current) { cursor: pointer; }
+.home-v2 .h2-slide.is-current { border-color: var(--c); }
+.home-v2 .h2-slide .h2-cta { align-self: stretch; margin-top: auto; }
+/* A small one-time nudge shows that the cards slide. */
+.home-v2 .h2-step.is-hinted .h2-slide { animation: h2-nudge 1s ease-in-out .5s 1; }
+@keyframes h2-nudge { 35% { transform: translateX(34px); } 60% { transform: none; } 80% { transform: translateX(12px); } }
+.home-v2 .h2-more { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.home-v2 .h2-more button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 14px;
+    font: 700 15px Cairo, sans-serif; border: 2.5px solid var(--h2-edge); border-radius: 999px; background: var(--h2-card); color: var(--h2-text);
+    box-shadow: 3px 3px 0 var(--h2-edge); cursor: pointer; transition: transform .15s;
+}
+.home-v2 .h2-more .h2-more-prev { width: 44px; padding: 0; }
+.home-v2 .h2-more .h2-more-next { background: var(--c); color: var(--o); }
+.home-v2 .h2-more .h2-more-next span { color: inherit !important; }
+.home-v2 .h2-more button:hover { transform: translateY(-2px); }
+.home-v2 .h2-more button.is-off { visibility: hidden; }
+.home-v2 .h2-more-dots { display: flex; gap: 7px; }
+.home-v2 .h2-more-dots i { width: 10px; height: 10px; border-radius: 999px; border: 2px solid var(--h2-text); transition: width .2s, background .2s; }
+.home-v2 .h2-more-dots i.is-on { width: 24px; background: var(--h2-text); }
 .home-v2 .h2-age {
     display: inline-flex; align-items: center; gap: 6px; font: 700 13px Cairo, sans-serif; padding: 3px 12px; margin-top: 6px;
     border-radius: 999px; border: 2px solid var(--h2-edge); background: color-mix(in srgb, var(--c) 14%, var(--h2-card));
@@ -402,17 +426,16 @@ body.home-v2 {
     .home-v2 .h2-day-text b { font-size: 16px; }
 
     .home-v2 .h2-learn { padding-top: 24px; }
-    .home-v2 .h2-learn-wrap { grid-template-columns: 1fr; gap: 0; }
-    .home-v2 .h2-stage {
-        order: -1; top: 98px; height: 36vh; z-index: 2; margin: 0 -24px; padding: 6px 24px 0;
-        background: color-mix(in srgb, var(--lib) var(--h2-mix), var(--h2-base)); transition: background-color .6s;
-    }
-    .home-v2 .h2-scene-box { width: auto; height: calc(100% - 52px); }
-    .home-v2 .h2-prop { width: 16%; }
-    .home-v2 .h2-dots { gap: 10px; }
-    .home-v2 .h2-dots button { width: 38px; height: 38px; font-size: 15px; }
-    .home-v2 .h2-steps { padding: 3vh 0 8vh; }
-    .home-v2 .h2-step { min-height: 66vh; align-items: flex-start; padding-top: 3vh; }
+    .home-v2 .h2-learn-wrap { grid-template-columns: 1fr; gap: 0; padding: 0 16px; }
+    .home-v2 .h2-stage { display: none; }
+    .home-v2 .h2-steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; padding: 0 0 24px; }
+    .home-v2 .h2-step { min-height: 0; display: block; }
+    .home-v2 .h2-step .h2-scene { position: relative; inset: auto; width: min(76%, 290px); aspect-ratio: 1.08; margin: 0 auto -6px; opacity: 1; transform: scale(.94); }
+    .home-v2 .h2-step .h2-scene.is-on { transform: none; }
+    .home-v2 .h2-step .h2-scene:not(.is-on) .h2-prop { animation-play-state: paused; }
+    .home-v2 .h2-step .h2-panel { opacity: 1; transform: none; }
+    .home-v2 .h2-slide { padding: 10px 12px 12px; }
+    body.home-v2.h2-top-view:not(.show-chatbot) .chatbot-toggler { opacity: 0; visibility: hidden; }
     .home-v2 .h2-panel { padding: 18px 16px; box-shadow: 6px 6px 0 var(--h2-edge); border-radius: 24px; }
     .home-v2 .h2-panel-head i { width: 40px; height: 40px; font-size: 17px; }
     .home-v2 .h2-tab { font-size: 14px; padding: 6px 12px; }
@@ -431,6 +454,7 @@ body.home-v2 {
     .home-v2 .h2-day::before, .home-v2 .h2-cloud, .home-v2 .h2-prop { animation: none; }
     .home-v2 .h2-scene, .home-v2 .h2-panel, .home-v2 .h2-flag { transition: none; }
     .home-v2 .h2-track { scroll-behavior: auto; }
+    .home-v2 .h2-step.is-hinted .h2-slide { animation: none; }
     .home-v2.h2-js .h2-reveal { opacity: 1; transform: none; }
     .home-v2 .h2-flag { transform: none; }
 }
@@ -443,3 +467,17 @@ body.home-v2 {
 [data-mdb-theme="dark"] body.home-v2 .h2-contact .divider-new h1 { color: var(--h2-text) !important; }
 [data-mdb-theme="dark"] body.home-v2 .h2-hero h1 { color: #fff !important; }
 body.home-v2 .h2-contact form { background: transparent !important; }
+
+/* Older Android browsers: color-mix() needs Chrome 111, overflow: clip needs Chrome 90. */
+@supports not (color: color-mix(in srgb, red, blue)) {
+    .home-v2 .h2-learn { background: var(--h2-paper); }
+    .home-v2 .h2-tab, .home-v2 .h2-slide, .home-v2 .h2-age, .home-v2 .h2-np-pill, .home-v2 .h2-ic { background: var(--h2-card); }
+    .home-v2 .h2-slide { border-color: var(--c); }
+    .home-v2 .h2-np-foot { border-top-color: var(--h2-muted); }
+    .home-v2 .h2-tab[aria-selected="true"] { background: var(--c); }
+    .home-v2 #fetch-announcement .badge, .home-v2 #fetch-announcement .announcement-platform { background: var(--h2-card) !important; }
+}
+@supports not (overflow: clip) {
+    .home-v2 .h2-hero { overflow: hidden; }
+    @media (max-width: 860px) { .home-v2 .h2-home, .home-v2 .h2-learn { overflow-x: hidden; } }
+}

@@ -53,6 +53,11 @@ $homeCategories = [
                         </div>
                         <?php endforeach; ?>
                     </div>
+                    <div class="h2-more">
+                        <button type="button" class="h2-more-prev" aria-label="اللي قبل"><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                        <span class="h2-more-dots" aria-hidden="true"><?php echo str_repeat('<i></i>', count($catLibs)); ?></span>
+                        <button type="button" class="h2-more-next"><span></span><i class="fas fa-arrow-left" aria-hidden="true"></i></button>
+                    </div>
                 </div>
             </article>
             <?php endforeach; ?>
