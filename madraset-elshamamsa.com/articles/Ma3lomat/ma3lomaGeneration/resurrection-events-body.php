@@ -605,11 +605,17 @@ $notes = [
     }
     @media print {
         .re-story .re-step, .re-story .re-phase { display: block !important; }
-        .re-story-nav, .re-mode-toggle, .re-expand-all, .re-art, .re-video, .re-toggle-icon { display: none !important; }
+        .re-story-nav, .re-mode-toggle, .re-expand-all, .re-video, .re-toggle-icon { display: none !important; }
         .re-step-body, .re-phase-body { display: block !important; }
         .re-toc, .re-swipe-hint { display: none !important; }
         .re-parallel { display: block; overflow: visible; }
         .re-parallel > .re-passage { margin-bottom: .75rem; break-inside: avoid; }
+        /* Titles stay with their picture, and pictures and passages are not cut across pages. */
+        .re-phase, .re-step-title, .re-step-phase, .re-passage figcaption { break-after: avoid; }
+        .re-phase { padding-top: .75rem; }
+        .re-art--painting { break-inside: avoid; break-after: avoid; max-width: 24rem; padding: .3rem; }
+        .re-art:not(.re-art--painting) { display: none !important; }
+        .re-art--painting img { max-height: 15rem; }
     }
 </style>
 
