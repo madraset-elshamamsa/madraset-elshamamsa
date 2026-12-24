@@ -1,6 +1,6 @@
 # Resurrection events article (ترتيب أحداث القيامة)
 
-Last updated: 2026-12-23. Status: page live but unlisted (`toPublish=0`) since PR 300; video, poster and PDF are on the CDN.
+Last updated: 2026-12-23. Status: published (021c run on production); video, poster and PDF are on the CDN.
 
 ## Files
 
@@ -18,16 +18,14 @@ The body is rendered from PHP, so no `.txt` content files need uploading. Script
 
 - Video: `videos/articles/Ma3lomat/ResurrectionEvents/story.mp4` on the CDN (76 s, 720x1280, Egyptian Arabic). Made with NotebookLM from the article text; its closing logo was trimmed. The MP4 is not in git.
 - Poster: `media/story-poster.webp`, cropped from `event-14.webp`, uploaded beside the event pictures.
-- PDF: printed from the live page, uploaded to `downloads/articles/Ma3lomat/`. `db_migrations/021c_ma3lomat_resurrection_events_publish.sql` links it and publishes the article.
+- PDF: 21 pages with the event pictures, made from the page's print view (A4, page numbers, no site footer; print CSS is in the body file) and uploaded to `downloads/articles/Ma3lomat/`. Re-make and re-upload it after a content change. `db_migrations/021c_ma3lomat_resurrection_events_publish.sql` links it and publishes the article.
 - `db_migrations/021b_ma3lomat_resurrection_events_fix.sql` records the statement that added the missing Ma3lomat3amma row on production (2026-12-20).
 
 ## Release steps (manual, need approval)
 
 1. Done 2026-12-18: `cover.png` and the 15 `media/event-NN.webp` files are on the assets CDN under `images/articles/Ma3lomat/ResurrectionEvents/` (HTTP 200, `public, max-age=300`).
-2. Merge the PR so the PHP files deploy.
-3. Run migration 021 by hand on production and check its output (one row each, `toPublish=0`).
-4. Open the live URL to check it, then run the activation `UPDATE` in the migration.
-5. Run the `article-publishing` skill (sitemap, Algolia, Ask Zico).
+2. Done: PR 300 and PR 310 merged; migrations 021, 021b and 021c run by hand on production.
+3. Discovery (`article-publishing` skill): the sitemap entry and the Algolia record are in the repo, and the 5 Ask Zico chunks were uploaded on 2026-12-23. The Algolia import is a separate manual step.
 
 ## Local preview
 
