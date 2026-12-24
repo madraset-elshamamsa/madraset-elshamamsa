@@ -320,7 +320,7 @@ section.container.ai-beta-chat {
   align-items: center;
 }
 
-.ai-beta-loading span {
+.ai-beta-loading-dots i {
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 50%;
@@ -328,11 +328,11 @@ section.container.ai-beta-chat {
   animation: ai-beta-pulse 1s ease-in-out infinite;
 }
 
-.ai-beta-loading span:nth-child(2) {
+.ai-beta-loading-dots i:nth-child(2) {
   animation-delay: 0.14s;
 }
 
-.ai-beta-loading span:nth-child(3) {
+.ai-beta-loading-dots i:nth-child(3) {
   animation-delay: 0.28s;
 }
 
@@ -592,7 +592,7 @@ section.container.ai-beta-chat {
     scroll-behavior: auto;
   }
 
-  .ai-beta-loading span,
+  .ai-beta-loading-dots i,
   .ai-beta-typed-answer.is-typing::after {
     animation: none;
   }
@@ -1940,4 +1940,59 @@ section.container.ai-beta-chat {
   justify-content: center;
   margin: 0.75rem 0;
   min-height: 65px;
+}
+
+/* Answer-first chat: examples, compact sources, progress and follow-up. */
+.ai-beta-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.ai-beta-examples strong {
+  flex-basis: 100%;
+  font-size: 0.92rem;
+}
+
+.ai-beta-examples .ai-beta-suggested-link {
+  border: 0;
+  text-align: start;
+}
+
+.ai-beta-citation span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ai-beta-loading .ai-beta-message-body {
+  gap: 0.65rem;
+}
+
+.ai-beta-loading-dots {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.ai-beta-loading-text {
+  color: var(--ai-beta-muted);
+  font-size: 0.92rem;
+}
+
+.ai-beta-follow-up-text[hidden],
+.ai-beta-follow-up-latest[hidden] {
+  display: none;
+}
+
+/* Keep the composer on the first screen while chatting. */
+.ai-beta-view-chat .announcement-banner {
+  display: none;
+}
+
+@media (max-width: 620px) {
+  .ai-beta-thread {
+    scroll-margin-top: 13rem;
+  }
 }
