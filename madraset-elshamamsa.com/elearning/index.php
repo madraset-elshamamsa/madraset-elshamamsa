@@ -33,9 +33,12 @@
     <link rel="stylesheet" href="/elearning/css/elearning-home.css?v=14" />
     <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/content/elearning/elearning-content.css" />
     <link rel="stylesheet" href="/elearning/css/elearning-staff.css?v=4" />
+    <link rel="stylesheet" href="/css/home-v2.css?v=2" />
+    <link rel="stylesheet" href="/elearning/css/elearning-home-v2.css?v=1" />
 </head>
 
-<body class="el-home-page">
+<?php $homeArt = "https://assets.madraset-elshamamsa.com/images/home/v2/"; ?>
+<body class="el-home-page home-v2">
 
     <header>
         <?php require($_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"); ?>
@@ -49,7 +52,8 @@
 
         <div class="container home-container mt-3 mb-5">
             <?php require __DIR__ . '/Dashboard/learning-home.php'; ?>
-            <section id="home-contact" aria-label="كلّمنا">
+            <section id="home-contact" class="h2-contact" aria-label="كلّمنا">
+                <img class="h2-contact-kid" src="<?php echo $homeArt; ?>cast-mina.webp?v=1" alt="" width="217" height="589" loading="lazy">
                 <?php $stringForContactUs = 'إيه رأيك في رحلة التعلّم والمناهج؟ إيه اللي يساعدك تتعلّم وتستمتع أكتر؟'; include $_SERVER['DOCUMENT_ROOT'] . '/common/contact-us-form.php'; ?>
             </section>
         </div>
@@ -58,7 +62,10 @@
 
     </main>
 
-    <?php require($_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"); ?>
+    <div class="h2-footer">
+        <svg class="h2-foot-hills" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H1440 V40 C 1100 110, 800 20, 480 70 S 120 60, 0 90Z"/></svg>
+        <?php require($_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"); ?>
+    </div>
 
     <!-- SCRIPTS -->
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>

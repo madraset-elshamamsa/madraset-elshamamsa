@@ -1,0 +1,203 @@
+/* eLearning home, cartoon theme. Loaded after elearning-home.css and /css/home-v2.css,
+ * which supplies the shared --h2-* tokens, sky, hills, announcements, contact and footer.
+ * Every hook used by elearning-home.js keeps its id and class; this file only restyles them. */
+body.el-home-page.home-v2 {
+    --home-ink: var(--h2-text);
+    --home-muted: var(--h2-muted);
+    --home-blue: #2f5f94;
+    --home-soft: #eef5ff;
+    --home-surface: var(--h2-card);
+    --home-border: #c9d8ec;
+    --home-page: var(--h2-paper);
+    --home-shadow: 6px 6px 0 var(--h2-edge);
+    --home-title: "Baloo Bhaijaan 2", Cairo, sans-serif;
+    background: var(--h2-paper);
+    color: var(--h2-text);
+    overflow-x: hidden;
+}
+[data-mdb-theme="dark"] body.el-home-page.home-v2 {
+    --home-blue: #a7cefa;
+    --home-soft: #353152;
+    --home-border: #57517c;
+}
+@supports (overflow: clip) { body.el-home-page.home-v2 { overflow-x: clip; } }
+
+/* Headings and buttons */
+.home-v2 .el-home :is(h1, h2),
+.home-v2 .home-step h3 { font-family: var(--home-title); font-weight: 800; line-height: 1.4; }
+.home-v2 .el-home .btn { border-radius: 999px; font-size: .9rem; font-weight: 700; box-shadow: none; transition: transform .15s, box-shadow .15s; }
+.home-v2 .el-home .btn-primary { border: 2.5px solid var(--h2-edge); background: var(--h2-green); color: #06281a; }
+.home-v2 .el-home .btn-outline-primary { border: 2.5px solid currentColor; }
+.home-v2 .el-home .btn-primary:hover,
+.home-v2 .el-home .btn-primary:focus { background: var(--h2-green); color: #06281a; transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--h2-edge); }
+/* The site's dark theme recolours headings; keep the page palette. */
+[data-mdb-theme="dark"] body.home-v2 .el-home :is(h1, h2),
+[data-mdb-theme="dark"] body.home-v2 .home-step:not(.home-checkpoint) h3 { color: var(--h2-text) !important; }
+
+/* Tabs */
+.home-v2 .home-nav { border-bottom: 0; padding: 10px 0 14px; }
+.home-v2 .home-nav.nav-tabs .home-nav__link { border: 2.5px solid var(--h2-edge); border-radius: 999px; background: var(--h2-card); color: var(--h2-text); padding: 8px 18px; font-size: .85rem; }
+.home-v2 .home-nav.nav-tabs .home-nav__link.is-current { background: var(--h2-sun); border-color: var(--h2-edge); color: #2b2346; box-shadow: 3px 3px 0 var(--h2-edge); }
+[data-mdb-theme="dark"] .home-v2 .home-nav.nav-tabs .home-nav__link.is-current { background: #ffc83d !important; color: #2b2346 !important; }
+
+/* Banner */
+.home-v2 .home-banner {
+    min-height: 370px; align-items: flex-start; border: 3px solid var(--h2-edge); border-radius: 28px;
+    background: linear-gradient(180deg, var(--h2-sky1), var(--h2-sky2)); box-shadow: 8px 8px 0 var(--h2-edge); isolation: isolate;
+}
+.home-v2 .home-banner__copy { width: 54%; padding: 40px 40px 120px; background: none; z-index: 3; }
+.home-v2 .home-banner h1 { font-size: clamp(1.7rem, 3.4vw, 2.7rem); font-weight: 800; }
+.home-v2 .home-banner p { font-size: 1.1rem; }
+.home-v2 .home-banner .home-greeting { font-family: var(--home-title); font-size: 1.4rem; }
+.home-v2 .home-banner .h2-sun { left: 42%; top: 34px; width: 84px; height: 84px; }
+.home-v2 .home-banner .h2-hills { height: 130px; }
+.home-v2 .home-cloud-a { width: 90px; top: 44px; left: 1%; }
+.home-v2 .home-cloud-b { width: 76px; top: 30px; left: 27%; animation-duration: 55s; }
+.home-v2 .home-banner__cast { position: absolute; z-index: 2; left: 5%; bottom: 14px; width: 40%; max-width: 420px; height: auto; }
+
+/* Profile drawer */
+.home-v2 #home-profile { border: 2.5px solid var(--h2-edge); border-radius: 22px; margin-top: 24px !important; padding-block: 8px !important; }
+.home-v2 #home-profile > summary { display: flex; align-items: center; gap: 10px; }
+.home-v2 #home-profile > summary::before { content: "\f0d7"; font: 900 1rem "Font Awesome 6 Free", "Font Awesome 5 Free"; }
+
+/* Level road */
+.home-v2 :is(.home-years, .home-path, .home-details, .home-habits, .home-note, .home-utility) {
+    background: var(--h2-card); border: 2.5px solid var(--h2-edge); border-radius: 26px;
+}
+.home-v2 :is(.home-years, .home-path) { box-shadow: var(--home-shadow); }
+.home-v2 .home-years { margin: 24px 0; }
+.home-v2 .home-stage-road { padding: 82px 0 8px; }
+.home-v2 .home-stage-road::before { height: 0; top: 113px; background: none; border-top: 6px dotted var(--home-border); }
+.home-v2 .home-stage:nth-child(1) { --stage: #35b56a; }
+.home-v2 .home-stage:nth-child(2) { --stage: #1fa7a0; }
+.home-v2 .home-stage:nth-child(3) { --stage: #ffc83d; }
+.home-v2 .home-stage:nth-child(4) { --stage: #ff8f4a; }
+.home-v2 .home-stage:nth-child(5) { --stage: #b98be0; }
+.home-v2 .home-stage__circle,
+.home-v2 .home-stage[aria-current="step"] .home-stage__circle,
+.home-v2 .home-stage.is-earned .home-stage__circle {
+    width: 68px; height: 68px; font-size: 1.5rem; color: #2b2346; background: var(--stage);
+    border: 3px solid var(--h2-edge); box-shadow: 0 5px 0 var(--h2-edge);
+}
+.home-v2 .home-stage[aria-current="step"]::before {
+    content: ""; position: absolute; bottom: calc(100% - 8px); width: 46px; height: 86px;
+    background: url("https://assets.madraset-elshamamsa.com/images/home/v2/cast-bishoy.webp?v=1") center bottom / contain no-repeat;
+}
+.home-v2 .home-stage:nth-child(3)[aria-current="step"]::before,
+.home-v2 .home-stage:nth-child(4)[aria-current="step"]::before { background-image: url("https://assets.madraset-elshamamsa.com/images/home/v2/cast-mariam.webp?v=1"); }
+.home-v2 .home-stage:nth-child(5)[aria-current="step"]::before { background-image: url("https://assets.madraset-elshamamsa.com/images/home/v2/cast-mina.webp?v=1"); }
+.home-v2 .home-stage__name { font-size: .9rem; margin-top: 4px; }
+.home-v2 .home-stage__state { font-weight: 700; }
+.home-v2 .home-stage.is-earned .home-stage__circle::after {
+    content: "\f005"; font: 900 .75rem "Font Awesome 6 Free", "Font Awesome 5 Free"; position: absolute; top: -4px; inset-inline-end: calc(50% - 40px);
+    display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #ffc83d; border: 2px solid var(--h2-edge);
+}
+.home-v2 .home-onboarding { border: 2.5px solid var(--h2-edge); border-radius: 22px; }
+
+/* Subjects */
+.home-v2 .home-subjects { border: 0; gap: 10px; margin-bottom: 18px; }
+.home-v2 .home-subject { border: 2.5px solid var(--h2-edge); border-radius: 999px; padding: 8px 24px; background: var(--h2-card); }
+.home-v2 .home-subject[aria-pressed="true"] { background: var(--subject-color); border-color: var(--h2-edge); color: var(--h2-card); box-shadow: 3px 3px 0 var(--h2-edge); }
+.home-v2 #home-journey-enrollment { border: 2.5px dashed var(--home-border); border-radius: 22px; }
+.home-v2 #home-journey-courses > .btn { justify-self: start; }
+
+/* Lesson steps */
+.home-v2 .home-step { min-height: 0; padding-block: 9px; }
+.home-v2 .home-step::before { width: 0; background: none; border-inline-start: 5px dotted var(--home-border); inset-inline-start: 21px; }
+.home-v2 .home-step__marker { border: 2.5px solid var(--h2-edge); font-size: 1.05rem; font-weight: 700; color: var(--h2-text); }
+.home-v2 .home-step.is-current .home-step__marker { background: var(--h2-sun); border-color: var(--h2-edge); color: #2b2346; outline: 0; box-shadow: 0 4px 0 var(--h2-edge); }
+[data-mdb-theme="dark"] .home-v2 .home-step.is-current .home-step__marker,
+[data-mdb-theme="dark"] .home-v2 .home-checkpoint .home-step__marker { background: #ffc83d; }
+[data-mdb-theme="dark"] .home-v2 .home-step.is-current .home-step__marker > span { color: #2b2346 !important; }
+.home-v2 .home-step__body { border: 2.5px solid var(--home-border); border-radius: 20px; padding: 14px 18px; background: var(--h2-card); position: relative; transition: transform .15s, border-color .15s, box-shadow .15s; }
+.home-v2 .home-step.is-current .home-step__body { border-color: var(--h2-edge); border-radius: 24px; background: #fff3cf; box-shadow: 6px 6px 0 var(--subject-color); }
+[data-mdb-theme="dark"] .home-v2 .home-step.is-current .home-step__body { background: #46405f; }
+.home-v2 .home-step__copy .home-subject-label { display: none; }
+/* The lesson link covers its whole card. */
+.home-v2 .home-step__copy > a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.home-v2 .home-step__copy > .btn { position: static; overflow: visible; }
+.home-v2 .home-step__link { padding-block: 0; min-height: 0; }
+.home-v2 .home-step__art,
+.home-v2 .home-step:not(.is-current) .home-step__art { background: #fff; border: 2.5px solid var(--h2-edge); border-radius: 16px; padding: 4px; opacity: 1; }
+.home-v2 .home-step:not(.is-current) .home-step__art { width: 86px; height: 72px; }
+.home-v2 .home-step:not(.is-current) .home-step__symbol { height: 60px; }
+.home-v2 .home-checkpoint .home-step__marker { background: var(--h2-sun); border-color: var(--h2-edge); color: #2b2346; }
+.home-v2 .home-freedom { border-radius: 16px; }
+
+/* Side cards */
+.home-v2 .home-note { position: relative; padding-inline-end: 84px !important; }
+.home-v2 .home-note::after {
+    content: ""; position: absolute; inset-inline-end: 14px; bottom: 8px; width: 60px; height: 130px;
+    background: url("https://assets.madraset-elshamamsa.com/images/home/v2/cast-mariam.webp?v=1") center bottom / contain no-repeat;
+}
+.home-v2 .home-utility { transition: transform .15s, box-shadow .15s; }
+
+/* The other tabs */
+.home-v2 .home-view.home-details { box-shadow: var(--home-shadow); overflow: hidden; }
+.home-v2 .home-view-heading { background: var(--home-soft); border-bottom: 2.5px solid var(--h2-edge); }
+.home-v2 .catalog-heading { border: 2.5px solid var(--h2-edge); border-radius: 26px !important; }
+.home-v2 .catalog-controls { border: 2.5px solid var(--h2-edge); border-radius: 22px !important; }
+.home-v2 .catalog-card { border: 2.5px solid var(--h2-edge); border-radius: 22px; overflow: hidden; }
+.home-v2 .catalog-card__media { border-bottom: 2.5px solid var(--h2-edge); }
+.home-v2 .catalog-lesson .catalog-card__media { border-bottom: 0; border-inline-end: 2.5px solid var(--h2-edge); }
+[data-mdb-theme="dark"] .home-v2 .catalog-card__media:has(> img) { background: #fff; }
+[data-mdb-theme="dark"] .home-v2 .catalog-card { background: var(--h2-card) !important; }
+[data-mdb-theme="dark"] body.home-v2 .el-home h3 { color: var(--h2-text) !important; }
+[data-mdb-theme="dark"] .home-v2 .catalog-search-input { background: var(--h2-paper) !important; }
+.home-v2 #home-contact { margin-top: 64px; }
+.home-v2 .h2-footer { margin-top: 40px; }
+
+@media (hover: hover) {
+    .home-v2 .home-step:not(.home-checkpoint):hover .home-step__body { transform: translate(-2px, -2px); border-color: var(--h2-edge); box-shadow: 4px 4px 0 var(--subject-color); }
+    .home-v2 .home-utility:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--h2-edge); }
+    .home-v2 .catalog-card:hover { border-color: var(--h2-edge); box-shadow: 5px 5px 0 var(--subject-color, var(--home-blue)); }
+}
+
+@media (max-width: 991.98px) {
+    .home-v2 .home-banner__copy { width: 58%; padding: 28px 28px 120px; }
+}
+@media (max-width: 575.98px) {
+    .home-v2 .home-nav { border-top: 2.5px solid var(--h2-edge); padding-top: 6px; }
+    .home-v2 .home-nav.nav-tabs .home-nav__link,
+    .home-v2 .home-nav.nav-tabs .home-nav__link.is-current { border: 0; border-radius: 16px; background: none; box-shadow: none; padding: 6px; font-size: .68rem; }
+    .home-v2 .home-nav.nav-tabs .home-nav__link.is-current { background: var(--h2-sun); }
+    .home-v2 .home-banner { display: block; min-height: 0; border-radius: 24px; box-shadow: 5px 5px 0 var(--h2-edge); }
+    .home-v2 .home-banner__copy { width: 100%; padding: 22px 20px 0; }
+    .home-v2 .home-banner h1 { font-size: 1.65rem; max-width: 78%; }
+    .home-v2 .home-banner p { font-size: .95rem; }
+    .home-v2 .home-banner a { font-size: .9rem; }
+    .home-v2 .home-banner .h2-sun { width: 56px; height: 56px; top: 20px; left: 18px; box-shadow: 0 0 0 9px rgba(255, 200, 61, .3); }
+    .home-v2 .home-cloud-a { display: none; }
+    .home-v2 .home-cloud-b { top: auto; bottom: 170px; left: 4%; width: 54px; }
+    .home-v2 .home-banner .h2-hills { height: 90px; }
+    .home-v2 .home-banner__cast { position: relative; display: block; left: auto; bottom: auto; width: 76%; margin: 10px auto 12px; }
+    .home-v2 :is(.home-years, .home-path) { box-shadow: 5px 5px 0 var(--h2-edge); }
+    .home-v2 .home-years { padding: 18px 10px 10px; margin: 20px 0; }
+    .home-v2 .home-years h2 { font-size: 1.2rem; }
+    .home-v2 .home-years > div:first-child p { font-size: .85rem; }
+    /* All five levels fit, so they are always shown and need no toggle or second picker. */
+    .home-v2 #home-years-toggle,
+    .home-v2 .home-stage-select { display: none; }
+    .home-v2 .home-stage-road,
+    .home-v2 .home-stage-road:not(.is-expanded) { display: flex; overflow: visible; padding: 66px 0 4px; }
+    .home-v2 .home-stage { min-width: 0; }
+    .home-v2 .home-stage-road::before { min-width: 0; inset-inline: 10%; top: 88px; }
+    .home-v2 .home-stage__circle,
+    .home-v2 .home-stage[aria-current="step"] .home-stage__circle,
+    .home-v2 .home-stage.is-earned .home-stage__circle { width: 50px; height: 50px; font-size: 1.15rem; }
+    .home-v2 .home-stage[aria-current="step"]::before { width: 38px; height: 70px; }
+    .home-v2 .home-stage.is-earned .home-stage__circle::after { inset-inline-end: calc(50% - 32px); width: 22px; height: 22px; font-size: .6rem; }
+    .home-v2 .home-stage__name { font-size: .75rem; line-height: 1.5; max-width: 62px; }
+    .home-v2 .home-path { padding: 18px 12px; }
+    .home-v2 #home-path-title { position: static; width: auto; height: auto; margin: 0 0 4px; clip-path: none; white-space: normal; font-size: 1.3rem; }
+    .home-v2 .home-subjects { justify-content: stretch; gap: 8px; }
+    .home-v2 .home-subject { flex: 1; min-width: 0; padding: 8px 4px; }
+    .home-v2 .home-step { min-height: 0; padding-block: 7px; }
+    .home-v2 .home-step::before { inset-inline-start: 15px; }
+    .home-v2 .home-step__body { padding: 12px; }
+    .home-v2 .home-step:not(.is-current) .home-step__art { width: 66px; height: 60px; }
+    .home-v2 .home-step__art { width: 88px; height: 88px; }
+    .home-v2 .home-lessons { padding-top: 0; }
+    /* Leave room for the fixed bottom tabs. */
+    .home-v2 .h2-footer #commonPageFooter { padding-bottom: 84px !important; }
+}
