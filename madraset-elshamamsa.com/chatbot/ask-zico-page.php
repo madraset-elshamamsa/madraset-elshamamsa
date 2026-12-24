@@ -2,7 +2,7 @@
 include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/secrets_loader.php';
 
-const ASSISTANT_ASSET_REVISION = '21';
+const ASSISTANT_ASSET_REVISION = '22';
 
 if (!function_exists('esc')) {
     function esc($string)
@@ -59,6 +59,11 @@ $assistantMessages = [
         'soundOff' => 'الصوت مقفول',
         'backToPage' => 'الرجوع للصفحة',
         'welcome' => 'أهلاً بيك 👋. اكتب سؤالك بالعربي أو بالإنجليزي، وأنا هحاول أجاوبك من مصادر الموقع.',
+        'examplesLabel' => 'جرّب تسأل',
+        'example1' => 'مين هو برزلاي الجلعادي؟',
+        'example2' => 'إيه هم السبع أعياد السيدية الكبرى؟',
+        'example3' => 'إيه علاقة توما الرسول بقصة صوم العدرا؟',
+        'example4' => 'مين هو القديس أثناسيوس الرسولي؟',
         'inputLabel' => 'اكتب سؤالك',
         'placeholder' => 'مثلاً: مين هو برزلاي الجلعادي؟',
         'characterInitial' => 'فاضل 400 من 400 حرف',
@@ -105,6 +110,11 @@ $assistantMessages = [
         'soundOff' => 'Sound off',
         'backToPage' => 'Back to page',
         'welcome' => 'Welcome 👋. Ask in Arabic or English, and I will answer from the site sources.',
+        'examplesLabel' => 'Try asking',
+        'example1' => 'Who was Barzillai the Gileadite?',
+        'example2' => 'What are the seven major feasts of the Lord?',
+        'example3' => 'What does the apostle Thomas have to do with the Virgin Mary\'s fast?',
+        'example4' => 'Who was Saint Athanasius the Apostolic?',
         'inputLabel' => 'Write your question',
         'placeholder' => 'For example: Who is Barzillai the Gileadite?',
         'characterInitial' => '400 of 400 characters left',
@@ -126,7 +136,6 @@ $assistantConfig = [
     'turnstileSiteKey' => (string) site_secret('ASSISTANT_TURNSTILE_SITE_KEY', ''),
 ];
 $zicoAvatarUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/ZicoAvatarSmall.png';
-$zicoAvatarFullUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/ZicoAvatarFull.png';
 
 ?>
 
@@ -149,7 +158,7 @@ $zicoAvatarFullUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/Zico
     <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.css?v=<?php echo ASSISTANT_ASSET_REVISION; ?>">
 </head>
 
-<body class="ai-beta-view-page ask-zico-page">
+<body class="ai-beta-view-chat ask-zico-page">
     <header>
         <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/top-navbar.php'; ?>
     </header>
@@ -157,7 +166,7 @@ $zicoAvatarFullUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/Zico
     <main>
         <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/breadcrumb.php'; ?>
         <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/announcement.php'; ?>
-        <div class="ai-beta-page-view" id="aiBetaPageView">
+        <div class="ai-beta-page-view" id="aiBetaPageView" hidden>
             <section class="container card mt-1 mb-3 ai-beta-intro" data-ai-beta-localized-surface lang="ar" dir="rtl">
                 <div class="ai-beta-intro-toolbar">
                     <div class="ai-beta-language-switcher" role="group"
@@ -177,7 +186,7 @@ $zicoAvatarFullUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/Zico
                         <div class="ai-beta-page-zico my-2" data-ai-beta-i18n-aria-label="zicoLabel"
                             aria-label="<?php echo esc($assistantCopy['zicoLabel']); ?>">
                             <div class="ai-beta-page-zico-avatar-wrap" aria-hidden="true">
-                                <img class="ai-beta-page-zico-avatar" src="<?php echo esc($zicoAvatarFullUrl); ?>"
+                                <img class="ai-beta-page-zico-avatar" src="<?php echo esc($zicoAvatarUrl); ?>"
                                     width="160" height="160" alt="" loading="lazy">
                             </div>
                             <div class="ai-beta-page-zico-copy">
@@ -221,7 +230,8 @@ $zicoAvatarFullUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/Zico
             </section>
         </div>
 
-        <div class="ai-beta-chat-view" id="aiBetaChatView" hidden>
+        <div class="ai-beta-chat-view" id="aiBetaChatView">
+            <h1 class="visually-hidden"><?php echo esc($pageShortTitle); ?></h1>
             <section class="container card p-0 mb-5 ai-beta-chat" data-ai-beta-localized-surface lang="ar" dir="rtl" data-ai-beta-i18n-aria-label="chatLabel"
                 aria-label="<?php echo esc($assistantCopy['chatLabel']); ?>">
                 <div class="ai-beta-chat-tools align-items-center" data-ai-beta-i18n-aria-label="chatTools"
@@ -310,6 +320,14 @@ $zicoAvatarFullUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/Zico
                                 <i class="fas fa-lightbulb" aria-hidden="true"></i>
                                 <span data-ai-beta-i18n="qualityHint"><?php echo esc($assistantCopy['qualityHint']); ?></span>
                             </p>
+                            <div class="ai-beta-examples" role="group" data-ai-beta-i18n-aria-label="examplesLabel"
+                                aria-label="<?php echo esc($assistantCopy['examplesLabel']); ?>">
+                                <strong data-ai-beta-i18n="examplesLabel"><?php echo esc($assistantCopy['examplesLabel']); ?></strong>
+                                <?php foreach (['example1', 'example2', 'example3', 'example4'] as $exampleKey) { ?>
+                                    <button type="button" class="ai-beta-suggested-link" data-ai-beta-example
+                                        data-ai-beta-i18n="<?php echo $exampleKey; ?>"><?php echo esc($assistantCopy[$exampleKey]); ?></button>
+                                <?php } ?>
+                            </div>
                         </div>
                     </article>
                 </div>

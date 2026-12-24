@@ -26,6 +26,11 @@
       sourcesTitle: "المصادر",
       sourceFallback: "مصدر",
       openSource: "افتح المصدر",
+      progressSearching: "بدوّر في مصادر الموقع...",
+      progressWriting: "بجهّز الإجابة من المصادر...",
+      progressSlow: "السؤال ده محتاج شوية وقت زيادة...",
+      unansweredMessage: "مش لاقي إجابة مؤكدة على السؤال ده في مصادر الموقع. جرّب تكتب تفاصيل أكتر، أو دوّر في الموقع، أو اسأل خادم مختص.",
+      followUpLatest: "متابعة على آخر إجابة",
       followUpAction: "متابعة على الإجابة دي",
       followUpCancel: "إلغاء المتابعة",
       followUpNewQuestion: "سؤال جديد",
@@ -75,6 +80,11 @@
       sourcesTitle: "Sources",
       sourceFallback: "Source",
       openSource: "Open source",
+      progressSearching: "Searching the site sources...",
+      progressWriting: "Preparing the answer from the sources...",
+      progressSlow: "This one needs a little more time...",
+      unansweredMessage: "I could not find a confirmed answer to this in the site sources. Try adding more detail, search the site, or ask a knowledgeable servant.",
+      followUpLatest: "Follow up on the last answer",
       followUpAction: "Follow up on this answer",
       followUpCancel: "Cancel follow-up",
       followUpNewQuestion: "New question",
@@ -133,6 +143,8 @@
   const conversationStorageKeyPrefix = "madraset-ask-zico-conversation-id";
   const maxStoredConversations = 50;
   const maxStoredAnswerChars = 4200;
+  const maxTypingSteps = 30;
+  const typingStepMs = 24;
 
   if (!thread || !form || !input) {
     return;
@@ -143,6 +155,7 @@
   let conversationId = getOrCreateConversationId();
   let lastResponse = null;
   let activeFollowUp = null;
+  let latestFollowUp = null;
   let followUpBanner = null;
   let quotaBanner = null;
   let lastQuotaState = null;
@@ -161,6 +174,7 @@
   initializeFollowUpBanner();
   initializeSoundToggle();
   initializeViewToggle();
+  initializeExampleQuestions();
   initializeHistoryDrawer();
   initializeThreadScrollInterruption();
   restoreConversationIfNeeded();
@@ -330,7 +344,7 @@
 
     isSending = true;
     setFormDisabled(true);
-    appendUserMessage(message, userCreatedAt);
+    const userArticle = appendUserMessage(message, userCreatedAt);
     playAssistantCue("send");
     input.value = "";
     syncInputHeight();
@@ -368,11 +382,12 @@
         throw new Error("invalid_message_response");
       }
       lastResponse = data;
-      loadingMessage.remove();
+      const displayData = displayResponse(data);
+      removeLoadingMessage(loadingMessage);
       clearFollowUpContext();
       const assistantCreatedAt = new Date().toISOString();
-      await appendAssistantResponse(data, message, assistantCreatedAt);
-      saveConversationTurn(message, data, {
+      await appendAssistantResponse(displayData, message, assistantCreatedAt, userArticle);
+      saveConversationTurn(message, displayData, {
         userCreatedAt: userCreatedAt,
         assistantCreatedAt: assistantCreatedAt,
       });
@@ -383,7 +398,7 @@
       }
       playAssistantCue("receive");
     } catch (_error) {
-      loadingMessage.remove();
+      removeLoadingMessage(loadingMessage);
       const hasUserMessage = Boolean(_error && _error.userMessage);
       const messageKey = hasUserMessage ? _error.assistantMessageKey : "networkError";
       const message = hasUserMessage ? _error.userMessage : translate(messageKey);
@@ -392,8 +407,9 @@
     } finally {
       isSending = false;
       setFormDisabled(false);
-      if (!quotaLocked) {
-        input.focus();
+      // On phones, focusing reopens the keyboard and covers the answer.
+      if (!quotaLocked && window.innerWidth >= 760) {
+        input.focus({ preventScroll: true });
       }
     }
   }
@@ -544,6 +560,7 @@
       messageId: typeof data.message_id === "string" ? data.message_id : null,
       confidence: data && data.confidence,
       citedChunkIds: citedChunkIdsFromResponse(data),
+      unanswered: Boolean(data && data.unanswered),
       createdAt: timestamps && timestamps.assistantCreatedAt || now,
     });
 
@@ -643,9 +660,12 @@
 
       if (message.role === "assistant") {
         appendStoredAssistantMessage(message, previousUserMessage);
+        latestFollowUp = message.unanswered ? null : storedFollowUpContext(message, previousUserMessage);
       }
     });
-    scrollThreadToBottom();
+    updateFollowUpBanner();
+    const userArticles = thread.querySelectorAll(".ai-beta-message-user");
+    scrollThreadToArticle(userArticles[userArticles.length - 1]);
   }
 
   function appendStoredAssistantMessage(message, previousUserMessage) {
@@ -655,16 +675,11 @@
     answerContainer.appendChild(renderMarkdown(message.text || ""));
     body.appendChild(answerContainer);
 
-    if (Array.isArray(message.citations) && message.citations.length > 0) {
-      body.appendChild(renderCitations(message.citations));
-    }
-
-    if (Array.isArray(message.suggestedActions) && message.suggestedActions.length > 0) {
-      body.appendChild(renderSuggestedActions(message.suggestedActions));
-    }
-
+    appendSources(body, message.citations, message.suggestedActions);
     appendMessageTimestamp(body, message.createdAt);
-    body.appendChild(renderStoredFollowUpControls(message, previousUserMessage));
+    if (!message.unanswered) {
+      body.appendChild(renderStoredFollowUpControls(message, previousUserMessage));
+    }
     article.appendChild(body);
     appendToThread(article);
   }
@@ -684,19 +699,20 @@
   }
 
   function setStoredFollowUpContext(message, previousUserMessage) {
+    activateFollowUp(storedFollowUpContext(message, previousUserMessage));
+  }
+
+  function storedFollowUpContext(message, previousUserMessage) {
     if (!message || !message.messageId) {
-      return;
+      return null;
     }
 
-    activeFollowUp = {
+    return {
       parent_message_id: message.messageId,
       previous_user_message: String(previousUserMessage || "").trim(),
       previous_assistant_answer: String(message.text || "").trim(),
       previous_cited_chunk_ids: uniqueStrings(Array.isArray(message.citedChunkIds) ? message.citedChunkIds : []),
     };
-
-    updateFollowUpBanner();
-    input.focus();
   }
 
   function findPreviousUserMessage(messages, assistantIndex) {
@@ -712,6 +728,7 @@
     while (thread.children.length > 1) {
       thread.removeChild(thread.lastElementChild);
     }
+    latestFollowUp = null;
   }
 
   function createConversation(id) {
@@ -1040,7 +1057,7 @@
     body.appendChild(answer);
     body.appendChild(renderSuggestedActions(quotaFallbackActions(data), { quota: true }));
     article.appendChild(body);
-    appendToThread(article);
+    thread.appendChild(article);
   }
 
   function quotaFallbackActions(data) {
@@ -1158,6 +1175,18 @@
     });
   }
 
+  function initializeExampleQuestions() {
+    thread.querySelectorAll("[data-ai-beta-example]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        if (isSending || quotaLocked) {
+          return;
+        }
+        input.value = button.textContent.trim();
+        void submitMessage();
+      });
+    });
+  }
+
   function applyBetaView(view, options) {
     const normalizedView = view === "chat" ? "chat" : "page";
     const isChatView = normalizedView === "chat";
@@ -1195,9 +1224,9 @@
 
   function readBetaViewPreference() {
     try {
-      return localStorage.getItem(betaViewPreferenceKey) === "chat" ? "chat" : "page";
+      return localStorage.getItem(betaViewPreferenceKey) === "page" ? "page" : "chat";
     } catch (_error) {
-      return "page";
+      return "chat";
     }
   }
 
@@ -1455,18 +1484,51 @@
     appendMessageTimestamp(body, createdAt);
     article.appendChild(body);
     appendToThread(article);
+    return article;
   }
 
   function appendLoadingMessage() {
     const article = createElement("article", "ai-beta-message ai-beta-message-assistant ai-beta-loading");
     const body = createElement("div", "ai-beta-message-body");
-    body.innerHTML = "<span></span><span></span><span></span>";
+    body.innerHTML = '<span class="ai-beta-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ai-beta-loading-text"></span>';
+    const label = body.querySelector(".ai-beta-loading-text");
+    const showStep = function (key) {
+      label.dataset.aiBetaI18n = key;
+      label.textContent = translate(key);
+    };
+    // The proxy returns one final response, so these steps follow typical timings.
+    showStep("progressSearching");
+    article.progressTimers = [
+      window.setTimeout(showStep, 4500, "progressWriting"),
+      window.setTimeout(showStep, 12000, "progressSlow"),
+    ];
     article.appendChild(body);
     appendToThread(article);
     return article;
   }
 
-  async function appendAssistantResponse(data, userMessage, createdAt) {
+  function removeLoadingMessage(article) {
+    (article.progressTimers || []).forEach(function (timer) { window.clearTimeout(timer); });
+    article.remove();
+  }
+
+  function displayResponse(data) {
+    const answerDebug = data && data.debug && data.debug.answer;
+    if (!answerDebug || answerDebug.mode !== "handoff") {
+      return data;
+    }
+
+    // Sources attached to an unanswered question are only nearest matches, often unrelated.
+    return {
+      ...data,
+      unanswered: true,
+      answer: translate("unansweredMessage"),
+      citations: [],
+      suggested_actions: [{ type: "navigate_to_url", label: translate("searchSite"), url: "/search.php" }],
+    };
+  }
+
+  async function appendAssistantResponse(data, userMessage, createdAt, userArticle) {
     const article = createElement("article", "ai-beta-message ai-beta-message-assistant");
     const body = createElement("div", "ai-beta-message-body");
     const answerContainer = createElement("div", "ai-beta-typed-answer");
@@ -1475,23 +1537,49 @@
 
     body.appendChild(answerContainer);
     article.appendChild(body);
-    appendToThread(article);
+    thread.setAttribute("aria-busy", "true");
+    thread.appendChild(article);
     await typeAssistantAnswer(answerContainer, answer);
 
-    if (Array.isArray(data.citations) && data.citations.length > 0) {
-      body.appendChild(renderCitations(data.citations));
-    }
-
-    if (Array.isArray(data.suggested_actions) && data.suggested_actions.length > 0) {
-      body.appendChild(renderSuggestedActions(data.suggested_actions));
-    }
-
+    appendSources(body, data.citations, data.suggested_actions);
     appendMessageTimestamp(body, createdAt);
-    body.appendChild(renderFollowUpControls(data, userMessage, answer));
-    body.appendChild(renderFeedbackControls(data));
-    if (!typingAutoScrollInterrupted) {
-      scrollThreadToBottom();
+    if (!data.unanswered) {
+      body.appendChild(renderFollowUpControls(data, userMessage, answer));
     }
+    // Rate against the original response so logged sources stay accurate.
+    body.appendChild(renderFeedbackControls(lastResponse));
+    thread.removeAttribute("aria-busy");
+    latestFollowUp = data.unanswered ? null : followUpContext(data, userMessage, answer);
+    updateFollowUpBanner();
+    if (!typingAutoScrollInterrupted) {
+      scrollThreadToArticle(userArticle);
+    }
+  }
+
+  function appendSources(body, citations, actions) {
+    const sources = Array.isArray(citations) ? citations : [];
+    const sourceUrls = new Set(sources.map(function (citation) { return citation && citation.url; }));
+    const extraActions = (Array.isArray(actions) ? actions : []).filter(function (action) {
+      return action && !sourceUrls.has(action.url);
+    });
+    if (sources.length > 0) {
+      body.appendChild(renderCitations(sources));
+    }
+    if (extraActions.length > 0) {
+      body.appendChild(renderSuggestedActions(extraActions));
+    }
+  }
+
+  function plainSnippet(value, title) {
+    const text = String(value || "")
+      .replace(/^\s*#{1,6}\s*/gm, "")
+      .replace(/\s#{1,6}\s+/g, " ")
+      .replace(/\*\*|__|`/g, "")
+      .replace(/^\s*[-*>]\s+/gm, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    const heading = String(title || "").trim();
+    return heading && text.startsWith(heading + " ") ? text.slice(heading.length).trim() : text;
   }
 
   function appendAssistantError(message, messageKey) {
@@ -1560,9 +1648,10 @@
       if (!citation.title) label.dataset.aiBetaI18n = "sourceFallback";
       link.appendChild(label);
 
-      if (citation.snippet) {
+      const snippetText = plainSnippet(citation.snippet, citation.title);
+      if (snippetText) {
         const snippet = createElement("span", "");
-        snippet.textContent = citation.snippet;
+        snippet.textContent = snippetText;
         link.appendChild(snippet);
       }
 
@@ -1624,6 +1713,13 @@
     const text = createElement("span", "ai-beta-follow-up-text");
     followUpBanner.appendChild(text);
 
+    const latestButton = document.createElement("button");
+    latestButton.type = "button";
+    latestButton.className = "ai-beta-follow-up-button ai-beta-follow-up-latest";
+    latestButton.innerHTML = '<i class="fas fa-reply" aria-hidden="true"></i><span></span>';
+    latestButton.addEventListener("click", function () { activateFollowUp(latestFollowUp); });
+    followUpBanner.appendChild(latestButton);
+
     const clearButton = document.createElement("button");
     clearButton.type = "button";
     clearButton.className = "ai-beta-follow-up-clear";
@@ -1652,18 +1748,29 @@
   }
 
   function setFollowUpContext(data, userMessage, answer) {
+    activateFollowUp(followUpContext(data, userMessage, answer));
+  }
+
+  function followUpContext(data, userMessage, answer) {
     const messageId = typeof data.message_id === "string" ? data.message_id : null;
     if (!messageId) {
-      return;
+      return null;
     }
 
-    activeFollowUp = {
+    return {
       parent_message_id: messageId,
       previous_user_message: String(userMessage || "").trim(),
       previous_assistant_answer: String(answer || "").trim(),
       previous_cited_chunk_ids: citedChunkIdsFromResponse(data),
     };
+  }
 
+  function activateFollowUp(context) {
+    if (!context || quotaLocked) {
+      return;
+    }
+
+    activeFollowUp = context;
     updateFollowUpBanner();
     input.focus();
   }
@@ -1679,33 +1786,22 @@
     }
 
     const label = followUpBanner.querySelector(".ai-beta-follow-up-text");
+    const latestButton = followUpBanner.querySelector(".ai-beta-follow-up-latest");
     const clearButton = followUpBanner.querySelector(".ai-beta-follow-up-clear");
-    if (clearButton) {
-      clearButton.setAttribute("aria-label", translate("followUpCancel"));
-    }
+    const isActive = Boolean(activeFollowUp);
 
-    if (!activeFollowUp) {
-      followUpBanner.classList.remove("is-active");
-      if (label) {
-        label.textContent = translate("followUpIndependent");
-      }
-      if (clearButton) {
-        clearButton.hidden = true;
-      }
-      followUpBanner.hidden = false;
-      input.setAttribute("placeholder", translate("placeholder"));
-      return;
+    followUpBanner.classList.toggle("is-active", isActive);
+    followUpBanner.hidden = quotaLocked || (!isActive && !latestFollowUp);
+    label.hidden = !isActive;
+    label.textContent = translate("followUpActive");
+    latestButton.hidden = isActive;
+    latestButton.title = translate("followUpIndependent");
+    latestButton.querySelector("span").textContent = translate("followUpLatest");
+    clearButton.hidden = !isActive;
+    clearButton.setAttribute("aria-label", translate("followUpCancel"));
+    if (!quotaLocked) {
+      input.setAttribute("placeholder", translate(isActive ? "followUpPlaceholder" : "placeholder"));
     }
-
-    followUpBanner.classList.add("is-active");
-    if (label) {
-      label.textContent = translate("followUpActive");
-    }
-    if (clearButton) {
-      clearButton.hidden = false;
-    }
-    followUpBanner.hidden = false;
-    input.setAttribute("placeholder", translate("followUpPlaceholder"));
   }
 
   function citedChunkIdsFromResponse(data) {
@@ -1827,6 +1923,8 @@
     isTypingAssistantAnswer = true;
     container.classList.add("is-typing");
     const lines = markdown.split(/\r?\n/);
+    // Reveal any answer in about the same short time, however long it is.
+    const groupSize = Math.max(1, Math.ceil((markdown.match(/\S+/g) || []).length / maxTypingSteps));
     let list = null;
 
     for (const rawLine of lines) {
@@ -1844,14 +1942,14 @@
         }
         const item = document.createElement("li");
         list.appendChild(item);
-        await typeTextInto(item, line.replace(/^[-*]\s+/, ""));
+        await typeTextInto(item, line.replace(/^[-*]\s+/, ""), groupSize);
         continue;
       }
 
       list = null;
       const paragraph = document.createElement("p");
       container.appendChild(paragraph);
-      await typeTextInto(paragraph, line);
+      await typeTextInto(paragraph, line, groupSize);
     }
 
     container.classList.remove("is-typing");
@@ -1859,48 +1957,18 @@
     isTypingAssistantAnswer = false;
   }
 
-  async function typeTextInto(element, text) {
+  async function typeTextInto(element, text, groupSize) {
     const tokens = text.match(/\S+\s*/g) || [text];
     let rendered = "";
 
-    for (let index = 0; index < tokens.length;) {
-      const groupSize = pickTypingGroupSize(tokens, index);
-      const group = tokens.slice(index, index + groupSize).join("");
-      rendered += group;
+    for (let index = 0; index < tokens.length; index += groupSize) {
+      rendered += tokens.slice(index, index + groupSize).join("");
       element.textContent = rendered;
-      index += groupSize;
       if (!typingAutoScrollInterrupted) {
-        scrollThreadToBottom();
+        scrollThreadToArticle(lastUserArticle());
       }
-      await sleep(getTypingDelay(group, index >= tokens.length));
+      await sleep(typingStepMs);
     }
-  }
-
-  function pickTypingGroupSize(tokens, index) {
-    const remaining = tokens.length - index;
-    const current = tokens[index] || "";
-
-    if (remaining <= 1 || /[.!?؟،:؛]\s*$/.test(current)) {
-      return 1;
-    }
-
-    return Math.min(remaining, current.length <= 3 ? 2 : 1);
-  }
-
-  function getTypingDelay(chunk, isLastChunk) {
-    if (isLastChunk) {
-      return 0;
-    }
-
-    if (/[.!?؟]\s*$/.test(chunk)) {
-      return 150;
-    }
-
-    if (/[،:؛]\s*$/.test(chunk)) {
-      return 95;
-    }
-
-    return chunk.length <= 8 ? 48 : 62;
   }
 
   function formatInlineMarkdown(value) {
@@ -1931,6 +1999,20 @@
 
   function scrollThreadToBottom() {
     thread.scrollTo({ top: thread.scrollHeight, behavior: "smooth" });
+  }
+
+  function lastUserArticle() {
+    const articles = thread.querySelectorAll(".ai-beta-message-user");
+    return articles[articles.length - 1] || null;
+  }
+
+  // Keep the question at the top so its answer is read from the first line.
+  function scrollThreadToArticle(article) {
+    if (!article) {
+      return;
+    }
+    const offset = article.getBoundingClientRect().top - thread.getBoundingClientRect().top;
+    thread.scrollTo({ top: thread.scrollTop + offset - 8, behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }
 
   function sleep(milliseconds) {
