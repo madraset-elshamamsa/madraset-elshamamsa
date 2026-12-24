@@ -26,6 +26,18 @@
       sourcesTitle: "المصادر",
       sourceFallback: "مصدر",
       openSource: "افتح المصدر",
+      handoverMain: "ابعت سؤالي لخادم",
+      handoverOption: "عايز رد من خادم؟",
+      handoverIntro: "خادم من المدرسة هيشوف سؤالك ويرد عليك على الإيميل.",
+      handoverQuestion: "سؤالك",
+      handoverName: "الاسم",
+      handoverEmail: "الإيميل",
+      handoverSend: "ابعت السؤال",
+      handoverCancel: "إلغاء",
+      handoverIncomplete: "من فضلك اكتب سؤالك واسمك وإيميل صحيح.",
+      handoverSending: "ببعت سؤالك...",
+      handoverSent: "وصل! الرد هيجيلك على الإيميل.",
+      handoverFailed: "معلش، السؤال ماتبعتش. جرّب تاني كمان شوية.",
       progressSearching: "بدوّر في مصادر الموقع...",
       progressWriting: "بجهّز الإجابة من المصادر...",
       progressSlow: "السؤال ده محتاج شوية وقت زيادة...",
@@ -80,6 +92,18 @@
       sourcesTitle: "Sources",
       sourceFallback: "Source",
       openSource: "Open source",
+      handoverMain: "Send my question to a servant",
+      handoverOption: "Want a servant to reply?",
+      handoverIntro: "A servant from the school will read your question and reply by email.",
+      handoverQuestion: "Your question",
+      handoverName: "Name",
+      handoverEmail: "Email",
+      handoverSend: "Send question",
+      handoverCancel: "Cancel",
+      handoverIncomplete: "Please enter your question, your name and a valid email.",
+      handoverSending: "Sending your question...",
+      handoverSent: "Sent! The reply will come to your email.",
+      handoverFailed: "Your question was not sent. Please try again shortly.",
       progressSearching: "Searching the site sources...",
       progressWriting: "Preparing the answer from the sources...",
       progressSlow: "This one needs a little more time...",
@@ -677,9 +701,11 @@
 
     appendSources(body, message.citations, message.suggestedActions);
     appendMessageTimestamp(body, message.createdAt);
-    if (!message.unanswered) {
-      body.appendChild(renderStoredFollowUpControls(message, previousUserMessage));
-    }
+    const controls = message.unanswered
+      ? createElement("div", "ai-beta-answer-actions")
+      : renderStoredFollowUpControls(message, previousUserMessage);
+    body.appendChild(controls);
+    appendHandover(controls, previousUserMessage, message.text, Boolean(message.unanswered));
     article.appendChild(body);
     appendToThread(article);
   }
@@ -1543,9 +1569,11 @@
 
     appendSources(body, data.citations, data.suggested_actions);
     appendMessageTimestamp(body, createdAt);
-    if (!data.unanswered) {
-      body.appendChild(renderFollowUpControls(data, userMessage, answer));
-    }
+    const controls = data.unanswered
+      ? createElement("div", "ai-beta-answer-actions")
+      : renderFollowUpControls(data, userMessage, answer);
+    body.appendChild(controls);
+    appendHandover(controls, userMessage, answer, Boolean(data.unanswered));
     // Rate against the original response so logged sources stay accurate.
     body.appendChild(renderFeedbackControls(lastResponse));
     thread.removeAttribute("aria-busy");
@@ -1554,6 +1582,116 @@
     if (!typingAutoScrollInterrupted) {
       scrollThreadToArticle(userArticle);
     }
+  }
+
+  function appendHandover(controls, question, answer, isMain) {
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = isMain ? "btn btn-primary btn-rounded" : "ai-beta-follow-up-button";
+    open.dataset.aiBetaI18n = isMain ? "handoverMain" : "handoverOption";
+    open.textContent = translate(open.dataset.aiBetaI18n);
+    open.addEventListener("click", function () {
+      open.hidden = true;
+      const panel = renderHandoverForm(question, answer, function () {
+        panel.remove();
+        open.hidden = false;
+        open.focus();
+      });
+      controls.after(panel);
+      panel.querySelector("textarea").focus({ preventScroll: true });
+      panel.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" });
+    });
+    controls.appendChild(open);
+  }
+
+  function renderHandoverForm(question, answer, onCancel) {
+    const panel = createElement("form", "ai-beta-handover");
+    panel.noValidate = true;
+    const localized = function (tag, className, key) {
+      const element = createElement(tag, className);
+      element.dataset.aiBetaI18n = key;
+      element.textContent = translate(key);
+      return element;
+    };
+    const field = function (tag, type, key, value) {
+      const label = createElement("label", "");
+      label.appendChild(localized("span", "", key));
+      const control = createElement(tag, "form-control");
+      if (type) control.type = type;
+      control.value = value || "";
+      label.appendChild(control);
+      panel.appendChild(label);
+      return control;
+    };
+    // The page's contact form is prefilled for signed-in visitors.
+    const known = function (id) {
+      const source = document.getElementById(id);
+      return source ? source.value.trim() : "";
+    };
+
+    panel.appendChild(localized("p", "", "handoverIntro"));
+    const questionInput = field("textarea", "", "handoverQuestion", question);
+    questionInput.rows = 2;
+    questionInput.maxLength = 500;
+    const nameInput = field("input", "text", "handoverName", known("form-contact-name"));
+    nameInput.autocomplete = "name";
+    nameInput.maxLength = 80;
+    const emailInput = field("input", "email", "handoverEmail", known("form-contact-email"));
+    emailInput.autocomplete = "email";
+    emailInput.dir = "ltr";
+
+    const status = createElement("p", "ai-beta-handover-status");
+    status.setAttribute("role", "status");
+    const showStatus = function (key) {
+      status.dataset.aiBetaI18n = key;
+      status.textContent = translate(key);
+    };
+    const buttons = createElement("div", "ai-beta-answer-actions");
+    const send = localized("button", "btn btn-primary btn-rounded", "handoverSend");
+    send.type = "submit";
+    const cancel = localized("button", "ai-beta-follow-up-button", "handoverCancel");
+    cancel.type = "button";
+    cancel.addEventListener("click", onCancel);
+    buttons.appendChild(send);
+    buttons.appendChild(cancel);
+    panel.appendChild(status);
+    panel.appendChild(buttons);
+
+    panel.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const text = questionInput.value.trim();
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      if (text.length < 2 || name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showStatus("handoverIncomplete");
+        return;
+      }
+      send.disabled = true;
+      showStatus("handoverSending");
+      try {
+        const response = await fetch("/php/send-contact-email.php", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            name: name,
+            email: email,
+            subject: "سؤال من Ask Zico",
+            message: text + "\n\nرد ذيكو:\n" + String(answer || "").slice(0, 1200),
+          }),
+        });
+        if (!response.ok || (await response.text()).trim() !== "0") {
+          throw new Error("handover_failed");
+        }
+        showStatus("handoverSent");
+        panel.classList.add("is-sent");
+        panel.replaceChildren(status);
+      } catch (_error) {
+        send.disabled = false;
+        showStatus("handoverFailed");
+      }
+    });
+    return panel;
   }
 
   function appendSources(body, citations, actions) {

@@ -1996,3 +1996,30 @@ section.container.ai-beta-chat {
     scroll-margin-top: 13rem;
   }
 }
+
+/* Hand an unanswered question to a servant. */
+.ai-beta-handover {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+  padding: 0.85rem;
+  border: 1px solid var(--ai-beta-border);
+  border-radius: 8px;
+  background: var(--ai-beta-link-bg);
+}
+
+.ai-beta-handover label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.ai-beta-handover p {
+  margin: 0;
+}
+
+.ai-beta-handover-status:empty,
+.ai-beta-answer-actions [hidden] {
+  display: none;
+}
