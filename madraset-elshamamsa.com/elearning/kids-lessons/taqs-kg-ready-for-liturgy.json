@@ -10,8 +10,8 @@
         "printedPage": 6
     },
     "photo": {
-        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/f37d1f07aecc0dea24604023311df4d552cc15257f4bb95391031dc5c9ced1ee.png",
-        "alt": "أسرة تصلّي معًا استعدادًا لحضور القداس"
+        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/83d77d2654a42546c4eb94d9adeff9c74362b8e0cefa98969e70d7e6b10b45a0.jpeg",
+        "alt": "أسرة بتصلّي في البيت قبل القداس"
     },
     "steps": [
         {
@@ -42,77 +42,132 @@
             ]
         },
         {
-            "type": "flips",
+            "type": "tools",
             "label": "أستعد إزاي؟",
-            "hint": "دوس على الكارت عشان تعرف 🔍",
-            "cards": [
+            "hint": "دوس على كل صورة عشان تعرف 👇",
+            "next": "اللي بعدها",
+            "items": [
                 {
-                    "front": "🛁 نظافة",
-                    "back": [
-                        {
-                            "t": "أستحمّى و أهتم "
-                        },
-                        {
-                            "b": "بنظافة"
-                        },
-                        {
-                            "t": " الجسم و الشكل."
-                        }
+                    "name": "نظافة",
+                    "photo": {
+                        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/aec48fd3a7691d9131cbd201c3fb3ece6be4c341b4b98aed16ca0efca2a768a2.jpeg",
+                        "alt": "ولد بيسرّح شعره قدام المراية بعد الحمّام",
+                        "size": "cover",
+                        "position": "center",
+                        "ratio": "1 / 1"
+                    },
+                    "notes": [
+                        [
+                            {
+                                "t": "أستحمّى و أهتم "
+                            },
+                            {
+                                "b": "بنظافة"
+                            },
+                            {
+                                "t": " الجسم و الشكل."
+                            }
+                        ]
                     ]
                 },
                 {
-                    "front": "🙏 أتأسف لربنا",
-                    "back": [
-                        {
-                            "b": "أقعد مع نفسي و أشوف عملت ايه غلط و أتأسف لربنا"
-                        }
+                    "name": "أتأسف لربنا",
+                    "photo": {
+                        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/8d245e45b67611682bb3028e980e2ffd6e0d9efe8a976c0863c2ac1ee3b348ad.jpeg",
+                        "alt": "أبونا بيحط إيده على راس بنت في الكنيسة",
+                        "size": "cover",
+                        "position": "center",
+                        "ratio": "1 / 1"
+                    },
+                    "notes": [
+                        [
+                            {
+                                "b": "أقعد مع نفسي و أشوف عملت ايه غلط و أتأسف لربنا"
+                            }
+                        ]
                     ]
                 },
                 {
-                    "front": "🌙 أصلّي",
-                    "back": [
-                        {
-                            "b": "أصلّي"
-                        },
-                        {
-                            "t": " قبل ما أنام و أول ما أصحي من النوم."
-                        }
+                    "name": "أصلّي",
+                    "photo": {
+                        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/183534d2ed88cd75637bc4f7a25ed7977905f51e1c11f2195b8032250334d64e.jpeg",
+                        "alt": "ولد راكع جنب سريره بيصلّي بالليل",
+                        "size": "cover",
+                        "position": "center",
+                        "ratio": "1 / 1"
+                    },
+                    "notes": [
+                        [
+                            {
+                                "b": "أصلّي"
+                            },
+                            {
+                                "t": " قبل ما أنام و أول ما أصحي من النوم."
+                            }
+                        ]
                     ]
                 },
                 {
-                    "front": "😴 أنام بدري",
-                    "back": [
-                        {
-                            "b": "ماسهرش"
-                        },
-                        {
-                            "t": " قدام التليفزيون و اللعب و أنام بدري علشان لما أصحي بدري أكون مركّز و فايق."
-                        }
+                    "name": "أنام بدري",
+                    "photo": {
+                        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/c865dc33b3d88d70f9a8b693e2ddc5d753e14ea720f0a5c9a2b736902254aef8.jpeg",
+                        "alt": "بنت نايمة بدري و التليفزيون مقفول",
+                        "size": "cover",
+                        "position": "center",
+                        "ratio": "1 / 1"
+                    },
+                    "notes": [
+                        [
+                            {
+                                "b": "ماسهرش"
+                            },
+                            {
+                                "t": " قدام التليفزيون و اللعب و أنام بدري علشان لما أصحي بدري أكون مركّز و فايق."
+                            }
+                        ]
                     ]
                 },
                 {
-                    "front": "👕 لبس مناسب",
-                    "back": [
-                        {
-                            "t": "أختار "
-                        },
-                        {
-                            "b": "لبس مناسب"
-                        },
-                        {
-                            "t": " للكنيسة (مش مايوه ... مش لبس رياضة ... مش لبس فرح .. )"
-                        }
+                    "name": "لبس مناسب",
+                    "photo": {
+                        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/1aaab5223bfc6fe0ac341eefe7fee700904a44416449228aa9ba80273f89c4f3.jpeg",
+                        "alt": "ولد و بنت لابسين لبس مناسب على باب الكنيسة",
+                        "size": "cover",
+                        "position": "center",
+                        "ratio": "1 / 1"
+                    },
+                    "notes": [
+                        [
+                            {
+                                "t": "أختار "
+                            },
+                            {
+                                "b": "لبس مناسب"
+                            },
+                            {
+                                "t": " للكنيسة (مش مايوه ... مش لبس رياضة ... مش لبس فرح .. )"
+                            }
+                        ]
                     ]
                 },
                 {
-                    "front": "🤝 أصالح الناس",
-                    "back": [
-                        {
-                            "b": "أصالح كل الناس"
-                        },
-                        {
-                            "t": " اللي مخاصمهم و مضايقهم علشان ماينفعش أروح أصلي و أقف قدام بابا يسوع و أنا حد زعلان مني."
-                        }
+                    "name": "أصالح الناس",
+                    "photo": {
+                        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/0d9b4f60332e101f9f7d9554f15bdc0ec859e210f31876cae853c7234e33fca8.jpeg",
+                        "alt": "ولد و بنت بيتصالحوا في حوش الكنيسة",
+                        "size": "cover",
+                        "position": "center",
+                        "ratio": "1 / 1"
+                    },
+                    "notes": [
+                        [
+                            {
+                                "b": "أصالح كل الناس"
+                            },
+                            {
+                                "t": " اللي مخاصمهم و مضايقهم علشان ماينفعش أروح أصلي و أقف قدام بابا يسوع و أنا حد زعلان مني."
+                            }
+                        ]
                     ]
                 }
             ]
