@@ -42,10 +42,11 @@ Read OOXML runs, paragraphs, tabs and manual breaks; joining only `w:t` nodes
 loses source line breaks. If Word locks the document, try a read-only stream with
 `ReadWrite,Delete` sharing. Never modify the DOCX to make extraction easier.
 
-Recognize font evidence: Avva_Shenouda text often looks like Latin keyboard
-encoding. The canonical hymn renderer uses this legacy encoding; do not convert
-it to Unicode Coptic without checking the actual renderer contract. Genuine
-Unicode Coptic must likewise not be transliterated or silently re-encoded.
+Store Coptic as Unicode, shown with `css/coptic-font.css`. Avva_Shenouda text in a
+DOCX often looks like Latin keyboard encoding: convert it before writing SQL. In
+that font `` ` ``, `=` and `~` mark the letter that follows them (Unicode U+0300,
+U+0305 and U+0307 go after the letter), and `1 8 9 ( _ { | >` print nothing.
+Genuine Unicode Coptic must not be transliterated or silently re-encoded.
 
 Map aligned rows into `la7nCoptic`, `la7nMo3arrab`, and `la7nArabic` arrays in
 `la7nText`. Preserve the existing optional `OtherLanguage` shape, normally `null`

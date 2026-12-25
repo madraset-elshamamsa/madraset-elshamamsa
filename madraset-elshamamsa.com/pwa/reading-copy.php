@@ -3,6 +3,7 @@
 const PWA_SITE = 'https://madraset-elshamamsa.com';
 const PWA_ASSET_HOST = 'https://assets.madraset-elshamamsa.com';
 const PWA_LEGACY_FONT = PWA_ASSET_HOST . '/fonts/Avva_Shenouda/avva_shenouda-webfont.woff2';
+const PWA_COPTIC_FONT = '/fonts/avva-shenouda-unicode.woff2';
 const PWA_UNICODE_FONT = PWA_ASSET_HOST . '/content/elearning/assets/0b7d07dda59ad6aec0cdf6c817387e07ddd63f34e6de195fb578642aa64d5e73.ttf';
 
 const PWA_MAP_ROOT = 'https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/';
@@ -113,6 +114,7 @@ function pwa_project(DOMNode $node, string $key, array &$assets, bool $illustrat
     if (array_intersect(['coptic-text', 'la7n-text-coptic'], $classes)) {
         $presentation[] = 'pwa-legacy-coptic';
         $assets[PWA_LEGACY_FONT] = 'font';
+        $assets[PWA_COPTIC_FONT] = 'font';
     } elseif ($node->getAttribute('lang') === 'cop' || array_intersect(['el-coptic', 'el-writing__cop'], $classes)) {
         $presentation[] = 'pwa-unicode-coptic';
         $assets[PWA_UNICODE_FONT] = 'font';

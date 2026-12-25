@@ -52,6 +52,8 @@ $copticText = $la7nObject->{'la7nCoptic'};
 $mo3arrabText = $la7nObject->{'la7nMo3arrab'};
 $arabicText = $la7nObject->{'la7nArabic'};
 $otherLang = $la7nObject->{'OtherLanguage'};
+// Unicode rows must not use the old Avva Shenouda font, which draws ( ) and digits as Coptic letters.
+$copticFontClass = static fn($text) => preg_match('/[\x{2C80}-\x{2CFF}]/u', $text) ? ' coptic-unicode' : '';
 
 // Check if la7n is available in both languages or only arabic
 if ($copticText != "") {
@@ -72,7 +74,7 @@ if ($copticText != "") {
                 $mo3arrabText[$loopCounter] . '</div>';
         if ($copticText[$loopCounter] != "")
             echo '
-                <div class="col-12 col-md text-readable text-left coptic-text text-al7an mx-0 p-3 p-lg-4 mt-0 mb-3 border rounded rounded-lg la7n-text-coptic fw-bold" dir="ltr" style="display:none;">' .
+                <div class="col-12 col-md text-readable text-left coptic-text text-al7an mx-0 p-3 p-lg-4 mt-0 mb-3 border rounded rounded-lg la7n-text-coptic fw-bold' . $copticFontClass($copticText[$loopCounter]) . '" dir="ltr" style="display:none;">' .
                 $copticText[$loopCounter] . '</div>';
         echo '<div class="w-100"></div>';
     }
@@ -99,7 +101,7 @@ if ($copticText != "") {
                     $OtherLanguageMo3arrabText[$loopCounter] . '</div>';
             if ($OtherLanguageText[$loopCounter] != "")
                 echo '
-                    <div class="col-12 col-md text-readable text-left coptic-text text-al7an mx-0 p-3 p-lg-4 mt-0 mb-3 border rounded rounded-lg la7n-text-coptic fw-bold" dir="ltr" style="display:none;">' .
+                    <div class="col-12 col-md text-readable text-left coptic-text text-al7an mx-0 p-3 p-lg-4 mt-0 mb-3 border rounded rounded-lg la7n-text-coptic fw-bold' . $copticFontClass($OtherLanguageText[$loopCounter]) . '" dir="ltr" style="display:none;">' .
                     $OtherLanguageText[$loopCounter] . '</div>';
             echo '<div class="w-100"></div>';
         }
