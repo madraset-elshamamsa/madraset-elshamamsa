@@ -338,7 +338,7 @@ test("Ask Zico history follows the active document direction", () => {
 });
 
 test("Ask Zico references a fresh CDN revision for its mutable page assets", () => {
-  has(askZicoPagePhp, "const ASSISTANT_ASSET_REVISION = '26';");
+  has(askZicoPagePhp, "const ASSISTANT_ASSET_REVISION = '27';");
   has(askZicoPagePhp, "ai-beta.css?v=<?php echo ASSISTANT_ASSET_REVISION; ?>");
   has(askZicoPagePhp, "ai-beta.js?v=<?php echo ASSISTANT_ASSET_REVISION; ?>");
 });
