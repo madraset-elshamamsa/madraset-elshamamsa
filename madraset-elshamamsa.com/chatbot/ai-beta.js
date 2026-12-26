@@ -42,6 +42,16 @@
       progressWriting: "بجهّز الإجابة من المصادر...",
       progressSlow: "السؤال ده محتاج شوية وقت زيادة...",
       unansweredMessage: "مش لاقي إجابة مؤكدة على السؤال ده في مصادر الموقع. جرّب تكتب تفاصيل أكتر، أو دوّر في الموقع، أو اسأل خادم مختص.",
+      pageTopicLabel: "بتسأل عن: {title}",
+      pageTopicClear: "اسأل عن حاجة تانية",
+      pageTopicSuffix: "(عن «{title}»)",
+      pageTopicPlaceholder: "اكتب سؤالك عن الصفحة دي...",
+      pageTopic_hymn_1: "بيتقال إمتى؟",
+      pageTopic_hymn_2: "إيه معنى كلماته؟",
+      pageTopic_bible_1: "بيتكلم عن إيه؟",
+      pageTopic_bible_2: "أتعلّم منه إيه؟",
+      pageTopic_article_1: "إيه أهم النقاط؟",
+      pageTopic_article_2: "اشرحها لي ببساطة",
       followUpLatest: "متابعة على آخر إجابة",
       followUpAction: "متابعة على الإجابة دي",
       followUpCancel: "إلغاء المتابعة",
@@ -108,6 +118,16 @@
       progressWriting: "Preparing the answer from the sources...",
       progressSlow: "This one needs a little more time...",
       unansweredMessage: "I could not find a confirmed answer to this in the site sources. Try adding more detail, search the site, or ask a knowledgeable servant.",
+      pageTopicLabel: "Asking about: {title}",
+      pageTopicClear: "Ask about something else",
+      pageTopicSuffix: "(about «{title}»)",
+      pageTopicPlaceholder: "Write your question about this page...",
+      pageTopic_hymn_1: "When is it sung?",
+      pageTopic_hymn_2: "What do its words mean?",
+      pageTopic_bible_1: "What is it about?",
+      pageTopic_bible_2: "What can I learn from it?",
+      pageTopic_article_1: "What are the main points?",
+      pageTopic_article_2: "Explain it simply",
       followUpLatest: "Follow up on the last answer",
       followUpAction: "Follow up on this answer",
       followUpCancel: "Cancel follow-up",
@@ -181,6 +201,8 @@
   let activeFollowUp = null;
   let latestFollowUp = null;
   let followUpBanner = null;
+  let pageTopic = pageTopicFromLink();
+  let pageTopicBanner = null;
   let quotaBanner = null;
   let lastQuotaState = null;
   let quotaLocked = false;
@@ -195,6 +217,7 @@
   let currentConversation = getStoredConversation(conversationId) || createConversation(conversationId);
 
   initializeLocaleSwitcher();
+  initializePageTopicBanner();
   initializeFollowUpBanner();
   initializeSoundToggle();
   initializeViewToggle();
@@ -312,6 +335,7 @@
     renderHistoryList();
     updateSoundToggle();
     updateCharacterCounter();
+    renderPageTopicBanner();
     updateFollowUpBanner();
     if (quotaLocked) input.setAttribute("placeholder", translate("quotaPlaceholder"));
     refreshQuotaBanner();
@@ -341,7 +365,7 @@
   }
 
   async function submitMessage() {
-    const message = input.value.trim();
+    let message = input.value.trim();
     if (!message || isSending || quotaLocked) {
       return;
     }
@@ -352,6 +376,15 @@
       return;
     }
     input.setCustomValidity("");
+
+    // Name the page in the question itself, so the visitor sees what is sent and search can find it.
+    if (pageTopic && !activeFollowUp && !message.includes(pageTopic.title)) {
+      message += " " + translate("pageTopicSuffix", { title: pageTopic.title });
+    }
+    if (pageTopic) {
+      pageTopic.asked = true;
+      renderPageTopicBanner();
+    }
 
     if (!messageEndpoint) {
       appendAssistantError(translate("settingsError"), "settingsError");
@@ -382,8 +415,8 @@
         conversationId: conversationId,
         message: message,
         followUp: followUpForRequest,
-        pageUrl: window.location.href,
-        pageTitle: document.title,
+        pageUrl: pageTopic ? pageTopic.url : window.location.href,
+        pageTitle: pageTopic ? pageTopic.title : document.title,
         locale: currentLocale,
       });
       let response = await postAssistant(requestPayload);
@@ -1179,7 +1212,7 @@
       return;
     }
 
-    applyBetaView(readBetaViewPreference(), { persist: false });
+    applyBetaView(pageTopic ? "chat" : readBetaViewPreference(), { persist: false });
 
     if (startChatButton) {
       startChatButton.addEventListener("click", function () {
@@ -1854,6 +1887,73 @@
     return "";
   }
 
+  function pageTopicFromLink() {
+    const params = new URLSearchParams(window.location.search);
+    const title = (params.get("about") || "").replace(/\s+/g, " ").trim().slice(0, 120);
+    if (!title) {
+      return null;
+    }
+    const kind = params.get("kind");
+    const page = params.get("page") || "";
+    return {
+      title: title,
+      kind: ["hymn", "bible"].includes(kind) ? kind : "article",
+      url: window.location.origin + (/^\/(?!\/)/.test(page) ? page : "/ask-zico.php"),
+    };
+  }
+
+  function initializePageTopicBanner() {
+    if (!pageTopic) {
+      return;
+    }
+    pageTopicBanner = createElement("div", "ai-beta-page-topic");
+    form.parentNode.insertBefore(pageTopicBanner, form);
+    input.maxLength = maxMessageChars - pageTopic.title.length - 12;
+    renderPageTopicBanner();
+  }
+
+  function renderPageTopicBanner() {
+    if (!pageTopicBanner) {
+      return;
+    }
+    const label = createElement("strong", "ai-beta-page-topic-title");
+    label.textContent = translate("pageTopicLabel", { title: pageTopic.title });
+    const clear = createElement("button", "ai-beta-follow-up-clear");
+    clear.type = "button";
+    clear.setAttribute("aria-label", translate("pageTopicClear"));
+    clear.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i>';
+    clear.addEventListener("click", clearPageTopic);
+    pageTopicBanner.replaceChildren(label, clear);
+    // The examples help with the first question; afterwards the space goes to the answer.
+    if (pageTopic.asked) {
+      return;
+    }
+    [1, 2].forEach(function (number) {
+      const example = createElement("button", "ai-beta-suggested-link");
+      example.type = "button";
+      example.textContent = translate("pageTopic_" + pageTopic.kind + "_" + number);
+      example.addEventListener("click", function () {
+        if (isSending || quotaLocked) {
+          return;
+        }
+        clearFollowUpContext();
+        input.value = example.textContent;
+        void submitMessage();
+      });
+      pageTopicBanner.appendChild(example);
+    });
+  }
+
+  function clearPageTopic() {
+    pageTopic = null;
+    pageTopicBanner.remove();
+    pageTopicBanner = null;
+    input.maxLength = maxMessageChars;
+    window.history.replaceState(null, "", window.location.pathname);
+    updateFollowUpBanner();
+    input.focus();
+  }
+
   function initializeFollowUpBanner() {
     followUpBanner = createElement("div", "ai-beta-follow-up-context");
     followUpBanner.setAttribute("aria-live", "polite");
@@ -1949,7 +2049,7 @@
     clearButton.hidden = !isActive;
     clearButton.setAttribute("aria-label", translate("followUpCancel"));
     if (!quotaLocked) {
-      input.setAttribute("placeholder", translate(isActive ? "followUpPlaceholder" : "placeholder"));
+      input.setAttribute("placeholder", translate(isActive ? "followUpPlaceholder" : pageTopic ? "pageTopicPlaceholder" : "placeholder"));
     }
   }
 

@@ -23,6 +23,18 @@
     <span class="chatbot-toggler-close material-symbols-outlined" aria-hidden="true"><i
             class="fa-solid fa-circle-xmark fa-lg"></i></span>
 </button>
+<?php
+// Only pages with their own content; lists and personal pages have none of these.
+$zicoPageKind = isset($la7nData) ? 'hymn' : (isset($sefrData) ? 'bible' : (isset($articleData) || isset($cartoonData) ? 'article' : ''));
+if ($zicoPageKind !== '') {
+    $zicoPageQuery = http_build_query([
+        'about' => $pageShortTitle,
+        'kind' => $zicoPageKind,
+        'page' => parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH),
+    ]);
+    ?>
+    <a class="chatbot-page-link d-print-none" dir="rtl" href="/ask-zico.php?<?php echo esc($zicoPageQuery); ?>">اسألني عن الصفحة دي</a>
+<?php } ?>
 <div class="chatbot" id="chatbot">
     <header>
         <h4 class="text-light" onclick="closeChatbot();">ذيكو</h4>

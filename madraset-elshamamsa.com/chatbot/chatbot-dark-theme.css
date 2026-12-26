@@ -16,6 +16,18 @@
   background: #4a7dc4;
 }
 
+[data-mdb-theme="dark"] .chatbot-page-link {
+  border-color: #5a8dd4;
+  background: #1f2937;
+  color: #cfe0fb;
+}
+
+[data-mdb-theme="dark"] .chatbot-page-link:hover,
+[data-mdb-theme="dark"] .chatbot-page-link:focus-visible {
+  background: #386bc0;
+  color: #fff;
+}
+
 /* ============================================
  * CHATBOT WINDOW
  * ============================================ */
