@@ -170,7 +170,7 @@
                                     </div>
                                     <div class="col-xs-12 col-md-4 text-center text-large my-3">
                                         <a
-                                            href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L2-Primary-1&2_v5.pdf">المستوى
+                                            href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L2-Primary-1&2_v6.pdf">المستوى
                                             2 - أولى و تانية ابتدائي <br> <img
                                                 src="https://assets.madraset-elshamamsa.com/images/manhag/L2-Primary-1&2_2026-2027.jpg"
                                                 class="img-fluid book"></a>
