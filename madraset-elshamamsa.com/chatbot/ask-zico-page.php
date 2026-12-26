@@ -2,7 +2,7 @@
 include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/secrets_loader.php';
 
-const ASSISTANT_ASSET_REVISION = '27';
+const ASSISTANT_ASSET_REVISION = '28';
 
 if (!function_exists('esc')) {
     function esc($string)

@@ -474,7 +474,10 @@
         throw new Error("invalid_message_response");
       }
       lastResponse = data;
-      const displayData = displayResponse(data);
+      const displayData = {
+        ...displayResponse(data),
+        followUpQuestion: questionForFollowUp(message, followUpForRequest),
+      };
       removeLoadingMessage(loadingMessage);
       clearFollowUpContext();
       const assistantCreatedAt = new Date().toISOString();
@@ -658,6 +661,7 @@
       confidence: data && data.confidence,
       citedChunkIds: citedChunkIdsFromResponse(data),
       unanswered: Boolean(data && data.unanswered),
+      followUpQuestion: data && data.followUpQuestion,
       createdAt: timestamps && timestamps.assistantCreatedAt || now,
     });
 
@@ -808,8 +812,8 @@
 
     return {
       parent_message_id: message.messageId,
-      previous_user_message: String(previousUserMessage || "").trim(),
-      previous_assistant_answer: String(message.text || "").trim(),
+      previous_user_message: String(message.followUpQuestion || previousUserMessage || "").trim(),
+      previous_assistant_answer: answerForFollowUp(message.text),
       previous_cited_chunk_ids: uniqueStrings(Array.isArray(message.citedChunkIds) ? message.citedChunkIds : []),
     };
   }
@@ -2052,10 +2056,21 @@
 
     return {
       parent_message_id: messageId,
-      previous_user_message: String(userMessage || "").trim(),
-      previous_assistant_answer: String(answer || "").trim(),
+      previous_user_message: String(data.followUpQuestion || userMessage || "").trim(),
+      previous_assistant_answer: answerForFollowUp(answer),
       previous_cited_chunk_ids: citedChunkIdsFromResponse(data),
     };
+  }
+
+  // A follow-up such as "why?" names no topic, so the question that started the topic goes first.
+  function questionForFollowUp(message, followUp) {
+    const question = message.replace(/\s+/g, " ").trim();
+    return followUp ? followUp.previous_user_message.split("\n")[0] + "\n" + question : question;
+  }
+
+  // The proxy drops a follow-up whose answer is longer. Array.from keeps emoji whole.
+  function answerForFollowUp(answer) {
+    return Array.from(String(answer || "").trim()).slice(0, 1200).join("");
   }
 
   function activateFollowUp(context) {
