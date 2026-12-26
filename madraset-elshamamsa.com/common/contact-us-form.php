@@ -37,7 +37,7 @@
         <div id="contact-form-disclaimer"></div>
 
         <!-- Grid row -->
-        <div class="row">
+        <div class="row" id="contact-form-identity">
             <!-- Grid column -->
             <div class="col-12 col-md-6 bg-white mb-3">
                 <div data-mdb-input-init class="form-outline">

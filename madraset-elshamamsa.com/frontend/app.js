@@ -2,6 +2,7 @@ import './styles/app.css';
 import '../js/theme-manager.js';
 import { initializePwaInstall } from './pwa/install.js';
 import { registerOfflineWorker } from './pwa/register.js';
+import { showEarlyBell } from './early-bell.js';
 import {
   Alert,
   Carousel,
@@ -117,14 +118,17 @@ async function initializeSharedAssets() {
 
 }
 
-async function initializeDeferredAssets() {
-  void import('../js/onesignal.js').catch(() => {});
+function initializeNotifications() {
+  const removeEarlyBell = showEarlyBell();
+  void import('../js/onesignal.js').catch(removeEarlyBell);
 
   void loadExternalScript('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js', {
     id: 'onesignal-sdk',
     defer: true,
-  }).catch(() => {});
+  }).catch(removeEarlyBell);
+}
 
+async function initializeDeferredAssets() {
   if (document.querySelector('.chatbot-toggler') && document.querySelector('.chatbot')) {
     await import('../chatbot/chatbot.js?v=1');
   }
@@ -139,6 +143,7 @@ async function bootstrapSharedAssets() {
     return;
   }
   void registerOfflineWorker().catch(() => {});
+  initializeNotifications();
   await initializeSharedAssets();
 
   if (document.readyState === 'complete') {
