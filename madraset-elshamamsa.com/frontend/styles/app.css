@@ -29,3 +29,34 @@
   .announcement-slides { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
   .announcement-item { grid-area: auto; }
 }
+
+/* Stand-in for OneSignal's bell until its SDK arrives (frontend/early-bell.js).
+   Same place, size and colours as the OneSignal dashboard settings. */
+.early-bell {
+  position: fixed;
+  inset-block-end: 15px;
+  left: 15px;
+  z-index: 1040;
+  inline-size: 48px;
+  block-size: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #4673a2;
+  color: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 35%);
+}
+.early-bell svg { display: block; inline-size: 100%; block-size: 100%; }
+.early-bell.is-waiting { animation: early-bell-wait 1s ease-in-out infinite alternate; }
+@keyframes early-bell-wait { to { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .early-bell.is-waiting { animation: none; opacity: 0.7; } }
+.focus-mode .early-bell { display: none; }
+body:has(.el-lesson-crossword__dock:not([hidden])) .early-bell { visibility: hidden; }
+@media (max-width: 575.98px) { .el-home-page .early-bell { inset-block-end: 86px; } }
+
+/* OneSignal rests its bell at two thirds size and half opacity. Keep it clear until
+   the visitor allows notifications. */
+.push-not-allowed .onesignal-bell-launcher {
+  --bell-resting-scale: 1 !important;
+  opacity: 1 !important;
+}

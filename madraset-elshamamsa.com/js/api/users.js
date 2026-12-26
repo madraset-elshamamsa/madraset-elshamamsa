@@ -79,30 +79,18 @@ function renderUser(user) {
         const contactFormDislaimerElem = document.getElementById("contact-form-disclaimer");
         if (contactFormDislaimerElem)
             contactFormDislaimerElem.innerHTML = '\
-                <div class="alert alert-light" role="alert">\
-            <i class="fas fa-lg fa-user-circle"></i>\
-            انت حالياً مش logged in.\
-            <br>\
-            لو عندك account على الموقع تقدر تعمل\
-            <a href="https://madraset-elshamamsa.com/login.php" class="text-dark fw-bold">Log in</a>\
-            <br>\
-            لو ماعندكش account، تقدر تعمل\
-            <a href="https://madraset-elshamamsa.com/signup.php" class="text-dark fw-bold">Sign up</a>\
-            لو عايز\
-        </div>\
+            <p class="small text-muted mb-3">\
+                <i class="fas fa-user-circle me-1"></i>\
+                عندك account؟\
+                <a href="https://madraset-elshamamsa.com/login.php" class="fw-bold">Log in</a>\
+                أو\
+                <a href="https://madraset-elshamamsa.com/signup.php" class="fw-bold">Sign up</a>\
+            </p>\
         ';
     }
     // Case 2: user is logged in
     else {
         // console.log("Rendering logged-in view");
-        const contactFormDislaimerElem = document.getElementById("contact-form-disclaimer");
-        if (contactFormDislaimerElem)
-            contactFormDislaimerElem.innerHTML = '\
-                <p class="text-info">لو الاسم أو ال email مش صح، يا ريت حضرتك تحدّث بياناتك من\
-                    <a href="https://madraset-elshamamsa.com/myAccount.php?q=myInformation">هنا</a>\
-                </p>\
-        ';
-
         if (user.FirstName) {
             let fullName = user.FirstName;
             if (user.LastName) {
@@ -128,6 +116,8 @@ function renderUser(user) {
                 mailElem.classList.add('active');
             }
         }
+
+        renderContactIdentity();
 
         const imagePathElem = document.getElementById("fetch-user-image");
         if (imagePathElem) {
@@ -203,6 +193,28 @@ function renderUser(user) {
             });
         }
     }
+}
+
+// Signed-in visitors don't retype their name and email in the contact form:
+// show them as one quiet line with a link to edit them.
+function renderContactIdentity() {
+    const note = document.getElementById("contact-form-disclaimer");
+    if (!note) return;
+
+    const infoLink = '<a href="https://madraset-elshamamsa.com/myAccount.php?q=myInformation" class="fw-bold">بياناتك</a>';
+    const fields = document.getElementById("contact-form-identity");
+    const name = document.getElementById("form-contact-name")?.value.trim() || "";
+    const mail = document.getElementById("form-contact-email")?.value.trim() || "";
+
+    // The form needs a two-part name and an email. Keep the fields visible if one is missing.
+    if (!fields || !/\S\s+\S/.test(name) || !mail) {
+        note.innerHTML = '<p class="small text-muted mb-3">الاسم و ال email من ' + infoLink + '</p>';
+        return;
+    }
+
+    fields.classList.add("d-none");
+    note.innerHTML = '<p class="small text-muted mb-3"><i class="fas fa-user-circle me-1"></i>'
+        + escapeHTML(name) + ' · <bdi>' + escapeHTML(mail) + '</bdi> (من ' + infoLink + ')</p>';
 }
 
 // Handle Back-Forward Cache (BFCache)

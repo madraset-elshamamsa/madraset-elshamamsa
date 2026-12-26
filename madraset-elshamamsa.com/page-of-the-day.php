@@ -50,6 +50,7 @@
             direction: ltr;
         }
     </style>
+    <link rel="stylesheet" href="/css/coptic-font.css?v=1">
 
 </head>
 

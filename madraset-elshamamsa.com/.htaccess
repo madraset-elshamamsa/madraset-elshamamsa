@@ -83,7 +83,7 @@
 <If "%{REQUEST_URI} =~ m#^/(?:pwa/(?:client|lesson)\.js|js/(?:recent-history\.js|2025/mdb\.umd\.min\.js)|pwa/versioned/(?:client|lesson|recent-history)\.[a-f0-9]{64}\.js)$#">
     ForceType application/javascript
 </If>
-<If "%{REQUEST_URI} =~ m#^/pwa/fonts/cairo-arabic-(?:400|700)\.woff2$#">
+<If "%{REQUEST_URI} =~ m#^/(?:pwa/fonts/cairo-arabic-(?:400|700)|fonts/avva-shenouda-unicode)\.woff2$#">
     ForceType font/woff2
 </If>
 <If "%{REQUEST_URI} == '/apple-touch-icon.webp'">
