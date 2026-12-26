@@ -52,11 +52,17 @@
       pageTopic_bible_2: "أتعلّم منه إيه؟",
       pageTopic_article_1: "إيه أهم النقاط؟",
       pageTopic_article_2: "اشرحها لي ببساطة",
+      pageTopic_verse_1: "معناها إيه؟",
+      pageTopic_verse_2: "إيه التأمل عليها؟",
+      pageTopic_lesson_1: "اشرحه لي ببساطة",
+      pageTopic_lesson_2: "إيه أهم النقاط؟",
+      pageTopic_seneksar_1: "مين قديسين اليوم ده؟",
+      pageTopic_seneksar_2: "إيه اللي حصل في اليوم ده؟",
       followUpLatest: "متابعة على آخر إجابة",
       followUpAction: "متابعة على الإجابة دي",
       followUpCancel: "إلغاء المتابعة",
       followUpNewQuestion: "سؤال جديد",
-      followUpIndependent: "السؤال الجديد مستقل. لو عايز تربطه بإجابة، اضغط متابعة على الإجابة دي.",
+      followUpIndependent: "السؤال الجديد مستقل، إلا لو كان رد قصير زي «اشرح أكتر». لو عايز تربطه بإجابة، اضغط متابعة على الإجابة دي.",
       followUpActive: "متابعة على الإجابة السابقة",
       followUpPlaceholder: "اكتب سؤالك كمتابعة للإجابة اللي فاتت...",
       feedbackLabel: "تقييم الإجابة",
@@ -128,11 +134,17 @@
       pageTopic_bible_2: "What can I learn from it?",
       pageTopic_article_1: "What are the main points?",
       pageTopic_article_2: "Explain it simply",
+      pageTopic_verse_1: "What does it mean?",
+      pageTopic_verse_2: "What is the reflection on it?",
+      pageTopic_lesson_1: "Explain it simply",
+      pageTopic_lesson_2: "What are the main points?",
+      pageTopic_seneksar_1: "Which saints are remembered on this day?",
+      pageTopic_seneksar_2: "What happened on this day?",
       followUpLatest: "Follow up on the last answer",
       followUpAction: "Follow up on this answer",
       followUpCancel: "Cancel follow-up",
       followUpNewQuestion: "New question",
-      followUpIndependent: "A new question is independent. To connect it to an answer, choose Follow up on this answer.",
+      followUpIndependent: "A new question is independent, unless it is a short reply such as “tell me more”. To connect it to an answer, choose Follow up on this answer.",
       followUpActive: "Following up on the previous answer",
       followUpPlaceholder: "Write a follow-up question about the previous answer...",
       feedbackLabel: "Rate this answer",
@@ -194,12 +206,29 @@
     return;
   }
 
+  // True when a message names no topic of its own ("طيب بيقول ايه", "نعم", "tell me more"),
+  // so it only makes sense as a follow-up to the last answer. One topic word makes it independent.
+  const WORDS_WITHOUT_A_TOPIC = new Set((
+    "طيب طب ماشي نعم ايوه ايوا اه اها لا لأ اوك تمام و او يعني معني معناه معناها قصدك تقصد قصده المقصود بمعني " +
+    "ايه اي ليه لماذا ماذا ما مين من ازاي كيف فين اين امتي متي كام هل اللي الذي " +
+    "هو هي هم ده دي دا دول هذا هذه ذلك كده كدا فيه فيها منه منها عنه عنها له لها ليه بيه بيها في عن علي ان " +
+    "بيقول بتقول يقول قال قالت بيحصل حصل بعد بعدها بعدين بعد قبل قبلها " +
+    "عايز عاوز عايزه عاوزه محتاج ممكن اعرف افهم قول قولي قوللي احكي احكيلي اشرح اشرحلي اشرحها اشرحه وضح وضحلي فسر كمل كملي زود زودني " +
+    "كلام كلامك تفاصيل تفصيل توضيح شرح مثال امثله معلومات حاجه حاجات شويه اكتر اكثر كمان تاني تانيه ثاني زياده ايضا بس فقط باختصار ببساطه السبب " +
+    "yes yeah yep ok okay no so and but then also why how what when where who which is are was were does do did it its he she they them him her his this that these those " +
+    "the a an of in on about for to mean means meaning tell me give more please explain elaborate continue go on example examples details detail further again else i want simpler short"
+  ).split(" ").map(normalizeForFollowUp));
+  const MAX_WORDS = 6;
+
   const sessionId = getOrCreateSessionId();
   const assistantDeviceId = getOrCreateDeviceId();
   let conversationId = getOrCreateConversationId();
   let lastResponse = null;
   let activeFollowUp = null;
   let latestFollowUp = null;
+  let isAutomaticFollowUp = false;
+  let automaticFollowUpDismissed = false;
+  let automaticFollowUpTimer = 0;
   let followUpBanner = null;
   let pageTopic = pageTopicFromLink();
   let pageTopicBanner = null;
@@ -239,6 +268,8 @@
     input.setCustomValidity("");
     syncInputHeight();
     updateCharacterCounter();
+    window.clearTimeout(automaticFollowUpTimer);
+    automaticFollowUpTimer = window.setTimeout(syncAutomaticFollowUp, 400);
   });
   updateCharacterCounter();
 
@@ -377,6 +408,9 @@
     }
     input.setCustomValidity("");
 
+    syncAutomaticFollowUp();
+    automaticFollowUpDismissed = false;
+
     // Name the page in the question itself, so the visitor sees what is sent and search can find it.
     if (pageTopic && !activeFollowUp && !message.includes(pageTopic.title)) {
       message += " " + translate("pageTopicSuffix", { title: pageTopic.title });
@@ -417,6 +451,7 @@
         followUp: followUpForRequest,
         pageUrl: pageTopic ? pageTopic.url : window.location.href,
         pageTitle: pageTopic ? pageTopic.title : document.title,
+        isAboutPage: Boolean(pageTopic) && !followUpForRequest,
         locale: currentLocale,
       });
       let response = await postAssistant(requestPayload);
@@ -485,7 +520,12 @@
       conversation_id: input.conversationId,
       message: input.message,
       ...(input.followUp ? { follow_up: input.followUp } : {}),
-      page_context: { url: input.pageUrl, title: input.pageTitle },
+      page_context: {
+        url: input.pageUrl,
+        title: input.pageTitle,
+        // Tells the Worker that the question is about this page, not only sent from it.
+        ...(input.isAboutPage ? { is_subject: true } : {}),
+      },
       locale: input.locale,
     };
   }
@@ -1897,7 +1937,7 @@
     const page = params.get("page") || "";
     return {
       title: title,
-      kind: ["hymn", "bible"].includes(kind) ? kind : "article",
+      kind: ["hymn", "bible", "verse", "lesson", "seneksar"].includes(kind) ? kind : "article",
       url: window.location.origin + (/^\/(?!\/)/.test(page) ? page : "/ask-zico.php"),
     };
   }
@@ -1975,7 +2015,11 @@
     clearButton.setAttribute("aria-label", translate("followUpCancel"));
     clearButton.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i><span>' + escapeHtml(translate("followUpNewQuestion")) + '</span>';
     clearButton.querySelector("span").dataset.aiBetaI18n = "followUpNewQuestion";
-    clearButton.addEventListener("click", clearFollowUpContext);
+    clearButton.addEventListener("click", function () {
+      automaticFollowUpDismissed = isAutomaticFollowUp;
+      clearFollowUpContext();
+      input.focus();
+    });
     followUpBanner.appendChild(clearButton);
 
     form.parentNode.insertBefore(followUpBanner, form);
@@ -2020,12 +2064,50 @@
     }
 
     activeFollowUp = context;
+    isAutomaticFollowUp = false;
     updateFollowUpBanner();
     input.focus();
   }
 
+  // A short reply that names no topic continues the last answer. The banner shows it, and the visitor can cancel.
+  function syncAutomaticFollowUp() {
+    window.clearTimeout(automaticFollowUpTimer);
+    if (isSending || quotaLocked) {
+      return;
+    }
+    if (!input.value.trim()) {
+      automaticFollowUpDismissed = false;
+    }
+    // The first question from a page link is about that page, not an older answer.
+    const isAboutNewPage = pageTopic && !pageTopic.asked;
+    const continuesLastAnswer = !isAboutNewPage && needsLastAnswer(input.value);
+    if (activeFollowUp) {
+      if (isAutomaticFollowUp && !continuesLastAnswer) {
+        clearFollowUpContext();
+      }
+    } else if (latestFollowUp && continuesLastAnswer && !automaticFollowUpDismissed) {
+      activeFollowUp = latestFollowUp;
+      isAutomaticFollowUp = true;
+      updateFollowUpBanner();
+    }
+  }
+
+  function normalizeForFollowUp(value) {
+    return value.normalize("NFKC").toLowerCase()
+      .replace(/[\u064B-\u065F\u0640]/g, "")
+      .replace(/[إأآٱ]/g, "ا").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ى/g, "ي").replace(/ة/g, "ه")
+      .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
+
+  function needsLastAnswer(message) {
+    const words = normalizeForFollowUp(message).split(" ").filter(Boolean);
+    return words.length > 0 && words.length <= MAX_WORDS &&
+      words.every((word) => WORDS_WITHOUT_A_TOPIC.has(word) || (word.startsWith("و") && WORDS_WITHOUT_A_TOPIC.has(word.slice(1))));
+  }
+
   function clearFollowUpContext() {
     activeFollowUp = null;
+    isAutomaticFollowUp = false;
     updateFollowUpBanner();
   }
 

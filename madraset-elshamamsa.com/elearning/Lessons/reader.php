@@ -219,7 +219,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         content="https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=<?php echo $lessonId; ?>" />
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
-    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=18" />
+    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=19" />
     <?php if ($lessonImagePuzzle !== null): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-lesson-image-puzzle.css?v=2" />
     <?php endif; ?>
@@ -227,7 +227,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         <link rel="stylesheet" href="/elearning/css/elearning-priesthood-intro.css?v=3" />
     <?php endif; ?>
     <?php if ($hasCrosswordAssets || $hasLessonQuizTab): ?>
-        <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=9" />
+        <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=10" />
     <?php endif; ?>
     <?php if ($hasAlphaActivity): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-alpha.css?v=1" />

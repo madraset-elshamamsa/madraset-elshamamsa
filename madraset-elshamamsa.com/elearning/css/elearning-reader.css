@@ -458,6 +458,7 @@
 .el-reader-page .chatbot-toggler { animation: none; }
 @media (max-width: 767px) {
     .el-reader-page .chatbot-toggler { bottom: 100px; right: 12px; }
+    .el-reader-page .chatbot-page-link { bottom: 158px; right: 12px; }
     .el-reader-page .chatbot { bottom: 160px; max-height: calc(100dvh - 180px); }
 }
 @media (prefers-reduced-motion: no-preference) {

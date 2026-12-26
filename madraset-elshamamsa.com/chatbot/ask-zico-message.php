@@ -184,6 +184,9 @@ function sanitize_page_context($value): ?array
     if ($title !== null) {
         $context['title'] = $title;
     }
+    if ($url !== null && ($value['is_subject'] ?? null) === true) {
+        $context['is_subject'] = true;
+    }
     return $context ?: null;
 }
 

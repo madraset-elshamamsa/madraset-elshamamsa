@@ -29,6 +29,7 @@ section.container.ai-beta-chat {
   --ai-beta-error-bg: #fff1f1;
   --ai-beta-error-text: #8a1f1f;
 
+  font-family: "CopticUnicode", Cairo, sans-serif;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   max-width: 960px;
