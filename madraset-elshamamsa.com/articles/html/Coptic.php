@@ -58,9 +58,10 @@ $copticPassageIndex = json_decode(file_get_contents(__DIR__ . '/php/coptic-searc
         }
     </style>
 
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-head.php'; ?>
 </head>
 
-<body>
+<body class="home-v2 lib-v2 lv-all">
 
     <header>
         <?php
@@ -69,16 +70,17 @@ $copticPassageIndex = json_decode(file_get_contents(__DIR__ . '/php/coptic-searc
         ?>
     </header>
 
-    <main>
+    <main class="lib-coptic">
         <!-- Start breadcrumb -->
         <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"); ?>
         <!-- End breadcrumb -->
         <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/announcement.php"); ?>
 
         <!-- Start title and description -->
-        <section class="container card mt-1 mb-2">
+        <section class="container card lv-hero mt-1 mb-2">
             <div class="divider-new">
                 <h1 class="text-center mx-3 fw-light"><?php echo $pageShortTitle; ?></h1>
+                <span class="h2-age"><i class="fas fa-child-reaching" aria-hidden="true"></i>كل الأعمار</span>
             </div>
             <div class="row">
                 <div class="col-12 col-lg-10 offset-lg-1">
@@ -339,16 +341,17 @@ $copticPassageIndex = json_decode(file_get_contents(__DIR__ . '/php/coptic-searc
         </div>
 
         <!-- Start Contact Us Section -->
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/home/v2/cast-bishoy.webp?v=1" alt="" loading="lazy">
         <?php
         $stringForContactUs = "إيه رأيك في المنهج و الدروس اللي فيه؟ هل ساعدك تتعلّم قبطي بطريقة سهلة؟ هل خلاك تفهم أكتر ألحان و صلوات الكنيسة و تستمتع بها؟";
         include $_SERVER['DOCUMENT_ROOT'] . '/common/contact-us-form.php'; ?>
         </div>
+        </div>
         <!-- End Contact Us Section-->
 
     </main>
-    <div>
-        <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <!-- SCRIPTS -->
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>

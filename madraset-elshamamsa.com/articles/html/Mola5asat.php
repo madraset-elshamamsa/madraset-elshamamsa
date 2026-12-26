@@ -36,9 +36,10 @@
 
     <link href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" rel="stylesheet">
 
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-head.php'; ?>
 </head>
 
-<body>
+<body class="home-v2 lib-v2 lv-grown">
 
     <header>
         <?php
@@ -47,16 +48,17 @@
         ?>
     </header>
 
-    <main>
+    <main class="lib-kotob">
         <!-- Start breadcrumb -->
         <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"); ?>
         <!-- End breadcrumb -->
         <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/announcement.php"); ?>
 
         <!-- Start title and description -->
-        <section class="container card mt-1 mb-2">
+        <section class="container card lv-hero mt-1 mb-2">
             <div class="divider-new">
                 <h1 class="text-center mx-3 fw-light"><?php echo $pageShortTitle; ?></h1>
+                <span class="h2-age"><i class="fas fa-child-reaching" aria-hidden="true"></i>إعدادي و أكبر</span>
             </div>
             <div class="row">
                 <div class="col-12 col-lg-10 offset-lg-1">
@@ -150,16 +152,17 @@
         </section>
 
         <!-- Start Contact Us Section -->
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/library/v2/cast-fady.webp?v=1" alt="" loading="lazy">
         <?php
         $stringForContactUs = "إيه رأيك في فكرة المكتبة دي و طريقة اختيار و تلخيص الكتب؟ هل قرأت ملخص مفيد و جديد؟ هل الملخص شجّعك على قراءة الكتاب الأصلي و معرفة تفاصيله؟ ...";
         include $_SERVER['DOCUMENT_ROOT'] . '/common/contact-us-form.php'; ?>
         </div>
+        </div>
         <!-- End Contact Us Section-->
 
     </main>
-    <div>
-        <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <!-- SCRIPTS -->
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
