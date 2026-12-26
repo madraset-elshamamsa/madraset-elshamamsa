@@ -25,7 +25,8 @@
 </button>
 <?php
 // Only pages with their own content; lists and personal pages have none of these.
-$zicoPageKind = isset($la7nData) ? 'hymn' : (isset($sefrData) ? 'bible' : (isset($articleData) || isset($cartoonData) ? 'article' : ''));
+// Reflections on hymns load their hymn too, so articles are checked first.
+$zicoPageKind = isset($articleData) || isset($cartoonData) ? 'article' : (isset($sefrData) ? 'bible' : (isset($la7nData) ? 'hymn' : ''));
 if ($zicoPageKind !== '') {
     $zicoPageQuery = http_build_query([
         'about' => $pageShortTitle,
