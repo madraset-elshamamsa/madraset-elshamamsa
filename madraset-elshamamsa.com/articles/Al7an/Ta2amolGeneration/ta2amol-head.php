@@ -112,5 +112,6 @@
             font-size: 1.3rem;
         }
     </style>
+    <link rel="stylesheet" href="/css/coptic-font.css?v=1">
 
 </head>

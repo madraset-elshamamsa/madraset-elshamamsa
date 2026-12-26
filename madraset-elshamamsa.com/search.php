@@ -418,6 +418,7 @@
             color: #9e9e9e !important;
         }
     </style>
+    <link rel="stylesheet" href="/css/coptic-font.css?v=1">
 
 </head>
 
