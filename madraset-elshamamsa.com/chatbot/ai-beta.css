@@ -207,6 +207,26 @@ section.container.ai-beta-chat {
   font-size: 0.92rem;
 }
 
+.ai-beta-page-topic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  padding: 0.55rem 1rem;
+  border-top: 1px solid var(--ai-beta-border);
+  background: var(--ai-beta-link-bg);
+  font-size: 0.9rem;
+}
+
+.ai-beta-page-topic .ai-beta-suggested-link {
+  border: 0;
+}
+
+.ai-beta-page-topic-title {
+  flex: 1 1 calc(100% - 3.5rem);
+  min-width: 0;
+}
+
 .ai-beta-follow-up-context[hidden] {
   display: none;
 }

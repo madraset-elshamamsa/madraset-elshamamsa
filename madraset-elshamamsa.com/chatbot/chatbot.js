@@ -15,7 +15,10 @@ if (!window.__chatbotInitialized &&
     const sendChatBtn = document.querySelector(".chat-input span");
     const zicoAvatarUrl = "https://assets.madraset-elshamamsa.com/images/chatbot/ZicoAvatarSmall.png";
 
+    const pageLink = document.querySelector(".chatbot-page-link");
+
     document.body.append(chatbotToggler, chatbot);
+    if (pageLink) chatbotToggler.before(pageLink);
 
     let userMessage = null;
     let userChoiceId = 0;

@@ -64,6 +64,35 @@ body.show-chatbot .chatbot-toggler-close {
   opacity: 1;
 }
 
+/* Label above the launcher: ask the AI chat about the open page */
+.chatbot-page-link {
+  position: fixed;
+  right: 35px;
+  bottom: 88px;
+  padding: 4px 10px;
+  border: 1px solid #386bc0;
+  border-radius: 12px 12px 2px 12px;
+  background: #fff;
+  color: #2f5ca6;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  z-index: 1000000;
+}
+
+.chatbot-page-link:hover,
+.chatbot-page-link:focus-visible {
+  background: #386bc0;
+  color: #fff;
+}
+
+body.show-chatbot .chatbot-page-link,
+body.focus-mode .chatbot-page-link {
+  display: none;
+}
+
 /***/
 
 /***/
@@ -288,6 +317,11 @@ body.show-chatbot .chatbot {
   .chatbot-toggler {
     right: 20px;
     bottom: 20px;
+  }
+
+  .chatbot-page-link {
+    right: 20px;
+    bottom: 78px;
   }
 
   .chatbot {
