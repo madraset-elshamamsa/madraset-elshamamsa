@@ -155,6 +155,7 @@ $zicoAvatarUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/ZicoAvat
     echo '<meta name="description" content="' . esc($pageDescription) . '">'; ?>
     <meta property="og:url" content="https://madraset-elshamamsa.com/ask-zico.php" />
     <meta property="og:image" content="https://assets.madraset-elshamamsa.com/images/chatbot/ZicoAvatarFull.png" />
+    <link rel="stylesheet" href="/css/coptic-font.css?v=1">
     <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/chatbot/ai-beta.css?v=<?php echo ASSISTANT_ASSET_REVISION; ?>">
 </head>
 
