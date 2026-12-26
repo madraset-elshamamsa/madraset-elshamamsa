@@ -95,8 +95,121 @@ function elearning_hymn_abbreviation_markup(string $text): string
     return $markup;
 }
 
+// Complete rows reviewed against the 2026-2027 books (2026-12-24). In the book font
+// '=' bars the next letter, '~' puts a dot over it, and _119 / 9(((({{ / 98 have no
+// visible glyph. Keyed by hymn, then row index: [stored row, display row]. A row that
+// no longer matches its stored text is left to the converter.
+const ELEARNING_HYMN_REVIEWED_ROWS = [
+    112 => [ // L2-Primary-1&2_v5 PDF58
+        2 => [
+            '#panoc ictin : o pat3r 0vcavrin 0epen0ebic : I=3=c `nepovranion : tov Pnevma tov ajio',
+            'Ⲏⲡⲁⲛⲟⲥ ⲓⲥⲧⲓⲛ : ⲟ ⲡⲁⲧⲏⲣ ⲑⲩⲥⲁⲩⲣⲓⲛ ⲑⲉⲡⲉⲛⲑⲉⲃⲓⲥ : Ⲓⲏ̅ⲥ̅ ⲛ̀ⲉⲡⲟⲩⲣⲁⲛⲓⲟⲛ : ⲧⲟⲩ Ⲡⲛⲉⲩⲙⲁ ⲧⲟⲩ ⲁⲅⲓⲟ',
+        ],
+    ],
+    151 => [ // L2-Primary-1&2_v5 PDF61
+        1 => [
+            '`Kacmarwovt al30wc nem Pekiwt `n`aja0oc nem Pi`pnevma =e=0=v ge ak`i akcw5 `mmon nai nan',
+            'Ⲕ̀ⲁⲥⲙⲁⲣⲱⲟⲩⲧ ⲁⲗⲏⲑⲱⲥ ⲛⲉⲙ Ⲡⲉⲕⲓⲱⲧ ⲛ̀ⲁ̀ⲅⲁⲑⲟⲥ ⲛⲉⲙ Ⲡⲓⲡ̀ⲛⲉⲩⲙⲁ ⲉ̅ⲑ̅ⲩ̅ ϫⲉ ⲁⲕⲓ̀ ⲁⲕⲥⲱϯ ⲙ̀ⲙⲟⲛ ⲛⲁⲓ ⲛⲁⲛ',
+        ],
+    ],
+    111 => [ // L2-Primary-1&2_v5 PDF66
+        4 => [
+            '`$na0el3l `nge Iakwb : `4naovno4 `nge piI=c=l',
+            'Ϥ̀ⲛⲁⲑⲉⲗⲏⲗ ⲛ̀ϫⲉ Ⲓⲁⲕⲱⲃ : ϥ̀ⲛⲁⲟⲩⲛⲟϥ ⲛ̀ϫⲉ ⲡⲓⲒⲥ̅ⲗ̅',
+        ],
+    ],
+    28 => [ // L3-Primary-3&4_v4 PDF74
+        1 => [
+            '= A=l A=l A=l A=l : I_119=3c P=xc `P23ri `mf5 : `f3etavmac4 : qen B30leem',
+            'Ⲁⲗ̅ Ⲁⲗ̅ Ⲁⲗ̅ Ⲁⲗ̅ : Ⲓⲏ̅ⲥ Ⲡⲭ̅ⲥ Ⲡ̀ϣⲏⲣⲓ ⲙ̀ⲫϯ : ⲫ̀ⲏⲉⲧⲁⲩⲙⲁⲥϥ : ϧⲉⲛ Ⲃⲏⲑⲗⲉⲉⲙ',
+        ],
+    ],
+    79 => [ // L3-Primary-3&4_v4 PDF81
+        0 => [
+            'Apensoic I_119=3c P=xc f3`etac mac4 `nge 5par0enoc : qen B30leem `nte 5Iovde`a kata ni`cm3 `m`prof3tikon',
+            'Ⲁⲡⲉⲛϭⲟⲓⲥ Ⲓⲏ̅ⲥ Ⲡⲭ̅ⲥ ⲫⲏⲉ̀ⲧⲁⲥ ⲙⲁⲥϥ ⲛ̀ϫⲉ ϯⲡⲁⲣⲑⲉⲛⲟⲥ : ϧⲉⲛ Ⲃⲏⲑⲗⲉⲉⲙ ⲛ̀ⲧⲉ ϯⲒⲟⲩⲇⲉⲁ̀ ⲕⲁⲧⲁ ⲛⲓⲥ̀ⲙⲏ ⲙ̀ⲡ̀ⲣⲟⲫⲏⲧⲓⲕⲟⲛ',
+        ],
+        1 => [
+            'Nixerovbim nem niCerafim ni`ajjeloc nem ni`arx3`ajjeloc ni`ctratia nem ni`e987ovci`a ni`0ronoc nimetsoic nigom',
+            'Ⲛⲓⲭⲉⲣⲟⲩⲃⲓⲙ ⲛⲉⲙ ⲛⲓⲤⲉⲣⲁⲫⲓⲙ ⲛⲓⲁ̀ⲅⲅⲉⲗⲟⲥ ⲛⲉⲙ ⲛⲓⲁ̀ⲣⲭⲏⲁ̀ⲅⲅⲉⲗⲟⲥ ⲛⲓⲥ̀ⲧⲣⲁⲧⲓⲁ ⲛⲉⲙ ⲛⲓⲉ̀ⲝⲟⲩⲥⲓⲁ̀ ⲛⲓⲑ̀ⲣⲟⲛⲟⲥ ⲛⲓⲙⲉⲧϭⲟⲓⲥ ⲛⲓϫⲟⲙ',
+        ],
+    ],
+    130 => [ // L3-Primary-3&4_v4 PDF92
+        1 => [
+            'A=l =a=l =a=l 9(((({{ `cmov `enicit nem nicim',
+            'Ⲁⲗ̅ ⲁ̅ⲗ̅ ⲁ̅ⲗ̅ ⲥ̀ⲙⲟⲩ ⲉ̀ⲛⲓⲥⲓⲧ ⲛⲉⲙ ⲛⲓⲥⲓⲙ',
+        ],
+    ],
+    179 => [ // L4-Primary-5&6_v5 PDF80-81
+        3 => [
+            'Fara`w nem ne4harma:' . "\n" . 'avwmc `epec3t:' . "\n" . 'nen23ri `mP=c=l:' . "\n" . 'averginior `m`fiom',
+            'Ⲫⲁⲣⲁⲱ̀ ⲛⲉⲙ ⲛⲉϥϩⲁⲣⲙⲁ:' . "\n" . 'ⲁⲩⲱⲙⲥ ⲉ̀ⲡⲉⲥⲏⲧ:' . "\n" . 'ⲛⲉⲛϣⲏⲣⲓ ⲙ̀Ⲡⲥ̅ⲗ̅:' . "\n" . 'ⲁⲩⲉⲣϫⲓⲛⲓⲟⲣ ⲙ̀ⲫ̀ⲓⲟⲙ',
+        ],
+        7 => [
+            'Hiten niprecbia:' . "\n" . '`nte 50e`otokoc =e=0=v Maria:' . "\n" . 'Pu ari`hmot nan:' . "\n" . '`mpixw `ebol `nte nennobi',
+            'Ϩⲓⲧⲉⲛ ⲛⲓⲡⲣⲉⲥⲃⲓⲁ:' . "\n" . 'ⲛ̀ⲧⲉ ϯⲑⲉⲟ̀ⲧⲟⲕⲟⲥ ⲉ̅ⲑ̅ⲩ̅ Ⲙⲁⲣⲓⲁ:' . "\n" . 'Ⲡ⳪ ⲁⲣⲓϩ̀ⲙⲟⲧ ⲛⲁⲛ:' . "\n" . 'ⲙ̀ⲡⲓⲭⲱ ⲉ̀ⲃⲟⲗ ⲛ̀ⲧⲉ ⲛⲉⲛⲛⲟⲃⲓ',
+        ],
+        8 => [
+            'Tenovw2t `mmok `w P=x=c:' . "\n" . 'nem Pekiwt `n`aja0oc:' . "\n" . 'nem P=p=n=a =e=0=v:' . "\n" . 'ge ak`i akcw5 `mmon',
+            'Ⲧⲉⲛⲟⲩⲱϣⲧ ⲙ̀ⲙⲟⲕ ⲱ̀ Ⲡⲭ̅ⲥ̅:' . "\n" . 'ⲛⲉⲙ Ⲡⲉⲕⲓⲱⲧ ⲛ̀ⲁ̀ⲅⲁⲑⲟⲥ:' . "\n" . 'ⲛⲉⲙ Ⲡⲡ̅ⲛ̅ⲁ̅ ⲉ̅ⲑ̅ⲩ̅:' . "\n" . 'ϫⲉ ⲁⲕⲓ̀ ⲁⲕⲥⲱϯ ⲙ̀ⲙⲟⲛ',
+        ],
+    ],
+    90 => [ // L4-Primary-5&6_v5 PDF89-90
+        1 => [
+            'P23ri `mF5 qen ovme0mi : a4sicar7 qen 5par0enoc : acmici `mmo4 a4cw5 `mmon a4xa nenn~obi nan `ebol',
+            'Ⲡϣⲏⲣⲓ ⲙ̀Ⲫϯ ϧⲉⲛ ⲟⲩⲙⲉⲑⲙⲓ : ⲁϥϭⲓⲥⲁⲣⲝ ϧⲉⲛ ϯⲡⲁⲣⲑⲉⲛⲟⲥ : ⲁⲥⲙⲓⲥⲓ ⲙ̀ⲙⲟϥ ⲁϥⲥⲱϯ ⲙ̀ⲙⲟⲛ ⲁϥⲭⲁ ⲛⲉⲛⲛⲟ̇ⲃⲓ ⲛⲁⲛ ⲉ̀ⲃⲟⲗ',
+        ],
+        2 => [
+            '`Aregem ov`hmot ~w tai2elet :hanm32 avcagi `epetai`o ge apiloj~oc `nte `fiwt:` i a4sicar7 `ebol `nq35',
+            'Ⲁ̀ⲣⲉϫⲉⲙ ⲟⲩϩ̀ⲙⲟⲧ ⲱ̇ ⲧⲁⲓϣⲉⲗⲉⲧ :ϩⲁⲛⲙⲏϣ ⲁⲩⲥⲁϫⲓ ⲉ̀ⲡⲉⲧⲁⲓⲟ̀ ϫⲉ ⲁⲡⲓⲗⲟⲅⲟ̇ⲥ ⲛ̀ⲧⲉ ⲫ̀ⲓⲱⲧ: ⲓ̀ ⲁϥϭⲓⲥⲁⲣⲝ ⲉ̀ⲃⲟⲗ ⲛ̀ϧⲏϯ',
+        ],
+        7 => [
+            'Aresici `ehote `tfe tetai3ovt `ehote `pkahi nem c~wnt niben `ete `nq3t4 ge areermav `mpire4cwnt',
+            'Ⲁⲣⲉϭⲓⲥⲓ ⲉ̀ϩⲟⲧⲉ ⲧ̀ⲫⲉ ⲧⲉⲧⲁⲓⲏⲟⲩⲧ ⲉ̀ϩⲟⲧⲉ ⲡ̀ⲕⲁϩⲓ ⲛⲉⲙ ⲥⲱ̇ⲛⲧ ⲛⲓⲃⲉⲛ ⲉ̀ⲧⲉ ⲛ̀ϧⲏⲧϥ ϫⲉ ⲁⲣⲉⲉⲣⲙⲁⲩ ⲙ̀ⲡⲓⲣⲉϥⲥⲱⲛⲧ',
+        ],
+        8 => [
+            '`N0o jar `al30wc pima `n2elet `nka0aroc `nte P=x=c pinvmfiockata ni`cm3 `m`prof3tikon',
+            'Ⲛ̀ⲑⲟ ⲅⲁⲣ ⲁ̀ⲗⲏⲑⲱⲥ ⲡⲓⲙⲁ ⲛ̀ϣⲉⲗⲉⲧ ⲛ̀ⲕⲁⲑⲁⲣⲟⲥ ⲛ̀ⲧⲉ Ⲡⲭ̅ⲥ̅ ⲡⲓⲛⲩⲙⲫⲓⲟⲥⲕⲁⲧⲁ ⲛⲓⲥ̀ⲙⲏ ⲙ̀ⲡ̀ⲣⲟⲫⲏⲧⲓⲕⲟⲛ',
+        ],
+        9 => [
+            'Ari `precbevin `e`hr3i `egwn ~w tenu `nn3b t3ren 50e`otokoc Mari`a `0mav `nI=3=c P=x=c `nte4xa nenn~obi nan `ebol',
+            'Ⲁⲣⲓ ⲡ̀ⲣⲉⲥⲃⲉⲩⲓⲛ ⲉ̀ϩ̀ⲣⲏⲓ ⲉ̀ϫⲱⲛ ⲱ̇ ⲧⲉⲛ⳪ ⲛ̀ⲛⲏⲃ ⲧⲏⲣⲉⲛ ϯⲑⲉⲟ̀ⲧⲟⲕⲟⲥ Ⲙⲁⲣⲓⲁ̀ ⲑ̀ⲙⲁⲩ ⲛ̀Ⲓⲏ̅ⲥ̅ Ⲡⲭ̅ⲥ̅ ⲛ̀ⲧⲉϥⲭⲁ ⲛⲉⲛⲛⲟ̇ⲃⲓ ⲛⲁⲛ ⲉ̀ⲃⲟⲗ',
+        ],
+    ],
+    65 => [ // L4-Primary-5&6_v5 PDF106-108
+        0 => [
+            'A P=xc pennov5 : twn4 `ebol qen n3e0mwovt : `n0o4 pe `t`aparx3 : `nte n3`etavenkot',
+            'Ⲁ Ⲡⲭ̅ⲥ ⲡⲉⲛⲛⲟⲩϯ : ⲧⲱⲛϥ ⲉ̀ⲃⲟⲗ ϧⲉⲛ ⲛⲏⲉⲑⲙⲱⲟⲩⲧ : ⲛ̀ⲑⲟϥ ⲡⲉ ⲧ̀ⲁ̀ⲡⲁⲣⲭⲏ : ⲛ̀ⲧⲉ ⲛⲏⲉ̀ⲧⲁⲩⲉⲛⲕⲟⲧ',
+        ],
+        2 => [
+            'Loipon avxa4 qen pi`mhav : kata ni`cm3i `m`prof3tikon : qen pimah =j `n`ehoov : P=x=c anect3 eknekrwn',
+            'Ⲗⲟⲓⲡⲟⲛ ⲁⲩⲭⲁϥ ϧⲉⲛ ⲡⲓⲙ̀ϩⲁⲩ : ⲕⲁⲧⲁ ⲛⲓⲥ̀ⲙⲏⲓ ⲙ̀ⲡ̀ⲣⲟⲫⲏⲧⲓⲕⲟⲛ : ϧⲉⲛ ⲡⲓⲙⲁϩ ⲅ̅ ⲛ̀ⲉ̀ϩⲟⲟⲩ : Ⲡⲭ̅ⲥ̅ ⲁⲛⲉⲥⲧⲏ ⲉⲕⲛⲉⲕⲣⲱⲛ',
+        ],
+        4 => [
+            'Xere ne maria qen ov xere e4ovab : xere ne Maria : `0mav `mf3 =e=0=v',
+            'Ⲭⲉⲣⲉ ⲛⲉ ⲙⲁⲣⲓⲁ ϧⲉⲛ ⲟⲩ ⲭⲉⲣⲉ ⲉϥⲟⲩⲁⲃ : ⲭⲉⲣⲉ ⲛⲉ Ⲙⲁⲣⲓⲁ : ⲑ̀ⲙⲁⲩ ⲙ̀ⲫⲏ ⲉ̅ⲑ̅ⲩ̅',
+        ],
+        7 => [
+            'I=3=c P=x=c `nca4 nem foov : `n0o4 `n0o4 pe nem 2a `eneh : qen ovhvpoctacic `novwt : tenovw2t ``mmo4 ten5wovna4',
+            'Ⲓⲏ̅ⲥ̅ Ⲡⲭ̅ⲥ̅ ⲛ̀ⲥⲁϥ ⲛⲉⲙ ⲫⲟⲟⲩ : ⲛ̀ⲑⲟϥ ⲛ̀ⲑⲟϥ ⲡⲉ ⲛⲉⲙ ϣⲁ ⲉ̀ⲛⲉϩ : ϧⲉⲛ ⲟⲩϩⲩⲡⲟⲥⲧⲁⲥⲓⲥ ⲛ̀ⲟⲩⲱⲧ : ⲧⲉⲛⲟⲩⲱϣⲧ ⲙ̀ⲙⲟϥ ⲧⲉⲛϯⲱⲟⲩⲛⲁϥ',
+        ],
+        12 => [
+            'Tenovw2t `mmok w P=xc nem pekiwt `naja0oc : nem pipnevma e0ovab : ge ak tonk akcw5 `mmon',
+            'Ⲧⲉⲛⲟⲩⲱϣⲧ ⲙ̀ⲙⲟⲕ ⲱ Ⲡⲭ̅ⲥ ⲛⲉⲙ ⲡⲉⲕⲓⲱⲧ ⲛ̀ⲁⲅⲁⲑⲟⲥ : ⲛⲉⲙ ⲡⲓⲡⲛⲉⲩⲙⲁ ⲉⲑⲟⲩⲁⲃ : ϫⲉ ⲁⲕ ⲧⲟⲛⲕ ⲁⲕⲥⲱϯ ⲙ̀ⲙⲟⲛ',
+        ],
+    ],
+];
+
 function elearning_hymn_reviewed_coptic_rows(int $hymnId, array $rows): array
 {
+    if (isset(ELEARNING_HYMN_REVIEWED_ROWS[$hymnId])) {
+        foreach (ELEARNING_HYMN_REVIEWED_ROWS[$hymnId] as $index => [$stored, $display]) {
+            if (isset($rows[$index]) && elearning_normalize_source_breaks($rows[$index]) === $stored) {
+                $rows[$index] = $display;
+            }
+        }
+        return $rows;
+    }
 
     // Reader1147 / hymn5: L1-KG_v2.pdf / PDF49 / printed48, reviewed2026-10-22.
     // Compare the complete converted passage captured from the actual reader before

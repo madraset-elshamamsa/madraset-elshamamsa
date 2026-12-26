@@ -1544,13 +1544,24 @@
       return data;
     }
 
+    const searchAction = { type: "navigate_to_url", label: translate("searchSite"), url: "/search.php" };
+    // Without sources, the reply asks what the visitor meant and may suggest a page.
+    if (data.answer && !(data.citations || []).length) {
+      return {
+        ...data,
+        unanswered: true,
+        citations: [],
+        suggested_actions: (data.suggested_actions || []).concat(searchAction),
+      };
+    }
+
     // Sources attached to an unanswered question are only nearest matches, often unrelated.
     return {
       ...data,
       unanswered: true,
       answer: translate("unansweredMessage"),
       citations: [],
-      suggested_actions: [{ type: "navigate_to_url", label: translate("searchSite"), url: "/search.php" }],
+      suggested_actions: [searchAction],
     };
   }
 
