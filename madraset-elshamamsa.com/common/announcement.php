@@ -25,13 +25,33 @@
 </button>
 <?php
 // Only pages with their own content; lists and personal pages have none of these.
+$zicoPageKind = '';
+$zicoPageTitle = $pageShortTitle ?? '';
+$zicoPagePath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 // Reflections on hymns load their hymn too, so articles are checked first.
-$zicoPageKind = isset($articleData) || isset($cartoonData) ? 'article' : (isset($sefrData) ? 'bible' : (isset($la7nData) ? 'hymn' : ''));
+if (isset($articleData) || isset($cartoonData)) {
+    $zicoPageKind = 'article';
+} elseif (isset($sefrData)) {
+    $zicoPageKind = 'bible';
+} elseif (isset($la7nData)) {
+    $zicoPageKind = 'hymn';
+} elseif (($libraryContainer ?? '') === 'Verses' && isset($verseId)) {
+    $zicoPageKind = 'verse';
+    $zicoPagePath .= '?id=' . (int) $verseId;
+} elseif (isset($lessonId, $lesson['name'])) {
+    $zicoPageKind = 'lesson';
+    $zicoPageTitle = $lesson['name'];
+    $zicoPagePath .= '?id=' . (int) $lessonId;
+} elseif ($zicoPagePath === '/Seneksar.php' && isset($rowSeneksar['DateEbty'], $rowSeneksar['ID'])) {
+    $zicoPageKind = 'seneksar';
+    $zicoPageTitle = 'سنكسار ' . trim($rowSeneksar['DateEbty']);
+    $zicoPagePath .= '?q=' . (int) $rowSeneksar['ID'];
+}
 if ($zicoPageKind !== '') {
     $zicoPageQuery = http_build_query([
-        'about' => $pageShortTitle,
+        'about' => $zicoPageTitle,
         'kind' => $zicoPageKind,
-        'page' => parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH),
+        'page' => $zicoPagePath,
     ]);
     ?>
     <a class="chatbot-page-link d-print-none" dir="rtl" href="/ask-zico.php?<?php echo esc($zicoPageQuery); ?>">اسألني عن الصفحة دي</a>

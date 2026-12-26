@@ -227,7 +227,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         <link rel="stylesheet" href="/elearning/css/elearning-priesthood-intro.css?v=3" />
     <?php endif; ?>
     <?php if ($hasCrosswordAssets || $hasLessonQuizTab): ?>
-        <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=9" />
+        <link rel="stylesheet" href="/elearning/css/elearning-lesson-crossword.css?v=10" />
     <?php endif; ?>
     <?php if ($hasAlphaActivity): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-alpha.css?v=1" />

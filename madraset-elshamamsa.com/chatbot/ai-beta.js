@@ -52,6 +52,12 @@
       pageTopic_bible_2: "أتعلّم منه إيه؟",
       pageTopic_article_1: "إيه أهم النقاط؟",
       pageTopic_article_2: "اشرحها لي ببساطة",
+      pageTopic_verse_1: "معناها إيه؟",
+      pageTopic_verse_2: "إيه التأمل عليها؟",
+      pageTopic_lesson_1: "اشرحه لي ببساطة",
+      pageTopic_lesson_2: "إيه أهم النقاط؟",
+      pageTopic_seneksar_1: "مين قديسين اليوم ده؟",
+      pageTopic_seneksar_2: "إيه اللي حصل في اليوم ده؟",
       followUpLatest: "متابعة على آخر إجابة",
       followUpAction: "متابعة على الإجابة دي",
       followUpCancel: "إلغاء المتابعة",
@@ -128,6 +134,12 @@
       pageTopic_bible_2: "What can I learn from it?",
       pageTopic_article_1: "What are the main points?",
       pageTopic_article_2: "Explain it simply",
+      pageTopic_verse_1: "What does it mean?",
+      pageTopic_verse_2: "What is the reflection on it?",
+      pageTopic_lesson_1: "Explain it simply",
+      pageTopic_lesson_2: "What are the main points?",
+      pageTopic_seneksar_1: "Which saints are remembered on this day?",
+      pageTopic_seneksar_2: "What happened on this day?",
       followUpLatest: "Follow up on the last answer",
       followUpAction: "Follow up on this answer",
       followUpCancel: "Cancel follow-up",
@@ -1897,7 +1909,7 @@
     const page = params.get("page") || "";
     return {
       title: title,
-      kind: ["hymn", "bible"].includes(kind) ? kind : "article",
+      kind: ["hymn", "bible", "verse", "lesson", "seneksar"].includes(kind) ? kind : "article",
       url: window.location.origin + (/^\/(?!\/)/.test(page) ? page : "/ask-zico.php"),
     };
   }
