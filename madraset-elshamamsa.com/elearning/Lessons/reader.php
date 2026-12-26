@@ -219,7 +219,7 @@ $hasCopticContent = $copticWritingActivity !== null || preg_match('/[\x{2C80}-\x
         content="https://madraset-elshamamsa.com/elearning/Lessons/reader.php?id=<?php echo $lessonId; ?>" />
 
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/elearning/css/elearning.css?v=6" />
-    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=18" />
+    <link rel="stylesheet" href="/elearning/css/elearning-reader.css?v=19" />
     <?php if ($lessonImagePuzzle !== null): ?>
         <link rel="stylesheet" href="/elearning/css/elearning-lesson-image-puzzle.css?v=2" />
     <?php endif; ?>
