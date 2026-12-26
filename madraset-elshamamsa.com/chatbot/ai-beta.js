@@ -451,6 +451,7 @@
         followUp: followUpForRequest,
         pageUrl: pageTopic ? pageTopic.url : window.location.href,
         pageTitle: pageTopic ? pageTopic.title : document.title,
+        isAboutPage: Boolean(pageTopic) && !followUpForRequest,
         locale: currentLocale,
       });
       let response = await postAssistant(requestPayload);
@@ -519,7 +520,12 @@
       conversation_id: input.conversationId,
       message: input.message,
       ...(input.followUp ? { follow_up: input.followUp } : {}),
-      page_context: { url: input.pageUrl, title: input.pageTitle },
+      page_context: {
+        url: input.pageUrl,
+        title: input.pageTitle,
+        // Tells the Worker that the question is about this page, not only sent from it.
+        ...(input.isAboutPage ? { is_subject: true } : {}),
+      },
       locale: input.locale,
     };
   }
