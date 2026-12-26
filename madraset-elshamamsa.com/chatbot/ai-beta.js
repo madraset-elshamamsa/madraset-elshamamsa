@@ -26,6 +26,8 @@
       sourcesTitle: "المصادر",
       sourceFallback: "مصدر",
       openSource: "افتح المصدر",
+      hymnPdf: "كلمات اللحن PDF",
+      hymnMoreRecordings: "باقي التسجيلات",
       handoverMain: "ابعت سؤالي لخادم",
       handoverOption: "عايز رد من خادم؟",
       handoverIntro: "خادم من المدرسة هيشوف سؤالك ويرد عليك على الإيميل.",
@@ -108,6 +110,8 @@
       sourcesTitle: "Sources",
       sourceFallback: "Source",
       openSource: "Open source",
+      hymnPdf: "Hymn lyrics PDF",
+      hymnMoreRecordings: "More recordings",
       handoverMain: "Send my question to a servant",
       handoverOption: "Want a servant to reply?",
       handoverIntro: "A servant from the school will read your question and reply by email.",
@@ -1857,6 +1861,7 @@
     title.textContent = translate("sourcesTitle");
     section.appendChild(title);
 
+    let hymnCount = 0;
     citations.slice(0, 4).forEach(function (citation) {
       if (!citation || !citation.url) {
         return;
@@ -1882,9 +1887,90 @@
       }
 
       section.appendChild(link);
+      const hymnPage = hymnPageFromUrl(citation.url);
+      if (hymnPage && hymnCount < 2) {
+        hymnCount += 1;
+        void appendHymnMedia(link, hymnPage, citation);
+      }
     });
 
     return section;
+  }
+
+  function hymnPageFromUrl(value) {
+    try {
+      const url = new URL(value, window.location.href);
+      return url.hostname === "madraset-elshamamsa.com" && /^\/al7an\/php\/.+\.php$/.test(url.pathname) ? url.pathname : null;
+    } catch (_error) {
+      return null;
+    }
+  }
+
+  // An answer stays complete without its recordings, so a failed request adds nothing.
+  async function appendHymnMedia(link, hymnPage, citation) {
+    let media;
+    try {
+      const response = await fetch("/chatbot/hymn-media.php?page=" + encodeURIComponent(hymnPage));
+      if (!response.ok) {
+        return;
+      }
+      media = await response.json();
+    } catch (_error) {
+      return;
+    }
+    const recordings = Array.isArray(media.recordings) ? media.recordings : [];
+    if (!recordings.length && !media.pdf) {
+      return;
+    }
+
+    const block = createElement("div", "ai-beta-hymn-media");
+    recordings.slice(0, 2).forEach(function (recording) {
+      const label = createElement("span", "");
+      label.textContent = recording.label;
+      const player = document.createElement("audio");
+      player.controls = true;
+      player.preload = "none";
+      player.src = recording.src;
+      player.setAttribute("aria-label", (citation.title || "") + " - " + recording.label);
+      player.addEventListener("play", pauseOtherRecordings);
+      player.addEventListener("error", function () {
+        label.remove();
+        player.remove();
+      });
+      block.append(label, player);
+    });
+
+    const links = createElement("div", "ai-beta-hymn-links");
+    if (media.pdf) {
+      links.appendChild(hymnLink(media.pdf, "hymnPdf", "fa-file-pdf"));
+    }
+    if (recordings.length > 2) {
+      links.appendChild(hymnLink(citation.url, "hymnMoreRecordings", "fa-headphones"));
+    }
+    block.appendChild(links);
+    link.after(block);
+  }
+
+  function hymnLink(url, messageKey, iconClass) {
+    const link = createElement("a", "ai-beta-suggested-link");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    const icon = createElement("i", "fas " + iconClass + " me-1");
+    icon.setAttribute("aria-hidden", "true");
+    const text = createElement("span", "");
+    text.dataset.aiBetaI18n = messageKey;
+    text.textContent = translate(messageKey);
+    link.append(icon, text);
+    return link;
+  }
+
+  function pauseOtherRecordings(event) {
+    document.querySelectorAll(".ai-beta-hymn-media audio").forEach(function (player) {
+      if (player !== event.currentTarget) {
+        player.pause();
+      }
+    });
   }
 
   function renderSuggestedActions(actions, options) {
