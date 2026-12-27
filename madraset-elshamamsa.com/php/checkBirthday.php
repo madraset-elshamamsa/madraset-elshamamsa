@@ -3,9 +3,9 @@
 include("Config.php");
 include("resend/send-mail.php");
 
-// Get tomorrow's date
-$today = date("Y-m-d");
-$tomorrow = date('m-d', strtotime($today . ' +1 day'));
+// Greetings go out a day early. Use the birthday date for both the query and the design.
+$birthday = new DateTimeImmutable('tomorrow');
+$tomorrow = $birthday->format('m-d');
 echo $tomorrow . "\r\n";
 
 // Get name, birth date, and e-mail from DB where their birthday is tomorrow
@@ -15,10 +15,17 @@ $result = $db->query($sql);
 echo $result->num_rows . "\r\n";
 
 if ($result->num_rows > 0) {
+    $template = $birthday->format('Y-m-d') < '2027-01-01'
+        ? 'birthdayTemplate-2026.html'
+        : 'birthdayTemplate.html';
+    $message = file_get_contents(__DIR__ . '/' . $template);
+    if ($message === false || trim($message) === '') {
+        throw new RuntimeException("Missing or empty birthday template: $template");
+    }
+
     while ($row = $result->fetch_assoc()) {
         // Customize and send them mails if this is the case
         $subject = "  🎉 Happy Birthday, " . $row['FirstName'] . "! 🎂 ";
-        $message = file_get_contents("./birthdayTemplate.html", true);
         $recipient = $row['Mail'];
         if ($recipient) {
             // Send mail

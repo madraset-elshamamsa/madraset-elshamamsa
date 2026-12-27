@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>سنة جديدة سعيدة 🎉</title>
+
+    <style type="text/css">
+      @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap");
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Cairo", "Tahoma", sans-serif;
+        width: 100%;
+        background: linear-gradient(
+          135deg,
+          #e8f4f8 0%,
+          #d4e9f7 50%,
+          #c0dff5 100%
+        );
+        background-attachment: fixed;
+        margin: 0;
+        padding: 20px 0;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      .email-wrapper {
+        max-width: 600px;
+        margin: 0 auto;
+        background: #ffffff;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      /* Header with gradient */
+      .header {
+        background: linear-gradient(
+          135deg,
+          #1e5a8e 0%,
+          #2a6ba8 50%,
+          #3d7fc2 100%
+        );
+        padding: 40px 20px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .header::before {
+        content: "🎈";
+        position: absolute;
+        top: 10px;
+        left: 20px;
+        font-size: 30px;
+        animation: sparkle 2s infinite;
+      }
+
+      .header::after {
+        content: "🎊";
+        position: absolute;
+        top: 10px;
+        right: 20px;
+        font-size: 30px;
+        animation: sparkle 2s infinite 1s;
+      }
+
+      @keyframes sparkle {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+
+        50% {
+          opacity: 0.5;
+          transform: scale(1.2);
+        }
+      }
+
+      .header h1 {
+        margin: 0;
+        color: #ffffff;
+        font-size: 32px;
+        font-weight: 800;
+        text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+      }
+
+      /* Content area */
+      .content {
+        padding: 0;
+        background: #ffffff;
+      }
+
+      /* Image section */
+      .image-section {
+        width: 100%;
+        text-align: center;
+        background: linear-gradient(to bottom, #ffffff 0%, #f0f8ff 100%);
+        padding: 30px 0;
+      }
+
+      .birthday-image {
+        max-width: 100%;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+        border-radius: 12px;
+      }
+
+      /* Decorative divider */
+      .divider {
+        width: 60px;
+        height: 4px;
+        background: linear-gradient(90deg, #ff8c42 0%, #1e5a8e 100%);
+        margin: 30px auto;
+        border-radius: 2px;
+      }
+
+      /* Message section */
+      .message-section {
+        padding: 20px 40px;
+        text-align: center;
+      }
+
+      .message-text {
+        color: #2b2d42;
+        font-size: 18px;
+        line-height: 1.8;
+        font-weight: 400;
+        margin-bottom: 15px;
+      }
+
+      .message-text strong {
+        color: #1e5a8e;
+        font-weight: 700;
+      }
+
+      .hashtag {
+        display: inline-block;
+        background: linear-gradient(135deg, #ffe5d9 0%, #ffd4c1 100%);
+        color: #d35400;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 16px;
+        font-weight: 600;
+        margin-top: 15px;
+        border: 2px solid #ff8c42;
+      }
+
+      /* CTA Button */
+      .cta-section {
+        text-align: center;
+        padding: 30px 20px;
+      }
+
+      .cta-button {
+        display: inline-block;
+        background: linear-gradient(135deg, #1e5a8e 0%, #2a6ba8 100%);
+        color: #ffffff;
+        text-decoration: none;
+        padding: 16px 40px;
+        border-radius: 30px;
+        font-size: 18px;
+        font-weight: 700;
+        box-shadow: 0 6px 20px rgba(30, 90, 142, 0.4);
+        transition: all 0.3s ease;
+      }
+
+      .cta-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(30, 90, 142, 0.5);
+      }
+
+      /* Footer */
+      .footer {
+        background: linear-gradient(135deg, #f0f8ff 0%, #e1f0fa 100%);
+        padding: 25px 20px;
+        text-align: center;
+        border-top: 3px solid #1e5a8e;
+      }
+
+      .footer p {
+        color: #2b2d42;
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0;
+        font-weight: 500;
+      }
+
+      .footer .heart {
+        color: #e63946;
+        font-size: 16px;
+        display: inline-block;
+        animation: heartbeat 1.5s infinite;
+      }
+
+      @keyframes heartbeat {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+
+        25% {
+          transform: scale(1.1);
+        }
+
+        50% {
+          transform: scale(1);
+        }
+      }
+
+      /* Responsive Design */
+      @media only screen and (max-width: 640px) {
+        body {
+          padding: 10px 0;
+        }
+
+        .email-wrapper {
+          border-radius: 12px;
+          margin: 0 10px;
+        }
+
+        .header {
+          padding: 30px 15px;
+        }
+
+        .header h1 {
+          font-size: 26px;
+        }
+
+        .message-section {
+          padding: 20px 25px;
+        }
+
+        .message-text {
+          font-size: 16px;
+          line-height: 1.7;
+        }
+
+        .hashtag {
+          font-size: 14px;
+          padding: 6px 14px;
+        }
+
+        .cta-button {
+          padding: 14px 32px;
+          font-size: 16px;
+        }
+
+        .birthday-image {
+          border-radius: 8px;
+        }
+
+        .image-section {
+          padding: 20px 15px;
+        }
+      }
+
+      @media only screen and (max-width: 480px) {
+        .header h1 {
+          font-size: 22px;
+        }
+
+        .message-section {
+          padding: 15px 20px;
+        }
+
+        .message-text {
+          font-size: 15px;
+        }
+
+        .cta-button {
+          padding: 12px 28px;
+          font-size: 15px;
+        }
+
+        .footer p {
+          font-size: 13px;
+        }
+      }
+
+      /* Email client compatibility */
+      table {
+        border-collapse: collapse;
+        mso-table-lspace: 0pt;
+        mso-table-rspace: 0pt;
+      }
+
+      img {
+        border: 0;
+        outline: none;
+        text-decoration: none;
+        -ms-interpolation-mode: bicubic;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="email-wrapper">
+      <!-- Header -->
+      <div class="header">
+        <h1>سنة جديدة سعيدة 🎉</h1>
+      </div>
+
+      <!-- Content -->
+      <div class="content">
+        <!-- Image Section -->
+        <div class="image-section">
+          <img
+            src="https://assets.madraset-elshamamsa.com/images/shamamsaMEF - Happy Birthday - 2026.png"
+            alt="Happy Birthday"
+            class="birthday-image"
+            width="540"
+          />
+        </div>
+
+        <!-- Decorative Divider -->
+        <div class="divider"></div>
+
+        <!-- Message Section -->
+        <div class="message-section">
+          <p class="message-text">
+            <strong>ربنا يبارك في عامك الجديد</strong> و تكون سنة مثمرة في حياتك
+            و نقرّب فيها أكتر من ربنا 🙏
+          </p>
+          <p class="message-text">
+            أحد الحاجات اللي ممكن تفرّحك في السنة الجديدة
+            <strong>موقع مدرسة الشمامسة</strong> بما فيه من آيات مفرحة و ألحان
+            جميلة و وعظات حلوة و معلومات مهمة
+          </p>
+          <div class="hashtag">#صلي_سبّح_استمتع</div>
+        </div>
+
+        <!-- CTA Section -->
+        <div class="cta-section">
+          <a href="https://madraset-elshamamsa.com" class="cta-button">
+            زور موقع المدرسة 🌟
+          </a>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer">
+        <p>
+          بكل محبة <span class="heart">❤️</span> من مدرسة شمامسة مار أفرام
+          السرياني<br />
+          كنيسة السيدة العذراء بالدقي
+        </p>
+      </div>
+    </div>
+  </body>
+</html>
