@@ -23,7 +23,7 @@ All paths below are relative to `madraset-elshamamsa.com/`:
 
 ## Production handoff
 
-Run the [answer-key SQL proposal](../../db_migrations/proposals/coptic_crossword_answer_keys.sql) manually on `2169291_shamamsa` after verifying a backup and coordinating quiz writers. CREATE TABLE adds one InnoDB table and commits implicitly. Verify its primary key, JSON column and foreign key before seeding. INSERT affects at most one row for unpublished quiz 6, lesson 1061 and version 1. Expect one inserted row on first execution. Zero requires checking whether the version already exists or a guard rejected the insert. The final SELECT reports only metadata.
+Run the [answer-key SQL proposal](https://github.com/madraset-elshamamsa/elearning-private/blob/main/db_migrations/proposals/coptic_crossword_answer_keys.sql) (private `elearning-private` repository) manually on `2169291_shamamsa` after verifying a backup and coordinating quiz writers. CREATE TABLE adds one InnoDB table and commits implicitly. Verify its primary key, JSON column and foreign key before seeding. INSERT affects at most one row for unpublished quiz 6, lesson 1061 and version 1. Expect one inserted row on first execution. Zero requires checking whether the version already exists or a guard rejected the insert. The final SELECT reports only metadata.
 
 Deploy the runtime and confirm the key and publication flag before publishing through a separate reviewed database update. Verify that an enrolled learner receives a grid without answer data, then submit seven correct words and compare the resulting 87.5 percent across the response and saved history. This creates a real graded attempt and records normal learning activity. Check signed-out access and an existing multiple-choice quiz as well.
 

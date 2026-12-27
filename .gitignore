@@ -39,3 +39,8 @@ plans/done/
 scripts/rate_limit_probe.py
 .worktrees/
 .local/ask-zico/
+
+# Graded quiz answer keys live in the private elearning-private repository
+*-private-definition.json
+*quiz-templates.json
+*answer_keys*.sql

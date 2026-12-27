@@ -57,6 +57,13 @@ coverage and media accessibility before a maintainer publishes the pilot. Keep
 answer keys out of public HTML/CDN artifacts and learner API responses before
 submission. Public images/audio use the existing approved asset workflow.
 
+Graded quiz definitions, answer-key templates and the SQL proposals that insert
+graded questions or answers live in the private
+[elearning-private](https://github.com/madraset-elshamamsa/elearning-private)
+repository, never in this one. This repository is public; the `private-data`
+CI job fails a pull request that adds such a file. Pass the private file's path
+to `scripts/elearning-quiz-handoff.php` explicitly.
+
 Keep enough version evidence to explain historical attempts. A full authoring or
 regrading editor is deferred. Ungraded interactive practice remains separate from
 graded quizzes and official lesson completion. Content, SQL, architecture, and R2
