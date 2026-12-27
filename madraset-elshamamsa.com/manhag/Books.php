@@ -177,7 +177,7 @@
                                     </div>
                                     <div class="col-xs-12 col-md-4 text-center text-large my-3">
                                         <a
-                                            href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L3-Primary-3&4_v4.pdf">المستوى
+                                            href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L3-Primary-3&4_v5.pdf">المستوى
                                             3 - تالتة و رابعة ابتدائي <br> <img
                                                 src="https://assets.madraset-elshamamsa.com/images/manhag/L3-Primary-3&4_2026-2027.jpg"
                                                 class="img-fluid book"></a>
@@ -187,14 +187,14 @@
                                 <div class="row">
                                     <div class="col-xs-12 col-md-4 text-center text-large my-3">
                                         <a
-                                            href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L4-Primary-5&6_v5.pdf">المستوى
+                                            href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L4-Primary-5&6_v6.pdf">المستوى
                                             4 - خامسة و سادسة ابتدائي <br> <img
                                                 src="https://assets.madraset-elshamamsa.com/images/manhag/L4-Primary-5&6_2026-2027.jpg"
                                                 class="img-fluid book"></a>
                                     </div>
                                     <div class="col-xs-12 col-md-4 text-center text-large my-3">
                                         <a
-                                            href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L5-E3dady_v2.pdf">المستوى
+                                            href="https://assets.madraset-elshamamsa.com/downloads/manhag/2026/L5-E3dady_v3.pdf">المستوى
                                             5 - إعدادي و ثانوي <br> <img
                                                 src="https://assets.madraset-elshamamsa.com/images/manhag/L5-E3dady.jpg"
                                                 class="img-fluid book"></a>
