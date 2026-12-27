@@ -61,9 +61,10 @@ require_once __DIR__ . '/php/library-search-record.php';
             transform: translateY(-5px);
         }
     </style>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-head.php'; ?>
 </head>
 
-<body>
+<body class="home-v2 lib-v2 lv-all">
 
     <header>
         <?php
@@ -72,16 +73,17 @@ require_once __DIR__ . '/php/library-search-record.php';
         ?>
     </header>
 
-    <main>
+    <main class="lib-al7an">
         <!-- Start breadcrumb -->
         <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"; ?>
         <!-- End breadcrumb -->
         <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/announcement.php"; ?>
 
         <!-- Start title and description -->
-        <section class="container card mt-1 mb-2">
+        <section class="container card lv-hero mt-1 mb-2">
             <div class="divider-new">
                 <h1 class="text-center mx-3 fw-light"><?php echo $pageShortTitle; ?></h1>
+                <span class="h2-age"><i class="fas fa-child-reaching" aria-hidden="true"></i>كل الأعمار</span>
             </div>
             <div class="row">
                 <div class="col-12 col-lg-10 offset-lg-1">
@@ -202,15 +204,16 @@ require_once __DIR__ . '/php/library-search-record.php';
         <!-- End Al7an tab -->
 
         <!-- Start Contact Us Section -->
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/home/v2/cast-mina.webp?v=1" alt="" loading="lazy">
         <?php
         $stringForContactUs = "إيه رأيك في المكتبة دي و طريقة عرض و البحث عن الألحان؟ هل بتساعدك تلاقي اللحن اللي بتدوّر عليه و تشجّعك تحفظ ألحان جديدة؟ ...";
         require $_SERVER['DOCUMENT_ROOT'] . '/common/contact-us-form.php'; ?>
+        </div>
         <!-- End Contact Us Section-->
 
     </main>
-    <div>
-        <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"; ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <!-- SCRIPTS -->
     <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
