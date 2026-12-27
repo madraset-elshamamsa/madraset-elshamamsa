@@ -26,6 +26,8 @@
       sourcesTitle: "المصادر",
       sourceFallback: "مصدر",
       openSource: "افتح المصدر",
+      hymnPdf: "كلمات اللحن PDF",
+      hymnMoreRecordings: "باقي التسجيلات",
       handoverMain: "ابعت سؤالي لخادم",
       handoverOption: "عايز رد من خادم؟",
       handoverIntro: "خادم من المدرسة هيشوف سؤالك ويرد عليك على الإيميل.",
@@ -108,6 +110,8 @@
       sourcesTitle: "Sources",
       sourceFallback: "Source",
       openSource: "Open source",
+      hymnPdf: "Hymn lyrics PDF",
+      hymnMoreRecordings: "More recordings",
       handoverMain: "Send my question to a servant",
       handoverOption: "Want a servant to reply?",
       handoverIntro: "A servant from the school will read your question and reply by email.",
@@ -474,7 +478,10 @@
         throw new Error("invalid_message_response");
       }
       lastResponse = data;
-      const displayData = displayResponse(data);
+      const displayData = {
+        ...displayResponse(data),
+        followUpQuestion: questionForFollowUp(message, followUpForRequest),
+      };
       removeLoadingMessage(loadingMessage);
       clearFollowUpContext();
       const assistantCreatedAt = new Date().toISOString();
@@ -658,6 +665,7 @@
       confidence: data && data.confidence,
       citedChunkIds: citedChunkIdsFromResponse(data),
       unanswered: Boolean(data && data.unanswered),
+      followUpQuestion: data && data.followUpQuestion,
       createdAt: timestamps && timestamps.assistantCreatedAt || now,
     });
 
@@ -808,8 +816,8 @@
 
     return {
       parent_message_id: message.messageId,
-      previous_user_message: String(previousUserMessage || "").trim(),
-      previous_assistant_answer: String(message.text || "").trim(),
+      previous_user_message: String(message.followUpQuestion || previousUserMessage || "").trim(),
+      previous_assistant_answer: answerForFollowUp(message.text),
       previous_cited_chunk_ids: uniqueStrings(Array.isArray(message.citedChunkIds) ? message.citedChunkIds : []),
     };
   }
@@ -1853,6 +1861,7 @@
     title.textContent = translate("sourcesTitle");
     section.appendChild(title);
 
+    let hymnCount = 0;
     citations.slice(0, 4).forEach(function (citation) {
       if (!citation || !citation.url) {
         return;
@@ -1878,9 +1887,90 @@
       }
 
       section.appendChild(link);
+      const hymnPage = hymnPageFromUrl(citation.url);
+      if (hymnPage && hymnCount < 2) {
+        hymnCount += 1;
+        void appendHymnMedia(link, hymnPage, citation);
+      }
     });
 
     return section;
+  }
+
+  function hymnPageFromUrl(value) {
+    try {
+      const url = new URL(value, window.location.href);
+      return url.hostname === "madraset-elshamamsa.com" && /^\/al7an\/php\/.+\.php$/.test(url.pathname) ? url.pathname : null;
+    } catch (_error) {
+      return null;
+    }
+  }
+
+  // An answer stays complete without its recordings, so a failed request adds nothing.
+  async function appendHymnMedia(link, hymnPage, citation) {
+    let media;
+    try {
+      const response = await fetch("/chatbot/hymn-media.php?page=" + encodeURIComponent(hymnPage));
+      if (!response.ok) {
+        return;
+      }
+      media = await response.json();
+    } catch (_error) {
+      return;
+    }
+    const recordings = Array.isArray(media.recordings) ? media.recordings : [];
+    if (!recordings.length && !media.pdf) {
+      return;
+    }
+
+    const block = createElement("div", "ai-beta-hymn-media");
+    recordings.slice(0, 2).forEach(function (recording) {
+      const label = createElement("span", "");
+      label.textContent = recording.label;
+      const player = document.createElement("audio");
+      player.controls = true;
+      player.preload = "none";
+      player.src = recording.src;
+      player.setAttribute("aria-label", (citation.title || "") + " - " + recording.label);
+      player.addEventListener("play", pauseOtherRecordings);
+      player.addEventListener("error", function () {
+        label.remove();
+        player.remove();
+      });
+      block.append(label, player);
+    });
+
+    const links = createElement("div", "ai-beta-hymn-links");
+    if (media.pdf) {
+      links.appendChild(hymnLink(media.pdf, "hymnPdf", "fa-file-pdf"));
+    }
+    if (recordings.length > 2) {
+      links.appendChild(hymnLink(citation.url, "hymnMoreRecordings", "fa-headphones"));
+    }
+    block.appendChild(links);
+    link.after(block);
+  }
+
+  function hymnLink(url, messageKey, iconClass) {
+    const link = createElement("a", "ai-beta-suggested-link");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    const icon = createElement("i", "fas " + iconClass + " me-1");
+    icon.setAttribute("aria-hidden", "true");
+    const text = createElement("span", "");
+    text.dataset.aiBetaI18n = messageKey;
+    text.textContent = translate(messageKey);
+    link.append(icon, text);
+    return link;
+  }
+
+  function pauseOtherRecordings(event) {
+    document.querySelectorAll(".ai-beta-hymn-media audio").forEach(function (player) {
+      if (player !== event.currentTarget) {
+        player.pause();
+      }
+    });
   }
 
   function renderSuggestedActions(actions, options) {
@@ -2052,10 +2142,21 @@
 
     return {
       parent_message_id: messageId,
-      previous_user_message: String(userMessage || "").trim(),
-      previous_assistant_answer: String(answer || "").trim(),
+      previous_user_message: String(data.followUpQuestion || userMessage || "").trim(),
+      previous_assistant_answer: answerForFollowUp(answer),
       previous_cited_chunk_ids: citedChunkIdsFromResponse(data),
     };
+  }
+
+  // A follow-up such as "why?" names no topic, so the question that started the topic goes first.
+  function questionForFollowUp(message, followUp) {
+    const question = message.replace(/\s+/g, " ").trim();
+    return followUp ? followUp.previous_user_message.split("\n")[0] + "\n" + question : question;
+  }
+
+  // The proxy drops a follow-up whose answer is longer. Array.from keeps emoji whole.
+  function answerForFollowUp(answer) {
+    return Array.from(String(answer || "").trim()).slice(0, 1200).join("");
   }
 
   function activateFollowUp(context) {

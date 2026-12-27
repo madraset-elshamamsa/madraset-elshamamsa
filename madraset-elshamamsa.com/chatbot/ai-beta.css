@@ -177,6 +177,29 @@ section.container.ai-beta-chat {
   font-size: 0.92rem;
 }
 
+.ai-beta-hymn-media {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.ai-beta-hymn-media > span {
+  color: var(--ai-beta-muted);
+  font-size: 0.85rem;
+}
+
+.ai-beta-hymn-media audio {
+  width: 100%;
+  height: 44px;
+}
+
+.ai-beta-hymn-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
 .ai-beta-suggested {
   display: flex;
   flex-wrap: wrap;
