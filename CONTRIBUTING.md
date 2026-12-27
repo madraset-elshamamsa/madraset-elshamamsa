@@ -5,6 +5,11 @@ and do not push directly to `main`.
 
 ## Before You Start
 
+This repository is public, but production access, credentials and the local
+database seed are only available to the maintainers. Outside contributors can
+work on code, frontend and documentation with the Docker setup. Never put
+secrets, learner data or quiz answers in a commit, issue or pull request.
+
 1. Read [AGENTS.md](AGENTS.md) for repository safety rules and approval
    requirements.
 2. Use [Local Development Setup](docs/Platform/local-dev-setup.md) as the

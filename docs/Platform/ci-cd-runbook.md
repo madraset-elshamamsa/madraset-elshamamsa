@@ -19,7 +19,7 @@ Variables:
 - `R2_BUCKET`: the production asset bucket
 - `ASSET_BASE_URL`: `https://assets.madraset-elshamamsa.com/static-js-css`
 - `PUBLIC_SITE_URL`: `https://madraset-elshamamsa.com`
-- `SFTP_HOST`: `p24-preview.awardspace.net`
+- `SFTP_HOST`: the AwardSpace SFTP host shown in the hosting control panel
 - `SFTP_PORT`: `221`
 - `SFTP_REMOTE_DIR`: `/madraset-elshamamsa.com/`
 
