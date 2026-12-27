@@ -2,13 +2,14 @@
     // Database authentication file
     include($_SERVER['DOCUMENT_ROOT'].'/php/Config.php');
     
-    $ta2amolId = $_POST['ta2amolId'];
+    $ta2amolId = legacy_post_int('ta2amolId');
     $shareType = $_POST['shareType'];
 
     header('Content-Type: application/json');
 
-    $sql = "SELECT * FROM Ta2amolatAl7an WHERE Ta2amolID=".$ta2amolId;
-    $result = mysqli_query($db,$sql);
+    $sql = 'SELECT * FROM Ta2amolatAl7an WHERE Ta2amolID=?';
+    $sqlParams = [$ta2amolId];
+    $result = db_query($db, $sql, $sqlParams);
     $Data = mysqli_fetch_array($result,MYSQLI_ASSOC);
     $socialObject = json_decode($Data["ta2amolSocial"]);
     $nbShares = $socialObject->{$shareType};
@@ -24,8 +25,9 @@
         
         // Update social counter
         $socialObject->{$shareType} = $nbShares;
-        $sql = "UPDATE Ta2amolatAl7an SET ta2amolSocial = ' ".json_encode($socialObject)." ' WHERE Ta2amolID = ".$ta2amolId;
-        $result = mysqli_query($db,$sql);    
+        $sql = 'UPDATE Ta2amolatAl7an SET ta2amolSocial = ? WHERE Ta2amolID = ?';
+        $sqlParams = [' ' . json_encode($socialObject) . ' ', $ta2amolId];
+        $result = db_query($db, $sql, $sqlParams);    
      }
 
     print json_encode(array('message' => 'Shared', 'nbShares' => $nbShares, 'code' => 1));

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/secrets_loader.php';
+require_once __DIR__ . '/security_helpers/db_query.php';
 
 if (!defined('DB_SERVER'))
    define('DB_SERVER', site_secret('DB_HOST'));

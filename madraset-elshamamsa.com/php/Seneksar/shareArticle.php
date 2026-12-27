@@ -3,16 +3,17 @@
     include($_SERVER['DOCUMENT_ROOT'].'/php/Config.php');
     require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
     
-    $neededDay = $_POST['neededDay'];
-    $neededMonth = $_POST['neededMonth'];
+    $neededDay = legacy_post_int('neededDay');
+    $neededMonth = legacy_post_int('neededMonth');
     $shareType = $_POST['shareType'];
 
     $neededDate = date('m-d', mktime(0, 0, 0, $neededMonth, $neededDay, date("Y")));
 
     header('Content-Type: application/json');
 
-    $sql = "SELECT * FROM Seneksar WHERE DateMilady LIKE '____-" . $neededDate . "'";
-    $result = mysqli_query($db, $sql);
+    $sql = 'SELECT * FROM Seneksar WHERE DateMilady LIKE ?';
+    $sqlParams = ['____-' . $neededDate];
+    $result = db_query($db, $sql, $sqlParams);
     $Data = mysqli_fetch_array($result, MYSQLI_ASSOC);
     
     if (!$Data) {
@@ -39,8 +40,9 @@
 
     // Check if user already liked this Seneksar (in DB)
     if ($userID && $shareType == "nbLikes") {
-        $sqlCheck = "SELECT * FROM LikedSeneksar WHERE UserID = $userID AND SeneksarID = " . $Data["ID"];
-        $resCheck = mysqli_query($db, $sqlCheck);
+        $sqlCheck = 'SELECT * FROM LikedSeneksar WHERE UserID = ? AND SeneksarID = ?';
+        $sqlCheckParams = [$userID, $Data["ID"]];
+        $resCheck = db_query($db, $sqlCheck, $sqlCheckParams);
         if ($resCheck && mysqli_num_rows($resCheck) > 0) {
             $alreadyLiked = true;
         }
@@ -63,13 +65,15 @@
             
             // Update social counter
             $socialObject->{$shareType} = $nbShares;
-            $sql = "UPDATE Seneksar SET seneksarSocial = ' ".json_encode($socialObject)." ' WHERE ID = " . $Data["ID"];
-            $result = mysqli_query($db, $sql);
+            $sql = 'UPDATE Seneksar SET seneksarSocial = ? WHERE ID = ?';
+            $sqlParams = [' ' . json_encode($socialObject) . ' ', $Data["ID"]];
+            $result = db_query($db, $sql, $sqlParams);
 
             // Store in LikedSeneksar for My Account
             if ($userID && $shareType == "nbLikes" && !$alreadyLiked) {
-                $sqlInsert = "INSERT INTO LikedSeneksar (UserID, SeneksarID) VALUES ($userID, " . $Data["ID"] . ")";
-                mysqli_query($db, $sqlInsert);
+                $sqlInsert = 'INSERT INTO LikedSeneksar (UserID, SeneksarID) VALUES (?, ?)';
+                $sqlInsertParams = [$userID, $Data["ID"]];
+                db_query($db, $sqlInsert, $sqlInsertParams);
             }
         }
     }

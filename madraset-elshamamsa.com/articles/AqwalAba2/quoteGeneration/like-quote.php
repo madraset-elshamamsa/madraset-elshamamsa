@@ -4,7 +4,7 @@
     require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
 
     $toLike = $_POST['toLike'];
-    $ID = $_POST['quoteId'];
+    $ID = legacy_post_int('quoteId');
 
     header('Content-Type: application/json');
 
@@ -20,8 +20,9 @@
     else
     {
 
-        $sql = "SELECT * FROM AqwalAba2 WHERE QuoteID=".$ID;
-        $result = mysqli_query($db,$sql);
+        $sql = 'SELECT * FROM AqwalAba2 WHERE QuoteID=?';
+        $sqlParams = [$ID];
+        $result = db_query($db, $sql, $sqlParams);
         $Data = mysqli_fetch_array($result,MYSQLI_ASSOC);
         $socialObject = json_decode($Data["Social"]);
         $nbLikes = $socialObject->{'nbLikes'};
@@ -29,18 +30,21 @@
         // Want to Like
         if($toLike == 1)
         {
-            $sql = "SELECT * FROM LikedQuotes WHERE UserID = ".$userID." AND QuoteID = ".$ID;
-            $result = mysqli_query($db,$sql);
+            $sql = 'SELECT * FROM LikedQuotes WHERE UserID = ? AND QuoteID = ?';
+            $sqlParams = [$userID, $ID];
+            $result = db_query($db, $sql, $sqlParams);
             $row = mysqli_fetch_array($result,MYSQLI_ASSOC);
             $count = mysqli_num_rows($result);		
             if($count == 0) // Increment only if user did not like before
             {
                 $nbLikes++;
 
-                $sql = "INSERT INTO LikedQuotes(UserID,QuoteID) Values(".$userID.",".$ID.")";
-                $result = mysqli_query($db,$sql);
-                $sql = "SELECT * FROM LikedQuotes WHERE UserID = ".$userID." AND QuoteID = ".$ID;
-                $result = mysqli_query($db,$sql);
+                $sql = 'INSERT INTO LikedQuotes(UserID,QuoteID) Values(?,?)';
+                $sqlParams = [$userID, $ID];
+                $result = db_query($db, $sql, $sqlParams);
+                $sql = 'SELECT * FROM LikedQuotes WHERE UserID = ? AND QuoteID = ?';
+                $sqlParams = [$userID, $ID];
+                $result = db_query($db, $sql, $sqlParams);
                 $row = mysqli_fetch_array($result,MYSQLI_ASSOC);
                 $count = mysqli_num_rows($result);	
 
@@ -68,18 +72,21 @@
         // Want to dislike
         else
         {
-            $sql = "SELECT * FROM LikedQuotes WHERE UserID = ".$userID." AND QuoteID = ".$ID;
-            $result = mysqli_query($db,$sql);
+            $sql = 'SELECT * FROM LikedQuotes WHERE UserID = ? AND QuoteID = ?';
+            $sqlParams = [$userID, $ID];
+            $result = db_query($db, $sql, $sqlParams);
             $row = mysqli_fetch_array($result,MYSQLI_ASSOC);
             $count = mysqli_num_rows($result);		
             if($count > 0) // Increment only if user did like before
             {
                 $nbLikes--;
 
-                $sql = "DELETE FROM LikedQuotes WHERE UserID = ".$userID." AND QuoteID = ".$ID;
-                $result = mysqli_query($db,$sql);
-                $sql = "SELECT * FROM LikedQuotes WHERE UserID = ".$userID." AND QuoteID = ".$ID;
-                $result = mysqli_query($db,$sql);
+                $sql = 'DELETE FROM LikedQuotes WHERE UserID = ? AND QuoteID = ?';
+                $sqlParams = [$userID, $ID];
+                $result = db_query($db, $sql, $sqlParams);
+                $sql = 'SELECT * FROM LikedQuotes WHERE UserID = ? AND QuoteID = ?';
+                $sqlParams = [$userID, $ID];
+                $result = db_query($db, $sql, $sqlParams);
                 $row = mysqli_fetch_array($result,MYSQLI_ASSOC);
                 $count = mysqli_num_rows($result);		
                 if($count == 0)
@@ -96,8 +103,9 @@
         }
         // Update social counter
         $socialObject->{'nbLikes'} = $nbLikes;
-        $sql = "UPDATE AqwalAba2 SET Social = ' ".json_encode($socialObject)." ' WHERE QuoteID = ".$ID;
-        $result = mysqli_query($db,$sql);
+        $sql = 'UPDATE AqwalAba2 SET Social = ? WHERE QuoteID = ?';
+        $sqlParams = [' ' . json_encode($socialObject) . ' ', $ID];
+        $result = db_query($db, $sql, $sqlParams);
     }
         
     $db->close();
@@ -109,8 +117,9 @@
     {
         require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
         $userID = SessionManager::getUserId();
-        $sql = "SELECT * FROM LikedQuotes WHERE UserID = ".$userID;
-        $result = mysqli_query($db,$sql);
+        $sql = 'SELECT * FROM LikedQuotes WHERE UserID = ?';
+        $sqlParams = [$userID];
+        $result = db_query($db, $sql, $sqlParams);
         $count = mysqli_num_rows($result);		
 
         if ($count == 1)

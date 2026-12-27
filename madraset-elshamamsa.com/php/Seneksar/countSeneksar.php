@@ -2,16 +2,17 @@
     // Database authentication file
     include($_SERVER['DOCUMENT_ROOT'].'/php/Config.php');
     
-    $neededDay = $_POST['neededDay'];
-    $neededMonth = $_POST['neededMonth'];
+    $neededDay = legacy_post_int('neededDay');
+    $neededMonth = legacy_post_int('neededMonth');
     $shareType = $_POST['countType'];
 
     $neededDate = date('m-d', mktime(0, 0, 0, $neededMonth, $neededDay, date("Y")));
 
     header('Content-Type: application/json');
 
-    $sql = "SELECT * FROM Seneksar WHERE DateMilady LIKE '____-" . $neededDate . "'";
-    $result = mysqli_query($db,$sql);
+    $sql = 'SELECT * FROM Seneksar WHERE DateMilady LIKE ?';
+    $sqlParams = ['____-' . $neededDate];
+    $result = db_query($db, $sql, $sqlParams);
     $Data = mysqli_fetch_array($result,MYSQLI_ASSOC);
     $socialObject = json_decode($Data["seneksarCounters"]);
     $nbShares = $socialObject->{$shareType};
@@ -27,8 +28,9 @@
         
         // Update social counter
         $socialObject->{$shareType} = $nbShares;
-        $sql = "UPDATE Seneksar SET seneksarCounters = ' ".json_encode($socialObject)." ' WHERE DateMilady LIKE '____-" . $neededDate . "'";
-        $result = mysqli_query($db,$sql);    
+        $sql = 'UPDATE Seneksar SET seneksarCounters = ? WHERE DateMilady LIKE ?';
+        $sqlParams = [' ' . json_encode($socialObject) . ' ', '____-' . $neededDate];
+        $result = db_query($db, $sql, $sqlParams);    
      }
 
     print json_encode(array('message' => 'Shared', 'nbShares' => $nbShares, 'code' => 1));

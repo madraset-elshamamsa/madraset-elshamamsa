@@ -17,8 +17,9 @@
 
     /*** Navigations suggestions ***/
     $cat = $row['Category'];
-    $sql = "SELECT * FROM VerseWithExplanation WHERE NOT ID = $verseId AND Category = '$cat' ORDER BY RAND()";
-    $resultNavigationCategory = mysqli_query($db,$sql);
+    $sql = 'SELECT * FROM VerseWithExplanation WHERE NOT ID = ? AND Category = ? ORDER BY RAND()';
+    $sqlParams = [$verseId, $cat];
+    $resultNavigationCategory = db_query($db, $sql, $sqlParams);
 
     // Disconnect to DB
     mysqli_close($db);

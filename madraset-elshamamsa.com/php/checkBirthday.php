@@ -9,9 +9,8 @@ $tomorrow = date('m-d', strtotime($today . ' +1 day'));
 echo $tomorrow . "\r\n";
 
 // Get name, birth date, and e-mail from DB where their birthday is tomorrow
-$sql = "SELECT UserID, FirstName, Mail FROM BasicInfo WHERE BirthDate LIKE '%$tomorrow'";
-//$sql = "SELECT UserID, FirstName, Mail FROM BasicInfo WHERE UserID = 1";
-$result = $db->query($sql);
+$sql = 'SELECT UserID, FirstName, Mail FROM BasicInfo WHERE BirthDate LIKE ?';
+$result = db_query($db, $sql, ['%' . $tomorrow]);
 echo $result->num_rows . "\r\n";
 
 if ($result->num_rows > 0) {

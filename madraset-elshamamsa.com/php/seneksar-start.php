@@ -53,11 +53,14 @@ if (!$seneksarId) {
 }
 
 // Get Seneksar
-if ($seneksarId)
-    $sql = "SELECT * FROM Seneksar WHERE ID = $seneksarId";
-else
-    $sql = "SELECT * FROM Seneksar WHERE DateMilady LIKE '____-" . $neededDate . "'";
-$result = mysqli_query($db, $sql);
+if ($seneksarId) {
+    $sql = 'SELECT * FROM Seneksar WHERE ID = ?';
+    $sqlParams = [$seneksarId];
+} else {
+    $sql = 'SELECT * FROM Seneksar WHERE DateMilady LIKE ?';
+    $sqlParams = ['____-' . $neededDate];
+}
+$result = db_query($db, $sql, $sqlParams);
 $rowSeneksar = mysqli_fetch_array($result, MYSQLI_ASSOC);
 
 if ($seneksarId) {
@@ -98,9 +101,9 @@ $showSeneksarImage = true;
 
 // Check link to AqwalAba2
 $seneksarId = $rowSeneksar["ID"];
-$sql = "SELECT Author, SeneksarSaintOrderInDay FROM AqwalAba2 WHERE SeneksarID = $seneksarId"
+$sql = 'SELECT Author, SeneksarSaintOrderInDay FROM AqwalAba2 WHERE SeneksarID = ?'
     . (empty($pwaRenderingPublicCopy) ? '' : ' AND toPublish = 1');
-$resultQuotes = mysqli_query($db, $sql);
+$resultQuotes = db_query($db, $sql, [$seneksarId]);
 $rowQuotes = mysqli_fetch_array($resultQuotes, MYSQLI_ASSOC);
 $quoteSaint = $rowQuotes["Author"] ?? "";
 $quoteSaintOrder = $rowQuotes["SeneksarSaintOrderInDay"] ?? "";
@@ -109,8 +112,9 @@ $quoteSaintOrder = $rowQuotes["SeneksarSaintOrderInDay"] ?? "";
 $didUserLike = 0;
 $currentUserId = SessionManager::getUserId();
 if ($currentUserId) {
-    $sqlLike = "SELECT * FROM LikedSeneksar WHERE UserID = $currentUserId AND SeneksarID = $seneksarId";
-    $resLike = mysqli_query($db, $sqlLike);
+    $sqlLike = 'SELECT * FROM LikedSeneksar WHERE UserID = ? AND SeneksarID = ?';
+    $sqlLikeParams = [$currentUserId, $seneksarId];
+    $resLike = db_query($db, $sqlLike, $sqlLikeParams);
     if ($resLike && mysqli_num_rows($resLike) > 0) {
         $didUserLike = 1;
     }

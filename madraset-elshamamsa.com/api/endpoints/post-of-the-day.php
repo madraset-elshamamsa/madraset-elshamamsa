@@ -42,9 +42,10 @@ function getNewPost($db)
             $neededDate = date_format($date, "m-d");
         }
 
-        $sql = "SELECT * FROM PostOfTheDay WHERE DateMilady LIKE '____-" . $neededDate . "'";
+        $sql = 'SELECT * FROM PostOfTheDay WHERE DateMilady LIKE ?';
+        $sqlParams = ['____-' . $neededDate];
         $stmt = $db->prepare($sql);
-        $stmt->execute();
+        $stmt->execute($sqlParams);
         $row = $stmt->fetch();
 
         $postOfTheDayAdText = "";
@@ -56,90 +57,104 @@ function getNewPost($db)
             $postOfTheDayID = $postOfTheDayJson->{'post-id'};
 
             if ($postOfTheDayType == "La7n") {
-                $sql = "SELECT La7nTitle FROM Al7an WHERE La7nID = $postOfTheDayID";
+                $sql = 'SELECT La7nTitle FROM Al7an WHERE La7nID = ?';
+                $sqlParams = [$postOfTheDayID];
                 $stmt = $db->prepare($sql);
-                $stmt->execute();
+                $stmt->execute($sqlParams);
                 $rowEntry = $stmt->fetch();
                 $postOfTheDayAdText = '<i class="fas fa-music me-1"></i>لحن اليوم: ' . $rowEntry["La7nTitle"];
             } else if ($postOfTheDayType == "La7nTa2amol") {
-                $sql = "SELECT Ta2amolTitle FROM Ta2amolatAl7an WHERE Ta2amolID = $postOfTheDayID";
+                $sql = 'SELECT Ta2amolTitle FROM Ta2amolatAl7an WHERE Ta2amolID = ?';
+                $sqlParams = [$postOfTheDayID];
                 $stmt = $db->prepare($sql);
-                $stmt->execute();
+                $stmt->execute($sqlParams);
                 $rowEntry = $stmt->fetch();
                 $postOfTheDayAdText = '<i class="fas fa-lightbulb me-1"></i>تأمل اليوم: ' . $rowEntry["Ta2amolTitle"];
             } else if ($postOfTheDayType == "Taqs") {
-                $sql = "SELECT Title FROM TaqsArticles WHERE ID = $postOfTheDayID";
+                $sql = 'SELECT Title FROM TaqsArticles WHERE ID = ?';
+                $sqlParams = [$postOfTheDayID];
                 $stmt = $db->prepare($sql);
-                $stmt->execute();
+                $stmt->execute($sqlParams);
                 $rowEntry = $stmt->fetch();
                 $postOfTheDayAdText = '<i class="fas fa-list-ul me-1"></i>معلومة اليوم: ' . $rowEntry["Title"];
             } else if ($postOfTheDayType == "Coptic") {
-                $sql = "SELECT DarsTitle FROM CopticLessons WHERE DarsID = $postOfTheDayID";
+                $sql = 'SELECT DarsTitle FROM CopticLessons WHERE DarsID = ?';
+                $sqlParams = [$postOfTheDayID];
                 $stmt = $db->prepare($sql);
-                $stmt->execute();
+                $stmt->execute($sqlParams);
                 $rowEntry = $stmt->fetch();
                 $postOfTheDayAdText = '<i class="fas fa-key me-1"></i>درس اليوم: ' . $rowEntry["DarsTitle"];
             } else if ($postOfTheDayType == "Tari5") {
-                $sql = "SELECT Title FROM Tari5Kenisa WHERE ID = $postOfTheDayID";
+                $sql = 'SELECT Title FROM Tari5Kenisa WHERE ID = ?';
+                $sqlParams = [$postOfTheDayID];
                 $stmt = $db->prepare($sql);
-                $stmt->execute();
+                $stmt->execute($sqlParams);
                 $rowEntry = $stmt->fetch();
                 $postOfTheDayAdText = '<i class="fas fa-history me-1"></i>معلومة اليوم: ' . $rowEntry["Title"];
             } else if ($postOfTheDayType == "BibleSummary") {
-                $sql = "SELECT Title FROM BibleSummary WHERE ID = $postOfTheDayID";
+                $sql = 'SELECT Title FROM BibleSummary WHERE ID = ?';
+                $sqlParams = [$postOfTheDayID];
                 $stmt = $db->prepare($sql);
-                $stmt->execute();
+                $stmt->execute($sqlParams);
                 $rowEntry = $stmt->fetch();
                 $postOfTheDayAdText = '<i class="fas fa-book-reader me-1"></i>ملخص اليوم: ' . $rowEntry["Title"];
             } else if ($postOfTheDayType == "Verse") {
-                $sql = "SELECT Shahed FROM VerseWithExplanation WHERE ID = $postOfTheDayID";
+                $sql = 'SELECT Shahed FROM VerseWithExplanation WHERE ID = ?';
+                $sqlParams = [$postOfTheDayID];
                 $stmt = $db->prepare($sql);
-                $stmt->execute();
+                $stmt->execute($sqlParams);
                 $rowEntry = $stmt->fetch();
                 $postOfTheDayAdText = '<i class="fas fa-praying-hands me-1"></i>آية اليوم: ' . $rowEntry["Shahed"];
             } else if ($postOfTheDayType == "Cartoon") {
-                $sql = "SELECT CartoonTitle FROM BibleCartoon WHERE CartoonID = $postOfTheDayID";
+                $sql = 'SELECT CartoonTitle FROM BibleCartoon WHERE CartoonID = ?';
+                $sqlParams = [$postOfTheDayID];
                 $stmt = $db->prepare($sql);
-                $stmt->execute();
+                $stmt->execute($sqlParams);
                 $rowEntry = $stmt->fetch();
                 $postOfTheDayAdText = '<i class="fas fa-video me-1"></i>كارتون اليوم: ' . $rowEntry["CartoonTitle"];
             } else if ($postOfTheDayType == "Wa3za") {
-                $sql = "SELECT Wa3zaTitle FROM Wa3zat WHERE Wa3zaID = $postOfTheDayID";
+                $sql = 'SELECT Wa3zaTitle FROM Wa3zat WHERE Wa3zaID = ?';
+                $sqlParams = [$postOfTheDayID];
                 $stmt = $db->prepare($sql);
-                $stmt->execute();
+                $stmt->execute($sqlParams);
                 $rowEntry = $stmt->fetch();
                 $postOfTheDayAdText = '<i class="fas fa-microphone me-1"></i>وعظة اليوم: ' . $rowEntry["Wa3zaTitle"];
             } else if ($postOfTheDayType == "Mola5as") {
-                $sql = "SELECT KetabTitle FROM KotobWTa2amolat WHERE KetabID = $postOfTheDayID";
+                $sql = 'SELECT KetabTitle FROM KotobWTa2amolat WHERE KetabID = ?';
+                $sqlParams = [$postOfTheDayID];
                 $stmt = $db->prepare($sql);
-                $stmt->execute();
+                $stmt->execute($sqlParams);
                 $rowEntry = $stmt->fetch();
                 $postOfTheDayAdText = '<i class="fas fa-book me-1"></i>كتاب اليوم: ' . $rowEntry["KetabTitle"];
             } else if ($postOfTheDayType == "GeneralInfo") {
-                $sql = "SELECT Ma3lomaTitle FROM Ma3lomat3amma WHERE Ma3lomaID = $postOfTheDayID";
+                $sql = 'SELECT Ma3lomaTitle FROM Ma3lomat3amma WHERE Ma3lomaID = ?';
+                $sqlParams = [$postOfTheDayID];
                 $stmt = $db->prepare($sql);
-                $stmt->execute();
+                $stmt->execute($sqlParams);
                 $rowEntry = $stmt->fetch();
                 $postOfTheDayAdText = '<i class="fas fa-glasses me-1"></i>معلومة اليوم: ' . $rowEntry["Ma3lomaTitle"];
             } else if ($postOfTheDayType == "Seneksar") {
-                $sql = "SELECT Qedisin FROM Seneksar WHERE DateMilady LIKE '____-" . $neededDate . "'";
+                $sql = 'SELECT Qedisin FROM Seneksar WHERE DateMilady LIKE ?';
+                $sqlParams = ['____-' . $neededDate];
                 $stmt = $db->prepare($sql);
-                $stmt->execute();
+                $stmt->execute($sqlParams);
                 $rowSeneksar = $stmt->fetch();
                 $qedisinObject = json_decode($rowSeneksar["Qedisin"]);
                 $saintsObject = $qedisinObject->{'Saints'};
                 $currentEntry = $saintsObject[0];
                 $postOfTheDayAdText = '<i class="fas fa-crown me-1"></i>سنكسار اليوم: ' . $currentEntry->{"Title"};
             } else if ($postOfTheDayType == "A3iad") {
-                $sql = "SELECT Title FROM A3iad WHERE ArticleID = $postOfTheDayID";
+                $sql = 'SELECT Title FROM A3iad WHERE ArticleID = ?';
+                $sqlParams = [$postOfTheDayID];
                 $stmt = $db->prepare($sql);
-                $stmt->execute();
+                $stmt->execute($sqlParams);
                 $rowEntry = $stmt->fetch();
                 $postOfTheDayAdText = '<i class="fas fa-laugh-beam me-1"></i>تذكار اليوم: ' . $rowEntry["Title"];
             } else if ($postOfTheDayType == "AqwalAba2") {
-                $sql = "SELECT Author FROM AqwalAba2 WHERE QuoteID = $postOfTheDayID";
+                $sql = 'SELECT Author FROM AqwalAba2 WHERE QuoteID = ?';
+                $sqlParams = [$postOfTheDayID];
                 $stmt = $db->prepare($sql);
-                $stmt->execute();
+                $stmt->execute($sqlParams);
                 $rowEntry = $stmt->fetch();
                 $postOfTheDayAdText = '<i class="fas fa-quote-right me-1"></i>قول اليوم ل: ' . $rowEntry["Author"];
             }

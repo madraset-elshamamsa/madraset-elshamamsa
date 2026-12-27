@@ -8,16 +8,18 @@ if (!isset($darsId))
     echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/Coptic.php"); </script>';
 
 // Read article data
-$sql = "SELECT * FROM CopticLessons WHERE DarsID = " . $darsId;
-$result = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM CopticLessons WHERE DarsID = ?';
+$sqlParams = [$darsId];
+$result = db_query($db, $sql, $sqlParams);
 $count = mysqli_num_rows($result);
 if ($count != 1)
     echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/Coptic.php"); </script>';
 $articleData = mysqli_fetch_array($result, MYSQLI_ASSOC);
 
 /*** Navigations suggestions ***/
-$sql = "SELECT * FROM CopticLessons WHERE toPublish = 1 AND DarsOrder > " . $articleData['DarsOrder'] . " ORDER BY DarsOrder ASC";
-$resultNavigationCategory = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM CopticLessons WHERE toPublish = 1 AND DarsOrder > ? ORDER BY DarsOrder ASC';
+$sqlParams = [$articleData['DarsOrder']];
+$resultNavigationCategory = db_query($db, $sql, $sqlParams);
 
 /*****************************/
 // 2 - Check number of people who liked ... and did the user like it or not?
@@ -36,8 +38,9 @@ if ($userLoggedIn == 0) {
         $userExists = 1;
 
         // b - Howa 3amel like?
-        $sql = "SELECT * FROM LikedArticles WHERE UserID = " . $userID . " AND ArticleID = " . $articleData['ArticleID'];
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LikedArticles WHERE UserID = ? AND ArticleID = ?';
+        $sqlParams = [$userID, $articleData['ArticleID']];
+        $result = db_query($db, $sql, $sqlParams);
         $count = mysqli_num_rows($result);
         if ($count == 0)
             $didUserLike = 0;
@@ -46,8 +49,9 @@ if ($userLoggedIn == 0) {
 
         /*** Leant lessons ***/
         // c - Howa 7afez?
-        $sql = "SELECT * FROM LearntCopticLessons WHERE UserID = " . $userID . " AND DarsID = " . $darsId;
-        $result7efz = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LearntCopticLessons WHERE UserID = ? AND DarsID = ?';
+        $sqlParams = [$userID, $darsId];
+        $result7efz = db_query($db, $sql, $sqlParams);
         $count = mysqli_num_rows($result7efz);
         if ($count == 0)
             $isUser7afezDars = 0;
@@ -55,8 +59,9 @@ if ($userLoggedIn == 0) {
             $isUser7afezDars = 1;
 
         $learntDorosResult = [];
-        $sql = "SELECT DarsID FROM LearntCopticLessons WHERE UserID = $userID";
-        $resultLearned = mysqli_query($db, $sql);
+        $sql = 'SELECT DarsID FROM LearntCopticLessons WHERE UserID = ?';
+        $sqlParams = [$userID];
+        $resultLearned = db_query($db, $sql, $sqlParams);
         while ($row7efz = $resultLearned->fetch_assoc()) {
             $learntDorosResult[] = $row7efz["DarsID"];
         }

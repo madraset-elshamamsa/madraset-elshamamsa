@@ -43,8 +43,9 @@ if ($userLoggedIn == 0) {
         $userID = -1;
     } else {
         // a) User's al7an list
-        $sql = "SELECT La7nID FROM LearntAl7an WHERE UserID = $userID";
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT La7nID FROM LearntAl7an WHERE UserID = ?';
+        $sqlParams = [$userID];
+        $result = db_query($db, $sql, $sqlParams);
         while ($row7efz = $result->fetch_assoc()) {
             $learntDorosResult[] = $row7efz["La7nID"];
         }

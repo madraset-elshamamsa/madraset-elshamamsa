@@ -177,3 +177,24 @@ CREATE INDEX idx_password_reset_token ON BasicInfo(password_reset_token);
 - Tokens are one-time use (deleted after successful reset)
 - Generic email responses prevent user enumeration
 - All sessions invalidated on password change
+
+# Legacy Query Parameterization (December 2026)
+
+The legacy library pages and their like/share/count/e7faz endpoints used to
+build SQL by concatenating request and database values. They now go through
+`db_query()` in `db_query.php`, which `php/Config.php` loads:
+
+```php
+$sql = 'SELECT * FROM LikedAl7an WHERE UserID = ? AND La7nID = ?';
+$result = db_query($db, $sql, [$userID, $la7nId]);
+```
+
+- `db_query()` returns the same values as `mysqli_query()` (a result for
+  SELECT, `true` for other statements, `false` on failure), so the code around
+  each call is unchanged.
+- JSON endpoints read numeric IDs with `legacy_post_int()`, which answers
+  HTTP 400 for a missing or non-integer value.
+- Table and column names that vary (post of the day, social posts, search)
+  come only from fixed lists in the same file; every value is bound.
+- New code must not concatenate values into SQL. Use `db_query()` on the
+  legacy connection, or prepared statements on PDO.

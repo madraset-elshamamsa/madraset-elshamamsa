@@ -2,13 +2,14 @@
     // Database authentication file
     include($_SERVER['DOCUMENT_ROOT'].'/php/Config.php');
     
-    $quoteId = $_POST['quoteId'];
+    $quoteId = legacy_post_int('quoteId');
     $shareType = $_POST['shareType'];
 
     header('Content-Type: application/json');
 
-    $sql = "SELECT * FROM AqwalAba2 WHERE QuoteID=".$quoteId;
-    $result = mysqli_query($db,$sql);
+    $sql = 'SELECT * FROM AqwalAba2 WHERE QuoteID=?';
+    $sqlParams = [$quoteId];
+    $result = db_query($db, $sql, $sqlParams);
     $Data = mysqli_fetch_array($result,MYSQLI_ASSOC);
     $socialObject = json_decode($Data["Social"]);
     $nbShares = $socialObject->{$shareType};
@@ -24,8 +25,9 @@
         
         // Update social counter
         $socialObject->{$shareType} = $nbShares;
-        $sql = "UPDATE AqwalAba2 SET Social = ' ".json_encode($socialObject)." ' WHERE QuoteID = ".$quoteId;
-        $result = mysqli_query($db,$sql);    
+        $sql = 'UPDATE AqwalAba2 SET Social = ? WHERE QuoteID = ?';
+        $sqlParams = [' ' . json_encode($socialObject) . ' ', $quoteId];
+        $result = db_query($db, $sql, $sqlParams);    
      }
 
     print json_encode(array('message' => 'Shared', 'nbShares' => $nbShares, 'code' => 1));

@@ -8,8 +8,9 @@ $useMdbNew = 1;
 require $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 
 // Read la7n data
-$sql = "SELECT * FROM Al7an WHERE La7nID = " . $la7nId;
-$result = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM Al7an WHERE La7nID = ?';
+$sqlParams = [$la7nId];
+$result = db_query($db, $sql, $sqlParams);
 $count = mysqli_num_rows($result);
 
 // If no la7n was found
@@ -22,13 +23,15 @@ $la7nData = mysqli_fetch_array($result, MYSQLI_ASSOC);
 /*** Navigations suggestions ***/
 $cat = $la7nData['Monasba'];
 $subCat = $la7nData['SubCategory'];
-$sql = "SELECT * FROM Al7an WHERE toPublish = 1 AND NOT La7nID = $la7nId AND Monasba = '$cat' ORDER BY SubCategory, OrderInSubCategory";
-$resultNavigationCategory = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM Al7an WHERE toPublish = 1 AND NOT La7nID = ? AND Monasba = ? ORDER BY SubCategory, OrderInSubCategory';
+$sqlParams = [$la7nId, $cat];
+$resultNavigationCategory = db_query($db, $sql, $sqlParams);
 
 $taqsArticleId = $la7nData['TaqsArticleID'];
 if ($taqsArticleId > 0) {
-    $sql = "SELECT * FROM TaqsArticles WHERE ID = $taqsArticleId";
-    $resultRelevantTaqs = mysqli_query($db, $sql);
+    $sql = 'SELECT * FROM TaqsArticles WHERE ID = ?';
+    $sqlParams = [$taqsArticleId];
+    $resultRelevantTaqs = db_query($db, $sql, $sqlParams);
 }
 
 if ($userLoggedIn == 0) {
@@ -43,8 +46,9 @@ if ($userLoggedIn == 0) {
         $userExists = 1;
 
         // b - Howa 3amel like?
-        $sql = "SELECT * FROM LikedAl7an WHERE UserID = " . $userID . " AND La7nID = " . $la7nId;
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LikedAl7an WHERE UserID = ? AND La7nID = ?';
+        $sqlParams = [$userID, $la7nId];
+        $result = db_query($db, $sql, $sqlParams);
         $count = mysqli_num_rows($result);
         if ($count == 0)
             $didUserLike = 0;
@@ -52,14 +56,16 @@ if ($userLoggedIn == 0) {
             $didUserLike = 1;
 
         // c - Kam Wa7ed 3amel like?
-        $sql = "SELECT * FROM LikedAl7an WHERE La7nID = " . $la7nId;
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LikedAl7an WHERE La7nID = ?';
+        $sqlParams = [$la7nId];
+        $result = db_query($db, $sql, $sqlParams);
         $count = mysqli_num_rows($result);
         $nbLikers = $count;
 
         // d - Howa 7afez?
-        $sql = "SELECT * FROM LearntAl7an WHERE UserID = " . $userID . " AND La7nID = " . $la7nId;
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LearntAl7an WHERE UserID = ? AND La7nID = ?';
+        $sqlParams = [$userID, $la7nId];
+        $result = db_query($db, $sql, $sqlParams);
         $count = mysqli_num_rows($result);
         if ($count == 0)
             $isUser7afezLa7n = 0;

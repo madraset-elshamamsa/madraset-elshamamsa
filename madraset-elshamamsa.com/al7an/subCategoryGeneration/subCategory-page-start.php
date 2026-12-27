@@ -8,8 +8,9 @@ $useMdbNew = 1;
 require $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 
 // Read subCategoryData data
-$sql = "SELECT * FROM Al7anSubcategories WHERE subCatId = '" . $subCatId . "'";
-$resultSubCat = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM Al7anSubcategories WHERE subCatId = ?';
+$sqlParams = [$subCatId];
+$resultSubCat = db_query($db, $sql, $sqlParams);
 $count = mysqli_num_rows($resultSubCat);
 // If no la7n was found
 if ($count < 1)
@@ -20,8 +21,9 @@ $monasba = $subCatData["Monasba"];
 $monasbaSubCategory = $subCatData["SubCategory"];
 
 // Read al7an data
-$sql = "SELECT * FROM Al7an WHERE Monasba = '" . $monasba . "' AND SubCategory = '" . $monasbaSubCategory . "' AND toPublish = 1 ORDER BY OrderInSubCategory";
-$resultAl7an = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM Al7an WHERE Monasba = ? AND SubCategory = ? AND toPublish = 1 ORDER BY OrderInSubCategory';
+$sqlParams = [$monasba, $monasbaSubCategory];
+$resultAl7an = db_query($db, $sql, $sqlParams);
 $resultAl7an2 = mysqli_query($db, $sql);
 $count = mysqli_num_rows($resultAl7an);
 
@@ -30,8 +32,9 @@ if ($count < 1)
     echo '<script> location.replace("http://madraset-elshamamsa.com/al7an"); </script>';
 
 // Read other subcategories in same monasba
-$sql = "SELECT * FROM Al7anSubcategories WHERE Monasba = '" . $monasba . "' ORDER BY OrderOfSubCat, subCatId";
-$resultSubCatNav = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM Al7anSubcategories WHERE Monasba = ? ORDER BY OrderOfSubCat, subCatId';
+$sqlParams = [$monasba];
+$resultSubCatNav = db_query($db, $sql, $sqlParams);
 
 // Close connection to DB
 mysqli_close($db);

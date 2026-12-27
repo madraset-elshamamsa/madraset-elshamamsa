@@ -5,8 +5,9 @@
 include $_SERVER['DOCUMENT_ROOT'] . "/php/Config.php";
 
 // Read la7n data
-$sql = "SELECT * FROM Al7an WHERE La7nID = " . $la7nId;
-$result = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM Al7an WHERE La7nID = ?';
+$sqlParams = [$la7nId];
+$result = db_query($db, $sql, $sqlParams);
 $count = mysqli_num_rows($result);
 // If no la7n was found
 if ($count != 1)

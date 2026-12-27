@@ -2,13 +2,14 @@
     // Database authentication file
     include($_SERVER['DOCUMENT_ROOT'].'/php/Config.php');
     
-    $darsId = $_POST['darsId'];
+    $darsId = legacy_post_int('darsId');
     $shareType = $_POST['countType'];
 
     header('Content-Type: application/json');
 
-    $sql = "SELECT * FROM CopticLessons WHERE DarsID=".$darsId;
-    $result = mysqli_query($db,$sql);
+    $sql = 'SELECT * FROM CopticLessons WHERE DarsID=?';
+    $sqlParams = [$darsId];
+    $result = db_query($db, $sql, $sqlParams);
     $Data = mysqli_fetch_array($result,MYSQLI_ASSOC);
     $socialObject = json_decode($Data["darsCounters"]);
     $nbShares = $socialObject->{$shareType};
@@ -24,8 +25,9 @@
         
         // Update social counter
         $socialObject->{$shareType} = $nbShares;
-        $sql = "UPDATE CopticLessons SET darsCounters = ' ".json_encode($socialObject)." ' WHERE DarsID = ".$darsId;
-        $result = mysqli_query($db,$sql);    
+        $sql = 'UPDATE CopticLessons SET darsCounters = ? WHERE DarsID = ?';
+        $sqlParams = [' ' . json_encode($socialObject) . ' ', $darsId];
+        $result = db_query($db, $sql, $sqlParams);    
      }
 
     print json_encode(array('message' => 'Shared', 'nbShares' => $nbShares, 'code' => 1));

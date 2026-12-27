@@ -32,24 +32,26 @@
         exit();
     }
 
-    $sql = "SELECT * FROM Applications WHERE UserID = '$id'";
-    $resultAppl = mysqli_query($db,$sql);
+    $sql = 'SELECT * FROM Applications WHERE UserID = ?';
+    $sqlParams = [$id];
+    $resultAppl = db_query($db, $sql, $sqlParams);
     $countAppl = mysqli_num_rows($resultAppl);
     if($countAppl > 0)
     {
         // User already applied before ==> just update
-        $sql = "UPDATE Applications SET Address='$address',
-        Mobile='$mobile',
-        HomePhone='$homePhone',
-        SanaDeraseya='$mar7ala',
-        MobileWalyAmr='$mobileWalyAmr',
-        MailParent='$mailParent',
-        SelatQaraba='$selatQaraba',
-        FbAccount='$fbAccount',
-        Madrasa='$madrasa',
-        Rotba='$rotba'
-        WHERE UserID = '$id'";
-        if ($db->query($sql) === TRUE)
+        $sql = 'UPDATE Applications SET Address=?,
+        Mobile=?,
+        HomePhone=?,
+        SanaDeraseya=?,
+        MobileWalyAmr=?,
+        MailParent=?,
+        SelatQaraba=?,
+        FbAccount=?,
+        Madrasa=?,
+        Rotba=?
+        WHERE UserID = ?';
+        $sqlParams = [$address, $mobile, $homePhone, $mar7ala, $mobileWalyAmr, $mailParent, $selatQaraba, $fbAccount, $madrasa, $rotba, $id];
+        if (db_query($db, $sql, $sqlParams) === TRUE)
         {
             print json_encode(array('message' => ' تمام، تحديث بيانات التقديم', 'code' => 1));
             exit();
@@ -63,11 +65,13 @@
     }
     else
     {
-        $sql = "INSERT INTO Applications(UserID,Address,Mobile,HomePhone,SanaDeraseya,MobileWalyAmr,MailParent,SelatQaraba,FbAccount,Madrasa,Rotba,isAccepted)
-        Values('$id','$address','$mobile','$homePhone','$mar7ala','$mobileWalyAmr','$mailParent','$selatQaraba', '$fbAccount', '$madrasa', '$rotba', 0)";
-        $result = mysqli_query($db,$sql);
-        $sql = "SELECT * FROM Applications WHERE UserId = '$id'";
-        $result = mysqli_query($db,$sql);
+        $sql = 'INSERT INTO Applications(UserID,Address,Mobile,HomePhone,SanaDeraseya,MobileWalyAmr,MailParent,SelatQaraba,FbAccount,Madrasa,Rotba,isAccepted)
+        Values(?,?,?,?,?,?,?,?, ?, ?, ?, 0)';
+        $sqlParams = [$id, $address, $mobile, $homePhone, $mar7ala, $mobileWalyAmr, $mailParent, $selatQaraba, $fbAccount, $madrasa, $rotba];
+        $result = db_query($db, $sql, $sqlParams);
+        $sql = 'SELECT * FROM Applications WHERE UserId = ?';
+        $sqlParams = [$id];
+        $result = db_query($db, $sql, $sqlParams);
         $count = mysqli_num_rows($result);		
         if($count > 0) 
         {

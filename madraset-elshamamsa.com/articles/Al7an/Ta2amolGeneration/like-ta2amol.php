@@ -3,7 +3,7 @@
 include($_SERVER['DOCUMENT_ROOT'] . '/php/Config.php');
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
 
-$ta2amolId = $_POST['ta2amolId'];
+$ta2amolId = legacy_post_int('ta2amolId');
 $toLike = $_POST['toLike'];
 
 header('Content-Type: application/json');
@@ -17,26 +17,30 @@ if (!$userID) {
     exit();
 } else {
 
-    $sql = "SELECT * FROM Ta2amolatAl7an WHERE Ta2amolID =" . $ta2amolId;
-    $result = mysqli_query($db, $sql);
+    $sql = 'SELECT * FROM Ta2amolatAl7an WHERE Ta2amolID =?';
+    $sqlParams = [$ta2amolId];
+    $result = db_query($db, $sql, $sqlParams);
     $ta2amolData = mysqli_fetch_array($result, MYSQLI_ASSOC);
     $socialObject = json_decode($ta2amolData["ta2amolSocial"]);
     $nbLikes = $socialObject->{'nbLikes'};
 
     // Want to Like
     if ($toLike == 1) {
-        $sql = "SELECT * FROM LikedArticles WHERE UserID = " . $userID . " AND ArticleID = " . $ta2amolData["ArticleID"];
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LikedArticles WHERE UserID = ? AND ArticleID = ?';
+        $sqlParams = [$userID, $ta2amolData["ArticleID"]];
+        $result = db_query($db, $sql, $sqlParams);
         $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
         $count = mysqli_num_rows($result);
         if ($count == 0) // Increment only if user did not like before
         {
             $nbLikes++;
 
-            $sql = "INSERT INTO LikedArticles(UserID,ArticleID) Values(" . $userID . "," . $ta2amolData["ArticleID"] . ")";
-            $result = mysqli_query($db, $sql);
-            $sql = "SELECT * FROM LikedArticles WHERE UserID = " . $userID . " AND ArticleID = " . $ta2amolData["ArticleID"];
-            $result = mysqli_query($db, $sql);
+            $sql = 'INSERT INTO LikedArticles(UserID,ArticleID) Values(?,?)';
+            $sqlParams = [$userID, $ta2amolData["ArticleID"]];
+            $result = db_query($db, $sql, $sqlParams);
+            $sql = 'SELECT * FROM LikedArticles WHERE UserID = ? AND ArticleID = ?';
+            $sqlParams = [$userID, $ta2amolData["ArticleID"]];
+            $result = db_query($db, $sql, $sqlParams);
             $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
             $count = mysqli_num_rows($result);
             if ($count > 0) {
@@ -59,18 +63,21 @@ if (!$userID) {
     }
     // Want to dislike
     else {
-        $sql = "SELECT * FROM LikedArticles WHERE UserID = " . $userID . " AND ArticleID = " . $ta2amolData["ArticleID"];
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LikedArticles WHERE UserID = ? AND ArticleID = ?';
+        $sqlParams = [$userID, $ta2amolData["ArticleID"]];
+        $result = db_query($db, $sql, $sqlParams);
         $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
         $count = mysqli_num_rows($result);
         if ($count > 0) // Increment only if user did like before
         {
             $nbLikes--;
 
-            $sql = "DELETE FROM LikedArticles WHERE UserID = " . $userID . " AND ArticleID = " . $ta2amolData["ArticleID"];
-            $result = mysqli_query($db, $sql);
-            $sql = "SELECT * FROM LikedArticles WHERE UserID = " . $userID . " AND ArticleID = " . $ta2amolData["ArticleID"];
-            $result = mysqli_query($db, $sql);
+            $sql = 'DELETE FROM LikedArticles WHERE UserID = ? AND ArticleID = ?';
+            $sqlParams = [$userID, $ta2amolData["ArticleID"]];
+            $result = db_query($db, $sql, $sqlParams);
+            $sql = 'SELECT * FROM LikedArticles WHERE UserID = ? AND ArticleID = ?';
+            $sqlParams = [$userID, $ta2amolData["ArticleID"]];
+            $result = db_query($db, $sql, $sqlParams);
             $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
             $count = mysqli_num_rows($result);
             if ($count == 0) {
@@ -85,8 +92,9 @@ if (!$userID) {
 
     // Update social counter
     $socialObject->{'nbLikes'} = $nbLikes;
-    $sql = "UPDATE Ta2amolatAl7an SET ta2amolSocial = ' " . json_encode($socialObject) . " ' WHERE Ta2amolID = " . $ta2amolId;
-    $result = mysqli_query($db, $sql);
+    $sql = 'UPDATE Ta2amolatAl7an SET ta2amolSocial = ? WHERE Ta2amolID = ?';
+    $sqlParams = [' ' . json_encode($socialObject) . ' ', $ta2amolId];
+    $result = db_query($db, $sql, $sqlParams);
 }
 
 $db->close();
@@ -98,10 +106,11 @@ function checkNewTrophy($db)
 {
     require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
     $userID = SessionManager::getUserId();
-    $sql = "SELECT Ta2amolatAl7an.Ta2amolTitle, Ta2amolatAl7an.Category, Ta2amolatAl7an.URL
+    $sql = 'SELECT Ta2amolatAl7an.Ta2amolTitle, Ta2amolatAl7an.Category, Ta2amolatAl7an.URL
         FROM Ta2amolatAl7an
-        INNER JOIN LikedArticles ON LikedArticles.UserID=$userID AND Ta2amolatAl7an.ArticleID = LikedArticles.ArticleID";
-    $result = mysqli_query($db, $sql);
+        INNER JOIN LikedArticles ON LikedArticles.UserID=? AND Ta2amolatAl7an.ArticleID = LikedArticles.ArticleID';
+    $sqlParams = [$userID];
+    $result = db_query($db, $sql, $sqlParams);
     $count = mysqli_num_rows($result);
 
     if ($count == 1)
