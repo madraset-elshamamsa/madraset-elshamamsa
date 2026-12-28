@@ -1,7 +1,8 @@
 <?php
 // Read current verse contents from DB
-$sql = "SELECT * FROM VerseWithExplanation WHERE ID = " . $verseId;
-$result = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM VerseWithExplanation WHERE ID = ?';
+$sqlParams = [$verseId];
+$result = db_query($db, $sql, $sqlParams);
 
 // If reading was not successfull (i.e. no verse with this ID)
 if (mysqli_num_rows($result) == 0)
@@ -16,8 +17,9 @@ $pieces = explode(":", $row["Shahed"]);
 $sefr = trim(preg_replace('/[0-9]+/', '', $pieces[0]));
 
 // Search for summary:
-$sql = "SELECT * FROM BibleSummary WHERE Title LIKE '" . $sefr . "%' ORDER BY Title ASC";
-$resultBibleSummary = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM BibleSummary WHERE Title LIKE ? ORDER BY Title ASC';
+$sqlParams = [$sefr . '%'];
+$resultBibleSummary = db_query($db, $sql, $sqlParams);
 
 // Get the social counters
 $socialObject = json_decode($row["Social"]);
@@ -37,8 +39,9 @@ if (!$userID) {
     // User logged in
 
     // Check if the user liked the verse before
-    $sql = "SELECT * FROM LikedVerses WHERE UserID = " . $userID . " AND VerseID = " . $verseId;
-    $result = mysqli_query($db, $sql);
+    $sql = 'SELECT * FROM LikedVerses WHERE UserID = ? AND VerseID = ?';
+    $sqlParams = [$userID, $verseId];
+    $result = db_query($db, $sql, $sqlParams);
     $count = mysqli_num_rows($result);
     if ($count > 0) {
         // Liked it ==> next click is a dislike

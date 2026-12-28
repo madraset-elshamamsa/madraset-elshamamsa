@@ -2,13 +2,14 @@
     // Database authentication file
     include($_SERVER['DOCUMENT_ROOT'].'/php/Config.php');
     
-    $verseId = $_POST['verseId'];
+    $verseId = legacy_post_int('verseId');
     $shareType = $_POST['shareType'];
 
     header('Content-Type: application/json');
 
-    $sql = "SELECT * FROM VerseWithExplanation WHERE ID=".$verseId;
-    $result = mysqli_query($db,$sql);
+    $sql = 'SELECT * FROM VerseWithExplanation WHERE ID=?';
+    $sqlParams = [$verseId];
+    $result = db_query($db, $sql, $sqlParams);
     $Data = mysqli_fetch_array($result,MYSQLI_ASSOC);
     $socialObject = json_decode($Data["Social"]);
     $nbShares = $socialObject->{$shareType};
@@ -24,8 +25,9 @@
         
         // Update social counter
         $socialObject->{$shareType} = $nbShares;
-        $sql = "UPDATE VerseWithExplanation SET Social = ' ".json_encode($socialObject)." ' WHERE ID = ".$verseId;
-        $result = mysqli_query($db,$sql);    
+        $sql = 'UPDATE VerseWithExplanation SET Social = ? WHERE ID = ?';
+        $sqlParams = [' ' . json_encode($socialObject) . ' ', $verseId];
+        $result = db_query($db, $sql, $sqlParams);    
      }
 
     print json_encode(array('message' => 'Shared', 'nbShares' => $nbShares, 'code' => 1));

@@ -3,7 +3,7 @@
     include($_SERVER['DOCUMENT_ROOT'].'/php/Config.php');
     require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
     
-    $cartoonId = $_POST['cartoonId'];
+    $cartoonId = legacy_post_int('cartoonId');
     $toLike = $_POST['toLike'];
 
     header('Content-Type: application/json');
@@ -20,8 +20,9 @@
     else
     {
 
-        $sql = "SELECT * FROM BibleCartoon WHERE CartoonID=".$cartoonId;
-        $result = mysqli_query($db,$sql);
+        $sql = 'SELECT * FROM BibleCartoon WHERE CartoonID=?';
+        $sqlParams = [$cartoonId];
+        $result = db_query($db, $sql, $sqlParams);
         $cartoonData = mysqli_fetch_array($result,MYSQLI_ASSOC);
         $socialObject = json_decode($cartoonData["SocialCounters"]);
         $nbLikes = $socialObject->{'nbLikes'};
@@ -29,18 +30,21 @@
         // Want to Like
         if($toLike == 1)
         {
-            $sql = "SELECT * FROM LikedCartoon WHERE UserID = ".$userID." AND CartoonID = ".$cartoonId;
-            $result = mysqli_query($db,$sql);
+            $sql = 'SELECT * FROM LikedCartoon WHERE UserID = ? AND CartoonID = ?';
+            $sqlParams = [$userID, $cartoonId];
+            $result = db_query($db, $sql, $sqlParams);
             $row = mysqli_fetch_array($result,MYSQLI_ASSOC);
             $count = mysqli_num_rows($result);	
             if($count == 0) // Increment only if user did not like before
             {
                 $nbLikes++;
     
-                $sql = "INSERT INTO LikedCartoon(UserID,CartoonID) Values(".$userID.",".$cartoonId.")";
-                $result = mysqli_query($db,$sql);
-                $sql = "SELECT * FROM LikedCartoon WHERE UserID = ".$userID." AND CartoonID = ".$cartoonId;
-                $result = mysqli_query($db,$sql);
+                $sql = 'INSERT INTO LikedCartoon(UserID,CartoonID) Values(?,?)';
+                $sqlParams = [$userID, $cartoonId];
+                $result = db_query($db, $sql, $sqlParams);
+                $sql = 'SELECT * FROM LikedCartoon WHERE UserID = ? AND CartoonID = ?';
+                $sqlParams = [$userID, $cartoonId];
+                $result = db_query($db, $sql, $sqlParams);
                 $row = mysqli_fetch_array($result,MYSQLI_ASSOC);
                 $count = mysqli_num_rows($result);	
                 if($count > 0)
@@ -67,18 +71,21 @@
         // Want to dislike
         else
         {
-            $sql = "SELECT * FROM LikedCartoon WHERE UserID = ".$userID." AND CartoonID = ".$cartoonId;
-            $result = mysqli_query($db,$sql);
+            $sql = 'SELECT * FROM LikedCartoon WHERE UserID = ? AND CartoonID = ?';
+            $sqlParams = [$userID, $cartoonId];
+            $result = db_query($db, $sql, $sqlParams);
             $row = mysqli_fetch_array($result,MYSQLI_ASSOC);
             $count = mysqli_num_rows($result);	
             if($count > 0) // Increment only if user did like before
             {
                 $nbLikes--;
 
-                $sql = "DELETE FROM LikedCartoon WHERE UserID = ".$userID." AND CartoonID = ".$cartoonId;
-                $result = mysqli_query($db,$sql);
-                $sql = "SELECT * FROM LikedCartoon WHERE UserID = ".$userID." AND CartoonID = ".$cartoonId;
-                $result = mysqli_query($db,$sql);
+                $sql = 'DELETE FROM LikedCartoon WHERE UserID = ? AND CartoonID = ?';
+                $sqlParams = [$userID, $cartoonId];
+                $result = db_query($db, $sql, $sqlParams);
+                $sql = 'SELECT * FROM LikedCartoon WHERE UserID = ? AND CartoonID = ?';
+                $sqlParams = [$userID, $cartoonId];
+                $result = db_query($db, $sql, $sqlParams);
                 $row = mysqli_fetch_array($result,MYSQLI_ASSOC);
                 $count = mysqli_num_rows($result);		
                 if($count == 0)
@@ -96,8 +103,9 @@
 
         // Update social counter
         $socialObject->{'nbLikes'} = $nbLikes;
-        $sql = "UPDATE BibleCartoon SET SocialCounters = ' ".json_encode($socialObject)." ' WHERE CartoonID = ".$cartoonId;
-        $result = mysqli_query($db,$sql);
+        $sql = 'UPDATE BibleCartoon SET SocialCounters = ? WHERE CartoonID = ?';
+        $sqlParams = [' ' . json_encode($socialObject) . ' ', $cartoonId];
+        $result = db_query($db, $sql, $sqlParams);
     }
 
     $db->close();
@@ -109,8 +117,9 @@
     {
         require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
         $userID = SessionManager::getUserId();
-        $sql = "SELECT * FROM LikedCartoon WHERE UserID = ".$userID;
-        $result = mysqli_query($db,$sql);
+        $sql = 'SELECT * FROM LikedCartoon WHERE UserID = ?';
+        $sqlParams = [$userID];
+        $result = db_query($db, $sql, $sqlParams);
         $row = mysqli_fetch_array($result,MYSQLI_ASSOC);
         $count = mysqli_num_rows($result);		
 

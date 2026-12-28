@@ -8,8 +8,9 @@ if (!isset($articleId))
     echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/Taqs.php"); </script>';
 
 // Read article data
-$sql = "SELECT * FROM TaqsArticles WHERE ID = " . $articleId;
-$result = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM TaqsArticles WHERE ID = ?';
+$sqlParams = [$articleId];
+$result = db_query($db, $sql, $sqlParams);
 $count = mysqli_num_rows($result);
 if ($count != 1)
     echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/Taqs.php"); </script>';
@@ -17,8 +18,9 @@ $articleData = mysqli_fetch_array($result, MYSQLI_ASSOC);
 
 /*** Navigations suggestions ***/
 $cat = $articleData['Category'];
-$sql = "SELECT * FROM TaqsArticles WHERE ToPublish = 1 AND NOT ID = $articleId AND Category = '$cat' ORDER BY PublishDate DESC";
-$resultNavigation = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM TaqsArticles WHERE ToPublish = 1 AND NOT ID = ? AND Category = ? ORDER BY PublishDate DESC';
+$sqlParams = [$articleId, $cat];
+$resultNavigation = db_query($db, $sql, $sqlParams);
 
 /*****************************/
 // 2 - Check number of people who liked ... and did the user like it or not?
@@ -34,8 +36,9 @@ if ($userLoggedIn == 0) {
         $userExists = 1;
 
         // b - Howa 3amel like?
-        $sql = "SELECT * FROM LikedArticles WHERE UserID = " . $userID . " AND ArticleID = " . $articleData['ArticleID'];
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LikedArticles WHERE UserID = ? AND ArticleID = ?';
+        $sqlParams = [$userID, $articleData['ArticleID']];
+        $result = db_query($db, $sql, $sqlParams);
         $count = mysqli_num_rows($result);
         if ($count == 0)
             $didUserLike = 0;

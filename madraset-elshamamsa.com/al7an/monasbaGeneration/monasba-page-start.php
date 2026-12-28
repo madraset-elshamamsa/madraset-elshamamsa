@@ -12,12 +12,14 @@ require $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 require $_SERVER['DOCUMENT_ROOT'] . '/php/search-engine.php';
 
 // Read monasba data
-$sql = "SELECT * FROM Al7an WHERE Monasba = '$monasba' AND toPublish = 1 ORDER BY SubCategory, OrderInSubCategory";
-$resultMonasba = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM Al7an WHERE Monasba = ? AND toPublish = 1 ORDER BY SubCategory, OrderInSubCategory';
+$sqlParams = [$monasba];
+$resultMonasba = db_query($db, $sql, $sqlParams);
 
 // Read sub-category list
-$sql = "SELECT * FROM Al7anSubcategories WHERE Monasba = '$monasba' ORDER BY OrderOfSubCat, subCatId";
-$resultCategory = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM Al7anSubcategories WHERE Monasba = ? ORDER BY OrderOfSubCat, subCatId';
+$sqlParams = [$monasba];
+$resultCategory = db_query($db, $sql, $sqlParams);
 
 // For async loading of images
 $comingFromTaqsLib = true;
@@ -29,8 +31,9 @@ if (isset($_GET['q'])) {
 }
 
 // Gamification: Get total hymns in this monasba
-$sql = "SELECT COUNT(*) as NbAl7an FROM Al7an WHERE Monasba = '$monasba'";
-$resultMonasbaCount = mysqli_query($db, $sql);
+$sql = 'SELECT COUNT(*) as NbAl7an FROM Al7an WHERE Monasba = ?';
+$sqlParams = [$monasba];
+$resultMonasbaCount = db_query($db, $sql, $sqlParams);
 $rowMonasbaCount = $resultMonasbaCount->fetch_assoc();
 $totalMonasbaAl7an = $rowMonasbaCount["NbAl7an"];
 
@@ -41,11 +44,12 @@ if ($userLoggedIn == 1) {
     $userID = SessionManager::getUserId();
     
     if ($userID) {
-        $sql = "SELECT COUNT(*) as Nb7efzAl7an
+        $sql = 'SELECT COUNT(*) as Nb7efzAl7an
             FROM LearntAl7an
             INNER JOIN Al7an ON LearntAl7an.La7nID = Al7an.La7nID
-            WHERE UserID = $userID AND Monasba = '$monasba'";
-        $resultUser7efz = mysqli_query($db, $sql);
+            WHERE UserID = ? AND Monasba = ?';
+        $sqlParams = [$userID, $monasba];
+        $resultUser7efz = db_query($db, $sql, $sqlParams);
         $rowUser7efz = $resultUser7efz->fetch_assoc();
         $user7efzMonasba = $rowUser7efz["Nb7efzAl7an"];
     }

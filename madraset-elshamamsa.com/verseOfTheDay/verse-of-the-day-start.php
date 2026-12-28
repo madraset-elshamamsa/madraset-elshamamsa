@@ -41,13 +41,15 @@
         $neededDate = date_format($date, "m-d");    
     }
 
-    $sql = "SELECT VerseID FROM PostOfTheDay WHERE DateMilady LIKE '____-" . $neededDate . "'";
-    $resultVerseId = mysqli_query($db, $sql);
+    $sql = 'SELECT VerseID FROM PostOfTheDay WHERE DateMilady LIKE ?';
+    $sqlParams = ['____-' . $neededDate];
+    $resultVerseId = db_query($db, $sql, $sqlParams);
     $rowVerseId = mysqli_fetch_array($resultVerseId, MYSQLI_ASSOC);
     $verseId = $rowVerseId['VerseID'];
     // Read current verse contents from DB
-    $sql = "SELECT * FROM VerseWithExplanation WHERE ID = ".$verseId ;
-    $result = mysqli_query($db,$sql);
+    $sql = 'SELECT * FROM VerseWithExplanation WHERE ID = ?';
+    $sqlParams = [$verseId];
+    $result = db_query($db, $sql, $sqlParams);
     $rowVerse = mysqli_fetch_array($result,MYSQLI_ASSOC);    
     
     // For async loading of images

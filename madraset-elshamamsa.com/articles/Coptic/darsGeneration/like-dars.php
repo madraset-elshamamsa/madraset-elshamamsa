@@ -3,7 +3,7 @@
 include($_SERVER['DOCUMENT_ROOT'] . '/php/Config.php');
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
 
-$darsId = $_POST['darsId'];
+$darsId = legacy_post_int('darsId');
 $toLike = $_POST['toLike'];
 
 header('Content-Type: application/json');
@@ -17,26 +17,30 @@ if (!$userID) {
     exit();
 } else {
 
-    $sql = "SELECT * FROM CopticLessons WHERE DarsID =" . $darsId;
-    $result = mysqli_query($db, $sql);
+    $sql = 'SELECT * FROM CopticLessons WHERE DarsID =?';
+    $sqlParams = [$darsId];
+    $result = db_query($db, $sql, $sqlParams);
     $darsData = mysqli_fetch_array($result, MYSQLI_ASSOC);
     $socialObject = json_decode($darsData["SocialCounters"]);
     $nbLikes = $socialObject->{'nbLikes'};
 
     // Want to Like
     if ($toLike == 1) {
-        $sql = "SELECT * FROM LikedArticles WHERE UserID = " . $userID . " AND ArticleID = " . $darsData["ArticleID"];
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LikedArticles WHERE UserID = ? AND ArticleID = ?';
+        $sqlParams = [$userID, $darsData["ArticleID"]];
+        $result = db_query($db, $sql, $sqlParams);
         $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
         $count = mysqli_num_rows($result);
         if ($count == 0) // Increment only if user did not like before
         {
             $nbLikes++;
 
-            $sql = "INSERT INTO LikedArticles(UserID,ArticleID) Values(" . $userID . "," . $darsData["ArticleID"] . ")";
-            $result = mysqli_query($db, $sql);
-            $sql = "SELECT * FROM LikedArticles WHERE UserID = " . $userID . " AND ArticleID = " . $darsData["ArticleID"];
-            $result = mysqli_query($db, $sql);
+            $sql = 'INSERT INTO LikedArticles(UserID,ArticleID) Values(?,?)';
+            $sqlParams = [$userID, $darsData["ArticleID"]];
+            $result = db_query($db, $sql, $sqlParams);
+            $sql = 'SELECT * FROM LikedArticles WHERE UserID = ? AND ArticleID = ?';
+            $sqlParams = [$userID, $darsData["ArticleID"]];
+            $result = db_query($db, $sql, $sqlParams);
             $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
             $count = mysqli_num_rows($result);
             if ($count > 0) {
@@ -51,18 +55,21 @@ if (!$userID) {
     }
     // Want to dislike
     else {
-        $sql = "SELECT * FROM LikedArticles WHERE UserID = " . $userID . " AND ArticleID = " . $darsData["ArticleID"];
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LikedArticles WHERE UserID = ? AND ArticleID = ?';
+        $sqlParams = [$userID, $darsData["ArticleID"]];
+        $result = db_query($db, $sql, $sqlParams);
         $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
         $count = mysqli_num_rows($result);
         if ($count > 0) // Increment only if user did like before
         {
             $nbLikes--;
 
-            $sql = "DELETE FROM LikedArticles WHERE UserID = " . $userID . " AND ArticleID = " . $darsData["ArticleID"];
-            $result = mysqli_query($db, $sql);
-            $sql = "SELECT * FROM LikedArticles WHERE UserID = " . $userID . " AND ArticleID = " . $darsData["ArticleID"];
-            $result = mysqli_query($db, $sql);
+            $sql = 'DELETE FROM LikedArticles WHERE UserID = ? AND ArticleID = ?';
+            $sqlParams = [$userID, $darsData["ArticleID"]];
+            $result = db_query($db, $sql, $sqlParams);
+            $sql = 'SELECT * FROM LikedArticles WHERE UserID = ? AND ArticleID = ?';
+            $sqlParams = [$userID, $darsData["ArticleID"]];
+            $result = db_query($db, $sql, $sqlParams);
             $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
             $count = mysqli_num_rows($result);
             if ($count == 0) {
@@ -77,8 +84,9 @@ if (!$userID) {
 
     // Update social counter
     $socialObject->{'nbLikes'} = $nbLikes;
-    $sql = "UPDATE CopticLessons SET SocialCounters = ' " . json_encode($socialObject) . " ' WHERE DarsID = " . $darsId;
-    $result = mysqli_query($db, $sql);
+    $sql = 'UPDATE CopticLessons SET SocialCounters = ? WHERE DarsID = ?';
+    $sqlParams = [' ' . json_encode($socialObject) . ' ', $darsId];
+    $result = db_query($db, $sql, $sqlParams);
 }
 
 $db->close();

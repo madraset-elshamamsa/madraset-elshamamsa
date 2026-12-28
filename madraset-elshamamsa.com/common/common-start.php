@@ -73,8 +73,9 @@ if (!headers_sent()) {
 }
 
 $todayDate = date('Y-m-d');
-$sql = "SELECT * FROM SocialMediaPosts WHERE '" . $todayDate . "' >= FromDate AND '" . $todayDate . "' <= ToDate";
-$resultSocial = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM SocialMediaPosts WHERE ? >= FromDate AND ? <= ToDate';
+$sqlParams = [$todayDate, $todayDate];
+$resultSocial = db_query($db, $sql, $sqlParams);
 $countSocial = mysqli_num_rows($resultSocial);
 if ($countSocial > 0) {
     $rowSocial = mysqli_fetch_array($resultSocial, MYSQLI_ASSOC);
@@ -124,8 +125,9 @@ if ($countSocial > 0) {
     }
 
     if ($socialDbName != "") {
-        $sql = "SELECT * FROM " . $socialDbName . " WHERE " . $socialIdColumnName . " = " . $articleIdForSocial;
-        $resultSocialDetail = mysqli_query($db, $sql);
+        // Table and column names come from the fixed list above; only the ID is a value.
+        $sql = "SELECT * FROM " . $socialDbName . " WHERE " . $socialIdColumnName . " = ?";
+        $resultSocialDetail = db_query($db, $sql, [$articleIdForSocial]);
         $rowSocialDetail = mysqli_fetch_array($resultSocialDetail, MYSQLI_ASSOC);
     }
 

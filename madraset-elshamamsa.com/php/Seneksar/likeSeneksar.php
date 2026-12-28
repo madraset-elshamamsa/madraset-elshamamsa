@@ -3,7 +3,7 @@
 include($_SERVER['DOCUMENT_ROOT'] . '/php/Config.php');
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
 
-$seneksarId = $_POST['seneksarId'];
+$seneksarId = legacy_post_int('seneksarId');
 $toLike = $_POST['toLike'];
 
 header('Content-Type: application/json');
@@ -17,8 +17,9 @@ if (!$userID) {
     exit();
 } else {
 
-    $sql = "SELECT * FROM Seneksar WHERE ID=" . $seneksarId;
-    $result = mysqli_query($db, $sql);
+    $sql = 'SELECT * FROM Seneksar WHERE ID=?';
+    $sqlParams = [$seneksarId];
+    $result = db_query($db, $sql, $sqlParams);
     $seneksarData = mysqli_fetch_array($result, MYSQLI_ASSOC);
     
     // Initialize social object if it doesn't exist
@@ -35,18 +36,21 @@ if (!$userID) {
 
     // Want to Like
     if ($toLike == 1) {
-        $sql = "SELECT * FROM LikedSeneksar WHERE UserID = " . $userID . " AND SeneksarID = " . $seneksarId;
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LikedSeneksar WHERE UserID = ? AND SeneksarID = ?';
+        $sqlParams = [$userID, $seneksarId];
+        $result = db_query($db, $sql, $sqlParams);
         $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
         $count = mysqli_num_rows($result);
         if ($count == 0) // Increment only if user did not like before
         {
             $nbLikes++;
 
-            $sql = "INSERT INTO LikedSeneksar(UserID,SeneksarID) Values(" . $userID . "," . $seneksarId . ")";
-            $result = mysqli_query($db, $sql);
-            $sql = "SELECT * FROM LikedSeneksar WHERE UserID = " . $userID . " AND SeneksarID = " . $seneksarId;
-            $result = mysqli_query($db, $sql);
+            $sql = 'INSERT INTO LikedSeneksar(UserID,SeneksarID) Values(?,?)';
+            $sqlParams = [$userID, $seneksarId];
+            $result = db_query($db, $sql, $sqlParams);
+            $sql = 'SELECT * FROM LikedSeneksar WHERE UserID = ? AND SeneksarID = ?';
+            $sqlParams = [$userID, $seneksarId];
+            $result = db_query($db, $sql, $sqlParams);
             $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
             $count = mysqli_num_rows($result);
             if ($count > 0) {
@@ -66,18 +70,21 @@ if (!$userID) {
     }
     // Want to dislike
     else {
-        $sql = "SELECT * FROM LikedSeneksar WHERE UserID = " . $userID . " AND SeneksarID = " . $seneksarId;
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LikedSeneksar WHERE UserID = ? AND SeneksarID = ?';
+        $sqlParams = [$userID, $seneksarId];
+        $result = db_query($db, $sql, $sqlParams);
         $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
         $count = mysqli_num_rows($result);
         if ($count > 0) // Increment only if user did like before
         {
             $nbLikes--;
 
-            $sql = "DELETE FROM LikedSeneksar WHERE UserID = " . $userID . " AND SeneksarID = " . $seneksarId;
-            $result = mysqli_query($db, $sql);
-            $sql = "SELECT * FROM LikedSeneksar WHERE UserID = " . $userID . " AND SeneksarID = " . $seneksarId;
-            $result = mysqli_query($db, $sql);
+            $sql = 'DELETE FROM LikedSeneksar WHERE UserID = ? AND SeneksarID = ?';
+            $sqlParams = [$userID, $seneksarId];
+            $result = db_query($db, $sql, $sqlParams);
+            $sql = 'SELECT * FROM LikedSeneksar WHERE UserID = ? AND SeneksarID = ?';
+            $sqlParams = [$userID, $seneksarId];
+            $result = db_query($db, $sql, $sqlParams);
             $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
             $count = mysqli_num_rows($result);
             if ($count == 0) {
@@ -92,8 +99,9 @@ if (!$userID) {
 
     // Update social counter
     $socialObject->{'nbLikes'} = $nbLikes;
-    $sql = "UPDATE Seneksar SET seneksarSocial = ' " . json_encode($socialObject) . " ' WHERE ID = " . $seneksarId;
-    $result = mysqli_query($db, $sql);
+    $sql = 'UPDATE Seneksar SET seneksarSocial = ? WHERE ID = ?';
+    $sqlParams = [' ' . json_encode($socialObject) . ' ', $seneksarId];
+    $result = db_query($db, $sql, $sqlParams);
 }
 
 $db->close();
@@ -105,10 +113,11 @@ function checkNewTrophy($db)
 {
     require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
     $userID = SessionManager::getUserId();
-    $sql = "SELECT Seneksar.DateMilady, Seneksar.DateEbty, Seneksar.Qedisin
+    $sql = 'SELECT Seneksar.DateMilady, Seneksar.DateEbty, Seneksar.Qedisin
         FROM Seneksar
-        INNER JOIN LikedSeneksar ON LikedSeneksar.UserID=$userID AND Seneksar.ID = LikedSeneksar.SeneksarID";
-    $result = mysqli_query($db, $sql);
+        INNER JOIN LikedSeneksar ON LikedSeneksar.UserID=? AND Seneksar.ID = LikedSeneksar.SeneksarID';
+    $sqlParams = [$userID];
+    $result = db_query($db, $sql, $sqlParams);
     $count = mysqli_num_rows($result);
 
     if ($count == 1)

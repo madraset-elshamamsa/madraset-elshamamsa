@@ -20,8 +20,9 @@ if(!$userId) {
     $hasAnsweredToday = 0;
 
     // Check whether the user has already answered before
-    $sql = "SELECT * FROM QuestionsAnswers WHERE UserID = " . $userId;
-    $result = mysqli_query($db, $sql);
+    $sql = 'SELECT * FROM QuestionsAnswers WHERE UserID = ?';
+    $sqlParams = [$userId];
+    $result = db_query($db, $sql, $sqlParams);
     $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
     $count = mysqli_num_rows($result);
     // IF user has answered any question before		
@@ -31,16 +32,18 @@ if(!$userId) {
         if ($hasAnsweredToday == 0) {
             // Just update the counters
             $nbCorrectData = $row['NumberCorrect'] + $data;
-            $sql = "UPDATE QuestionsAnswers SET NumberCorrect=" . $nbCorrectData . ", NumberTotal=" . ($row['NumberTotal'] + 1) . ", hasAnswered=1 WHERE UserID=" . $userId;
-            $result = mysqli_query($db, $sql);
+            $sql = 'UPDATE QuestionsAnswers SET NumberCorrect=?, NumberTotal=?, hasAnswered=1 WHERE UserID=?';
+            $sqlParams = [$nbCorrectData, ($row['NumberTotal']+1), $userId];
+            $result = db_query($db, $sql, $sqlParams);
         }
     }
     // Otherwise
     else {
         $nbCorrectData = $data;
         // Insert new entry
-        $sql = "INSERT INTO QuestionsAnswers VALUES(" . $userId . "," . $data . ",1,1)";
-        $result = mysqli_query($db, $sql);
+        $sql = 'INSERT INTO QuestionsAnswers VALUES(?,?,1,1)';
+        $sqlParams = [$userId, $data];
+        $result = db_query($db, $sql, $sqlParams);
     }
 
     // Print normal message
@@ -49,8 +52,9 @@ if(!$userId) {
     // Secondary table
     $nbCorrectData = 0;
     // Check whether the user has already answered before
-    $sql = "SELECT * FROM QuestionsAnswersFeb20192 WHERE UserID = " . $userId;
-    $result = mysqli_query($db, $sql);
+    $sql = 'SELECT * FROM QuestionsAnswersFeb20192 WHERE UserID = ?';
+    $sqlParams = [$userId];
+    $result = db_query($db, $sql, $sqlParams);
     $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
     $count = mysqli_num_rows($result);
     // IF user has answered any question before		
@@ -58,16 +62,18 @@ if(!$userId) {
         if ($hasAnsweredToday == 0) {
             // Just update the counters
             $nbCorrectData = $row['NumberCorrect'] + $data;
-            $sql = "UPDATE QuestionsAnswersFeb20192 SET NumberCorrect=" . $nbCorrectData . ", NumberTotal=" . ($row['NumberTotal'] + 1) . ", hasAnswered=1 WHERE UserID=" . $userId;
-            $result = mysqli_query($db, $sql);
+            $sql = 'UPDATE QuestionsAnswersFeb20192 SET NumberCorrect=?, NumberTotal=?, hasAnswered=1 WHERE UserID=?';
+            $sqlParams = [$nbCorrectData, ($row['NumberTotal']+1), $userId];
+            $result = db_query($db, $sql, $sqlParams);
         }
     }
     // Otherwise
     else {
         $nbCorrectData = $data;
         // Insert new entry
-        $sql = "INSERT INTO QuestionsAnswersFeb20192 VALUES(" . $userId . "," . $data . ",1,1)";
-        $result = mysqli_query($db, $sql);
+        $sql = 'INSERT INTO QuestionsAnswersFeb20192 VALUES(?,?,1,1)';
+        $sqlParams = [$userId, $data];
+        $result = db_query($db, $sql, $sqlParams);
     }
 
     // Close connection to DB

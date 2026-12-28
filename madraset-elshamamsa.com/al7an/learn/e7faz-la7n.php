@@ -3,7 +3,7 @@
 include($_SERVER['DOCUMENT_ROOT'] . '/php/Config.php');
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
 
-$la7nId = $_POST['la7nId'];
+$la7nId = legacy_post_int('la7nId');
 $is7afez = $_POST['is7afez'];
 
 header('Content-Type: application/json');
@@ -19,17 +19,20 @@ if (!$userID) {
 
     // Want to Like
     if ($is7afez == 1) {
-        $sql = "SELECT * FROM LearntAl7an WHERE UserID = " . $userID . " AND La7nID = " . $la7nId;
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LearntAl7an WHERE UserID = ? AND La7nID = ?';
+        $sqlParams = [$userID, $la7nId];
+        $result = db_query($db, $sql, $sqlParams);
         $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
         $count = mysqli_num_rows($result);
 
         if ($count == 0) // Increment only if user did not like before
         {
-            $sql = "INSERT INTO LearntAl7an(UserID,La7nID) Values(" . $userID . "," . $la7nId . ")";
-            $result = mysqli_query($db, $sql);
-            $sql = "SELECT * FROM LearntAl7an WHERE UserID = " . $userID . " AND La7nID = " . $la7nId;
-            $result = mysqli_query($db, $sql);
+            $sql = 'INSERT INTO LearntAl7an(UserID,La7nID) Values(?,?)';
+            $sqlParams = [$userID, $la7nId];
+            $result = db_query($db, $sql, $sqlParams);
+            $sql = 'SELECT * FROM LearntAl7an WHERE UserID = ? AND La7nID = ?';
+            $sqlParams = [$userID, $la7nId];
+            $result = db_query($db, $sql, $sqlParams);
             $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
             $count = mysqli_num_rows($result);
 
@@ -52,16 +55,19 @@ if (!$userID) {
     }
     // Want to dislike
     else {
-        $sql = "SELECT * FROM LearntAl7an WHERE UserID = " . $userID . " AND La7nID = " . $la7nId;
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LearntAl7an WHERE UserID = ? AND La7nID = ?';
+        $sqlParams = [$userID, $la7nId];
+        $result = db_query($db, $sql, $sqlParams);
         $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
         $count = mysqli_num_rows($result);
         if ($count > 0) // Increment only if user did like before
         {
-            $sql = "DELETE FROM LearntAl7an WHERE UserID = " . $userID . " AND La7nID = " . $la7nId;
-            $result = mysqli_query($db, $sql);
-            $sql = "SELECT * FROM LearntAl7an WHERE UserID = " . $userID . " AND La7nID = " . $la7nId;
-            $result = mysqli_query($db, $sql);
+            $sql = 'DELETE FROM LearntAl7an WHERE UserID = ? AND La7nID = ?';
+            $sqlParams = [$userID, $la7nId];
+            $result = db_query($db, $sql, $sqlParams);
+            $sql = 'SELECT * FROM LearntAl7an WHERE UserID = ? AND La7nID = ?';
+            $sqlParams = [$userID, $la7nId];
+            $result = db_query($db, $sql, $sqlParams);
             $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
             $count = mysqli_num_rows($result);
             if ($count == 0) {
@@ -85,8 +91,9 @@ function checkNewTrophy($db)
 {
     require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
     $userID = SessionManager::getUserId();
-    $sql = "SELECT * FROM LearntAl7an WHERE UserID = " . $userID;
-    $result = mysqli_query($db, $sql);
+    $sql = 'SELECT * FROM LearntAl7an WHERE UserID = ?';
+    $sqlParams = [$userID];
+    $result = db_query($db, $sql, $sqlParams);
     $count = mysqli_num_rows($result);
 
     if ($count == 1)

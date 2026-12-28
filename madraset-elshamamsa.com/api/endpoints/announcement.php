@@ -18,9 +18,10 @@ function getAnnouncement($db)
 {
     try {
         $todayDate = date('Y-m-d');
-        $sql = "SELECT * FROM SocialMediaPosts WHERE '" . $todayDate . "' >= FromDate AND '" . $todayDate . "' <= ToDate";
+        $sql = 'SELECT * FROM SocialMediaPosts WHERE ? >= FromDate AND ? <= ToDate';
+        $sqlParams = [$todayDate, $todayDate];
         $stmt = $db->prepare($sql);
-        $stmt->execute();
+        $stmt->execute($sqlParams);
         $rowSocial = $stmt->fetch();
 
         $socialDbName = "";
@@ -76,9 +77,10 @@ function getAnnouncement($db)
             }
 
             if ($socialDbName != "") {
-                $sql = "SELECT * FROM " . $socialDbName . " WHERE " . $socialIdColumnName . " = " . $articleIdForSocial;
+                // Table and column names come from the fixed list above; only the ID is a value.
+                $sql = "SELECT * FROM " . $socialDbName . " WHERE " . $socialIdColumnName . " = ?";
                 $stmt = $db->prepare($sql);
-                $stmt->execute();
+                $stmt->execute([$articleIdForSocial]);
                 $rowSocialDetail = $stmt->fetch();
             }
 

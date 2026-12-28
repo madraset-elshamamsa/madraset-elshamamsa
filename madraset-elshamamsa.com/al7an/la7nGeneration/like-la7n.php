@@ -3,7 +3,7 @@
 include($_SERVER['DOCUMENT_ROOT'] . '/php/Config.php');
 require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
 
-$la7nId = $_POST['la7nId'];
+$la7nId = legacy_post_int('la7nId');
 $toLike = $_POST['toLike'];
 
 header('Content-Type: application/json');
@@ -17,26 +17,30 @@ if (!$userID) {
     exit();
 } else {
 
-    $sql = "SELECT * FROM Al7an WHERE La7nID=" . $la7nId;
-    $result = mysqli_query($db, $sql);
+    $sql = 'SELECT * FROM Al7an WHERE La7nID=?';
+    $sqlParams = [$la7nId];
+    $result = db_query($db, $sql, $sqlParams);
     $la7nData = mysqli_fetch_array($result, MYSQLI_ASSOC);
     $socialObject = json_decode($la7nData["la7nSocial"]);
     $nbLikes = $socialObject->{'nbLikes'};
 
     // Want to Like
     if ($toLike == 1) {
-        $sql = "SELECT * FROM LikedAl7an WHERE UserID = " . $userID . " AND La7nID = " . $la7nId;
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LikedAl7an WHERE UserID = ? AND La7nID = ?';
+        $sqlParams = [$userID, $la7nId];
+        $result = db_query($db, $sql, $sqlParams);
         $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
         $count = mysqli_num_rows($result);
         if ($count == 0) // Increment only if user did not like before
         {
             $nbLikes++;
 
-            $sql = "INSERT INTO LikedAl7an(UserID,La7nID) Values(" . $userID . "," . $la7nId . ")";
-            $result = mysqli_query($db, $sql);
-            $sql = "SELECT * FROM LikedAl7an WHERE UserID = " . $userID . " AND La7nID = " . $la7nId;
-            $result = mysqli_query($db, $sql);
+            $sql = 'INSERT INTO LikedAl7an(UserID,La7nID) Values(?,?)';
+            $sqlParams = [$userID, $la7nId];
+            $result = db_query($db, $sql, $sqlParams);
+            $sql = 'SELECT * FROM LikedAl7an WHERE UserID = ? AND La7nID = ?';
+            $sqlParams = [$userID, $la7nId];
+            $result = db_query($db, $sql, $sqlParams);
             $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
             $count = mysqli_num_rows($result);
             if ($count > 0) {
@@ -51,18 +55,21 @@ if (!$userID) {
     }
     // Want to dislike
     else {
-        $sql = "SELECT * FROM LikedAl7an WHERE UserID = " . $userID . " AND La7nID = " . $la7nId;
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LikedAl7an WHERE UserID = ? AND La7nID = ?';
+        $sqlParams = [$userID, $la7nId];
+        $result = db_query($db, $sql, $sqlParams);
         $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
         $count = mysqli_num_rows($result);
         if ($count > 0) // Increment only if user did like before
         {
             $nbLikes--;
 
-            $sql = "DELETE FROM LikedAl7an WHERE UserID = " . $userID . " AND La7nID = " . $la7nId;
-            $result = mysqli_query($db, $sql);
-            $sql = "SELECT * FROM LikedAl7an WHERE UserID = " . $userID . " AND La7nID = " . $la7nId;
-            $result = mysqli_query($db, $sql);
+            $sql = 'DELETE FROM LikedAl7an WHERE UserID = ? AND La7nID = ?';
+            $sqlParams = [$userID, $la7nId];
+            $result = db_query($db, $sql, $sqlParams);
+            $sql = 'SELECT * FROM LikedAl7an WHERE UserID = ? AND La7nID = ?';
+            $sqlParams = [$userID, $la7nId];
+            $result = db_query($db, $sql, $sqlParams);
             $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
             $count = mysqli_num_rows($result);
             if ($count == 0) {
@@ -77,8 +84,9 @@ if (!$userID) {
 
     // Update social counter
     $socialObject->{'nbLikes'} = $nbLikes;
-    $sql = "UPDATE Al7an SET la7nSocial = ' " . json_encode($socialObject) . " ' WHERE La7nID = " . $la7nId;
-    $result = mysqli_query($db, $sql);
+    $sql = 'UPDATE Al7an SET la7nSocial = ? WHERE La7nID = ?';
+    $sqlParams = [' ' . json_encode($socialObject) . ' ', $la7nId];
+    $result = db_query($db, $sql, $sqlParams);
 }
 
 $db->close();

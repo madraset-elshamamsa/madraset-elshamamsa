@@ -6,10 +6,11 @@
 $contents =fread($handle, filesize("../txt/QuestionOfTheDay/CurrentQuestion.txt"));
    echo($contents );
    
-        $sql = "SELECT * FROM Questions WHERE ID = ".$contents  ;
+        $sql = 'SELECT * FROM Questions WHERE ID = ?';
+        $sqlParams = [$contents];
 	 $sSQL= 'SET CHARACTER SET utf8'; 
      $result = mysqli_query($db,$sSQL);
-     $result = mysqli_query($db,$sql);
+     $result = db_query($db, $sql, $sqlParams);
       $row = mysqli_fetch_array($result,MYSQLI_ASSOC);
       $active = $row['active'];
       

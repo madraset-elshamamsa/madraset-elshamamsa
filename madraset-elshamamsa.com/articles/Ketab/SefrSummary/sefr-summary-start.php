@@ -7,8 +7,9 @@ if (!isset($sefrId))
     echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/bibleSummary.php"); </script>';
 
 // Read sefr data
-$sql = "SELECT * FROM BibleSummary WHERE ID = " . $sefrId;
-$result = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM BibleSummary WHERE ID = ?';
+$sqlParams = [$sefrId];
+$result = db_query($db, $sql, $sqlParams);
 $count = mysqli_num_rows($result);
 if ($count != 1)
     echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/bibleSummary.php"); </script>';
@@ -17,17 +18,20 @@ $sefrData = mysqli_fetch_array($result, MYSQLI_ASSOC);
 /*** Navigations suggestions ***/
 $pieces = explode(" -", $sefrData['Title']);
 $cat = $pieces[0];
-$sql = "SELECT * FROM VerseWithExplanation WHERE Shahed REGEXP '" . $cat . " [0-9]+.*' ORDER BY publishDate DESC";
-$resultNavigationVerse = mysqli_query($db, $sql);
-$sql = "SELECT * FROM BibleCartoon WHERE Shahed REGEXP '" . $cat . " [0-9]+.*'"
-    . (empty($pwaRenderingPublicCopy) ? '' : ' AND toPublish = 1') . " ORDER BY publishDate DESC";
-$resultNavigationCartoon = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM VerseWithExplanation WHERE Shahed REGEXP ? ORDER BY publishDate DESC';
+$sqlParams = [$cat . ' [0-9]+.*'];
+$resultNavigationVerse = db_query($db, $sql, $sqlParams);
+$sql = 'SELECT * FROM BibleCartoon WHERE Shahed REGEXP ?'
+    . (empty($pwaRenderingPublicCopy) ? '' : ' AND toPublish = 1') . ' ORDER BY publishDate DESC';
+$resultNavigationCartoon = db_query($db, $sql, [$cat . ' [0-9]+.*']);
 
 $catSefr = $sefrData['Category'];
-$sql = "SELECT * FROM BibleSummary WHERE toPublish = 1 AND NOT ID = $sefrId AND Category = '$catSefr' ORDER BY bibleOrder ASC";
-$resultNavigationCategory = mysqli_query($db, $sql);
-$sql = "SELECT * FROM BibleSummary WHERE toPublish = 1 AND NOT ID = $sefrId AND Title LIKE '$cat%' ORDER BY bibleOrder ASC";
-$resultNavigationSame = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM BibleSummary WHERE toPublish = 1 AND NOT ID = ? AND Category = ? ORDER BY bibleOrder ASC';
+$sqlParams = [$sefrId, $catSefr];
+$resultNavigationCategory = db_query($db, $sql, $sqlParams);
+$sql = 'SELECT * FROM BibleSummary WHERE toPublish = 1 AND NOT ID = ? AND Title LIKE ? ORDER BY bibleOrder ASC';
+$sqlParams = [$sefrId, $cat . '%'];
+$resultNavigationSame = db_query($db, $sql, $sqlParams);
 
 /*****************************/
 // 2 - Check number of people who liked ... and did the user like it or not?
@@ -43,8 +47,9 @@ if ($userLoggedIn == 0) {
         $userExists = 1;
 
         // b - Howa 3amel like?
-        $sql = "SELECT * FROM LikedArticles WHERE UserID = " . $userID . " AND ArticleID = " . $sefrData['ArticleID'];
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LikedArticles WHERE UserID = ? AND ArticleID = ?';
+        $sqlParams = [$userID, $sefrData['ArticleID']];
+        $result = db_query($db, $sql, $sqlParams);
         $count = mysqli_num_rows($result);
         if ($count == 0)
             $didUserLike = 0;

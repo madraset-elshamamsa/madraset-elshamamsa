@@ -20,8 +20,9 @@
         exit();
     }
 
-    $sql = "DELETE FROM Applications WHERE UserID = '$id'";
-    if ($db->query($sql) === TRUE)
+    $sql = 'DELETE FROM Applications WHERE UserID = ?';
+    $sqlParams = [$id];
+    if (db_query($db, $sql, $sqlParams) === TRUE)
     {
         print json_encode(array('message' => ' تمام، كده تقديمك للسنة الجديدة اتشال', 'code' => 1));
         exit();

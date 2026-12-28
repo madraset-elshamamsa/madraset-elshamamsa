@@ -19,8 +19,9 @@
     // Doros sorted by difficulty level
     for ($i = 1; $i <= $MaxDiffiultyLevel; $i++)
     {
-        $sql = "SELECT * FROM CopticLessons WHERE DifficultyLevel = $i AND toPublish = 1 ORDER BY DarsOrder ASC" ;
-        ${"resultLevel" . $i} = mysqli_query($db,$sql);
+        $sql = 'SELECT * FROM CopticLessons WHERE DifficultyLevel = ? AND toPublish = 1 ORDER BY DarsOrder ASC';
+        $sqlParams = [$i];
+        ${"resultLevel" . $i} = db_query($db, $sql, $sqlParams);
     }
     $sql = "SELECT COUNT(*) as NbDoros FROM CopticLessons GROUP BY DifficultyLevel";
     $result = mysqli_query($db, $sql);
@@ -45,8 +46,9 @@
             $userID = -1;
         } else {
             // a) User's al7an list
-            $sql = "SELECT DarsID FROM LearntCopticLessons WHERE UserID = $userID" ;
-            $result = mysqli_query($db,$sql);
+            $sql = 'SELECT DarsID FROM LearntCopticLessons WHERE UserID = ?';
+            $sqlParams = [$userID];
+            $result = db_query($db, $sql, $sqlParams);
             while($row7efz = $result->fetch_assoc())
             {
                 $learntDorosResult[] = $row7efz["DarsID"];
@@ -55,12 +57,13 @@
             // b) User's counters [Level]
             // Join LearntCopticLessons with Al7an on DarsID match and UserID = $userID
             // Then sort by level
-            $sql = "SELECT DifficultyLevel, COUNT(*) as Nb7efzDoros
+            $sql = 'SELECT DifficultyLevel, COUNT(*) as Nb7efzDoros
             FROM LearntCopticLessons
             INNER JOIN CopticLessons ON LearntCopticLessons.DarsID = CopticLessons.DarsID
-            WHERE UserID = $userID
-            GROUP BY DifficultyLevel" ;
-            $result = mysqli_query($db, $sql);
+            WHERE UserID = ?
+            GROUP BY DifficultyLevel';
+            $sqlParams = [$userID];
+            $result = db_query($db, $sql, $sqlParams);
             while($row = $result->fetch_assoc())
             {
                 $Nb7efzLevel[] = $row["DifficultyLevel"];
@@ -68,8 +71,9 @@
             }
             
             /* Next lesson: lesson with least order that the user did not learn about yet */
-            $sql = "SELECT * FROM CopticLessons WHERE toPublish = 1 AND DarsID NOT IN (SELECT DarsID FROM LearntCopticLessons WHERE UserID = $userID) ORDER BY DarsOrder ASC";
-            $result = mysqli_query($db, $sql);
+            $sql = 'SELECT * FROM CopticLessons WHERE toPublish = 1 AND DarsID NOT IN (SELECT DarsID FROM LearntCopticLessons WHERE UserID = ?) ORDER BY DarsOrder ASC';
+            $sqlParams = [$userID];
+            $result = db_query($db, $sql, $sqlParams);
             $NextLesson = $result->fetch_assoc();
         }
     }

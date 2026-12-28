@@ -155,26 +155,30 @@ $searchParams = [
 foreach ($searchParams as $library) {
     $currentResults = 0;
     $whereClause = "";
+    $whereParams = [];
 
     foreach ($library['primaryFields'] as $field) {
         if (strlen($query) > 2) { // Ignore too short strings to avoid spam
             if ($whereClause != "")
                 $whereClause .= " OR ";
-            $whereClause .= " " . $field . " LIKE '%$query%' OR " . $field . " LIKE '%" . phpProcessSearchStr($query) . "%' ";
+            $whereClause .= " " . $field . " LIKE ? OR " . $field . " LIKE ? ";
+            $whereParams[] = '%' . $query . '%';
+            $whereParams[] = '%' . phpProcessSearchStr($query) . '%';
         }
     }
     foreach ($library['secondaryFields'] as $field) {
         if (strlen($query) > 2) { // Ignore too short strings to avoid spam
             if ($whereClause != "")
                 $whereClause .= " OR ";
-            $whereClause .= " " . $field . " LIKE '%$query%' OR " . $field . " LIKE '%" . phpProcessSearchStr($query) . "%' ";
+            $whereClause .= " " . $field . " LIKE ? OR " . $field . " LIKE ? ";
+            $whereParams[] = '%' . $query . '%';
+            $whereParams[] = '%' . phpProcessSearchStr($query) . '%';
         }
     }
 
-    $str = "SELECT * FROM " . $library['dbName'] . " WHERE (" . $whereClause . ") " . $library['additionalSelectArgs'];
-    $sql = $db->prepare($str);
-    $sql->execute();
-    $result = $sql->get_result();
+    // Table names and extra clauses come from $searchParams above; search terms are bound values.
+    $str = "SELECT * FROM " . $library['dbName'] . " WHERE (" . ($whereClause !== "" ? $whereClause : "0") . ") " . $library['additionalSelectArgs'];
+    $result = db_query($db, $str, $whereParams);
     while ($rowEntry = $result->fetch_assoc()) {
         $rowVerse = $rowEntry;
         $rowSeneksar = $rowEntry;
@@ -194,20 +198,22 @@ foreach ($searchParams as $library) {
 
     if ($currentResults < $MAX_RESULT_PER_LIB) {
         $whereClause = "";
+        $whereParams = [];
         foreach ($library['primaryFields'] as $field) {
             foreach ($words as $word) {
                 if (strlen($word) > 2) { // Ignore too short strings to avoid spam
                     if ($whereClause != "")
                         $whereClause .= " OR ";
-                    $whereClause .= " " . $field . " LIKE '%$word%' OR " . $field . " LIKE '%" . phpProcessSearchStr($word) . "%' ";
+                    $whereClause .= " " . $field . " LIKE ? OR " . $field . " LIKE ? ";
+                    $whereParams[] = '%' . $word . '%';
+                    $whereParams[] = '%' . phpProcessSearchStr($word) . '%';
                 }
             }
         }
 
-        $str = "SELECT * FROM " . $library['dbName'] . " WHERE (" . $whereClause . ") " . $library['additionalSelectArgs'];
-        $sql = $db->prepare($str);
-        $sql->execute();
-        $result = $sql->get_result();
+        // Table names and extra clauses come from $searchParams above; search terms are bound values.
+        $str = "SELECT * FROM " . $library['dbName'] . " WHERE (" . ($whereClause !== "" ? $whereClause : "0") . ") " . $library['additionalSelectArgs'];
+        $result = db_query($db, $str, $whereParams);
         while ($rowEntry = $result->fetch_assoc()) {
             $rowVerse = $rowEntry;
             $rowSeneksar = $rowEntry;
@@ -227,20 +233,22 @@ foreach ($searchParams as $library) {
 
         if ($currentResults < $MAX_RESULT_PER_LIB) {
             $whereClause = "";
+            $whereParams = [];
             foreach ($library['secondaryFields'] as $field) {
                 foreach ($words as $word) {
                     if (strlen($word) > 2) { // Ignore too short strings to avoid spam
                         if ($whereClause != "")
                             $whereClause .= " OR ";
-                        $whereClause .= " " . $field . " LIKE '%$word%' OR " . $field . " LIKE '%" . phpProcessSearchStr($word) . "%' ";
+                        $whereClause .= " " . $field . " LIKE ? OR " . $field . " LIKE ? ";
+                        $whereParams[] = '%' . $word . '%';
+                        $whereParams[] = '%' . phpProcessSearchStr($word) . '%';
                     }
                 }
             }
 
-            $str = "SELECT * FROM " . $library['dbName'] . " WHERE (" . $whereClause . ") " . $library['additionalSelectArgs'];
-            $sql = $db->prepare($str);
-            $sql->execute();
-            $result = $sql->get_result();
+            // Table names and extra clauses come from $searchParams above; search terms are bound values.
+            $str = "SELECT * FROM " . $library['dbName'] . " WHERE (" . ($whereClause !== "" ? $whereClause : "0") . ") " . $library['additionalSelectArgs'];
+            $result = db_query($db, $str, $whereParams);
             while ($rowEntry = $result->fetch_assoc()) {
                 $rowVerse = $rowEntry;
                 $rowSeneksar = $rowEntry;

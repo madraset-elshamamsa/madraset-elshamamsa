@@ -7,8 +7,9 @@ if (!isset($wa3zaId))
     echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/Wa3zat.php"); </script>';
 
 // Read article data
-$sql = "SELECT * FROM Wa3zat WHERE Wa3zaID = " . $wa3zaId;
-$result = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM Wa3zat WHERE Wa3zaID = ?';
+$sqlParams = [$wa3zaId];
+$result = db_query($db, $sql, $sqlParams);
 $count = mysqli_num_rows($result);
 if ($count != 1)
     echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/Wa3zat.php"); </script>';
@@ -16,12 +17,14 @@ $articleData = mysqli_fetch_array($result, MYSQLI_ASSOC);
 
 /*** Navigations suggestions ***/
 $cat = $articleData['Category'];
-$sql = "SELECT * FROM Wa3zat WHERE toPublish = 1 AND NOT Wa3zaID = $wa3zaId AND Category = '$cat' ORDER BY isRecommended DESC, publishDate DESC";
-$resultNavigationCategory = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM Wa3zat WHERE toPublish = 1 AND NOT Wa3zaID = ? AND Category = ? ORDER BY isRecommended DESC, publishDate DESC';
+$sqlParams = [$wa3zaId, $cat];
+$resultNavigationCategory = db_query($db, $sql, $sqlParams);
 
 $wa3ez = $articleData['Wa3ez'];
-$sql = "SELECT * FROM Wa3zat WHERE toPublish = 1 AND NOT Wa3zaID = $wa3zaId AND Wa3ez = '$wa3ez' ORDER BY isRecommended DESC, publishDate DESC";
-$resultNavigationWa3ez = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM Wa3zat WHERE toPublish = 1 AND NOT Wa3zaID = ? AND Wa3ez = ? ORDER BY isRecommended DESC, publishDate DESC';
+$sqlParams = [$wa3zaId, $wa3ez];
+$resultNavigationWa3ez = db_query($db, $sql, $sqlParams);
 
 /*****************************/
 // 2 - Check number of people who liked ... and did the user like it or not?
@@ -37,8 +40,9 @@ if ($userLoggedIn == 0) {
         $userExists = 1;
 
         // b - Howa 3amel like?
-        $sql = "SELECT * FROM LikedWa3zat WHERE UserID = " . $userID . " AND Wa3zaID = " . $articleData['Wa3zaID'];
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LikedWa3zat WHERE UserID = ? AND Wa3zaID = ?';
+        $sqlParams = [$userID, $articleData['Wa3zaID']];
+        $result = db_query($db, $sql, $sqlParams);
         $count = mysqli_num_rows($result);
         if ($count == 0)
             $didUserLike = 0;

@@ -44,8 +44,9 @@ if (fmod(date("Y") + 1, 4) == 0 && $neededMonth >= 9) {
 }
 
 // Parse the post of the day
-$sql = "SELECT * FROM PostOfTheDay WHERE DateMilady LIKE '____-" . $neededDate . "'";
-$result = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM PostOfTheDay WHERE DateMilady LIKE ?';
+$sqlParams = ['____-' . $neededDate];
+$result = db_query($db, $sql, $sqlParams);
 $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
 $count = mysqli_num_rows($result);
 if ($count > 0) {
@@ -55,8 +56,9 @@ if ($count > 0) {
     // Get the verse
     $verseId = $row['VerseID'];
     // Read current verse contents from DB
-    $sql = "SELECT * FROM VerseWithExplanation WHERE ID = " . $verseId;
-    $result = mysqli_query($db, $sql);
+    $sql = 'SELECT * FROM VerseWithExplanation WHERE ID = ?';
+    $sqlParams = [$verseId];
+    $result = db_query($db, $sql, $sqlParams);
     $rowVerse = mysqli_fetch_array($result, MYSQLI_ASSOC);
 
     $postOfTheDayType = $postOfTheDayJson->{'type'};
@@ -124,14 +126,15 @@ if ($count > 0) {
     }
 
     if ($topicTableName != "") {
-        $sql = "SELECT * FROM $topicTableName WHERE $idField = $postOfTheDayID";
+        // Table and column names come from the fixed list above; only the ID is a value.
+        $sql = "SELECT * FROM $topicTableName WHERE $idField = ?";
         // Public saved copies must never expose scheduled/unpublished topics.
         // The verse table is entirely public and has no publication flag.
         // A3iad has neither a publication flag nor an eligible saved reader.
         if (!empty($pwaRenderingPublicCopy) && $topicTableName !== 'VerseWithExplanation') {
             $sql .= $topicTableName === 'A3iad' ? ' AND 1 = 0' : ' AND toPublish = 1';
         }
-        $result = mysqli_query($db, $sql);
+        $result = db_query($db, $sql, [$postOfTheDayID]);
         $rowEntry = mysqli_fetch_array($result, MYSQLI_ASSOC);
         if (!empty($pwaRenderingPublicCopy) && !$rowEntry) {
             $postOfTheDayType = '';
@@ -141,8 +144,9 @@ if ($count > 0) {
     }
 
     // Get Seneksar
-    $sql = "SELECT * FROM Seneksar WHERE DateMilady LIKE '____-" . $neededDate . "'";
-    $result = mysqli_query($db, $sql);
+    $sql = 'SELECT * FROM Seneksar WHERE DateMilady LIKE ?';
+    $sqlParams = ['____-' . $neededDate];
+    $result = db_query($db, $sql, $sqlParams);
     $rowSeneksar = mysqli_fetch_array($result, MYSQLI_ASSOC);
 
     $showSeneksarImage = true;
@@ -166,8 +170,9 @@ if ($userLoggedIn == 1) {
     require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/SessionManager.php';
     $userId = SessionManager::getUserId();
     if ($userId) {
-        $sql = "SELECT * FROM QuestionsAnswers WHERE UserID = " . $userId;
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM QuestionsAnswers WHERE UserID = ?';
+        $sqlParams = [$userId];
+        $result = db_query($db, $sql, $sqlParams);
         $rowQuestion = mysqli_fetch_array($result, MYSQLI_ASSOC);
         $countAnswersOfUSer = mysqli_num_rows($result);
         // If he exists in the database of questions

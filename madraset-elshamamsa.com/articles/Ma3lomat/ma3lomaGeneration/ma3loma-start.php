@@ -23,8 +23,9 @@ if (isset($ma3lomaCanonicalUrl)) {
     if (!isset($articleId))
         echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/General.php"); </script>';
 
-    $sql = "SELECT * FROM Ma3lomat3amma WHERE Ma3lomaID = " . $articleId;
-    $result = mysqli_query($db, $sql);
+    $sql = 'SELECT * FROM Ma3lomat3amma WHERE Ma3lomaID = ?';
+    $sqlParams = [$articleId];
+    $result = db_query($db, $sql, $sqlParams);
     $count = mysqli_num_rows($result);
     if ($count != 1)
         echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/General.php"); </script>';
@@ -33,8 +34,9 @@ if (isset($ma3lomaCanonicalUrl)) {
 
 /*** Navigations suggestions ***/
 $cat = $articleData['Category'];
-$sql = "SELECT * FROM Ma3lomat3amma WHERE toPublish = 1 AND NOT Ma3lomaID = $articleId AND Category = '$cat' ORDER BY publishDate DESC";
-$resultNavigation = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM Ma3lomat3amma WHERE toPublish = 1 AND NOT Ma3lomaID = ? AND Category = ? ORDER BY publishDate DESC';
+$sqlParams = [$articleId, $cat];
+$resultNavigation = db_query($db, $sql, $sqlParams);
 
 /*****************************/
 // 2 - Check number of people who liked ... and did the user like it or not?
@@ -50,8 +52,9 @@ if ($userLoggedIn == 0) {
         $userExists = 1;
 
         // b - Howa 3amel like?
-        $sql = "SELECT * FROM LikedArticles WHERE UserID = " . $userID . " AND ArticleID = " . $articleData['ArticleID'];
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LikedArticles WHERE UserID = ? AND ArticleID = ?';
+        $sqlParams = [$userID, $articleData['ArticleID']];
+        $result = db_query($db, $sql, $sqlParams);
         $count = mysqli_num_rows($result);
         if ($count == 0)
             $didUserLike = 0;

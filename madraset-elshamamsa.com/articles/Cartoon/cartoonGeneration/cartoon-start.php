@@ -7,8 +7,9 @@ if (!isset($cartoonId))
     echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/Cartoon.php"); </script>';
 
 // Read sefr data
-$sql = "SELECT * FROM BibleCartoon WHERE CartoonID = " . $cartoonId;
-$result = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM BibleCartoon WHERE CartoonID = ?';
+$sqlParams = [$cartoonId];
+$result = db_query($db, $sql, $sqlParams);
 $count = mysqli_num_rows($result);
 if ($count != 1)
     echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/Cartoon.php"); </script>';
@@ -17,14 +18,16 @@ $cartoonData = mysqli_fetch_array($result, MYSQLI_ASSOC);
 /*** Navigations suggestions ***/
 $shahedFull = explode(" ", $cartoonData["Shahed"]);
 $sefrShahed = $shahedFull[0];
-$sql = "SELECT * FROM BibleCartoon WHERE toPublish = 1 AND NOT CartoonID = $cartoonId AND Shahed LIKE '" . $sefrShahed . " %' ORDER BY RAND()";
-$resultNavigation = mysqli_query($db, $sql);
+$sql = 'SELECT * FROM BibleCartoon WHERE toPublish = 1 AND NOT CartoonID = ? AND Shahed LIKE ? ORDER BY RAND()';
+$sqlParams = [$cartoonId, $sefrShahed . ' %'];
+$resultNavigation = db_query($db, $sql, $sqlParams);
 
 /* Link to Bible Summary */
 $countBibleResult = 0;
 if ($sefrShahed != "") {
-    $sql = "SELECT * FROM BibleSummary WHERE TITLE LIKE '$sefrShahed%'";
-    $resultRelevantBible = mysqli_query($db, $sql);
+    $sql = 'SELECT * FROM BibleSummary WHERE TITLE LIKE ?';
+    $sqlParams = [$sefrShahed . '%'];
+    $resultRelevantBible = db_query($db, $sql, $sqlParams);
     $countBibleResult = mysqli_num_rows($resultRelevantBible);
 }
 
@@ -42,8 +45,9 @@ if ($userLoggedIn == 0) {
         $userExists = 1;
 
         // b - Howa 3amel like?
-        $sql = "SELECT * FROM LikedCartoon WHERE UserID = " . $userID . " AND CartoonID = " . $cartoonId;
-        $result = mysqli_query($db, $sql);
+        $sql = 'SELECT * FROM LikedCartoon WHERE UserID = ? AND CartoonID = ?';
+        $sqlParams = [$userID, $cartoonId];
+        $result = db_query($db, $sql, $sqlParams);
         $count = mysqli_num_rows($result);
         if ($count == 0)
             $didUserLike = 0;
