@@ -32,9 +32,6 @@
     <meta name="description" content=" <?php echo $pageDescription; ?>">
     <meta property="og:description" content="<?php echo $pageDescription; ?> ">
 
-    <!-- URL -->
-    <!--<meta property="og:url" content=" <?php echo $la7nData["URL"]; ?>" />-->
-
     <meta property="og:image" content="https://assets.madraset-elshamamsa.com/images/Al7anMusic.jpg" />
 
     <!-- Specific CSS for al7an -->
