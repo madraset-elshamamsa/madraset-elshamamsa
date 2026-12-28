@@ -515,6 +515,7 @@
             "معلومات عامة": 'bg-ma3loma-dark',
             "السنكسار": 'bg-tari5',
             "أقوال آباء": 'bg-tari5',
+            "eLearning": 'bg-general-complementary',
         }
         const {
             liteClient: algoliasearch
@@ -650,6 +651,7 @@
             })(instantsearch.widgets.refinementList)({
                 container: '#brand-list',
                 attribute: 'Library',
+                limit: 20, // the default of 10 hides the smaller libraries
             }),
 
             instantsearch.widgets.configure(searchParams(exactToggle.checked)),
