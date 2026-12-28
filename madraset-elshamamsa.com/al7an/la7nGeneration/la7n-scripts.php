@@ -380,6 +380,13 @@
             icon.classList.replace('fa-compress', 'fa-expand');
         }
     }
+
+    // The focus button sits inside this section, so closing the section leaves focus mode too.
+    document.getElementById('collapsetextSection').addEventListener('hidden.mdb.collapse', () => {
+        if (!document.body.classList.contains('focus-mode')) return;
+        toggleFocusMode();
+        document.getElementById('la7n-text-section').scrollIntoView({ block: 'center' });
+    });
 </script>
 
 <script type="module">
