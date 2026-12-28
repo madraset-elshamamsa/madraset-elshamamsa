@@ -54,6 +54,25 @@
 body:has(.el-lesson-crossword__dock:not([hidden])) .early-bell { visibility: hidden; }
 @media (max-width: 575.98px) { .el-home-page .early-bell { inset-block-end: 86px; } }
 
+/* The hymn and sermon audio player is a bar fixed over the bottom of the page. While it
+   is open, lift the floating buttons and the chat window above it (78 to 82px tall). */
+body:has(#la7n-global-player.visible) {
+  --player-clearance: 84px;
+}
+body:has(#la7n-global-player.visible) :is(.chatbot-toggler, .chatbot-page-link, .chatbot, .early-bell, .onesignal-bell-launcher) {
+  margin-block-end: var(--player-clearance);
+}
+body:has(#la7n-global-player.visible) .chatbot {
+  max-block-size: calc(100dvh - 110px - var(--player-clearance));
+}
+body:has(#la7n-global-player.visible) .chatbot .chatbox {
+  block-size: min(510px, calc(100dvh - 190px - var(--player-clearance)));
+}
+@media (max-width: 490px) {
+  body:has(#la7n-global-player.visible) { --player-clearance: 78px; }
+  body:has(#la7n-global-player.visible) .chatbot .chatbox { block-size: 90%; }
+}
+
 /* OneSignal rests its bell at two thirds size and half opacity. Keep it clear until
    the visitor allows notifications. */
 .push-not-allowed .onesignal-bell-launcher {
