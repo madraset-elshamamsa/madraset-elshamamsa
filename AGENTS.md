@@ -46,6 +46,25 @@ Before making any code, config, or content changes, the AI MUST:
 
 > **Default behavior: plan first, wait for approval, then implement.**
 
+## Public Repository Rules (REQUIRED)
+
+This repository is public. Everything committed, and every issue, pull request,
+review comment and commit message, can be read by anyone and stays in history.
+
+- Never commit secrets, tokens, passwords, production hostnames with
+  credentials, `.env`/`.dev.vars`/`secrets.php` files or database dumps.
+- Graded quiz definitions, answer keys and SQL that inserts graded questions or
+  answers belong in the private `madraset-elshamamsa/elearning-private`
+  repository. The `private-data` CI job blocks them here.
+- No learner or account data in fixtures, screenshots, logs or PR text: no
+  names, emails, phone numbers, answers or scores of real people.
+- Never concatenate request or database values into SQL. Use `db_query()` on the
+  legacy mysqli connection or prepared statements on PDO.
+- Security problems are reported and discussed privately (see `SECURITY.md`),
+  never in public issues or PRs, until they are fixed and deployed.
+- If something private is pushed by mistake, stop and tell the owner: rotate the
+  secret first, then clean history. Deleting the file in a new commit is not enough.
+
 ## Repo Map
 
 - `madraset-elshamamsa.com/`: main site code and Vite-based asset workflow

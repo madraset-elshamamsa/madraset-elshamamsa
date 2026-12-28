@@ -25,7 +25,7 @@ HOME="$test_root/home" \
 PATH="$test_root/bin:$PATH" \
 CAPTURE_ARGS="$capture_args" \
 CAPTURE_PASSWORD="$capture_password" \
-SFTP_HOST='p24-preview.awardspace.net' \
+SFTP_HOST='sftp-host.example.invalid' \
 SFTP_PORT='221' \
 SFTP_REMOTE_DIR='/madraset-elshamamsa.com/' \
 SFTP_USERNAME='2169291' \
@@ -44,7 +44,7 @@ printf '%s\n' "${args[@]}" | grep -Fx -- '--user' > /dev/null
 printf '%s\n' "${args[@]}" | grep -Fx -- '2169291' > /dev/null
 printf '%s\n' "${args[@]}" | grep -Fx -- '--port' > /dev/null
 printf '%s\n' "${args[@]}" | grep -Fx -- '221' > /dev/null
-printf '%s\n' "${args[@]}" | grep -Fx -- 'sftp://p24-preview.awardspace.net' > /dev/null
+printf '%s\n' "${args[@]}" | grep -Fx -- 'sftp://sftp-host.example.invalid' > /dev/null
 
 if printf '%s\n' "${args[@]}" | grep -F -- "$password" > /dev/null; then
   echo 'Password leaked into lftp arguments.' >&2
