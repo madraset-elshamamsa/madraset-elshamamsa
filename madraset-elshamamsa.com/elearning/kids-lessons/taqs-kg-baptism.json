@@ -1,0 +1,336 @@
+{
+    "schemaVersion": 1,
+    "lessonId": 1184,
+    "courseId": 113,
+    "contentPath": "elearning/taqs-kg/taqs-kg-baptism.html",
+    "title": "سر المعمودية",
+    "kicker": "طقس حضانة",
+    "source": {
+        "book": "manhag/L1-KG_v3.pdf",
+        "printedPage": 8
+    },
+    "photo": {
+        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/23af8fc61d651b4b9841318498b9cbbd14e268c542db8d13fc3a76cca30fda20.jpeg",
+        "alt": "أبونا شايل طفل قدام جرن المعمودية و جنبه بابا و ماما"
+    },
+    "steps": [
+        {
+            "type": "notes",
+            "label": "يلا نكتشف!",
+            "photo": true,
+            "notes": [
+                [
+                    {
+                        "t": "🤔 ليه هدية المعمودية؟"
+                    }
+                ],
+                [
+                    {
+                        "t": "أول هدية المعمودية... "
+                    },
+                    {
+                        "b": "بتنضفني من الخطية و بتفتح باب الملكوت"
+                    }
+                ]
+            ]
+        },
+        {
+            "type": "tools",
+            "label": "إيه اللي بيحصل في المعمودية؟",
+            "hint": "دوس على كل صورة عشان تعرف 👇",
+            "next": "اللي بعدها",
+            "items": [
+                {
+                    "name": "باب الأسرار",
+                    "photo": {
+                        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/d59c8cbf038eeb465aeafc0abe532aa9dffab1b1d95a480262d5785fe5db22f1.jpeg",
+                        "alt": "ولد و بنت واقفين قدام باب مفتوح على جرن المعمودية",
+                        "size": "cover",
+                        "position": "center",
+                        "ratio": "1 / 1"
+                    },
+                    "notes": [
+                        [
+                            {
+                                "t": "المعمودية هي "
+                            },
+                            {
+                                "b": "باب الأسرار"
+                            },
+                            {
+                                "t": " وما ينفعش ناخد أي سر من غيرها"
+                            }
+                        ]
+                    ]
+                },
+                {
+                    "name": "الإشبين",
+                    "photo": {
+                        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/f800eae65f2c22b40b40fc977de3577bc3547e31ee2d85e03c35e7a8035acc63.jpeg",
+                        "alt": "ماما بتعلّم طفلها عن بابا يسوع",
+                        "size": "cover",
+                        "position": "center",
+                        "ratio": "1 / 1"
+                    },
+                    "notes": [
+                        [
+                            {
+                                "t": "لازم يكون لي "
+                            },
+                            {
+                                "b": "إشبين: يعني المسؤول"
+                            },
+                            {
+                                "t": " عن الطفل إنه يعلّمه عن بابا يسوع والكنيسة"
+                            }
+                        ]
+                    ]
+                },
+                {
+                    "name": "المية",
+                    "photo": {
+                        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/acc4e8c2d9c73a5b2e37e3daa3b34cc2390abf87196164fceff9701c250c552a.jpeg",
+                        "alt": "أبونا ماسك الصليب و بيصلّي على المية اللي في الجرن",
+                        "size": "cover",
+                        "position": "center",
+                        "ratio": "1 / 1"
+                    },
+                    "notes": [
+                        [
+                            {
+                                "t": "في المعمودية "
+                            },
+                            {
+                                "b": "أبونا بيصلّي على المية"
+                            },
+                            {
+                                "t": " اللي في الجرن"
+                            }
+                        ]
+                    ]
+                },
+                {
+                    "name": "٣ مرات",
+                    "photo": {
+                        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/c7bdef982c9be3829b8d703b8e243a793c33e9e47df9fe3bef08079bef112ab6.jpeg",
+                        "alt": "أبونا بيغطّس الطفل في جرن المعمودية",
+                        "size": "cover",
+                        "position": "center",
+                        "ratio": "1 / 1"
+                    },
+                    "notes": [
+                        [
+                            {
+                                "t": "وبياخد الطفل "
+                            },
+                            {
+                                "b": "يغطّسه 3 مرات"
+                            }
+                        ],
+                        [
+                            {
+                                "t": "زي ما بابا يسوع قال وعمدوهم باسم الاب والابن والروح القدس"
+                            }
+                        ]
+                    ]
+                },
+                {
+                    "name": "الأبيض",
+                    "photo": {
+                        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/ca6e4a32595468fc49ff27d80a5b865d65529b9fa9368b991475186a95aa8f0f.jpeg",
+                        "alt": "الطفل لابس أبيض بعد المعمودية",
+                        "size": "cover",
+                        "position": "center",
+                        "ratio": "1 / 1"
+                    },
+                    "notes": [
+                        [
+                            {
+                                "t": "بعد المعمودية الكنيسة بتكون فرحانة خالص بالطفل "
+                            },
+                            {
+                                "b": "وبيلبس أبيض"
+                            }
+                        ]
+                    ]
+                },
+                {
+                    "name": "الزفة",
+                    "photo": {
+                        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/3c509b2128b10f3699e28cb8965f9cdcbb28037850bf5913f99bafd48a71523c.jpeg",
+                        "alt": "الشمامسة بيزفّوا الطفل في الكنيسة بالشمع و الناقوس",
+                        "size": "cover",
+                        "position": "center",
+                        "ratio": "1 / 1"
+                    },
+                    "notes": [
+                        [
+                            {
+                                "t": "وكمان الكنيسة "
+                            },
+                            {
+                                "b": "بتزفّه"
+                            },
+                            {
+                                "t": " وهي فرحانة بيه بعد القداس"
+                            }
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "notes",
+            "label": "📖 بابا يسوع قال",
+            "notes": [
+                [
+                    {
+                        "b": "اذهبوا وتلمذوا جميع الأمم وعمّدوهم باسم الآب والابن والروح القدس"
+                    },
+                    {
+                        "t": " (متى 28 : 19)"
+                    }
+                ]
+            ]
+        },
+        {
+            "type": "video",
+            "label": "🎬 وقت الفيديو",
+            "text": "نقدر نفهم أكتر في الفيديو ده",
+            "youtubeId": "uhgDoaXTPbM",
+            "credit": "Kethara Toon - سر المعمودية - عمو سانتو و ماركو - مدينة الأسرار"
+        },
+        {
+            "type": "match",
+            "label": "🎮 لعبة: وصّل كل حاجة بمعناها",
+            "hint": "اسحب كل حاجة وحطها على معناها 👇 (أو دوس عليها وبعدين دوس على معناها)",
+            "items": [
+                {
+                    "id": "door",
+                    "text": "المعمودية",
+                    "name": "المعمودية"
+                },
+                {
+                    "id": "sponsor",
+                    "text": "الإشبين",
+                    "name": "الإشبين"
+                },
+                {
+                    "id": "font",
+                    "text": "الجرن",
+                    "name": "الجرن"
+                },
+                {
+                    "id": "zaffa",
+                    "text": "الزفة",
+                    "name": "الزفة"
+                }
+            ],
+            "places": [
+                {
+                    "id": "font",
+                    "text": "فيه المية اللي أبونا بيصلّي عليها"
+                },
+                {
+                    "id": "zaffa",
+                    "text": "الكنيسة فرحانة بالطفل بعد القداس"
+                },
+                {
+                    "id": "door",
+                    "text": "باب الأسرار"
+                },
+                {
+                    "id": "sponsor",
+                    "text": "بيعلّم الطفل عن بابا يسوع والكنيسة"
+                }
+            ]
+        },
+        {
+            "type": "finish",
+            "label": "برافو عليك! 🎉",
+            "title": "خلصت درس سر المعمودية!",
+            "text": "دلوقتي جاهز تراجع الدرس؟",
+            "button": "يلا نراجع الدرس 🎉"
+        }
+    ],
+    "review": {
+        "kicker": "درس سر المعمودية",
+        "title": "مراجعة الدرس",
+        "rules": [
+            "اقرا السؤال كويس",
+            "اختار إجابة واحدة بس",
+            "كل إجابة صح = نجمة ⭐",
+            "لو غلطت، هنعرف الإجابة الصح مع بعض"
+        ],
+        "round": "الجولة ١",
+        "questions": [
+            {
+                "prompt": "هدية المعمودية بتعمل لي إيه؟",
+                "answers": [
+                    "بتنضفني من الخطية و بتفتح باب الملكوت",
+                    "بتخليني أكبر بسرعة"
+                ],
+                "correct": 0,
+                "explanation": "المعمودية بتنضفني من الخطية و بتفتح باب الملكوت 🎁",
+                "photo": false
+            },
+            {
+                "prompt": "ينفع ناخد أي سر من غير المعمودية؟",
+                "answers": [
+                    "أيوه، ينفع",
+                    "لأ، المعمودية هي باب الأسرار"
+                ],
+                "correct": 1,
+                "explanation": "المعمودية هي باب الأسرار وما ينفعش ناخد أي سر من غيرها 🚪",
+                "photo": false
+            },
+            {
+                "prompt": "مين هو الإشبين؟",
+                "answers": [
+                    "المسؤول إنه يعلّم الطفل عن بابا يسوع والكنيسة",
+                    "اللي بيدق الجرس"
+                ],
+                "correct": 0,
+                "explanation": "الإشبين هو المسؤول عن الطفل إنه يعلّمه عن بابا يسوع والكنيسة 💡",
+                "photo": false
+            },
+            {
+                "prompt": "أبونا بيغطّس الطفل في الجرن كام مرة؟",
+                "answers": [
+                    "مرة واحدة",
+                    "3 مرات"
+                ],
+                "correct": 1,
+                "explanation": "أبونا بيغطّس الطفل 3 مرات باسم الآب والابن والروح القدس 💧",
+                "photo": false
+            },
+            {
+                "prompt": "بعد المعمودية، الطفل بيلبس لون إيه؟",
+                "answers": [
+                    "أسود",
+                    "أبيض"
+                ],
+                "correct": 1,
+                "explanation": "بعد المعمودية الطفل بيلبس أبيض 🤍",
+                "photo": false
+            },
+            {
+                "prompt": "الكنيسة بتعمل إيه و هي فرحانة بالطفل بعد القداس؟",
+                "answers": [
+                    "بتزفّه",
+                    "بتسيبه و تمشي"
+                ],
+                "correct": 0,
+                "explanation": "الكنيسة بتزفّ الطفل وهي فرحانة بيه بعد القداس 🎉",
+                "photo": false
+            }
+        ],
+        "sticker": {
+            "icon": "cross",
+            "text": "ستيكر درس سر المعمودية"
+        }
+    },
+    "music": {
+        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/b964a9aa587976d959d72d3d10f8e5006dce184afb07ac0f506699c166bb0406.mp3"
+    }
+}
