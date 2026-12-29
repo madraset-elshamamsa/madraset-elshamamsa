@@ -24,7 +24,7 @@ $monasbaSubCategory = $subCatData["SubCategory"];
 $sql = 'SELECT * FROM Al7an WHERE Monasba = ? AND SubCategory = ? AND toPublish = 1 ORDER BY OrderInSubCategory';
 $sqlParams = [$monasba, $monasbaSubCategory];
 $resultAl7an = db_query($db, $sql, $sqlParams);
-$resultAl7an2 = mysqli_query($db, $sql);
+$resultAl7an2 = db_query($db, $sql, $sqlParams);
 $count = mysqli_num_rows($resultAl7an);
 
 // If no la7n was found
