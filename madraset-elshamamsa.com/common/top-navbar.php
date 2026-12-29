@@ -75,7 +75,7 @@
                 </li>
             <?php endif; ?>
             <li class="px-1">
-                <a href="https://madraset-elshamamsa.com/search.php" aria-label="الذهاب لصفحة البحث">
+                <a href="https://madraset-elshamamsa.com/search.php" data-site-search-open aria-label="الذهاب لصفحة البحث">
                     <i class="fa-brands fa-searchengin text-success fa-xl my-0 py-0"></i>
                 </a>
             </li>
@@ -107,6 +107,8 @@
         </ul>
     </nav>
     <!-- End Secondary navbar -->
+
+    <?php if (empty($pwaRenderingPublicCopy) && empty($isFromGloablSearchLib)) require __DIR__ . '/site-search.php'; ?>
 
     <?php if (empty($pwaRenderingPublicCopy)): ?>
         <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/pwa/reading-copy.php'; ?>

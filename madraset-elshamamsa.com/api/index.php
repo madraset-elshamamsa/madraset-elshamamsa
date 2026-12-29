@@ -20,6 +20,9 @@ switch ($endpoint) {
     case 'latest-pages':
         require 'endpoints/latest-pages.php';
         break;
+    case 'search-titles':
+        require 'endpoints/search-titles.php';
+        break;
     case 'post-of-the-day':
         require 'endpoints/post-of-the-day.php';
         break;
