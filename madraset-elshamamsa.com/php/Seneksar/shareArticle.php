@@ -33,7 +33,7 @@
         $socialObject->{$shareType} = 0;
     }
     
-    $nbShares = $socialObject->{$shareType};
+    $nbShares = $socialObject->{$shareType} ?? 0;
 
     $alreadyLiked = false;
     $userID = SessionManager::getUserId();

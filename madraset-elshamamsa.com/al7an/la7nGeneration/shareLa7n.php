@@ -12,7 +12,7 @@ $sqlParams = [$la7nId];
 $result = db_query($db, $sql, $sqlParams);
 $la7nData = mysqli_fetch_array($result, MYSQLI_ASSOC);
 $socialObject = json_decode($la7nData["la7nSocial"]);
-$nbShares = $socialObject->{$shareType};
+$nbShares = $socialObject->{$shareType} ?? 0;
 
 if (
     !isset($_COOKIE['sharedLa7n' . $shareType]) || is_null($_COOKIE['sharedLa7n' . $shareType]) ||

@@ -12,7 +12,7 @@ $sqlParams = [$quoteId];
 $result = db_query($db, $sql, $sqlParams);
 $wa3zaData = mysqli_fetch_array($result, MYSQLI_ASSOC);
 $socialObject = json_decode($wa3zaData["Counters"]);
-$nbShares = $socialObject->{$shareType};
+$nbShares = $socialObject->{$shareType} ?? 0;
 
 if (
     !isset($_COOKIE['countQuote' . $shareType]) || is_null($_COOKIE['countQuote' . $shareType]) ||
