@@ -150,7 +150,6 @@ $zicoAvatarUrl = 'https://assets.madraset-elshamamsa.com/images/chatbot/ZicoAvat
     $pageShortTitle = $assistantCopy['introTitle'];
     ?>
     <title><?php echo $pageTitle; ?></title>
-    <link rel="canonical" href="https://madraset-elshamamsa.com/ask-zico.php">
     <?php $pageDescription = $assistantCopy['description'];
     echo '<meta name="description" content="' . esc($pageDescription) . '">'; ?>
     <meta property="og:url" content="https://madraset-elshamamsa.com/ask-zico.php" />
