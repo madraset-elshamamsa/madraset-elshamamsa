@@ -35,5 +35,5 @@ $kidsEscape = static fn(string $value): string => htmlspecialchars($value, ENT_Q
     </div>
     <script type="application/json" id="el-kids-lesson-data"><?= $kidsLessonJson ?></script>
 </section>
-<script src="/elearning/js/elearning-kids-lesson.js?v=12" defer></script>
+<script src="/elearning/js/elearning-kids-lesson.js?v=13" defer></script>
 <script src="/elearning/js/elearning-kids-focus.js?v=1" defer></script>

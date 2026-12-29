@@ -76,7 +76,7 @@
     <script src="/elearning/js/elearning-achievement-share.js?v=1"></script>
     <script src="/elearning/js/elearning-quiz-history.js?v=9"></script>
     <script src="/js/search-engine.js?v=2"></script>
-    <script src="/elearning/js/elearning-staff.js?v=16"></script>
+    <script src="/elearning/js/elearning-staff.js?v=17"></script>
     <script src="/elearning/js/elearning-device-preferences.js?v=1"></script>
     <script src="/elearning/js/learner-preferences.js?v=3"></script>
     <script src="/elearning/js/elearning-home.js?v=12"></script>

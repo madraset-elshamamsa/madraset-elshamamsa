@@ -874,6 +874,16 @@
     learn.append(hero, stepHost, nav);
     data.steps.forEach((_, i) => journey.append(el('span', '', arabicNumber(i + 1))));
     let current = 0;
+    // After the child moves on (next step, next question), show the new screen from its top
+    // instead of leaving the page where the old, longer screen ended. In full screen the
+    // lesson box scrolls by itself (elearning-kids-focus.js), so only the page is handled here.
+    function bringToTop(anchor) {
+        if (document.documentElement.classList.contains('el-kids-focus') || !anchor.isConnected) return;
+        const margin = parseFloat(getComputedStyle(host).scrollMarginTop) || 0;
+        const top = anchor.getBoundingClientRect().top;
+        if (top >= margin && top <= window.innerHeight * 0.6) return;
+        window.scrollTo({ top: window.scrollY + top - margin, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
     function goStep(i, focus) {
         hymn.stop();
         current = Math.max(0, Math.min(data.steps.length - 1, i));
@@ -886,7 +896,10 @@
         prev.disabled = current === 0;
         next.hidden = current === data.steps.length - 1;
         if (step.type === 'finish') { sound('complete'); fx('applause'); celebrate(); }
-        if (focus) stepHost.querySelector('button, .el-kids__q')?.focus?.({ preventScroll: false });
+        if (focus) {
+            bringToTop(journey);
+            stepHost.querySelector('button, .el-kids__q')?.focus?.({ preventScroll: true });
+        }
     }
     prev.addEventListener('click', () => goStep(current - 1, true));
     next.addEventListener('click', () => { if (stepNext?.()) return; goStep(current + 1, true); });
@@ -937,8 +950,8 @@
     function recordNote(node) {
         loadLink().then(() => {
             if (!node.isConnected) return;
-            if (link.state === 'enroll') node.textContent = '📝 اشترك في الكورس عشان نتيجتك تتسجل للمدرّس';
-            else if (link.state === 'linked' && link.quiz.attempts_remaining > 0) node.textContent = `📝 أول جولة ليك هتتسجل للمدرّس (فاضل ${attemptsText(link.quiz.attempts_remaining)})`;
+            if (link.state === 'enroll') node.textContent = '📝 اشترك في الكورس عشان نتيجتك تتسجل للخادم';
+            else if (link.state === 'linked' && link.quiz.attempts_remaining > 0) node.textContent = `📝 أول جولة ليك هتتسجل للخادم (فاضل ${attemptsText(link.quiz.attempts_remaining)})`;
             else if (link.state === 'linked') node.textContent = '📝 المحاولات المتسجلة خلصت، العب للتدريب براحتك';
             node.hidden = !node.textContent;
         });
@@ -957,8 +970,8 @@
             link.quiz.attempts_remaining = res.attempts_remaining;
             link.quiz.attempts_used = res.attempts_used;
             status.textContent = res.attempts_remaining > 0
-                ? `✅ نتيجتك اتسجلت للمدرّس. لسه تقدر تسجّل ${attemptsText(res.attempts_remaining)}`
-                : '✅ نتيجتك اتسجلت للمدرّس. دي كانت آخر محاولة متسجلة، و تقدر تلعب تاني للتدريب';
+                ? `✅ نتيجتك اتسجلت للخادم. لسه تقدر تسجّل ${attemptsText(res.attempts_remaining)}`
+                : '✅ نتيجتك اتسجلت للخادم. دي كانت آخر محاولة متسجلة، و تقدر تلعب تاني للتدريب';
         }).catch(error => {
             if (error && error.status === 409) {
                 link.quiz.attempts_remaining = 0;
@@ -978,7 +991,7 @@
         if (Object.values(answers).some(id => id === undefined)) return;
         sendResult({ quiz_id: link.quiz.id, user_id: link.quiz.user_id, submission_id: newSubmissionId(), answers, quiz_version: link.quiz.version }, status);
     }
-    function reviewScreen(build) { reviewView.replaceChildren(build()); }
+    function reviewScreen(build) { reviewView.replaceChildren(build()); bringToTop(host); }
     function welcome() {
         const box = el('div', 'el-kids__hero');
         box.append(el('span', 'el-kids__kicker', review.kicker), el('h2', 'el-kids__title', review.title));
