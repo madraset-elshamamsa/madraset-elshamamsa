@@ -47,16 +47,16 @@
 
 	<script type="text/javascript" src="https://assets.madraset-elshamamsa.com/third_party/BibleBook/modernizr.2.5.3.min.js"></script>
 	<script type="text/javascript" src="https://assets.madraset-elshamamsa.com/third_party/BibleBook/hash.js"></script>
-	<link rel="stylesheet" href="/css/cartoon-book.css?v=1">
+	<link rel="stylesheet" href="/css/cartoon-book.css?v=2">
 	<script>if (localStorage.getItem('madraset-theme') === 'dark') document.documentElement.classList.add('cb-night');</script>
 </head>
 
 <body class="cb">
 	<!-- Body start -->
 	<header class="cb-bar">
-		<a class="cb-btn" href="/articles/html/Cartoon.php" aria-label="مكتبة الكارتون"><i class="fas fa-house" aria-hidden="true"></i></a>
+		<a class="cb-btn" href="/articles/html/Cartoon.php" aria-label="مكتبة الكارتون"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 9.5V20h12V9.5M10 20v-6h4v6"/></svg></a>
 		<h1>كارتون الكتاب المقدس</h1>
-		<button type="button" class="cb-btn cb-index"><i class="fas fa-list-ul" aria-hidden="true"></i>الفهرس</button>
+		<button type="button" class="cb-btn cb-index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>الفهرس</button>
 	</header>
 	<main id="main" style="width: 100%;">
 		<div class="container" style="margin-left: auto; margin-right: auto;">
@@ -91,9 +91,9 @@
 		</div>
 	</main>
 	<nav class="cb-nav" aria-label="صفحات الكتاب">
-		<button type="button" class="cb-btn cb-prev" aria-label="الصفحة اللي فاتت"><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+		<button type="button" class="cb-btn cb-prev" aria-label="الصفحة اللي فاتت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
 		<span class="cb-page" aria-live="polite"></span>
-		<button type="button" class="cb-btn cb-next" aria-label="الصفحة الجاية"><i class="fas fa-arrow-left" aria-hidden="true"></i></button>
+		<button type="button" class="cb-btn cb-next" aria-label="الصفحة الجاية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
 	</nav>
 
 	<!-- SCRIPTS -->
