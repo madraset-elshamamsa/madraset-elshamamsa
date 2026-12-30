@@ -48,7 +48,10 @@ graph LR
 
 Read more in [Technical Architecture](docs/about/architecture.md),
 [Performance](docs/about/performance-ssr-cdn.md) and
-[Security](docs/about/security.md).
+[Security](docs/about/security.md). The [Product Spec](docs/about/product-spec.md)
+says who the site is for and what it has to do, and
+[Design Decisions](docs/about/design-decisions.md) gives the reasons,
+alternatives and costs behind the main choices.
 
 ## Repository layout
 
