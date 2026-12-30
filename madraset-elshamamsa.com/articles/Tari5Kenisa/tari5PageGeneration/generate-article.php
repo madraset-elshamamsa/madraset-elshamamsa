@@ -7,14 +7,14 @@
 <?php require("article-head.php"); ?>
 <!-- Head start, depends on its ID ;) -->
 
-<body>
+<body class="home-v2 lib-v2 art-v2 lv-grown">
     <!-- Body start -->
 
     <header>
         <?php require($_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"); ?>
     </header>
 
-    <main>
+    <main class="lib-tari5">
         <!-- Start breadcrumb -->
         <?php require($_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"); ?>
         <!-- End breadcrumb -->
@@ -36,6 +36,8 @@
         <?php // require("article-share.php"); ?>
         <?php require("article-navigation.php"); ?>
 
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/library/v2/cast-baba.webp?v=1" alt="" loading="lazy">
         <?php
         if ($articleData["Category"] == "المجامع")
             require("magma3-contact.php");
@@ -44,12 +46,11 @@
         else if ($articleData["Category"] == "ملخصات")
             require("mola5as-contact.php");
         ?>
+        </div>
         <?php include $_SERVER['DOCUMENT_ROOT'] . "/trophies/tari5.html"; ?>
     </main>
 
-    <div>
-        <?php require($_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <?php require("article-scripts.php"); ?>
     <!-- End scripts / requires -->

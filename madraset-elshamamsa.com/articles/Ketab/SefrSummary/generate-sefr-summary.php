@@ -7,14 +7,14 @@
 <?php require("sefr-summary-head.php"); ?>
 <!-- Head start, depends on its ID ;) -->
 
-<body onload="initializePage();">
+<body class="home-v2 lib-v2 art-v2 lv-grown" onload="initializePage();">
     <!-- Body start -->
 
     <header>
         <?php require($_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"); ?>
     </header>
 
-    <main>
+    <main class="lib-bible">
         <!-- Start breadcrumb -->
         <?php require($_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"); ?>
         <!-- End breadcrumb -->
@@ -36,14 +36,14 @@
 
         <?php include("sefr-summary-navigation.php"); ?>
 
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/library/v2/cast-marina.webp?v=1" alt="" loading="lazy">
         <?php include("sefr-summary-contact.php"); ?>
-
+        </div>
         <?php include $_SERVER['DOCUMENT_ROOT'] . "/trophies/bibleSummary.html"; ?>
     </main>
 
-    <div>
-        <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <?php include("sefr-summary-scripts.php"); ?>
     <!-- End scripts / includes -->

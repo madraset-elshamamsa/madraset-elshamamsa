@@ -6,12 +6,14 @@
 ?>
 <?php
     echo '
-    <div id="cartoonVideo" class="ratio ratio-16x9 d-print-none container my-5 video-container">
+    <div class="av-cinema d-print-none">
+    <div id="cartoonVideo" class="ratio ratio-16x9 video-container">
     <iframe
         src="' . $cartoonData["VideoURL"] . '"
         title="'.$cartoonData["CartoonTitle"].'"
         allowfullscreen
     ></iframe>
+    </div>
     </div>
     ';
 ?>

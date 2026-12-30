@@ -11,14 +11,14 @@ $sefrId = 21;
 <?php include("SefrSummary/sefr-summary-head.php"); ?>
 <!-- Head start, depends on its ID ;) -->
 
-<body onload="initializePage();">
+<body class="home-v2 lib-v2 art-v2 lv-grown" onload="initializePage();">
     <!-- Body start -->
 
     <header>
         <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"); ?>
     </header>
 
-    <main>
+    <main class="lib-bible">
         <!-- Start breadcrumb -->
         <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"); ?>
         <!-- End breadcrumb -->
@@ -39,12 +39,13 @@ $sefrId = 21;
 
         <?php include("SefrSummary/sefr-summary-navigation.php"); ?>
 
-        <?php include("SefrSummary/sefr-summary-contact.php"); ?>
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/library/v2/cast-marina.webp?v=1" alt="" loading="lazy">
+            <?php include("SefrSummary/sefr-summary-contact.php"); ?>
+        </div>
     </main>
 
-    <div>
-        <?php include($_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <?php include("SefrSummary/sefr-summary-scripts.php"); ?>
     <!-- End scripts / includes -->

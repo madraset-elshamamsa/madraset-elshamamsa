@@ -1,4 +1,4 @@
-<section class="container card my-2 py-3 mb-5">
+<section class="container card av-saying">
     <div class="p-2" id="quoteOfTheDay">
         <!--Section: Yom-->
         <section id="Yom" class="px-2">

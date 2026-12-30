@@ -25,12 +25,12 @@ if (!isset($articleData))
 }
 -->
 
-<section class="container bg-tari5-light mt-1 mb-2 py-2 shadow-2-strong">
+<section class="container av-id">
     <h2 class="card-title text-center">بطاقة القديس</h2>
     <div class="row mt-3 flex-md-row-reverse">
         <div class="col-12 col-md-6 p-2">
             <div class="mx-auto">
-                <img src="<?php echo $articleData["ImageURL"]; ?>"
+                <img loading="lazy" src="<?php echo $articleData["ImageURL"]; ?>"
                     class="img-fluid hover-shadow rounded z-depth-1 mx-auto d-block" alt="" id="articleImage">
             </div>
         </div>

@@ -66,7 +66,7 @@
                                 </div>';
 
                     echo '
-                        <div class = "text-end col-xs-12 col-md-6">
+                        <div class = "av-social text-end col-xs-12 col-md-6">
                             <ul class="list-unstyled list-inline">
                                 <li class="list-inline-item">
                                     <span id = "likeCounter" class="badge rounded-pill badge-notification bg-danger" style="display:none; z-index: 100;"></span>

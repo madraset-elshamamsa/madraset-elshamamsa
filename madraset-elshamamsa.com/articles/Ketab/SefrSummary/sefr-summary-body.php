@@ -74,7 +74,7 @@ $tafsirData = is_object($tafsirVerseObject) ? ($tafsirVerseObject->{'tafsirData'
 
                         echo '
                             <section id="section' . $i . '">
-                                <h2 class="text-primary fw-light"> # ' . ($i + 1) . ': ' . $outlineSefr[$i]->{'Title'} . '</h2>
+                                <h2> # ' . ($i + 1) . ': ' . $outlineSefr[$i]->{'Title'} . '</h2>
                                 <span class="badge badge-primary">' . $currentObj->{'Verses'} . '</span>
 
                             <div class="clearfix mb-5 mt-3">

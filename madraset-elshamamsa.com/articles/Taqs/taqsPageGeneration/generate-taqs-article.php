@@ -7,14 +7,14 @@
 <?php require("taqs-article-head.php"); ?>
 <!-- Head start, depends on its ID ;) -->
 
-<body onload="initializePage();">
+<body class="home-v2 lib-v2 art-v2 lv-all" onload="initializePage();">
     <!-- Body start -->
 
     <header>
         <?php require($_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"); ?>
     </header>
 
-    <main>
+    <main class="lib-taqs">
         <!-- Start breadcrumb -->
         <?php require($_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"); ?>
         <!-- End breadcrumb -->
@@ -28,13 +28,14 @@
         <?php //require("taqs-article-share.php"); ?>
         <?php include("taqs-article-navigation.php"); ?>
 
-        <?php require("taqs-article-contact.php"); ?>
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/home/v2/cast-mina.webp?v=1" alt="" loading="lazy">
+            <?php require("taqs-article-contact.php"); ?>
+        </div>
         <?php include $_SERVER['DOCUMENT_ROOT'] . "/trophies/taqs.html"; ?>
     </main>
 
-    <div>
-        <?php require($_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <?php require("taqs-article-scripts.php"); ?>
     <!-- End scripts / requires -->

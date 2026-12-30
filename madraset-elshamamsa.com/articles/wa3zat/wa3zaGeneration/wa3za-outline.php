@@ -51,20 +51,12 @@ if ($articleData["ArticleOutline"] != null) {
         $currentObj = $outlineArticle[$i];
 
         echo '
-                        <div class ="d-flex align-items-center my-2 col-12 col-md-10 col-lg-8 mx-auto">
-                            <div class = "me-3">
-                                <a class="text-nav" onclick="document.getElementById(\'section' . $i . '\').scrollIntoView();" >
-                                    <i class="fas fa-2x fa-link animation pulse"></i>
-                                </a>
-                            </div>
-                            <div>
-                                <h5 class="fw-bold">' . $currentObj->{'Title'} . '</h5>
-                                <p class="text-large">' . $currentObj->{'Description'} . '</p>
-                            </div>
+                        <div class="av-step">
+                            <h5><a href="#section' . $i . '">' . $currentObj->{'Title'} . '</a></h5>
+                            <p>' . $currentObj->{'Description'} . '</p>
                         </div>
                         ';
     }
-
     echo '
 
                 </div>

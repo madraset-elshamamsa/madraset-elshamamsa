@@ -37,7 +37,8 @@ $originalVideo = $socialObject->{'videoPath'} ?? "";
 ?>
 
 <!-- Start intro section -->
-<section class="container bg-white mt-1 mb-2 py-2">
+<div class="container lv-hero av-hero">
+<section class="av-title">
     <div class="text-center">
         <span class="badge badge-pill badge-primary h6"
             id="sefrBadge"><i>#<?php echo $sefrData["Category"]; ?></i></span>
@@ -47,7 +48,7 @@ $originalVideo = $socialObject->{'videoPath'} ?? "";
         <h1 class="text-center mx-3 fw-light" id="sefrTitle"><?php echo $sefrData["Title"]; ?></h1>
     </div>
 
-    <div class="bg-light text-center py-3 d-print-none">
+    <div class="av-social d-print-none">
         <ul class="list-unstyled list-inline mb-0">
             <li class="list-inline-item">
                 <span id="likeCounter" class="badge rounded-pill badge-notification bg-danger"
@@ -97,9 +98,9 @@ $originalVideo = $socialObject->{'videoPath'} ?? "";
         </ul>
     </div>
 
-    <div class="alert alert-primary p-2 col-12 col-lg-10 offset-lg-1 lead fw-normal">
-        <div class="col-12 col-lg-10 offset-lg-1">
-            <p class="text-center fw-bold">
+    <div class="av-summary">
+        <div>
+            <p class="av-motto">
                 <?php echo $she3ar; ?>
             </p>
         </div>
@@ -107,4 +108,5 @@ $originalVideo = $socialObject->{'videoPath'} ?? "";
     </div>
 
 </section>
+</div>
 <!-- End intro section -->
