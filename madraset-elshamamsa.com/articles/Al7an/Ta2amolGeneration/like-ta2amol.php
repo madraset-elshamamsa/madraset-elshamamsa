@@ -13,7 +13,7 @@ $userID = SessionManager::getUserId();
 
 // User is present?
 if (!$userID) {
-    print json_encode(array('message' => 'اعمل Log In عشان نقدر نحتفظ لك بالتأملات اللي بتحبها', 'nbLikes' => $nbLikes, 'code' => 3));
+    print json_encode(array('message' => 'اعمل Log In عشان نقدر نحتفظ لك بالتأملات اللي بتحبها', 'nbLikes' => null, 'code' => 3));
     exit();
 } else {
 

@@ -15,7 +15,7 @@
     $result = db_query($db, $sql, $sqlParams);
     $Data = mysqli_fetch_array($result,MYSQLI_ASSOC);
     $socialObject = json_decode($Data["seneksarCounters"]);
-    $nbShares = $socialObject->{$shareType};
+    $nbShares = $socialObject->{$shareType} ?? 0;
 
     if(!isset($_COOKIE['countseneksar'.$shareType]) || is_null($_COOKIE['countseneksar'.$shareType]) ||
      $_COOKIE['countseneksar'.$shareType] != $Data["ID"]) 

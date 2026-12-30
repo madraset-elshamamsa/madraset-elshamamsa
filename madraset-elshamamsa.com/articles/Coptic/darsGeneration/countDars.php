@@ -12,7 +12,7 @@
     $result = db_query($db, $sql, $sqlParams);
     $Data = mysqli_fetch_array($result,MYSQLI_ASSOC);
     $socialObject = json_decode($Data["darsCounters"]);
-    $nbShares = $socialObject->{$shareType};
+    $nbShares = $socialObject->{$shareType} ?? 0;
 
     if(!isset($_COOKIE['countdars'.$shareType]) || is_null($_COOKIE['countdars'.$shareType]) ||
      $_COOKIE['countdars'.$shareType] != $Data["DarsID"]) 
