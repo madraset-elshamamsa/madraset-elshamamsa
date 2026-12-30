@@ -113,4 +113,5 @@
     <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/static-js-css/articles/mola5as-timeline.css" />'; ?>
     <!-- End Generic parts -->
 
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/article-v2-head.php'; ?>
 </head>

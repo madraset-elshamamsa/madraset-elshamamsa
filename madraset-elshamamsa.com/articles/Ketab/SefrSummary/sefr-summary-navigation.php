@@ -67,6 +67,7 @@ if ($countNavVerse > 0 || $countNavCartoon > 0) // There are navigation options
                 </div>
             </div>
         </div>
+        </div>
         ';
 }
 

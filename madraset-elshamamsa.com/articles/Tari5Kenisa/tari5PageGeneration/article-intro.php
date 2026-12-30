@@ -20,7 +20,8 @@ $nbViews = $socialObject->{'nbViews'};
 ?>
 
 <!-- Start intro section -->
-<section class="container bg-white mt-1 mb-2 py-2">
+<div class="container lv-hero av-hero">
+<section class="av-title">
     <div class="text-center">
         <span class="badge badge-pill bg-tari5-dark h6"
             id="articleBadge"><i>#<?php echo $articleData["Category"]; ?></i></span>
@@ -30,7 +31,7 @@ $nbViews = $socialObject->{'nbViews'};
         <h1 class="text-center mx-3 fw-light" id="articleTitle"><?php echo $articleData["Title"]; ?></h1>
     </div>
 
-    <div class="bg-light text-center py-3 d-print-none">
+    <div class="av-social d-print-none">
         <ul class="list-unstyled list-inline mb-0">
             <li class="list-inline-item">
                 <span id="likeCounter" class="badge rounded-pill badge-notification bg-danger"
@@ -80,8 +81,9 @@ $nbViews = $socialObject->{'nbViews'};
         </ul>
     </div>
 
-    <div class="p-2 col-12 col-lg-10 offset-lg-1 lead mt-2">
+    <div class="av-summary">
         <?php echo $articleData["Summary"]; ?>
     </div>
 </section>
+</div>
 <!-- End intro section -->

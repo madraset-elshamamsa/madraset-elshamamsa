@@ -19,8 +19,8 @@ $nbViews = $socialObject->{'nbViews'};
 ?>
 
 <!-- Start intro section -->
-<section class="container bg-white mt-1 mb-2 py-2">
-    <div class="bg-light text-center py-3 d-print-none">
+<section class="container av-bar">
+    <div class="av-social d-print-none">
         <ul class="list-unstyled list-inline mb-0">
             <li class="list-inline-item">
                 <span id="likeCounter" class="badge rounded-pill badge-notification bg-danger"

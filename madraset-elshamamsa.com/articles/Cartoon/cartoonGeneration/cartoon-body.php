@@ -33,63 +33,57 @@ if (!isset($cartoonData))
             <div id="collapseCartoonBody" class="accordion-collapse collapse show" aria-labelledby="headingCartoonBody"
                 data-mdb-parent="#CartoonBodySection">
                 <div class="accordion-body row gx-0">
-                    <div class="col-12 col-md-9 cartoon-body">
+                    <div class="col-12 cartoon-body">
                         <?php
                         echo file_get_contents("https://assets.madraset-elshamamsa.com/content/articles/Cartoon/" . $cartoonData["bodyReference"]);
                         ?>
                     </div>
-                    <div class="col-12 col-md-3 text-large d-flex align-items-start flex-column bg-light ps-md-3">
-                        <div class="mb-auto mt-3">
+                    <div class="col-12 av-notes">
+                        <div class="av-facts">
                             <?php
                             $backgroundObject = json_decode($cartoonData["cartoonBackground"]);
                             $cartoonZaman = $backgroundObject->{'Zaman'};
                             if ($cartoonZaman != "") {
                                 echo '
-                                <h5 class="text-note"><i class="me-2 fas fa-calendar"></i>الزمن</h5>
-                                <p class="mb-5">' . $cartoonZaman . '</p>';
+                                <div class="av-note"><h5><i class="me-2 fas fa-calendar"></i>الزمن</h5><p>' . $cartoonZaman . '</p></div>';
                             }
                             $cartoonMakan = $backgroundObject->{'Makan'};
                             if ($cartoonMakan != "") {
                                 echo '
-                                <h5 class="text-note mt-5"><i class="me-2 fas fa-map-signs"></i>المكان</h5>
-                                <p class="mb-5">' . $cartoonMakan . '</p>';
+                                <div class="av-note"><h5><i class="me-2 fas fa-map-signs"></i>المكان</h5><p>' . $cartoonMakan . '</p></div>';
                             }
                             $cartoonCharacters = $backgroundObject->{'Sha5seyat'};
                             if ($cartoonCharacters != "") {
                                 echo '
-                                <h5 class="text-note mt-5"><i class="me-2 fas fa-users"></i>الشخصيات</h5>
-                                <ul class="mb-5"> ';
+                                <div class="av-note"><h5><i class="me-2 fas fa-users"></i>الشخصيات</h5>
+                                <ul>';
                                 for ($j = 0; $j < sizeof($cartoonCharacters); $j++)
                                     echo '
                                     <li>' . $cartoonCharacters[$j] . '</li>';
-                                echo '</ul>';
+                                echo '</ul></div>';
                             }
                             ?>
                         </div>
-                        <div class="">
+                        <div class="av-keep">
                             <?php
                             $darsObject = json_decode($cartoonData["cartoonDars"]);
                             $cartoonAya = $darsObject->{'Aya'};
                             if ($cartoonAya != "") {
                                 echo '
-                                <h5 class="text-note"><i class="me-2 fas fa-bible"></i>تعالى نحفظ</h5>
-                                <p class="mb-5">' . $cartoonAya . '</p>';
+                                <div class="av-note"><h5><i class="me-2 fas fa-bible"></i>تعالى نحفظ</h5><p>' . $cartoonAya . '</p></div>';
                             }
                             $cartoonSala = $darsObject->{'Sala'};
                             if ($cartoonSala != "") {
                                 echo '
-                                <h5 class="text-note mt-5"><i class="me-2 fas fa-praying-hands"></i>تعالى نصلّي</h5>
-                                <p class="mb-5">' . $cartoonSala . '</p>';
+                                <div class="av-note"><h5><i class="me-2 fas fa-praying-hands"></i>تعالى نصلّي</h5><p>' . $cartoonSala . '</p></div>';
                             }
                             $cartoonDars = $darsObject->{'Dars'};
                             if ($cartoonDars != "") {
                                 echo '
-                                <h5 class="text-note mt-5"><i class="me-2 fas fa-lightbulb"></i>تعالى نفتكر</h5>
-                                <p class="mb-5">' . $cartoonDars . '</p>';
+                                <div class="av-note"><h5><i class="me-2 fas fa-lightbulb"></i>تعالى نفتكر</h5><p>' . $cartoonDars . '</p></div>';
                             }
                             ?>
-                            <h5 class="text-note mt-5"><i class="me-2 fas fa-video"></i>المصدر:</h5>
-                            <p class=""><?php echo $cartoonData["Reference"]; ?></p>
+                            <div class="av-note"><h5><i class="me-2 fas fa-video"></i>المصدر:</h5><p><?php echo $cartoonData["Reference"]; ?></p></div>
                         </div>
                     </div>
                 </div>

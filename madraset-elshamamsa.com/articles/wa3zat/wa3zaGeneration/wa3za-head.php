@@ -182,4 +182,5 @@
 
     <link rel="stylesheet" href="http://assets.madraset-elshamamsa.com/content/articles/embeddable-bootstrap.css" />
     <script src="http://assets.madraset-elshamamsa.com/content/articles/embeddable-bootstrap.js" defer></script>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/article-v2-head.php'; ?>
 </head>
