@@ -21,6 +21,7 @@ const opener = document.querySelector('[data-site-search-open]');
 const panel = document.getElementById('site-search');
 const field = panel?.querySelector('input');
 const list = document.getElementById('site-search-list');
+const all = document.getElementById('site-search-all');
 let loading;
 let pages = [];
 let active = -1;
@@ -111,19 +112,26 @@ function render() {
     const text = field.value.trim();
     list.replaceChildren();
     select(-1);
-    if (text) {
-        for (const page of suggest(text)) {
-            const name = element('span', 'text-break', page.title);
-            if (page.detail) name.append(element('small', 'd-block text-muted', page.detail));
-            option(page.url, name, element('span', `badge flex-shrink-0 ${BADGES[page.library] ?? 'bg-secondary'}`, page.library));
-        }
-        const all = element('span', 'fw-bold text-body', `كل نتايج "${text}"`);
-        const icon = element('i', 'fas fa-search text-primary', '');
-        icon.setAttribute('aria-hidden', 'true');
-        option(`/search.php?q=${encodeURIComponent(text)}`, all, icon);
+    for (const page of text ? suggest(text) : []) {
+        const name = element('span', 'text-break', page.title);
+        if (page.detail) name.append(element('small', 'd-block text-muted', page.detail));
+        option(page.url, name, element('span', `badge flex-shrink-0 ${BADGES[page.library] ?? 'bg-secondary'}`, page.library));
     }
-    list.hidden = !text;
-    field.setAttribute('aria-expanded', String(Boolean(text)));
+    all.href = text ? `/search.php?q=${encodeURIComponent(text)}` : '/search.php';
+    all.querySelector('span').textContent = text ? `كل نتايج "${text}"` : 'افتح صفحة البحث';
+    const found = list.childElementCount > 0;
+    list.hidden = !found;
+    field.setAttribute('aria-expanded', String(found));
+    fit();
+}
+
+// The phone keyboard covers the page without resizing it, so shrink the list to keep the button above it.
+function fit() {
+    const view = window.visualViewport;
+    if (!view || panel.hidden || list.hidden) return;
+    list.style.maxBlockSize = '';
+    const overflow = panel.getBoundingClientRect().bottom + 8 - (view.offsetTop + view.height);
+    if (overflow > 0) list.style.maxBlockSize = `${Math.max(88, list.offsetHeight - overflow)}px`;
 }
 
 function select(index) {
@@ -139,8 +147,9 @@ function select(index) {
 function open() {
     panel.hidden = false;
     field.focus();
+    fit();
     loading ??= load().then(render).catch(error => {
-        loading = undefined; // The form and the "all results" link still work; retry on the next open.
+        loading = undefined; // The form and the button still work; retry on the next open.
         console.error(error);
     });
 }
@@ -160,6 +169,7 @@ if (opener && panel) {
         else close();
     });
     field.addEventListener('input', render);
+    window.visualViewport?.addEventListener('resize', fit);
     field.addEventListener('keydown', event => {
         const count = list.childElementCount;
         if (event.isComposing) return;
