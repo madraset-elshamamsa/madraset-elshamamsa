@@ -19,6 +19,7 @@ if ($pwaProjectHome) {
 
     <!-- Specific parts -->
     <link rel="stylesheet" href="https://madraset-elshamamsa.com/css/home-v2.css?v=4">
+    <link rel="stylesheet" href="https://madraset-elshamamsa.com/css/home-start.css?v=1">
     <?php
     $pageTitle = "الصفحة الرئيسية | مدرسة الشمامسة | كنيسة السيدة العذراء بالدقي";
     echo '<title>' . $pageTitle . '</title>';
@@ -175,6 +176,19 @@ if ($pwaProjectHome) {
             </a>
         </div>
 
+        <!-- The visitor's libraries: hidden until the visitor answers "ابدأ من هنا" (js/home-start.js) -->
+        <section class="container px-0 h2-start d-print-none" id="h2-start" aria-labelledby="h2-start-title" hidden>
+            <div class="h2-start-head">
+                <h2 id="h2-start-title">مكتباتك</h2>
+                <button type="button" class="h2-guide-round" data-guide-open aria-label="غيّر اختياراتك"><i class="fas fa-sliders" aria-hidden="true"></i></button>
+            </div>
+            <div class="h2-start-libs"></div>
+        </section>
+        <script>
+            // Keep its place before the module loads, so the page doesn't jump.
+            try { document.getElementById('h2-start').hidden = !localStorage.getItem('shamamsa-start-v1'); } catch { /* No storage. */ }
+        </script>
+
         <?php include("common/announcement.php"); ?>
 
         <!-- Hero -->
@@ -192,7 +206,7 @@ if ($pwaProjectHome) {
                     <p class="h2-lead">مدرسة و مكتبة إلكترونية هدفها خدمة شمامسة و شعب الكنيسة من كل الأعمار عشان نستمتع بكل حاجة كنيستنا الرائعة بتقدّمها لنا</p>
                     <p class="h2-typed">🎁 <span class="typed-element"></span></p>
                     <div class="h2-ctas">
-                        <a class="h2-btn h2-btn-green" href="#categoriesSection">أقدر أتعلّم إيه؟ <i class="fas fa-arrow-down" aria-hidden="true"></i></a>
+                        <a class="h2-btn h2-btn-green" href="#categoriesSection" data-guide-open>ابدأ من هنا <i class="fas fa-play" aria-hidden="true"></i></a>
                         <a class="h2-btn" href="https://madraset-elshamamsa.com/page-of-the-day.php">صفحة اليوم <i class="fas fa-sun" aria-hidden="true"></i></a>
                     </div>
                 </div>
@@ -264,6 +278,8 @@ if ($pwaProjectHome) {
         </div>
     </main>
 
+    <?php include 'php/home/start-guide.php'; ?>
+
     <div class="h2-footer">
         <svg class="h2-foot-hills" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H1440 V40 C 1100 110, 800 20, 480 70 S 120 60, 0 90Z"/></svg>
         <img class="h2-walk" src="<?php echo $homeArt; ?>cast-group.webp?v=1" alt="" loading="lazy">
@@ -273,6 +289,7 @@ if ($pwaProjectHome) {
     <!-- SCRIPTS -->
     <script type="module" src="https://madraset-elshamamsa.com/js/api/post-of-the-day.js"></script>
     <script type="module" src="https://madraset-elshamamsa.com/js/home-v2.js?v=2"></script>
+    <script type="module" src="https://madraset-elshamamsa.com/js/home-start.js?v=1"></script>
     <?php include 'common/script-includes.php'; ?>
     <!--<script type="module">
         import { userLoggedIn } from 'https://madraset-elshamamsa.com/js/api/users.js';
