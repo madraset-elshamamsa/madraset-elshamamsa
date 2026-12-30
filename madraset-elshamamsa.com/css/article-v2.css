@@ -3,7 +3,6 @@
  * colours (--c, --o on main.lib-*), the age moods, cards, contact and footer.
  * MDB has no equivalent for the cover header, reading sheet, numbered steps or cinema frame. */
 .art-v2 { scroll-padding-top: 90px; }
-.art-v2 main > .container, .art-v2 main > .h2-contact { max-width: 1000px; }
 
 /* Cover: title, actions and summary beside the page's own picture */
 .art-v2 .lv-hero.av-hero { display: grid; min-height: 0; padding: 26px 28px; gap: 16px 32px; overflow: visible; }
@@ -148,6 +147,7 @@
 .art-v2 .av-summary ul.text-readable > li.lead { flex: 0 0 100%; margin: 0 0 8px !important; }
 .art-v2 .av-summary ul.text-readable > li:not(.lead) { padding: 3px 14px 3px 16px; border: 1.5px solid rgb(255 255 255 / .35); border-radius: 999px; font-size: .95rem; }
 .art-v2 .av-summary ul.text-readable > li i { margin-inline: 0 8px !important; color: inherit !important; }
+.art-v2.lv-grown .av-hero .av-summary a { color: inherit !important; text-decoration: underline; text-underline-offset: 4px; }
 .art-v2 .av-motto { margin: 0 0 6px; font-family: var(--lv-title); font-size: 1.35rem; font-weight: 800; }
 .art-v2 .av-summary p:last-child { margin-bottom: 0; }
 .art-v2 .av-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; }
@@ -164,13 +164,24 @@
 .art-v2 .accordion-body iframe.w-100[src*="youtube.com/embed"] { height: auto; aspect-ratio: 16 / 9; border-radius: 18px; }
 .art-v2 .av-id .card-body { background: transparent !important; color: inherit; }
 
-.art-v2 .accordion-body .streak { padding: 18px 20px; border-radius: 18px; background: color-mix(in srgb, var(--c) 12%, var(--h2-card)); color: var(--h2-text); }
+.art-v2 .accordion-body :is(.streak, .grey.lighten-3) { padding: 18px 20px; border-radius: 18px; background: color-mix(in srgb, var(--c) 12%, var(--h2-card)) !important; color: var(--h2-text); }
 
 .art-v2 .accordion-body .timeline { border-radius: 18px; background: color-mix(in srgb, var(--c) 7%, var(--h2-card)) !important; color: var(--h2-text); }
 
 /* "نتعلّم إيه؟" after each part of a book: the thing to take home, so it stands out from the verses */
 .art-v2 .accordion-body .blockquote.bq-info:has(.bq-title) { border: 2px dashed #e0a100 !important; border-radius: 20px !important; background: color-mix(in srgb, #ffc83d 14%, var(--h2-card)); }
 .art-v2 .bq-info .bq-title { font-family: var(--lv-title); font-size: 1.35rem; font-weight: 800; color: var(--h2-text) !important; }
+
+/* Dark mode: colours written for white paper inside older texts and cards */
+.art-v2 .bg-cartoon-dark.badge, .art-v2 .bg-cartoon-dark.badge span { color: #2b2346 !important; }
+.art-v2 .bg-ketab-dark.badge { color: #fff !important; }
+.art-v2 .badge.bg-info :is(i, span), .art-v2 .badge.bg-info { color: #10243a !important; }
+[data-mdb-theme="dark"] .art-v2 .accordion-body .text-black-50 { color: var(--h2-muted) !important; }
+[data-mdb-theme="dark"] .art-v2 .accordion-body .bg-primary-light { background: color-mix(in srgb, var(--c) 18%, var(--h2-card)) !important; color: var(--h2-text); }
+[data-mdb-theme="dark"] .art-v2 .accordion-body .bg-primary-light .text-dark { color: var(--h2-text) !important; }
+[data-mdb-theme="dark"] .art-v2 .accordion-body .note .text-danger { color: #ffb3b3 !important; }
+[data-mdb-theme="dark"] .art-v2 .accordion-body [style*="color:maroon"] { color: #ffb3b3 !important; }
+[data-mdb-theme="dark"] .art-v2 .accordion-body [style*="color:darkgreen"] { color: #9fe0a6 !important; }
 
 /* Sermon: listen first */
 .art-v2 .la7n-recording-row { align-items: center; gap: 18px; padding: 18px 20px; border: 1.5px solid var(--lv-line) !important; border-radius: 18px; background: color-mix(in srgb, var(--c) 8%, var(--h2-card)) !important; }
@@ -180,7 +191,6 @@
 .art-v2 .la7n-recording-actions .btn { min-height: 48px; display: inline-flex; align-items: center; border-radius: 999px; }
 
 /* Cartoon: the video comes first and fills the screen; the kids watch from below it */
-.art-v2 main > .container.av-theatre { max-width: 1180px; }
 .art-v2 .lv-hero.av-theatre { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 16px; padding: 18px 28px 0; text-align: center; }
 .art-v2 .av-theatre .divider-new { margin: 0 !important; }
 .art-v2.lv-kids .av-theatre h1 { font-size: clamp(1.7rem, 3.4vw, 2.7rem) !important; text-align: center !important; }
@@ -242,3 +252,6 @@
 }
 @media (prefers-reduced-motion: reduce) { .art-v2 main * { transition: none !important; } }
 @media print { .art-v2 main::before { display: none; } }
+
+/* "More from this library" stands alone: its link must not cover the cards above it. */
+.lib-v2.art-v2 main :is(.accordion-body > a.btn-block.btn, a.btn-block.btn[href*="?q="])::after { content: none; }

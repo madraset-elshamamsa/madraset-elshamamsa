@@ -1,0 +1,24 @@
+/* The Bible cartoon book: a full-screen flip book for young kids. It has its own head (no MDB page
+ * shell), so the few cartoon-theme colours it needs are here. */
+@font-face { font-family: "Baloo Bhaijaan 2"; src: url("https://madraset-elshamamsa.com/elearning/kids-lessons/fonts/baloo-bhaijaan-2-arabic-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+.cb { display: flex; flex-direction: column; margin: 0; height: 100vh; height: 100dvh; overflow: hidden; color: #2b2346; background: repeating-conic-gradient(from 0deg at 50% 50%, #ffe9a8 0 9deg, #fff6d9 9deg 18deg) !important; }
+.cb #main { flex: 1 1 auto; min-height: 0; display: grid; align-items: center; }
+.cb-bar, .cb-nav { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; }
+.cb-bar h1 { margin: 0; font: 800 clamp(1.05rem, 4.4vw, 2.1rem)/1.3 "Baloo Bhaijaan 2", Cairo, sans-serif; color: inherit; text-align: center; }
+.cb-nav { justify-content: center; gap: 22px; }
+.cb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 52px; min-height: 52px; padding: 4px 14px; border: 3px solid #2b2346; border-radius: 999px; background: #fff; color: #2b2346 !important; font: 800 1.05rem Cairo, sans-serif; box-shadow: 0 4px 0 #2b2346; cursor: pointer; }
+.cb-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #2b2346; }
+.cb-nav .cb-btn { min-width: 76px; background: #ffc83d; font-size: 1.4rem; }
+.cb-btn:disabled { opacity: .4; cursor: default; }
+.cb-btn:focus-visible { outline: 4px solid #2f7de1; outline-offset: 3px; }
+.cb-page { min-width: 92px; text-align: center; font: 800 1.1rem Cairo, sans-serif; direction: ltr; }
+.cb .flipbook { filter: drop-shadow(0 10px 0 rgb(43 35 70 / .16)); }
+.cb-night .cb { color: #fff; background: repeating-conic-gradient(from 0deg at 50% 50%, #3b3160 0 9deg, #322a53 9deg 18deg) !important; }
+@media (max-width: 575.98px) { .cb-bar { padding: 8px 10px; } .cb-index { font-size: .95rem; } }
+@media (max-height: 480px) { .cb-bar, .cb-nav { padding-block: 4px; } .cb-btn { min-height: 40px; } }
+html:has(> .cb) { overflow: hidden; }
+.cb #main, .cb .flipbook-viewport { overflow: visible; }
+.cb #mainContainer { display: grid; justify-content: center; padding: 0; }
+.cb .flipbook .page > div:not(.gradient) { height: 100%; background-size: 100% 100%; }
+.cb .flipbook video { display: block; height: 100%; object-fit: fill; }
+html.cb-night .cb .cb-bar h1 { color: #fff !important; }

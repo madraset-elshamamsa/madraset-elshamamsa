@@ -1,0 +1,26 @@
+/* طقس القداس: the liturgy as a road up to heaven, one stop per part.
+ * MDB has no timeline that alternates sides around a dotted road. Uses the tokens of home-v2.css. */
+.oj-path { position: relative; margin: 34px 0 0; padding: 0 0 10px; list-style: none; counter-reset: stop; }
+.oj-path::before { content: ""; position: absolute; top: 30px; bottom: 60px; inset-inline-start: calc(50% - 4px); border-inline-start: 8px dotted var(--c); opacity: .45; }
+.oj-stop { position: relative; counter-increment: stop; width: 50%; padding-inline-end: 62px; }
+.oj-stop:nth-child(even) { margin-inline-start: 50%; padding-inline: 62px 0; }
+.oj-stop + .oj-stop { margin-top: -46px; }
+.oj-icon { position: absolute; z-index: 1; top: 22px; inset-inline-end: -38px; width: 76px; height: 76px; display: grid; place-items: center; border: 3px solid var(--h2-edge); border-radius: 50%; background: var(--c); color: var(--o); font-size: 1.8rem; box-shadow: 0 5px 0 var(--h2-edge); }
+.oj-stop:nth-child(even) .oj-icon { inset-inline: -38px auto; background: #ffc83d; color: #2b2346; }
+.oj-icon::after { content: counter(stop); position: absolute; bottom: -8px; inset-inline-start: -8px; min-width: 30px; height: 30px; display: grid; place-items: center; border: 2.5px solid var(--h2-edge); border-radius: 999px; background: var(--h2-card); color: var(--h2-text); font: 800 .95rem Cairo, sans-serif; }
+.home-v2 main .oj-card { position: relative; align-items: flex-start; padding: 20px 22px; border: 2.5px solid var(--h2-edge); border-radius: 24px; background: var(--h2-card) !important; color: var(--h2-text); box-shadow: none; transition: transform .15s, box-shadow .15s; }
+.oj-card h4 { margin: 0 0 6px; }
+.oj-card p { margin: 0 0 14px; line-height: 1.85; color: var(--h2-muted); }
+@media (hover: hover) { .home-v2 main .oj-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--c); } }
+@media (max-width: 767.98px) {
+    .oj-path { margin-inline: 0; }
+    .oj-path::before { inset-inline-start: 24px; }
+    .oj-stop, .oj-stop:nth-child(even) { width: auto; margin-inline: 0; padding-inline: 70px 0; }
+    .oj-stop + .oj-stop { margin-top: 18px; }
+    .oj-icon, .oj-stop:nth-child(even) .oj-icon { top: 14px; inset-inline: 0 auto; width: 56px; height: 56px; font-size: 1.35rem; }
+}
+@media (prefers-reduced-motion: reduce) { .oj-card { transition: none; } }
+.lib-taqs > .alert.container { margin-top: 34px; border: 2.5px dashed var(--lv-line); border-radius: 20px !important; background: var(--h2-card) !important; color: var(--h2-text); }
+.lib-taqs > .alert.container p { margin: 0; }
+@media (max-width: 767.98px) { .lib-taqs > .alert.container { width: auto; margin-inline: 12px; } }
+.oj-icon i { color: inherit !important; }

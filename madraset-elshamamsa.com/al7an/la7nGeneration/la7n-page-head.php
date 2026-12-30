@@ -168,6 +168,7 @@
         /* Focus mode also hides asynchronously injected notification UI. */
         body.focus-mode header,
         body.focus-mode footer,
+        body.focus-mode .h2-footer,
         body.focus-mode #breadcrumb,
         body.focus-mode .chatbot-toggler,
         body.focus-mode #chatbot,
@@ -179,4 +180,6 @@
             display: none !important;
         }
     </style>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/article-v2-head.php'; ?>
+    <link rel="stylesheet" href="/css/al7an-v2.css?v=1" />
 </head>

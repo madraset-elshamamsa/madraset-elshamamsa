@@ -47,10 +47,17 @@
 
 	<script type="text/javascript" src="https://assets.madraset-elshamamsa.com/third_party/BibleBook/modernizr.2.5.3.min.js"></script>
 	<script type="text/javascript" src="https://assets.madraset-elshamamsa.com/third_party/BibleBook/hash.js"></script>
+	<link rel="stylesheet" href="/css/cartoon-book.css?v=1">
+	<script>if (localStorage.getItem('madraset-theme') === 'dark') document.documentElement.classList.add('cb-night');</script>
 </head>
 
-<body>
+<body class="cb">
 	<!-- Body start -->
+	<header class="cb-bar">
+		<a class="cb-btn" href="/articles/html/Cartoon.php" aria-label="مكتبة الكارتون"><i class="fas fa-house" aria-hidden="true"></i></a>
+		<h1>كارتون الكتاب المقدس</h1>
+		<button type="button" class="cb-btn cb-index"><i class="fas fa-list-ul" aria-hidden="true"></i>الفهرس</button>
+	</header>
 	<main id="main" style="width: 100%;">
 		<div class="container" style="margin-left: auto; margin-right: auto;">
 			<div class="flipbook-viewport">
@@ -83,6 +90,11 @@
 			</div>
 		</div>
 	</main>
+	<nav class="cb-nav" aria-label="صفحات الكتاب">
+		<button type="button" class="cb-btn cb-prev" aria-label="الصفحة اللي فاتت"><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+		<span class="cb-page" aria-live="polite"></span>
+		<button type="button" class="cb-btn cb-next" aria-label="الصفحة الجاية"><i class="fas fa-arrow-left" aria-hidden="true"></i></button>
+	</nav>
 
 	<!-- SCRIPTS -->
 	<?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
@@ -162,8 +174,8 @@
 				]
 			];
 			var rect = document.getElementById(divId).getBoundingClientRect();
-			if (e.pageY > offsetPercent * rect.height) {
-				var chosenId = (e.pageY - offsetPercent * rect.height) / (lineScaled * rect.height);
+			if (e.clientY - rect.top > offsetPercent * rect.height) {
+				var chosenId = (e.clientY - rect.top - offsetPercent * rect.height) / (lineScaled * rect.height);
 				var row = Math.floor(chosenId) * 3;
 				if (e.pageX >= rect.left + rect.width * 0.666) {
 					$('.flipbook').turn('page', fehres[id][row]);
@@ -202,7 +214,7 @@
 
 		function loadApp() {
 
-			var myHeight = getBrowserHeight();
+			var myHeight = getBrowserHeight() - document.querySelector(".cb-bar").offsetHeight - document.querySelector(".cb-nav").offsetHeight - 16;
 			var myWidth = (myHeight / 1.4);
 			var nbPages = 30;
 			var myDisplay = 'single';
@@ -234,6 +246,12 @@
 				display: myDisplay,
 				pages: nbPages,
 				when: {
+					turned: function(e, page, view) {
+						var shown = view.filter(Boolean);
+						document.querySelector('.cb-page').textContent = shown.join(' - ') + ' / ' + nbPages;
+						document.querySelector('.cb-prev').disabled = page <= 1;
+						document.querySelector('.cb-next').disabled = shown.indexOf(nbPages) > -1;
+					},
 					missing: function(e, pagesI) {
 
 						var book = $(this);
@@ -265,6 +283,10 @@
 			});
 			$('.flipbook').turn('page', 3);
 			$('.flipbook').turn('peel', 'tl');
+
+			$('.cb-next').on('click', function() { $('.flipbook').turn('next'); });
+			$('.cb-prev').on('click', function() { $('.flipbook').turn('previous'); });
+			$('.cb-index').on('click', function() { $('.flipbook').turn('page', 5); });
 
 			// Events for the next button
 

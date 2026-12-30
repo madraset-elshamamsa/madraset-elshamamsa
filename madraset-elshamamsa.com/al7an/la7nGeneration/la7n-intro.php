@@ -20,7 +20,8 @@ $fullPath = $downloadObject->{'Full'};
 ?>
 
 <!-- Start intro section -->
-<section class="container bg-white mt-1 mb-2 py-2">
+<section class="container lv-hero av-hero av-band">
+    <div class="av-title">
     <div class="text-center">
         <div class="badge badge-pill" id="la7nBadge">
             #<span id="textTag">
@@ -33,7 +34,9 @@ $fullPath = $downloadObject->{'Full'};
         <h1 class="text-center mx-3 fw-light" id="la7nTitle"><?php echo $la7nData["La7nTitle"]; ?></h1>
     </div>
 
-    <div class="bg-light text-center py-3 d-print-none">
+    </div>
+
+    <div class="av-social d-print-none">
         <ul class="list-unstyled list-inline mb-0">
             <li class="list-inline-item">
                 <span id="likeCounter" class="badge rounded-pill badge-notification bg-danger" style="display:none; z-index: 100;"></span>
