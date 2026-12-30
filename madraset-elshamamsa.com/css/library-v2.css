@@ -279,3 +279,4 @@ body.lv-grown { --lv-deep: color-mix(in srgb, var(--c) 52%, #17142b); --lv-line:
 }
 .lib-v2.lv-grown main .lv-hero .lead button { border: 1.5px solid rgb(255 255 255 / .4) !important; border-radius: 999px; background: rgb(255 255 255 / .1) !important; color: #fff !important; }
 [data-mdb-theme="dark"] body.lib-v2 main .lv-hero .nav .nav-item .nav-link { margin: 0 !important; }
+.lib-v2 main td .lead.text-black-50 { color: var(--h2-muted) !important; }
