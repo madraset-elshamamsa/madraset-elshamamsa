@@ -8,30 +8,30 @@
                 <p>فعّل JavaScript لعرض قائمة الفصل والتقارير.</p>
             </noscript>
             <section id="staff-preview-picker" class="card p-3 p-md-4 mb-4" hidden aria-labelledby="staff-preview-heading">
-                <h3 id="staff-preview-heading" class="h5 fw-bold">العرض كما يراه المدرّس</h3>
-                <p class="small text-body-secondary">اختَر مدرّساً لمراجعة فصوله ونتائجه. هذا العرض للقراءة فقط.</p>
+                <h3 id="staff-preview-heading" class="h5 fw-bold">العرض كما يراه الخادم</h3>
+                <p class="small text-body-secondary">اختَر خادماً لمراجعة فصوله ونتائجه. هذا العرض للقراءة فقط.</p>
                 <div class="row g-3 align-items-end">
-                    <div class="col-12 col-md-10"><label for="staff-preview-teacher" class="form-label">المدرّس</label><select id="staff-preview-teacher" class="form-select form-select-lg"></select></div>
+                    <div class="col-12 col-md-10"><label for="staff-preview-teacher" class="form-label">الخادم</label><select id="staff-preview-teacher" class="form-select form-select-lg"></select></div>
                     <div class="col-12 col-md-2"><button id="staff-preview-start" type="button" class="btn btn-outline-primary btn-lg" disabled>عرض الفصل</button></div>
                 </div>
             </section>
             <div id="staff-preview-banner" class="note note-warning p-3 mb-4" role="status" hidden>
                 <p id="staff-preview-name" class="fw-bold mb-2"></p>
                 <p class="small mb-3">عرض للقراءة فقط؛ الإضافة والتعديل غير متاحين.</p>
-                <button id="staff-preview-exit" class="btn btn-outline-primary" type="button">الخروج من عرض المدرّس</button>
+                <button id="staff-preview-exit" class="btn btn-outline-primary" type="button">الخروج من عرض الخادم</button>
             </div>
             <div id="staff-content" hidden>
                 <p id="staff-role" class="visually-hidden"></p>
                 <nav id="staff-admin-nav" class="d-flex flex-wrap gap-2 mb-4" aria-label="إدارة الفصول" hidden>
                     <button id="staff-class-tab" type="button" class="btn btn-primary btn-lg" aria-pressed="true" aria-controls="staff-class-mode staff-enrolled-panel">الفصول</button>
-                    <button id="staff-teachers-tab" type="button" class="btn btn-outline-primary btn-lg" aria-pressed="false" aria-controls="staff-coordinator">المدرّسون والصلاحيات</button>
+                    <button id="staff-teachers-tab" type="button" class="btn btn-outline-primary btn-lg" aria-pressed="false" aria-controls="staff-coordinator">الخدّام والصلاحيات</button>
                     <button id="staff-course-tab" type="button" class="btn btn-outline-primary btn-lg" aria-pressed="false" aria-controls="staff-course-mode">التقارير السابقة</button>
                 </nav>
 <section id="staff-tools" hidden class="mb-4">
                 <label for="staff-mode" class="visually-hidden">نوع المتابعة</label>
                 <select id="staff-mode" class="form-select" hidden>
                     <option value="course">تقارير اختبارات المنهج</option>
-                    <option value="class">الفصل وقائمة المخدومين</option><option value="teachers">المدرّسون والصلاحيات</option>
+                    <option value="class">الفصل وقائمة المخدومين</option><option value="teachers">الخدّام والصلاحيات</option>
                 </select>
                 <section id="staff-course-mode" aria-labelledby="staff-course-report-heading" class="staff-legacy-course card p-3 p-md-4 mb-4">
                     <h2 id="staff-course-report-heading" class="h4 fw-bold">التقارير السابقة للمنهج</h2>
@@ -92,7 +92,7 @@
                 </section>
                 <div id="staff-class-mode" hidden>
                 <details id="staff-class-setup" aria-labelledby="staff-scope-title" class="card p-3 p-md-4 mb-4">
-                    <summary id="staff-scope-title" class="h5 fw-bold py-2">إعداد الفصول: السنة والمنهج والمدرّسون</summary>
+                    <summary id="staff-scope-title" class="h5 fw-bold py-2">إعداد الفصول: السنة والمنهج والخدّام</summary>
                     <p id="staff-setup-hint" class="mt-3">اختر السنة والفصل، ثم افتح قائمة المخدومين أو تقرير الاختبار.</p>
                     <div class="row g-4">
                         <div class="col-12 col-lg-4">
@@ -153,7 +153,7 @@
                                         required></select>
                                     <button class="btn btn-primary btn-lg" type="submit">إضافة المنهج</button>
                                 </form>
-                                <button id="staff-setup-teachers" class="btn btn-outline-primary btn-lg mt-3" type="button">٤. إسناد المدرّسين للفصل</button>
+                                <button id="staff-setup-teachers" class="btn btn-outline-primary btn-lg mt-3" type="button">٤. إسناد الخدّام للفصل</button>
                                 <p id="staff-add-course-status" class="mt-3 mb-0" role="status" aria-live="polite"></p>
                             </fieldset>
                         </section>
@@ -250,17 +250,17 @@
 <div id="staff-enrolled-student" class="mt-4"></div>
 </section>
                 <section id="staff-coordinator" class="card p-3 p-md-4 mb-4" hidden aria-labelledby="staff-coordinator-title">
-                    <h2 id="staff-coordinator-title" class="h4 fw-bold">المدرّسون والصلاحيات</h2>
-                    <p class="small text-body-secondary">فعّل المدرّس، وامنحه المنهج، ثم أسند له الفصول المطلوبة صراحةً. صلاحية المنهج وحدها لا تمنح الوصول لأي فصل.</p>
-                    <label for="staff-teacher-search" class="form-label">ابحث عن مدرّس بالاسم</label>
-                    <input id="staff-teacher-search" class="form-control form-control-lg mb-3" type="search" maxlength="100" placeholder="اسم المدرّس">
+                    <h2 id="staff-coordinator-title" class="h4 fw-bold">الخدّام والصلاحيات</h2>
+                    <p class="small text-body-secondary">فعّل الخادم، وامنحه المنهج، ثم أسند له الفصول المطلوبة صراحةً. صلاحية المنهج وحدها لا تمنح الوصول لأي فصل.</p>
+                    <label for="staff-teacher-search" class="form-label">ابحث عن خادم بالاسم</label>
+                    <input id="staff-teacher-search" class="form-control form-control-lg mb-3" type="search" maxlength="100" placeholder="اسم الخادم">
                     <p id="staff-teacher-count" class="small" role="status" aria-live="polite"></p>
                     <div id="staff-teacher-directory" class="row g-3 mb-4"></div>
                     <section class="border-top pt-4 mb-4">
                         <h3 class="h5 fw-bold">منح أو إلغاء صلاحية منهج</h3>
                         <p id="staff-course-grant-availability"></p>
                         <form id="staff-course-grant-form" class="row g-3 mb-4">
-                            <div class="col-12 col-md-4"><label for="staff-course-grant-teacher" class="form-label">المدرّس</label><select id="staff-course-grant-teacher" name="account_id" class="form-select form-select-lg" required></select></div>
+                            <div class="col-12 col-md-4"><label for="staff-course-grant-teacher" class="form-label">الخادم</label><select id="staff-course-grant-teacher" name="account_id" class="form-select form-select-lg" required></select></div>
                             <div class="col-12 col-md-4"><label for="staff-course-grant-course" class="form-label">المنهج</label><select id="staff-course-grant-course" name="course_id" class="form-select form-select-lg" required></select></div>
                             <div class="col-12 col-md-4"><label for="staff-course-grant-active" class="form-label">الوصول للمنهج</label><select id="staff-course-grant-active" name="active" class="form-select form-select-lg"><option value="true">منح / تفعيل</option><option value="false">إلغاء</option></select></div>
                             <div class="col-12"><button class="btn btn-primary btn-lg" type="submit" disabled>حفظ صلاحية المنهج</button></div>
@@ -268,24 +268,24 @@
                         <div id="staff-course-grants" hidden></div>
                     </section>
                     <section class="border-top pt-4">
-                        <h3 class="h5 fw-bold">تفعيل المدرّس وصلاحية الفصل</h3>
+                        <h3 class="h5 fw-bold">تفعيل الخادم وصلاحية الفصل</h3>
                         <form id="staff-teacher-form" class="row g-3 mb-4">
                             <div class="col-12 col-md-6"><label for="staff-teacher-id" class="form-label">رقم حساب
-                                    المدرّس</label><input id="staff-teacher-id" name="account_id" class="form-control"
+                                    الخادم</label><input id="staff-teacher-id" name="account_id" class="form-control"
                                     type="number" min="1" max="2147483647" required></div>
                             <div class="col-12 col-md-6"><label for="staff-teacher-active" class="form-label">صلاحية
-                                    المدرّس</label><select id="staff-teacher-active" name="active" class="form-select">
+                                    الخادم</label><select id="staff-teacher-active" name="active" class="form-select">
                                     <option value="true">منح / تفعيل</option>
                                     <option value="false">إلغاء</option>
                                 </select></div>
                             <div class="col-12"><button class="btn btn-primary btn-lg" type="submit">حفظ صلاحية
-                                    المدرّس</button></div>
+                                    الخادم</button></div>
                         </form>
                         <form id="staff-assignment-form" class="row g-3 mb-4">
                             <p id="staff-assignment-context" class="mb-0"></p>
                             <div class="col-12"><label for="staff-assignment-class" class="form-label">الفصل الذي تُمنح له الصلاحية</label><select id="staff-assignment-class" name="class_year_id" class="form-select form-select-lg" required></select></div>
                             <div class="col-12 col-md-6"><label for="staff-assignment-id"
-                                    class="form-label">المدرّس</label><select id="staff-assignment-id" name="account_id"
+                                    class="form-label">الخادم</label><select id="staff-assignment-id" name="account_id"
                                     class="form-select" required></select></div>
                             <div class="col-12 col-md-6"><label for="staff-assignment-active" class="form-label">الوصول
                                     للفصل المحدد</label><select id="staff-assignment-active" name="active"
