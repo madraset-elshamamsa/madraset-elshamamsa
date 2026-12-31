@@ -8,14 +8,15 @@
   "source": {
     "lessons": [
       1143,
-      1127,
-      1128,
-      1129
+      1182,
+      1183,
+      1184,
+      1185
     ]
   },
   "photo": {
-    "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/981f0082a0c298191a88042ade8dda617a7724d4ed7e5b1ea8bec72d551ad34c.jpeg",
-    "alt": "مذبح الكنيسة وعليه كرسي الكأس"
+    "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/889fa342c462a5d50deef1fc98744c52637ff6c712bad87e66061554ce87ca9a.jpeg",
+    "alt": "أبونا بيناول ولد قدام الهيكل"
   },
   "music": {
     "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/b964a9aa587976d959d72d3d10f8e5006dce184afb07ac0f506699c166bb0406.mp3"
@@ -31,19 +32,24 @@
           "caption": "رشم الصليب"
         },
         {
-          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/981f0082a0c298191a88042ade8dda617a7724d4ed7e5b1ea8bec72d551ad34c.jpeg",
-          "alt": "مذبح الكنيسة وعليه كرسي الكأس",
-          "caption": "المذبح"
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/83d77d2654a42546c4eb94d9adeff9c74362b8e0cefa98969e70d7e6b10b45a0.jpeg",
+          "alt": "أسرة بتصلّي في البيت قبل القداس",
+          "caption": "الاستعداد لحضور القداس"
         },
         {
-          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/a2cf60456fcbee9468ae844a3dc15d4faee768680336dc05a419e7fab49fbc5c.jpeg",
-          "alt": "رسم الكأس",
-          "caption": "أدوات الخدمة المتعلقة بالدم"
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/889fa342c462a5d50deef1fc98744c52637ff6c712bad87e66061554ce87ca9a.jpeg",
+          "alt": "أبونا بيناول ولد قدام الهيكل",
+          "caption": "الاستعداد للتناول"
         },
         {
-          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/54d86cc7a732bf5666e26b8b70bc1615a6e54ddd56af7936ebc6dc7aed48558d.jpeg",
-          "alt": "رسم الصينية",
-          "caption": "أدوات الخدمة المتعلقة بالجسد"
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/23af8fc61d651b4b9841318498b9cbbd14e268c542db8d13fc3a76cca30fda20.jpeg",
+          "alt": "أبونا شايل طفل قدام جرن المعمودية و جنبه بابا و ماما",
+          "caption": "سر المعمودية"
+        },
+        {
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/25afbd766984951179cc9e2abefd3693491d43779191adae5530d07fae943b87.jpeg",
+          "alt": "أبونا بيرشم الطفل بزيت الميرون و هو في حضن ماما",
+          "caption": "سر الميرون"
         }
       ]
     },
@@ -51,7 +57,7 @@
       "type": "finish",
       "label": "جاهز؟ 🎉",
       "title": "يلا نراجع الوحدة!",
-      "text": "٨ أسئلة من الدروس الأربعة",
+      "text": "١٠ أسئلة من الدروس الخمسة",
       "button": "يلا نراجع 🎉"
     }
   ],
@@ -73,7 +79,7 @@
           "على بطني"
         ],
         "correct": 1,
-        "explanation": "في \"و الابن\" صباعي بيروح على بطني",
+        "explanation": "الابن تجسد من بطن ماما العدرا و بقينا شايفينه 👇",
         "photo": false
       },
       {
@@ -83,83 +89,106 @@
           "في الجرس"
         ],
         "correct": 0,
-        "explanation": "الروح القدس ساكن جوة قلبي 💛",
+        "explanation": "الروح القدس ساكن جوة قلبي بيعلمني و ينضف قلبي و يقويني",
         "photo": false
       },
       {
-        "prompt": "المذبح موجود فين؟",
+        "prompt": "لما أعمل حاجة غلط، أعمل إيه؟",
         "answers": [
-          "في المنارة",
-          "في الهيكل"
+          "أخبّيها و ماقولش لحد",
+          "أتأسف لربنا و أقولها لأبونا"
         ],
         "correct": 1,
-        "explanation": "المذبح موجود في الهيكل",
+        "explanation": "أتأسف لربنا و أقول لأبونا، و هو يصلي فبابا يسوع يمسحها و ينساها 🙏",
+        "photo": {
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/8d245e45b67611682bb3028e980e2ffd6e0d9efe8a976c0863c2ac1ee3b348ad.jpeg",
+          "alt": "أبونا بيحط إيده على راس بنت في الكنيسة"
+        }
+      },
+      {
+        "prompt": "أروح القداس إزاي علشان آخد بابا يسوع؟",
+        "answers": [
+          "بعد ما أفطر",
+          "صايم من باليل"
+        ],
+        "correct": 1,
+        "explanation": "أروح صايم من باليل علشان آخد بابا يسوع أول حاجة قبل أي أكل أو شرب ✝️",
         "photo": false
       },
       {
-        "prompt": "الكأس بيتحط فين على المذبح؟",
+        "prompt": "لو فيه ناس كتير عايزة تتناول، أعمل إيه؟",
         "answers": [
-          "في الكرسي",
-          "في الصينية"
+          "أقف في الطابور و أستني دوري",
+          "أدخل بين الناس"
         ],
         "correct": 0,
-        "explanation": "الكرسي بيبقى على المذبح في النص و بيتحط جواه الكأس بس",
+        "explanation": "أقف في الطابور و أستني دوري، علشان إلهنا إله نظام 🧍",
         "photo": {
-          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/62a9b4ee52f5b546425de30c2a4b7acf79e43ed58e11c5876b272d09cdd1fd7e.jpeg",
-          "alt": "رسم كرسي الكأس على المذبح والكأس جواه"
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/1a0274c8d4118fa80c9f6ac34050c0ac89ff622f84ecc1b754347ab548880d7b.jpeg",
+          "alt": "ولاد و بنات واقفين في طابورين قدام الهيكل"
         }
       },
       {
-        "prompt": "المستير ده إيه؟",
+        "prompt": "بعد ما أتناول، أخرج من الكنيسة إمتى؟",
         "answers": [
-          "طبق مدوّر",
-          "ملعقة في نهايتها صليب"
+          "أول ما أتناول على طول",
+          "لما أبونا يرُشّ المياة و يصرفنا"
         ],
         "correct": 1,
-        "explanation": "المستير ملعقة من الفضة أو الذهب في نهايتها صليب ✝️",
+        "explanation": "ما أخرجش غير لما أبونا يرُشّ المياة و يصرفنا 💧",
         "photo": {
-          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/687536ac2361e38b83be6cd05aa09a2e63d49c21df590477dbefe7c6cd4882a2.jpeg",
-          "alt": "رسم المستير"
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/362cc00fc01f92e060f17c8641925d3c414becaa2c12de2b70277a66df0301d3.jpeg",
+          "alt": "أبونا بيرش المياه بإيده على الولاد"
         }
       },
       {
-        "prompt": "أبونا بيحط إيه في الكأس؟",
+        "prompt": "مين هو الإشبين؟",
         "answers": [
-          "عصير العنب و المية",
-          "الجسد"
+          "المسؤول إنه يعلّم الطفل عن بابا يسوع والكنيسة",
+          "اللي بيدق الجرس"
         ],
         "correct": 0,
-        "explanation": "أبونا بيحط في الكأس عصير العنب ( عصير الكرمة ) و المية 🍇",
+        "explanation": "الإشبين هو المسؤول عن الطفل إنه يعلّمه عن بابا يسوع والكنيسة 💡",
         "photo": {
-          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/a2cf60456fcbee9468ae844a3dc15d4faee768680336dc05a419e7fab49fbc5c.jpeg",
-          "alt": "رسم الكأس"
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/f800eae65f2c22b40b40fc977de3577bc3547e31ee2d85e03c35e7a8035acc63.jpeg",
+          "alt": "ماما بتعلّم طفلها عن بابا يسوع"
         }
       },
       {
-        "prompt": "الجسد بيتحط في إيه؟",
+        "prompt": "أبونا بيغطّس الطفل في الجرن كام مرة؟",
         "answers": [
-          "في الكأس",
-          "في الصينية"
+          "مرة واحدة",
+          "3 مرات"
         ],
         "correct": 1,
-        "explanation": "الصينية طبق مدوّر بنحط الجسد فيه",
+        "explanation": "أبونا بيغطّس الطفل 3 مرات باسم الآب والابن والروح القدس 💧",
         "photo": {
-          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/54d86cc7a732bf5666e26b8b70bc1615a6e54ddd56af7936ebc6dc7aed48558d.jpeg",
-          "alt": "رسم الصينية"
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/c7bdef982c9be3829b8d703b8e243a793c33e9e47df9fe3bef08079bef112ab6.jpeg",
+          "alt": "أبونا بيغطّس الطفل في جرن المعمودية"
         }
       },
       {
-        "prompt": "اللفافة في وسطها إيه؟",
+        "prompt": "أبونا بيرشم الطفل كام رشمة؟",
         "answers": [
-          "صليب",
-          "نجمة"
+          "36 رشمة",
+          "رشمتين"
         ],
         "correct": 0,
-        "explanation": "اللفافة حتة قماش في وسطها صليب ✝️",
+        "explanation": "أبونا بيرشم الطفل 36 رشمة في كل جسمه ✝️",
         "photo": {
-          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/e8f29af45f7672b50f8bf22391f3afc3e09f77da45a99cba84ac984c8f5a7491.jpeg",
-          "alt": "رسم اللفافة"
+          "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/97596011c457f241918bc323397067b89220463c33524b9c6d449770ff321072.jpeg",
+          "alt": "أبونا بيرشم إيد الطفل بزيت الميرون"
         }
+      },
+      {
+        "prompt": "بنترشم بالميرون كام مرة؟",
+        "answers": [
+          "كل أسبوع",
+          "مرة واحدة بس"
+        ],
+        "correct": 1,
+        "explanation": "مرة واحدة بس، زي المعمودية 1️⃣",
+        "photo": false
       }
     ],
     "sticker": {
