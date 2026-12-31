@@ -1,0 +1,157 @@
+/* General pages (page of the day, السنكسار, search, account, about, books, ...) in the cartoon theme.
+ * Scoped to body.gen-v2. Loaded after home-v2.css (tokens) and library-v2.css (header, buttons, card links).
+ * MDB has no equivalent for the chunky borders and tinted blocks. */
+.gen-v2 main { --c: #4673a2; --o: #fff; }
+[data-mdb-theme="dark"] .gen-v2 main { --c: #7fa6d6; --o: #111; }
+
+/* ---------- Header pictures ---------- */
+.lib-v2 .gen-day { --c: #e4a11b; --o: #111; --hero: url("https://assets.madraset-elshamamsa.com/images/library/v2/verses.webp?v=1"); }
+.lib-v2 .gen-about { --hero: url("https://assets.madraset-elshamamsa.com/images/home/v2/cast-group.webp?v=1"); }
+.lib-v2 .gen-key { --hero: url("https://assets.madraset-elshamamsa.com/images/library/v2/coptic.webp?v=1"); }
+/* Pages with no scene of their own: two of the kids, cut at the waist by the header's edge */
+.gen-login { --a: url("https://assets.madraset-elshamamsa.com/images/home/v2/cast-mina.webp?v=1"); --b: url("https://assets.madraset-elshamamsa.com/images/home/v2/cast-mariam.webp?v=1"); }
+.gen-signup { --a: url("https://assets.madraset-elshamamsa.com/images/library/v2/cast-kiro.webp?v=1"); --b: url("https://assets.madraset-elshamamsa.com/images/library/v2/cast-marina.webp?v=1"); }
+.gen-account { --a: url("https://assets.madraset-elshamamsa.com/images/home/v2/cast-bishoy.webp?v=1"); --b: url("https://assets.madraset-elshamamsa.com/images/home/v2/cast-mina.webp?v=1"); }
+.gen-notif { --a: url("https://assets.madraset-elshamamsa.com/images/library/v2/cast-andrew.webp?v=1"); --b: url("https://assets.madraset-elshamamsa.com/images/library/v2/cast-mama.webp?v=1"); }
+.gen-contact { --a: url("https://assets.madraset-elshamamsa.com/images/library/v2/cast-fady.webp?v=1"); --b: url("https://assets.madraset-elshamamsa.com/images/home/v2/cast-mariam.webp?v=1"); }
+.gen-privacy, .gen-delete { --a: url("https://assets.madraset-elshamamsa.com/images/library/v2/cast-baba.webp?v=1"); --b: url("https://assets.madraset-elshamamsa.com/images/library/v2/cast-teta.webp?v=1"); }
+.gen-v2 :is(.gen-login, .gen-signup, .gen-account, .gen-notif, .gen-contact, .gen-privacy, .gen-delete) .lv-hero::after { background: var(--a) 22% 10px / auto 185% no-repeat, var(--b) 78% 10px / auto 185% no-repeat; }
+@media (min-width: 992px) {
+    .gen-v2 .lv-hero { min-height: 230px; }
+    .gen-v2 .lv-hero::after { height: 210px; }
+}
+.gen-v2 .lv-hero .divider-new h1 { margin-inline: 0 !important; }
+
+/* ---------- Blocks ---------- */
+.gen-v2 main > :is(.container.card:not(.lv-hero), .gen-paper, .container.bg-light:has(.tab-content)) {
+    margin-top: 24px !important; margin-bottom: 0 !important; padding: 26px 28px !important;
+    border: 2.5px solid var(--h2-edge); border-radius: 28px; box-shadow: 6px 6px 0 var(--c) !important; background: var(--h2-card) !important; color: var(--h2-text);
+}
+.gen-v2 main :is(h1, h2, h3, .h2).text-nav, .gen-v2 .gen-account h2, .gen-v2 .gen-paper h2, .gen-v2 .gen-about h2 { font-family: var(--lv-title); font-weight: 800 !important; color: var(--h2-text) !important; }
+.gen-v2 main h1.text-nav, .gen-v2 main > section > h2.text-nav { font-size: 1.9rem; margin-bottom: 14px !important; }
+.gen-v2 main .lead { font-size: 1.1rem; line-height: 1.9; color: var(--h2-text); }
+.gen-v2 main .alert:not(.alert-danger, .alert-success) { border: 2.5px dashed var(--lv-line) !important; border-radius: 20px; background: var(--h2-paper) !important; color: var(--h2-text); box-shadow: none !important; }
+.gen-v2 main .alert:is(.alert-danger, .alert-success) { border: 2.5px solid currentcolor !important; border-radius: 20px; }
+.gen-v2 main .note { padding: 12px 16px; border: 2.5px dashed var(--h2-green) !important; border-radius: 18px; background: color-mix(in srgb, var(--h2-green) 12%, var(--h2-card)) !important; color: var(--h2-text) !important; }
+.gen-v2 main hr { border-color: var(--lv-line); opacity: 1; }
+.gen-v2 main a:not(.btn, .nav-link, .badge) { color: color-mix(in srgb, var(--h2-text) 35%, #2f6fd0); }
+[data-mdb-theme="dark"] .gen-v2 main a:not(.btn, .nav-link, .badge) { color: #a9c8ff !important; }
+
+/* Buttons */
+.gen-v2 main .btn:not(.btn-link, .btn-close, .btn-floating, .btn-block) { min-height: 48px; border: 2.5px solid var(--h2-edge) !important; border-radius: 999px; box-shadow: none; font-weight: 700; text-transform: none; }
+.gen-v2 main .btn-dark:not(.btn-floating) { background: var(--h2-green) !important; color: #fff !important; }
+.gen-v2 main .btn-primary:not(.btn-floating) { background: #ffc83d !important; color: #2b2346 !important; }
+.gen-v2 main :is(.btn-outline-primary, .btn-outline-secondary, .btn-sm) { display: inline-flex; align-items: center; justify-content: center; }
+.gen-v2 main :is(.btn-outline-primary, .btn-outline-secondary) { background: var(--h2-card) !important; color: var(--h2-text) !important; }
+@media (hover: hover) { .gen-v2 main .btn:not(.btn-link, .btn-close, .btn-floating, .btn-block):hover { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--h2-edge); } }
+
+/* library-v2.css stretches these links over their card; here they sit loose in bigger blocks. */
+.gen-v2 main a.btn-block.btn::after { content: none; }
+
+/* Forms: one calm column */
+.gen-v2 main > .gen-form { max-width: 640px; }
+.gen-v2 .gen-form form { width: 100%; }
+.gen-v2 .gen-form article, .gen-v2 #account-pills form article { margin-block: 0 24px !important; }
+.gen-v2 main form .text-info { margin-bottom: 8px; color: var(--h2-muted) !important; }
+.gen-v2 :is(.gen-form, #account-pills) :is(.form-control, .form-select, .form-control-lg, select) { border-radius: 16px; background-color: var(--h2-paper) !important; color: var(--h2-text); }
+.gen-v2 :is(.gen-form, #account-pills) :is(select, input[type=date]) { min-height: 50px; padding: 8px 14px; border: 1.5px solid var(--lv-line); }
+.gen-v2 #account-pills > :is(form, .col-md-6) { width: 100%; max-width: 640px; margin-inline: auto; }
+
+/* Pills: tabs on books and my account */
+.gen-v2 main .nav:is(.nav-tabs, .nav-pills) { gap: 10px; margin: 0 !important; padding: 0 !important; border: 0; }
+.gen-v2 main .nav:is(.nav-tabs, .nav-pills) .nav-item { margin: 0 !important; }
+.gen-v2 main .nav:is(.nav-tabs, .nav-pills) .nav-link { display: flex; align-items: center; justify-content: center; min-height: 50px; margin: 0; padding: 6px 14px; border: 2.5px solid var(--h2-edge) !important; border-radius: 999px; background: var(--h2-card) !important; color: var(--h2-text) !important; font-size: 1rem; font-weight: 700; }
+.gen-v2 main .nav:is(.nav-tabs, .nav-pills) .nav-link.active { background: #ffc83d !important; color: #2b2346 !important; }
+.gen-v2 main .nav .nav-link .h6 { margin: 0; font-weight: 700; color: inherit !important; }
+
+/* Accordions */
+.gen-v2 main .accordion-item { overflow: hidden; border: 2.5px solid var(--h2-edge) !important; border-radius: 22px !important; background: var(--h2-card); color: var(--h2-text); }
+.gen-v2 main .accordion-button { font-family: var(--lv-title); font-size: 1.15rem; font-weight: 800; background: color-mix(in srgb, var(--c) 14%, var(--h2-card)); color: var(--h2-text); box-shadow: none; }
+.gen-v2 main .accordion-body { background: var(--h2-card); color: var(--h2-text); }
+
+/* ---------- Page of the day ---------- */
+.gen-day #dayNav { margin-top: 24px; margin-bottom: 0 !important; }
+.gen-day #dayNav .navbar { flex-wrap: nowrap; padding: 6px !important; border: 2.5px solid var(--h2-edge); border-radius: 999px; background: var(--h2-card) !important; box-shadow: none; }
+.gen-day #daySpan { font-family: var(--lv-title); font-size: 1.35rem; font-weight: 800; color: var(--h2-text); }
+.gen-v2 .gen-day #dayNav .btn { min-height: 46px; padding: 4px 14px; background: #ffc83d !important; color: #2b2346 !important; }
+.gen-day #dayNav i { font-size: 1.5rem; }
+.gen-day section:not(.gen-question) img { max-height: 260px !important; width: auto; max-width: 100%; border: 2.5px solid var(--h2-edge); border-radius: 20px; }
+.gen-day .gen-question img { width: 180px !important; border-radius: 50%; aspect-ratio: 1; object-fit: cover; }
+.gen-day .gen-question { --c: #ffc83d; }
+.gen-day .gen-question .form-check { padding: 0; margin: 0 0 10px !important; }
+.gen-day .gen-question .form-check-label { display: block; padding: 11px 50px 11px 16px; border: 2.5px solid var(--lv-line); border-radius: 18px; cursor: pointer; }
+.gen-day .gen-question .form-check-input { position: absolute; margin: 15px 16px 0; z-index: 1; }
+.gen-day .gen-question .form-check-input:checked + label { border-color: var(--h2-edge); background: color-mix(in srgb, #ffc83d 24%, var(--h2-card)); }
+.gen-day #QuestionOfTheDay { font-size: 1.2rem; color: var(--h2-text) !important; }
+
+.gen-v2 .gen-day #verseOfTheDay .text-info { color: color-mix(in srgb, var(--h2-text) 30%, #0a86b5) !important; }
+[data-mdb-theme="dark"] .gen-v2 .gen-day #verseOfTheDay .text-info { color: #7fdcf5 !important; }
+[data-mdb-theme="dark"] .gen-v2 .gen-day .badge.bg-primary-soft { color: #a9c8ff !important; }
+
+/* ---------- السنكسار ---------- */
+.gen-sen .gen-paper > .bg-light { background: transparent !important; padding: 0 !important; }
+.gen-sen .gen-paper #textSeneksar { max-width: 760px; }
+.gen-sen .gen-paper #textSeneksar > .card { border: 2.5px solid var(--lv-line) !important; border-radius: 22px; background: var(--h2-paper) !important; box-shadow: none !important; }
+.gen-sen .gen-paper #textSeneksar h3 { font-family: var(--lv-title); font-weight: 800; color: var(--h2-text) !important; }
+.gen-sen .gen-paper #textSeneksar img { border: 2.5px solid var(--h2-edge); border-radius: 20px !important; }
+.gen-sen .gen-paper .divider-new { display: block; }
+.gen-sen .gen-paper .divider-new::before, .gen-sen .gen-paper .divider-new::after { display: none; }
+.gen-sen #Day { font-family: var(--lv-title); font-weight: 800 !important; color: var(--h2-text) !important; }
+.gen-v2 .gen-sen .gen-paper .btn-info { padding: 4px 18px; background: #ffc83d !important; color: #2b2346 !important; }
+
+/* ---------- Reading text ---------- */
+.gen-v2 .gen-text { max-width: 760px; margin-inline: auto; font-size: 1.08rem; line-height: 1.95; }
+
+/* ---------- About ---------- */
+.gen-about .card .card { border: 0; box-shadow: none !important; background: transparent !important; padding: 0 !important; margin: 0; }
+.gen-v2 .gen-about .card :is(.carousel-control-prev, .carousel-control-next) { position: absolute; z-index: 1; }
+.gen-about .text-success.display-4, .gen-about .card .text-success { font-family: var(--lv-title); font-weight: 800 !important; }
+[data-mdb-theme="dark"] .gen-about .card :is(.carousel-control-prev, .carousel-control-next) { filter: invert(1); }
+.gen-about .carousel { overflow: hidden; border-radius: 22px; }
+
+/* ---------- Books ---------- */
+.gen-books .tab-content { padding-inline: 0; }
+.gen-books .tab-pane { padding-inline: 0 !important; }
+.gen-books .shelf, .gen-books #aboutSection .row > div:not(:has(a)) { display: none; }
+.gen-books #aboutSection .accordion-body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.gen-books #aboutSection .row { display: contents; }
+.gen-books #aboutSection .row > div { width: auto; margin: 0 !important; padding: 0; font-weight: 700; }
+.gen-v2 .gen-books .tab-pane:not(#pills-al7an) { padding: 20px !important; border: 2.5px solid var(--h2-edge); border-radius: 24px; background: var(--h2-card) !important; box-shadow: 6px 6px 0 var(--c); }
+.gen-v2 .gen-books :is(table, thead, tbody, tr, th, td) { background: transparent !important; color: var(--h2-text) !important; border-color: var(--lv-line) !important; }
+.gen-v2 .gen-books thead { background: color-mix(in srgb, var(--c) 16%, var(--h2-card)) !important; }
+.gen-books img.book { margin-top: 10px; padding: 0; border: 2.5px solid var(--h2-edge); border-radius: 14px; }
+
+/* ---------- My account ---------- */
+.gen-v2 main .tab-content.bg-white { background: transparent !important; }
+.gen-account .accordion-body.text-readable { max-width: none; }
+.gen-v2 .gen-account table.dataTable { width: 100% !important; }
+.gen-v2 .gen-account table .blue-gradient, .gen-v2 .gen-account thead :is(tr, th) { background: var(--h2-navy) !important; color: #fff !important; }
+.gen-v2 .gen-account .shelf { top: 0; height: 18px; width: 100%; margin: 0; border: 2.5px solid var(--h2-edge); border-radius: 8px; background: #c98f55; }
+.gen-v2 .gen-account .shelf::after { display: none; }
+.gen-account .book > i.text-muted { opacity: .35; }
+.gen-v2 .gen-account .cascading-admin-card { border: 2.5px solid var(--lv-line) !important; border-radius: 20px; background: var(--h2-paper); box-shadow: none !important; }
+.gen-v2 .gen-account .cascading-admin-card .admin-up .fas { border-radius: 16px; }
+
+/* ---------- Contact: the header already carries the title ---------- */
+.gen-v2 .gen-contact .h2-contact .divider-new { display: none; }
+
+/* ---------- Signup ---------- */
+.gen-v2 main > .gen-why .alert.alert-primary:not(.alert-danger, .alert-success) { border: 0 !important; background: transparent !important; margin: 0; padding: 12px 0 0; }
+
+/* ---------- Search ---------- */
+.gen-search .ais-InstantSearch { margin-top: 24px; min-height: 60vh; }
+.gen-v2 .gen-search .ais-SearchBox-input { padding-inline: 18px; border: 3px solid var(--h2-edge) !important; border-radius: 20px; background: var(--h2-card) !important; color: var(--h2-text) !important; box-shadow: none !important; }
+.gen-v2 .gen-search :is(.ais-SearchBox-form, .ais-Hits-list) { background: transparent !important; box-shadow: none; }
+.gen-v2 .gen-search #brand-list { border: 2.5px solid var(--h2-edge) !important; border-radius: 22px; background: var(--h2-card) !important; }
+.gen-v2 .gen-search .ais-Hits-item { margin-bottom: 14px; border: 2.5px solid var(--lv-line) !important; border-radius: 22px; background: var(--h2-card) !important; box-shadow: none; }
+
+@media (max-width: 767.98px) {
+    .gen-v2 main > :is(.container.card:not(.lv-hero), .gen-paper, .container.bg-light:has(.tab-content)) { width: auto; margin-inline: 12px !important; padding: 18px 14px !important; border-radius: 24px; box-shadow: 4px 4px 0 var(--c) !important; }
+    .gen-day #dayNav { width: auto; margin-inline: 12px; }
+    .gen-day #daySpan { font-size: 1.1rem; }
+    .gen-v2 main > .tab-content { padding-inline: 12px; }
+    .gen-v2 .gen-books > .container:has(> .nav-tabs) { padding-inline: 12px !important; }
+    .gen-books #aboutSection .accordion-body { grid-template-columns: repeat(2, 1fr); gap: 16px 12px; padding: 14px 12px; font-size: .95rem; }
+    .gen-v2 main .nav:is(.nav-tabs, .nav-pills) { flex-wrap: nowrap; }
+    .gen-v2 main .nav:is(.nav-tabs, .nav-pills) .nav-link { padding: 4px 8px; font-size: .92rem; }
+}

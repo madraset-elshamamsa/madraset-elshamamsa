@@ -25,9 +25,10 @@ mysqli_close($db);
     ?>
     <title> <?php echo $pageTitle; ?> </title>
     <meta name="description" content=" <?php echo $pageDescription; ?> ">
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/general-v2-head.php'; ?>
 </head>
 
-<body>
+<body class="home-v2 lib-v2 gen-v2 lv-all">
     <header>
         <?php include("common/top-navbar.php"); ?>
     </header>
@@ -36,14 +37,14 @@ mysqli_close($db);
     <!-- End breadcrumb -->
 
     <!--Main layout-->
-    <main>
+    <main class="gen-login lib-elearning">
 
         <!-- Start announcement -->
         <?php include("common/announcement.php"); ?>
         <!-- End announcement -->
 
         <!-- Start Intro Section -->
-        <section class="container card mt-3">
+        <section class="container card lv-hero mt-3">
             <div class="divider-new">
                 <h1 class="text-center mx-3 fw-light"><?php echo $pageShortTitle; ?></h1>
             </div>
@@ -54,16 +55,8 @@ mysqli_close($db);
                     </p>
                 </div>
             </div>
-            <div class="alert alert-primary border-0 shadow-sm">
-                <h5 class="alert-heading"><i class="fas fa-info-circle me-2"></i>تنبيهات سريعة:</h5>
-                <p class="mb-2">لو ماعندكش حساب لسه، من فضلك اعمل حساب جديد عشان تقدر تستفيد بكل خدمات الموقع.</p>
-                <hr>
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="https://madraset-elshamamsa.com/signup.php" class="btn btn-primary btn-sm rounded-pill px-3">عمل حساب جديد</a>
-                    <a href="https://madraset-elshamamsa.com/forgot-password.php" class="btn btn-outline-primary btn-sm rounded-pill px-3">نسيت ال password</a>
-                </div>
-            </div>
-
+        </section>
+        <section class="container card gen-form">
             <form id="loginForm" onsubmit="login(event); return false;">
                 <?php require_once 'php/security_helpers/csrf.php'; echo csrf_field('login'); ?>
                 <?php if (($_GET['password-reset'] ?? '') === '1'): ?>
@@ -103,19 +96,29 @@ mysqli_close($db);
 
                 <button type="submit" id="accountInfoNext" class="btn btn-rounded btn-lg btn-dark bg-dark-blue w-100 my-3">Log In</button>
             </form>
+            <div class="alert alert-primary border-0 shadow-sm">
+                <h5 class="alert-heading"><i class="fas fa-info-circle me-2"></i>تنبيهات سريعة:</h5>
+                <p class="mb-2">لو ماعندكش حساب لسه، من فضلك اعمل حساب جديد عشان تقدر تستفيد بكل خدمات الموقع.</p>
+                <hr>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="https://madraset-elshamamsa.com/signup.php" class="btn btn-primary btn-sm rounded-pill px-3">عمل حساب جديد</a>
+                    <a href="https://madraset-elshamamsa.com/forgot-password.php" class="btn btn-outline-primary btn-sm rounded-pill px-3">نسيت ال password</a>
+                </div>
+            </div>
         </section>
         <!-- End Intro Section -->
 
         <!-- Start Contact Us Section -->
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/library/v2/cast-kiro.webp?v=1" alt="" loading="lazy">
         <?php
         $stringForContactUs = "هل واجهتك أي مشاكل في تسجبل الدخول؟";
         include 'common/contact-us-form.php'; ?>
+        </div>
         <!-- End Contact Us Section-->
 
     </main>
-    <div>
-        <?php include("common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <!-- SCRIPTS -->
     <?php include 'common/script-includes.php'; ?>

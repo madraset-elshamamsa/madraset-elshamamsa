@@ -24,9 +24,10 @@ mysqli_close($db);
     ?>
     <title> <?php echo $pageTitle; ?> </title>
     <meta name="description" content=" <?php echo $pageDescription; ?> ">
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/general-v2-head.php'; ?>
 </head>
 
-<body>
+<body class="home-v2 lib-v2 gen-v2 lv-all">
     <header>
         <?php include("common/top-navbar.php"); ?>
     </header>
@@ -35,14 +36,14 @@ mysqli_close($db);
     <!-- End breadcrumb -->
 
     <!--Main layout-->
-    <main>
+    <main class="gen-key lib-elearning">
 
         <!-- Start announcement -->
         <?php include("common/announcement.php"); ?>
         <!-- End announcement -->
 
         <!-- Start Intro Section -->
-        <section class="container card mt-3">
+        <section class="container card lv-hero mt-3">
             <div class="divider-new">
                 <h1 class="text-center mx-3 fw-light"><?php echo $pageShortTitle; ?></h1>
             </div>
@@ -53,6 +54,8 @@ mysqli_close($db);
                     </p>
                 </div>
             </div>
+        </section>
+        <section class="container card gen-form">
             <div class="alert alert-info">
                 تنبيهات سريعة: 💡
                 <ul>
@@ -89,15 +92,16 @@ mysqli_close($db);
         <!-- End Intro Section -->
 
         <!-- Start Contact Us Section -->
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/home/v2/cast-bishoy.webp?v=1" alt="" loading="lazy">
         <?php
         $stringForContactUs = "هل واجهتك أي مشاكل؟";
         include 'common/contact-us-form.php'; ?>
+        </div>
         <!-- End Contact Us Section-->
 
     </main>
-    <div>
-        <?php include("common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <!-- SCRIPTS -->
     <?php include 'common/script-includes.php'; ?>

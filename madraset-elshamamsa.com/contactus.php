@@ -25,22 +25,23 @@
     <style>
     </style>
 
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/general-v2-head.php'; ?>
 </head>
 
-<body>
+<body class="home-v2 lib-v2 gen-v2 lv-all">
 
     <header>
         <?php include("common/top-navbar.php"); ?>
     </header>
 
-    <main>
+    <main class="gen-contact lib-elearning">
         <!-- Start breadcrumb -->
         <?php include("common/breadcrumb.php"); ?>
         <!-- End breadcrumb -->
         <?php include("common/announcement.php"); ?>
 
         <!-- Start title and description -->
-        <section class="container card mt-1 mb-2">
+        <section class="container card lv-hero mt-1 mb-2">
             <div class="divider-new">
                 <h1 class="text-center mx-3 fw-light"><?php echo $pageShortTitle; ?></h1>
             </div>
@@ -55,6 +56,8 @@
         <!-- End title and description -->
 
         <!-- Start Contact Us Section -->
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/library/v2/cast-fady.webp?v=1" alt="" loading="lazy">
         <?php
         $stringForContactUs = "إيه رأيك في موقعنا؟ هل هو مفيد لك؟ ...";
         include 'common/contact-us-form.php'; ?>
@@ -64,9 +67,7 @@
 
     </main>
 
-    <div>
-        <?php include("common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
     <!-- SCRIPTS -->
     <?php include 'common/script-includes.php'; ?>
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js?v=<?php echo @filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/validate-forms.js'); ?>"></script>

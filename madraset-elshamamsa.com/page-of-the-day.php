@@ -52,22 +52,23 @@
     </style>
     <link rel="stylesheet" href="/css/coptic-font.css?v=1">
 
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/general-v2-head.php'; ?>
 </head>
 
-<body onload="initializePage();">
+<body class="home-v2 lib-v2 gen-v2 lv-all" onload="initializePage();">
 
     <header>
         <?php include("common/top-navbar.php"); ?>
     </header>
 
-    <main>
+    <main class="gen-day">
         <!-- Start breadcrumb -->
         <?php include("common/breadcrumb.php"); ?>
         <!-- End breadcrumb -->
         <?php include("common/announcement.php"); ?>
 
         <!-- Start title and description -->
-        <section class="container card mt-1 mb-2">
+        <section class="container card lv-hero mt-1 mb-2">
             <div class="divider-new">
                 <h1 class="text-center mx-3 fw-light"><?php echo $pageShortTitle; ?></h1>
             </div>
@@ -110,7 +111,10 @@
 
 
         <!-- Start post of the day section -->
-        <section class="container card py-3 mb-5">
+        <?php
+        $topicLibraries = ['La7n' => 'al7an', 'La7nTa2amol' => 'al7an', 'Taqs' => 'taqs', 'A3iad' => 'taqs', 'Coptic' => 'coptic', 'Tari5' => 'tari5', 'Seneksar' => 'tari5', 'BibleSummary' => 'bible', 'Verse' => 'verses', 'Cartoon' => 'cartoon', 'Wa3za' => 'wa3zat', 'Mola5as' => 'kotob', 'GeneralInfo' => 'general', 'AqwalAba2' => 'quotes'];
+        ?>
+        <section class="container card gen-topic lib-<?php echo $topicLibraries[$postOfTheDayType] ?? 'elearning'; ?>">
             <p>
                 <span class="text-nav fw-light h2">موضوع اليوم</span>
                 <span class="badge bg-primary-soft h3"><?php echo $badgeText; ?></span>
@@ -124,7 +128,7 @@
                 </div>
             </div>';
             ?>
-            <div class="shadow-1-strong rounded-5 p-3" id="postOfTheDay">
+            <div id="postOfTheDay">
                 <?php
                 if ($postOfTheDayType == "La7n") {
                     include("cards/la7nEntry.php");
@@ -164,9 +168,9 @@
         <?php
         // This section is only needed if the post of the day is not a verse
         if ($postOfTheDayType != "Verse") {
-            echo '<section class="container card py-3 mb-5">
+            echo '<section class="container card gen-half lib-verses">
                 <h2 class="text-nav fw-light">آية اليوم</h2>
-                <div class="p-2" id="verseOfTheDay">
+                <div id="verseOfTheDay">
                 ';
             include("cards/verseEntry.php");
             echo '
@@ -180,7 +184,7 @@
         <?php
         // This section is only needed if the post of the day is not a seneksar
         if ($postOfTheDayType != "Seneksar") {
-            echo '<section class="container card py-3 mb-5">
+            echo '<section class="container card gen-half lib-tari5">
                 <h2 class="text-nav fw-light">سنكسار اليوم</h2>
                 <!--
                 <p class="note note-info my-5">
@@ -192,7 +196,7 @@
                 -->
                 ';
             echo '
-                <div class="p-2" id="seneksarOfTheDay">
+                <div id="seneksarOfTheDay">
                 ';
             include("cards/seneksarEntry.php");
             echo '
@@ -207,9 +211,9 @@
         <?php
         //if ($neededDate == $todayDate) {
         echo '
-                <section class="container card py-3 mb-5">
+                <section class="container card gen-question">
                 <h2 class="text-nav fw-light">سؤال اليوم</h2>
-                <div class="p-2">
+                <div>
                     <div class="row align-items-center">
                         <div class="col-md-4">
                             <div class="bg-image hover-overlay ripple shadow-1-strong rounded text-center">
@@ -285,6 +289,8 @@
         <!-- End question of the day section -->
 
         <!-- Start Contact Us Section -->
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/home/v2/cast-mina.webp?v=1" alt="" loading="lazy">
         <?php
         $stringForContactUs = "إيه رأيك في الصفحة دي و فكرتها؟ هل هي مفيدة ليك و بتفكّرك بالأحداث اليومية اللي بتحتفل بيها الكنيسة؟ ...";
         include 'common/contact-us-form.php'; ?>
@@ -294,9 +300,7 @@
 
     </main>
 
-    <div>
-        <?php include("common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <!-- SCRIPTS -->
     <?php include 'common/script-includes.php'; ?>

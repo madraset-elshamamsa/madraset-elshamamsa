@@ -31,22 +31,23 @@ include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
     <style>
     </style>
 
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/general-v2-head.php'; ?>
 </head>
 
-<body>
+<body class="home-v2 lib-v2 gen-v2 lv-all">
 
     <header>
         <?php include("common/top-navbar.php"); ?>
     </header>
 
-    <main>
+    <main class="gen-notif lib-elearning">
         <!-- Start breadcrumb -->
         <?php include("common/breadcrumb.php"); ?>
         <!-- End breadcrumb -->
         <?php include("common/announcement.php"); ?>
 
         <!-- Start title and description -->
-        <section class="container card mt-1 mb-2">
+        <section class="container card lv-hero mt-1 mb-2">
             <div class="divider-new">
                 <h1 class="text-center mx-3 fw-light"><?php echo $pageShortTitle; ?></h1>
             </div>
@@ -500,6 +501,8 @@ include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
         <!-- End post of the day section -->
 
         <!-- Start Contact Us Section -->
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/library/v2/cast-andrew.webp?v=1" alt="" loading="lazy">
         <?php
         $stringForContactUs = "إيه رأيك في فكرة الnotifications؟ هل هي مفيدة ليك و بتفكّرك بالموقع؟ هل لقيت مشكلة إنك تشترك؟";
         include 'common/contact-us-form.php'; ?>
@@ -509,9 +512,7 @@ include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 
     </main>
 
-    <div>
-        <?php include("common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <!-- SCRIPTS -->
     <?php include 'common/script-includes.php'; ?>
