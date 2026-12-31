@@ -12,8 +12,8 @@ $sql = "SELECT * FROM Tari5Kenisa WHERE ToPublish = 1 ORDER BY categoryOrder ASC
 $resultArticles = mysqli_query($db, $sql);
 
 // Read recommended articles data
-$sql = "SELECT * FROM Tari5Kenisa WHERE ToPublish = 1 AND isRecommended > 0 ORDER BY isRecommended DESC, PublishDate DESC";
-$resultRecommended = mysqli_query($db, $sql);
+require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+$suggestions = unread_for_library($db, 'tari5');
 
 // Check latest articles data
 $sql = "SELECT * FROM Tari5Kenisa WHERE ToPublish = 1 ORDER BY PublishDate DESC";

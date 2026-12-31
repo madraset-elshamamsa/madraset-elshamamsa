@@ -1,5 +1,5 @@
 <?php
-if (!isset($resultNavigationCategory))
+if (!isset($suggestions))
     echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/Tari5Kenisa.php"); </script>';
 ?>
 
@@ -46,13 +46,9 @@ if (!isset($resultNavigationCategory))
                     ?>
 
                     <?php
-                    $countNavCategory = mysqli_num_rows($resultNavigationCategory);
-
-                    if ($countNavCategory > 0) // There are similar mola5ast
-                    {
-                        $rowEntry = $resultNavigationCategory->fetch_assoc();
+                    if ($suggestions['near']) {
                         echo "<div class='my-5'>";
-                        include($_SERVER['DOCUMENT_ROOT'] . "/cards/copticEntry.php");
+                        unread_render($suggestions, 1, 'dars-next');
                         echo "</div>";
                     }
                     echo '

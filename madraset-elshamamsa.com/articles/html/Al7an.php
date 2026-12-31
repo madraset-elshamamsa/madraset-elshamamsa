@@ -131,16 +131,7 @@
         <div class="container bg-light py-3 my-3">
             <h2 class="fw-light">تأملات لازم تقراها</h2>
             <?php
-            echo '<div class="row row-cols-1 row-cols-md-3 gx-0 card-group">';
-            $i = 0;
-            while ($rowEntry = $resultRecommended->fetch_assoc()) {
-                // Display vertical column
-                require($_SERVER['DOCUMENT_ROOT'] . "/cards/ta2amol-nav-entry.php");
-                $i++;
-                if ($i == 3)
-                    break;
-            }
-            echo '</div>';
+            unread_render($suggestions);
             ?>
         </div>
         <!-- End 'Recommended' -->

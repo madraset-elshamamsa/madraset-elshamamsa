@@ -4,7 +4,7 @@ if (!isset($articleId))
 ?>
 
 <?php
-$countNav = mysqli_num_rows($resultNavigation);
+$countNav = count($suggestions['near']) + count($suggestions['other']);
 
 if ($countNav > 0) // There are similar cartoons
 {
@@ -47,17 +47,8 @@ if ($countNav > 0) // There are similar cartoons
             </div>
             ';
 
-    echo '<div class="card-group mb-3">';
-    $i = 0;
-    while ($rowEntry = $resultNavigation->fetch_assoc()) {
-        // Display vertical column
-        require($_SERVER['DOCUMENT_ROOT'] . "/cards/general-nav-entry.php");
-        $i++;
-        if ($i == 3)
-            break;
-    }
-    echo '</div>';
-    if ($countNav > 3) // There are similar mola5ast
+    unread_render($suggestions);
+    if (count($suggestions['near']) > 3) // There are similar mola5ast
     {
         echo '<a class="btn btn-secondary btn-rounded btn-lg btn-block lift-landkit ripple-surface" href="https://madraset-elshamamsa.com/articles/html/General.php?q=' . $cat . '">معلومات تانية</a>';
     }

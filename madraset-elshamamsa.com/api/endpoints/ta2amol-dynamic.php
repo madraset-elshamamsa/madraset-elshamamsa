@@ -39,22 +39,16 @@ if ($userId) {
 
 // 2. Fetch related Ta2amolat
 $relatedHtml = '';
-if ($category) {
-    $stmt = $db->prepare("SELECT * FROM Ta2amolatAl7an 
-                          WHERE toPublish = 1 AND NOT Ta2amolID = ? AND Category = ? 
-                          ORDER BY isRecommended DESC, publishDate DESC 
-                          LIMIT 3");
-    $stmt->execute([$ta2amolId, $category]);
-    
-    // We can't easily include cards/ta2amol-nav-entry.php because it uses echo.
-    // Let's manually generate for now or use a buffer.
-    while ($rowEntry = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        ob_start();
-        $showLibBadge = false; // from context of ta2amol-navigation.php
-        include $_SERVER['DOCUMENT_ROOT'] . "/cards/ta2amol-nav-entry.php";
-        $relatedHtml .= ob_get_clean();
-    }
+require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+$suggestions = unread_for_article($db, 'ta2amol', $ta2amolId);
+ob_start();
+if (!isset($_GET['unread'])) {
+    // Pages cached before the unread suggestions have their own card group and no script for them.
+    unread_print_cards($suggestions['card'], array_slice($suggestions['near'], 0, 3));
+} elseif ($suggestions['near'] || $suggestions['other']) {
+    unread_render($suggestions, 3, 'card-group mb-3');
 }
+$relatedHtml = ob_get_clean();
 
 echo json_encode([
     'status' => 'success',

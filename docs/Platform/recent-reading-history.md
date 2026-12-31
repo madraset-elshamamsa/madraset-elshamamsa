@@ -1,6 +1,6 @@
 # Recent reading history
 
-> Last updated: 2026-11-18 | Status: Implemented
+> Last updated: 2026-12-31 | Status: Implemented
 
 Online, the clock/history control in the shared navbar opens a dropdown
 with the latest 20 distinct visited pages, newest first. **عرض كل السجل**
@@ -43,6 +43,16 @@ Reads deduplicate by canonical URL and keep the newest 100 pages. Other
 tabs receive storage notifications. If browser storage is unavailable,
 the current page keeps an in-memory list and explains that persistence
 is unavailable. Visits in embedded preview frames are excluded.
+
+## Unread suggestions
+
+`shamamsa-recent-reading-v1:reads` keeps the path and last visit of every article ever
+opened, without the 100-page limit of the visible list. **مسح السجل** clears it
+too. [`common/unread-suggestions.php`](../../madraset-elshamamsa.com/common/unread-suggestions.php)
+prints the suggested cards of a library with spare ones in inert templates, and
+[`js/unread-suggestions.js`](../../madraset-elshamamsa.com/js/unread-suggestions.js)
+replaces the pages already opened. When everything is read, the pages opened
+longest ago return. Nothing is sent to the server.
 
 ## Offline availability
 

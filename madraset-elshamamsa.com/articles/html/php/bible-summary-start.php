@@ -11,6 +11,9 @@ include $_SERVER['DOCUMENT_ROOT'] . '/php/search-engine.php';
 $sql = "SELECT * FROM BibleSummary WHERE toPublish = 1 ORDER BY bibleOrder ASC";
 $resultBibleSummary = mysqli_query($db, $sql);
 
+require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+$suggestions = unread_for_library($db, 'bible');
+
 // Check latest summaries data
 $sql = "SELECT * FROM BibleSummary WHERE toPublish = 1 ORDER BY publishDate DESC";
 $resultSummaryRecent = mysqli_query($db, $sql);

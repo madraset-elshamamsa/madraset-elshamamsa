@@ -25,13 +25,9 @@ $sql = 'SELECT * FROM BibleCartoon WHERE Shahed REGEXP ?'
     . (empty($pwaRenderingPublicCopy) ? '' : ' AND toPublish = 1') . ' ORDER BY publishDate DESC';
 $resultNavigationCartoon = db_query($db, $sql, [$cat . ' [0-9]+.*']);
 
-$catSefr = $sefrData['Category'];
-$sql = 'SELECT * FROM BibleSummary WHERE toPublish = 1 AND NOT ID = ? AND Category = ? ORDER BY bibleOrder ASC';
-$sqlParams = [$sefrId, $catSefr];
-$resultNavigationCategory = db_query($db, $sql, $sqlParams);
-$sql = 'SELECT * FROM BibleSummary WHERE toPublish = 1 AND NOT ID = ? AND Title LIKE ? ORDER BY bibleOrder ASC';
-$sqlParams = [$sefrId, $cat . '%'];
-$resultNavigationSame = db_query($db, $sql, $sqlParams);
+require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+$suggestions = unread_for_article($db, 'bible', (int) $sefrId, null,
+    static fn(array $row): bool => str_starts_with($row['Title'], $cat)); // Parts of the same book first
 
 /*****************************/
 // 2 - Check number of people who liked ... and did the user like it or not?

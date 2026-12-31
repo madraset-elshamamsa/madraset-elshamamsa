@@ -71,10 +71,7 @@ if ($countNavVerse > 0 || $countNavCartoon > 0) // There are navigation options
         ';
 }
 
-$usedIds = array(); // To avoid duplicated suggestions
-$countNavCat = mysqli_num_rows($resultNavigationCategory);
-$countNavSame = mysqli_num_rows($resultNavigationSame);
-if ($countNavCat > 0 || $countNavSame > 0) // There are navigation options
+if ($suggestions['near'] || $suggestions['other']) // There are navigation options
 {
     echo '
         <div class="container card p-0 d-print-none">
@@ -90,34 +87,8 @@ if ($countNavCat > 0 || $countNavSame > 0) // There are navigation options
                         <div class="accordion-body accordion-Navigation">
             ';
 
-    echo '<div class="row row-cols-1 row-cols-md-3 gx-0 card-group">';
-    $newCount = 0;
-    if ($countNavSame > 0) {
-        while ($rowEntry = $resultNavigationSame->fetch_assoc()) {
-            // Display vertical column
-            require($_SERVER['DOCUMENT_ROOT'] . "/cards/Bible-nav-entry.php");
-            array_push($usedIds, $rowEntry["ID"]);
-
-            $newCount++;
-            if ($newCount == 3)
-                break;
-        }
-    }
-    if ($countNavCat > 0 && $newCount < 3) {
-        while ($rowEntry = $resultNavigationCategory->fetch_assoc()) {
-            if (!in_array($rowEntry["ID"], $usedIds)) {
-
-                // Display vertical column
-                require($_SERVER['DOCUMENT_ROOT'] . "/cards/Bible-nav-entry.php");
-
-                $newCount++;
-                if ($newCount == 3)
-                    break;
-            }
-        }
-    }
-    echo '</div>';
-    if ($countNavCat > 3) // There are similar mola5ast
+    unread_render($suggestions);
+    if (count($suggestions['near']) > 3) // There are similar mola5ast
     {
         echo '<a class="my-3 btn btn-primary bg-gradient btn-rounded btn-lg btn-block lift-landkit" href="https://madraset-elshamamsa.com/articles/html/bibleSummary.php?q=' . $sefrData['Category'] . '">أسفار تانية</a>';
     }
