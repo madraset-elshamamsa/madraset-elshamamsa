@@ -9,6 +9,17 @@
  */
 
 const UNREAD_LIBRARIES = [
+    'al7an' => [
+        'table' => 'Al7an', 'id' => 'La7nID', 'group' => 'Monasba', 'card' => 'la7n-nav-entry',
+        'published' => 'toPublish', 'counters' => 'la7nSocial', 'date' => 'publishDate', 'sort' => 'SubCategory, OrderInSubCategory',
+        // The card shows only the first Arabic line of the text.
+        'columns' => "La7nTitle, URL, imageURL, JSON_OBJECT('la7nArabic', JSON_ARRAY(JSON_UNQUOTE(JSON_EXTRACT(la7nText, '$.la7nArabic[0]')))) AS la7nText",
+    ],
+    'verses' => [
+        'table' => 'VerseWithExplanation', 'id' => 'ID', 'group' => 'Category', 'card' => 'verse-nav-entry',
+        'counters' => 'Social', 'date' => 'publishDate',
+        'columns' => 'Shahed, Aya, Sora',
+    ],
     'ta2amol' => [
         'table' => 'Ta2amolatAl7an', 'id' => 'Ta2amolID', 'group' => 'Category', 'card' => 'ta2amol-nav-entry',
         'published' => 'toPublish', 'counters' => 'ta2amolCounters', 'date' => 'publishDate', 'recommended' => 'isRecommended',
@@ -65,16 +76,21 @@ const UNREAD_LIBRARIES = [
 function unread_library_rows($db, string $library): array
 {
     $config = UNREAD_LIBRARIES[$library];
-    $columns = array_filter([$config['id'], $config['group'] ?? '', $config['published'], $config['counters'],
+    $columns = array_filter([$config['id'], $config['group'] ?? '', $config['published'] ?? '', $config['counters'],
         $config['date'], $config['order'] ?? '', $config['recommended'] ?? '', $config['columns']]);
-    $sql = 'SELECT ' . implode(', ', $columns) . ' FROM ' . $config['table'] . ' WHERE ' . $config['published'] . ' = 1';
+    $sql = 'SELECT ' . implode(', ', $columns) . ' FROM ' . $config['table']
+        . (isset($config['published']) ? ' WHERE ' . $config['published'] . ' = 1' : '')
+        . (isset($config['sort']) ? ' ORDER BY ' . $config['sort'] : '');
     $result = $db->query($sql);
     if ($result === false) {
         return [];
     }
     $rows = $db instanceof PDO ? $result->fetchAll(PDO::FETCH_ASSOC) : $result->fetch_all(MYSQLI_ASSOC);
-    foreach ($rows as &$row) {
-        $row['unreadViews'] = (int) (json_decode($row[$config['counters']] ?? '')->nbViews ?? 0);
+    foreach ($rows as $index => &$row) {
+        $counters = json_decode($row[$config['counters']] ?? '', true) ?: [];
+        // Hymns and verses count no views, only likes, shares and downloads.
+        $row['unreadViews'] = (int) ($counters['nbViews'] ?? array_sum($counters));
+        $row['unreadOrder'] = $index;
     }
     return $rows;
 }
@@ -120,7 +136,7 @@ function unread_for_article($db, string $library, int $currentId, ?callable $isN
         }
     }
 
-    $order = $config['order'] ?? null;
+    $order = isset($config['sort']) ? 'unreadOrder' : ($config['order'] ?? null);
     $recommended = $config['recommended'] ?? null;
     $position = $order && $current ? (int) $current[$order] : 0;
     $byDate = static fn(array $a, array $b): int => strcmp($b[$config['date']], $a[$config['date']]);
@@ -133,12 +149,13 @@ function unread_for_article($db, string $library, int $currentId, ?callable $isN
     return ['card' => $config['card'], 'near' => $near, 'other' => $other];
 }
 
-/** The lessons after this one, in order. Used where the page promises the next lesson. */
-function unread_next_in_series($db, string $library, int $currentId): array
+/** The lessons after this one, or all of them, in order. Used where the page promises the next lesson. */
+function unread_next_in_series($db, string $library, ?int $currentId = null): array
 {
     $config = UNREAD_LIBRARIES[$library];
     $rows = unread_library_rows($db, $library);
-    $position = array_column($rows, $config['order'], $config['id'])[$currentId] ?? PHP_INT_MAX;
+    $position = $currentId === null ? PHP_INT_MIN
+        : (array_column($rows, $config['order'], $config['id'])[$currentId] ?? PHP_INT_MAX);
     $rows = array_values(array_filter($rows, static fn(array $row): bool => (int) $row[$config['order']] > (int) $position));
     usort($rows, static fn(array $a, array $b): int => (int) $a[$config['order']] <=> (int) $b[$config['order']]);
     return ['card' => $config['card'], 'near' => $rows, 'other' => [], 'series' => true];
@@ -175,7 +192,7 @@ function unread_render(array $suggestions, int $visible = 3, string $class = 'ro
     echo '</template></div>';
     if (!$scriptPrinted) {
         $scriptPrinted = true;
-        echo '<script src="/js/unread-suggestions.js?v=1" defer></script>';
+        echo '<script src="/js/unread-suggestions.js?v=2" defer></script>';
     }
     return $shown;
 }

@@ -23,9 +23,8 @@ $la7nData = mysqli_fetch_array($result, MYSQLI_ASSOC);
 /*** Navigations suggestions ***/
 $cat = $la7nData['Monasba'];
 $subCat = $la7nData['SubCategory'];
-$sql = 'SELECT * FROM Al7an WHERE toPublish = 1 AND NOT La7nID = ? AND Monasba = ? ORDER BY SubCategory, OrderInSubCategory';
-$sqlParams = [$la7nId, $cat];
-$resultNavigationCategory = db_query($db, $sql, $sqlParams);
+require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+$suggestions = unread_for_article($db, 'al7an', (int) $la7nId);
 
 $taqsArticleId = $la7nData['TaqsArticleID'];
 if ($taqsArticleId > 0) {

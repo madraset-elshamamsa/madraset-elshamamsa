@@ -156,6 +156,13 @@ require_once __DIR__ . '/php/library-search-record.php';
         </section>
         <!-- End title and description -->
 
+        <!-- Start 'Recommended' -->
+        <section class="container bg-light py-3 my-3">
+            <h2 class="fw-light">ألحان لازم تسمعها</h2>
+            <?php unread_render($suggestions); ?>
+        </section>
+        <!-- End 'Recommended' -->
+
         <section class="container mt-3">
             <?php
             $occasions = array_slice($lookUpMonasba, 0, $nbMonasbat);
