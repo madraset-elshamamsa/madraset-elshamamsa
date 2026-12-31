@@ -90,6 +90,12 @@ Treat these as review-first areas:
 
 - **Follow the Human-in-the-Loop protocol** (see above) before any non-trivial edit.
 - **UI changes: preview first.** Do not open (or update) a PR that changes anything a user sees until you have shown the owner a local preview (screenshots or a local page, on phone and desktop sizes) and received their feedback.
+- **Risky PRs: review and crawl before merge.** A PR is risky when it changes more than 10 PHP files, changes any SQL query or `.sql` file, or changes shared includes (`php/Config.php`, `common/`, `php/security_helpers/`, `*-start.php`). Before asking the owner to merge a risky PR:
+  1. Run a high-effort code review of the whole diff (for example `/code-review high`) and fix every real finding.
+  2. Run the site on Docker with the owner's local database and crawl it: `node scripts/local-preview/crawl-pages.mjs` (defaults to `http://localhost:8080`; `--only al7an,articles/Coptic` narrows it). It must report 0 problems, or only problems that also appear on `main`.
+  3. Exercise every changed endpoint that a page crawl can't reach (likes, shares, search, forms) with real requests, including a signed-in one where the endpoint needs it.
+  4. Post the review result, the crawl summary and the endpoint checks in the PR description.
+  Cloud sessions have no copy of the database: run steps 2 and 3 on the owner's PC through Remote Control. A test database you build yourself does not count, because it misses real data and pages.
 - Identify the owning subsystem before editing.
 - Keep changes scoped; avoid broad cleanup passes unless explicitly requested.
 - Do not mass-edit binary or media-heavy folders blindly.
@@ -129,6 +135,7 @@ Repo-local skills live in `docs/Platform/ai/skills/`. Use the right skill for th
 | R2 scripts        | `python upload_to_r2.py --dry-run`                      |
 | SQL changes       | Review via `sql-change-reviewer` skill; no auto-execute |
 | Docs / links      | Manual spot-check before merging                        |
+| Risky PHP/SQL PRs | `node scripts/local-preview/crawl-pages.mjs` on Docker, plus a high-effort code review |
 | eLearning lessons | Complete `docs/Platform/elearning-test-checklist.md` and run content-repo validation/build/tests |
 
 ## AI Setup
