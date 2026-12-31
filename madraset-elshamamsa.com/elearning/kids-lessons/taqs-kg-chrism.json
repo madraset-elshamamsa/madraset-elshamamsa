@@ -1,0 +1,320 @@
+{
+    "schemaVersion": 1,
+    "lessonId": 1185,
+    "courseId": 113,
+    "contentPath": "elearning/taqs-kg/taqs-kg-chrism.html",
+    "title": "سر الميرون",
+    "kicker": "طقس حضانة",
+    "source": {
+        "book": "manhag/L1-KG_v3.pdf",
+        "printedPage": 9
+    },
+    "photo": {
+        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/25afbd766984951179cc9e2abefd3693491d43779191adae5530d07fae943b87.jpeg",
+        "alt": "أبونا بيرشم الطفل بزيت الميرون و هو في حضن ماما"
+    },
+    "steps": [
+        {
+            "type": "notes",
+            "label": "يلا نكتشف!",
+            "photo": true,
+            "notes": [
+                [
+                    {
+                        "t": "🤔 ليه هدية الميرون؟"
+                    }
+                ],
+                [
+                    {
+                        "t": "تاني هدية الميرون ... فيه بالزيت أكون "
+                    },
+                    {
+                        "b": "مرشوم"
+                    }
+                ],
+                [
+                    {
+                        "b": "36 رشمة في جسمي"
+                    },
+                    {
+                        "t": " ... و روح ربنا تحفظ و تصون"
+                    }
+                ]
+            ]
+        },
+        {
+            "type": "tools",
+            "label": "إيه هو الميرون؟",
+            "hint": "دوس على كل صورة عشان تعرف 👇",
+            "next": "اللي بعدها",
+            "items": [
+                {
+                    "name": "زيت الميرون",
+                    "photo": {
+                        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/f3947125bdf5d370c0f823a49389a5f80821a8592ff312d7ace9868cbbb84669.jpeg",
+                        "alt": "إزازة زيت الميرون جنب الصليب و الكتاب و جرن المعمودية",
+                        "size": "cover",
+                        "position": "center",
+                        "ratio": "4 / 3"
+                    },
+                    "notes": [
+                        [
+                            {
+                                "t": "بعد ما الطفل بيخرج من جرن المعمودية، أبونا بيرشمه بزيت اسمه "
+                            },
+                            {
+                                "b": "زيت الميرون"
+                            }
+                        ]
+                    ]
+                },
+                {
+                    "name": "٣٦ رشمة",
+                    "photo": {
+                        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/97596011c457f241918bc323397067b89220463c33524b9c6d449770ff321072.jpeg",
+                        "alt": "أبونا بيرشم إيد الطفل بزيت الميرون",
+                        "size": "cover",
+                        "position": "center",
+                        "ratio": "4 / 3"
+                    },
+                    "notes": [
+                        [
+                            {
+                                "b": "36 رشمة في كل جسمه"
+                            },
+                            {
+                                "t": " عشان يقدس جسمه كله لربنا"
+                            }
+                        ]
+                    ]
+                },
+                {
+                    "name": "روح ربنا",
+                    "photo": {
+                        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/34185824d40b0e9be77a773f92e18d74601a9e8989c6a2e68360b3c970a95ffe.jpeg",
+                        "alt": "ولد بيصلّي و الروح القدس شبه حمامة فوقه",
+                        "size": "cover",
+                        "position": "center",
+                        "ratio": "4 / 3"
+                    },
+                    "notes": [
+                        [
+                            {
+                                "t": "و "
+                            },
+                            {
+                                "b": "روح ربنا"
+                            },
+                            {
+                                "t": " تحفظ و تصون"
+                            }
+                        ]
+                    ]
+                },
+                {
+                    "name": "مرة واحدة",
+                    "photo": {
+                        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/7e90a8e13f94c79644439e95cb19f2e6d4830ee138e7c8e14c2a852ddb90775c.jpeg",
+                        "alt": "ماما و بابا بيورّوا الطفل هدوم معموديته",
+                        "size": "cover",
+                        "position": "center",
+                        "ratio": "4 / 3"
+                    },
+                    "notes": [
+                        [
+                            {
+                                "t": "الميرون بنترشم بيه "
+                            },
+                            {
+                                "b": "مرة واحدة بس"
+                            }
+                        ],
+                        [
+                            {
+                                "t": "هو من الأسرار اللي مش بينفع تتكرر، زي المعمودية"
+                            }
+                        ]
+                    ]
+                },
+                {
+                    "name": "تدشين الكنائس",
+                    "photo": {
+                        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/1c00a5cff80a06bf821174b29eb86d52a652fe823c17e7d4e9f06335d6839495.jpeg",
+                        "alt": "الأسقف بيرشم المذبح الجديد بزيت الميرون",
+                        "size": "cover",
+                        "position": "center",
+                        "ratio": "4 / 3"
+                    },
+                    "notes": [
+                        [
+                            {
+                                "t": "وبرضه الميرون له استخدام تاني هو "
+                            },
+                            {
+                                "b": "تدشين الكنائس الجديدة"
+                            }
+                        ],
+                        [
+                            {
+                                "t": "يعني بيرشموا بيه المذبح والهيكل والأيقونات"
+                            }
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "notes",
+            "label": "📖 من الإنجيل",
+            "notes": [
+                [
+                    {
+                        "b": "أما أنتم فلكم مسحة من القدوس"
+                    },
+                    {
+                        "t": " (يوحنا الأولى 2 : 20)"
+                    }
+                ]
+            ]
+        },
+        {
+            "type": "video",
+            "label": "🎬 وقت الفيديو",
+            "text": "نقدر نفهم أكتر في الفيديو ده",
+            "youtubeId": "zjeHo4AZlNQ",
+            "credit": "Kethara Toon - سر الميرون - عمو سانتو و ماركو - مدينة الأسرار"
+        },
+        {
+            "type": "match",
+            "label": "🎮 لعبة: وصّل كل حاجة بمعناها",
+            "hint": "اسحب كل حاجة وحطها على معناها 👇 (أو دوس عليها وبعدين دوس على معناها)",
+            "items": [
+                {
+                    "id": "oil",
+                    "text": "الميرون",
+                    "name": "الميرون"
+                },
+                {
+                    "id": "n36",
+                    "text": "36",
+                    "name": "36"
+                },
+                {
+                    "id": "once",
+                    "text": "مرة واحدة بس",
+                    "name": "مرة واحدة بس"
+                },
+                {
+                    "id": "church",
+                    "text": "تدشين الكنيسة",
+                    "name": "تدشين الكنيسة"
+                }
+            ],
+            "places": [
+                {
+                    "id": "once",
+                    "text": "مش بينفع يتكرر، زي المعمودية"
+                },
+                {
+                    "id": "oil",
+                    "text": "زيت بيرشمنا بيه أبونا"
+                },
+                {
+                    "id": "church",
+                    "text": "بيرشموا المذبح والهيكل والأيقونات"
+                },
+                {
+                    "id": "n36",
+                    "text": "عدد الرشمات في جسمي"
+                }
+            ]
+        },
+        {
+            "type": "finish",
+            "label": "برافو عليك! 🎉",
+            "title": "خلصت درس سر الميرون!",
+            "text": "دلوقتي جاهز تراجع الدرس؟",
+            "button": "يلا نراجع الدرس 🎉"
+        }
+    ],
+    "review": {
+        "kicker": "درس سر الميرون",
+        "title": "مراجعة الدرس",
+        "rules": [
+            "اقرا السؤال كويس",
+            "اختار إجابة واحدة بس",
+            "كل إجابة صح = نجمة ⭐",
+            "لو غلطت، هنعرف الإجابة الصح مع بعض"
+        ],
+        "round": "الجولة ١",
+        "questions": [
+            {
+                "prompt": "أبونا بيرشم الطفل بالميرون إمتى؟",
+                "answers": [
+                    "بعد ما يخرج من جرن المعمودية",
+                    "قبل المعمودية"
+                ],
+                "correct": 0,
+                "explanation": "بعد ما الطفل بيخرج من جرن المعمودية، أبونا بيرشمه بزيت الميرون 💧",
+                "photo": false
+            },
+            {
+                "prompt": "الميرون ده إيه؟",
+                "answers": [
+                    "مية",
+                    "زيت"
+                ],
+                "correct": 1,
+                "explanation": "الميرون زيت بيرشمنا بيه أبونا 🏺",
+                "photo": false
+            },
+            {
+                "prompt": "أبونا بيرشم الطفل كام رشمة؟",
+                "answers": [
+                    "36 رشمة",
+                    "رشمتين"
+                ],
+                "correct": 0,
+                "explanation": "أبونا بيرشم الطفل 36 رشمة في كل جسمه ✝️",
+                "photo": false
+            },
+            {
+                "prompt": "ليه أبونا بيرشم كل الجسم؟",
+                "answers": [
+                    "عشان الطفل ينام",
+                    "عشان يقدس جسمه كله لربنا"
+                ],
+                "correct": 1,
+                "explanation": "36 رشمة عشان يقدس جسمه كله لربنا 💛",
+                "photo": false
+            },
+            {
+                "prompt": "بنترشم بالميرون كام مرة؟",
+                "answers": [
+                    "كل أسبوع",
+                    "مرة واحدة بس"
+                ],
+                "correct": 1,
+                "explanation": "مرة واحدة بس، زي المعمودية 1️⃣",
+                "photo": false
+            },
+            {
+                "prompt": "الكنيسة الجديدة بيرشموا فيها إيه بالميرون؟",
+                "answers": [
+                    "المذبح والهيكل والأيقونات",
+                    "الكراسي والشبابيك"
+                ],
+                "correct": 0,
+                "explanation": "بالميرون بيدشّنوا الكنيسة الجديدة: بيرشموا المذبح والهيكل والأيقونات ⛪",
+                "photo": false
+            }
+        ],
+        "sticker": {
+            "icon": "cross",
+            "text": "ستيكر درس سر الميرون"
+        }
+    },
+    "music": {
+        "src": "https://assets.madraset-elshamamsa.com/content/elearning/assets/b964a9aa587976d959d72d3d10f8e5006dce184afb07ac0f506699c166bb0406.mp3"
+    }
+}
