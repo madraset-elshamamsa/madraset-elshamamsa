@@ -86,6 +86,10 @@ for ($loopCounter = 0; $loopCounter < sizeof($saintsArray); $loopCounter++) {
 }
 
 $shareURL = "https://madraset-elshamamsa.com/Seneksar.php?m=" . $neededMonth . "&d=" . $neededDay;
+// One main address per day, whether it was opened by date or by record id.
+if ($seneksarId || $monthParameter) {
+    $pageCanonicalUrl = $shareURL;
+}
 
 $socialObject = json_decode($rowSeneksar["seneksarSocial"] ?? '');
 $nbLikes = $socialObject->{'nbLikes'} ?? 0;

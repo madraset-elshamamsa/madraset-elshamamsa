@@ -33,8 +33,8 @@
     <link rel="stylesheet" href="/elearning/css/elearning-home.css?v=14" />
     <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/content/elearning/elearning-content.css" />
     <link rel="stylesheet" href="/elearning/css/elearning-staff.css?v=4" />
-    <link rel="stylesheet" href="/css/home-v2.css?v=2" />
-    <link rel="stylesheet" href="/elearning/css/elearning-home-v2.css?v=1" />
+    <link rel="stylesheet" href="/css/home-v2.css?v=4" />
+    <link rel="stylesheet" href="/elearning/css/elearning-home-v2.css?v=4" />
 </head>
 
 <?php $homeArt = "https://assets.madraset-elshamamsa.com/images/home/v2/"; ?>
@@ -76,7 +76,7 @@
     <script src="/elearning/js/elearning-achievement-share.js?v=1"></script>
     <script src="/elearning/js/elearning-quiz-history.js?v=9"></script>
     <script src="/js/search-engine.js?v=2"></script>
-    <script src="/elearning/js/elearning-staff.js?v=16"></script>
+    <script src="/elearning/js/elearning-staff.js?v=17"></script>
     <script src="/elearning/js/elearning-device-preferences.js?v=1"></script>
     <script src="/elearning/js/learner-preferences.js?v=3"></script>
     <script src="/elearning/js/elearning-home.js?v=12"></script>

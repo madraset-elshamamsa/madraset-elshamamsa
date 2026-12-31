@@ -30,22 +30,23 @@
         }
     </style>
 
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/general-v2-head.php'; ?>
 </head>
 
-<body>
+<body class="home-v2 lib-v2 gen-v2 lv-all">
 
     <header>
         <?php include("common/top-navbar.php"); ?>
     </header>
 
-    <main>
+    <main class="gen-about lib-elearning">
         <!-- Start breadcrumb -->
         <?php include("common/breadcrumb.php"); ?>
         <!-- End breadcrumb -->
         <?php include("common/announcement.php"); ?>
 
         <!-- Start title and description -->
-        <section class="container card mt-1 mb-2">
+        <section class="container card lv-hero mt-1 mb-2">
             <div class="divider-new">
                 <h1 class="text-center mx-3 fw-light"><?php echo $pageShortTitle; ?></h1>
             </div>
@@ -158,6 +159,8 @@
                     </p>
                 </div>
 
+                <div class="row">
+                    <div class="col-md-4">
                 <h2>الألحان</h2>
                 <ul class="list-unstyled text-large">
                     <li class="mb-2">
@@ -173,6 +176,8 @@
                         من معظم مناسبات الكنيسة
                     </li>
                 </ul>
+                    </div>
+                    <div class="col-md-4">
                 <h2>الطقس</h2>
                 <ul class="list-unstyled text-large">
                     <li class="mb-2">
@@ -200,7 +205,8 @@
                         بعض الموضوعات من كتاب (كنيستي الأرثوذكسية، ما أجملك)
                     </li>
                 </ul>
-
+                    </div>
+                    <div class="col-md-4">
                 <h2>القبطي</h2>
                 <ul class="list-unstyled text-large">
                     <li class="mb-2">
@@ -222,7 +228,8 @@
                         بعض القواعد المتقدمة
                     </li>
                 </ul>
-
+                    </div>
+                </div>
                 <a href="https://madraset-elshamamsa.com/manhag/Books.php"
                     class="btn btn-secondary btn-rounded btn-lg w-100 lift-landkit">
                     تحميل كتب المدرسة</a>
@@ -1124,6 +1131,8 @@
         <!-- End E7na meen section -->
 
         <!-- Start Contact Us Section -->
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/home/v2/cast-mariam.webp?v=1" alt="" loading="lazy">
         <?php
         $stringForContactUs = "إيه رأيك في نظام مدرستنا و أهدافها؟ هل هي دي الطريقة الصح اللي تخلي المدرسة مطلوبة و مفيدة للكنيسة و ولادها؟ ...";
         include 'common/contact-us-form.php'; ?>
@@ -1132,9 +1141,7 @@
 
     </main>
 
-    <div>
-        <?php include("common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <!-- SCRIPTS -->
     <?php include 'common/script-includes.php'; ?>

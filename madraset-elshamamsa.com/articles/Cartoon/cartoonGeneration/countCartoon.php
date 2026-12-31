@@ -12,7 +12,7 @@
     $result = db_query($db, $sql, $sqlParams);
     $Data = mysqli_fetch_array($result,MYSQLI_ASSOC);
     $socialObject = json_decode($Data["cartoonCounters"]);
-    $nbShares = $socialObject->{$shareType};
+    $nbShares = $socialObject->{$shareType} ?? 0;
 
     if(!isset($_COOKIE['countCartoon'.$shareType]) || is_null($_COOKIE['countCartoon'.$shareType]) ||
      $_COOKIE['countCartoon'.$shareType] != $Data["CartoonID"]) 

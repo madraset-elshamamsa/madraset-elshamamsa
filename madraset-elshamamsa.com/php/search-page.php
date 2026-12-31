@@ -182,7 +182,7 @@ foreach ($searchParams as $library) {
     while ($rowEntry = $result->fetch_assoc()) {
         $rowVerse = $rowEntry;
         $rowSeneksar = $rowEntry;
-        $seneksarLinkByIdId = $rowSeneksar["ID"];
+        $seneksarLinkByIdId = $rowSeneksar["ID"] ?? null;
 
         $currentResults++;
 
@@ -217,7 +217,7 @@ foreach ($searchParams as $library) {
         while ($rowEntry = $result->fetch_assoc()) {
             $rowVerse = $rowEntry;
             $rowSeneksar = $rowEntry;
-            $seneksarLinkByIdId = $rowSeneksar["ID"];
+            $seneksarLinkByIdId = $rowSeneksar["ID"] ?? null;
 
             $currentResults++;
 
@@ -252,7 +252,7 @@ foreach ($searchParams as $library) {
             while ($rowEntry = $result->fetch_assoc()) {
                 $rowVerse = $rowEntry;
                 $rowSeneksar = $rowEntry;
-                $seneksarLinkByIdId = $rowSeneksar["ID"];
+                $seneksarLinkByIdId = $rowSeneksar["ID"] ?? null;
 
                 $currentResults++;
                 if ($currentResults > $MAX_RESULT_PER_LIB)

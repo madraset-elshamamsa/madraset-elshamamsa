@@ -7,14 +7,14 @@
 <?php require ("dars-head.php"); ?>
 <!-- Head start, depends on its ID ;) -->
 
-<body onload="initializePage();">
+<body class="home-v2 lib-v2 art-v2 lv-all" onload="initializePage();">
     <!-- Body start -->
 
     <header>
         <?php require ($_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"); ?>
     </header>
 
-    <main>
+    <main class="lib-coptic">
     <!-- Start breadcrumb -->
     <?php require ($_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"); ?>
     <!-- End breadcrumb -->
@@ -24,13 +24,14 @@
     <?php require ("dars-body.php"); ?>
     <?php require ("dars-references.php"); ?>
     <?php require ("dars-navigation.php"); ?>
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/home/v2/cast-bishoy.webp?v=1" alt="" loading="lazy">
     <?php require ("dars-contact.php"); ?>
+        </div>
     <?php include $_SERVER['DOCUMENT_ROOT'] . "/trophies/coptic.html"; ?>
     </main>
 
-    <div>
-        <?php require ($_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <?php require ("dars-scripts.php"); ?>
     <!-- End scripts / requires -->

@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="/css/top-bar.css?v=1" />
 <!-- Modal -->
 <div class="modal fade" id="LogOutModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">

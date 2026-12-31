@@ -4,8 +4,8 @@ if (!isset($monasba))
 ?>
 
 <!-- Start title and description -->
-<section class="container card mt-1" style="position: sticky; top: 95px; background: white; z-index: 1000;">
-    <div class="bg-light d-flex justify-content-between align-items-center py-1">
+<section class="container card hs-bar">
+    <div class="d-flex justify-content-between align-items-center py-1">
         <button class="btn btn-xl btn-secondary bg-la7n-dark" type="button" data-bs-toggle="offcanvas"
             data-bs-target="#pageNav" aria-controls="pageNav">
             <i class="mx-1 fas fa-lg fa-bars"></i>
@@ -30,7 +30,7 @@ if (!isset($monasba))
         -->
     </div>
 </section>
-<div class="container card mb-2">
+<div class="container card hs-tools">
     <?php require $_SERVER['DOCUMENT_ROOT'] . "/al7an/la7nGeneration/la7n-settings-menu.php"; ?>
 </div>
 <!-- End title and description -->

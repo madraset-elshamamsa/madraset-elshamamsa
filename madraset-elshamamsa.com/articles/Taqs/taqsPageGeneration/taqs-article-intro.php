@@ -20,7 +20,8 @@ $nbViews = $socialObject->{'nbViews'};
 ?>
 
 <!-- Start intro section -->
-<section class="container bg-white mt-1 mb-2 py-2">
+<div class="container lv-hero av-hero">
+<section class="av-title">
     <div class="text-center">
         <div class="badge badge-pill" id="articleBadge">
         #<span id="textTag">
@@ -33,7 +34,7 @@ $nbViews = $socialObject->{'nbViews'};
         <h1 class="text-center mx-3 fw-light" id="articleTitle"><?php echo $articleData["Title"]; ?></h1>
     </div>
 
-    <div class="bg-light text-center py-3 d-print-none">
+    <div class="av-social d-print-none">
         <ul class="list-unstyled list-inline mb-0">
             <li class="list-inline-item">
                 <span id="likeCounter" class="badge rounded-pill badge-notification bg-danger" style="display:none; z-index: 100;"></span>
@@ -73,16 +74,17 @@ $nbViews = $socialObject->{'nbViews'};
     </div>
 
 </section>
-<section class="container mt-1 mb-2 py-2">
+<section class="av-cover">
     <div class="row">
         <div class="col-12 col-md-6 my-2">
                 <div class="mx-auto">
-                    <img src="<?php echo $articleData["ImageURL"] ?>" class="img-fluid hover-shadow rounded z-depth-1 mx-auto d-block" alt="" id="articleImage">
+                    <img src="<?php echo $articleData["ImageURL"] ?>" class="img-fluid mx-auto d-block" alt="" id="articleImage">
                 </div>
         </div>
-        <div class="col-12 col-md-6 p-3 card bg-white shadow-2 border my-auto">
+        <div class="col-12 col-md-6 av-summary">
             <p class="my-2 lead text-center"><?php echo  $articleData["Summary"] ?></p>
         </div>
     </div>
 </section>
+</div>
 <!-- End intro section -->

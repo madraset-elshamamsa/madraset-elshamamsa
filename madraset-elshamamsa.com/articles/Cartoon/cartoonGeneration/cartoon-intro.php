@@ -19,11 +19,11 @@ $nbViews = $socialObject->{'nbViews'};
 ?>
 
 <!-- Start intro section -->
-<section class="container bg-white mt-1 mb-2 py-2">
+<section class="container lv-hero av-hero av-title av-theatre">
     <?php if ($cartoonData["Shahed"])
         echo '
     <div class="text-center">
-        <p class="badge badge-pill bg-cartoon-dark h6" id="articleBadge">
+        <p class="badge badge-pill bg-cartoon-dark h6 mb-0" id="articleBadge">
             # <span id="textTag">
                 ' . $cartoonData["Shahed"] . '
             </span>
@@ -35,7 +35,10 @@ $nbViews = $socialObject->{'nbViews'};
         <h1 class="text-center mx-3 fw-light" id="cartoonTitle"><?php echo $cartoonData["CartoonTitle"]; ?></h1>
     </div>
 
-    <div class="bg-light text-center py-3 d-print-none">
+    <?php include("cartoon-video.php"); ?>
+
+    <div class="av-under">
+    <div class="av-social d-print-none">
         <ul class="list-unstyled list-inline mb-0">
             <li class="list-inline-item">
                 <span id="likeCounter" class="badge rounded-pill badge-notification bg-danger"
@@ -83,8 +86,9 @@ $nbViews = $socialObject->{'nbViews'};
         </ul>
     </div>
 
-    <div class="alert alert-warning p-2 col-12 col-lg-10 offset-lg-1 lead fw-normal text-center">
+    <div class="av-summary lead">
         <?php echo $cartoonData["CartoonSummary"]; ?>
+    </div>
     </div>
 
 </section>

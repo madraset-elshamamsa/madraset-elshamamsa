@@ -1,0 +1,118 @@
+/* Hymn pages (one hymn, an occasion, a set of hymns, Learn). Loaded after home-v2.css, library-v2.css
+ * and, for a single hymn, article-v2.css. MDB has no equivalent for the verse groups, the sticky
+ * reading bar or the level cards. */
+
+/* One hymn: the title beside the choir */
+@media (min-width: 768px) {
+    .art-v2 .lv-hero.av-hero.av-band { min-height: 230px; align-content: center; justify-content: stretch; padding-inline-end: 390px; overflow: hidden; }
+    .art-v2 .lv-hero.av-hero.av-band::after { content: ""; position: absolute; bottom: 0; inset-inline-end: 24px; width: 340px; height: 210px; margin: 0; border: 0; }
+}
+@media (max-width: 767.98px) {
+    .art-v2 .lv-hero.av-hero.av-band { overflow: hidden; padding-top: 0; gap: 12px; }
+    .art-v2 .lv-hero.av-hero.av-band::after { content: ""; height: 104px; margin: 10px -18px 0; }
+}
+.hymn-page .av-band .badge { background: var(--c) !important; color: var(--o) !important; }
+.art-v2.hymn-page main > section.container.bg-white { margin-bottom: 26px !important; background: transparent !important; box-shadow: none; }
+
+/* Listening */
+.hymn-page #collapseAudioSection .form-check { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin: 0 0 14px; padding: 6px 18px; border: 2.5px dashed var(--lv-line); border-radius: 999px; font-weight: 700; }
+.hymn-page #collapseAudioSection .form-check-input { float: none; margin: 0; flex: none; }
+.hymn-page #collapseAudioSection > .accordion-body > p.text-secondary { font-size: 1rem !important; color: var(--h2-muted) !important; }
+.hymn-page .accordion-body .alert-warning { border: 2.5px dashed var(--lv-line); border-radius: 18px !important; background: transparent !important; color: var(--h2-text); font-size: 1rem; box-shadow: none; }
+.hymn-page .accordion-body .alert-warning .fa-soundcloud { color: #ff7a00; }
+.hymn-page .accordion-body .ratio { overflow: hidden; border: 2.5px solid var(--h2-edge); border-radius: 20px; }
+
+/* Reading tools and verses: the languages of one verse sit together, verses stand apart */
+.hymn-page :is(#collapsetextSection, .hs-tools) .bg-light { margin: 0 0 20px !important; padding: 10px 12px !important; border: 0 !important; border-radius: 18px; background: color-mix(in srgb, var(--c) 10%, var(--h2-card)) !important; }
+.hymn-page :is(#collapsetextSection, .hs-tools) .bg-light .btn { min-width: 44px; min-height: 44px; border: 2.5px solid var(--h2-edge); border-radius: 999px; background: var(--h2-card) !important; color: var(--h2-text) !important; box-shadow: none; }
+.hymn-page #focusModeBtn.btn-secondary { background: var(--c) !important; color: var(--o) !important; }
+.hymn-page #la7nFontSize { width: 44px; border: 0; background: transparent; color: var(--h2-text); font-weight: 700; }
+.hymn-page .la7n-verses { margin: 0 !important; column-gap: 6px; row-gap: 5px; }
+.hymn-page .la7n-verses > .w-100 { height: 14px; padding: 0; }
+.hymn-page .la7n-verses > .text-readable { margin: 0 !important; border: 0 !important; border-radius: 14px !important; background: color-mix(in srgb, var(--c) 7%, var(--h2-card)); }
+.hymn-page .la7n-verses > .la7n-text-arabic { background: color-mix(in srgb, #ffc83d 16%, var(--h2-card)); color: var(--h2-text) !important; }
+.hymn-page .la7n-verses > .la7n-text-mo3arrab { background: color-mix(in srgb, #4fb7f0 13%, var(--h2-card)); color: var(--h2-text) !important; }
+.hymn-page .la7n-verses > .la7n-text-coptic { color: var(--c) !important; }
+.hymn-page img[data-pwa-notation] { border-radius: 16px; background: #fff; }
+
+/* About */
+.hymn-page #collapseAboutSection .text-secondary { color: var(--c) !important; }
+.hymn-page #collapseAboutSection .fa-lightbulb { color: #e4a11b !important; }
+.hymn-page #collapseAboutSection .row.bg-light { position: relative; margin: 20px 0 0 !important; padding: 18px 8px; border-radius: 20px; background: color-mix(in srgb, var(--c) 7%, var(--h2-card)) !important; }
+.hymn-page #collapseArticleNavigation .alert, .lib-al7an > .alert.container { border: 2.5px dashed var(--lv-line); border-radius: 20px !important; background: var(--h2-card) !important; color: var(--h2-text); }
+.lib-al7an > .alert.container p { margin: 0; }
+/* These buttons stand alone, so their link must not cover the section around them. */
+.hymn-page #collapseArticleNavigation .accordion-body > a.btn-block::after, .hymn-set #la7n-text-section a.btn-block::after { content: none !important; }
+
+/* A set of hymns to pray from: the bar stays, each hymn is a sheet */
+.hs-bar.card { position: sticky; top: 110px; z-index: 1000; margin-top: 20px; padding: 8px 12px; border: 3px solid var(--h2-edge); border-radius: 24px; background: var(--h2-card) !important; color: var(--h2-text); box-shadow: 5px 5px 0 var(--c); }
+.hs-bar .divider-new { margin: 2px 0 0 !important; }
+.hs-bar .divider-new::before, .hs-bar .divider-new::after, .hymn-set #la7n-text-section .divider-new::before, .hymn-set #la7n-text-section .divider-new::after { display: none; }
+.hs-bar h1 { margin: 0 !important; font-family: var(--lv-title); font-weight: 800 !important; font-size: clamp(1.15rem, 3vw, 1.9rem); line-height: 1.35; color: var(--h2-text) !important; }
+.hs-bar .btn { flex: none; width: 48px; height: 48px; padding: 0; border: 2.5px solid var(--h2-edge); border-radius: 50%; background: var(--c) !important; color: var(--o) !important; box-shadow: none; }
+.hs-bar .badge { border-radius: 999px; background: color-mix(in srgb, var(--c) 18%, var(--h2-card)) !important; color: var(--h2-text) !important; }
+.hs-tools.card { margin-top: 14px; border: 0; background: transparent !important; box-shadow: none; }
+.hymn-set #la7n-text-section > .container { margin-block: 0 26px !important; padding: 24px !important; border: 2.5px solid var(--h2-edge); border-radius: 26px; background: var(--h2-card) !important; color: var(--h2-text); }
+.hymn-set #la7n-text-section .divider-new { margin: 0 0 18px !important; }
+.hymn-set #la7n-text-section h2 { margin: 0 !important; font-size: 1.6rem; text-align: start !important; }
+.hymn-set #la7n-text-section a.btn-block { margin: 12px 0 0 !important; }
+.hymn-set .offcanvas { background: var(--h2-card); color: var(--h2-text); }
+.hymn-set .offcanvas nav { border: 0 !important; }
+.hymn-set .offcanvas .nav-link { padding-block: 12px; border-color: var(--lv-line) !important; color: var(--h2-text) !important; }
+.hymn-set .anchor-offset { scroll-margin-top: 215px; }
+
+/* Learn: four levels as stations */
+@media (min-width: 768px) { .learn-page main > .container.bg-white { padding-inline: 0; } }
+.learn-page #ex1 { margin-inline: 0; padding: 0; }
+.learn-page main > .container.bg-white { background: transparent !important; box-shadow: none; }
+.learn-page main > .container.bg-light > ul { font-size: 1.05rem; }
+.learn-page main > .container.bg-light > .card { padding-block: 20px !important; }
+.learn-page .tab-pane > .row { margin-inline: 0; }
+.learn-page .fas.text-la7n { color: var(--c) !important; }
+.learn-page main > .alert-warning { border: 2.5px dashed var(--lv-line); border-radius: 20px; background: var(--h2-card) !important; color: var(--h2-text); }
+.learn-page #ex1 { gap: 10px; flex-wrap: nowrap; }
+.learn-page #ex1 .nav-item { margin: 0 !important; }
+.learn-page #ex1 .nav-link { display: grid; place-items: center; min-height: 58px; margin: 0; padding: 6px; border: 3px solid var(--h2-edge); border-radius: 20px; background: var(--h2-card) !important; color: var(--h2-text) !important; box-shadow: none; }
+.learn-page #ex1 .nav-link .text-large { font: 800 1.5rem/1 var(--lv-title); }
+.learn-page #ex1 .nav-link .fa-2x { font-size: 1.4rem; }
+.learn-page #ex1 .nav-link.active { background: var(--c) !important; color: var(--o) !important; }
+.learn-page main > .container > hr { display: none; }
+.learn-page #stats-pills .col.card { gap: 6px; border: 2.5px solid var(--lv-line); border-radius: 24px; background: var(--h2-card) !important; color: var(--h2-text); box-shadow: none; background-clip: padding-box; }
+.learn-page #stats-pills .row { --mdb-gutter-x: 0; gap: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin: 0; }
+.learn-page #stats-pills .row > .col { width: auto; margin: 0; }
+.learn-page #stats-pills a { color: var(--c) !important; cursor: pointer; }
+.learn-page .pie { cursor: pointer; background: transparent !important; color: var(--h2-text); }
+.learn-page .accordion { margin-block: 16px !important; }
+.learn-page .accordion-item { overflow: hidden; border: 2.5px solid var(--h2-edge) !important; border-radius: 22px !important; background: var(--h2-card) !important; color: var(--h2-text); }
+.learn-page .accordion-button, .learn-page .accordion-button:not(.collapsed) { background: var(--c) !important; color: var(--o) !important; font-family: var(--lv-title); font-size: 1.2rem; font-weight: 800; box-shadow: none; }
+.learn-page .accordion-body { background: transparent !important; color: var(--h2-text); }
+.learn-page .accordion-body h3 { font-family: var(--lv-title); font-size: 1.25rem; font-weight: 800; color: var(--c) !important; }
+.learn-page .accordion-body h4 { font-size: 1.1rem; font-weight: 700; }
+.learn-page .accordion-body h4 a { color: var(--h2-text) !important; text-decoration: underline; text-decoration-color: var(--c); text-underline-offset: 5px; }
+@media (max-width: 767.98px) {
+    .hs-bar.card, .hs-tools.card, .hymn-set #la7n-text-section > .container { width: auto; margin-inline: 12px; }
+    .hymn-set #la7n-text-section { align-items: stretch !important; }
+    .art-v2.hymn-page main > section.container.bg-white, .lib-al7an > .alert.container { width: auto; margin-inline: 12px; }
+    .learn-page main > .container.bg-white { padding-inline: 12px; }
+    .hs-tools.card { padding: 0; }
+    .hymn-set #la7n-text-section > .container { padding: 18px 14px !important; }
+    .learn-page #ex1 { gap: 6px; }
+    .learn-page #stats-pills .row { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .learn-page #stats-pills .col.card { padding: 12px 6px !important; text-align: center; }
+    .learn-page #stats-pills a { margin: 0 !important; display: block; }
+}
+@media print { .hymn-page .la7n-verses > .text-readable { background: none; } .hymn-page .av-band::after { display: none; } }
+
+/* The dark theme recolours these; keep them readable on the light purple */
+.hymn-page .av-band .badge span, .hymn-page .la7n-play-btn :is(span, i), .hs-bar .btn i { color: var(--o) !important; }
+[data-mdb-theme="dark"] body.hymn-set main .hs-bar h1, [data-mdb-theme="dark"] body.hymn-set main #la7n-text-section h2 { color: var(--h2-text) !important; }
+[data-mdb-theme="dark"] body.learn-page main .pie.bg-light { background: transparent !important; }
+.hymn-page #collapsetextSection section > .text-secondary { color: var(--h2-muted) !important; }
+:root:not([data-mdb-theme="dark"]) .lib-al7an :is(td, .card) .text-info { color: #17758f !important; }
+.hymn-page :is(#collapsetextSection, .hs-tools) .bg-light > div { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; }
+.hymn-page :is(#collapsetextSection, .hs-tools) .bg-light .btn { margin: 0 !important; }
+@media (max-width: 767.98px) {
+    .hymn-page :is(#collapsetextSection, .hs-tools) .bg-light { padding: 8px !important; }
+    .hymn-page :is(#collapsetextSection, .hs-tools) .bg-light .btn { width: 48px; padding: 0; }
+    .hymn-page #la7nFontSize { width: 34px; padding: 0; }
+}

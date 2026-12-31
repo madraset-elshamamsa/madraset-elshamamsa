@@ -62,22 +62,24 @@
             background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23ffffff'><path fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/></svg>") !important;
         }
     </style>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-head.php'; ?>
+    <link rel="stylesheet" href="/css/al7an-v2.css?v=1" />
 </head>
 
-<body>
+<body class="home-v2 lib-v2 lv-all learn-page">
 
     <header>
         <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"; ?>
     </header>
 
-    <main>
+    <main class="lib-al7an">
         <!-- Start breadcrumb -->
         <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"; ?>
         <!-- End breadcrumb -->
         <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/announcement.php"; ?>
 
         <!-- Start title and description -->
-        <section class="container card mt-1 mb-2">
+        <section class="container card lv-hero mt-1 mb-2">
             <div class="divider-new">
                 <h1 class="text-center mx-3 fw-light"><?php echo $pageShortTitle; ?></h1>
             </div>
@@ -88,21 +90,14 @@
                     </p>
                 </div>
             </div>
-            <!-- Start categories search -->
-            <ul class="nav pills-primary d-flex justify-content-center text-center my-3" role="tablist">
-                <?php require("php/monasbat-look-up.php"); ?>
-                <?php
-                for ($monasbaCounter = 0; $monasbaCounter < $nbMonasbat; $monasbaCounter++) {
-                    echo '
-                            <li class="nav-item">
-                                <a class="nav-link chip" href="' . $lookUpMonasbaLink[$monasbaCounter] . '" role="tab">
-                                ' . $lookUpMonasba[$monasbaCounter] . '</a>
-                            </li>
-                            ';
-                }
-                ?>
-            </ul>
-            <!-- End categories search -->
+            <?php require("php/monasbat-look-up.php"); ?>
+            <div class="alert text-large" role="alert">
+                <i class="fas fa-search fa-lg me-2"></i>
+                بتدوّر على ألحان مناسبة معيّنة؟ ادخل على
+                <a href="https://madraset-elshamamsa.com/al7an/">
+                    مكتبة الألحان
+                </a>
+            </div>
         </section>
         <!-- End title and description -->
 
@@ -461,6 +456,8 @@
 
 
         <!-- Start Contact Us Section -->
+        <div class="h2-contact">
+    <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/library/v2/cast-kiro.webp?v=1" alt="" loading="lazy">
         <?php
         $stringForContactUs = "إيه رأيك في فكرة و طريقة الصفحة دي؟ هل بتساعدك تتحمّس أكتر و تقدر تعرف و تصلّي ألحان أكتر؟ ...";
         require $_SERVER['DOCUMENT_ROOT'] . '/common/contact-us-form.php'; ?>
@@ -468,9 +465,7 @@
         <!-- End Contact Us Section-->
 
     </main>
-    <div>
-        <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"; ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <!-- SCRIPTS -->
     <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>

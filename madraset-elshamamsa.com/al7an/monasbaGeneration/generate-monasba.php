@@ -6,7 +6,7 @@
 <?php require("monasba-page-head.php"); ?>
 <!-- Head start for any la7n, depends on its ID ;) -->
 
-<body>
+<body class="home-v2 lib-v2 lv-all">
     <!-- Body start for any la7n -->
 
     <header>
@@ -16,7 +16,7 @@
         ?>
     </header>
 
-    <main>
+    <main class="lib-al7an">
         <!-- Start breadcrumb -->
         <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"; ?>
         <!-- End breadcrumb -->
@@ -31,9 +31,7 @@
         <?php require("monasba-contact.php"); ?>
     </main>
 
-    <div>
-        <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"; ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <?php require("monasba-scripts.php"); ?>
     <!-- End scripts / includes -->

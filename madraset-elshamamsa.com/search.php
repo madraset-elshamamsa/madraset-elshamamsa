@@ -420,24 +420,27 @@
     </style>
     <link rel="stylesheet" href="/css/coptic-font.css?v=1">
 
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/general-v2-head.php'; ?>
 </head>
 
-<body>
+<body class="home-v2 lib-v2 gen-v2 lv-all">
 
     <header>
         <?php include("common/top-navbar.php"); ?>
     </header>
 
-    <main>
+    <main class="gen-search lib-general">
         <!-- Start breadcrumb -->
         <?php include("common/breadcrumb.php"); ?>
         <!-- End breadcrumb -->
         <?php include("common/announcement.php"); ?>
 
         <!-- Start title and description -->
-        <section class="container mt-1 mb-2">
-            <h1 class="h3 text-center fw-light mb-1"><?php echo $pageShortTitle; ?></h1>
-            <p class="text-center text-muted mb-0 d-none d-md-block"><?php echo $pageDescription; ?></p>
+        <section class="container card lv-hero mt-1 mb-2">
+            <div class="divider-new">
+                <h1 class="mx-3"><?php echo $pageShortTitle; ?></h1>
+            </div>
+            <p class="lead mb-0"><?php echo $pageDescription; ?></p>
         </section>
         <!-- End title and description -->
 
@@ -481,17 +484,18 @@
             </div>
         </div>
         <!-- Start Contact Us Section -->
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/home/v2/cast-bishoy.webp?v=1" alt="" loading="lazy">
         <?php
         $stringForContactUs = "إيه رأيك في الصفحة دي و فكرتها؟ هل هي مفيدة ليك و عرفت بسهولة توصل للحاجة اللي بتدوّر عليها؟ ...";
         include 'common/contact-us-form.php'; ?>
+        </div>
         <!-- End Contact Us Section-->
 
 
     </main>
 
-    <div>
-        <?php include("common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
     <!-- SCRIPTS -->
     <?php include 'common/script-includes.php'; ?>
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js?v=<?php echo @filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/validate-forms.js'); ?>"></script>

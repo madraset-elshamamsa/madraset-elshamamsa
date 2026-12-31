@@ -55,17 +55,10 @@ $outlineSefr = is_object($cardObject) ? ($cardObject->{'Outline'} ?? []) : [];
                         $currentObj = $outlineSefr[$i];
 
                         echo '
-                        <div class ="d-flex align-items-center mb-2 col-12 col-md-10 offset-md-1 col-lg-8 offset-lg-2">
-                            <div class = "me-3">
-                                <a class="text-secondary" onclick="document.getElementById(\'section' . $i . '\').scrollIntoView();" >
-                                    <i class="fas fa-2x fa-link animation pulse"></i>
-                                </a>
-                            </div>
-                            <div>
-                                <span class="badge badge-primary">' . ($currentObj->{'Verses'} ?? '') . '</span>
-                                <p class="fw-bold mb-1">' . ($currentObj->{'Title'} ?? '') . '</p>
-                                <p class="text-large">' . ($currentObj->{'Description'} ?? '') . '</p>
-                            </div>
+                        <div class="av-step">
+                            <span class="badge badge-primary">' . ($currentObj->{'Verses'} ?? '') . '</span>
+                            <h5><a href="#section' . $i . '">' . ($currentObj->{'Title'} ?? '') . '</a></h5>
+                            <p>' . ($currentObj->{'Description'} ?? '') . '</p>
                         </div>
                         ';
                     }

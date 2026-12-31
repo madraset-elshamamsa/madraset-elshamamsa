@@ -114,6 +114,8 @@
         Header always set Cache-Control "no-store, no-cache, must-revalidate, max-age=0" env=IS_PRIVATE
         Header always set Pragma "no-cache" env=IS_PRIVATE
         Header always set X-Debug-Source "Private-No-Cache" env=IS_PRIVATE
+        # Account pages have nothing to find in Google; login alone had 52 copies.
+        Header always set X-Robots-Tag "noindex" env=IS_PRIVATE
     </FilesMatch>
 
     # Pseudo-SSG (Long-term cached articles)
@@ -218,6 +220,18 @@ Options -Indexes
 # folders with their own index.php/index.html (/, /api/, /elearning/ ...) too.
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Old links that Google and other sites still use.
+    # Article PDFs moved to the assets site under the same names.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^articles/(Al7an|Cartoon|Coptic|Ketab/KetabSummary|Ma3lomat|Taqs|Tari5Kenisa|wa3zat)/pdf/([^/]+\.pdf)$ https://assets.madraset-elshamamsa.com/downloads/articles/$1/$2 [R=301,L]
+    # Old .html articles are now .php.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{DOCUMENT_ROOT}/articles/$1/$2.php -f
+    RewriteRule ^articles/([A-Za-z0-9]+)/([A-Za-z0-9-]+)\.html$ https://madraset-elshamamsa.com/articles/$1/$2.php [R=301,L]
+    # Books of past years are gone; the books page has the current ones.
+    RewriteRule ^manhag/Books/20[0-9]{2}/[^/]+\.pdf$ https://madraset-elshamamsa.com/manhag/Books.php [R=301,L]
+
     RewriteCond %{REQUEST_URI} !^/$
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteCond %{REQUEST_FILENAME}/index.php !-f

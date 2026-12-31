@@ -26,7 +26,8 @@ $currentColor = $colorArray[$articleData["DifficultyLevel"] - 1];
 ?>
 
 <!-- Start intro section -->
-<section class="container bg-white mt-1 mb-2 py-2">
+<div class="container lv-hero av-hero">
+<section class="av-title">
     <div class="text-center">
         <?php echo '<span class="badge badge-pill ' . $currentColor . '" id="articleBadge">#' . $currentLevel . '</span>'; ?>
     </div>
@@ -35,7 +36,7 @@ $currentColor = $colorArray[$articleData["DifficultyLevel"] - 1];
         <h1 class="text-center mx-3 fw-light" id="articleTitle"><?php echo $articleData["DarsTitle"]; ?></h1>
     </div>
 
-    <div class="bg-light text-center py-3 d-print-none">
+    <div class="av-social d-print-none">
         <ul class="list-unstyled list-inline mb-0">
             <li class="list-inline-item">
                 <span id="likeCounter" class="badge rounded-pill badge-notification bg-danger"
@@ -86,22 +87,17 @@ $currentColor = $colorArray[$articleData["DifficultyLevel"] - 1];
 </section>
 <!-- End intro section -->
 
-<section class="container card my-4">
-    <div class="row align-items-center gx-3">
-        <div class="col-md-4 px-0">
+<section class="av-cover">
+    <div class="row">
+        <div class="col-md-4">
             <div class="rounded text-center position-relative">
                 <?php
                 echo '<img data-lazysrc="' . $articleData["imageURL"] . '" class="img-fluid" alt="">';
                 ?>
-                <div class="d-none d-md-inline shape shape-left shape-fluid-y svg-shim text-white">
-                    <svg viewBox="0 0 112 690" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M0 0h62.759v172C38.62 384 112 517 112 517v173H0V0z" fill="currentColor"></path>
-                    </svg>
-                </div>
             </div>
         </div>
-        <div class="col-md-8 py-3">
-            <div class="p-2 lead my-2">
+        <div class="col-md-8 av-summary">
+            <div class="lead">
                 <?php echo $articleData["DarsHeadline"]; ?>
             </div>
             <?php
@@ -153,3 +149,4 @@ $currentColor = $colorArray[$articleData["DifficultyLevel"] - 1];
         </div>
     </div>
 </section>
+</div>

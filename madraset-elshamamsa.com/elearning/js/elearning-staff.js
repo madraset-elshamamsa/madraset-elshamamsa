@@ -119,7 +119,7 @@
         return button;
     }
     function errorText(error) {
-        if (error.area === 'staff_authorization_lookup' && error.status === 404) return 'لم نجد حساباً بهذا الرقم. راجع رقم حساب المدرّس قبل الحفظ.';
+        if (error.area === 'staff_authorization_lookup' && error.status === 404) return 'لم نجد حساباً بهذا الرقم. راجع رقم حساب الخادم قبل الحفظ.';
         if (error.status === 409 && error.area === 'class_years') {
             return ({
                 year: 'اسم السنة مستخدم بالفعل. اخترها من القائمة أو استخدم اسماً آخر.',
@@ -212,7 +212,7 @@
         get('course').disabled = !available?.length || busy;
         get('add-course').querySelector('button[type="submit"]').disabled = !selected || !available?.length || busy;
         get('assignment-form').querySelector('button[type="submit"]').disabled = !get('assignment-class').value || busy;
-        get('assignment-context').textContent = 'اختَر الفصل والمدرّس صراحةً. صلاحية المنهج لا تُسند أي فصل تلقائياً.';
+        get('assignment-context').textContent = 'اختَر الفصل والخادم صراحةً. صلاحية المنهج لا تُسند أي فصل تلقائياً.';
         updateCourseControls(); syncModeButtons(); updateAdmissionControls();
         get('preview-start').disabled = !get('preview-teacher').value || busy || enrollmentBusy; get('preview-exit').disabled = busy || enrollmentBusy;
     }
@@ -222,9 +222,9 @@
         syncModeButtons(); renderPreviewPicker();
         get('role').textContent = context.role === 'coordinator'
             ? 'حسابك: منسّق · يمكنك متابعة كل المناهج وإدارة الصلاحيات.'
-            : 'حسابك: مدرّس · تعرض المناهج والفصول المسموح بها لحسابك.';
+            : 'حسابك: خادم · تعرض المناهج والفصول المسموح بها لحسابك.';
         for (const id of ['new-year', 'new-class', 'course-setup']) get(id).hidden = !coordinator;
-        get('scope-title').textContent = 'إعداد الفصول: السنة والمنهج والمدرّسون';
+        get('scope-title').textContent = 'إعداد الفصول: السنة والمنهج والخدّام';
         if (coordinator && !context.classes.length) get('class-setup').open = true;
         get('setup-hint').textContent = coordinator ? 'اختر أو أضف السنة، ثم الفصل، ثم المنهج. كل اختيار جديد يُحدد تلقائياً.' : 'اختر السنة والفصل لعرض المخدومين وتقارير الاختبارات.';
     }
@@ -232,7 +232,7 @@
     function filterPreviewTeachers() {
         const selected = get('preview-teacher').value || String(previewTeacherId || '');
         const teachers = teacherDirectory.filter(t => Number(t.active));
-        choices(get('preview-teacher'), teachers.map(t => ({ id: t.user_id, name: teacherName(t) })), teachers.length ? 'اختر المدرّس' : 'لا يوجد مدرّسون مفعّلون', selected);
+        choices(get('preview-teacher'), teachers.map(t => ({ id: t.user_id, name: teacherName(t) })), teachers.length ? 'اختر الخادم' : 'لا يوجد خدّام مفعّلون', selected);
         get('preview-start').disabled = !get('preview-teacher').value || loadingContext || mutationBusy || enrollmentBusy;
     }
     function renderPreviewPicker() {
@@ -262,15 +262,15 @@
         if (!coordinatorPresentation()) return;
         const term = normalizedName(get('teacher-search').value.trim());
         const teachers = context.teachers.filter(t => normalizedName(teacherName(t)).includes(term));
-        get('teacher-count').textContent = 'المدرّسون: ' + teachers.length;
+        get('teacher-count').textContent = 'الخدّام: ' + teachers.length;
         teachers.forEach(teacher => {
             const column = node('div', null, 'col-12 col-xl-6'), card = node('article', null, 'border rounded p-3 h-100');
-            card.append(node('h3', teacherName(teacher), 'h5 fw-bold'), node('p', Number(teacher.active) ? 'صلاحية المدرّس: مفعّلة' : 'صلاحية المدرّس: ملغاة', 'small'));
-            card.append(action(Number(teacher.active) ? 'إلغاء صلاحية المدرّس' : 'تفعيل المدرّس', () => changeTeacherGrant(teacher, { action: 'teacher', active: !Number(teacher.active) }, 'صلاحية المدرّس')));
+            card.append(node('h3', teacherName(teacher), 'h5 fw-bold'), node('p', Number(teacher.active) ? 'صلاحية الخادم: مفعّلة' : 'صلاحية الخادم: ملغاة', 'small'));
+            card.append(action(Number(teacher.active) ? 'إلغاء صلاحية الخادم' : 'تفعيل الخادم', () => changeTeacherGrant(teacher, { action: 'teacher', active: !Number(teacher.active) }, 'صلاحية الخادم')));
             const classes = (context.assignments || []).filter(g => Number(g.user_id) === Number(teacher.user_id));
             const courses = (context.course_reporting?.assignments || []).filter(g => Number(g.user_id) === Number(teacher.user_id));
             card.append(node('h4', 'الفصول المسندة', 'h6 fw-bold mt-4'));
-            if (!classes.length) card.append(node('p', 'لا توجد صلاحيات فصول؛ لا يرى المدرّس أي فصل.', 'small'));
+            if (!classes.length) card.append(node('p', 'لا توجد صلاحيات فصول؛ لا يرى الخادم أي فصل.', 'small'));
             classes.forEach(grant => {
                 const cls = context.classes.find(c => Number(c.id) === Number(grant.class_year_id));
                 const label = cls ? cls.name + ' · ' + cls.label : 'فصل ' + grant.class_year_id;
@@ -329,7 +329,7 @@
             get('new-year').open = coordinator && !options.length;
             if (coordinator) {
                 choices(get('assignment-class'), data.classes.map(c => ({ id: c.id, name: c.label + ' · ' + c.name })), 'اختر الفصل', desired.classId);
-                choices(get('assignment-id'), data.teachers.map(t => ({ id: t.user_id, name: teacherName(t) + (Number(t.active) ? '' : ' · ملغى') })), 'اختر المدرّس');
+                choices(get('assignment-id'), data.teachers.map(t => ({ id: t.user_id, name: teacherName(t) + (Number(t.active) ? '' : ' · ملغى') })), 'اختر الخادم');
                 const grants = get('grants'); grants.replaceChildren(node('h3', 'صلاحيات الفصول الحالية', 'h6'));
                 data.assignments.forEach(t => {
                     const c = data.classes.find(c => Number(c.id) === Number(t.class_year_id));
@@ -572,7 +572,7 @@
         const grants = get('course-grants'); grants.replaceChildren();
         get('course-grant-availability').textContent = data.available ? '' : 'إدارة صلاحيات المناهج غير متاحة حالياً.';
         if (context.role === 'coordinator') {
-            choices(get('course-grant-teacher'), context.teachers.map(t => ({ id: t.user_id, name: teacherName(t) + (Number(t.active) ? '' : ' · ملغى') })), 'اختر المدرّس');
+            choices(get('course-grant-teacher'), context.teachers.map(t => ({ id: t.user_id, name: teacherName(t) + (Number(t.active) ? '' : ' · ملغى') })), 'اختر الخادم');
             choices(get('course-grant-course'), data.available ? data.courses : [], 'اختر المنهج');
             grants.append(node('h3', 'صلاحيات المناهج الحالية', 'h6'));
             (data.assignments || []).forEach(grant => {
@@ -749,7 +749,7 @@
                     const teacher = context.teachers.find(t => Number(t.user_id) === Number(data.account_id));
                     let verifiedName = teacher?.name;
                     if (!verifiedName) {
-                        status.textContent = 'بنراجع اسم حساب المدرّس قبل التأكيد...';
+                        status.textContent = 'بنراجع اسم حساب الخادم قبل التأكيد...';
                         let verified;
                         try { verified = await request('staff_authorization', { account_id: data.account_id }); }
                         catch (error) { error.area = 'staff_authorization_lookup'; throw error; }
@@ -766,7 +766,7 @@
                         status.textContent = 'تغيّرت البيانات أثناء مراجعة الحساب. اضغط الحفظ مجدداً لتأكيد البيانات الجديدة.'; return;
                     }
                     const label = verifiedName + ' · حساب ' + data.account_id;
-                    const target = data.action === 'assignment' ? context.classes.find(c => Number(c.id) === Number(data.class_year_id))?.name : data.action === 'course' ? context.course_reporting.courses.find(c => Number(c.id) === Number(data.course_id))?.name : 'صلاحية المدرّس';
+                    const target = data.action === 'assignment' ? context.classes.find(c => Number(c.id) === Number(data.class_year_id))?.name : data.action === 'course' ? context.course_reporting.courses.find(c => Number(c.id) === Number(data.course_id))?.name : 'صلاحية الخادم';
                     if (!window.confirm((data.active ? 'منح / تفعيل' : 'إلغاء') + ' · ' + label + ' · ' + target + '؟')) { status.textContent = 'لم يُحفظ أي تغيير.'; return; }
                 }
                 const result = await mutate(route, data);

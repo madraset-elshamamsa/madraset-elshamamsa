@@ -7,7 +7,7 @@ if (!isset($monasba))
 ?>
 
 <!-- Start title and description -->
-<section class="container card mt-1 mb-2">
+<section class="container card lv-hero mt-1 mb-2">
     <div class="divider-new">
         <h1 class="text-center mx-3 fw-light">ألحان <?php echo $monasba; ?></h1>
     </div>

@@ -97,15 +97,16 @@
     </style>
     <link href="https://assets.madraset-elshamamsa.com/static-js-css/animations-extended.min.css" rel="stylesheet">
 
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/article-v2-head.php'; ?>
 </head>
 
-<body>
+<body class="home-v2 lib-v2 art-v2 lv-all">
 
     <header>
         <?php include("common/top-navbar.php"); ?>
     </header>
 
-    <main>
+    <main class="lib-verses">
         <!-- Start breadcrumb -->
         <?php include("common/breadcrumb.php"); ?>
         <!-- End breadcrumb -->
@@ -114,21 +115,21 @@
         <!-- Start Verse of the day section -->
         <?php
         // This section is only needed if the post of the day is not a verse
-        echo '<section class="container card my-2 py-3 mb-5">
+        echo '<section class="container card av-saying">
             <div class="p-2" id="verseOfTheDay">
             ';
         include("verseOfTheDay/verse-entry-full-verse.php");
         echo '
             </div>
             </section>';
-        echo '<section class="container card my-2 py-3 mb-5 bg-light">
+        echo '<section class="container card av-related">
             <div class="p-2">
             ';
         include("verseOfTheDay/verse-entry-full-sefr.php");
         echo '
             </div>
             </section>';
-        echo '<section class="container card my-2 py-3 mb-5 bg-light">
+        echo '<section class="container card av-related">
             <div class="p-2">
             ';
         include("verseOfTheDay/verse-entry-full-nav.php");
@@ -138,6 +139,8 @@
         ?>
 
         <!-- Start Contact Us Section -->
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/home/v2/cast-mariam.webp?v=1" alt="" loading="lazy">
         <?php
         $stringForContactUs = "إيه رأيك في التأمل و الصلاة؟ هل ساعدك تفهم الآية و تحفظها و تصلّيها و تعيش بيها؟ ...";
         include 'common/contact-us-form.php'; ?>
@@ -151,9 +154,7 @@
     // Include possible modals to display
     include $_SERVER['DOCUMENT_ROOT'] . "/trophies/verses.html";
     ?>
-    <div>
-        <?php include("common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <!-- SCRIPTS -->
     <?php include 'common/script-includes.php'; ?>

@@ -4,6 +4,7 @@ if (!isset($skipCookie) || !$skipCookie) {
     CSRF::init();
 }
 require_once $_SERVER['DOCUMENT_ROOT'] . "/common/vite.php";
+require_once $_SERVER['DOCUMENT_ROOT'] . "/common/canonical.php";
 
 echo '
 <!-- Parts that must be included -->
@@ -49,6 +50,22 @@ foreach ($iphoneStartupSizes as [$width, $height, $scale]) {
         $scale
     );
 }
+
+// Pages that show one database record have it loaded before the head.
+// $la7nData is last because hymn reflections load the hymn beside the article.
+$canonicalRecord = $articleData ?? $cartoonData ?? $sefrData ?? $la7nData ?? null;
+printf(
+    "\n" . '<link rel="canonical" href="%s">' . "\n",
+    htmlspecialchars(
+        $pageCanonicalUrl ?? site_canonical_url(
+            $_SERVER['SCRIPT_NAME'],
+            $_GET,
+            is_array($canonicalRecord) ? ($canonicalRecord['URL'] ?? null) : null,
+            $_SERVER['DOCUMENT_ROOT']
+        ),
+        ENT_QUOTES
+    )
+);
 
 echo csrf_meta('default');
 

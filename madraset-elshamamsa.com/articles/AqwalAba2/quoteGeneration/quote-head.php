@@ -106,4 +106,5 @@
         }
     </style>
 
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/article-v2-head.php'; ?>
 </head>

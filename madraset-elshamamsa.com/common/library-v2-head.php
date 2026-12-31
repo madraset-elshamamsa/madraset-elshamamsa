@@ -1,3 +1,3 @@
 <!-- Library pages: cartoon theme (tokens and shared parts from the home page + library styles) -->
-<link rel="stylesheet" href="/css/home-v2.css?v=2" />
-<link rel="stylesheet" href="/css/library-v2.css?v=1" />
+<link rel="stylesheet" href="/css/home-v2.css?v=4" />
+<link rel="stylesheet" href="/css/library-v2.css?v=2" />

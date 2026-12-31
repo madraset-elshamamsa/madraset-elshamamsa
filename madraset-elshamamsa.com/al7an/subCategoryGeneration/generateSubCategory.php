@@ -6,14 +6,14 @@
 <?php require("subCategory-page-head.php"); ?>
 <!-- Head start for any subCategory -->
 
-<body onload="initializePage();">
+<body class="home-v2 lib-v2 lv-all hymn-page hymn-set" onload="initializePage();">
     <!-- Body start for any subCategory -->
 
     <header>
         <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/top-navbar.php"; ?>
     </header>
 
-    <main>
+    <main class="lib-al7an">
         <!-- Start breadcrumb -->
         <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/breadcrumb.php"; ?>
         <!-- End breadcrumb -->
@@ -27,9 +27,7 @@
         <?php require("subCategory-contact.php"); ?>
     </main>
 
-    <div>
-        <?php require $_SERVER['DOCUMENT_ROOT'] . "/common/footer.php"; ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <?php require("subCategory-scripts.php"); ?>
     <!-- End scripts / includes -->

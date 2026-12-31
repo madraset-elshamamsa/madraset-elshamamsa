@@ -386,9 +386,10 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
         }
     </style>
 
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/general-v2-head.php'; ?>
 </head>
 
-<body>
+<body class="home-v2 lib-v2 gen-v2 lv-all">
     <header>
         <?php include "common/top-navbar.php"; ?>
     </header>
@@ -397,13 +398,13 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
     <?php include "common/breadcrumb.php"; ?>
     <!-- End breadcrumb -->
 
-    <main>
+    <main class="gen-account lib-elearning">
 
 
         <?php include "common/announcement.php"; ?>
 
         <!-- Start Intro Section -->
-        <section class="container card mt-3">
+        <section class="container card lv-hero mt-3">
             <div class="divider-new">
                 <h1 class="text-center mx-3 fw-light"><?php echo esc($pageShortTitle); ?></h1>
             </div>
@@ -2721,6 +2722,10 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
 
                     <!-- Delete account section -->
                     <div class="col-12 col-md-6 mt-4">
+                        <button type="button" class="btn btn-outline-secondary w-100 mb-3" data-mdb-modal-init
+                            data-mdb-toggle="modal" data-mdb-target="#LogOutModal">
+                            Log Out
+                        </button>
                         <button type="button" class="btn btn-danger w-100" data-mdb-modal-init data-mdb-toggle="modal"
                             data-mdb-target="#deleteAccountModal">
                             عايز أحذف حسابي
@@ -2783,15 +2788,16 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
         <?php include 'php/benefit-support.php'; ?>
 
         <!-- Start Contact Us Section -->
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/home/v2/cast-mina.webp?v=1" alt="" loading="lazy">
         <?php
         $stringForContactUs = "هل الصفحة دي ساعدتك إنك توصل بسرعة للحاجات اللي عايزها على الموقع؟ هل سهّلت عليك ترجع للصفحات اللي عجبتك؟ هل حمّستك تزور الموقع أكتر و تستفيد منه؟";
         include 'common/contact-us-form.php'; ?>
+        </div>
         <!-- End Contact Us Section-->
     </main>
 
-    <div>
-        <?php include("common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <!-- SCRIPTS -->
     <script type="module" src="https://madraset-elshamamsa.com/js/api/post-of-the-day.js"></script>
@@ -3125,21 +3131,6 @@ include $_SERVER['DOCUMENT_ROOT'] . "/common/library-store.php";
 
                     return false;
                 }
-                // 3 - Validate password is set
-                var password = document.getElementById('password').value;
-                isCorrect = validateString(password);
-                if (isCorrect != true) {
-                    //toastr.error("ال password لازم تكون على الأقل حرفين");
-                    accountFormToast.classList.add('d-none');
-                    accountFormToast.classList.remove('alert-info');
-                    accountFormToast.classList.remove('alert-success');
-                    accountFormToast.classList.add('alert-danger');
-                    accountFormToastMessage.innerHTML = '<span class="fw-bold text-large"><i class="fas fa-exclamation-triangle me-3"></i>' + 'ال password لازم تكون على الأقل حرفين' + '<span>';
-                    accountFormToast.classList.remove('d-none');
-
-                    return false;
-                }
-
                 // 4 - Validate date
                 var todayDate = new Date();
                 var date = new Date(document.getElementById('birthday').value);
