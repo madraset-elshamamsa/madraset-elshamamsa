@@ -155,8 +155,8 @@
     SetEnvIf Request_URI "^/api" IS_API_PRIVATE=1 IS_PRIVATE=1
 
     # Exception: known cacheable endpoints override the default
-    SetEnvIf Request_URI "^/api/endpoints/(announcement|new-articles|post-of-the-day)\.php$" IS_API_CACHEABLE=1
-    SetEnvIf Request_URI "^/api/endpoints/(announcement|new-articles|post-of-the-day)\.php$" !IS_API_PRIVATE !IS_PRIVATE
+    SetEnvIf Request_URI "^/api/endpoints/(announcement|new-articles|post-of-the-day|search-titles)\.php$" IS_API_CACHEABLE=1
+    SetEnvIf Request_URI "^/api/endpoints/(announcement|new-articles|post-of-the-day|search-titles)\.php$" !IS_API_PRIVATE !IS_PRIVATE
 
     # --- Step 2: Clear any previously set Cache-Control headers (from PHP, hosting, or earlier rules) ---
     # This ensures exactly ONE Cache-Control header is sent per /api response.
@@ -166,7 +166,7 @@
 
     # --- Step 3: Apply the correct header based on the mutually exclusive env flags ---
 
-    # Cacheable endpoints (announcement, new-articles, post-of-the-day)
+    # Cacheable endpoints (announcement, new-articles, post-of-the-day, search-titles)
     Header set Cache-Control "public, max-age=300, s-maxage=300" env=IS_API_CACHEABLE
 
     # All other /api routes: never cache

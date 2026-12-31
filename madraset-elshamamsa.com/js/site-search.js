@@ -37,15 +37,19 @@ function loadMatcher() {
     });
 }
 
-// The site writes العدرا while many people type العذراء.
-function prepare(text) {
-    return window.LocalSearch.prepare(text.replace(/عذراء/gu, 'عدرا'));
+// Titles use 0-9 while many Arabic keyboards type ٠-٩.
+// The site writes العدرا while many people type العذراء, so match it from the first letters.
+function prepare(input) {
+    const { text } = window.LocalSearch.prepare(input
+        .replace(/[٠-٩]/gu, digit => digit.charCodeAt(0) - 0x660)
+        .replace(/[۰-۹]/gu, digit => digit.charCodeAt(0) - 0x6f0));
+    return window.LocalSearch.prepare(text.replace(/ع[ذد]ر(اء?)?(?= |$)/gu, (word, ending) => ending ? 'عدرا' : 'عدر'));
 }
 
 const withoutArticle = text => text.replace(/^ال(?=\S{2})/u, '');
 
 async function load() {
-    const [response] = await Promise.all([fetch('/api/index.php/search-titles'), loadMatcher()]);
+    const [response] = await Promise.all([fetch('/api/endpoints/search-titles.php'), loadMatcher()]);
     if (!response.ok) throw new Error(`search-titles ${response.status}`);
     pages = (await response.json()).map(([title, url, library, detail, keywords]) => {
         const prepared = prepare(title);
@@ -67,7 +71,7 @@ function rank(page, query, tokens) {
     const typed = withoutArticle(query.text);
     if (title === typed) return 0;
     if (title.startsWith(typed)) return 1;
-    const startsIn = words => token => words.some(word => word.startsWith(token));
+    const startsIn = words => token => words.some(word => word.startsWith(token) || word.startsWith(withoutArticle(token)));
     if (tokens.every(startsIn(page.titleWords))) return 2;
     // Matches inside a word, in the unseen keywords or with a typo are noise until a real word is typed.
     if (query.text.length < 4) return null;

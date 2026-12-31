@@ -1,7 +1,7 @@
 <?php
 // Titles for the suggestions in the top bar search (js/site-search.js):
 // every published library page and eLearning lesson as [title, path, library, detail, keywords].
-include_once $_SERVER['DOCUMENT_ROOT'] . '/api/config.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/php/security_helpers/db.php';
 
 header('Content-Type: application/json; charset=utf-8');
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
@@ -32,7 +32,7 @@ function search_titles_text($value): string
 }
 
 try {
-    $db = connect();
+    $db = db()->getConnection();
     $titles = [];
     $add = static function ($title, $url, string $library, $detail = '', $keywords = '') use (&$titles): void {
         $title = search_titles_text($title);
@@ -61,7 +61,7 @@ try {
         $add($row['DateEbty'], '/Seneksar.php?q=' . (int) $row['ID'], 'السنكسار');
     }
 
-    header('Cache-Control: public, max-age=3600');
+    // Cached for five minutes: .htaccess sets the header for this path.
     echo json_encode($titles, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 } catch (Throwable $e) {
     error_log('Search titles failed: ' . $e->getMessage());
