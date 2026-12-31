@@ -33,8 +33,8 @@
     <link rel="stylesheet" href="/elearning/css/elearning-home.css?v=14" />
     <link rel="stylesheet" href="https://assets.madraset-elshamamsa.com/content/elearning/elearning-content.css" />
     <link rel="stylesheet" href="/elearning/css/elearning-staff.css?v=4" />
-    <link rel="stylesheet" href="/css/home-v2.css?v=3" />
-    <link rel="stylesheet" href="/elearning/css/elearning-home-v2.css?v=3" />
+    <link rel="stylesheet" href="/css/home-v2.css?v=4" />
+    <link rel="stylesheet" href="/elearning/css/elearning-home-v2.css?v=4" />
 </head>
 
 <?php $homeArt = "https://assets.madraset-elshamamsa.com/images/home/v2/"; ?>
