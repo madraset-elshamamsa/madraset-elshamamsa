@@ -1,8 +1,25 @@
 # Open-Source Readiness Decision
 
-> Last updated: 2026-07-21 | Status: Active decision
+> Last updated: 2026-12-31 | Status: Superseded. The repository is being published.
 
-## Decision
+## Current Decision (December 2026)
+
+The owner decided to publish this repository as it is, with its full history. Ask Zico was already published separately as `madraset-elshamamsa/ask-zico`.
+
+The blockers listed below from July 2026 were handled before publishing:
+
+- **Licensing:** `LICENSE` (MIT, code only), `CONTENT-LICENSE.md` (content all rights reserved, including names and logos), `SECURITY.md` and `CONTRIBUTING.md` were added.
+- **Secrets:** Gitleaks scanned the whole history, including every pull request ref. The only finding was an old database password, which was rotated before publishing. Hosting and storage credentials live only in GitHub environment secrets and the server's `secrets.php`.
+- **Quiz answer keys:** graded definitions and answer SQL moved to the private `madraset-elshamamsa/elearning-private` repository. The `private-data` CI job blocks new ones here.
+- **Legacy SQL:** the legacy mysqli queries now bind their values (`db_query()`).
+- **Deployment:** production deploys only from `main`, through the protected `production` environment.
+- **Risky changes:** `AGENTS.md` requires a code review and a crawl of the real pages before a risky PR is merged.
+
+Still open, and not blocking: a sample database for public contributors, the third-party license inventory for vendored frontend assets, and maintainer-specific default paths in some scripts.
+
+The July 2026 analysis is kept below for the record.
+
+## July 2026 Decision (superseded)
 
 Do **not** publish the complete Madraset El Shamamsa monorepo. Keep it private unless a future, concrete need justifies a separate reassessment.
 
