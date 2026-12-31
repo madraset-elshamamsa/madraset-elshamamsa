@@ -25,9 +25,10 @@ mysqli_close($db);
     ?>
     <title> <?php echo $pageTitle; ?> </title>
     <meta name="description" content=" <?php echo $pageDescription; ?> ">
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/general-v2-head.php'; ?>
 </head>
 
-<body>
+<body class="home-v2 lib-v2 gen-v2 lv-all">
     <header>
         <?php include("common/top-navbar.php"); ?>
     </header>
@@ -35,14 +36,14 @@ mysqli_close($db);
     <?php include("common/breadcrumb.php"); ?>
     <!-- End breadcrumb -->
 
-    <main>
+    <main class="gen-signup lib-elearning">
 
         <!-- Start announcement -->
         <?php include("common/announcement.php"); ?>
         <!-- End announcement -->
 
         <!-- Start Intro Section -->
-        <section class="container card mt-3">
+        <section class="container card lv-hero mt-3">
             <div class="divider-new">
                 <h1 class="text-center mx-3 fw-light"><?php echo $pageShortTitle; ?></h1>
             </div>
@@ -53,6 +54,8 @@ mysqli_close($db);
                     </p>
                 </div>
             </div>
+        </section>
+        <section class="container card gen-why">
             <div class="alert alert-warning my-2">
                 لو حضرتك عندك حساب، اعمل تسجيل دخول من
                 <a href="https://madraset-elshamamsa.com/login.php">هنا</a>
@@ -101,7 +104,7 @@ mysqli_close($db);
         </section>
         <!-- End Intro Section -->
 
-        <section class="container card my-1">
+        <section class="container card gen-form">
             <form id="saveForm" action="" enctype="multipart/form-data" method="post"
                 class="needs-validation col-12 col-md-6" novalidate>
                 <?php require_once 'php/security_helpers/csrf.php'; echo csrf_field('signup'); ?>
@@ -112,15 +115,16 @@ mysqli_close($db);
             </form>
         </section>
         <!-- Start Contact Us Section -->
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/home/v2/cast-mariam.webp?v=1" alt="" loading="lazy">
         <?php
         $stringForContactUs = "هل واجهتك أي مشاكل في عمل الحساب؟";
         include 'common/contact-us-form.php'; ?>
+        </div>
         <!-- End Contact Us Section-->
     </main>
 
-    <div>
-        <?php include("common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <!-- SCRIPTS -->
     <?php include 'common/script-includes.php'; ?>

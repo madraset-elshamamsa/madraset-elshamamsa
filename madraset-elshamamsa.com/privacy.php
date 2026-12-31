@@ -1,18 +1,29 @@
-<?php require_once __DIR__ . '/common/vite.php'; ?>
+<?php include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php'; ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/head-includes.php'; ?>
     <title>سياسة الخصوصية | مدرسة الشمامسة</title>
-    <?php vite_head_tags(); ?>
+    <?php
+    // For breadcrumb
+    $libraryContainer = ""; // Nesting level 1
+    $pageShortTitle = "سياسة الخصوصية"; // Nesting level 2
+    ?>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/general-v2-head.php'; ?>
 </head>
-<body>
-    <main class="container py-4">
-        <div class="row justify-content-center">
-            <article class="col-12 col-lg-8">
-                <a href="/">مدرسة الشمامسة</a>
-                <h1 class="my-3">سياسة الخصوصية</h1>
+<body class="home-v2 lib-v2 gen-v2 lv-all">
+    <header>
+        <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/top-navbar.php'; ?>
+    </header>
+    <main class="gen-privacy lib-elearning">
+        <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/breadcrumb.php'; ?>
+        <section class="container card lv-hero mt-1 mb-2">
+            <div class="divider-new">
+                <h1 class="mx-3">سياسة الخصوصية</h1>
+            </div>
+        </section>
+        <div class="container gen-paper">
+            <article class="gen-text">
                 <p class="text-muted">آخر تحديث: 28 ديسمبر 2026</p>
                 <p>في السياسة دي بنوضّح بنستخدم بياناتك إزّاي في موقع وتطبيق مدرسة الشمامسة التابعين لمدرسة شمامسة مار أفرام السرياني بكنيسة السيدة العذراء بالدقي.</p>
 
@@ -53,5 +64,9 @@
             </article>
         </div>
     </main>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
+
+    <!-- SCRIPTS -->
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
 </body>
 </html>

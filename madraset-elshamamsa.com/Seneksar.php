@@ -51,14 +51,15 @@
     </style>
     <link rel="stylesheet" href="/css/coptic-font.css?v=1">
 
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/general-v2-head.php'; ?>
 </head>
 
-<body onload="initializePage();">
+<body class="home-v2 lib-v2 gen-v2 lv-all" onload="initializePage();">
     <header>
         <?php include("common/top-navbar.php"); ?>
     </header>
 
-    <main>
+    <main class="gen-sen lib-tari5">
         <!-- Start breadcrumb -->
         <?php include("common/breadcrumb.php"); ?>
         <!-- End breadcrumb -->
@@ -68,7 +69,7 @@
         <!-- End announcement -->
 
         <!-- Start title and description -->
-        <section class="container card mt-1 mb-2 pb-2">
+        <section class="container card lv-hero mt-1 mb-2 pb-2">
             <div class="divider-new">
                 <h1 class="text-center mx-3 fw-light"><?php echo $pageShortTitle; ?></h1>
             </div>
@@ -86,7 +87,7 @@
             </div>
         </section>
 
-        <div class="container bg-white py-3">
+        <div class="container gen-paper">
             <div class="bg-light d-flex justify-content-between align-items-center py-3">
                 <button class="btn btn-xs btn-info btn-rounded" onclick="goToOffset(-1);" aria-label="اليوم السابق"><i
                         class="mx-1 fas fa-angle-double-right"></i></button>
@@ -233,6 +234,8 @@
         </div>
 
         <!-- Start Contact Us Section -->
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/library/v2/cast-kiro.webp?v=1" alt="" loading="lazy">
         <?php
         $stringForContactUs = "إيه رأيك في الصفحة دي و فكرتها؟ هل طريقة عرض السنكسار كده أسهل في القراية و المتابعة؟ هل الصور و المواد الإضافية من الموقع مفيدة لفهم السنكسار؟ ...";
         include 'common/contact-us-form.php'; ?>
@@ -240,9 +243,7 @@
         <!-- End Contact Us Section-->
     </main>
 
-    <div>
-        <?php include("common/footer.php"); ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <!-- Trophy Modals -->
     <?php

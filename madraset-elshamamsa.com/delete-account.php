@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/common/vite.php';
+include $_SERVER['DOCUMENT_ROOT'] . '/common/common-start.php';
 $accountSettings = '/myAccount.php?q=myInformation';
 $loginUrl = '/login.php?redirect=' . rawurlencode($accountSettings);
 $requestEmail = 'mailto:contactus@madraset-elshamamsa.com?subject=' . rawurlencode('طلب حذف حساب مدرسة الشمامسة');
@@ -7,17 +7,28 @@ $requestEmail = 'mailto:contactus@madraset-elshamamsa.com?subject=' . rawurlenco
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/head-includes.php'; ?>
     <title>حذف الحساب | مدرسة الشمامسة</title>
-    <?php vite_head_tags(); ?>
+    <?php
+    // For breadcrumb
+    $libraryContainer = ""; // Nesting level 1
+    $pageShortTitle = "حذف الحساب"; // Nesting level 2
+    ?>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/general-v2-head.php'; ?>
 </head>
-<body>
-    <main class="container py-4">
-        <div class="row justify-content-center">
-            <article class="col-12 col-lg-8">
-                <a href="/">مدرسة الشمامسة</a>
-                <h1 class="my-3">حذف حسابك في مدرسة الشمامسة</h1>
+<body class="home-v2 lib-v2 gen-v2 lv-all">
+    <header>
+        <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/top-navbar.php'; ?>
+    </header>
+    <main class="gen-delete lib-elearning">
+        <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/breadcrumb.php'; ?>
+        <section class="container card lv-hero mt-1 mb-2">
+            <div class="divider-new">
+                <h1 class="mx-3">حذف حسابك في مدرسة الشمامسة</h1>
+            </div>
+        </section>
+        <div class="container gen-paper">
+            <article class="gen-text">
 
                 <h2 class="h4 mt-4">لو تقدر تدخل على حسابك</h2>
                 <p>افتح «حسابي»، وبعدها «بياناتي». اختار «عايز أحذف حسابي» وأكّد الحذف بكلمة المرور.</p>
@@ -33,5 +44,9 @@ $requestEmail = 'mailto:contactus@madraset-elshamamsa.com?subject=' . rawurlenco
             </article>
         </div>
     </main>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
+
+    <!-- SCRIPTS -->
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
 </body>
 </html>

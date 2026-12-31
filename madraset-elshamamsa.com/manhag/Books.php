@@ -78,15 +78,16 @@
             margin: 0 -20px;
         }
     </style>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/general-v2-head.php'; ?>
 </head>
 
-<body>
+<body class="home-v2 lib-v2 gen-v2 lv-all">
 
     <header>
         <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/top-navbar.php'; ?>
     </header>
 
-    <main>
+    <main class="gen-books lib-kotob">
         <!-- Start breadcrumb -->
         <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/breadcrumb.php'; ?>
         <!-- End breadcrumb -->
@@ -97,7 +98,7 @@
 
 
         <!-- Start title and description -->
-        <section class="container card mt-1 mb-2">
+        <section class="container card lv-hero mt-1 mb-2">
             <div class="divider-new">
                 <h1 class="text-center mx-3 fw-light"><?php echo $pageShortTitle; ?></h1>
             </div>
@@ -585,6 +586,8 @@
         </div>
 
         <!-- Start Contact Us Section -->
+        <div class="h2-contact">
+            <img class="h2-contact-kid" src="https://assets.madraset-elshamamsa.com/images/library/v2/cast-fady.webp?v=1" alt="" loading="lazy">
         <?php
         $stringForContactUs = "إيه رأيك في المناهج و طريقة كتابتها؟ هل مناسبة لكل مرحلة عمرية و شيّقة و مفيدة للتعليم؟ ...";
         require $_SERVER['DOCUMENT_ROOT'] . '/common/contact-us-form.php'; ?>
@@ -592,9 +595,7 @@
         <!-- End Contact Us Section-->
 
     </main>
-    <div>
-        <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/footer.php'; ?>
-    </div>
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-footer.php'; ?>
 
     <!-- SCRIPTS -->
     <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/script-includes.php'; ?>
