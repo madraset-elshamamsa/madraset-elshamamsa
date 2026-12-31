@@ -18,7 +18,7 @@ if ($pwaProjectHome) {
     <!-- End Generic parts -->
 
     <!-- Specific parts -->
-    <link rel="stylesheet" href="https://madraset-elshamamsa.com/css/home-v2.css?v=3">
+    <link rel="stylesheet" href="https://madraset-elshamamsa.com/css/home-v2.css?v=4">
     <?php
     $pageTitle = "الصفحة الرئيسية | مدرسة الشمامسة | كنيسة السيدة العذراء بالدقي";
     echo '<title>' . $pageTitle . '</title>';

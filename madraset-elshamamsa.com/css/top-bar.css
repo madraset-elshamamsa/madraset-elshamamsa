@@ -1,0 +1,31 @@
+/* Top bar and breadcrumb of every page (linked from common/top-navbar.php).
+ * MDB only offers a flat bar; the menus, links and ids are untouched. */
+@font-face {
+    font-family: "Baloo Bhaijaan 2";
+    src: url("https://madraset-elshamamsa.com/elearning/kids-lessons/fonts/baloo-bhaijaan-2-arabic-800.woff2") format("woff2");
+    font-weight: 800;
+    font-display: swap;
+}
+:root { --tb-text: #2b2346; --tb-muted: #5d5878; --tb-card: #fff; --tb-edge: #2b2346; --tb-navy: #243a51; }
+[data-mdb-theme="dark"]:root { --tb-text: #f4f1ff; --tb-muted: #b9b4d6; --tb-card: #2a2740; --tb-edge: #0e0c18; }
+
+:root .fixed-top > .navbar { padding-inline: 12px; background: var(--tb-card) !important; border: 2.5px solid var(--tb-edge); border-width: 0 2.5px; box-shadow: none; }
+:root .fixed-top .navbar-brand { font-family: "Baloo Bhaijaan 2", Cairo, sans-serif; font-weight: 700; color: var(--tb-text) !important; }
+:root .fixed-top .navbar-brand img { margin-inline-end: 8px; border-radius: 10px; }
+:root #primary-nav > .navbar { padding: 0; background: var(--tb-navy) !important; border: 2.5px solid var(--tb-edge); border-top: 0; border-radius: 0 0 22px 22px; box-shadow: 0 6px 14px rgb(20 20 50 / .16); }
+:root #primary-nav .nav-item { border: 0 !important; }
+:root #primary-nav .nav-item + .nav-item { border-inline-start: 1.5px solid rgb(255 255 255 / .2) !important; }
+:root #primary-nav .nav-link { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; background: transparent !important; font-weight: 700; }
+:root #primary-nav .nav-link .h5 { margin: 0 !important; font-weight: 700; }
+:root #primary-nav .nav-link i { color: #ffc83d; }
+:root #primary-nav .nav-link:is(:hover, :focus-visible, .show) { background: rgb(255 255 255 / .14) !important; }
+:root #primary-nav .nav-item:first-child .nav-link { border-end-start-radius: 19px; }
+:root #primary-nav .nav-item:last-child .nav-link { border-end-end-radius: 19px; }
+:root .fixed-top .dropdown-menu { padding: 8px; border: 2.5px solid var(--tb-edge); border-radius: 18px; background: var(--tb-card); }
+:root .fixed-top .dropdown-item { padding: 9px 14px; border-radius: 12px !important; font-weight: 600; color: var(--tb-text); }
+:root .fixed-top .dropdown-item:hover { background: color-mix(in srgb, #ffc83d 28%, var(--tb-card)); color: var(--tb-text); }
+:root #breadcrumb { margin-top: 104px; }
+:root #breadcrumb > .navbar { padding: 6px 12px !important; background: transparent !important; box-shadow: none; }
+:root #breadcrumb :is(a, .breadcrumb-item) { color: var(--tb-muted) !important; }
+:root #breadcrumb .breadcrumb, :root #breadcrumb .breadcrumb-item { background: transparent !important; }
+[data-mdb-theme="dark"]:root #breadcrumb > .navbar { border: 0 !important; }
