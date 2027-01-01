@@ -17,9 +17,8 @@
 
     /*** Navigations suggestions ***/
     $cat = $row['Category'];
-    $sql = 'SELECT * FROM VerseWithExplanation WHERE NOT ID = ? AND Category = ? ORDER BY RAND()';
-    $sqlParams = [$verseId, $cat];
-    $resultNavigationCategory = db_query($db, $sql, $sqlParams);
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+    $suggestions = unread_for_article($db, 'verses', (int) $verseId);
 
     // Disconnect to DB
     mysqli_close($db);

@@ -1,11 +1,9 @@
 // Puts pages the visitor has not opened yet in the suggestion lists printed by
 // /common/unread-suggestions.php. Uses only the reading history kept on this device.
 (() => {
-    const cardLink = card => card.querySelector('a.btn-block[href]');
     const cardKey = card => {
-        const link = cardLink(card);
-        // Some stored links are http:// or www., so compare paths only.
-        return link ? new URL(link.href, location.origin).pathname : null;
+        const link = card.querySelector('a.btn-block[href]');
+        return link ? window.RecentReadingHistory.linkKey(link.href) : null;
     };
 
     function prepare(card) {
@@ -20,9 +18,9 @@
 
     function refresh(root = document) {
         const history = window.RecentReadingHistory;
-        if (!history?.lastReads) return;
+        if (!history?.linkKey) return;
         const reads = history.lastReads();
-        const used = new Set([location.pathname]);
+        const used = new Set([history.linkKey(location.href)]);
 
         for (const list of root.querySelectorAll('[data-unread-list]')) {
             const shown = [...list.children].filter(child => child.localName !== 'template');

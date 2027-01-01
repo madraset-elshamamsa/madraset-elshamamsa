@@ -26,17 +26,7 @@ if ($countNavVerse > 0 || $countNavCartoon > 0) // There are navigation options
     if ($countNavVerse > 0) {
         echo '<hr>
         <h1 class="mt-5 mb-3 h3"><i class="fas fa-praying-hands me-2"></i>تأملات على آيات السفر</h1>';
-        echo '<div class="row row-cols-1 row-cols-md-3 gx-0 card-group">';
-        $i = 0;
-        while ($rowEntry = $resultNavigationVerse->fetch_assoc()) {
-            // Display vertical column
-            require($_SERVER['DOCUMENT_ROOT'] . "/cards/verse-nav-entry.php");
-
-            $i++;
-            if ($i == 3)
-                break;
-        }
-        echo '</div>';
+        unread_render(['card' => 'verse-nav-entry', 'near' => $resultNavigationVerse->fetch_all(MYSQLI_ASSOC), 'other' => []]);
         if ($countNavVerse > 3) // There are similar mola5ast
         {
             echo '<a class="my-3 btn btn-info bg-info bg-gradient btn-rounded btn-lg btn-block lift-landkit" href="https://madraset-elshamamsa.com/verseOfTheDay.php?q=' . $cat . '">تأملات تانية</a>';
@@ -45,17 +35,7 @@ if ($countNavVerse > 0 || $countNavCartoon > 0) // There are navigation options
     if ($countNavCartoon > 0) {
         echo '<hr>
         <h1 class="mt-5 mb-3 h3"><i class="fas fa-video me-2"></i>كارتون على أحداث السفر</h1>';
-        echo '<div class="row row-cols-1 row-cols-md-3 gx-0 card-group">';
-        $i = 0;
-        while ($rowEntry = $resultNavigationCartoon->fetch_assoc()) {
-            // Display vertical column
-            require($_SERVER['DOCUMENT_ROOT'] . "/cards/cartoon-nav-entry.php");
-
-            $i++;
-            if ($i == 3)
-                break;
-        }
-        echo '</div>';
+        unread_render(['card' => 'cartoon-nav-entry', 'near' => $resultNavigationCartoon->fetch_all(MYSQLI_ASSOC), 'other' => []]);
         if ($countNavCartoon > 3) // There are similar mola5ast
         {
             echo '<a class="my-3 btn btn-warning bg-cartoon-light bg-gradient btn-rounded btn-lg btn-block lift-landkit" href="https://madraset-elshamamsa.com/articles/html/Cartoon.php?q=' . $cat . '">كارتون تاني</a>';

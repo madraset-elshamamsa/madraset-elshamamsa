@@ -370,7 +370,9 @@ if ($journeyConfig) {
                 'lessons' => $journeyLessons,
             ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
         </script>
-        <script src="/elearning/js/elearning-journey.js?v=4"></script>
+        <?php // This view has no top navbar, which loads the reading history on the other pages. ?>
+        <script src="/js/recent-history.js?v=<?= hash_file('sha256', $_SERVER['DOCUMENT_ROOT'] . '/js/recent-history.js') ?>"></script>
+        <script src="/elearning/js/elearning-journey.js?v=5"></script>
     <?php else: ?>
         <script>
             window.ElearningPage = <?php echo json_encode(['type' => 'course', 'courseId' => $courseId], JSON_UNESCAPED_SLASHES); ?>;

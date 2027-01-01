@@ -116,6 +116,13 @@ $copticPassageIndex = json_decode(file_get_contents(__DIR__ . '/php/coptic-searc
             echo '
                 </div>
             </div>';
+        } elseif (!empty($suggestions['near'])) {
+            echo '
+            <div class="container bg-light py-3 my-5">
+                <h2 class="fw-light">الدرس القادم</h2>';
+            unread_render($suggestions, 1, 'card p-2 bg-white');
+            echo '
+            </div>';
         }
         ?>
         <!-- End next lesson section -->

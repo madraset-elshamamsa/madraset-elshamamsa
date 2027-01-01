@@ -5,6 +5,7 @@
     const readsKey = prefix + 'reads';
     const limit = 100;
     const article = /^\/(?:al7an\/php|articles\/(?:Al7an|AqwalAba2|Cartoon|Coptic|Ketab|Ma3lomat|Taqs|Tari5Kenisa|wa3zat))(?:\/[\w-]+)*\/[\w.-]+\.php$/u;
+    const suggested = /^\/(?:generateVerse|elearning\/Lessons\/reader)\.php\?id=\d+$/;
     const libraries = new Set([
         '/al7an/', '/elearning/', '/manhag/Books.php',
         '/articles/html/Al7an.php', '/articles/html/Taqs.php', '/articles/html/Coptic.php',
@@ -81,17 +82,27 @@
         return [...newest.values()].slice(0, limit);
     }
 
-    // Every article ever opened, without the 100-page limit of the visible list:
-    // path => last visit. Suggestions use it to leave out pages already read.
+    function isContent(key) {
+        return article.test(key) || suggested.test(key);
+    }
+
+    // The key a link has in lastReads(). Some stored links are http:// or www., so the host is ignored.
+    function linkKey(href) {
+        const url = new URL(href, location.origin);
+        return normalizeURL(url.pathname + url.search) ?? url.pathname;
+    }
+
+    // Every article, hymn, verse and lesson ever opened, without the 100-page limit of the
+    // visible list: page => last visit. Suggestions use it to leave out pages already read.
     function lastReads() {
         const reads = new Map();
         try {
             for (const [key, visited] of Object.entries(JSON.parse(localStorage.getItem(readsKey)) ?? {})) {
-                if (article.test(key) && Number.isSafeInteger(visited)) reads.set(key, visited);
+                if (isContent(key) && Number.isSafeInteger(visited)) reads.set(key, visited);
             }
         } catch { /* Unavailable or edited storage: fall back to the visible list. */ }
         for (const row of read()) {
-            if (article.test(row.key)) reads.set(row.key, Math.max(row.visited, reads.get(row.key) ?? 0));
+            if (isContent(row.key)) reads.set(row.key, Math.max(row.visited, reads.get(row.key) ?? 0));
         }
         return reads;
     }
@@ -157,5 +168,5 @@
     window.addEventListener('storage', event => {
         if (event.key === null || event.key?.startsWith(prefix)) changed();
     });
-    window.RecentReadingHistory = { normalizeURL, list, lastReads, record, clear, importCached, get persistent() { return persistent; } };
+    window.RecentReadingHistory = { normalizeURL, linkKey, list, lastReads, record, clear, importCached, get persistent() { return persistent; } };
 })();
