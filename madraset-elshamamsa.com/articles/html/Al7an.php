@@ -33,8 +33,6 @@
     <!-- Image -->
     <meta property="og:image" content="https://assets.madraset-elshamamsa.com/images/Al7anMusic.jpg" />
 
-    <link href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" rel="stylesheet">
-
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-head.php'; ?>
 </head>
 
@@ -209,10 +207,8 @@
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js?v=<?php echo @filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/validate-forms.js'); ?>"></script>
     <script src="/js/search-engine.js?v=2"></script>
 
-    <!-- MDBootstrap Datatables  -->
-    <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
 
-    <script type="module" src="/js/article-library-search.js"></script>
+    <script type="module" src="/js/article-library-search.js?v=6"></script>
 
 </body>
 
