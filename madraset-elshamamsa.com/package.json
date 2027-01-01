@@ -18,12 +18,12 @@
   },
   "devDependencies": {
     "@fullhuman/postcss-purgecss": "8.0.0",
-    "@playwright/test": "1.62.1",
+    "@playwright/test": "1.66.1",
     "glob-all": "3.3.1",
-    "rolldown": "1.2.4",
+    "rolldown": "1.5.1",
     "vite": "8.4.6",
-    "vite-imagetools": "12.0.0",
+    "vite-imagetools": "12.0.2",
     "workbox-build": "7.4.1",
-    "workbox-precaching": "7.4.0"
+    "workbox-precaching": "7.4.1"
   }
 }
