@@ -125,7 +125,7 @@
         if (!window.ElearningApi) return;
         window.ElearningApi.loadSession().then(function (session) {
             if (!session.authenticated) {
-                applyProgress([], []);
+                applyProgress([], [], true);
                 return null;
             }
             return window.ElearningApi.getJson('/api/index.php/elearning/progress?course_id=' + page.courseId)
@@ -138,12 +138,17 @@
         });
     }
 
-    function applyProgress(completedIds, inProgressIds) {
+    function applyProgress(completedIds, inProgressIds, guest) {
         var completed = new Set(completedIds.map(Number));
         var inProgress = new Set(inProgressIds.map(Number));
         var stops = Array.from(root.querySelectorAll('.el-journey-stop'));
+        var history = window.RecentReadingHistory;
+        // Without an account, suggest the first lesson not opened on this device.
+        var opened = guest && history?.linkKey ? history.lastReads() : new Map();
         var recommendedStop = stops.find(function (stop) {
             return inProgress.has(Number(stop.dataset.lessonId));
+        }) || stops.find(function (stop) {
+            return !completed.has(Number(stop.dataset.lessonId)) && !(opened.size && opened.has(history.linkKey(stop.href)));
         }) || stops.find(function (stop) {
             return !completed.has(Number(stop.dataset.lessonId));
         });

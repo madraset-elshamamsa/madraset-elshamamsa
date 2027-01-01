@@ -10,6 +10,9 @@ require $_SERVER['DOCUMENT_ROOT'] .  '/php/search-engine.php';
 $sql = "SELECT * FROM Al7an WHERE toPublish = 1 ORDER BY RAND()";
 $resultAl7an = mysqli_query($db, $sql);
 
+require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+$suggestions = unread_for_library($db, 'al7an');
+
 // Check latest la7n data
 $sql = "SELECT * FROM Al7an WHERE toPublish = 1 ORDER BY publishDate DESC";
 $resultLa7nRecent = mysqli_query($db, $sql);

@@ -52,6 +52,9 @@
     $result = db_query($db, $sql, $sqlParams);
     $rowVerse = mysqli_fetch_array($result,MYSQLI_ASSOC);    
     
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+    $suggestions = unread_for_library($db, 'verses');
+
     // For async loading of images
     $comingFromTaqsLib = true;
 

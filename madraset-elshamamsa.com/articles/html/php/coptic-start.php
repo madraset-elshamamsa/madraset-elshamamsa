@@ -37,6 +37,9 @@
     if($userLoggedIn == 0)
     {
         $userID = -1;
+        // Without an account, the next lesson is the first one not opened on this device.
+        require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+        $suggestions = unread_next_in_series($db, 'coptic');
     }
     else
     {

@@ -21,8 +21,7 @@ $cat = $pieces[0];
 $sql = 'SELECT * FROM VerseWithExplanation WHERE Shahed REGEXP ? ORDER BY publishDate DESC';
 $sqlParams = [$cat . ' [0-9]+.*'];
 $resultNavigationVerse = db_query($db, $sql, $sqlParams);
-$sql = 'SELECT * FROM BibleCartoon WHERE Shahed REGEXP ?'
-    . (empty($pwaRenderingPublicCopy) ? '' : ' AND toPublish = 1') . ' ORDER BY publishDate DESC';
+$sql = 'SELECT * FROM BibleCartoon WHERE Shahed REGEXP ? AND toPublish = 1 ORDER BY publishDate DESC';
 $resultNavigationCartoon = db_query($db, $sql, [$cat . ' [0-9]+.*']);
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';

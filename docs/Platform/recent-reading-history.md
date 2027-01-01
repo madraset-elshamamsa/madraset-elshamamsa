@@ -46,13 +46,16 @@ is unavailable. Visits in embedded preview frames are excluded.
 
 ## Unread suggestions
 
-`shamamsa-recent-reading-v1:reads` keeps the path and last visit of every article ever
-opened, without the 100-page limit of the visible list. **مسح السجل** clears it
+`shamamsa-recent-reading-v1:reads` keeps the path and last visit of every article,
+hymn, verse and eLearning lesson ever opened, without the 100-page limit of the visible list. **مسح السجل** clears it
 too. [`common/unread-suggestions.php`](../../madraset-elshamamsa.com/common/unread-suggestions.php)
 prints the suggested cards of a library with spare ones in inert templates, and
 [`js/unread-suggestions.js`](../../madraset-elshamamsa.com/js/unread-suggestions.js)
 replaces the pages already opened. When everything is read, the pages opened
 longest ago return. Nothing is sent to the server.
+
+eLearning visitors without an account start at the first lesson not opened on
+the device. Signed-in learners keep their saved progress.
 
 ## Offline availability
 

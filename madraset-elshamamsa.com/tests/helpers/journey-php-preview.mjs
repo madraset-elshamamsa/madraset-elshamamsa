@@ -9,10 +9,11 @@ const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export async function startJourneyPhpPreview() {
   const php = process.env.PHP_BINARY || 'php';
   const root = await mkdtemp(path.join(tmpdir(), 'journey-php-'));
-  for (const dir of ['elearning/_templates', 'elearning/journeys', 'elearning/Lessons', 'common']) {
+  for (const dir of ['elearning/_templates', 'elearning/journeys', 'elearning/Lessons', 'common', 'js']) {
     await mkdir(path.join(root, dir), { recursive: true });
   }
-  for (const relative of ['elearning/_templates/course.php', 'elearning/lesson-routing.php', 'elearning/journeys/course-journeys.php']) {
+  for (const relative of ['elearning/_templates/course.php', 'elearning/lesson-routing.php', 'elearning/journeys/course-journeys.php',
+    'js/recent-history.js']) {
     await copyFile(path.join(site, relative), path.join(root, relative));
   }
   await copyFile(path.join(site, 'tests/helpers/journey-php-fixture.php'), path.join(root, 'elearning/elearning-start.php'));

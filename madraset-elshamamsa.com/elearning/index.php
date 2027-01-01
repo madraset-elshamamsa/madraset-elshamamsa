@@ -79,7 +79,7 @@
     <script src="/elearning/js/elearning-staff.js?v=17"></script>
     <script src="/elearning/js/elearning-device-preferences.js?v=1"></script>
     <script src="/elearning/js/learner-preferences.js?v=3"></script>
-    <script src="/elearning/js/elearning-home.js?v=12"></script>
+    <script src="/elearning/js/elearning-home.js?v=13"></script>
     <script src="/elearning/js/elearning-dashboard.js?v=9"></script>
     <script src="/elearning/js/elearning-search.js?v=8"></script>
 </body>

@@ -189,6 +189,14 @@
         }
         status(data.authenticated && !data.storage_available ? 'اختيار المستوى وإنجازاته مش متاحين للحفظ دلوقتي. تقدر تتعلّم، وتقدّم دروسك محفوظ.' : (data.home_stage === selectedStage ? 'ده مستواك. تقدر تستكشف أي محطة تانية في أي وقت.' : 'بتستكشف ' + stage.level_label + ' — كل الدروس المنشورة متاحة ليك.'));
     }
+    // Without an account there is no saved progress, so start at the first lesson not opened on this device.
+    function skipOpenedLessons() {
+        const history = window.RecentReadingHistory;
+        if (data.authenticated || !history?.linkKey) return;
+        const reads = history.lastReads();
+        const next = data.lessons.find(lesson => safeHref(lesson.href) && !reads.has(history.linkKey(lesson.href)));
+        if (next) data.resume_lesson_id = next.id;
+    }
     async function load(stage, material) {
         if (saving) return;
         const request = ++generation;
@@ -202,7 +210,7 @@
         try {
             const result = await api.getJson('/api/index.php/elearning/journey?' + params);
             if (request !== generation) return;
-            data = result; render();
+            data = result; skipOpenedLessons(); render();
         } catch (error) {
             if (request !== generation) return;
             if (data) get('home-stage-select').value = data.selected_stage;
@@ -302,6 +310,7 @@
             lessons: data.lessons.map(lesson => Object.assign({}, lesson, { status: 'available' })),
             resume_lesson_id: data.lessons[0]?.id || null
         });
+        skipOpenedLessons();
         render();
     });
     document.addEventListener('elearning:enrollments', async event => {
