@@ -136,6 +136,10 @@
     Header always merge Vary "X-PWA-Navigation" env=IS_HOME
     Header always set Cache-Control "public, no-cache, max-age=0, must-revalidate" env=IS_PWA_HOME
 
+    # Never store an error for these pages: the one-year rule above would keep a short
+    # host failure in Cloudflare long after the page works again.
+    Header always set Cache-Control "no-store" "expr=-n reqenv('IS_SSG') && %{REQUEST_STATUS} -ge 400"
+
     # Preserve the PHP publication contract. Static shell files also revalidate
     # at the origin when opened outside the revisioned worker precache.
     SetEnvIf Request_URI "^/pwa/(offline\.html|client\.js|reader\.css)$" IS_PWA_SHELL=1
