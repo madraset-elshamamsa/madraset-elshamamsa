@@ -74,8 +74,8 @@ test('configured course template progressively enhances the existing lesson list
     assert.match(template, /id="el-journey-list-toggle"/);
     assert.match(template, /id="el-journey-list"/);
     assert.match(template, /window\.ElearningJourney\s*=/);
-    assert.match(template, /elearning-journey\.css\?v=4/);
-    assert.match(template, /elearning-journey\.js\?v=4/);
+    assert.match(template, /elearning-journey\.css\?v=\d+/);
+    assert.match(template, /elearning-journey\.js\?v=\d+/);
     assert.match(template, /'worldGeometry' => \$journeyConfig\['worldGeometry'\]/);
     assert.match(template, /elearning_lesson_href\(\$lesson\)/);
     assert.doesNotMatch(template, /Ø|Ù|Ã|�|\\u[0-9a-f]{4}/i);

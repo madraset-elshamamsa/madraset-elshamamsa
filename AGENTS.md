@@ -96,7 +96,7 @@ Treat these as review-first areas:
   3. Exercise every changed endpoint that a page crawl can't reach (likes, shares, search, forms) with real requests, including a signed-in one where the endpoint needs it.
   4. Post the review result, the crawl summary and the endpoint checks in the PR description.
   Cloud sessions have no copy of the database: run steps 2 and 3 on the owner's PC through Remote Control. A test database you build yourself does not count, because it misses real data and pages.
-- Identify the owning subsystem before editing.
+- Identify the owning subsystem before editing. The modules, and what each may use, are in `architecture/modules.json`; `node scripts/ci/check-module-boundaries.mjs` checks them (see `docs/about/modules.md`).
 - Keep changes scoped; avoid broad cleanup passes unless explicitly requested.
 - Do not mass-edit binary or media-heavy folders blindly.
 - Do not edit `node_modules/`.

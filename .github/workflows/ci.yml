@@ -20,6 +20,27 @@ jobs:
       - name: Check tracked files
         run: bash scripts/ci/check-private-data.sh
 
+  modules:
+    name: Module boundaries and eLearning tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Check module boundaries
+        run: node scripts/ci/check-module-boundaries.mjs
+      - name: Run PHP tests
+        run: |
+          for test_file in tests/*.php madraset-elshamamsa.com/tests/*.test.php; do
+            echo "== $test_file"
+            php "$test_file"
+          done
+      # The other elearning-*.test.mjs files drive a browser and are run locally.
+      - name: Run eLearning contract tests
+        working-directory: madraset-elshamamsa.com
+        run: node --test tests/elearning-gamification-contract.test.mjs tests/elearning-journey.test.mjs
+
   changes:
     name: Classify changed files
     runs-on: ubuntu-latest

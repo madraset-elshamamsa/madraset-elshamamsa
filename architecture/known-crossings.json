@@ -1,0 +1,16 @@
+[
+  "al7an/php/library-search-record.php includes elearning/legacy-coptic-converter.php",
+  "articles/html/Coptic.php includes elearning/legacy-coptic-converter.php",
+  "common/common-start.php reads BasicInfo",
+  "common/common-start.php reads SocialMediaPosts",
+  "common/footer.php includes pwa/public-routes.php",
+  "common/top-navbar.php includes pwa/reading-copy.php",
+  "index.php includes pwa/reading-copy.php",
+  "myAccount.php includes php/benefit-support.php",
+  "php/contact_form_limit.php includes php/assistant_security.php",
+  "php/myaccount-start.php reads QuestionsAnswers",
+  "php/security_helpers/SessionManager.php reads sessions",
+  "php/security_helpers/SessionManager.php writes sessions",
+  "pwa/daily-page.php includes php/page-of-the-day-start.php",
+  "verseOfTheDay/verse-of-the-day-start.php reads PostOfTheDay"
+]
