@@ -17,24 +17,11 @@ $articleData = mysqli_fetch_array($result, MYSQLI_ASSOC);
 
 /*** Navigations suggestions ***/
 $cat = $articleData['Category'];
-$sql = 'SELECT * FROM KotobWTa2amolat WHERE toPublish = 1 AND NOT KetabID = ? AND Category = ? ORDER BY isRecommended DESC, publishDate DESC';
-$sqlParams = [$ketabId, $cat];
-$resultNavigationCategory = db_query($db, $sql, $sqlParams);
+require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+$suggestions = unread_for_article($db, 'kotob', (int) $ketabId);
 
 $authorsObject = json_decode($articleData["KetabAuthor"]);
 $authorsText = $authorsObject->{'author'};
-$authorConditions = [];
-$authorParams = [];
-foreach ($authorsText as $authorName) {
-    $authorConditions[] = 'KetabAuthor LIKE ?';
-    $authorParams[] = '%' . $authorName . '%';
-}
-$strAuthorCheck = $authorConditions ? implode(' OR ', $authorConditions) : '0';
-
-$wa3ez = $articleData['KetabAuthor'];
-$sql = 'SELECT * FROM KotobWTa2amolat WHERE toPublish = 1 AND NOT KetabID = ? AND (' . $strAuthorCheck . ') ORDER BY isRecommended DESC, publishDate DESC';
-$sqlParams = array_merge([$ketabId], $authorParams);
-$resultNavigationAuthor = db_query($db, $sql, $sqlParams);
 
 /*****************************/
 // 2 - Check number of people who liked ... and did the user like it or not?

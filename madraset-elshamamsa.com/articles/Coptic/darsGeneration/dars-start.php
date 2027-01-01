@@ -17,9 +17,8 @@ if ($count != 1)
 $articleData = mysqli_fetch_array($result, MYSQLI_ASSOC);
 
 /*** Navigations suggestions ***/
-$sql = 'SELECT * FROM CopticLessons WHERE toPublish = 1 AND DarsOrder > ? ORDER BY DarsOrder ASC';
-$sqlParams = [$articleData['DarsOrder']];
-$resultNavigationCategory = db_query($db, $sql, $sqlParams);
+require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+$suggestions = unread_next_in_series($db, 'coptic', (int) $darsId);
 
 /*****************************/
 // 2 - Check number of people who liked ... and did the user like it or not?

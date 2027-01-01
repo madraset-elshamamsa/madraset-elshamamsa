@@ -18,9 +18,8 @@ $articleData = mysqli_fetch_array($result, MYSQLI_ASSOC);
 
 /*** Navigations suggestions ***/
 $cat = $articleData['Category'];
-$sql = 'SELECT * FROM TaqsArticles WHERE ToPublish = 1 AND NOT ID = ? AND Category = ? ORDER BY PublishDate DESC';
-$sqlParams = [$articleId, $cat];
-$resultNavigation = db_query($db, $sql, $sqlParams);
+require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+$suggestions = unread_for_article($db, 'taqs', (int) $articleId);
 
 /*****************************/
 // 2 - Check number of people who liked ... and did the user like it or not?

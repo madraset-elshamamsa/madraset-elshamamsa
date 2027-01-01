@@ -4,7 +4,7 @@ if (!isset($cartoonData))
 ?>
 
 <?php
-$countNav = mysqli_num_rows($resultNavigation);
+$countNav = count($suggestions['near']) + count($suggestions['other']);
 
 if ($countNav > 0) // There are similar cartoons
 {
@@ -22,17 +22,7 @@ if ($countNav > 0) // There are similar cartoons
                         <div class="accordion-body accordion-Navigation">
             ';
 
-    echo '<div class="row row-cols-1 row-cols-md-3 gx-0 card-group">';
-    $i = 0;
-    while ($rowEntry = $resultNavigation->fetch_assoc()) {
-        // Display vertical column
-        require($_SERVER['DOCUMENT_ROOT'] . "/cards/cartoon-nav-entry.php");
-
-        $i++;
-        if ($i == 3)
-            break;
-    }
-    echo '</div>';
+    unread_render($suggestions);
     echo '
                         </div>
                     </div>

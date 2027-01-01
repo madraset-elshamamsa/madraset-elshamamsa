@@ -11,6 +11,9 @@
     $sql = "SELECT * FROM TaqsArticles WHERE ToPublish = 1 ORDER BY Category DESC, categoryOrder ASC, PublishDate DESC" ;
     $resultArticles = mysqli_query($db,$sql);
 
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+    $suggestions = unread_for_library($db, 'taqs');
+
     // Check latest articles data
     $sql = "SELECT * FROM TaqsArticles WHERE ToPublish = 1 ORDER BY PublishDate DESC" ;
     $resultArticlesRecent = mysqli_query($db,$sql);

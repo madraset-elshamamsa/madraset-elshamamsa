@@ -197,7 +197,7 @@
             const container = document.getElementById('ta2amol-navigation-container');
             const category = container ? container.getAttribute('data-category') : '';
             
-            const response = await fetch(`https://madraset-elshamamsa.com/api/index.php/ta2amol-dynamic?id=${ta2amolId}&category=${encodeURIComponent(category)}`);
+            const response = await fetch(`https://madraset-elshamamsa.com/api/index.php/ta2amol-dynamic?id=${ta2amolId}&unread=1&category=${encodeURIComponent(category)}`);
             if (!response.ok) return;
             
             const data = await response.json();
@@ -225,6 +225,7 @@
 
                         // Trigger image reload for lazy loading in dynamic content
                         if (typeof ReLoadImages === 'function') ReLoadImages();
+                        window.UnreadSuggestions?.refresh(container);
                     }
                 }
             }

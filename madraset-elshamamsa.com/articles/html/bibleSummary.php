@@ -325,6 +325,13 @@
         </section>
         <!-- End title and description -->
 
+        <!-- Start 'Recommended' -->
+        <section class="container bg-light py-3 my-3">
+            <h2 class="fw-light">ملخصات لازم تقراها</h2>
+            <?php unread_render($suggestions); ?>
+        </section>
+        <!-- End 'Recommended' -->
+
         <section class="container mt-3">
             <?php require $_SERVER['DOCUMENT_ROOT'] . '/common/library-search.php'; ?>
 

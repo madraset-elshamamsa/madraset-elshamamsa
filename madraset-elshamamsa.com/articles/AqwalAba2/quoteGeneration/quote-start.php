@@ -34,14 +34,10 @@ if ($seneksarId > 0) {
 } else $rowSeneksar = null;
 
 $cat = $articleData['Category'];
-$sql = 'SELECT * FROM AqwalAba2 WHERE toPublish = 1 AND NOT QuoteID = ? AND Category = ? ORDER BY isRecommended DESC, publishDate DESC';
-$sqlParams = [$quoteId, $cat];
-$resultNavigationCategory = db_query($db, $sql, $sqlParams);
+require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+$suggestions = unread_for_article($db, 'quotes', (int) $quoteId);
 
 $author = $articleData['Author'];
-$sql = 'SELECT * FROM AqwalAba2 WHERE toPublish = 1 AND NOT QuoteID = ? AND Author = ? ORDER BY isRecommended DESC, publishDate DESC';
-$sqlParams = [$quoteId, $author];
-$resultNavigationWa3ez = db_query($db, $sql, $sqlParams);
 
 // Check if user likes this quote or not
 if ($userLoggedIn == 0) {

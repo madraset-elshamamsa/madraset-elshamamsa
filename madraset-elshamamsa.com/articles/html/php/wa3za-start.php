@@ -12,8 +12,8 @@
     $resultArticles = mysqli_query($db,$sql);
 
     // Read recommended articles data
-    $sql = "SELECT * FROM Wa3zat WHERE toPublish = 1 AND isRecommended > 0 ORDER BY isRecommended DESC, publishDate DESC" ;
-    $resultRecommended = mysqli_query($db,$sql);
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+    $suggestions = unread_for_library($db, 'wa3zat');
     
     // Check latest articles data
     $sql = "SELECT * FROM Wa3zat WHERE toPublish = 1 ORDER BY publishDate DESC" ;

@@ -18,9 +18,9 @@ $cartoonData = mysqli_fetch_array($result, MYSQLI_ASSOC);
 /*** Navigations suggestions ***/
 $shahedFull = explode(" ", $cartoonData["Shahed"]);
 $sefrShahed = $shahedFull[0];
-$sql = 'SELECT * FROM BibleCartoon WHERE toPublish = 1 AND NOT CartoonID = ? AND Shahed LIKE ? ORDER BY RAND()';
-$sqlParams = [$cartoonId, $sefrShahed . ' %'];
-$resultNavigation = db_query($db, $sql, $sqlParams);
+require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+$suggestions = unread_for_article($db, 'cartoon', (int) $cartoonId,
+    static fn(array $row): bool => $sefrShahed !== '' && str_starts_with($row['Shahed'], $sefrShahed . ' '));
 
 /* Link to Bible Summary */
 $countBibleResult = 0;

@@ -12,8 +12,8 @@ $sql = "SELECT * FROM KotobWTa2amolat WHERE toPublish = 1 ORDER BY RAND()";
 $resultArticles = mysqli_query($db, $sql);
 
 // Read recommended articles data
-$sql = "SELECT * FROM KotobWTa2amolat WHERE toPublish = 1 AND isRecommended > 0 ORDER BY isRecommended DESC, RAND()";
-$resultRecommended = mysqli_query($db, $sql);
+require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+$suggestions = unread_for_library($db, 'kotob');
 
 // Check latest articles data
 $sql = "SELECT * FROM KotobWTa2amolat WHERE toPublish = 1 ORDER BY publishDate DESC";

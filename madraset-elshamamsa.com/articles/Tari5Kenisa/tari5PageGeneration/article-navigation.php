@@ -1,12 +1,10 @@
 <?php
-if (!isset($resultNavigationCategory))
+if (!isset($suggestions))
     echo '<script> location.replace("https://madraset-elshamamsa.com/articles/html/Tari5Kenisa.php"); </script>';
 ?>
 
 <?php
-$countNavCategory = mysqli_num_rows($resultNavigationCategory);
-
-$usedIds = array(); // To avoid duplicated suggestions
+$countNavCategory = count($suggestions['near']) + count($suggestions['other']);
 
 if ($countNavCategory > 0) // There are similar mola5ast
 {
@@ -24,16 +22,7 @@ if ($countNavCategory > 0) // There are similar mola5ast
                         <div class="accordion-body accordion-Navigation">
             ';
 
-    echo '<div class="row row-cols-1 row-cols-md-3 gx-0 card-group">';
-    $i = 0;
-    while ($rowEntry = $resultNavigationCategory->fetch_assoc()) {
-        // Display vertical column
-        require($_SERVER['DOCUMENT_ROOT'] . "/cards/tari5-nav-entry.php");
-        $i++;
-        if ($i == 3)
-            break;
-    }
-    echo '</div>';
+    unread_render($suggestions);
     echo '
                         </div>
                     </div>

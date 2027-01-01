@@ -34,9 +34,8 @@ if (isset($ma3lomaCanonicalUrl)) {
 
 /*** Navigations suggestions ***/
 $cat = $articleData['Category'];
-$sql = 'SELECT * FROM Ma3lomat3amma WHERE toPublish = 1 AND NOT Ma3lomaID = ? AND Category = ? ORDER BY publishDate DESC';
-$sqlParams = [$articleId, $cat];
-$resultNavigation = db_query($db, $sql, $sqlParams);
+require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+$suggestions = unread_for_article($db, 'general', (int) $articleId);
 
 /*****************************/
 // 2 - Check number of people who liked ... and did the user like it or not?

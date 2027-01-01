@@ -4,12 +4,7 @@ if (!isset($ketabId))
 ?>
 
 <?php
-$countNavCategory = mysqli_num_rows($resultNavigationCategory);
-$countNavAuthor = mysqli_num_rows($resultNavigationAuthor);
-
-$usedIds = array(); // To avoid duplicated suggestions
-
-if ($countNavCategory > 0 || $countNavCategory > 0) // There are similar mola5ast
+if ($suggestions['near'] || $suggestions['other'])
 {
     echo '
         <div class="container card p-0 d-print-none">
@@ -25,36 +20,20 @@ if ($countNavCategory > 0 || $countNavCategory > 0) // There are similar mola5as
                         <div class="accordion-body accordion-Navigation">
             ';
 
-    if ($countNavCategory > 0) {
-        echo '<h3 class="my-3 text-center"><i class="fas fa-tag me-2"></i>' . $articleData["Category"] . '</h3>
-        <hr>';
-        echo '<div class="row row-cols-1 row-cols-md-3 gx-0 card-group">';
-        $i = 0;
-        while ($rowEntry = $resultNavigationCategory->fetch_assoc()) {
-            // Display vertical column
-            require($_SERVER['DOCUMENT_ROOT'] . "/cards/mola5as-nav-entry.php");
+    echo '<div data-unread-block>';
+    if (count($suggestions['near']) >= 3)
+        echo '<div data-unread-heading><h3 class="my-3 text-center"><i class="fas fa-tag me-2"></i>' . $articleData["Category"] . '</h3>
+        <hr></div>';
+    $shownIds = array_column(unread_render($suggestions), 'KetabID');
+    echo '</div>';
 
-            array_push($usedIds, $rowEntry["KetabID"]);
-            $i++;
-            if ($i == 3)
-                break;
-        }
-        echo '</div>';
-    }
-    if ($countNavAuthor > 0) {
-        echo '<h3 class="my-3 text-center"><i class="fas fa-pen me-2"></i>نفس الكاتب</h3>
+    // The same author, without the pages printed above
+    $sameAuthor = array_values(array_filter([...$suggestions['near'], ...$suggestions['other']], static fn(array $row): bool =>
+        array_intersect(json_decode($row['KetabAuthor'])->author ?? [], $authorsText) && !in_array($row['KetabID'], $shownIds)));
+    if ($sameAuthor) {
+        echo '<div data-unread-block><h3 class="my-3 text-center"><i class="fas fa-pen me-2"></i>نفس الكاتب</h3>
         <hr>';
-        echo '<div class="row row-cols-1 row-cols-md-3 gx-0 card-group">';
-        $i = 0;
-        while ($rowEntry = $resultNavigationAuthor->fetch_assoc()) {
-            if (!in_array($rowEntry["KetabID"], $usedIds)) {
-                // Display vertical column
-                require($_SERVER['DOCUMENT_ROOT'] . "/cards/mola5as-nav-entry.php");
-                $i++;
-                if ($i == 3)
-                    break;
-            }
-        }
+        unread_render(['card' => $suggestions['card'], 'near' => $sameAuthor, 'other' => []]);
         echo '</div>';
     }
     echo '

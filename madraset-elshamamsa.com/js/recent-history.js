@@ -1,7 +1,10 @@
 (() => {
     const prefix = 'shamamsa-recent-reading-v1:';
     const importedKey = 'shamamsa-recent-reading-imported-v1';
+    // Shares the prefix so that clearing from a cached page with an older script removes it too.
+    const readsKey = prefix + 'reads';
     const limit = 100;
+    const article = /^\/(?:al7an\/php|articles\/(?:Al7an|AqwalAba2|Cartoon|Coptic|Ketab|Ma3lomat|Taqs|Tari5Kenisa|wa3zat))(?:\/[\w-]+)*\/[\w.-]+\.php$/u;
     const libraries = new Set([
         '/al7an/', '/elearning/', '/manhag/Books.php',
         '/articles/html/Al7an.php', '/articles/html/Taqs.php', '/articles/html/Coptic.php',
@@ -19,7 +22,6 @@
         if (url.origin !== location.origin || url.username || url.password) return null;
         const path = url.pathname.replace(/^\/(al7an|elearning)\/index\.php$/, '/$1/');
         if (/generation\/|\/SefrSummary\/(?:generate-|sefr-summary-)/i.test(path)) return null;
-        const article = /^\/(?:al7an\/php|articles\/(?:Al7an|AqwalAba2|Cartoon|Coptic|Ketab|Ma3lomat|Taqs|Tari5Kenisa|wa3zat))(?:\/[\w-]+)*\/[\w.-]+\.php$/u;
         const catalogue = /^\/al7an\/(?:[1-9]\d{0,9}|Learn|Osbo3ElAlam|Tasbe7a|5amasin|ElSomElKebir|Odas|Monasbat|MiladGhotas|Raf3B5or|SomElRosol|SomEl3adra|Nayroz|Keyahk)\.php$/u;
         const ids = new Map([['/generateVerse.php', 'id'], ['/elearning/Lessons/reader.php', 'id'], ['/elearning/Lessons/', 'course_id']]);
         const dated = ['/Seneksar.php', '/page-of-the-day.php'].includes(path);
@@ -60,7 +62,7 @@
         try {
             for (let index = 0; index < localStorage.length; index++) {
                 const key = localStorage.key(index);
-                if (!key?.startsWith(prefix)) continue;
+                if (!key?.startsWith(prefix) || key === readsKey) continue;
                 try {
                     const row = JSON.parse(localStorage.getItem(key));
                     if (valid(row)) rows.set(key, row);
@@ -79,6 +81,21 @@
         return [...newest.values()].slice(0, limit);
     }
 
+    // Every article ever opened, without the 100-page limit of the visible list:
+    // path => last visit. Suggestions use it to leave out pages already read.
+    function lastReads() {
+        const reads = new Map();
+        try {
+            for (const [key, visited] of Object.entries(JSON.parse(localStorage.getItem(readsKey)) ?? {})) {
+                if (article.test(key) && Number.isSafeInteger(visited)) reads.set(key, visited);
+            }
+        } catch { /* Unavailable or edited storage: fall back to the visible list. */ }
+        for (const row of read()) {
+            if (article.test(row.key)) reads.set(row.key, Math.max(row.visited, reads.get(row.key) ?? 0));
+        }
+        return reads;
+    }
+
     function changed() {
         window.dispatchEvent(new Event('reading-history:changed'));
     }
@@ -92,6 +109,8 @@
         const storageKey = prefix + (globalThis.crypto?.randomUUID?.() ?? Date.now() + '-' + Math.random());
         try { localStorage.setItem(storageKey, JSON.stringify(row)); }
         catch { persistent = false; memory.set(storageKey, row); }
+        // Holds this visit and the older ones that are about to leave the visible list.
+        try { localStorage.setItem(readsKey, JSON.stringify(Object.fromEntries(lastReads()))); } catch { persistent = false; }
         const retained = new Set();
         for (const entry of read()) {
             if (!retained.has(entry.key) && retained.size < limit) {
@@ -138,5 +157,5 @@
     window.addEventListener('storage', event => {
         if (event.key === null || event.key?.startsWith(prefix)) changed();
     });
-    window.RecentReadingHistory = { normalizeURL, list, record, clear, importCached, get persistent() { return persistent; } };
+    window.RecentReadingHistory = { normalizeURL, list, lastReads, record, clear, importCached, get persistent() { return persistent; } };
 })();

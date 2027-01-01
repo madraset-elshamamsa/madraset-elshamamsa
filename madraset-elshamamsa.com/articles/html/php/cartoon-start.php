@@ -11,6 +11,9 @@ include $_SERVER['DOCUMENT_ROOT'] . '/php/search-engine.php';
 $sql = "SELECT * FROM BibleCartoon WHERE toPublish = 1 ORDER BY bibleOrder ASC";
 $resultCartoon = mysqli_query($db, $sql);
 
+require_once $_SERVER['DOCUMENT_ROOT'] . '/common/unread-suggestions.php';
+$suggestions = unread_for_library($db, 'cartoon');
+
 // Check latest cartoons data
 $sql = "SELECT * FROM BibleCartoon WHERE toPublish = 1 ORDER BY publishDate DESC";
 $resultCartoonRecent = mysqli_query($db, $sql);
