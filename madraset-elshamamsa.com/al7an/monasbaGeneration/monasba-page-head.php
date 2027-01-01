@@ -37,7 +37,6 @@
     <!-- Specific CSS for al7an -->
     <link href="https://assets.madraset-elshamamsa.com/static-js-css/la7nGeneration/la7nGeneration.min.css?v=2" rel="stylesheet">
     <link rel="stylesheet" href="/css/coptic-font.css?v=1">
-    <link href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" rel="stylesheet">
 
     <style>
         .nav-pills .nav-link.active,

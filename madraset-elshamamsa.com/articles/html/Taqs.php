@@ -32,8 +32,6 @@
     <!-- Image -->
     <meta property="og:image" content="https://assets.madraset-elshamamsa.com/images/articles/Ma3lomaFekra.jpg" />
 
-    <link href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" rel="stylesheet">
-
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/common/library-v2-head.php'; ?>
 </head>
 
@@ -149,7 +147,7 @@
             <!-- End Recent section -->
 
             <div data-article-library-browse="مقال" dir="ltr" class="card p-3 mb-5">
-                <table dir="rtl" class="table-lg w-100" id="articleTable" data-article-category-column="1">
+                <table dir="rtl" class="table-lg w-100" id="articleTable">
                     <thead class="d-none">
                         <tr><th>الموضوع</th><th>نوع الموضوع</th></tr>
                     </thead>
@@ -193,8 +191,7 @@
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js?v=<?php echo @filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/validate-forms.js'); ?>"></script>
     <script src="/js/search-engine.js?v=2"></script>
 
-    <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
-    <script type="module" src="/js/article-library-search.js"></script>
+    <script type="module" src="/js/article-library-search.js?v=6"></script>
 
 </body>
 

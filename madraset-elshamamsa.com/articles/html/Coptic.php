@@ -39,7 +39,6 @@ $copticPassageIndex = json_decode(file_get_contents(__DIR__ . '/php/coptic-searc
     <!-- Image -->
     <meta property="og:image" content="https://assets.madraset-elshamamsa.com/images/CopticCross.png" />
 
-    <link href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" rel="stylesheet">
     <link href="https://assets.madraset-elshamamsa.com/static-js-css/articles/pie-chart.css" rel="stylesheet">
 
     <style>
@@ -358,11 +357,9 @@ $copticPassageIndex = json_decode(file_get_contents(__DIR__ . '/php/coptic-searc
     <script src="https://madraset-elshamamsa.com/js/validate-forms.js?v=<?php echo @filemtime($_SERVER['DOCUMENT_ROOT'] . '/js/validate-forms.js'); ?>"></script>
     <script src="/js/search-engine.js?v=2"></script>
 
-    <!-- MDBootstrap Datatables  -->
-    <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
 
     <script src="/elearning/js/coptic-keyboard.js"></script>
-    <script type="module" src="/js/article-library-search.js?v=5"></script>
+    <script type="module" src="/js/article-library-search.js?v=6"></script>
     <script>
         function showTab(tabId) {
             const tab = document.getElementById('ex3-tab-' + tabId);

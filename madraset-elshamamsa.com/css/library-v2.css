@@ -89,7 +89,11 @@ body.lib-v2 { --lv-line: #c9d8ec; --lv-title: "Baloo Bhaijaan 2", Cairo, sans-se
 .lib-v2 .lib-coptic .nav-justified .nav-link.active { background: var(--c) !important; color: var(--o) !important; }
 .lib-v2 .lib-coptic .tab-pane .alert { border-radius: 20px; }
 
-/* Paging */
+/* Long libraries: the button between batches */
+.lib-v2 .lv-more { min-height: 48px; padding: 8px 32px; border: 2.5px solid var(--h2-edge); border-radius: 999px; background: var(--h2-card); color: var(--h2-text); font-size: 1rem; font-weight: 700; box-shadow: 4px 4px 0 var(--c); }
+.lib-v2 .lv-more:is(:hover, :focus-visible) { background: var(--c); color: var(--o); }
+
+/* Paging (my account tables) */
 .lib-v2 .dataTables_paginate { float: none !important; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px 0 !important; }
 .lib-v2 .dataTables_paginate > span { display: contents; }
 .lib-v2 .dataTables_info { float: none !important; text-align: center; color: var(--h2-muted) !important; }
