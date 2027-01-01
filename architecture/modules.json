@@ -1,0 +1,101 @@
+{
+  "siteRoot": "madraset-elshamamsa.com",
+  "ignore": ["tests/"],
+  "frontDoors": ["api/index.php"],
+  "modules": {
+    "library": {
+      "type": "core",
+      "about": "Hymns, articles, Seneksar and verses, with their likes and saved items",
+      "paths": [
+        "articles/", "al7an/", "A3iad/", "BibleBook/", "verseOfTheDay/", "verseOfTheDay.php",
+        "Seneksar.php", "generateVerse.php", "php/Seneksar/", "php/seneksar-start.php",
+        "php/generate-verse-start.php", "php/download-audio.php", "api/endpoints/stats.php",
+        "api/endpoints/ta2amol-dynamic.php"
+      ],
+      "tables": [
+        "Al7an", "Al7anSubcategories", "La7nElShahr", "Seneksar", "VerseWithExplanation", "TaqsArticles",
+        "BibleSummary", "Tari5Kenisa", "Wa3zat", "Ta2amolatAl7an", "Ma3lomat3amma", "BibleCartoon",
+        "KotobWTa2amolat", "AqwalAba2", "CopticLessons", "A3iad", "Maktabty", "Liked*", "Learnt*"
+      ],
+      "mayUse": ["accounts", "search"]
+    },
+    "elearning": {
+      "type": "core",
+      "about": "Courses, lessons, quizzes, class rosters and reports",
+      "paths": ["elearning/", "php/elearning/", "api/endpoints/elearning/"],
+      "tables": ["el_*"],
+      "mayUse": ["accounts", "library"]
+    },
+    "publishing": {
+      "type": "supporting",
+      "about": "Editorial drafts, reviews and published revisions",
+      "paths": ["php/content/", "api/endpoints/content/"],
+      "tables": ["cm_*"],
+      "mayUse": ["accounts"]
+    },
+    "search": {
+      "type": "supporting",
+      "about": "Search page, search helper and Algolia exports",
+      "paths": [
+        "search.php", "php/search-engine.php", "php/search-page.php", "php/search-start.php", "php/algolia/"
+      ],
+      "tables": [],
+      "mayUse": ["library"]
+    },
+    "assistant": {
+      "type": "supporting",
+      "about": "Ask Zico pages and the client for its Worker",
+      "paths": [
+        "chatbot/", "ask-zico.php", "php/ask_zico_worker_client.php", "php/assistant_security.php",
+        "php/resend/send-assistant-alert.php"
+      ],
+      "tables": [],
+      "mayUse": ["library"]
+    },
+    "offline": {
+      "type": "supporting",
+      "about": "Installable app and offline reading copies",
+      "paths": ["pwa/"],
+      "tables": [],
+      "mayUse": ["library", "elearning"]
+    },
+    "site": {
+      "type": "supporting",
+      "about": "Home, about, contact, books, announcements and questions",
+      "paths": [
+        "index.php", "landing-page.php", "Aboutus.php", "contactus.php", "privacy.php",
+        "page-of-the-day.php", "manhag/", "php/home/", "php/landing-page-start.php",
+        "php/about-us-start.php", "php/page-of-the-day-start.php", "php/QuestionOfTheDay.php",
+        "php/answer-question.php", "php/benefit-support.php", "php/contact_form_limit.php",
+        "php/send-contact-email.php", "php/handleApplication.php", "php/deleteApplication.php",
+        "php/showNewArticles.php", "api/endpoints/announcement.php", "api/endpoints/latest-pages.php",
+        "api/endpoints/new-articles.php", "api/endpoints/post-of-the-day.php"
+      ],
+      "tables": ["PostOfTheDay", "Questions", "QuestionsAnswers*", "Applications", "SocialMediaPosts"],
+      "mayUse": ["library", "elearning"]
+    },
+    "accounts": {
+      "type": "generic",
+      "about": "Sign-up, login, sessions and the account pages",
+      "paths": [
+        "login.php", "signup.php", "forgot-password.php", "reset-password.php", "delete-account.php",
+        "myAccount.php", "my-notifications.php", "api/auth/", "api/endpoints/user.php",
+        "php/myaccount-start.php", "php/updateAccount.php", "php/checkAccountInfo.php",
+        "php/checkBirthday.php", "php/user-info-form.php"
+      ],
+      "tables": ["BasicInfo", "sessions"],
+      "mayUse": ["library"]
+    },
+    "platform": {
+      "type": "generic",
+      "about": "Configuration, security helpers, mail and the shared page layout; every module may use it",
+      "paths": [
+        "common/", "cards/", "shared/", "api/config.php", "api/index.php", "check_table.php",
+        "php/Config.php", "php/secrets_loader.php", "php/secrets.example.php", "php/security_helpers/",
+        "php/mail.php", "php/resend/"
+      ],
+      "tables": [],
+      "mayUse": []
+    }
+  }
+}
