@@ -207,10 +207,10 @@
                         if ($currentSaint->{'PictureURL'} != "")
                             echo "</div>";
 
-                        if ($siteArray[$i] != null || ($quoteSaint && $i == $quoteSaintOrder)) {
+                        if (($siteArray[$i] ?? null) != null || ($quoteSaint && $i == $quoteSaintOrder)) {
                             echo "<h4 class='fw-bold lead text-start mb-2'><i class='fas fa-gifts me-2'></i>مواد إضافية</h4>";
                             echo "<ul class='text-start list-unstyled'>";
-                            if ($siteArray[$i] != null) {
+                            if (($siteArray[$i] ?? null) != null) {
                                 $elementsArray = $siteArray[$i]->{'Elements'};
                                 for ($j = 0; $j < sizeof($elementsArray); $j++) {
                                     echo '<li class="mt-2"><i class="fas fa-lightbulb text-warning me-2"></i><a href="' . $elementsArray[$j]->{'URL'} . '">' . $elementsArray[$j]->{'Caption'} . '</a></li>';
