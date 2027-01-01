@@ -37,10 +37,11 @@
       "type": "supporting",
       "about": "Search page, search helper and Algolia exports",
       "paths": [
-        "search.php", "php/search-engine.php", "php/search-page.php", "php/search-start.php", "php/algolia/"
+        "search.php", "php/search-engine.php", "php/search-page.php", "php/search-start.php", "php/algolia/",
+        "api/endpoints/search-titles.php"
       ],
       "tables": [],
-      "mayUse": ["library"]
+      "mayUse": ["library", "elearning"]
     },
     "assistant": {
       "type": "supporting",

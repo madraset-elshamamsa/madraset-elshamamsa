@@ -13,7 +13,7 @@ Folders stay where they are, because on this site a folder is also a public addr
 | `library` | Core | Hymns, articles, Seneksar, verses, likes and saved items | `accounts`, `search` |
 | `elearning` | Core | Courses, lessons, quizzes, rosters, reports | `accounts`, `library` |
 | `publishing` | Supporting | Editorial drafts, reviews, published revisions | `accounts` |
-| `search` | Supporting | Search page, search helper, Algolia exports | `library` |
+| `search` | Supporting | Search page, title suggestions, search helper, Algolia exports | `library`, `elearning` |
 | `assistant` | Supporting | Ask Zico pages and the client for its Worker | `library` |
 | `offline` | Supporting | Installable app and offline reading copies | `library`, `elearning` |
 | `site` | Supporting | Home, about, contact, books, announcements, questions | `library`, `elearning` |

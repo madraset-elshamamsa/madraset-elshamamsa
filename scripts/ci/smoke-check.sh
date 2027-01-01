@@ -99,8 +99,9 @@ check_awardspace_url() {
   local label="$1"
   local url="$2"
   local status
+  local headers="$page_asset_dir/page-headers"
   echo "Checking production ${label}: $url"
-  if ! status="$(curl "${curl_options[@]}" --user-agent "$browser_user_agent" --output /dev/null --write-out '%{http_code}' "$url")"; then
+  if ! status="$(curl "${curl_options[@]}" --user-agent "$browser_user_agent" --dump-header "$headers" --output /dev/null --write-out '%{http_code}' "$url")"; then
     echo "Production ${label} request failed." >&2
     return 1
   fi
@@ -111,6 +112,8 @@ check_awardspace_url() {
       ;;
     *)
       echo "Production ${label} returned HTTP ${status}." >&2
+      # Shows whether Cloudflare (cf-cache-status HIT, age, location in cf-ray) or the host sent the error.
+      tr -d '\r' < "$headers" | grep -iE '^(HTTP/|server:|cache-control:|cf-cache-status:|cf-ray:|age:|date:|location:)' >&2 || true
       return 1
       ;;
   esac
