@@ -14,6 +14,7 @@ return [
     1183 => ['course' => 113, 'path' => 'elearning/taqs-kg/taqs-kg-ready-for-communion.html', 'file' => 'taqs-kg-ready-for-communion.json', 'live' => true],
     1184 => ['course' => 113, 'path' => 'elearning/taqs-kg/taqs-kg-baptism.html', 'file' => 'taqs-kg-baptism.json', 'live' => true],
     1185 => ['course' => 113, 'path' => 'elearning/taqs-kg/taqs-kg-chrism.html', 'file' => 'taqs-kg-chrism.json', 'live' => true],
+    1186 => ['course' => 113, 'path' => 'elearning/taqs-kg/taqs-kg-confession.html', 'file' => 'taqs-kg-confession.json', 'live' => true],
     1143 => ['course' => 113, 'path' => 'elearning/taqs-kg/taqs-kg-sign-of-the-cross.html', 'file' => 'taqs-kg-sign-of-the-cross.json', 'live' => true],
     1132 => ['course' => 113, 'path' => 'elearning/taqs-kg/taqs-kg-church-building.html', 'file' => 'taqs-kg-church-building.json', 'live' => true],
     1194 => ['course' => 113, 'path' => 'elearning/taqs-kg/taqs-kg-unit-1-review.html', 'file' => 'taqs-kg-unit-1-review.json', 'live' => true],
