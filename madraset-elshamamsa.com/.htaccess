@@ -93,7 +93,7 @@
 <IfModule mod_headers.c>
     # Static assets: 1 year (immutable = never revalidate)
     # Cache-busting via versioned filenames (e.g., main.abc123.css)
-    SetEnvIf Request_URI "^(/OneSignalSDKWorker\.js|/pwa/(public-(page|routes)\.php|offline\.html|client\.js|reader\.css))$" IS_PWA_READING=1
+    SetEnvIf Request_URI "^(/OneSignalSDKWorker\.js|/js/recent-history\.js|/pwa/(public-(page|routes)\.php|offline\.html|(client|lesson)\.js|reader\.css))$" IS_PWA_READING=1
     <FilesMatch "\.(css|js|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|webp)$">
         Header set Cache-Control "public, max-age=31536000, immutable" env=!IS_PWA_READING
     </FilesMatch>
@@ -142,7 +142,7 @@
 
     # Preserve the PHP publication contract. Static shell files also revalidate
     # at the origin when opened outside the revisioned worker precache.
-    SetEnvIf Request_URI "^/pwa/(offline\.html|client\.js|reader\.css)$" IS_PWA_SHELL=1
+    SetEnvIf Request_URI "^/(js/recent-history\.js|pwa/(offline\.html|(client|lesson)\.js|reader\.css))$" IS_PWA_SHELL=1
     Header set Cache-Control "public, no-cache" env=IS_PWA_SHELL
     # Cloudflare respects no-transform for this integrity-checked static HTML.
     SetEnvIf Request_URI "^/pwa/offline\.html$" IS_PWA_OFFLINE_HTML=1
