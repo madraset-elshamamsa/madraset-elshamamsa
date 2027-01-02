@@ -35,7 +35,7 @@
     },
     "search": {
       "type": "supporting",
-      "about": "Search page, search helper and Algolia exports",
+      "about": "Search page, title suggestions, search helper and Algolia exports",
       "paths": [
         "search.php", "php/search-engine.php", "php/search-page.php", "php/search-start.php", "php/algolia/",
         "api/endpoints/search-titles.php"
