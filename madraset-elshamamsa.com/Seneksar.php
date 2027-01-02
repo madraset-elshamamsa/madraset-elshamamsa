@@ -15,15 +15,35 @@
     // For breadcrumb
     $libraryContainer = ""; // Nesting level 1
     $pageShortTitle = "السنكسار"; // Nesting level 2
+
+    // A page opened for one day gets its own title and description,
+    // so that search engines don't treat the days as copies of each other.
+    $metaTitle = $pageTitle;
+    $metaDescription = $pageDescription;
+    $saintTitles = [];
+    foreach ($saintsArray as $saint) {
+        $saintTitle = trim(preg_replace('/\s+/u', ' ', strip_tags($saint->{'Title'})));
+        if ($saintTitle !== '') {
+            $saintTitles[] = $saintTitle;
+        }
+    }
+    if (isset($pageCanonicalUrl) && $saintTitles) {
+        $monthNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+        $dayName = trim($rowSeneksar['DateEbty']) . ' (' . (int) $neededDay . ' ' . $monthNames[(int) $neededMonth - 1] . ')';
+        $metaTitle = 'سنكسار ' . $dayName . ': ' . $saintTitles[0] . ' | مدرسة الشمامسة';
+        $metaDescription = 'سنكسار يوم ' . $dayName . ': ' . implode('، ', $saintTitles) . '.';
+    }
+    $metaTitle = htmlspecialchars($metaTitle, ENT_QUOTES, 'UTF-8', false);
+    $metaDescription = htmlspecialchars($metaDescription, ENT_QUOTES, 'UTF-8', false);
     ?>
-    <title> <?php echo $pageTitle; ?> </title>
-    <meta property="og:title" content="<?php echo $pageTitle; ?>" />
+    <title> <?php echo $metaTitle; ?> </title>
+    <meta property="og:title" content="<?php echo $metaTitle; ?>" />
 
     <meta name="keywords" content="السنكسار، سير القديسين، سنكسار اليوم">
 
     <!-- Description -->
-    <meta name="description" content=" <?php echo $pageDescription; ?> ">
-    <meta property="og:description" content="<?php echo $pageDescription; ?> ">
+    <meta name="description" content=" <?php echo $metaDescription; ?> ">
+    <meta property="og:description" content="<?php echo $metaDescription; ?> ">
 
     <!-- URL -->
     <meta property="og:url" content="<?php echo $shareURL; ?>" />
